@@ -48,6 +48,15 @@ Published, from [Wizard of Odds, Appendix 15](https://wizardofodds.com/games/bla
 | 4 | 0.74% | 0.60% |
 | 6 | 0.78% | 0.64% |
 
+**Doubling only on 10 or 11 costs more.** Published, from [BlackjackInfo's strategy engine](https://www.blackjackinfo.com/blackjack-basic-strategy-engine/), which agrees with every figure in the first table to within 0.01. Reno is two decks, H17, no DAS:
+
+| Decks | H17, no DAS | H17, DAS | S17, no DAS | S17, DAS |
+|---|---|---|---|---|
+| 1 | 0.46% | 0.35% | 0.26% | 0.15% |
+| 2 | **0.75%** (Reno) | 0.63% | 0.54% | 0.42% |
+| 4 | 0.90% | 0.77% | 0.68% | 0.55% |
+| 6 | 0.94% | 0.82% | 0.72% | 0.60% |
+
 **6:5 adds about 1.4 points to the house edge**: 1.39 ([Wizard of Odds](https://wizardofodds.com/games/blackjack/rule-variations/)) or 1.36 to 1.40 ([Modern Blackjack, page 47](https://www.qfit.com/book/ModernBlackjackPage47.htm)). The arithmetic agrees. At one deck the player gets an untied blackjack on 4.65% of hands, and loses 0.3 of a bet each time: 4.65% × 0.3 = 1.40%.
 
 **Where sources conflict**
@@ -118,6 +127,29 @@ H17 charts, from Wizard of Odds: [1 deck](https://wizardofodds.com/games/blackja
 
 S17 changes three more in the 4 to 8 deck chart: 11 against an ace (hit), ace-7 against 2 (stand) and ace-8 against 6 (stand).
 
+**S17 with one or two decks** only comes up in Free Play. Those charts are on the same pages. They have everything in the table above for their number of decks, except where this says otherwise:
+
+| Hand | 4 to 8 decks, H17 | 2 decks, S17 | 1 deck, S17 |
+|---|---|---|---|
+| Ace-3 against 4 | Hit | Hit | Double |
+| Ace-7 against 2 | Double | Stand | Stand |
+| Ace-7 against ace | Hit | Hit, or stand (see below) | Stand |
+| Ace-8 against 6 | Double | Stand | Double |
+| 9-9 against ace, DAS | Stand | Stand | Stand |
+
+- **11 against an ace** is doubled at one and two decks, even with S17.
+- **Ace-7 against an ace, two decks, S17:** the chart says to hit. [The text below it](https://wizardofodds.com/games/blackjack/strategy/2-decks/) says that standing is better once soft 18s of three or more cards are included. With two cards, hitting is ahead by 0.014% of a bet. With more, standing is ahead by more than that.
+
+**4-4 where a split can't be doubled** is played as an 8, so one deck doubles it against 5 and 6, and the other charts hit.
+
+**If the chart's play isn't allowed**, the charts say what to do instead. A double becomes a hit, except that soft 18 and 19 stand. A pair that can't be split is played as its total. Two aces that can't be split are hit.
+
+### Checked against a second source
+
+All six charts were compared, cell by cell, with [BlackjackInfo's strategy engine](https://www.blackjackinfo.com/blackjack-basic-strategy-engine/) in December 2026, for each mix of 1, 2, 4 and 6 decks, both soft 17 rules, both doubling rules, and DAS or not: 32 in all, without surrender. **They agree on every cell.** The 4 and 6 deck charts are the same there too.
+
+It also covers a mix that Wizard of Odds doesn't draw, doubling only on 10 or 11 but also after a split. Its pairs are split the same as with ordinary DAS. Our simulation found nothing against that. It tried the 12 pairs that depend on DAS, at 1.5 million hands per choice, with an error of about 0.2% of a bet. Splitting was ahead in all of them, though in close cases, such as 7-7 against 8 at two decks, by no more than the error.
+
 ### What the wrong chart costs
 
 Published:
@@ -137,6 +169,8 @@ Our simulation, which reproduced the 0.038% and 0.012% figures using the S17 mul
 Ranges cover no DAS and DAS. Four decks was not run separately because it uses the 4 to 8 deck chart by definition.
 
 At 0.02%, the wrong chart costs one bet about every 5,000 hands. One true count point is worth 25 times more.
+
+**A source that leans the other way.** For someone who plays both kinds of table and wants to learn only one chart, [Wizard of Odds](https://wizardofodds.com/games/blackjack/strategy/4-decks/) recommends the S17 chart. Using the H17 chart in an S17 game costs 2.3 times as much as the reverse. We still teach the H17 chart, because the player meets that dealer first and most often, and either answer is right in Las Vegas.
 
 **Recommendation**
 
@@ -202,13 +236,16 @@ No measured study of human accuracy was found. What exists is advice and the cos
 - Being 10% off on the cards left costs about 3% of SCORE at six decks; 20% off costs about 7% (read off a [chart](https://www.qfit.com/book/ModernBlackjackPage410.htm)).
 - In our runs, whole decks were 1 to 2% behind half decks at two, four and six decks at ordinary depths.
 
+- [BJ21](https://bj21.com/articles/blackjack/blackjack-deviations-chart-and-index-plays) says to round the decks left to the nearest half deck. The simulation behind the [Wizard's Hi-Lo page](https://wizardofodds.com/games/blackjack/card-counting/high-low/) did the same.
+- By far the most common method is to look at the discard tray and subtract. It leaves out the cards on the table, so in the middle of a round it's slightly off ([QFIT](https://www.qfit.com/CalculatingTrueCounts.htm)).
+
 **For the game**: accept whole decks when judging decks is first taught, move to half decks later, and never demand better. Say which rounding the game uses. Rounding down is the most popular method, and rounding down or to the nearest performs about the same ([QFIT](https://www.qfit.com/CalculatingTrueCounts.htm)).
 
 ## 5. Count-based plays
 
 **The five to teach**: insurance, 16 against 10, 15 against 10, 12 against 3, 12 against 2.
 
-Published thresholds are for six decks and Hi-Lo ([Wizard of Odds](https://wizardofodds.com/games/blackjack/card-counting/high-low/), [BJ21](https://bj21.com/articles/blackjack/blackjack-deviations-chart-and-index-plays)). The other columns are our simulation: the exact true count where the two plays are equal, for two-card hands, counting the cards in view. H17 first, then S17.
+Each play is made when the true count is at its number or higher. Published thresholds are for six decks and Hi-Lo ([Wizard of Odds](https://wizardofodds.com/games/blackjack/card-counting/high-low/), [BJ21](https://bj21.com/articles/blackjack/blackjack-deviations-chart-and-index-plays)). The other columns are our simulation: the exact true count where the two plays are equal, for two-card hands, counting the cards in view. H17 first, then S17.
 
 | Play | Published | 1 deck | 2 decks | 4 decks | 6 decks |
 |---|---|---|---|---|---|
@@ -218,6 +255,8 @@ Published thresholds are for six decks and Hi-Lo ([Wizard of Odds](https://wizar
 | Stand on 12 against 3 | +2 | 3.3 / 3.7 | 2.0 / 2.4 | 1.5 / 1.9 | 1.3 / 1.7 |
 | Stand on 12 against 2 | +3 | 4.8 / 5.3 | 3.6 / 4.2 | 3.1 / 3.6 | 2.9 / 3.4 |
 | Double 10 against 10 | +4 | 1.6 / 1.5 | 2.6 / 2.6 | 3.1 / 3.2 | 3.3 / 3.3 |
+
+**Does the rounding fit the numbers?** [QFIT](https://www.qfit.com/CalculatingTrueCounts.htm) says to round the way the numbers were made. The game rounds down, which is the most popular way. The Wizard's page rounds to the nearest in its example, and BJ21's examples come out whole. The same QFIT page says the two methods perform nearly the same.
 
 **Do thresholds change by deck count?** Yes, but it rarely matters. Insurance is the clear case, and a [published derivation](https://www.lasvegasadvisor.com/gambling-with-an-edge/algebraic-indices-for-unbalanced-count-systems/) gives the same figures: 1.42, 2.38, 2.85 and 3.01 for 1, 2, 4 and 6 decks. Using the six-deck numbers for all five plays cost about 2% of SCORE at one deck, and nothing we could measure at two.
 

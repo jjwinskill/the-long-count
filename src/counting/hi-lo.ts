@@ -1,13 +1,24 @@
 import type { Rank } from '../engine/card.ts';
 
-const LOW: readonly Rank[] = ['2', '3', '4', '5', '6'];
-const MIDDLE: readonly Rank[] = ['7', '8', '9'];
+const VALUES: Readonly<Record<Rank, -1 | 0 | 1>> = {
+  '2': 1,
+  '3': 1,
+  '4': 1,
+  '5': 1,
+  '6': 1,
+  '7': 0,
+  '8': 0,
+  '9': 0,
+  '10': -1,
+  J: -1,
+  Q: -1,
+  K: -1,
+  A: -1,
+};
 
 /** What one card adds to the count in Hi-Lo. Source: docs/research/counting-math.md. */
 export function hiLoValue(rank: Rank): -1 | 0 | 1 {
-  if (LOW.includes(rank)) return 1;
-  if (MIDDLE.includes(rank)) return 0;
-  return -1;
+  return VALUES[rank];
 }
 
 /** The running count after these cards, starting from 0 at the shuffle. */

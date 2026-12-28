@@ -16,8 +16,20 @@ _Avoid_: "the count" on its own, once the true count has been introduced
 The running count divided by the number of decks left to deal.
 _Avoid_: adjusted count, real count
 
+**Decks left**:
+How many decks are still in the shoe, judged to the nearest half deck. Cards that have been dealt aren't part of it, and that includes the face-down card.
+_Avoid_: remaining decks, penetration
+
+**Good count**:
+A count high enough to raise the bet: a running count of +1 at one deck, and a true count of +2 after that. Any other count is a bad one.
+_Avoid_: hot, positive count
+
+**Count-based play**:
+One of the five plays that depend on the true count instead of the chart alone.
+_Avoid_: deviation, index play
+
 **Basic strategy**:
-The mathematically best play for each hand against each dealer card when nothing is known about the count.
+The mathematically best play for each hand against each dealer card when nothing is known about the count. The **chart** shows all of it at once, and the game teaches only one.
 _Avoid_: optimal play, the book
 
 **Edge**:

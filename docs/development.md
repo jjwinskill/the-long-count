@@ -74,6 +74,52 @@ act(table, { type: 'deal' }, events);
 
 Seat 0 acts first, and it's on the right as the players see the table. Money is in whole cents: `dollars(7.5)` is 750.
 
+## Using the count and the grades
+
+Everything in `src/counting/` is a plain function. None of it remembers anything, except the count, which is plain data you keep and save with the table. Why answers can have more than one right one is in [ADR (architecture decision record) 0006](adr/0006-every-fair-answer-is-right.md).
+
+```ts
+const count = newCount();
+// For every event, at the moment it's shown on the screen:
+follow(count, event);
+count.running; // the running count
+trueCount(count.running, count.cardsLeft); // the true count
+
+// When somebody has to decide. Grade first, then act, because the table changes.
+const now: CountNow = { running: count.running, marks: 'half' };
+const grade = gradePlay(table, 'hit', now);
+act(table, { type: 'hit', seat }, events);
+
+// A count check, between hands. Before the shuffle if one is due, or it's about the new shoe.
+const check = gradeTrueCount(answer, now, cardsLeft(table), 0);
+```
+
+| To | Use |
+|---|---|
+| Keep the count | `newCount` and `follow`. `running`, `cardsLeft` and `seen` always fit the events followed so far, so they fit a screen that plays events back slowly |
+| Show the decks left and the true count | `decksLeft(count.cardsLeft)` and `trueCount(count.running, count.cardsLeft)` |
+| Advise a bet | `bestBet(table, seat, count.running, betTable)`, with `RUNNING_COUNT_BETS` or `TRUE_COUNT_BETS`. It knows when a shuffle is due, and never says more than the seat has. For a bet table on paper, use `betForCount` |
+| Advise a play, when `table.waitingFor` is `'play'` | `bestPlay(table, trueCount)`, or `bestPlay(table, null)` before level 8. It's always one the rules allow |
+| Advise on insurance, when `table.waitingFor` is `'insurance'` | `shouldInsure(table, trueCount)`, or `null` before level 8. Never for a player who can't pay for it |
+| Tell whether a hand has a count-based play | `countPlayNow(table)`, which is null for every other hand |
+| Play the published chart for exactly these rules | `bestPlay(table, trueCount, exactChart(table.rules))` |
+| Grade an answer | `gradeRunningCount`, `gradeTrueCount`, `gradeDecksLeft`, `gradeBet`, `gradeInsurance`, `gradePlay`. Each returns `right`, `answer`, `best`, and what else was right |
+| Know how many cards are left, for a count check | `cardsLeft(table)` |
+| Replay the cards after a wrong count | `replay(count.seen)`, which has the count beside each card |
+| See which step of the bet table a bet is on | `stepForBet(betTable, bet, smallestBet)`, from 0. `stepForCount` gives the step it should be on |
+
+**What to pass at each level:**
+
+| | Levels 1 to 5 | Levels 6 and 7 | From level 8, and in Free Play |
+|---|---|---|---|
+| `marks`, how finely decks left are judged | `'whole'` | `'whole'` | `'half'` |
+| `within`, for a true count | Not asked | `1` | `0` |
+| The count, for a play or insurance | `null` | `null` | The count |
+
+**Saving in the middle of a hand:** the table is ahead of the screen, so a count that follows the screen is behind the table. Save the events that haven't been shown yet along with both, or save a second count that has followed all of them. A count that missed events can't be put right.
+
+**Without events**, as in the simulator, add `hiLoValue` for each card from `table.shoe` as it leaves. Leave out the burn card, and the face-down card until it's turned over. If the shoe is shuffled in the middle of a round, start again from the cards on the table.
+
 ## Screenshots in a pull request
 
 `screenshot()` in `e2e/screenshot.ts` saves what the player sees to `reports/screenshots/`, for both windows. To show them in a pull request without keeping them in the repository:
