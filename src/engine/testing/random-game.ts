@@ -34,12 +34,17 @@ export function playAtRandom(
   const table = openTable(rules, dollars(5));
   const random = seededRandom(seed);
   let rounds = 0;
+  let lastRoundOver = 0;
   for (let tried = 0; tried < actions; tried++) {
     const action = somethingToDo(table, (limit) => Math.floor(random() * limit), random);
     const events: TableEvent[] = [];
     if (act(table, action, (event) => events.push(event))) continue;
-    if (events.at(-1)?.type === 'round-over') rounds += 1;
-    const problem = check({ table, action, events });
+    if (events.at(-1)?.type === 'round-over') {
+      rounds += 1;
+      lastRoundOver = tried;
+    }
+    const stuck = tried - lastRoundOver > 500 ? 'no round ends any more' : null;
+    const problem = check({ table, action, events }) ?? stuck;
     if (problem) return { rounds, problem: `${problem}, after "${action.type}"` };
   }
   return { rounds, problem: null };

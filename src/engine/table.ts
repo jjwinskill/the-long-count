@@ -84,6 +84,14 @@ export function openTable(rules: Rules, smallestBet: Cents): Table {
   };
 }
 
+/** Made once, because the simulator shuffles after every hand and this takes longer than that. */
+const WHOLE_SHOES: Readonly<Record<Rules['decks'], readonly Card[]>> = {
+  1: decksOf(1),
+  2: decksOf(2),
+  4: decksOf(4),
+  6: decksOf(6),
+};
+
 /**
  * The cards to shuffle whenever the table is waiting for that. Usually it's all of them. If the
  * shoe runs out in the middle of a round, it's the discard tray, as at a real table.
@@ -93,5 +101,5 @@ export function cardsToShuffle(table: Table): readonly Card[] {
   // The cards from earlier rounds are the first ones in the shoe. If even those are used up, the
   // dealer opens new decks.
   if (table.step !== 'bets' && discards > 0) return shoe.slice(0, discards);
-  return decksOf(rules.decks);
+  return WHOLE_SHOES[rules.decks];
 }

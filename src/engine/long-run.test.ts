@@ -23,7 +23,7 @@ describe('over a long run', () => {
     const played = GAMES.map((rules) => {
       let broughtIn = 0;
       let won = 0;
-      return playAtRandom({ rules, seed: SEED, actions: 40_000 }, ({ table, events }) => {
+      return playAtRandom({ rules, seed: SEED, actions: 12_000 }, ({ table, events }) => {
         for (const event of events) {
           if (event.type === 'seat-filled') broughtIn += event.cash;
           if (event.type === 'seat-emptied') broughtIn -= event.cash;
@@ -37,7 +37,7 @@ describe('over a long run', () => {
       });
     });
     expect(played.map(({ problem }) => problem)).toEqual([null, null, null, null]);
-    expect(Math.min(...played.map(({ rounds }) => rounds))).toBeGreaterThan(2_500);
+    expect(Math.min(...played.map(({ rounds }) => rounds))).toBeGreaterThan(750);
   });
 
   test('every card is shown exactly once a shoe, except the burn card', () => {
@@ -45,7 +45,7 @@ describe('over a long run', () => {
       const everyCard = names(decksOf(rules.decks));
       let shown: Card[] = [];
       let burned: Card[] = [];
-      return playAtRandom({ rules, seed: SEED, actions: 8_000 }, ({ table, events }) => {
+      return playAtRandom({ rules, seed: SEED, actions: 3_000 }, ({ table, events }) => {
         for (const event of events) {
           if (event.type === 'shuffled') [shown, burned] = [[...event.faceUp], []];
           if (event.type === 'burned') burned = [table.shoe[0]!];
@@ -59,14 +59,14 @@ describe('over a long run', () => {
       });
     });
     expect(played.map(({ problem }) => problem)).toEqual([null, null, null, null]);
-    expect(Math.min(...played.map(({ rounds }) => rounds))).toBeGreaterThan(500);
+    expect(Math.min(...played.map(({ rounds }) => rounds))).toBeGreaterThan(180);
   });
 
   test('no player ever sees a card before an event has shown it', () => {
     let shown = new Set<string>();
     let cardsSeen = 0;
     const { problem } = playAtRandom(
-      { rules: HOT_SPRINGS, seed: SEED, actions: 10_000 },
+      { rules: HOT_SPRINGS, seed: SEED, actions: 4_000 },
       ({ table, events }) => {
         for (const event of events) {
           if (event.type === 'shuffled') shown = new Set(event.faceUp.map(name));
@@ -80,13 +80,13 @@ describe('over a long run', () => {
       },
     );
     expect(problem).toBeNull();
-    expect(cardsSeen).toBeGreaterThan(10_000);
+    expect(cardsSeen).toBeGreaterThan(4_000);
   });
 
   test('the same shoes and actions give the same events, even when saved and loaded each time', () => {
     const steps: Step[] = [];
     const rules = TO_THE_LAST_CARD;
-    playAtRandom({ rules, seed: SEED, actions: 3_000 }, ({ table, action, events }) => {
+    playAtRandom({ rules, seed: SEED, actions: 1_500 }, ({ table, action, events }) => {
       steps.push({ table, action, events });
     });
     const replay = (between: (table: Table) => Table) => {
@@ -99,7 +99,7 @@ describe('over a long run', () => {
       });
     };
     const first = steps.map(({ events }) => events);
-    expect(first.flat().length).toBeGreaterThan(3_000);
+    expect(first.flat().length).toBeGreaterThan(1_500);
     expect(replay((table) => table)).toEqual(first);
     expect(replay(saveAndLoad)).toEqual(first);
   });

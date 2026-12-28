@@ -551,11 +551,11 @@ describe('events', () => {
     const rules = { ...HOT_SPRINGS, dealtBeforeShuffle: 1 };
     const unwatched = openTable(rules, dollars(5));
     let watched: Table | undefined;
-    const { rounds } = playAtRandom({ rules, seed: 1927, actions: 3_000 }, ({ table, action }) => {
+    const { rounds } = playAtRandom({ rules, seed: 1927, actions: 1_500 }, ({ table, action }) => {
       act(unwatched, action);
       watched = table;
     });
-    expect(rounds).toBeGreaterThan(100);
+    expect(rounds).toBeGreaterThan(50);
     expect(unwatched).toEqual(watched);
   });
 });

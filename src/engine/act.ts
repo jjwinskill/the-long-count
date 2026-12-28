@@ -11,8 +11,8 @@ import type { Play, Result, Watch } from './events.ts';
  *
  * An action the rules forbid changes nothing, and the reason comes back. Null means it was done.
  *
- * `watch` is told everything that happens. Leave it out and the events are never made, which is
- * what lets the simulator play the same rules at full speed.
+ * `watch` is told everything that happens, and must not call `act` itself. Leave it out and the
+ * events are never made, which is what lets the simulator play the same rules at full speed.
  */
 export function act(table: Table, action: Action, watch?: Watch): Refusal | null {
   const refusal = whyNot(table, action);
@@ -221,13 +221,15 @@ function playHands(table: Table, watch?: Watch): boolean {
         if (!dealToHand(table, index, place, watch)) return false;
         hand.cardOwed = false;
       }
-      if (hasAChoice(seat, hand)) {
+      if (isBlackjack(seat, hand)) {
+        settle(table, index, place, 'blackjack', watch);
+      } else if (hasAChoice(seat, hand)) {
         table.waitingFor = 'play';
         return false;
+      } else if (total(hand.cards) > 21) {
+        settle(table, index, place, 'bust', watch);
       }
       hand.finished = true;
-      if (total(hand.cards) > 21) settle(table, index, place, 'bust', watch);
-      else if (isBlackjack(seat, hand)) settle(table, index, place, 'blackjack', watch);
     }
   }
   return true;
