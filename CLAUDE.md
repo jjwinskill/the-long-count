@@ -10,6 +10,7 @@ A browser game that teaches card counting at blackjack through a noir story set 
 | What did the owner decide? | `docs/decisions.md` (wins over every other file) |
 | What's next, and what counts as done? | `docs/plan.md` |
 | How does the overnight build run? | `docs/orchestrator.md` |
+| How do I set up, run checks and add code or tests? | `docs/development.md` |
 | Which word do we use? | `GLOSSARY.md` |
 | Why is it built this way? | `docs/adr/` |
 | Is this number or fact right? | `docs/research/` |

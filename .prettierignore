@@ -1,0 +1,4 @@
+# Documents are written by hand, and the orchestrator edits them straight on main.
+*.md
+docs/
+package-lock.json

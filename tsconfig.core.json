@@ -1,0 +1,13 @@
+{
+  // The core folders get the language and nothing else: no browser, no Node.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.core.tsbuildinfo",
+    "lib": ["ES2024"],
+    "types": [],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext"
+  },
+  "include": ["src/engine", "src/counting", "src/progress", "src/heat"],
+  "exclude": ["**/*.test.ts"]
+}
