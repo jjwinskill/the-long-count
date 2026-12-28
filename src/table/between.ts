@@ -43,7 +43,7 @@ function moved({ before, after, event }: Change, part: number, stage: Stage): Th
   for (const thing of after.values()) {
     const old = before.get(thing.key);
     if (!old) {
-      things.push(enter(thing, part, stage));
+      things.push(waitsForCard(thing, event) ? { ...thing, alpha: 0 } : enter(thing, part, stage));
       continue;
     }
     things.push(
@@ -99,10 +99,12 @@ function sweeping(leaving: readonly Thing[], part: number) {
 
 function sweepUp(thing: Thing, sweep: Sweep, event: TableEvent, stage: Stage): Thing {
   const { part, packet } = sweep;
+  const look = part > 0 ? withoutTag(thing.look) : thing.look;
   const tray = topOfTray(stage, event.type === 'round-over' ? event.discards : 0);
   const squared = approach(thing, { ...packet, size: thing.size }, easing(part / 0.35));
   return {
     ...thing,
+    look,
     ...approach(squared, { ...tray, angle: 0 }, easing((part - 0.22) / 0.78)),
     dim: thing.dim * (1 - easing(part / 0.4)),
     faceUp: thing.faceUp * (1 - easing((part - 0.05) / 0.4)),
@@ -123,7 +125,7 @@ function move(old: Thing, thing: Thing, part: number, event: TableEvent): Thing 
   const at = slowing(part);
   const turning = old.faceUp !== thing.faceUp;
   const changed = old.look !== thing.look && part >= changesAt(event);
-  const look = turning || changed ? thing.look : old.look;
+  const look = turning ? withoutTag(thing.look) : changed ? thing.look : old.look;
   const peeking = event.type === 'dealer-checked' && old.look.type === 'card' && !old.look.card;
   const lift = turning ? arc(part) * 0.7 : peeking ? arc(part) * 0.3 : 0;
   const inHand = event.type === 'shuffled' && thing.key === 'deck' && part < 0.97;
@@ -147,6 +149,16 @@ function changesAt(event: TableEvent): number {
   return 'card' in event ? 1 : 0.5;
 }
 
+/** Whether this would give a card away before it has landed. */
+function waitsForCard({ look }: Thing, event: TableEvent): boolean {
+  return look.type === 'label' && changesAt(event) === 1;
+}
+
+/** A card's value is only written on it once it has landed. */
+function withoutTag(look: Look): Look {
+  return look.type === 'card' && look.tag ? { ...look, tag: null } : look;
+}
+
 function enter(thing: Thing, part: number, stage: Stage): Thing {
   const { shoe, rack } = stage.layout;
   switch (thing.look.type) {
@@ -154,6 +166,7 @@ function enter(thing: Thing, part: number, stage: Stage): Thing {
       const at = slowing(part);
       return {
         ...thing,
+        look: withoutTag(thing.look),
         x: mix(shoe.at.x, thing.x, at),
         y: mix(shoe.at.y, thing.y, at),
         angle: mix(shoe.angle, thing.angle, at),
@@ -227,7 +240,7 @@ function burnCard(part: number, stage: Stage): Thing {
   const to = topOfTray(stage, 1);
   const at = easing(part);
   return {
-    ...blank('burn', { type: 'card', card: null }, 800),
+    ...blank('burn', { type: 'card', card: null, tag: null }, 800),
     x: mix(shoe.at.x, to.x, at),
     y: mix(shoe.at.y, to.y, at),
     angle: mix(shoe.angle, 0, at),
@@ -321,12 +334,21 @@ function faded({ before, after, event }: Change, part: number, stage: Stage): Th
   for (const thing of before.values()) {
     const next = after.get(thing.key);
     if (next && isStill(thing, next)) continue;
+    if (waitsForCard(thing, event)) {
+      things.push(thing);
+      continue;
+    }
     // One key can only be in one place, so the one that's going gets a name of its own.
     things.push({ ...thing, key: `${thing.key}-going`, alpha: thing.alpha * going });
   }
   for (const thing of after.values()) {
     const old = before.get(thing.key);
-    things.push(old && isStill(old, thing) ? thing : { ...thing, alpha: thing.alpha * coming });
+    if (old && isStill(old, thing)) {
+      things.push(thing);
+    } else if (!waitsForCard(thing, event)) {
+      const look = withoutTag(thing.look);
+      things.push({ ...thing, look, alpha: thing.alpha * coming });
+    }
   }
   if (event.type === 'shuffled') {
     things.push(...shuffling(new Map(), 0.5, stage).filter(({ look }) => look.type === 'label'));

@@ -453,11 +453,12 @@ test('nothing ever covers a face', async ({ page }, info) => {
     ? [info.project.use.viewport!, { width: 667, height: 375 }]
     : [info.project.use.viewport!, { width: 1024, height: 700 }];
   await page.goto('?scene=list');
-  const scenes = await page
-    .locator('a[href^="?scene="]')
-    .evaluateAll((links) =>
-      links.map((link) => link.getAttribute('href')!.slice('?scene='.length)),
-    );
+  const links = page.locator('a[href^="?scene="]');
+  // Reading them doesn't wait for the story to load, and then there'd be nothing to look at.
+  await expect(links.first()).toBeVisible();
+  const scenes = await links.evaluateAll((all) =>
+    all.map((link) => link.getAttribute('href')!.slice('?scene='.length)),
+  );
   for (const scene of scenes.filter(
     (id) => !['title', 'name', 'outlines', 'people', 'places'].includes(id),
   )) {

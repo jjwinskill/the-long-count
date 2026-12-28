@@ -4,6 +4,7 @@ import { gradeAll, gradesOf, type Grades } from './grades.ts';
 import { findLevel, LEVELS } from './levels.ts';
 import { barePass, cashAfterMontage, topGrades } from './montage.ts';
 import { taughtBy, type Skill } from './player.ts';
+import { seededRandom, type RandomSource } from '../../src/engine/shuffle.ts';
 import type { Cents } from '../../src/engine/money.ts';
 
 /**
@@ -110,7 +111,7 @@ export function playTries(options: TriesOptions): Tries {
   const ends: Tries = { cash: [], rounds: [], passed: [] };
   for (let one = 0; one < tries; one++) {
     const game = new SimulatedGame(setting, skill, cash, seed + one);
-    const card = gradedAs === undefined ? null : gradeAll(gradedAs);
+    const card = gradedAs === undefined ? null : gradeAll(gradedAs, moments(seed + one));
     let rounds = 0;
     while (rounds < mostRounds && !game.broke && game.seat.cash < goal) {
       game.playRound(card?.watch);
@@ -121,6 +122,11 @@ export function playTries(options: TriesOptions): Tries {
     ends.rounds.push(rounds);
   }
   return ends;
+}
+
+/** The moments of the count checks, by numbers that no game takes its cards or its slips from. */
+function moments(seed: number): RandomSource {
+  return seededRandom(-1 - seed);
 }
 
 export interface GradedOptions {
@@ -135,7 +141,7 @@ export function playGraded({ level: number, skill, tries, seed }: GradedOptions)
   const level = findLevel(number);
   return Array.from({ length: tries }, (_, one) => {
     const game = new SimulatedGame(level, skill, ENDLESS, seed + one);
-    const { watch, grades } = gradeAll(number);
+    const { watch, grades } = gradeAll(number, moments(seed + one));
     for (let round = 0; round < level.hands; round++) game.playRound(watch);
     return grades;
   });

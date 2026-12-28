@@ -117,6 +117,24 @@ describe('playing events back', () => {
     expect(seen).toEqual([0, 1, 2, 3]);
   });
 
+  test('it says once each time it starts to wait for a tap, and never at another pace', () => {
+    const waits = (pace: Pace) => {
+      const playback = new Playback(pace);
+      const heard = record(playback);
+      const cardsThen: number[] = [];
+      const cards = () => heard.shown.filter((event) => 'card' in event).length;
+      playback.listen({ waiting: () => cardsThen.push(cards()) });
+      playback.add(aRound());
+      for (let tap = 0; tap < 4; tap++) {
+        for (let frame = 0; frame < 500; frame++) playback.advance(16);
+        playback.tap();
+      }
+      return cardsThen;
+    };
+    expect(waits('tap')).toEqual([0, 1, 2, 3]);
+    expect(waits('slow')).toEqual([]);
+  });
+
   test('leaving the slowest pace lets the cards come by themselves', () => {
     const playback = new Playback('tap');
     const heard = record(playback);

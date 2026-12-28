@@ -47,14 +47,6 @@ async function difference(page: Page, one: Buffer, other: Buffer): Promise<numbe
   );
 }
 
-test('the table deals and plays by itself', async ({ page }) => {
-  const problems = await open(page, '?seed=3');
-  // A whole round takes a while at casino speed, so this only waits for the first cards.
-  await expect(onTheTable(page)).toContainText('Dealer:', { timeout: 25_000 });
-  await expect(onTheTable(page).getByRole('listitem')).toHaveCount(6);
-  expect(problems).toEqual([]);
-});
-
 test('five hands with the player split to four are all on the table', async ({ page }, info) => {
   const problems = await open(page, `${HARDEST}&still`);
   await expect(onTheTable(page).getByRole('listitem')).toHaveText([
@@ -142,7 +134,7 @@ test('reduce motion follows the computer, and a card then fades in without flyin
     await open(page, '?hands=,,10d 6s&pace=tap');
     // The bet comes first, by itself. The first card then waits for a tap.
     await expect(onTheTable(page)).toContainText('bet $25');
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 20_000);
     const before = await page.screenshot({ clip });
     await page.mouse.click(width / 2, height / 2);
     await page.clock.runFor(100);

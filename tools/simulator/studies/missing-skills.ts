@@ -23,13 +23,14 @@ export const missingSkills: Study = {
         const cards = await bench.graded({ level, skill, tries: bench.many(20_000, 50) });
         const { shares, passed } = gradesOf(level, cards);
         const shown = (one: number | null) => (one === null ? '' : `${(100 * one).toFixed(1)}%`);
-        const right = (which: 'runningCounts' | 'trueCounts') =>
+        const right = (which: 'runningCounts' | 'trueCounts' | 'decksLeft') =>
           shown(shareRight(cards.map((card) => card[which])));
         rows.push([
           name,
           String(level),
           right('runningCounts'),
           right('trueCounts'),
+          right('decksLeft'),
           shown(shares.bets),
           shown(shares.plays),
           chance(passed, cards.length),
@@ -42,6 +43,7 @@ export const missingSkills: Study = {
         'Level',
         'Running counts right',
         'True counts right',
+        'Decks left right',
         'Bets right',
         'Plays right, insurance included',
         'Passes',

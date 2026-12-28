@@ -9,6 +9,7 @@ import {
   chooseBet,
   chooseInsurance,
   choosePlay,
+  decksLeftFor,
   trueCountFor,
   type Skill,
 } from './player.ts';
@@ -101,6 +102,11 @@ export class SimulatedGame {
   /** The true count the player works out right now. */
   get thinksTrue(): number {
     return trueCountFor(this.skill, this.thinks, this.table.shoe.length - this.table.next);
+  }
+
+  /** How many decks the player would say are left right now. */
+  get thinksDecks(): number {
+    return decksLeftFor(this.skill, this.table.shoe.length - this.table.next);
   }
 
   /** Shuffles if it's time to. `playRound` does it too, so this is for looking before the bet. */

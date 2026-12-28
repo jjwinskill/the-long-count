@@ -6,6 +6,7 @@ import { houseEdge, houseEdgeOfTheRest } from './studies/house-edge.ts';
 import { lastNight, openingMontage } from './studies/last-night.ts';
 import { missingSkills } from './studies/missing-skills.ts';
 import { oneChart, towns } from './studies/towns.ts';
+import { trueCounts } from './studies/true-counts.ts';
 
 /** In the order they're reported in. */
 export const STUDIES: readonly Study[] = [
@@ -23,6 +24,7 @@ export const STUDIES: readonly Study[] = [
   openingMontage,
   lastNight,
   missingSkills,
+  trueCounts,
 ];
 
 export function runStudy(study: Study, crew: Workers, size: Size): Promise<string> {

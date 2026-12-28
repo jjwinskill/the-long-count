@@ -8,6 +8,10 @@ The words of blackjack and card counting as this game uses them, plus the few te
 The one counting system the game teaches: 2 to 6 count +1, 7 to 9 count 0, and tens, face cards and aces count −1.
 _Avoid_: the system, plus-minus
 
+**Card value**:
+What one card adds to the count in Hi-Lo: +1, 0 or −1.
+_Avoid_: worth, which is a card's points at blackjack; tag
+
 **Running count**:
 The sum of the Hi-Lo values of every card seen since the last shuffle.
 _Avoid_: "the count" on its own, once the true count has been introduced
@@ -101,9 +105,21 @@ _Avoid_: tutorial (reserved for a possible later "how to play blackjack" introdu
 Help shown on the table that a player loses as they improve: card values, running count, true count, bet advice or play advice.
 _Avoid_: training wheel, hint, assist
 
+**On request**:
+An aid that shows only when the player asks for it, and stays until their next move. Each request costs something on the report card.
+_Avoid_: hint button, reveal
+
 **Count check**:
-A moment when the game asks the player for the count.
+A moment between hands when the game asks the player for the running count, the true count or the decks left.
 _Avoid_: quiz, test
+
+**Replay**:
+The cards again after a wrong count, one at a time with the running count beside each, from the last moment the player had it right.
+_Avoid_: recap, review
+
+**Sitting**:
+One player at one table, from sitting down to leaving it, however many hands that is.
+_Avoid_: session, which is a step of building the game
 
 **Ejection**:
 Being thrown out of a gambling room for counting.

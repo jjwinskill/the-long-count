@@ -8,6 +8,8 @@ export interface Listener {
   shown?(event: TableEvent): void;
   /** Everything that has happened at the table is on the screen. */
   caughtUp?(): void;
+  /** At the slowest pace: nothing more happens until the player taps. Heard once for each wait. */
+  waiting?(): void;
 }
 
 /**
@@ -24,6 +26,8 @@ export class Playback {
   #now: TableEvent | null = null;
   #before: TableEvent | null = null;
   #phase: 'wait' | 'move' | 'rest' = 'wait';
+  /** Whether everyone has heard that it's waiting for a tap. */
+  #saidWaiting = false;
   /** How much of this phase is done, from 0 to 1, so that a new pace can take over halfway. */
   #part = 0;
 
@@ -69,7 +73,12 @@ export class Playback {
     let left = milliseconds;
     for (;;) {
       if (!this.#now && !this.#take()) return;
-      if (this.isWaitingForTap) return;
+      if (this.isWaitingForTap) {
+        if (this.#saidWaiting) return;
+        this.#saidWaiting = true;
+        for (const listener of [...this.#listeners]) listener.waiting?.();
+        return;
+      }
       const length = this.#length();
       const needed = (1 - this.#part) * length;
       if (left < needed) {
@@ -114,6 +123,7 @@ export class Playback {
   #next(): void {
     const event = this.#now!;
     this.#part = 0;
+    this.#saidWaiting = false;
     if (this.#phase === 'wait') {
       this.#phase = 'move';
       for (const listener of [...this.#listeners]) listener.started?.(event);

@@ -5,6 +5,12 @@
   overflow: hidden;
 }
 
+/* Clear of the notch, on a phone that has one. */
+.table {
+  left: env(safe-area-inset-left, 0);
+  right: env(safe-area-inset-right, 0);
+}
+
 /* Read out, but not seen: the picture already shows it. */
 .table-words {
   position: absolute;

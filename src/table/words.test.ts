@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { LAS_VEGAS } from '../engine/rules.ts';
 import { Game, type Setup } from '../engine/testing/game.ts';
 import type { Play } from '../engine/events.ts';
+import { describe as describeTable } from './describe.ts';
 import { nothingShown, show, type Shown } from './shown.ts';
 import { betText, dealerText, handText } from './words.ts';
 
@@ -59,4 +60,15 @@ describe('what the labels say', () => {
     expect(dealerText(shownAfter(setup).dealer)).toBe('');
     expect(dealerText(shownAfter(setup, 'stand').dealer)).toBe('26 Bust');
   });
+});
+
+test('what each card counts is said too, when that aid is on', () => {
+  const { events } = new Game(LAS_VEGAS, { hands: ['5 8'], dealer: 'A 10' });
+  const shown = nothingShown();
+  for (const event of events) show(shown, event);
+  expect(describeTable(shown)[0]).toBe('Dealer: ace of spades, a face-down card');
+  expect(describeTable(shown, true)).toEqual([
+    'Dealer: ace of spades (−1), a face-down card',
+    'Seat 1: 5 of spades (+1), 8 of spades (0); 13, insurance?; bet $10',
+  ]);
 });

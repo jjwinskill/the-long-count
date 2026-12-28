@@ -2,15 +2,16 @@ import type { Card } from '../engine/card.ts';
 import type { Cents } from '../engine/money.ts';
 import type { Rules } from '../engine/rules.ts';
 import { corners, type Box, type Point } from './geometry.ts';
-import { placeDealer, placeSeat, type Layout } from './layout.ts';
-import type { Shown, ShownHand } from './shown.ts';
+import { placeDealer, placeSeat, type Layout, type TagPlace } from './layout.ts';
+import type { Shown, ShownCard, ShownHand } from './shown.ts';
 import { betText, dealerText, handText } from './words.ts';
 
 /** How a label is drawn. The words always say it too, so color is never the only sign. */
 export type Tone = 'total' | 'turn' | 'won' | 'lost' | 'even' | 'money' | 'notice';
 
 export type Look =
-  | { type: 'card'; card: Card | null }
+  /** `tag` is where its value is written on it, when that aid is on. */
+  | { type: 'card'; card: Card | null; tag: TagPlace | null }
   /** `height` is how high the pile may get. */
   | { type: 'chips'; amount: Cents; height: number }
   | { type: 'label'; text: string; tone: Tone; w: number; h: number }
@@ -60,8 +61,13 @@ export function inABox(decks: Rules['decks']): boolean {
   return decks > 2;
 }
 
-/** Everything on the table, at rest. */
-export function sceneOf(shown: Shown, layout: Layout, decks: Rules['decks']): Scene {
+/** Everything on the table, at rest. With `cardValues`, what each card counts is written on it. */
+export function sceneOf(
+  shown: Shown,
+  layout: Layout,
+  decks: Rules['decks'],
+  cardValues = false,
+): Scene {
   const scene = new Map<string, Thing>();
   const add = (key: string, look: Look, at: Point & Partial<Thing>, size: number, z: number) => {
     const { x, y, angle = 0, dim = 0, hand = '', owner = null } = at;
@@ -69,6 +75,19 @@ export function sceneOf(shown: Shown, layout: Layout, decks: Rules['decks']): Sc
     const still = { alpha: 1, lift: 0, faceUp };
     scene.set(key, { key, look, x, y, angle, size, z, dim, hand, owner, ...still });
   };
+  const addCard = (
+    { key, card }: ShownCard,
+    at: Box & Partial<Thing>,
+    order: number,
+    tag: TagPlace | null,
+  ) =>
+    add(
+      `card-${key}`,
+      { type: 'card', card, tag: cardValues && card ? tag : null },
+      at,
+      at.w,
+      100 + order,
+    );
   const label = (key: string, text: string, tone: Tone, { w, h, ...at }: Box) => {
     if (text) add(key, { type: 'label', text, tone, w, h }, at, w, 500);
   };
@@ -86,10 +105,8 @@ export function sceneOf(shown: Shown, layout: Layout, decks: Rules['decks']): Sc
   }
 
   const house = placeDealer(layout, shown.dealer.length);
-  shown.dealer.forEach(({ key, card }, order) => {
-    const box = house.cards[order]!;
-    const at = { ...box, hand: 'dealer' };
-    add(`card-${key}`, { type: 'card', card }, at, box.w, 100 + order);
+  shown.dealer.forEach((card, order) => {
+    addCard(card, { ...house.cards[order]!, hand: 'dealer' }, order, 'below');
   });
   label('total-dealer', dealerText(shown.dealer), 'total', house.total);
 
@@ -106,14 +123,13 @@ export function sceneOf(shown: Shown, layout: Layout, decks: Rules['decks']): Sc
     const owner = { edge: place.edge, way: place.way };
 
     hands.forEach((hand, at) => {
-      const { cards, total, money, chip, pileHeight, piles: spots } = place.hands[at]!;
+      const { cards, tags, total, money, chip, pileHeight, piles: spots } = place.hands[at]!;
       const out = hand.result === 'bust' || hand.result === 'lose';
       const itsTurn = shown.turn?.seat === index && shown.turn.hand === at;
       const dim = out ? DIMMED : itsTurn ? LIT : 0;
-      hand.cards.forEach(({ key, card }, order) => {
-        const box = cards[order]!;
-        const spot = { ...box, dim, hand: String(hand.key) };
-        add(`card-${key}`, { type: 'card', card }, spot, box.w, 100 + order);
+      hand.cards.forEach((card, order) => {
+        const spot = { ...cards[order]!, dim, hand: String(hand.key) };
+        addCard(card, spot, order, tags[order]!);
       });
       piles[at]!.forEach(({ name, amount }, pile) => {
         const spot = { ...spots[pile]!, owner };

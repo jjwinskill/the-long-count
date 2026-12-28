@@ -1,10 +1,12 @@
 import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
+import { hiLoValue } from '../counting/hi-lo.ts';
 import { chipsFor } from './chips.ts';
 import { CHIP_THICKNESS } from './draw/chip.ts';
 import { drawLabel, LABEL_MARGIN } from './draw/label.ts';
 import { CARD_SHADOW, CHIP_SHADOW } from './draw/soft.ts';
 import { TRAY_MARGIN } from './draw/tray.ts';
-import { CARD_HEIGHT, type Layout } from './layout.ts';
+import { turn } from './geometry.ts';
+import { CARD_HEIGHT, TAGS, type Layout } from './layout.ts';
 import { brightness, lampColor } from './light.ts';
 import type { Pictures } from './pictures.ts';
 import type { Look, Thing } from './scene.ts';
@@ -63,13 +65,14 @@ class CardNode implements Node {
   readonly container = new Container();
   readonly #shadow: Sprite;
   readonly #front: Sprite;
+  readonly #tag = new Sprite({ anchor: 0.5, visible: false });
   readonly #kit: Kit;
 
   constructor(kit: Kit) {
     this.#kit = kit;
     this.#shadow = new Sprite({ texture: kit.pictures.cardShadow, anchor: 0.5 });
     this.#front = new Sprite({ texture: kit.pictures.back, anchor: 0.5 });
-    this.container.addChild(this.#shadow, this.#front);
+    this.container.addChild(this.#shadow, this.#front, this.#tag);
   }
 
   update(thing: Thing): void {
@@ -91,6 +94,21 @@ class CardNode implements Node {
     shadow.setSize(width * CARD_SHADOW * (1 + lift * 0.1), height * CARD_SHADOW * (1 + lift * 0.1));
     shadow.angle = angle;
     shadow.alpha = alpha * (0.72 - lift * 0.36);
+    this.#showTag(thing, look);
+  }
+
+  #showTag({ size, angle, alpha }: Thing, { card, tag }: Extract<Look, { type: 'card' }>): void {
+    const sprite = this.#tag;
+    sprite.visible = card !== null && tag !== null;
+    if (!card || !tag) return;
+    const { x, y, w, h } = TAGS[tag];
+    const from = { x: x + w / 2 - 0.5, y: y + h / 2 - CARD_HEIGHT / 2 };
+    const at = turn(from, angle);
+    sprite.texture = this.#kit.pictures.tag(hiLoValue(card.rank), tag);
+    sprite.setSize(w * size, h * size);
+    sprite.position.set(at.x * size, at.y * size);
+    sprite.angle = angle;
+    sprite.alpha = alpha;
   }
 }
 

@@ -7,20 +7,21 @@ import { DESKTOP, PHONE, type Layout } from './layout.ts';
 import { sceneOf, type Scene, type Thing } from './scene.ts';
 import { nothingShown, show } from './shown.ts';
 
-const known = new Map<Layout, Change[]>();
+const known = new Map<string, Change[]>();
 
 /** Every change of a long game that has some of everything in it. Worked out once a layout. */
-function changes(layout: Layout): Change[] {
-  const found = known.get(layout) ?? [];
+function changes(layout: Layout, cardValues = false): Change[] {
+  const name = `${layout.name} ${cardValues}`;
+  const found = known.get(name) ?? [];
   if (found.length > 0) return found;
-  known.set(layout, found);
+  known.set(name, found);
   for (const rules of [LAS_VEGAS, HOT_SPRINGS]) {
     const shown = nothingShown();
-    let before: Scene = sceneOf(shown, layout, rules.decks);
+    let before: Scene = sceneOf(shown, layout, rules.decks, cardValues);
     playAtRandom({ rules, seed: 9, actions: 700 }, ({ events }) => {
       for (const event of events) {
         show(shown, event);
-        const after = sceneOf(shown, layout, rules.decks);
+        const after = sceneOf(shown, layout, rules.decks, cardValues);
         found.push({ before, after, event });
         before = after;
       }
@@ -156,6 +157,34 @@ describe('from one moment to the next', () => {
     expect(Math.hypot(card(0.001).x - at.x, card(0.001).y - at.y)).toBeLessThan(5);
     expect(card(0.001).faceUp).toBe(0);
     expect(card(0.999).faceUp).toBe(1);
+  });
+
+  test('no total and no card value is there before the card it belongs to has landed', () => {
+    const early: string[] = [];
+    let checked = 0;
+    const words = (things: Iterable<Thing>) =>
+      [...things]
+        .flatMap(({ look, alpha }) => (look.type === 'label' && alpha > 0 ? [look.text] : []))
+        .toSorted()
+        .join(', ');
+    const tags = (things: Iterable<Thing>) =>
+      [...things].filter(({ look, alpha }) => look.type === 'card' && look.tag && alpha > 0).length;
+    for (const change of changes(PHONE, true)) {
+      if (!('card' in change.event)) continue;
+      checked += 1;
+      for (const reduceMotion of [true, false]) {
+        const stage = { layout: PHONE, decks: 4, reduceMotion } as const;
+        for (const part of PARTS) {
+          const now = between(change, part, stage);
+          if (words(now) !== words(change.before.values())) early.push(`${words(now)} at ${part}`);
+          if (tags(now) > tags(change.before.values())) early.push(`a value at ${part}`);
+        }
+        const landed = between(change, 1, stage);
+        if (tags(landed) !== tags(change.before.values()) + 1) early.push('no value on landing');
+      }
+    }
+    expect(early.slice(0, 5)).toEqual([]);
+    expect(checked).toBeGreaterThan(500);
   });
 
   test('the face-down card shows nothing until it is turned over', () => {

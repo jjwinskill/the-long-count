@@ -378,8 +378,8 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 | The smallest bet always | 70.6 ± 0.5% | 0.2 ± 0.0% | 969 | 386 to 2,015 | 1,454 | 1 in 40,000 | 88.6 ± 0.3% |
 | 8 at every count | 69.3 ± 0.5% | 0 in 40,000 | 20 | 9 to 39 | 28 | 64.5 ± 0.5% | 0.1 ± 0.0% |
 | Four steps, but the chart alone | 75.1 ± 0.4% | 39.7 ± 0.5% | 163 | 69 to 336 | 245 | 8.7 ± 0.3% | 42.6 ± 0.5% |
-| Four steps, but misses 1 card in 100 | 75.9 ± 0.4% | 4.0 ± 0.2% | 159 | 69 to 332 | 242 | 8.8 ± 0.3% | 42.1 ± 0.5% |
-| Four steps, but never divides | 73.9 ± 0.4% | 0.3 ± 0.1% | 72 | 32 to 145 | 107 | 23.7 ± 0.4% | 15.2 ± 0.4% |
+| Four steps, but misses 1 card in 100 | 75.8 ± 0.4% | 2.6 ± 0.2% | 159 | 69 to 334 | 243 | 8.8 ± 0.3% | 42.3 ± 0.5% |
+| Four steps, but never divides | 73.9 ± 0.4% | 1.4 ± 0.1% | 72 | 32 to 145 | 107 | 23.7 ± 0.4% | 15.2 ± 0.4% |
 
 **Four steps, with other numbers of players at the table**
 
@@ -402,48 +402,83 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 
 ## Players who are missing a skill
 
-20,000 visits to each level, asked and graded as the design says. Counts are asked for at the level's own pace, and always before a shuffle from level 4. From level 6, it's the true count when dividing changes the answer. After a wrong answer the player has seen the cards again, and carries on from the right count. An insurance answer counts as a play.
+20,000 visits to each level, asked and graded by the game's own count checks and grades. Counts are asked for at the level's own pace, at random moments from level 6, and always before a shuffle from level 4. In levels 6 and 7 the true count is also asked for after every hand where dividing changes the answer, and from level 7 some checks ask for the decks left. After a wrong count the player has seen the cards again, and carries on from the right one. An insurance answer counts as a play.
 
 `npm run simulate missing-skills -- --write`
 
 <!-- missing-skills -->
 
-| Player | Level | Running counts right | True counts right | Bets right | Plays right, insurance included | Passes |
-| --- | --- | --- | --- | --- | --- | --- |
-| Everything right | 3 | 100.0% |  |  | 100.0% | 20,000 in 20,000 |
-| Everything right | 4 | 100.0% |  |  | 100.0% | 20,000 in 20,000 |
-| Everything right | 5 | 100.0% |  | 100.0% | 100.0% | 20,000 in 20,000 |
-| Everything right | 6 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
-| Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
-| Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
-| Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
-| Misses 1 card in 100 | 3 | 93.9% |  |  | 100.0% | 19,992 in 20,000 |
-| Misses 1 card in 100 | 4 | 92.0% |  |  | 100.0% | 79.1 ± 0.6% |
-| Misses 1 card in 100 | 5 | 88.6% |  | 99.6% | 100.0% | 39.4 ± 0.7% |
-| Misses 1 card in 100 | 6 | 82.9% | 99.4% | 99.7% | 100.0% | 16.7 ± 0.5% |
-| Misses 1 card in 100 | 7 | 78.0% | 99.0% | 99.5% | 100.0% | 8.7 ± 0.4% |
-| Misses 1 card in 100 | 8 | 76.4% | 84.7% | 99.4% | 99.9% | 3.0 ± 0.2% |
-| Misses 1 card in 100 | 9 | 64.4% | 87.7% | 99.4% | 99.9% | 1.0 ± 0.1% |
-| Never raises the bet | 5 | 100.0% |  | 73.1% | 100.0% | 7.5 ± 0.4% |
-| Never raises the bet | 6 | 100.0% | 100.0% | 80.4% | 100.0% | 34.0 ± 0.7% |
-| Never raises the bet | 7 | 100.0% | 100.0% | 81.2% | 100.0% | 36.1 ± 0.7% |
-| Never raises the bet | 8 | 100.0% | 100.0% | 80.0% | 100.0% | 1.5 ± 0.2% |
-| Never raises the bet | 9 | 100.0% | 100.0% | 82.5% | 100.0% | 8.8 ± 0.4% |
-| Never divides | 6 | 100.0% | 0.0% | 98.4% | 100.0% | 97.0 ± 0.2% |
-| Never divides | 7 | 100.0% | 0.0% | 98.1% | 100.0% | 99.2 ± 0.1% |
-| Never divides | 8 | 100.0% | 0.0% | 96.5% | 99.7% | 1 in 20,000 |
-| Never divides | 9 | 100.0% | 0.0% | 86.6% | 98.7% | 0 in 20,000 |
-| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 97.7% | 42.8 ± 0.7% |
-| Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 97.9% | 48.9 ± 0.7% |
+| Player | Level | Running counts right | True counts right | Decks left right | Bets right | Plays right, insurance included | Passes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Everything right | 3 | 100.0% |  |  |  | 100.0% | 20,000 in 20,000 |
+| Everything right | 4 | 100.0% |  |  |  | 100.0% | 20,000 in 20,000 |
+| Everything right | 5 | 100.0% |  |  | 100.0% | 100.0% | 20,000 in 20,000 |
+| Everything right | 6 | 100.0% | 100.0% |  | 100.0% | 100.0% | 20,000 in 20,000 |
+| Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
+| Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
+| Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
+| Misses 1 card in 100 | 3 | 93.9% |  |  |  | 100.0% | 19,992 in 20,000 |
+| Misses 1 card in 100 | 4 | 92.0% |  |  |  | 100.0% | 79.1 ± 0.6% |
+| Misses 1 card in 100 | 5 | 88.6% |  |  | 99.6% | 100.0% | 39.4 ± 0.7% |
+| Misses 1 card in 100 | 6 | 83.1% | 99.4% |  | 99.6% | 100.0% | 21.5 ± 0.6% |
+| Misses 1 card in 100 | 7 | 74.9% | 98.9% | 100.0% | 99.3% | 100.0% | 11.3 ± 0.4% |
+| Misses 1 card in 100 | 8 | 74.9% | 78.9% | 100.0% | 99.2% | 99.9% | 2.9 ± 0.2% |
+| Misses 1 card in 100 | 9 | 61.3% | 87.1% | 100.0% | 99.0% | 99.9% | 0.3 ± 0.1% |
+| Never raises the bet | 5 | 100.0% |  |  | 73.1% | 100.0% | 7.5 ± 0.4% |
+| Never raises the bet | 6 | 100.0% | 100.0% |  | 80.4% | 100.0% | 34.0 ± 0.7% |
+| Never raises the bet | 7 | 100.0% | 100.0% | 100.0% | 81.2% | 100.0% | 36.1 ± 0.7% |
+| Never raises the bet | 8 | 100.0% | 100.0% | 100.0% | 80.0% | 100.0% | 1.5 ± 0.2% |
+| Never raises the bet | 9 | 100.0% | 100.0% | 100.0% | 82.5% | 100.0% | 8.8 ± 0.4% |
+| Never divides | 6 | 100.0% | 0.0% |  | 98.4% | 100.0% | 54.9 ± 0.7% |
+| Never divides | 7 | 100.0% | 0.0% | 100.0% | 98.1% | 100.0% | 54.6 ± 0.7% |
+| Never divides | 8 | 100.0% | 0.0% | 100.0% | 96.5% | 99.7% | 5.3 ± 0.3% |
+| Never divides | 9 | 100.0% | 0.0% | 100.0% | 86.6% | 98.7% | 0.4 ± 0.1% |
+| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.7% | 42.8 ± 0.7% |
+| Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.9% | 48.9 ± 0.7% |
 
 <!-- end of missing-skills -->
 
 - **Never raising the bet** still passes levels 6 and 7 one time in three.
-- **Never dividing** nearly always passes levels 6 and 7, even though every true count is wrong. They come up too rarely there to matter among the other checks. From level 8 it passed once in 20,000 tries, and at level 9 never.
+- **Never dividing** passes levels 6 and 7 a little more than half the time, even though every true count is wrong. Asking for them after every hand where they matter brought that down from 97% and 99%, and asking more often isn't possible. The next section has what would stop it. At level 8 it's 1 visit in 19, and at level 9 about 1 in 250.
 - **The chart alone** passes levels 8 and 9 nearly half the time.
-- **Counting has to be close to perfect.** Missing one card in 100 passes level 4 four times in five, level 6 one time in six, and level 9 one time in a hundred.
+- **Counting has to be close to perfect.** Missing one card in 100 passes level 4 four times in five, level 6 one time in five, and level 9 one time in 300.
 
-Session 8 has a box for the first and the third. Session 6's box makes sure that a player who never divides gets the true counts wrong, but that alone won't stop them from passing.
+Session 8 has a box for the first three.
+
+## Asking for the true count
+
+The true count is only asked for when a player who gives the running count instead would be wrong. In Reno that's rare, because about one deck is left most of the time, and then both counts are the same. So in levels 6 and 7 it's asked for after every such hand, on top of the level's other checks. From level 8 a true count has to be exact and by half decks, so dividing matters far more often, and only the ordinary checks ask. Where it matters, half of them ask for the true count and half for the running count. If it were all of them, being asked for the running count would mean that it's close to 0.
+
+20,000 visits for each row. The last column asks for one thing on top of the owner's pass marks: at least one true count was asked for, and at least half of them were right.
+
+`npm run simulate true-counts -- --write`
+
+<!-- true-counts -->
+
+| Player | Level | True counts asked for, in a visit | Visits without any | Of those, right | Passes | Passes, if half the true counts have to be right |
+| --- | --- | --- | --- | --- | --- | --- |
+| Everything right | 6 | 2.6 | 5.6 ± 0.3% | 100.0% | 20,000 in 20,000 | 94.4 ± 0.3% |
+| Everything right | 7 | 2.4 | 6.7 ± 0.4% | 100.0% | 20,000 in 20,000 | 93.3 ± 0.4% |
+| Everything right | 8 | 4.0 | 1.1 ± 0.1% | 100.0% | 20,000 in 20,000 | 98.9 ± 0.1% |
+| Everything right | 9 | 2.6 | 5.9 ± 0.3% | 100.0% | 20,000 in 20,000 | 94.2 ± 0.3% |
+| Gives the running count | 6 | 2.6 | 5.6 ± 0.3% | 0.0% | 55.9 ± 0.7% | 0 in 20,000 |
+| Gives the running count | 7 | 2.4 | 6.7 ± 0.4% | 0.0% | 55.0 ± 0.7% | 0 in 20,000 |
+| Gives the running count | 8 | 4.0 | 1.1 ± 0.1% | 0.0% | 5.1 ± 0.3% | 0 in 20,000 |
+| Gives the running count | 9 | 2.6 | 5.8 ± 0.3% | 0.0% | 0.4 ± 0.1% | 0 in 20,000 |
+| Gives the running count, and misses 1 card in 100 | 6 | 2.6 | 5.6 ± 0.3% | 5.0% | 2.9 ± 0.2% | 0.2 ± 0.1% |
+| Gives the running count, and misses 1 card in 100 | 7 | 2.4 | 6.7 ± 0.4% | 5.9% | 1.7 ± 0.2% | 0.1 ± 0.0% |
+| Gives the running count, and misses 1 card in 100 | 8 | 4.0 | 1.1 ± 0.1% | 4.0% | 0.1 ± 0.0% | 2 in 20,000 |
+| Gives the running count, and misses 1 card in 100 | 9 | 2.6 | 5.9 ± 0.3% | 4.8% | 0 in 20,000 | 0 in 20,000 |
+| Misses 1 card in 100 | 6 | 2.6 | 5.6 ± 0.3% | 99.4% | 21.6 ± 0.6% | 20.6 ± 0.6% |
+| Misses 1 card in 100 | 7 | 2.4 | 6.7 ± 0.4% | 98.8% | 11.6 ± 0.5% | 10.9 ± 0.4% |
+| Misses 1 card in 100 | 8 | 4.0 | 1.1 ± 0.1% | 79.0% | 3.2 ± 0.2% | 3.1 ± 0.2% |
+| Misses 1 card in 100 | 9 | 2.6 | 5.9 ± 0.3% | 87.4% | 0.4 ± 0.1% | 0.4 ± 0.1% |
+
+<!-- end of true-counts -->
+
+- **A player who gives the running count gets none of these checks right**, and 5 or 6 in 100 when they also miss a card now and then, because two mistakes sometimes cancel out.
+- **Among the other checks that isn't enough.** Two or three wrong answers in a visit of 25 to 27 checks leave them close to the 90% mark, so they still pass more than half the time.
+- **With a line of their own for true counts, they never pass**, and hardly anyone who divides is kept back by it. The few who are had no true count to answer: that's 1 visit in 15 to 18 at levels 6, 7 and 9, and 1 in 90 at level 8. So a visit has to go on until at least one has been asked for.
 
 ## How it was done
 

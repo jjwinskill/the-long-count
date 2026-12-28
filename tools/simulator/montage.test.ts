@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { dollars } from '../../src/engine/money.ts';
 import { HOT_SPRINGS, LAS_VEGAS, RENO, type Rules } from '../../src/engine/rules.ts';
+import { checksAt } from '../../src/progress/count-check.ts';
 import { findLevel, LAST_NIGHT, LEVELS, nextMinimum } from './levels.ts';
 import { barePass, cashAfterMontage, montagePays, topGrades } from './montage.ts';
 
@@ -90,7 +91,7 @@ describe('the levels', () => {
     expect(asks).toContain(
       '1 hand in 3 in level 6, 1 in 4 in levels 7 and 8, and 1 in 5 from level 9',
     );
-    expect(LEVELS.map(({ countCheckEvery }) => countCheckEvery)).toEqual([1, 1, 2, 3, 4, 4, 5]);
+    expect(LEVELS.map(({ level }) => checksAt(level)!.every)).toEqual([1, 1, 2, 3, 4, 4, 5]);
     const money = (cents: number) => `$${(cents / 100).toLocaleString('en-US')}`;
     const paid = rows('Money').map((cells) => cells.slice(1, 6));
     expect(paid.slice(1)).toEqual([

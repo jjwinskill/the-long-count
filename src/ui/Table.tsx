@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'rea
 import type { Rules } from '../engine/rules.ts';
 import { describe } from '../table/describe.ts';
 import type { Pace } from '../table/pace.ts';
+import type { Shown } from '../table/shown.ts';
 import { TableScreen } from '../table/table-screen.ts';
 import './Table.css';
 
@@ -11,23 +12,32 @@ interface TableProps {
   pace: Pace;
   /** Null follows the computer's own setting. */
   reduceMotion?: boolean | null;
+  /** Writes on every card what it counts. */
+  cardValues?: boolean;
+  /** Holds everything where it is. */
+  paused?: boolean;
   /** The table is on the page and ready for events. */
   onOpen: (screen: TableScreen) => void;
+  /** A tap on the table itself, and not on anything that's on top of it. */
+  onTap?: () => void;
   /** Whatever goes on top of the table. */
   children?: ReactNode;
 }
 
 /** The table, filling the space it's given, with what's on it written out for screen readers. */
-export function Table({ rules, pace, reduceMotion = null, onOpen, children }: TableProps) {
+export function Table(props: TableProps) {
+  const { rules, pace, reduceMotion = null, cardValues = false, paused = false } = props;
+  const { onOpen, onTap, children } = props;
   const host = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<TableScreen | null>(null);
-  const [lines, setLines] = useState<string[]>([]);
+  // A copy, because the screen's own is ahead of what has landed while a card is moving.
+  const [landed, setLanded] = useState<Shown | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
   const opened = useEffectEvent((open: TableScreen) => {
     open.setPace(pace);
     open.setReduceMotion(reduceMotion);
-    open.listen({ shown: () => setLines(describe(open.shown)) });
+    open.listen({ shown: () => setLanded(structuredClone(open.shown)) });
     setScreen(open);
     onOpen(open);
   });
@@ -53,7 +63,7 @@ export function Table({ rules, pace, reduceMotion = null, onOpen, children }: Ta
       gone = true;
       open?.destroy();
       setScreen(null);
-      setLines([]);
+      setLanded(null);
     };
   }, [rules]);
 
@@ -65,9 +75,19 @@ export function Table({ rules, pace, reduceMotion = null, onOpen, children }: Ta
     screen?.setReduceMotion(reduceMotion);
   }, [screen, reduceMotion]);
 
+  useEffect(() => {
+    screen?.setCardValues(cardValues);
+  }, [screen, cardValues]);
+
+  useEffect(() => {
+    screen?.setPaused(paused);
+  }, [screen, paused]);
+
+  const lines = landed ? describe(landed, cardValues) : [];
+
   return (
     <div className="table">
-      <div className="table-picture" ref={host} />
+      <div className="table-picture" ref={host} onPointerDown={onTap} />
       <ul className="table-words" aria-label="On the table">
         {lines.map((line) => (
           <li key={line.split(':')[0]}>{line}</li>

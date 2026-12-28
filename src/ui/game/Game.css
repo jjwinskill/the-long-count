@@ -1,0 +1,860 @@
+/*
+ * Everything around the table. Sizes are in em, and one em grows and shrinks with the table, so
+ * that the buttons keep their place beside the cards in any window.
+ */
+.game,
+.around {
+  position: absolute;
+  inset: 0;
+}
+
+.around {
+  pointer-events: none;
+  color: #f6ecd3;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  line-height: 1.05;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Two quick taps are two taps, and not a way to zoom in. */
+.game {
+  touch-action: manipulation;
+}
+
+.around p {
+  margin: 0;
+}
+
+.around small {
+  font-size: 0.78em;
+}
+
+.spot {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  gap: 0.2em;
+  padding: 0.1em;
+}
+
+.spot > *,
+.moves > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.column {
+  flex-direction: column;
+}
+
+.moves:focus-visible {
+  outline: none;
+}
+
+/* Where a window is so small that a button is bigger than its place, it grows away from the edge. */
+@media (max-width: 600px) {
+  .around-phone .spot {
+    padding: 0;
+  }
+}
+
+.around-phone .menu,
+.around-phone .chips {
+  justify-content: end;
+}
+
+/* On a phone the plays are in two places, so the ring goes around each. */
+.moves:focus-visible .spot,
+.around-desktop .moves:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+  border-radius: 10px;
+}
+
+/* Buttons */
+
+.key {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.15em 0.25em;
+  border: 1.5px solid #99793f;
+  border-radius: 0.55em;
+  background: linear-gradient(#46301e, #21150c);
+  box-shadow:
+    0 2px 5px rgb(0 0 0 / 0.65),
+    inset 0 1px 0 rgb(255 236 190 / 0.22);
+  color: #f9f0da;
+  font:
+    600 1.25em/1 'Barlow Condensed',
+    sans-serif;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .key:hover:not([aria-disabled='true']) {
+    border-color: #f2d48a;
+  }
+
+  .key-chip:hover:not([aria-disabled='true']) {
+    border-color: transparent;
+  }
+
+  .key-chip:hover:not([aria-disabled='true']) .chip {
+    transform: translateY(-2px);
+  }
+}
+
+.key:active:not([aria-disabled='true']) {
+  transform: translateY(1px);
+  background: linear-gradient(#2b1c11, #3a2717);
+}
+
+.key:focus-visible {
+  z-index: 1;
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 6px rgb(0 0 0 / 0.75);
+}
+
+.key[aria-disabled='true'] {
+  border-color: #5d4c2f;
+  background: #1a120c;
+  box-shadow: none;
+  color: #8f8468;
+  cursor: default;
+}
+
+.key-gold {
+  border-color: #fff3cf;
+  background: linear-gradient(#f5dd9c, #d3a850);
+  color: #231703;
+}
+
+.key-gold:active:not([aria-disabled='true']) {
+  background: linear-gradient(#d3a850, #e8c97e);
+}
+
+.key kbd {
+  position: absolute;
+  top: 0.3em;
+  right: 0.35em;
+  padding: 0.1em 0.35em;
+  border: 1px solid currentcolor;
+  border-radius: 0.3em;
+  font:
+    600 0.6em/1.1 'Barlow Condensed',
+    sans-serif;
+  opacity: 0.75;
+}
+
+.big .key {
+  font-size: 1.75em;
+}
+
+.key-chip {
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.key-chip:active:not([aria-disabled='true']) {
+  background: none;
+}
+
+.key-chip[aria-disabled='true'] {
+  border-color: transparent;
+  background: none;
+}
+
+.key-chip[aria-disabled='true'] .chip {
+  filter: brightness(0.5);
+}
+
+.chip {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.7));
+}
+
+.key svg {
+  width: 1.5em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Aids, and other things that are only read */
+
+.plate {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+  padding: 0.1em 0.2em;
+  border: 1.5px solid rgb(232 205 140 / 0.5);
+  border-radius: 0.5em;
+  background: rgb(10 14 11 / 0.84);
+  text-align: center;
+}
+
+.plate b {
+  font-size: 1.75em;
+  line-height: 1;
+}
+
+.key-ask b {
+  font-size: 1.1em;
+}
+
+.key-ask {
+  font-size: 1em;
+}
+
+.around .plate small,
+.around .key-ask small {
+  font-size: 0.8em;
+}
+
+.values {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.14em 0.35em;
+  align-items: center;
+  justify-items: end;
+  font-size: 0.84em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+/* In the same colors as on the cards. */
+.values i {
+  min-width: 1.6em;
+  border-radius: 0.25em;
+  font-style: normal;
+}
+
+/* The three lines say it all, and there's no room for a heading on a phone. */
+.around-phone .plate-card-values small {
+  display: none;
+}
+
+.advice .plate b {
+  font-size: 1.35em;
+}
+
+.money {
+  flex-direction: column;
+  gap: 0.1em;
+  justify-content: start;
+}
+
+.money > * {
+  flex: none;
+}
+
+.cash {
+  font-size: 1.25em;
+  text-shadow: 0 1px 3px #000;
+}
+
+.note {
+  color: #ffe6a6;
+  font-size: 0.95em;
+  text-shadow: 0 1px 3px #000;
+}
+
+.around-phone .note {
+  font-size: 0.86em;
+}
+
+.says,
+.around .verdict:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* A desktop has a bar with room for bigger words, and a line above the buttons. */
+
+.around-desktop .bar {
+  flex-direction: column;
+  gap: 0.25em;
+  padding: 0 0.6em 0.5em;
+}
+
+.around-desktop .bar .note {
+  flex: 0 0 1.2em;
+  font-size: 1.15em;
+  text-align: center;
+}
+
+.around-desktop .moves {
+  display: flex;
+  gap: 0.45em;
+}
+
+.around-desktop .moves .key {
+  font-size: 1.5em;
+}
+
+.around-desktop .key-chip {
+  padding: 0.1em;
+}
+
+.around-desktop .key-chip kbd {
+  top: 0;
+  right: 0;
+  background: #1a120c;
+  opacity: 1;
+}
+
+.around-desktop .plates,
+.around-desktop .advice {
+  gap: 0.45em;
+}
+
+.around-desktop .plate b {
+  font-size: 2.4em;
+}
+
+.around-desktop .advice .plate b {
+  font-size: 1.6em;
+}
+
+.around-desktop .key-ask {
+  font-size: 1.25em;
+}
+
+.around-desktop .plate > small {
+  font-size: 0.95em;
+}
+
+.around-desktop .values {
+  font-size: 1.05em;
+}
+
+.around-desktop .cash {
+  font-size: 1.9em;
+}
+
+/* The count check: between two hands, below the tray, which has to be seen for some of them */
+
+.check {
+  position: absolute;
+  box-sizing: border-box;
+  left: 50%;
+  bottom: 0.4em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55em;
+  width: 36em;
+  max-width: calc(100% - 12px);
+  padding: 0.7em 0.9em;
+  border: 2px solid #b08a45;
+  border-radius: 0.9em;
+  background: linear-gradient(#2c1d13, #150d08);
+  box-shadow: 0 6px 30px rgb(0 0 0 / 0.75);
+  pointer-events: auto;
+  transform: translateX(-50%);
+}
+
+.around-phone .check {
+  /* From under the tray to the bottom of the window. */
+  max-height: calc(100% - 7em);
+}
+
+.around-desktop .check {
+  bottom: auto;
+  top: 10.4em;
+  width: 36em;
+  gap: 0.9em;
+  padding: 1.2em 1.5em 1.4em;
+  font-size: 1.45em;
+}
+
+.check h2 {
+  margin: 0;
+  font:
+    700 1.35em/1.1 'Besley',
+    Georgia,
+    serif;
+  color: #f2d48a;
+}
+
+.check > .key,
+.check form > .key {
+  flex: none;
+  min-width: 9em;
+  padding: 0.3em 1em;
+}
+
+.check form > .key kbd {
+  position: static;
+}
+
+.check form > .key {
+  flex-direction: row;
+  gap: 0.5em;
+}
+
+.verdict p {
+  font-size: 1.15em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.check-right .verdict p::before {
+  content: '✓ ';
+}
+
+.check form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.7em;
+}
+
+.check form p {
+  flex-basis: 100%;
+  text-align: center;
+  color: #cbbf9f;
+}
+
+.check form p.problem {
+  color: #ffc36b;
+}
+
+.check form p.problem::before {
+  content: '▲ ';
+}
+
+.check input[type='text'] {
+  box-sizing: border-box;
+  width: 5em;
+  padding: 0.1em 0.2em;
+  border: 2px solid #b08a45;
+  border-radius: 0.3em;
+  background: #f8f3e6;
+  color: #1c1409;
+  font:
+    600 2.4em/1.2 'Barlow Condensed',
+    sans-serif;
+  text-align: center;
+}
+
+.check input[type='text']:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* The strip of numbers */
+
+.strip {
+  display: flex;
+  gap: 0.4em;
+  width: 100%;
+}
+
+.strip .key {
+  flex: none;
+  width: 3em;
+  min-width: 48px;
+  font-size: 1.5em;
+}
+
+.strip-window {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 1.5px solid #6e5730;
+  border-radius: 0.6em;
+  background: #0d0906;
+}
+
+/* The mark in the middle: whatever is in it is the answer. */
+.strip-window::after {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px 50%;
+  width: 60px;
+  border: 2.5px solid #f2d48a;
+  border-radius: 0.5em;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.strip-row {
+  display: flex;
+  height: 64px;
+  overflow: auto hidden;
+  padding-inline: calc(50% - 30px);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.strip-row:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+  border-radius: 0.5em;
+}
+
+.number {
+  flex: none;
+  display: grid;
+  place-content: center;
+  box-sizing: border-box;
+  width: 60px;
+  color: #cbbf9f;
+  font-size: 24px;
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+
+/* Made bigger without laying anything out again, which could make the strip jump back. */
+.chosen {
+  color: #fff;
+  transform: scale(1.4);
+}
+
+/* The cards again */
+
+.again {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em 0.3em;
+  align-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 6.4em;
+  max-height: 13.4em;
+  margin: 0;
+  padding: 0.35em;
+  overflow: hidden auto;
+  border-radius: 0.5em;
+  background: #174a34;
+  list-style: none;
+}
+
+.again:focus-visible {
+  outline: 3px solid #fff;
+}
+
+.around-desktop .again {
+  max-height: 14.4em;
+}
+
+.again li {
+  display: grid;
+  justify-items: center;
+  gap: 0.12em;
+  width: 2.35em;
+  animation: again-in 160ms ease-out;
+}
+
+.again b {
+  font-size: 1.15em;
+}
+
+.again-last b {
+  padding: 0 0.3em;
+  border-radius: 0.3em;
+  background: #f2d48a;
+  color: #231703;
+}
+
+.again-card {
+  display: grid;
+  place-items: center;
+  width: 1.75em;
+  height: 2.1em;
+  border-radius: 0.2em;
+  background: #faf6ea;
+  color: #1b1b1d;
+  font:
+    700 1.05em/1 'Besley',
+    Georgia,
+    serif;
+}
+
+.again-card.red {
+  color: #b3141f;
+}
+
+.again-card i {
+  font-size: 0.7em;
+  font-style: normal;
+}
+
+.again-value {
+  min-width: 1.7em;
+  border-radius: 0.3em;
+  font-size: 0.85em;
+  text-align: center;
+}
+
+/* The same colors as on the cards */
+.value1 {
+  background: #14507f;
+}
+
+.value0 {
+  background: #4d4a43;
+}
+
+.value-1 {
+  background: #9c4208;
+}
+
+.again .again-start {
+  align-content: end;
+  font-size: 0.95em;
+}
+
+.again-said {
+  color: #cbbf9f;
+  text-align: center;
+}
+
+@keyframes again-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5em);
+  }
+}
+
+.game-still .again li {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .again li {
+    animation: none;
+  }
+}
+
+/* The settings */
+
+.settings {
+  box-sizing: border-box;
+  width: min(720px, 100vw - 16px);
+  max-height: calc(100dvh - 12px);
+  padding: 0;
+  overflow: auto;
+  border: 2px solid #b08a45;
+  border-radius: 14px;
+  background: #1d130c;
+  color: #f6ecd3;
+  font:
+    600 16px/1.1 'Barlow Condensed',
+    sans-serif;
+}
+
+.settings::backdrop {
+  background: rgb(5 4 3 / 0.7);
+}
+
+.settings form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 20px;
+  padding: 10px 14px 12px;
+}
+
+.settings header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.settings h2 {
+  margin: 0;
+  color: #f2d48a;
+  font:
+    700 19px/1.1 'Besley',
+    Georgia,
+    serif;
+}
+
+.settings .key {
+  padding: 0 20px;
+  font-size: 18px;
+}
+
+.settings-aids,
+.settings-table {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.settings-table {
+  gap: 12px;
+}
+
+.settings-aids .choice {
+  display: grid;
+  grid-template-columns: 5.6em 1fr;
+  align-items: center;
+}
+
+.choice-name {
+  color: #cbbf9f;
+}
+
+.settings-table .choice-name {
+  display: block;
+  padding-bottom: 4px;
+}
+
+.choices {
+  display: flex;
+  overflow: hidden;
+  border: 1.5px solid #6e5730;
+  border-radius: 9px;
+}
+
+.choices label {
+  position: relative;
+  flex: 1 1 auto;
+  cursor: pointer;
+}
+
+.choices label + label {
+  border-left: 1.5px solid #6e5730;
+}
+
+.choices input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choices span {
+  display: grid;
+  place-content: center;
+  min-height: 44px;
+  padding: 0 5px;
+}
+
+.choices input:checked + span {
+  background: #f2d48a;
+  color: #231703;
+}
+
+/* The chosen one is marked too, so that it's not only a color. */
+.choices input:checked + span::before {
+  content: '●';
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  font-size: 7px;
+  transform: translateX(-50%);
+}
+
+.choices input:focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+
+@media (min-height: 521px) {
+  .settings {
+    width: min(900px, 100vw - 40px);
+    font-size: 20px;
+  }
+
+  .settings form {
+    gap: 10px 32px;
+    padding: 22px 26px 26px;
+  }
+
+  .settings h2 {
+    font-size: 27px;
+  }
+
+  .settings .key {
+    font-size: 22px;
+  }
+}
+
+/* Turn your phone */
+
+.turn-phone {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  background: #0c0f0d;
+  color: #f6ecd3;
+  font:
+    600 18px/1.25 'Barlow Condensed',
+    sans-serif;
+  text-align: center;
+}
+
+.turn-phone p {
+  margin: 0;
+}
+
+.turn-phone p:first-of-type {
+  color: #f2d48a;
+  font:
+    700 25px/1.15 'Besley',
+    Georgia,
+    serif;
+}
+
+.turn-phone svg {
+  width: 150px;
+  fill: #0c0f0d;
+  stroke: #f2d48a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.turn-phone path {
+  fill: none;
+}
+
+.turn-phone .was {
+  stroke: #6e5730;
+  stroke-dasharray: 5 6;
+}

@@ -1,0 +1,387 @@
+import { describe, expect, test } from 'vitest';
+import { follow, newCount, type Count } from '../counting/count.ts';
+import { gradeTrueCount } from '../counting/grade.ts';
+import { decksOf } from '../engine/card.ts';
+import { seededRandom } from '../engine/shuffle.ts';
+import { cards } from '../engine/testing/stacked.ts';
+import {
+  answerCheck,
+  checksAt,
+  followChecks,
+  judgingAt,
+  newChecks,
+  questionAfterHand,
+  stripFor,
+  type BetweenHands,
+  type CheckRules,
+  type Question,
+} from './count-check.ts';
+
+/** Someone who has seen these cards, from the shuffle on. */
+function countOf(ranks: string, inShoe: number): Count {
+  const count = newCount();
+  follow(count, { type: 'shuffled', cards: inShoe, cutAfter: 0, faceUp: cards(ranks) });
+  return count;
+}
+
+/** Between two hands, with this running count and this many cards in the shoe. */
+function between(
+  running: number,
+  inShoe: number,
+  { level = 6, shuffleDue = false } = {},
+): BetweenHands {
+  const ranks = Array<string>(Math.abs(running)).fill(running > 0 ? '5' : 'K');
+  return {
+    count: countOf(ranks.join(' '), inShoe),
+    cards: { inShoe, notInTray: inShoe },
+    shuffleDue,
+    judging: judgingAt(level),
+  };
+}
+
+/** What gets asked over many hands, all with the same count and the same cards left. */
+function askedOver(hands: number, rules: CheckRules, now: BetweenHands, seed = 1964) {
+  const random = seededRandom(seed);
+  const checks = newChecks(rules, random);
+  return Array.from({ length: hands }, () => questionAfterHand(checks, rules, now, random));
+}
+
+/** How many of each there are. */
+function tally(asked: (Question | null)[]) {
+  const of = (question: Question | null) => asked.filter((one) => one === question).length;
+  return {
+    nothing: of(null),
+    running: of('running count'),
+    true: of('true count'),
+    decks: of('decks left'),
+  };
+}
+
+describe('when the count is asked for', () => {
+  test('is after every hand at first, then every other one, and at random moments from level 6', () => {
+    // Dividing by one deck changes nothing here, so only the level's own checks come up.
+    const quiet = (level: number) =>
+      askedOver(12, checksAt(level)!, between(2, 52, { level })).map((one) => one !== null);
+    expect(checksAt(1)).toBeNull();
+    for (const level of [2, 3, 4]) expect(quiet(level)).toEqual(Array(12).fill(true));
+    expect(quiet(5)).toEqual([1, 2, 3, 4, 5, 6].flatMap(() => [false, true]));
+
+    const averages = [6, 7, 8, 9, 10].map((level) => {
+      const asked = askedOver(30_000, checksAt(level)!, between(1, 52, { level }));
+      const at = asked.flatMap((one, hand) => (one ? [hand] : []));
+      const gaps = at.slice(1).map((hand, index) => hand - at[index]!);
+      return {
+        average: Math.round((30_000 / at.length) * 10) / 10,
+        shortest: Math.min(...gaps),
+        longest: Math.max(...gaps),
+      };
+    });
+    const about = (every: number) => ({ average: every, shortest: 1, longest: 2 * every - 1 });
+    expect(averages).toEqual([3, 4, 4, 5, 5].map(about));
+  });
+
+  test('is always before a shuffle from level 4 on, on top of the others', () => {
+    const due = (level: number) => between(1, 40, { level, shuffleDue: true });
+    for (const level of [4, 5, 6, 7, 8, 9, 10]) {
+      expect(askedOver(200, checksAt(level)!, due(level))).not.toContain(null);
+    }
+    // At level 5 the check before a shuffle doesn't put off the next one.
+    const rules = checksAt(5)!;
+    const checks = newChecks(rules, () => 0);
+    const ask = (shuffleDue: boolean) =>
+      questionAfterHand(checks, rules, between(1, 40, { level: 5, shuffleDue }), () => 0);
+    expect([ask(true), ask(false), ask(false), ask(false)]).toEqual([
+      'running count',
+      'running count',
+      null,
+      'running count',
+    ]);
+    // Before level 4 the shuffle changes nothing.
+    const early: CheckRules = { ...checksAt(3)!, every: 50 };
+    expect(askedOver(5, early, due(3))).toEqual(Array(5).fill(null));
+  });
+
+  test('comes at the same moments when the source of chance is the same, and at others when not', () => {
+    const rules = checksAt(7)!;
+    const asked = (seed: number) => askedOver(60, rules, between(1, 80, { level: 7 }), seed);
+    expect(asked(5)).toEqual(asked(5));
+    expect(asked(5)).not.toEqual(asked(6));
+  });
+});
+
+describe('what is asked', () => {
+  test('is the true count only where a player who gives the running count would be wrong', () => {
+    const wrong: string[] = [];
+    let trueCounts = 0;
+    for (const level of [6, 7, 8, 9]) {
+      const judging = judgingAt(level);
+      for (let inShoe = 26; inShoe <= 208; inShoe += 3) {
+        for (let running = -12; running <= 12; running++) {
+          const now = between(running, inShoe, { level, shuffleDue: true });
+          const rules = checksAt(level)!;
+          const question = questionAfterHand(
+            newChecks(rules, () => 0),
+            rules,
+            now,
+            () => 0,
+          );
+          const { marks, within } = judging;
+          const { right } = gradeTrueCount(running, { running, marks }, now.cards, within);
+          if (question === 'true count') trueCounts += 1;
+          if ((question === 'true count') === right) {
+            wrong.push(`${question} at level ${level}, ${running} with ${inShoe} cards left`);
+          }
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(trueCounts).toBeGreaterThan(1000);
+  });
+
+  test('is the true count at every chance in levels 6 and 7, and only in turn after that', () => {
+    // A running count of 8 with two decks left is a true count of 4.
+    const asked = [6, 7, 8, 9].map((level) =>
+      tally(askedOver(12_000, checksAt(level)!, between(8, 104, { level }))),
+    );
+    expect(asked.slice(0, 2)).toEqual([
+      { nothing: 0, running: 0, true: 12_000, decks: 0 },
+      { nothing: 0, running: 0, true: 12_000, decks: 0 },
+    ]);
+    // One in four at level 8 and one in five at level 9, less the third that asks for the decks.
+    const [eight, nine] = asked.slice(2) as [ReturnType<typeof tally>, ReturnType<typeof tally>];
+    expect((eight.true + eight.running + eight.decks) / 12_000).toBeCloseTo(1 / 4, 1);
+    expect((nine.true + nine.running + nine.decks) / 12_000).toBeCloseTo(1 / 5, 1);
+    // Then it's as often the running count, so that being asked for that one says nothing.
+    for (const { true: times, running } of [eight, nine]) {
+      expect(times / (times + running)).toBeCloseTo(1 / 2, 1);
+    }
+    // Before it's been taught, it's never asked.
+    expect(tally(askedOver(100, checksAt(5)!, between(8, 104, { level: 5 }))).true).toBe(0);
+  });
+
+  test('is the decks left in one check out of three from level 7, but never before a shuffle', () => {
+    const asked = (level: number, shuffleDue = false) =>
+      tally(askedOver(24_000, checksAt(level)!, between(1, 52, { level, shuffleDue })));
+    for (const level of [7, 8, 9]) {
+      const { decks, running } = asked(level);
+      expect(decks / (decks + running)).toBeCloseTo(1 / 3, 1);
+      // From level 8 it's no less often where dividing matters, so that this says nothing either.
+      const high = tally(askedOver(24_000, checksAt(level)!, between(8, 104, { level })));
+      const share = high.decks / (high.decks + high.running + high.true);
+      expect(share).toBeCloseTo(level === 7 ? 0 : 1 / 3, 1);
+      expect(asked(level, true)).toMatchObject({ decks: 0, running: 24_000 });
+    }
+    expect(asked(6).decks).toBe(0);
+  });
+});
+
+describe('the numbers to choose from', () => {
+  test('reach every right answer there can be, in steps that can give it', () => {
+    const missing: string[] = [];
+    for (const decks of [1, 2, 4, 6] as const) {
+      for (let inShoe = 0; inShoe < decks * 52; inShoe++) {
+        // No more than this can be out of balance: the cards that are left have to make up for it.
+        const most = Math.min(20 * decks, inShoe + 1);
+        for (const running of [-most, -7, -1, 0, 1, 7, most]) {
+          if (Math.abs(running) > most) continue;
+          for (const question of ['running count', 'true count', 'decks left'] as const) {
+            const now = between(running, inShoe, { level: 8 });
+            const { grade } = answerCheck(
+              newChecks(checksAt(8)!, () => 0),
+              question,
+              0,
+              now,
+            );
+            const { low, high, step } = stripFor(question, decks);
+            const fits = Number.isInteger(grade.best / step);
+            if (grade.best < low || grade.best > high || !fits) {
+              missing.push(`${question} ${grade.best}, ${decks} decks, ${inShoe} cards left`);
+            }
+          }
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  test('always have 0 in them, and go down as far as up for a count', () => {
+    const strips = (['running count', 'true count', 'decks left'] as const).map((question) =>
+      stripFor(question, 2),
+    );
+    expect(strips).toEqual([
+      { low: -40, high: 40, step: 1 },
+      { low: -78, high: 78, step: 1 },
+      { low: 0, high: 2, step: 0.5 },
+    ]);
+  });
+});
+
+describe('an answer', () => {
+  const rules = checksAt(8)!;
+  const start = () => newChecks(rules, () => 0);
+
+  test('to the running count is right only when it is exact', () => {
+    const now = between(-3, 80, { level: 8 });
+    const right = answerCheck(start(), 'running count', -3, now);
+    expect(right).toEqual({
+      question: 'running count',
+      grade: { right: true, answer: -3, best: -3 },
+      rightAnswers: [-3],
+      division: null,
+      again: null,
+    });
+    const wrong = [-4, -2, 3].map((answer) => answerCheck(start(), 'running count', answer, now));
+    expect(wrong.map(({ grade }) => grade.right)).toEqual([false, false, false]);
+  });
+
+  test('to the true count can be any that is fair, and says how the game got its own', () => {
+    // 7 divided by 2 decks is 3.5, and rounded down it's 3. Through level 7, one off is fine.
+    const strict = answerCheck(start(), 'true count', 3, between(7, 104, { level: 8 }));
+    expect(strict).toMatchObject({
+      grade: { right: true, best: 3 },
+      rightAnswers: [3],
+      division: { running: 7, decksLeft: 2 },
+      again: null,
+    });
+    const kind = (answer: number) =>
+      answerCheck(start(), 'true count', answer, between(7, 104, { level: 7 }));
+    expect(kind(4).rightAnswers).toEqual([2, 3, 4]);
+    expect([1, 2, 3, 4, 5].map((answer) => kind(answer).grade.right)).toEqual([
+      false,
+      true,
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  test('to the decks left can be either of two half decks when the tray is between them', () => {
+    const now = (inShoe: number) => between(5, inShoe, { level: 8 });
+    const judged = (inShoe: number, answer: number) =>
+      answerCheck(start(), 'decks left', answer, now(inShoe));
+    expect(judged(65, 1).rightAnswers).toEqual([1, 1.5]);
+    expect([1, 1.5, 2].map((answer) => judged(65, answer).grade.right)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    // It says nothing about the count, so there are no cards to go through.
+    expect(judged(104, 1)).toEqual({
+      question: 'decks left',
+      grade: { right: false, answer: 1, best: 2 },
+      rightAnswers: [2],
+      division: null,
+      again: null,
+    });
+  });
+});
+
+describe('the cards after a wrong count', () => {
+  const rules = checksAt(8)!;
+  const hand = (count: Count, ranks: string) => {
+    for (const card of cards(ranks)) follow(count, { type: 'dealer-dealt', card });
+  };
+  const now = (count: Count): BetweenHands => ({
+    count,
+    cards: { inShoe: 80, notInTray: 80 },
+    shuffleDue: false,
+    judging: judgingAt(8),
+  });
+  const shown = (verdict: ReturnType<typeof answerCheck>) =>
+    verdict.again && [
+      verdict.again.from,
+      ...verdict.again.steps.map(({ card, value, running }) => [card.rank, value, running]),
+    ];
+
+  test('are all the ones since the shuffle, in the order they came, with the count beside each', () => {
+    const count = countOf('', 104);
+    hand(count, '5 K 8 2 6 A');
+    const verdict = answerCheck(
+      newChecks(rules, () => 0),
+      'running count',
+      0,
+      now(count),
+    );
+    expect(shown(verdict)).toEqual([
+      0,
+      ['5', 1, 1],
+      ['K', -1, 0],
+      ['8', 0, 0],
+      ['2', 1, 1],
+      ['6', 1, 2],
+      ['A', -1, 1],
+    ]);
+  });
+
+  test('are only the ones since the player last had the count right, or was shown it', () => {
+    const checks = newChecks(rules, () => 0);
+    const count = countOf('', 104);
+    hand(count, '5 6 2');
+    expect(answerCheck(checks, 'running count', 3, now(count)).again).toBeNull();
+    hand(count, '4 K');
+    expect(shown(answerCheck(checks, 'running count', 4, now(count)))).toEqual([
+      3,
+      ['4', 1, 4],
+      ['K', -1, 3],
+    ]);
+    // Those two have been seen again now, so they don't come back.
+    hand(count, '3');
+    expect(shown(answerCheck(checks, 'running count', 0, now(count)))).toEqual([3, ['3', 1, 4]]);
+  });
+
+  test('come after a wrong true count too, but a right one does not prove the running count', () => {
+    const checks = newChecks(rules, () => 0);
+    const count = countOf('', 104);
+    hand(count, '5 6 2 4');
+    // 80 cards are one and a half decks, so 4 becomes 2.
+    expect(answerCheck(checks, 'true count', 2, now(count)).again).toBeNull();
+    expect(answerCheck(checks, 'decks left', 1.5, now(count)).again).toBeNull();
+    hand(count, '3');
+    expect(shown(answerCheck(checks, 'true count', 5, now(count)))).toEqual([
+      0,
+      ['5', 1, 1],
+      ['6', 1, 2],
+      ['2', 1, 3],
+      ['4', 1, 4],
+      ['3', 1, 5],
+    ]);
+    hand(count, 'K');
+    expect(shown(answerCheck(checks, 'running count', 5, now(count)))).toEqual([5, ['K', -1, 4]]);
+  });
+
+  test('start again after a shuffle, with the cards that were still on the table', () => {
+    const checks = newChecks(rules, () => 0);
+    const count = countOf('', 104);
+    hand(count, '5 6 2 4');
+    answerCheck(checks, 'running count', 4, now(count));
+    const { settled } = checks;
+    followChecks(checks, { type: 'burned' });
+    expect([settled, checks.settled]).toEqual([4, 4]);
+
+    const shuffled = { type: 'shuffled', cards: 90, cutAfter: 0, faceUp: cards('K 9 5') } as const;
+    follow(count, shuffled);
+    followChecks(checks, shuffled);
+    hand(count, '2');
+    expect(shown(answerCheck(checks, 'running count', 5, now(count)))).toEqual([
+      0,
+      ['K', -1, -1],
+      ['9', 0, -1],
+      ['5', 1, 0],
+      ['2', 1, 1],
+    ]);
+  });
+
+  test('come back in the right order at the end of a whole deck, where the count is 0', () => {
+    const count = countOf('', 52);
+    const deck = decksOf(1);
+    for (const card of deck) follow(count, { type: 'dealer-dealt', card });
+    const { again } = answerCheck(
+      newChecks(rules, () => 0),
+      'running count',
+      1,
+      now(count),
+    );
+    expect(again!.steps.map(({ card }) => card)).toEqual(deck);
+    expect(again!.steps.at(-1)!.running).toBe(0);
+  });
+});

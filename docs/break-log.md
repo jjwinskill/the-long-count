@@ -59,6 +59,11 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** in `src/table/layout.ts`, always laid rows as close together as they go, by changing `ROOMY_ROW` from 0.66 to 0.44.
 - **Saw:** "card 1 of seat 2, hand 0 covers the suit of card 0 of seat 2, hand 0".
 
+### `src/table/layout.test.ts` any mix of hands, in both layouts > a card's value has room of its own on the card, wherever it's shown
+
+- **Broke:** two breaks, one at a time, in `src/table/layout.ts`. Moved the values up a little, from 0.42 to 0.38 of a card's width. Then laid the rows of a long hand as close together as before there were any values.
+- **Saw:** "the value of card 0 of seat 2, hand 0 is in the way", because it lay on the rank. Then "a value is missing in seat 0, hand 0", for a hand of seven on desktop.
+
 ### `src/table/layout.test.ts` any mix of hands, in both layouts > every rank is big enough to read
 
 - **Broke:** in `src/table/layout.ts`, made the other players' cards smaller after a split on the phone, from 32 wide to 24.
@@ -93,6 +98,11 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 - **Broke:** in `src/table/pace.ts`, removed `'card-dealt'` from the events that wait for a tap.
 - **Saw:** 3, 7, 12 and 13 cards were out before each tap, where 0, 1, 2 and 3 were expected.
+
+### `src/table/playback.test.ts` playing events back > it says once each time it starts to wait for a tap, and never at another pace
+
+- **Broke:** in `src/table/playback.ts`, said so in every frame.
+- **Saw:** over a thousand times 0, where 0, 1, 2 and 3 cards were expected.
 
 ### `src/table/playback.test.ts` playing events back > leaving the slowest pace lets the cards come by themselves
 
@@ -154,6 +164,11 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** in `src/table/between.ts`, dealt cards face up from the start.
 - **Saw:** 1, meaning face up, where 0 was expected.
 
+### `src/table/between.test.ts` from one moment to the next > no total and no card value is there before the card it belongs to has landed
+
+- **Broke:** two breaks, one at a time, in `src/table/between.ts`. Let totals change while the card is still in the air. Then drew a card's value on it from the start.
+- **Saw:** "$35, 10 at 0.001": a total of 10 when the card had only just left the shoe. Then "a value at 0.001".
+
 ### `src/table/between.test.ts` from one moment to the next > the face-down card shows nothing until it is turned over
 
 - **Broke:** in `src/table/between.ts`, turned every dealt card over on its way, the face-down one too.
@@ -199,7 +214,12 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** in `src/table/words.ts`, gave the dealer a total from the first card on.
 - **Saw:** "6" where nothing was expected.
 
-## Chosen situations, and the table that plays itself
+### `src/table/words.test.ts` what each card counts is said too, when that aid is on
+
+- **Broke:** in `src/table/describe.ts`, wrote the values as plain numbers.
+- **Saw:** "5 of spades (1)" and "ace of spades (-1)", where (+1) and (−1) were expected.
+
+## Chosen situations
 
 ### `src/ui/situation.test.ts` a situation asked for in the address > is dealt exactly as asked, with empty seats left empty
 
@@ -221,17 +241,7 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** in `src/ui/situation.ts`, dealt a 10 and a 6 when nothing was asked for.
 - **Saw:** a whole situation where nothing was expected.
 
-### `src/ui/demo/players.test.ts` the table that plays itself never gets stuck, with all five seats playing
-
-- **Broke:** in `src/ui/demo/players.ts`, never let anybody buy more chips.
-- **Saw:** a long list of "bet: not-enough-cash", where no action was expected to be refused.
-
 ## The table in a browser
-
-### `e2e/table.spec.ts` the table deals and plays by itself
-
-- **Broke:** in `src/ui/demo/Demo.tsx`, removed the first `playOn()`.
-- **Saw:** failed in both windows: nothing on the table after 20 seconds, where "Dealer:" was expected.
 
 ### `e2e/table.spec.ts` five hands with the player split to four are all on the table
 
@@ -257,6 +267,354 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 - **Broke:** in `src/table/table-screen.ts`, stopped watching the size of the window.
 - **Saw:** failed in both windows. The phone kept its layout in a desktop window, and the other way around.
+
+## A player at the table
+
+The first group needs no page: a stand-in plays the events back with the same timing. The breaks and the script that repeats them were made in copies of the project, one at a time.
+
+### `src/ui/game/sitting.test.ts` the count on the screen > moves when a card lands and never before, at every pace, tapping and skipping included
+
+- **Broke:** in `src/ui/game/sitting.ts`, counted cards as they leave the shoe.
+- **Saw:** "tap, as card-dealt starts: 1 instead of 0", and the same between and after moves.
+
+### `src/ui/game/sitting.test.ts` the count on the screen > starts again from the cards on the table when the shoe runs out in the middle of a round
+
+- **Broke:** in `src/ui/game/sitting.ts`, let the count run on when that happened.
+- **Saw:** counts such as 1, 1, 1 and 1, where the cards on the table made 2, 0, 0 and −4.
+
+### `src/ui/game/sitting.test.ts` a replay after such a shuffle has the cards in the order they landed, not seat by seat
+
+- **Broke:** in `src/ui/game/sitting.ts`, took the cards from the table's own list. That's how it was at first, and a reviewer noticed it.
+- **Saw:** the same cards in another order, all ten times.
+
+### `src/ui/game/sitting.test.ts` nothing on the screen depends on a card that has not landed yet
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Said which plays are allowed while the last cards are still in the air. Then showed the cash from the table instead of from the screen.
+- **Saw:** two tables that looked the same so far, but with "only-on-10-or-11" on one and doubling allowed on the other. Then with different cash before the dealer's last card.
+
+### `src/ui/game/sitting.test.ts` a sitting never gets stuck, in any town, with any number of players
+
+- **Broke:** in `src/ui/game/sitting.ts`, never offered more chips to a player who had none.
+- **Saw:** 55 hands, where more than 300 were expected.
+
+### `src/ui/game/sitting.test.ts` what the player can do > waits until everything has landed, and then says what the rules allow
+
+- **Broke:** in `src/ui/game/sitting.ts`, accepted a play while cards were in the air.
+- **Saw:** the hand was over before the player had seen it: the next bet, where a play was expected.
+
+### `src/ui/game/sitting.test.ts` what the player can do > covers a whole round: splitting, doubling, hitting and standing
+
+- **Broke:** in `src/ui/game/sitting.ts`, hit when the player doubled.
+- **Saw:** the first hand won $25, where $50 was expected.
+
+### `src/ui/game/sitting.test.ts` what the player can do > includes insurance, which is only there against an ace and when it can be paid
+
+- **Broke:** in `src/ui/game/sitting.ts`, asked for the whole bet as its cost.
+- **Saw:** $25, where $12.50 was expected.
+
+### `src/ui/game/sitting.test.ts` a bet > grows chip by chip from the smallest one, and can be taken back or made again
+
+- **Broke:** in `src/ui/game/sitting.ts`, had each new chip replace the ones before it.
+- **Saw:** $100, where $175 was expected.
+
+### `src/ui/game/sitting.test.ts` a bet > can be everything the player has, even when no chips make that exactly
+
+- **Broke:** in `src/ui/game/sitting.ts`, ignored a chip that's worth more than what's left.
+- **Saw:** $25, where the whole $37 was expected.
+
+### `src/ui/game/sitting.test.ts` a bet > is on the table at once, however quickly the chips come
+
+- **Broke:** in `src/ui/game/sitting.ts`, had each chip wait for the one before it to land.
+- **Saw:** nothing on the table after four quick chips, where three were expected.
+
+### `src/ui/game/sitting.test.ts` a bet > that loses the last chip leads to more chips, and then on with the game
+
+- **Broke:** in `src/ui/game/sitting.ts`, gave the chips but didn't go on.
+- **Saw:** the player was still out of chips, with $25.
+
+### `src/ui/game/sitting.test.ts` what goes on the report card > is graded by the cards and the count from before the move
+
+- **Broke:** in `src/ui/game/sitting.ts`, graded a hit after the card had come.
+- **Saw:** a hit on 16 against a 10 was no longer about that hand, and was graded wrong.
+
+### `src/ui/game/sitting.test.ts` what goes on the report card > has a wrong bet, a wrong play and wrong insurance as wrong
+
+- **Broke:** in `src/ui/game/sitting.ts`, graded the opposite answer about insurance.
+- **Saw:** wrong insurance came out as right.
+
+### `src/ui/game/sitting.test.ts` what goes on the report card > goes by the chart alone before the count has been taught
+
+- **Broke:** in `src/ui/game/sitting.ts`, always judged plays by the count.
+- **Saw:** a hit that the chart asks for was graded wrong.
+
+### `src/ui/game/sitting.test.ts` a bet is judged by whole decks or by half decks, whichever the level goes by
+
+- **Broke:** in `src/ui/game/sitting.ts`, always judged by half decks. The orchestrator's check found that nothing noticed.
+- **Saw:** at level 6, $50 was wrong, where it was expected to be right.
+
+### `src/ui/game/sitting.test.ts` an aid > on request is there from the moment it is asked for until the next move, and is noted once
+
+- **Broke:** in `src/ui/game/sitting.ts`, didn't put aids away after a move.
+- **Saw:** card values, both counts and the advice were all still there.
+
+### `src/ui/game/sitting.test.ts` an aid > can be switched at the table, each on its own
+
+- **Broke:** in `src/ui/game/sitting.ts`, ignored the change.
+- **Saw:** no running count, where −1 was expected.
+
+### `src/ui/game/sitting.test.ts` an aid > says what to bet by the bet table
+
+- **Broke:** in `src/ui/game/sitting.ts`, advised by a count of 0.
+- **Saw:** $25, where $100 was expected.
+
+### `src/ui/game/sitting.test.ts` an aid > says when insurance is worth it, by the count of every card so far
+
+- **Broke:** in `src/ui/game/sitting.ts`, advised by a count of 0. The orchestrator's check found that nothing noticed.
+- **Saw:** no insurance advised at a true count of 6, where it was expected.
+
+### `src/ui/game/sitting.test.ts` an aid > for plays keeps quiet about ordinary hands while only the count-based ones are taught
+
+- **Broke:** in `src/ui/game/sitting.ts`, said nothing at all for those hands.
+- **Saw:** nothing, where "by the chart" was expected.
+
+### `src/ui/game/sitting.test.ts` a count check > opens once the hand has been cleared away, and hides everything that knows the count
+
+- **Broke:** in `src/ui/game/sitting.ts`, left the aids on during a check.
+- **Saw:** card values and both counts, where nothing was expected.
+
+### `src/ui/game/sitting.test.ts` a count check > leaves nothing behind for a screen reader either, however late the count was asked for
+
+- **Broke:** in `src/ui/game/sitting.ts`, only replaced the last words when there was something new to say. That's how it was at first.
+- **Saw:** "Running count −2." was still there while the count was being asked for.
+
+### `src/ui/game/sitting.test.ts` a count check > that was right goes on to the next hand, and is noted
+
+- **Broke:** in `src/ui/game/sitting.ts`, took a second answer to the same check.
+- **Saw:** two answers on the report card, where one was expected.
+
+### `src/ui/game/sitting.test.ts` a count check > that was wrong brings back the cards of that hand, in the order they were shown
+
+- **Broke:** in `src/ui/game/sitting.ts`, handed over the cards in reverse.
+- **Saw:** a 7 first, where a 10 was expected.
+
+### `src/ui/game/sitting.test.ts` a count check > takes away what was asked for before it, so that it is not there again afterward
+
+- **Broke:** in `src/ui/game/sitting.ts`, kept what had been asked for.
+- **Saw:** a running count of −2 after the check, where none was expected.
+
+### `src/ui/game/sitting.test.ts` a count check > comes before the shuffle that is due, and is about the shoe that is nearly gone
+
+- **Broke:** in `src/ui/game/sitting.ts`, didn't say that a shuffle was due.
+- **Saw:** the cards had been shuffled and one burned, and nothing was asked.
+
+### `src/ui/game/sitting.test.ts` a count check > can be turned off and on again, without forgetting what was settled
+
+- **Broke:** in `src/ui/game/sitting.ts`, started all over when checks were turned back on.
+- **Saw:** a replay from 0, where one from −2 was expected.
+
+### `src/ui/game/sitting.test.ts` every aid on the screen is said too when there is something to decide, and no other is
+
+- **Broke:** in `src/ui/game/sitting.ts`, read out the running count as the true count.
+- **Saw:** "Running count −2. True count −2.", where −1 was expected.
+
+### `src/ui/game/sitting.test.ts` at the slowest pace every card is said by itself, while the table waits for the next tap
+
+- **Broke:** in `src/ui/game/sitting.ts`, said nothing while the table waits.
+- **Saw:** nothing at all, where "Bet: $25." and then "You: 10." were expected.
+
+### `src/ui/game/sitting.test.ts` how a hand came out is said at every pace, before anything else comes
+
+- **Broke:** in `src/ui/game/sitting.ts`, kept the result for later. A reviewer found that at the slowest pace nobody ever heard it.
+- **Saw:** "You win $25, 19 against 17. Place your bet." in one go, where two were expected.
+
+### `src/ui/game/sitting.test.ts` the other players > sit beside the player first, bet, and play the chart
+
+- **Broke:** in `src/ui/game/sitting.ts`, filled the seats from the right.
+- **Saw:** someone in the first seat, where the second was expected.
+
+### `src/ui/game/sitting.test.ts` the other players > never take insurance, whatever the player beside them does
+
+- **Broke:** in `src/ui/game/sitting.ts`, had them take it. The orchestrator's check found that nothing noticed.
+- **Saw:** $12.50 and $25 on insurance beside the player, where nothing was expected.
+
+### `src/ui/game/spoken.test.ts` what a screen reader says > is every card in the order it lands, and never what is face down
+
+- **Broke:** in `src/ui/game/spoken.ts`, counted the seats from 0.
+- **Saw:** "Seat 1: 10.", where "Seat 2: 10." was expected.
+
+### `src/ui/game/spoken.test.ts` what a screen reader says > says how the hand came out, with both totals where they decided it
+
+- **Broke:** in `src/ui/game/spoken.ts`, swapped the two totals.
+- **Saw:** "You win $25, 18 against 19."
+
+### `src/ui/game/spoken.test.ts` what a screen reader says > says which hand it is about after a split, and what a double adds
+
+- **Broke:** in `src/ui/game/spoken.ts`, counted the hands from 0.
+- **Saw:** "Hand 0: Push", where "Hand 1: Push" was expected.
+
+### `src/ui/game/spoken.test.ts` what a screen reader says > says soft for a hand that an ace keeps from busting, and what insurance paid
+
+- **Broke:** in `src/ui/game/spoken.ts`, left out the word "soft".
+- **Saw:** "You have 17."
+
+### `src/ui/game/spoken.test.ts` what a screen reader says > says when the last hand has come, and when the count starts from the cards on the table
+
+- **Broke:** in `src/ui/game/spoken.ts`, said nothing about the cut card.
+- **Saw:** only the cards, without the last hand before the shuffle.
+
+### `src/ui/game/spoken.test.ts` what a screen reader says > is said once
+
+- **Broke:** in `src/ui/game/spoken.ts`, didn't forget what had been said.
+- **Saw:** "Dealer: 10." twice.
+
+### `src/ui/game/wording.test.ts` a typed count can be written in every way people write numbers
+
+- **Broke:** in `src/ui/game/wording.ts`, only took a hyphen as a minus.
+- **Saw:** −2 with a real minus wasn't a number.
+
+### `src/ui/game/wording.test.ts` typed decks can be halves, in every way people write those
+
+- **Broke:** in `src/ui/game/wording.ts`, didn't take a comma for a decimal point.
+- **Saw:** "1,5" wasn't a number.
+
+### `src/ui/game/wording.test.ts` answers are written with their sign, and decks in halves
+
+- **Broke:** in `src/ui/game/wording.ts`, always wrote the whole number before a half.
+- **Saw:** "0½", where "½" was expected.
+
+### `src/ui/game/wording.test.ts` how a check came out > says the right answer, and the other one when both are fair
+
+- **Broke:** in `src/ui/game/wording.ts`, only ever named the game's own answer.
+- **Saw:** "Right. It’s 1." to a player who had said 1½.
+
+### `src/ui/game/wording.test.ts` how a check came out > shows the division behind a true count
+
+- **Broke:** in `src/ui/game/wording.ts`, left it out.
+- **Saw:** "It’s +3, and you said +7." and nothing more.
+
+### `src/ui/game/wording.test.ts` the chips on offer start at the smallest bet, or the chip just below it
+
+- **Broke:** in `src/ui/game/wording.ts`, started below the smallest bet even when there's a chip for it.
+- **Saw:** 50 cents at a $1 table, where $1 was expected first.
+
+### `src/ui/game/wording.test.ts` advice names both plays when both are right
+
+- **Broke:** in `src/ui/game/wording.ts`, named only the first.
+- **Saw:** "Stand", where "Stand or Hit" was expected.
+
+### `src/ui/game/playing.test.ts` without anything in the address it is a table in Reno, dealt from another shoe each time
+
+- **Broke:** in `src/ui/game/playing.ts`, always dealt from the same seed.
+- **Saw:** the same shoe twice.
+
+### `src/ui/game/playing.test.ts` the address can set everything about the table
+
+- **Broke:** in `src/ui/game/playing.ts`, took any number of other players.
+- **Saw:** 9 of them, where 4 was expected.
+
+### `src/ui/game/playing.test.ts` a level in the address brings that level’s checks, and what it judges by
+
+- **Broke:** in `src/ui/game/playing.ts`, brought the count-based plays in at level 6.
+- **Saw:** "count-based plays", where "chart" was expected.
+
+### `src/ui/game/playing.test.ts` the first shoe can be chosen, after the card that is burned, and the same seed deals the same
+
+- **Broke:** in `src/ui/game/playing.ts`, stacked every shoe and not only the first.
+- **Saw:** the chosen cards again after the shuffle.
+
+## Playing in a browser
+
+Five times faster than for a player, except where a test moves the clock itself.
+
+### `e2e/play.spec.ts` a whole shoe can be played with only the controls of this window
+
+- **Broke:** three breaks, one at a time. In `src/ui/game/Game.tsx`, ignored the letters for plays. In `src/ui/game/controls.tsx`, had "Same bet" deal instead of bet. In `src/ui/game/Game.css`, left out the ring around the plays.
+- **Saw:** on desktop, the first hand never ended. On the phone, there was no second bet to deal. On desktop, "no outline" where "shown" was expected. The other window passed each time.
+
+### `e2e/play.spec.ts` buttons are big enough for a thumb, and stay off the cards
+
+- **Broke:** two breaks, one at a time. In `src/ui/game/Spot.tsx`, made every group of buttons a tenth wider than its place. Then in `src/ui/game/Game.css` and `src/table/layout.ts`, let buttons be lower, and gave the aids and the settings less room.
+- **Saw:** failed in both windows: "Add $500 to your bet. before a bet, at 844 by 390 is over the table". Then "Card values… at 667 by 375 is 49.65625 by 37".
+
+### `e2e/play.spec.ts` a count check hides every aid, starts at 0, and stays off the discard tray
+
+- **Broke:** two breaks, one at a time. In `src/ui/game/CountCheck.tsx`, started at 1. Then in `src/ui/game/Game.tsx`, kept the running count on the screen.
+- **Saw:** failed in both windows: 1, where 0 was expected. Then one aid, where none was expected.
+
+### `e2e/play.spec.ts` a card is counted when it lands, and not while it is in the air
+
+- **Broke:** in `src/ui/game/sitting.ts`, counted cards as they leave the shoe.
+- **Saw:** failed in both windows: +1, where 0 was expected.
+
+### `e2e/play.spec.ts` each aid can be always on, on request or gone, on its own
+
+- **Broke:** in `src/ui/game/controls.tsx`, showed a button for an aid that's gone.
+- **Saw:** failed in both windows: four aids on the screen, where none was expected.
+
+### `e2e/play.spec.ts` the settings take effect at once, and nothing moves while they are open
+
+- **Broke:** three breaks, one at a time, in `src/ui/game/Game.tsx`. Ignored the pace that was chosen. Then ignored the count checks that were chosen. Then kept dealing while the settings were open. The orchestrator's check found that nothing noticed any of them.
+- **Saw:** failed in both windows each time. No cards after the bet, where 19 was expected. Then no count check. Then cards that had landed behind the settings.
+
+### `e2e/play.spec.ts` what each card counts is really drawn on it
+
+- **Broke:** in `src/table/nodes.ts`, never drew the values.
+- **Saw:** failed in both windows: the pictures with and without values were the same. At first this test passed anyway, because the aids beside the table were in the picture too. They're hidden for it now.
+
+### `e2e/play.spec.ts` a tap on a button does not reach the table under it
+
+- **Broke:** in `src/ui/Table.tsx`, listened for taps on everything instead of the table alone.
+- **Saw:** failed in both windows: a card had come, and the count was +1 where 0 was expected.
+
+### `e2e/play.spec.ts` quick taps that were meant for another button are not taken for a play
+
+- **Broke:** in `src/ui/game/Key.tsx`, took every tap for a press.
+- **Saw:** failed in both windows: the hand had been played while the taps were still going on. An earlier version of this test passed anyway, because it tapped between two buttons and stopped too soon.
+
+### `e2e/play.spec.ts` someone who keeps pressing Hit gets a card every time it can be had
+
+- **Broke:** in `src/ui/game/Key.tsx`, ignored quick taps that began on the very same button too. That's how it was at first, and the reviewer who checked the others' findings noticed it.
+- **Saw:** failed in both windows: 8 with two cards drawn, where 14 with four was expected.
+
+### `e2e/play.spec.ts` a second quick tap or a stray Enter does not answer a check or skip what comes of it
+
+- **Broke:** three breaks, one at a time, in `src/ui/game/CountCheck.tsx`. Took every tap on the button after an answer for a press. Then took any Enter for an answer. Both are how it was at first, and reviewers noticed them. Then didn't take a typed 0 for an answer, because the box already said 0. That was a mistake in the first repair.
+- **Saw:** on the phone, the cards had stopped coming. On desktop, the check had been answered. Then on desktop, no cards came, because nothing had been answered. The other window passed each time.
+
+### `e2e/play.spec.ts` Tab goes to every button, and all the way around
+
+- **Broke:** in `src/ui/game/Game.tsx`, moved the focus back to the plays whenever nothing had it. That's how it was at first, and a reviewer noticed it.
+- **Saw:** failed in both windows: a list of buttons that were never reached, starting with "Add $25 to your bet."
+
+### `e2e/play.spec.ts` holding a phone upright asks to turn it, and the hand waits
+
+- **Broke:** in `src/ui/game/Game.tsx`, kept dealing while the phone was upright.
+- **Saw:** failed in both windows: more cards on the table than when it was turned.
+
+### `e2e/play.spec.ts` a button explains itself when it is held or pointed at, and says why it is off
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/Key.tsx`. Took letting go of a held button for a press. Then said nothing about why a button is off.
+- **Saw:** on the phone, a third card and "26 Bust", where 16 was expected. Then no text in either window. The first break was a real mistake too: this test caught it when a later change brought it in.
+
+### `e2e/play.spec.ts` an answer can be flicked or typed, and typing nonsense is not an answer
+
+- **Broke:** four breaks, one at a time. In `src/ui/game/NumberStrip.tsx`, ignored that the strip had moved, and had the button for one lower go up. Then in `src/ui/game/CountCheck.tsx`, took nonsense for a 0, and took Enter for an answer before anything had been typed. That last one is how it was at first, and a reviewer noticed it.
+- **Saw:** on the phone, the answer was still 0 after the strip had moved, and then −1 where −3 was expected. On desktop, no word about it both times, because the check was over.
+
+### `e2e/play.spec.ts` decks left are answered in half decks, with the tray in sight
+
+- **Broke:** in `src/progress/count-check.ts`, gave decks steps of one.
+- **Saw:** there was no ½ to tap on the phone, and 1.5 wasn't taken for an answer on desktop.
+
+### `e2e/play.spec.ts` everything is read out once, and only after it can be seen
+
+- **Broke:** in `src/ui/Table.tsx`, had the list of what's on the table read out as well.
+- **Saw:** failed in both windows: `aria-live` was there, where it shouldn't be.
+
+### `e2e/play.spec.ts` a player who has lost everything can take more chips and play on
+
+- **Broke:** in `src/ui/game/controls.tsx`, had the button do nothing.
+- **Saw:** failed in both windows: "Cash $0", where "Cash $25" was expected.
 
 ## The story
 
@@ -625,6 +983,11 @@ Each break was made in a copy of the project, one at a time.
 - **Broke:** in `tools/simulator/game.ts`, took mistakes from the same source of chance as the cards (`this.#slips = this.#cards`).
 - **Saw:** the list of 20 shoes was different for a player who misses cards.
 
+### `tools/simulator/game.test.ts` decks left are judged by the marks a player goes by, and never less than the lowest
+
+- **Broke:** in `tools/simulator/player.ts`, had a player who never divides judge in whole decks.
+- **Saw:** 2, 1, 1 and 1 deck for that player, where 2, 1½, 1 and ½ were expected.
+
 ### `tools/simulator/game.test.ts` what a level has taught > is betting by the count from level 5, and playing by it from level 8
 
 - **Broke:** two breaks, one at a time, in `tools/simulator/player.ts`. Taught betting at level 4. Then taught the count-based plays at level 7.
@@ -642,8 +1005,8 @@ Each break was made in a copy of the project, one at a time.
 
 ### `tools/simulator/game.test.ts` a true count check > lets one off through until level 7, and nothing off from level 8
 
-- **Broke:** two breaks, one at a time, in `tools/simulator/grades.ts`. Let one off through at every level. Then at none.
-- **Saw:** all of them let through at level 8 or 9, where less than 0.3 was expected. Then only 0.14 at level 6, where all of them should be.
+- **Broke:** two breaks, one at a time, in `src/progress/count-check.ts`, where session 6 moved this. Let one off through at every level. Then at none.
+- **Saw:** all of them let through at level 8 or 9, where less than 0.3 was expected. Then only 0.22 at level 6, where all of them should be.
 
 ### `tools/simulator/game.test.ts` count checks > come before the shuffle, and a wrong answer is put right by the replay
 
@@ -772,7 +1135,7 @@ Each break was made in a copy of the project, one at a time.
 
 ### `tools/simulator/montage.test.ts` the levels > are the ones in the design, down to the money
 
-- **Broke:** five breaks, one at a time. In `docs/game-design.md`, raised level 8's minimum cash to $12,000. Then in `tools/simulator/levels.ts`, took one player away from level 7, passed level 9 at 90% of counts, started the last night with $700,000, and took one player away from it.
+- **Broke:** six breaks, one at a time. In `docs/game-design.md`, raised level 8's minimum cash to $12,000. In `src/progress/count-check.ts`, asked for the count after one hand in 4 at level 6 instead of 3. Then in `tools/simulator/levels.ts`, took one player away from level 7, passed level 9 at 90% of counts, started the last night with $700,000, and took one player away from it.
 - **Saw:** each time, the row or the amount that had been changed didn't match.
 
 ### `tools/simulator/crew.test.ts` spreading work over the processor cores > gives the results in the order they were asked for, whoever finishes first
