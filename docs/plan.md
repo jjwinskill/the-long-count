@@ -13,7 +13,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | | **Phase 0: foundation** | | | |
 | 1 | Project skeleton and test proof | | done | [#1](https://github.com/jjwinskill/the-long-count/pull/1) |
 | 2 | Blackjack engine | 1 | done | [#3](https://github.com/jjwinskill/the-long-count/pull/3) |
-| 3 | Counting, strategy and grading | 2 | building | |
+| 3 | Counting, strategy and grading | 2 | checking | [#4](https://github.com/jjwinskill/the-long-count/pull/4) |
 | 4 | Simulator and the game's numbers | 3 | waiting | |
 | | **Phase 1: prototype** | | | |
 | 5 | The table | 2 | waiting | |
