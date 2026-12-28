@@ -45,11 +45,11 @@ A session's report is a claim. Check the work itself.
 **Match the depth to the risk**, as the owner agreed on 2026-12-27. Go deep where a mistake would be invisible to a player: counting, the odds, grades and money. For screens, scenes and sound, mostly look, listen and play. Don't repeat a check the session has already done well. Look where it didn't.
 
 
-- Check out the branch in a clean worktree and run `npm run check`, `npm run e2e` and `npm run prove`. The first two can run side by side, twice. The proof uses every processor core for minutes, so run it by itself in the background, and compare its result with the pipeline's.
+- Check out the branch in a clean worktree and run `npm run check`, `npm run e2e` and `npm run prove`. The first two can run side by side, twice. The proof uses every processor core for minutes, so run it by itself, and compare its result with the pipeline's. Wait for each command. Nothing may be left running when the turn ends, for the reason under Known limits.
 - Go through both checklists box by box, and find the evidence for each. No evidence means not checked.
 - Pick two tests from the break log, repeat their breaks, and confirm they fail as described. Give each break its own copy of the worktree (`cp -Rc` is instant on a Mac), so they can run side by side.
 - For core code there's no break log. Break it by hand in ways the session didn't list, the way a real mistake would, and see whether a test notices.
-- Have a few fresh reviewers look independently at anything the later sessions stand on, each with one question and its own copy, and have someone else try to refute what they report. In session 2 this found three tests that promised more than they checked.
+- Anything the later sessions stand on also needs a few fresh reviewers, each with one question and its own copy, and someone else to try to refute what they report. In session 2 this found three tests that promised more than they checked. Reviewers run in the background, so the session being built runs them itself, before it opens its pull request, and reports what they found.
 - Open the game and look at anything visible, in both layouts.
 - Read the change for work outside the session's scope, removed tests, and loosened checks.
 
@@ -112,6 +112,7 @@ Allowed from session 14, once the pipeline exists, for this game only:
 ## Known limits
 
 - **Sleep:** a closed lid stops everything, even with the computer kept awake.
+- **What may start a session:** the app lets the orchestrator start one only in a turn that the owner started, or in the unbroken run of turns that finished sessions start after it. A finished background task also starts a turn, and that breaks the run. So check, merge and start the next session all in one turn, with nothing left running in the background. After session 2 this cost a wait for the owner.
 - **Long silence:** the app may stop continuing the orchestrator after many automatic turns with no message from the owner. How many isn't documented. The status table is always current, so "Carry on with the build" is enough to resume.
 - **Proof time:** the pipeline gives the proof 30 minutes. The whole engine took 7.5 in session 2. If a run passes 20, speed it up before it starts failing for no real reason.
 - **Usage:** when the weekly limit is nearly gone, finish the session in progress, write `docs/morning-notes.md`, and stop.
