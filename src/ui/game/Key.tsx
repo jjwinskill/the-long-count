@@ -1,5 +1,5 @@
-import { useEffect, useEffectEvent, useId, useRef, type MouseEvent, type ReactNode } from 'react';
-import { tappingSinceBefore } from './taps.ts';
+import { useEffect, useEffectEvent, useId, useRef, type ReactNode, type RefObject } from 'react';
+import { beganElsewhere } from './taps.ts';
 
 interface KeyProps {
   children: ReactNode;
@@ -17,12 +17,15 @@ interface KeyProps {
   /** What a screen reader calls it, when that isn't what's written on it. */
   name?: string;
   look?: string;
-  /** It can't be taken back, so quick taps that began before it was there aren't meant for it. */
+  /** It can't be taken back, so quick taps that were meant for what was there before don't count. */
   careful?: boolean;
 }
 
 /** Long enough that a slow tap isn't taken for it. In thousandths of a second. */
 const HOLD = 450;
+
+/** By now anyone has seen that there's another button, so a tap on it is meant. */
+const SEEN = 1000;
 
 /** One of the buttons around the table. */
 export function Key(props: KeyProps) {
@@ -44,7 +47,7 @@ export function Key(props: KeyProps) {
   const off = whyNot !== null;
   const words = whyNot || detail;
 
-  const isStray = useStrayTaps(!off);
+  const since = useSince(!off);
 
   // The button can go away under the pointer, and what it said about itself has to go with it.
   const gone = useEffectEvent(() => tell(null));
@@ -68,8 +71,18 @@ export function Key(props: KeyProps) {
       onClick={(event) => {
         // Holding a button only explains it. The click comes right after letting go.
         if (performance.now() - held.current < HOLD) return;
-        if (off) tell(whyNot || null);
-        else if (!careful || !isStray(event)) onPress();
+        if (off) {
+          tell(whyNot || null);
+          return;
+        }
+        // A click by keyboard has no count, and is always meant.
+        const meant =
+          !careful ||
+          event.detail === 0 ||
+          performance.now() - since.current > SEEN ||
+          !beganElsewhere(event.currentTarget);
+        tell(meant ? null : 'Tap once more if you meant it.');
+        if (meant) onPress();
       }}
       onPointerDown={({ pointerType }) => {
         held.current = -Infinity;
@@ -96,12 +109,11 @@ export function Key(props: KeyProps) {
   );
 }
 
-/** Tells whether a click is one of a run of quick taps that began before the button was there. */
-export function useStrayTaps(there: boolean): (event: MouseEvent) => boolean {
+/** When something was last there, or became so. For buttons that turn up under a finger. */
+export function useSince(there: boolean): RefObject<number> {
   const since = useRef(Infinity);
   useEffect(() => {
     since.current = there ? performance.now() : Infinity;
   }, [there]);
-  // A click by keyboard has no place, and is never one of those.
-  return ({ detail }) => detail > 0 && tappingSinceBefore(since.current);
+  return since;
 }

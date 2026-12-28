@@ -463,7 +463,7 @@ test('a tap on a button does not reach the table under it', async ({ page }) => 
   await expect(running(page)).toHaveText('+2');
 });
 
-test('quick taps in one place never turn into a play', async ({ page }) => {
+test('quick taps that were meant for another button are not taken for a play', async ({ page }) => {
   test.setTimeout(60_000);
   await page.clock.install();
   // Not in the middle, because that could be between two of the buttons that come next.
@@ -471,11 +471,15 @@ test('quick taps in one place never turn into a play', async ({ page }) => {
     const { x, y, width, height } = (await where.boundingBox())!;
     return [x + width * 0.2, y + height / 2] as const;
   };
-  const taps = async (spot: readonly [x: number, y: number], times: number, apart: number) => {
-    for (let tap = 0; tap < times; tap++) {
+  /** Taps in one place until the plays are there, and then twice more. */
+  const tapOnAndOn = async (spot: readonly [x: number, y: number], apart: number) => {
+    let more = 2;
+    for (let tap = 0; tap < 60 && more > 0; tap++) {
+      if (await page.locator('.key-double[aria-disabled=false]').isVisible()) more -= 1;
       await page.mouse.click(...spot);
       await pass(page, apart);
     }
+    expect(more).toBe(0);
   };
   const start = async (address: string) => {
     await sitDown(page, address, 1);
@@ -484,28 +488,50 @@ test('quick taps in one place never turn into a play', async ({ page }) => {
     // From here on, time only passes when this test says so.
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
   };
+  const doublable = async () => {
+    await expect(button(page, 'Double')).toHaveAttribute('aria-disabled', 'false');
+    await expect(cards(page).last()).toContainText('11, to play; bet $25');
+  };
 
   // At the slowest pace, for the next card: 5 and 6, against a 6 that has a king under it.
   await start('?others=0&pace=tap&shoe=5 6 6 K A 9');
   await press(page, button(page, 'Deal'));
   await pass(page, 1000);
   const spot = await spotOn(button(page, 'Next'));
-  await taps(spot, 20, 30);
-  await taps(spot, 12, 500);
-  await expect(cards(page).last()).toContainText('11, to play');
-  await expect(cards(page).last()).toContainText('bet $25');
-  // After a pause, a tap in the very same place is a play.
-  await pass(page, 700);
-  await expect(button(page, 'Next')).toBeHidden();
-  await taps(spot, 1, 700);
+  await tapOnAndOn(spot, 300);
+  await doublable();
+  await expect(page.locator('.note')).toHaveText('Tap once more if you meant it.');
+  // Once it's been there for a second, a tap in the very same place is a play.
+  await pass(page, 500);
+  await page.mouse.click(...spot);
   await expect(button(page, 'Next')).toBeVisible();
   await page.clock.resume();
 
   // At full speed, on the spot where Deal was. On a phone that's where Double comes.
   await start('?others=0&pace=full&shoe=5 6 6 K A 9');
-  await taps(await spotOn(button(page, 'Deal')), 12, 350);
-  await expect(button(page, 'Double')).toHaveAttribute('aria-disabled', 'false');
-  await expect(cards(page).last()).toContainText('11, to play; bet $25');
+  await tapOnAndOn(await spotOn(button(page, 'Deal')), 350);
+  await doublable();
+});
+
+test('someone who keeps pressing Hit gets a card every time it can be had', async ({ page }) => {
+  await page.clock.install();
+  await sitDown(page, '?others=0&pace=full&shoe=2 6 2 K 2 2 3 3 2', 1);
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  const hit = button(page, 'Hit');
+  for (let wait = 0; wait < 30; wait++) {
+    if ((await hit.getAttribute('aria-disabled')) === 'false') break;
+    await pass(page, 200);
+  }
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  const { x, y, width, height } = (await hit.boundingBox())!;
+  for (let presses = 0; presses < 7; presses++) {
+    await page.mouse.click(x + width / 2, y + height / 2);
+    await pass(page, 500);
+  }
+  await pass(page, 1000);
+  // A card takes 0.7 seconds, so every other press comes too early. The rest all count.
+  await expect(cards(page).last()).toContainText('14, to play');
 });
 
 test('a second quick tap or a stray Enter does not answer a check or skip what comes of it', async ({
@@ -669,6 +695,8 @@ test('an answer can be flicked or typed, and typing nonsense is not an answer', 
     const strip = page.getByRole('slider');
     const { x, y, width, height } = (await strip.boundingBox())!;
     const finger = await page.context().newCDPSession(page);
+    // A finger can only touch what's been drawn, and that takes a slow computer a while.
+    await page.screenshot();
     await finger.send('Input.synthesizeScrollGesture', {
       x: x + width / 2,
       y: y + height / 2,
@@ -717,7 +745,7 @@ test('decks left are answered in half decks, with the tray in sight', async ({ p
   // 99 cards are two decks. There are no cards to go through, so the way on is there at once.
   const verdict = 'It’s 2, and you said 1½. The tray holds hardly any cards yet.';
   await expectVerdict(page, verdict);
-  // On a phone it comes where the last tap was, so one without a pause wouldn't count.
+  // It comes where the last tap was, so the second half of a double tap doesn't count.
   await page.waitForTimeout(300);
   await press(page, button(page, 'Next hand'));
   await expect(button(page, /^Same bet/)).toBeVisible();

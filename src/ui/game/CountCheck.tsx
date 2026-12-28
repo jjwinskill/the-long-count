@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'rea
 import type { Rules } from '../../engine/rules.ts';
 import type { Again, Question, Strip, Verdict } from '../../progress/count-check.ts';
 import { signed } from '../../table/words.ts';
-import { useStrayTaps } from './Key.tsx';
+import { useSince } from './Key.tsx';
 import { NumberStrip } from './NumberStrip.tsx';
 import type { Sitting, View } from './sitting.ts';
 import { answerText, questionText, typedAnswer, verdictText } from './wording.ts';
@@ -73,7 +73,10 @@ export function CountCheck({ sitting, check, decks, typed, paused }: CountCheckP
   );
 }
 
-/** A button that comes where another one was. A second quick tap on that one isn't meant for it. */
+/** Longer than between the two taps of a double tap, in thousandths of a second. */
+const DOUBLE_TAP = 400;
+
+/** A button that comes where another one was. The second half of a double tap isn't meant for it. */
 function WayOn({
   children,
   focus = false,
@@ -83,7 +86,7 @@ function WayOn({
   focus?: boolean;
   onClick: () => void;
 }) {
-  const isStray = useStrayTaps(true);
+  const since = useSince(true);
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (focus) button.current!.focus({ preventScroll: true });
@@ -93,8 +96,8 @@ function WayOn({
       ref={button}
       type="button"
       className="key key-gold"
-      onClick={(event) => {
-        if (!isStray(event)) onClick();
+      onClick={() => {
+        if (performance.now() - since.current > DOUBLE_TAP) onClick();
       }}
     >
       {children}

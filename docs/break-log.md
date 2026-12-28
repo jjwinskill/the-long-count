@@ -541,10 +541,15 @@ Five times faster than for a player, except where a test moves the clock itself.
 - **Broke:** in `src/ui/Table.tsx`, listened for taps on everything instead of the table alone.
 - **Saw:** failed in both windows: a card had come, and the count was +1 where 0 was expected.
 
-### `e2e/play.spec.ts` quick taps in one place never turn into a play
+### `e2e/play.spec.ts` quick taps that were meant for another button are not taken for a play
 
 - **Broke:** in `src/ui/game/Key.tsx`, took every tap for a press.
 - **Saw:** failed in both windows: the hand had been played while the taps were still going on. An earlier version of this test passed anyway, because it tapped between two buttons and stopped too soon.
+
+### `e2e/play.spec.ts` someone who keeps pressing Hit gets a card every time it can be had
+
+- **Broke:** in `src/ui/game/Key.tsx`, ignored quick taps that began on the very same button too. That's how it was at first, and the reviewer who checked the others' findings noticed it.
+- **Saw:** failed in both windows: 8 with two cards drawn, where 14 with four was expected.
 
 ### `e2e/play.spec.ts` a second quick tap or a stray Enter does not answer a check or skip what comes of it
 

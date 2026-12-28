@@ -537,9 +537,10 @@
   cursor: pointer;
 }
 
+/* Made bigger without laying anything out again, which could make the strip jump back. */
 .chosen {
   color: #fff;
-  font-size: 34px;
+  transform: scale(1.4);
 }
 
 /* The cards again */
