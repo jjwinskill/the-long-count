@@ -1,5 +1,4 @@
-/** A card's rank, as printed on the card. */
-export type Rank = '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K' | 'A';
+import type { Rank } from '../engine/card.ts';
 
 const LOW: readonly Rank[] = ['2', '3', '4', '5', '6'];
 const MIDDLE: readonly Rank[] = ['7', '8', '9'];
