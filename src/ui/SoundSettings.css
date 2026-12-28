@@ -49,3 +49,8 @@
   outline-offset: 1px;
   border-radius: 6px;
 }
+
+/* The slider is tall enough for a thumb, and its ring would reach into the name above it. */
+.sound-volume input:focus-visible {
+  outline-offset: -9px;
+}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { RECORDINGS } from './recordings.ts';
+import { RECORDINGS, SOUNDS } from './recordings.ts';
 import { BEFORE_A_TUNE, BETWEEN_TUNES, HIDDEN, SAMPLE, type Sound } from './sound.ts';
 import { FakeAudio, settled } from './testing/fake-audio.ts';
 
@@ -127,6 +127,14 @@ describe('a sound at the table', () => {
     expect(audio.played[1]!.stopped).toBeLessThan(6.5);
   });
 
+  test('that’s cut short the moment it starts doesn’t get loud first', async () => {
+    await begin();
+    sound.play('riffle')();
+    const [riffle] = audio.played;
+    expect(riffle!.loudest()).toBeLessThanOrEqual(SOUNDS.riffle.volume);
+    expect(riffle!.volume()).toBe(0);
+  });
+
   test('that didn’t load is silence, and the others still play', async () => {
     for (const { file } of RECORDINGS) {
       if (file.startsWith('card-lands')) audio.missing.add(file);
@@ -162,6 +170,18 @@ describe('a place', () => {
     sound.goTo('dark');
     await pass(BEFORE_A_TUNE);
     expect(audio.on).toEqual([]);
+  });
+
+  test('that’s left while nothing can be heard doesn’t come back to say goodbye', async () => {
+    await begin();
+    sound.goTo('kitchen');
+    await pass(BEFORE_A_TUNE);
+    sound.set({ muted: true });
+    await pass(1_000);
+    sound.goTo('reno');
+    await settled();
+    const [kitchen, music] = audio.played;
+    expect([kitchen!.stopped, music!.stopped]).toEqual([audio.now, audio.now]);
   });
 
   test('that’s left before its room has loaded is never heard', async () => {

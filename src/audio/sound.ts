@@ -366,8 +366,10 @@ export class Sound {
     return {
       stop: (seconds) => {
         const now = context.currentTime;
-        ramp(gain.gain, 0, now, seconds / 4);
-        source.stop(now + seconds);
+        // Nobody can hear it go while everything is quiet, and it mustn't come back to do so.
+        const over = context.state === 'running' ? seconds : 0;
+        ramp(gain.gain, 0, now, over / 4);
+        source.stop(now + over);
       },
     };
   }
@@ -408,9 +410,12 @@ function pick<T>(all: readonly T[], random: () => number): T {
   return all[Math.floor(random() * all.length)]!;
 }
 
-/** Heads for a value from wherever it is now, so that nothing ever clicks. */
+/**
+ * Heads for a value from wherever it is now, so that nothing ever clicks. What was set at this very
+ * moment has to stay: a browser that forgets it goes back to full volume first.
+ */
 function ramp(value: AudioParam, to: number, now: number, seconds: number): void {
-  value.cancelScheduledValues(now);
+  value.cancelScheduledValues(now + 0.001);
   value.setTargetAtTime(to, now, seconds);
 }
 

@@ -12,18 +12,33 @@ export interface Played {
   stopped: number | null;
   /** How loud it's heading to be. */
   volume: () => number;
+  /** The loudest its own volume has been. */
+  loudest: () => number;
   end: () => void;
 }
 
-/** A volume, or anything else that can be moved over time. Only where it's heading matters here. */
+/** A volume, or anything else that can be moved over time. Where it's heading is what counts here. */
 class FakeParam {
   value = 1;
-  cancelScheduledValues(): void {}
-  setValueAtTime(value: number): void {
-    this.value = value;
+  /** The loudest it has been on the way. */
+  loudest = 0;
+  #set: { at: number; value: number }[] = [];
+  /** Like a browser, it's back at 1 when everything that was set has been taken away. */
+  cancelScheduledValues(from: number): void {
+    const before = this.#set.length;
+    this.#set = this.#set.filter(({ at }) => at < from);
+    if (before > 0 && this.#set.length === 0) this.#head(1);
   }
-  setTargetAtTime(value: number): void {
+  setValueAtTime(value: number, at: number): void {
+    this.#set.push({ at, value });
+    this.#head(value);
+  }
+  setTargetAtTime(value: number, at: number): void {
+    this.setValueAtTime(value, at);
+  }
+  #head(value: number): void {
     this.value = value;
+    this.loudest = Math.max(this.loudest, value);
   }
 }
 
@@ -177,6 +192,7 @@ export class FakeAudio {
         }
         return volume;
       },
+      loudest: () => (source.to as { gain: FakeParam }).gain.loudest,
       end: () => source.onended?.(),
     };
     return source;

@@ -1267,6 +1267,11 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** in `src/audio/sound.ts`, started every sound at once, whatever `after` said.
 - **Saw:** both riffles at 5 seconds, where 5.7 and 6.5 were expected.
 
+### `src/audio/sound.test.ts` a sound at the table > that’s cut short the moment it starts doesn’t get loud first
+
+- **Broke:** in `src/audio/sound.ts`, forgot what was set at this very moment, by changing `now + 0.001` in `ramp` to `now`.
+- **Saw:** "expected 1 to be less than or equal to 0.35". It was a real mistake, found by reading and then measured in Chromium: the sound began at full volume.
+
 ### `src/audio/sound.test.ts` a sound at the table > that didn’t load is silence, and the others still play
 
 - **Broke:** in `src/audio/sound.ts`, let `play` pick a recording that isn't there.
@@ -1276,6 +1281,11 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 - **Broke:** in `src/audio/sound.ts`, left the old room on when another came.
 - **Saw:** "room-kitchen" was still on beside "room-club".
+
+### `src/audio/sound.test.ts` a place > that’s left while nothing can be heard doesn’t come back to say goodbye
+
+- **Broke:** in `src/audio/sound.ts`, let a room take its usual time to go, whether or not it can be heard.
+- **Saw:** the room and the music stopped at 6.5 seconds, where 4 was expected. Unmuting would have brought them back for a moment.
 
 ### `src/audio/sound.test.ts` a place > that’s left before its room has loaded is never heard
 
