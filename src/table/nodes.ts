@@ -8,7 +8,7 @@ import { CARD_HEIGHT, type Layout } from './layout.ts';
 import { brightness, lampColor } from './light.ts';
 import type { Pictures } from './pictures.ts';
 import type { Look, Thing } from './scene.ts';
-import { placePile } from './tray.ts';
+import { placePile, TOP_CARD } from './tray.ts';
 
 /** Draws one thing on the table, for as long as it's there. */
 export interface Node {
@@ -215,7 +215,7 @@ class TrayNode implements Node {
     this.#edges.position.set(across, down);
     this.#edges.setSize(card, height);
     this.#top.position.set(across, down - height + 0.3);
-    this.#top.setSize(card, card * 0.3);
+    this.#top.setSize(card, card * TOP_CARD);
   }
 }
 

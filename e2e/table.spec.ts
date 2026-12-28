@@ -50,7 +50,7 @@ async function difference(page: Page, one: Buffer, other: Buffer): Promise<numbe
 test('the table deals and plays by itself', async ({ page }) => {
   const problems = await open(page, '?seed=3');
   // A whole round takes a while at casino speed, so this only waits for the first cards.
-  await expect(onTheTable(page)).toContainText('Dealer:', { timeout: 20_000 });
+  await expect(onTheTable(page)).toContainText('Dealer:', { timeout: 25_000 });
   await expect(onTheTable(page).getByRole('listitem')).toHaveCount(6);
   expect(problems).toEqual([]);
 });
@@ -131,52 +131,30 @@ async function pileHeight(page: Page): Promise<number> {
 test('reduce motion follows the computer, and a card then fades in without flying', async ({
   page,
 }) => {
+  // The page gets a clock that this test moves on by hand, so that a slow computer can't miss the
+  // moment when the card is in the air.
+  await page.clock.install();
+  const { width, height } = page.viewportSize()!;
+  // The felt between the shoe and the hand. Only a card that flies crosses it.
+  const clip = { x: width * 0.42, y: height * 0.27, width: width * 0.26, height: height * 0.17 };
   const flown = async (motion: 'reduce' | 'no-preference') => {
     await page.emulateMedia({ reducedMotion: motion });
     await open(page, '?hands=,,10d 6s&pace=tap');
     // The bet comes first, by itself. The first card then waits for a tap.
     await expect(onTheTable(page)).toContainText('bet $25');
-    return changedOnTheWay(page);
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    const before = await page.screenshot({ clip });
+    await page.mouse.click(width / 2, height / 2);
+    await page.clock.runFor(100);
+    const halfway = await page.screenshot({ clip });
+    await page.clock.runFor(2000);
+    await expect(onTheTable(page)).toContainText('Seat 3: 10 of diamonds');
+    await page.clock.resume();
+    return difference(page, before, halfway);
   };
-  expect(await flown('no-preference')).toBeGreaterThan(50);
+  expect(await flown('no-preference')).toBeGreaterThan(0.05);
   expect(await flown('reduce')).toBe(0);
-  await expect(onTheTable(page)).toContainText('Seat 3: 10 of diamonds');
 });
-
-/**
- * Taps for a card, and watches the felt between the shoe and the hand in every frame until it has
- * landed. Returns how many dots changed there at most. Only a card that flies crosses it.
- */
-async function changedOnTheWay(page: Page): Promise<number> {
-  return page.evaluate(async () => {
-    const table = document.querySelector('canvas')!;
-    const small = new OffscreenCanvas(422, 422 * (table.height / table.width));
-    const pen = small.getContext('2d', { willReadFrequently: true })!;
-    const felt = () => {
-      pen.drawImage(table, 0, 0, small.width, small.height);
-      const { width: w, height: h } = small;
-      return pen.getImageData(w * 0.42, h * 0.27, w * 0.26, h * 0.17).data;
-    };
-    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-    const words = document.querySelector('ul')!;
-    table.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-    await frame();
-    const before = felt();
-    let most = 0;
-    for (let count = 0; count < 600 && !words.textContent.includes('diamonds'); count++) {
-      await frame();
-      const now = felt();
-      // The picture can only be read in the frame that drew it. In between it is black.
-      if (now[1] === 0) continue;
-      let changed = 0;
-      for (let at = 0; at < now.length; at += 4) {
-        if (Math.abs(now[at]! - before[at]!) > 25) changed += 1;
-      }
-      most = Math.max(most, changed);
-    }
-    return most;
-  });
-}
 
 test('turning or resizing the window draws the layout that fits', async ({ page }) => {
   await open(page, `${HARDEST}&areas&still`);

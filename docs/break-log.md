@@ -251,7 +251,7 @@ The first group needs no browser. Each break was made in a copy of the project, 
 ### `e2e/table.spec.ts` reduce motion follows the computer, and a card then fades in without flying
 
 - **Broke:** in `src/table/table-screen.ts`, ignored the computer's own setting.
-- **Saw:** failed in both windows: hundreds of dots changed between the shoe and the hand, 724 on the phone, where 0 was expected.
+- **Saw:** failed in both windows: 0.3 of the dots changed between the shoe and the hand, where 0 was expected.
 
 ### `e2e/table.spec.ts` turning or resizing the window draws the layout that fits
 

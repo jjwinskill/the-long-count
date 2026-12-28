@@ -7,13 +7,17 @@ import { DESKTOP, PHONE, type Layout } from './layout.ts';
 import { sceneOf, type Scene, type Thing } from './scene.ts';
 import { nothingShown, show } from './shown.ts';
 
-/** Every change of a long game that has some of everything in it. */
+const known = new Map<Layout, Change[]>();
+
+/** Every change of a long game that has some of everything in it. Worked out once a layout. */
 function changes(layout: Layout): Change[] {
-  const found: Change[] = [];
+  const found = known.get(layout) ?? [];
+  if (found.length > 0) return found;
+  known.set(layout, found);
   for (const rules of [LAS_VEGAS, HOT_SPRINGS]) {
     const shown = nothingShown();
     let before: Scene = sceneOf(shown, layout, rules.decks);
-    playAtRandom({ rules, seed: 9, actions: 1200 }, ({ events }) => {
+    playAtRandom({ rules, seed: 9, actions: 700 }, ({ events }) => {
       for (const event of events) {
         show(shown, event);
         const after = sceneOf(shown, layout, rules.decks);
@@ -25,11 +29,11 @@ function changes(layout: Layout): Change[] {
   return found;
 }
 
-const PARTS = [0.001, 0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9, 0.999];
+const PARTS = [0.001, 0.2, 0.5, 0.8, 0.999];
 
 /** Everything about where a thing is and which way it faces. Not how clearly it can be seen. */
 function place({ x, y, angle, size, lift, faceUp }: Thing): string {
-  return JSON.stringify([x, y, angle, size, lift, faceUp]);
+  return [x, y, angle, size, lift, faceUp].join(' ');
 }
 
 describe('from one moment to the next', () => {

@@ -341,11 +341,21 @@ function faded({ before, after, event }: Change, part: number, stage: Stage): Th
   return things;
 }
 
+/** Whether nothing about it can be seen to change. */
 function isStill(old: Thing, thing: Thing): boolean {
   return (
-    JSON.stringify([old.look, old.x, old.y, old.angle, old.size, old.dim]) ===
-    JSON.stringify([thing.look, thing.x, thing.y, thing.angle, thing.size, thing.dim])
+    old.x === thing.x &&
+    old.y === thing.y &&
+    old.angle === thing.angle &&
+    old.size === thing.size &&
+    old.dim === thing.dim &&
+    isAlike(old.look, thing.look)
   );
+}
+
+function isAlike(one: Look, other: Look): boolean {
+  const names = Object.keys(one) as (keyof Look)[];
+  return names.every((name) => one[name] === other[name]);
 }
 
 function blank(key: string, look: Look, z: number): Thing {
