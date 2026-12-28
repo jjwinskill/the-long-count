@@ -548,8 +548,8 @@ Five times faster than for a player, except where a test moves the clock itself.
 
 ### `e2e/play.spec.ts` a second quick tap or a stray Enter does not answer a check or skip what comes of it
 
-- **Broke:** two breaks, one at a time, in `src/ui/game/CountCheck.tsx`. Took every tap on the button after an answer for a press. Then took any Enter for an answer. Both are how it was at first, and reviewers noticed them.
-- **Saw:** on the phone, the cards had stopped coming. On desktop, the check had been answered. The other window passed each time.
+- **Broke:** three breaks, one at a time, in `src/ui/game/CountCheck.tsx`. Took every tap on the button after an answer for a press. Then took any Enter for an answer. Both are how it was at first, and reviewers noticed them. Then didn't take a typed 0 for an answer, because the box already said 0. That was a mistake in the first repair.
+- **Saw:** on the phone, the cards had stopped coming. On desktop, the check had been answered. Then on desktop, no cards came, because nothing had been answered. The other window passed each time.
 
 ### `e2e/play.spec.ts` Tab goes to every button, and all the way around
 

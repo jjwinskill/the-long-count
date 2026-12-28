@@ -23,7 +23,6 @@ const LONG_ENOUGH_TO_READ = 1300;
 /** Asks for the count between two hands, and goes through the cards again when it was wrong. */
 export function CountCheck({ sitting, check, decks, typed, paused }: CountCheckProps) {
   const { question, strip, verdict } = check;
-  const title = useRef<HTMLHeadingElement>(null);
   const goOn = useEffectEvent(() => sitting.carryOn());
   const right = verdict?.grade.right ?? false;
   // Kept here, so that it's still there after the window has changed to the other layout.
@@ -40,9 +39,7 @@ export function CountCheck({ sitting, check, decks, typed, paused }: CountCheckP
       className={`check ${verdict ? (right ? 'check-right' : 'check-wrong') : ''}`}
       aria-labelledby="check-title"
     >
-      <h2 id="check-title" ref={title}>
-        {questionText(question)}
-      </h2>
+      <h2 id="check-title">{questionText(question)}</h2>
       {!verdict &&
         (typed ? (
           <TypedAnswer
@@ -174,6 +171,8 @@ function TypedAnswer({ question, strip, value, onChange, onAnswer }: AnswerProps
         aria-invalid={problem !== null}
         value={text}
         maxLength={6}
+        // Typing 0 over the 0 that's there changes nothing, but it's an answer.
+        onInput={() => (touched.current = true)}
         onChange={({ target }) => write(target.value)}
         onKeyDown={(event) => {
           const up = { ArrowUp: 1, ArrowDown: -1 }[event.key];

@@ -544,7 +544,8 @@ test('a second quick tap or a stray Enter does not answer a check or skip what c
     await page.keyboard.press('Enter');
     await pass(page, 800);
     await expect(page.locator('.verdict')).toBeEmpty();
-    await page.keyboard.type('5');
+    // The box already says 0. Typing it is what makes it an answer.
+    await page.keyboard.type('0');
     for (let press = 0; press < 3; press++) await page.keyboard.press('Enter');
     await pass(page, 450);
   }
