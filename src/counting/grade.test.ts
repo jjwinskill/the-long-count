@@ -15,7 +15,7 @@ import {
   type CountNow,
 } from './grade.ts';
 import { dealerCard, decision, twoCardHands, type Decision } from './testing/decision.ts';
-import { meaning, publishedChart } from './testing/published.ts';
+import { meaning, publishedChart, standsOnSoft18 } from './testing/published.ts';
 import type { Marks } from './true-count.ts';
 
 const between = (inShoe: number) => ({ inShoe, notInTray: inShoe });
@@ -467,10 +467,4 @@ function sameGame(a: Rules, b: Rules): boolean {
     a.doubleAfterSplit === b.doubleAfterSplit &&
     a.doubleOn === b.doubleOn
   );
-}
-
-/** The one place where the text around a published chart adds to it. See `chart.ts`. */
-function standsOnSoft18(rules: Rules, kind: string, value: number, dealer: number): boolean {
-  const twoDecks = rules.decks === 2 && !rules.dealerHitsSoft17;
-  return twoDecks && kind === 'soft' && value === 18 && dealer === 11;
 }

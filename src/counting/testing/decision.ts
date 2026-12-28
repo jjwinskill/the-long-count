@@ -66,6 +66,25 @@ export function twoCardHands({ kind, value }: Pick<Square, 'kind' | 'value'>): s
   return hands;
 }
 
+/** Every way to make a hard or a soft total with three cards, whatever order they came in. */
+export function threeCardHands({ kind, value }: Pick<Square, 'kind' | 'value'>): string[] {
+  const ranks: Rank[] = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+  const hands: string[] = [];
+  ranks.forEach((first, a) => {
+    ranks.slice(a).forEach((second, b) => {
+      for (const third of ranks.slice(a + b)) {
+        const held = [first, second, third];
+        const low = held.reduce((sum, rank) => sum + (rank === 'A' ? 1 : worth(rank)), 0);
+        const soft = first === 'A' && low <= 11;
+        if (kind === (soft ? 'soft' : 'hard') && value === (soft ? low + 10 : low)) {
+          hands.push(held.join(' '));
+        }
+      }
+    });
+  });
+  return hands;
+}
+
 /** The pairs with a row of their own. Fives and tens are played as 10 and 20. */
 const kindsOfPair = [2, 3, 4, 6, 7, 8, 9, 11];
 

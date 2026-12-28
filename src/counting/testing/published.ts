@@ -75,3 +75,16 @@ export function meaning(code: string, value: number, rules: Rules): Play {
       throw new Error(`No chart uses the code "${code}".`);
   }
 }
+
+/**
+ * The one place where the text around a published chart adds to it: at two decks, with a dealer who
+ * stands on soft 17, soft 18 against an ace may stand as well as hit. See `chart.ts`.
+ */
+export function standsOnSoft18(
+  { decks, dealerHitsSoft17 }: Rules,
+  kind: Square['kind'],
+  value: number,
+  dealer: number,
+): boolean {
+  return decks === 2 && !dealerHitsSoft17 && kind === 'soft' && value === 18 && dealer === 11;
+}

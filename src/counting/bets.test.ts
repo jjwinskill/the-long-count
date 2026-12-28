@@ -54,7 +54,8 @@ describe('steps of a bet table', () => {
   });
 
   test('no bet is on no step', () => {
-    expect(stepForBet(TRUE_COUNT_BETS, 0, FIVE)).toBe(-1);
+    const steps = [RUNNING_COUNT_BETS, TRUE_COUNT_BETS].map((table) => stepForBet(table, 0, FIVE));
+    expect(steps).toEqual([-1, -1]);
   });
 });
 

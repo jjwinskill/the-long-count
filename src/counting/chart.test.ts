@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { HOT_SPRINGS, LAS_VEGAS, type Rules } from '../engine/rules.ts';
 import { exactChart, TAUGHT_CHART, type Chart } from './chart.ts';
 import { bestPlay } from './strategy.ts';
-import { dealerCard, decision, twoCardHands } from './testing/decision.ts';
-import { meaning, publishedChart } from './testing/published.ts';
+import { dealerCard, decision, threeCardHands, twoCardHands } from './testing/decision.ts';
+import { meaning, publishedChart, standsOnSoft18 } from './testing/published.ts';
 
 /** Every square where the chart gives another play than the published one, for any hand on it. */
 function differences(chart: Chart, rules: Rules): { squares: number; wrong: string[] } {
@@ -70,5 +70,70 @@ describe('the charts for other games', () => {
       expect(both({ ...H17, decks })).toEqual([everyCell, everyCell]);
       expect(both({ ...LAS_VEGAS, decks })).toEqual([everyCell, everyCell]);
     }
+  });
+});
+
+describe('when the chart’s play isn’t allowed, in every kind of game', () => {
+  const games = ([1, 2, 4, 6] as const).flatMap((decks) =>
+    [true, false].map((dealerHitsSoft17) => ({ ...LAS_VEGAS, decks, dealerHitsSoft17 })),
+  );
+
+  test('three cards never double: they hit or stand as their row says', () => {
+    const instead: Record<string, string> = { Dh: 'hit', H: 'hit', Rh: 'hit' };
+    const wrong: string[] = [];
+    let squares = 0;
+    for (const rules of games) {
+      for (const { kind, value, dealer, code } of publishedChart(rules)) {
+        const hands = threeCardHands({ kind, value });
+        if (hands.length > 0) squares += 1;
+        for (const hand of hands) {
+          if (standsOnSoft18(rules, kind, value, dealer)) continue;
+          const table = decision(rules, { hand, dealer: dealerCard(dealer) });
+          const says = bestPlay(table, null, exactChart(rules));
+          const should = instead[code] ?? 'stand';
+          if (says !== should) wrong.push(`${hand} against ${dealer}: ${says}, not ${should}`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+    // Hard totals from 6 to 20 and soft ones from 13 to 20.
+    expect(squares).toBe(games.length * (15 + 8) * 10);
+  });
+
+  test('a pair that can’t be split any more plays the row for its total', () => {
+    const wrong: string[] = [];
+    let squares = 0;
+    for (const rules of games) {
+      const chart = publishedChart(rules);
+      for (const { kind, value, dealer, code } of chart) {
+        // Split aces are never asked for a play, so they're not part of this.
+        if (kind !== 'pair' || value === 11 || meaning(code, value, rules) !== 'split') continue;
+        squares += 1;
+        const card = String(value);
+        const table = decision(rules, {
+          hand: `${card} ${card}`,
+          dealer: dealerCard(dealer),
+          hands: 4,
+        });
+        const total = 2 * value;
+        const row = chart.find(
+          (cell) => cell.kind === 'hard' && cell.value === total && cell.dealer === dealer,
+        );
+        // One chart leaves out the 4, which every other chart hits.
+        const should = meaning(row?.code ?? 'H', total, rules);
+        const says = bestPlay(table, null, exactChart(rules));
+        if (says !== should)
+          wrong.push(`${card}-${card} against ${dealer}: ${says}, not ${should}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(squares).toBeGreaterThan(games.length * 40);
+  });
+
+  test('two aces without the cash to split them are hit, whatever the dealer shows', () => {
+    const plays = Array.from({ length: 10 }, (_, column) =>
+      bestPlay(decision(H17, { hand: 'A A', dealer: dealerCard(column + 2), cash: 9 }), null),
+    );
+    expect(plays).toEqual(Array.from({ length: 10 }, () => 'hit'));
   });
 });

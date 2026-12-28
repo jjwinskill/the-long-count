@@ -63,7 +63,7 @@ describe('keeping the count', () => {
     const counts = (['5', '8', 'K'] as const).map((burned) => {
       const { events, table } = dealAWholeDeck(burned);
       const { running, cardsLeft, seen } = countOf(events);
-      // The last round has just been cleared, so there's no face-down card either.
+      // The deck runs out just before the dealer's face-down card, so no card is hidden there.
       return { running, cardsLeft, seen: seen.length, faceDown: table.dealer.faceDown };
     });
     const finished = { cardsLeft: 0, seen: 51, faceDown: null };

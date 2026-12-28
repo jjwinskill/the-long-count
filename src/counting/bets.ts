@@ -5,7 +5,7 @@ import type { Seat } from '../engine/table.ts';
 export interface BetTable {
   /** Which count it goes by. */
   readonly by: 'running' | 'true';
-  /** Lowest count first. The first step is also for every count below it. */
+  /** Lowest count first. The first step starts below every count, so there's always one that fits. */
   readonly steps: readonly BetStep[];
 }
 
@@ -19,7 +19,7 @@ export interface BetStep {
 export const RUNNING_COUNT_BETS: BetTable = {
   by: 'running',
   steps: [
-    { from: 0, bets: 1 },
+    { from: -Infinity, bets: 1 },
     { from: 1, bets: 2 },
     { from: 2, bets: 3 },
     { from: 3, bets: 4 },
@@ -30,7 +30,7 @@ export const RUNNING_COUNT_BETS: BetTable = {
 export const TRUE_COUNT_BETS: BetTable = {
   by: 'true',
   steps: [
-    { from: 1, bets: 1 },
+    { from: -Infinity, bets: 1 },
     { from: 2, bets: 2 },
     { from: 3, bets: 4 },
     { from: 4, bets: 8 },
@@ -39,10 +39,7 @@ export const TRUE_COUNT_BETS: BetTable = {
 
 /** The step of the table that a count is on, from 0. Any step after that is for a good count. */
 export function stepForCount(table: BetTable, count: number): number {
-  return Math.max(
-    0,
-    table.steps.findLastIndex(({ from }) => count >= from),
-  );
+  return table.steps.findLastIndex(({ from }) => count >= from);
 }
 
 /** What the table says to bet at this count, or all the player can bet if that's less. */

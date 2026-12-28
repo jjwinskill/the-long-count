@@ -78,6 +78,8 @@ Sources and simulations are in [counting-math.md](research/counting-math.md).
 
 **True count:** running count divided by decks left, rounded down to a whole number. Whole decks are accepted when judging decks is first taught, half decks later, and never anything finer.
 
+**Decks left:** the cards still in the shoe, read to the nearest half deck and never as less than half. The face-down card has been dealt, so it isn't left, and it isn't counted until it's turned over. When the discard tray could fairly be read two ways, both answers are right, and so is any bet or play that follows from either. What counts as fair is in [decisions-log.md](decisions-log.md).
+
 **One basic strategy chart:** the one for four to eight decks where the dealer hits soft 17.
 
 **Bets at level 5**, by running count:
@@ -107,6 +109,8 @@ Sources and simulations are in [counting-math.md](research/counting-math.md).
 | Stand on 15 against a 10 | +4 or higher |
 | Stand on 12 against a 3 | +2 or higher |
 | Stand on 12 against a 2 | +3 or higher |
+
+They're for hard hands of any number of cards, and they use the count at that moment, with the player's own cards in it. A pair of 8s against a 10 is still split.
 
 ## Table rules by town
 
