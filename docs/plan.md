@@ -17,11 +17,11 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 4 | Simulator and the game's numbers | 3 | done | [#6](https://github.com/jjwinskill/the-long-count/pull/6) |
 | | **Phase 1: prototype** | | | |
 | 5 | The table | 2 | done | [#5](https://github.com/jjwinskill/the-long-count/pull/5) |
-| 6 | Controls and count checks | 3, 5 | building | |
+| 6 | Controls and count checks | 3, 5 | checking | [#8](https://github.com/jjwinskill/the-long-count/pull/8) |
 | 7 | Heat | 4, 6 | waiting | |
 | | **Phase 2: Hot Springs and Free Play** | | | |
 | 8 | Levels, money and saving | 4, 6 | waiting | |
-| 9 | Story scenes and art kit | 1 | building | |
+| 9 | Story scenes and art kit | 1 | done | [#7](https://github.com/jjwinskill/the-long-count/pull/7) |
 | 10 | Levels 1 and 2 | 8, 9 | waiting | |
 | 11 | Levels 3 to 5 | 10 | waiting | |
 | 12 | Free Play and settings | 7, 8 | waiting | |
@@ -252,12 +252,12 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - Title screen and the name input. It shows before the table has loaded, so it loads its own typefaces and doesn't wait for PixiJS
 
 **Checklist**
-- [ ] Every character can be recognized by silhouette alone, shown side by side in the report
-- [ ] Clothes suit each place
-- [ ] A scene plays, skips and resumes in both layouts
-- [ ] Any name up to 20 characters fits, including accents and emoji, and an empty one is refused kindly
-- [ ] A check over the whole script fails on any word that genders the player
-- [ ] Replies change only the lines that follow
+- [x] Every character can be recognized by silhouette alone, shown side by side in the report
+- [x] Clothes suit each place
+- [x] A scene plays, skips and resumes in both layouts
+- [x] Any name up to 20 characters fits, including accents and emoji, and an empty one is refused kindly
+- [x] A check over the whole script fails on any word that genders the player
+- [x] Replies change only the lines that follow
 
 ### Session 10: Levels 1 and 2
 
@@ -265,6 +265,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 
 **Build**
 - The skip test, basic strategy lessons (including splitting, doubling and insurance), the card value lesson, and both levels
+- The opening scene, from the draft that session 9 left in `src/story/scenes/`
 
 **Checklist**
 - [ ] Every lesson has a why, a show and a try
@@ -273,6 +274,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] Each claim in a lesson points to its source in `counting-math.md`
 - [ ] A fresh reader (a subagent told it knows blackjack but not counting) can explain back why low cards are +1, from the lesson alone
 - [ ] A browser test passes and fails each level
+- [ ] No word outside the scenes gives the player a gender either: lessons, rule cards, report cards and whatever the dealer says go through the same check as the script, and so does anything added later
 
 ### Session 11: Levels 3 to 5
 
@@ -365,6 +367,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 ### Session 17: Las Vegas and level 9
 
 **Build**
+- A casino on the Strip to play in, because the art kit only has the street
 - The Strip, its rule card, four decks, full speed, distractions, Lorraine's signals and joining mid-shoe, the truth about who talked
 
 **Checklist**
