@@ -1254,3 +1254,292 @@ Each break was made in a copy of the project, one at a time.
 
 - **Broke:** in `tools/break-log/missing.ts`, removed the step that skips code fences.
 - **Saw:** an empty list: the example was accepted as a real entry.
+
+## Heat
+
+Each break was made in a copy of the project, one at a time. The core of it, `src/heat/`, is proved by `npm run prove`.
+
+### `tools/simulator/visit.test.ts` what counts as good heat > one step at a time never gets anybody thrown out, or even reported
+
+- **Broke:** in `src/heat/heat.ts`, let one step up count as a jump, by changing `times < 2` to `times < 1`.
+- **Saw:** for level 7, 261 of 800 visits got to the table and 112 to the phone, where 0 and 0 were expected.
+
+### `tools/simulator/visit.test.ts` what counts as good heat > betting exactly as taught is watched, seldom ends at the door, and never does with levers
+
+- **Broke:** two breaks, one at a time, in `src/heat/heat.ts`. Made jumps worse, from 12 and 8 to 16 and 12. Then took the effect of tips, drinks and hands sat out away, by setting all their numbers to 0.
+- **Saw:** first "expected 0.135 to be less than 0.05": 13.5% were thrown out without levers. Then "expected 0.01625 to be less than 0.005", for those with levers.
+
+### `tools/simulator/visit.test.ts` what counts as good heat > jumping from the smallest bet to eight times it, over and over, does
+
+- **Broke:** two breaks, one at a time, in `src/heat/heat.ts`. Let a quiet hand take off 12 instead of 2. Then let every phone call start from the beginning, by changing `CALLS_AGAIN` from 94 to 90.
+- **Saw:** first "expected 0 to be greater than 0.95": nobody was thrown out. Then "expected 0 to be greater than 0.75", for somebody who also pulls every lever.
+
+### `tools/simulator/visit.test.ts` the ways around it that reviewers found > end at the door when the bets or the tables are what gives them away
+
+- **Broke:** two breaks, one at a time, in `src/heat/heat.ts`. Took no notice of how few hands somebody stays. Then went by whole doublings, so that 3.9 times the last bet is one step.
+- **Saw:** "expected 0 to be greater than 0.9", and then "expected 0 to be greater than 0.4", for the share that has to be thrown out.
+
+### `tools/simulator/visit.test.ts` the ways around it that reviewers found > stop at one hand in three or so when they only sit out
+
+- **Broke:** in `src/heat/heat.ts`, let anybody sit out as often as they like.
+- **Saw:** "expected 0.66 to be less than 0.3": two hands in three were sat out.
+
+### `tools/simulator/visit.test.ts` a visit > adds up, and is the same every time
+
+- **Broke:** in `tools/simulator/visit.ts`, gave every visit the seed of the first, by leaving out `+ one`.
+- **Saw:** 51 early shuffles expected and 60 received, and 18 bets won against 360.
+
+### `tools/simulator/visit.test.ts` a visit > without anybody watching is an ordinary one
+
+- **Broke:** in `tools/simulator/visit.ts`, removed `if (!watched) continue`, so that the pit boss looks on anyway.
+- **Saw:** "expected [ 60, 0, 0, 1 ] to deeply equal [ 60, 0, 0, 0 ]": he had come to the first stage.
+
+### `tools/simulator/visit.test.ts` a visit > has every tip paid for
+
+- **Broke:** in `tools/simulator/visit.ts`, left the tips out of what was won.
+- **Saw:** "expected 0 to be greater than 5".
+
+### `tools/simulator/visit.test.ts` a round that is sat out is dealt to the others, counted, and costs nothing
+
+- **Broke:** in `tools/simulator/game.ts`, changed `instead ??` to `instead ||`, so that a bet of 0 becomes the usual one.
+- **Saw:** 4 bets where none were expected, and $225 gone.
+
+### `tools/simulator/visit.test.ts` a player can bet something else than the bet table says, for one round
+
+- **Broke:** in `tools/simulator/game.ts`, took no notice of the other bet unless it was 0.
+- **Saw:** a bet of 2,500 cents where 15,000 was expected.
+
+### `tools/simulator/visit.test.ts` the middle hand is the one by which half of them are gone
+
+- **Broke:** in `tools/simulator/studies/heat.ts`, took the middle of the different hands instead of all of them.
+- **Saw:** hand 7 where hand 30 was expected.
+
+### `src/ui/game/pit-words.test.ts` nothing that is said at the table gives the player a gender
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/pit-words.ts`. Had the stranger say "You want one, sir?". Then had Gus say that he "likes a man who tips".
+- **Saw:** first the line with the reason: "sir" is said to somebody, and that would be the player. Then a list of "man" where nothing but "he" and "his" is allowed.
+
+### `src/ui/game/pit-words.test.ts` what the pit boss does is never put as a number, or as anything that sounds like a meter
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/pit-words.ts`. Changed "Gus keeps looking over" to "Gus is 40% sure about you". Then had the stranger say "You look like a +4 to me".
+- **Saw:** each time the new line, where an empty list was expected.
+
+### `src/ui/game/pit-words.test.ts` the words beside the picture > tell every stage from the others, for every pit boss
+
+- **Broke:** in `src/ui/game/pit-words.ts`, gave Gus the same words for coming closer as for looking over.
+- **Saw:** "expected 4 to be 5".
+
+### `src/ui/game/pit-words.test.ts` the words beside the picture > have what happened first, then what came of it, and leave out what has not changed
+
+- **Broke:** in `src/ui/game/pit-words.ts`, added what the pit boss is doing after everything.
+- **Saw:** "The dealer vouches for you. Gus is close enough to hear you." where only that it helps a little was expected.
+
+### `src/ui/game/pit-words.test.ts` the end says what the player leaves with, and what to do better, but only where there is something
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/pit-words.ts`. Added the line about leaving in a hurry to being thrown out too. Then turned "up" and "down" around.
+- **Saw:** first four lines where three were expected. Then "You have $2,350, down $350." for a player who had won it.
+
+### `src/ui/game/pit.test.ts` grades > are the same with a pit boss and without, for the same shoe and the same moves
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Counted 3 more for judging a bet while the pit boss is at the table. Then drew what the stranger says from the chance of the count checks.
+- **Saw:** first a bet judged by a true count of 1 where it was 0. Then a check that asked for the true count where the other table asked for the running count.
+
+### `src/ui/game/pit.test.ts` the pit boss > goes by the bets and never by the count
+
+- **Broke:** in `src/ui/game/sitting.ts`, added six times the running count to what the player has won, and in `src/heat/heat.ts` let winning count from the first hand.
+- **Saw:** the pit boss was closer in one shoe and only looking over in the other.
+
+### `src/ui/game/pit.test.ts` the pit boss > looks over the moment a bet jumps, and says why
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Told the pit boss about the bet only after it had become the last one. Then took away what a screen reader says about it.
+- **Saw:** first `elsewhere` where `glancing` was expected. Then everything that was said, without "That was a big jump. Gus looks over."
+
+### `src/ui/game/pit.test.ts` the pit boss > notices what the player wins at this table, and not what they brought
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Left out what a hand wins. Then used the player's cash instead of what they won.
+- **Saw:** first `elsewhere` for somebody who won 32 hands in a row. Then `closer` for somebody rich who lost them all.
+
+### `src/ui/game/pit.test.ts` the pit boss > shows the player the door after the hand is paid, and lets them keep everything
+
+- **Broke:** three breaks, one at a time, in `src/ui/game/sitting.ts`. Went on with the next hand after the call was over. Then let the house keep the cash. Then forgot the player afterward.
+- **Saw:** first a count check where the end was expected. Then $0 where it was $2,050. Then `elsewhere` for somebody who should have been remembered.
+
+### `src/ui/game/pit.test.ts` an early shuffle > comes after the count check about the old shoe, and before the next bet
+
+- **Broke:** in `src/ui/game/sitting.ts`, went on to the next hand right away after the call for a shuffle.
+- **Saw:** `round-over` was the last thing on the screen where it should have been `shuffle-called`, and the check never came.
+
+### `src/ui/game/pit.test.ts` an early shuffle > never comes in the middle of a hand, or while the player has a bet down
+
+- **Broke:** in `src/ui/game/sitting.ts`, had the dealer shuffle as soon as a jump brought the pit boss to the table, with the bet already down.
+- **Saw:** a list of `shuffle-called` and `shuffled` where none was expected.
+
+### `src/ui/game/pit.test.ts` an early shuffle > has the bet after it judged by the new shoe
+
+- **Broke:** in `src/ui/game/sitting.ts`, never shuffled early.
+- **Saw:** a count of 7 and a right bet, where 0 and a wrong one were expected.
+
+### `src/ui/game/pit.test.ts` sitting out > is only there when somebody else plays
+
+- **Broke:** in `src/ui/game/sitting.ts`, offered it at every table.
+- **Saw:** "The table refused to deal: no-bets."
+
+### `src/ui/game/pit.test.ts` sitting out > takes the bet back, deals to the others, and still moves and asks for the count
+
+- **Broke:** in `src/ui/game/sitting.ts`, left the bet on the table.
+- **Saw:** cards went to seat 2, the player's, as well as to seat 1.
+
+### `src/ui/game/pit.test.ts` sitting out > does not make the next bet look like a jump, and does not hide one either
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Took a hand sat out for a smallest bet. Then forgot the last bet after one.
+- **Saw:** first `glancing` for the same bet as before. Then `elsewhere` for a jump.
+
+### `src/ui/game/pit.test.ts` sitting out > is over for a while after two, until the dealer has seen some bets
+
+- **Broke:** in `src/ui/game/sitting.ts`, removed that rule.
+- **Saw:** nothing but `null` where "play first" was expected, because it could always be used.
+
+### `src/ui/game/pit.test.ts` a tip > costs one smallest bet, gets the pit boss off the phone, and goes on no report card
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Gave the tip without paying for it. Then paid for it without giving it.
+- **Saw:** first $2,000 where $1,975 was expected. Then `on the phone` where it was `at the table`.
+
+### `src/ui/game/pit.test.ts` a tip > is not taken from the last chips a player needs for a bet
+
+- **Broke:** in `src/ui/game/sitting.ts`, allowed any tip that the cash covers.
+- **Saw:** a tip that left $24, where it should have been refused.
+
+### `src/ui/game/pit.test.ts` the last warning names what still helps, and nothing else
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Named every lever there is. Then left out whether it can be used at all.
+- **Saw:** first "Tip, drink, sit out or walk, now." after six tips. Then the same with a drink that isn't empty yet.
+
+### `src/ui/game/pit.test.ts` the last hand is called that while it is played, unless it is sat out
+
+- **Broke:** two breaks, one at a time. In `src/ui/game/sitting.ts`, went on with the warning for the betting while the hand is played. Then in `src/ui/game/pit-words.ts`, left out the jump.
+- **Saw:** first "one more hand" where "this hand" was expected. Then "This is your last hand here." without a reason.
+
+### `src/ui/game/pit.test.ts` the same thing done twice is said twice
+
+- **Broke:** in `src/ui/game/sitting.ts`, only said something when the words had changed.
+- **Saw:** the number of things said stayed at 2 after the third tip.
+
+### `src/ui/game/pit.test.ts` something done at the last moment says that it bought a hand
+
+- **Broke:** in `src/ui/game/sitting.ts`, left that out.
+- **Saw:** "Gus is describing you. Small bets won’t help now." where "That bought you a hand. Gus is still on the phone." was expected.
+
+### `src/ui/game/pit.test.ts` a drink > is free, and has a stranger talk through the next four hands, whenever a card matters
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Let the stranger go on for good. Then picked from the first two lines every time.
+- **Saw:** first two lines in the fifth hand, where none were expected. Then only one new line in some of the hands, because it was the same as before.
+
+### `src/ui/game/pit.test.ts` a drink > is talked about for people who cannot see it too, when it is said and not before
+
+- **Broke:** in `src/ui/game/sitting.ts`, left out what a screen reader says about it.
+- **Saw:** everything else that was said, without the stranger.
+
+### `src/ui/game/pit.test.ts` walking away > is safe at any stage, and takes the bet back
+
+- **Broke:** in `src/ui/game/sitting.ts`, read the player's cash before the bet had been taken back.
+- **Saw:** $1,525 where $2,025 was expected.
+
+### `src/ui/game/pit.test.ts` walking away > takes some of the heat along to the next table, and the cash
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Forgot the heat. Then changed `brings ??` to `brings ||`, so that somebody with nothing left gets a full stake.
+- **Saw:** first `elsewhere` where `closer` was expected. Then `bet` where it was `broke`.
+
+### `src/ui/game/pit.test.ts` walking away > after a shuffle that the pit boss asked for is not leaving after a shuffle
+
+- **Broke:** in `src/ui/game/sitting.ts`, told the pit boss about those too.
+- **Saw:** "after a shuffle" where nothing was expected.
+
+### `src/ui/game/pit.test.ts` walking away > right after every shuffle gets talked about
+
+- **Broke:** in `src/ui/game/sitting.ts`, never told the pit boss about a shuffle.
+- **Saw:** "soon" where "after a shuffle" was expected.
+
+### `src/ui/game/pit.test.ts` nothing can be done about the pit boss while a hand is played, or the count is asked for
+
+- **Broke:** in `src/ui/game/sitting.ts`, only refused a lever while cards are moving.
+- **Saw:** "The table refused to leave: round-in-progress."
+
+### `src/ui/game/pit.test.ts` the off switch > takes the pit boss away at once, and everything stops where it was
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Switched heat off without telling the page. Then went on noticing hands while it was off.
+- **Saw:** first the pit boss, still there. Then `closer` where `at the table` was expected, after switching it on again.
+
+### `src/ui/game/pit.test.ts` the off switch > leaves nothing behind that is still to be said, and nothing old to say later
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Left the words that hadn't been said yet with the announcer. Then kept what the pit boss saw last.
+- **Saw:** first everything that was said, with Gus and the jump in it. Then "That was a big jump. Gus looks over." a hand later.
+
+### `src/ui/game/pit.test.ts` the off switch > knows that the hands in between were played, and how long it has been
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Took no notice of hands while heat was off. Then let switching it off settle what the dealer is owed.
+- **Saw:** first "play first" after four hands had been played. Then nothing right after switching it off and on, where "play first" was expected.
+
+### `src/ui/game/pit.test.ts` the off switch > in the middle of a hand that is sat out does no harm
+
+- **Broke:** in `src/ui/game/sitting.ts`, forgot on switching that the hand was sat out.
+- **Saw:** the pit boss was still on the phone, where he should have hung up.
+
+### `src/ui/game/pit.test.ts` the off switch > leaves a table that never had one exactly the same, with the words and all
+
+- **Broke:** in `src/ui/game/sitting.ts`, said where the pit boss is on sitting down, whether or not heat is on.
+- **Saw:** every view was different from the start.
+
+### `src/ui/game/pit.test.ts` a table with a pit boss never gets stuck, and the way out always leads to another one
+
+- **Broke:** in `src/ui/game/sitting.ts`, didn't go on after the call for an early shuffle.
+- **Saw:** "The table refused to deal: shuffle-first."
+
+### `src/ui/game/pit.test.ts` the pit boss moves through every stage, and each looks and sounds different
+
+- **Broke:** two breaks, one at a time. In `src/ui/game/sitting.ts`, showed `glancing` for `closer`. Then in `src/heat/heat.ts`, forgot why the pit boss came.
+- **Saw:** first four stages where five were expected. Then "expected null to be 'jump'".
+
+### `src/ui/game/playing.test.ts` the address says who is in the pit, whether they watch, and where they start
+
+- **Broke:** three breaks, one at a time, in `src/ui/game/playing.ts`. Put Gus in Las Vegas. Then took stages only with spaces in them. Then had heat start in level 6.
+- **Saw:** first `gus` where `pruitt` was expected. Then nothing for `at-the-table` and `on-the-phone`. Then heat at level 6.
+
+### `src/ui/game/playing.test.ts` what the stranger says is up to chance too, but never moves a card or a count check
+
+- **Broke:** in `src/ui/game/playing.ts`, gave the stranger the same numbers as the count checks.
+- **Saw:** two equal lists that had to be different.
+
+### `e2e/heat.spec.ts` every stage can be told from the others by looking, without any color or words
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/PitBoss.tsx`. Drew "closer" like "glancing". Then drew every stage like "closer".
+- **Saw:** failed in both windows each time: "Expected: > 0.03, Received: 0", for two pictures without any difference.
+
+### `e2e/heat.spec.ts` each lever works with the controls of this window, and shows what it did
+
+- **Broke:** three breaks, one at a time. In `levers.tsx` and `Game.tsx`, made the button and the key for a drink do nothing. Then in `Game.tsx`, left out the cash that the player brings along. Then in `Pit.tsx`, left out what the stranger says.
+- **Saw:** failed in both windows each time. First the words about the tip, where the drink was expected. Then "Cash $500" where $475 was. Then "You sit this one out." where the stranger should have been talking.
+
+### `e2e/heat.spec.ts` somebody who does nothing about the phone is thrown out with their cash, and sits down again
+
+- **Broke:** in `src/ui/game/Game.tsx`, removed the `key` of the table, so that the next one is never opened.
+- **Saw:** failed in both windows: "element(s) not found" for the cash at the next table.
+
+### `e2e/heat.spec.ts` the last warning has a picture of its own, and points at the levers until one is used
+
+- **Broke:** three breaks, one at a time. In `src/ui/game/Pit.tsx`, left out the big man who comes to wait. Then in `Pit.css`, gave the levers the same edge as always. Then in `levers.tsx`, went on with the hint after a lever had been used.
+- **Saw:** first failed in both windows, for two pictures that were the same. Then in both, with an edge of 1 pixel where more than 2 was expected. Then on the phone, where the hint was still there.
+
+### `e2e/heat.spec.ts` the pit boss can be switched off and on, and the table is then what it was without one
+
+- **Broke:** two breaks, one at a time. In `src/ui/game/Game.tsx`, ignored the setting. Then in `Pit.css`, moved the name of the game out of the way whether or not there are levers.
+- **Saw:** first failed in both windows, with 5 things still there where 0 were expected. Then failed on the phone, where the name was 1 pixel wide.
+
+### `e2e/heat.spec.ts` the pit boss has a place of their own in every window, and all of their words fit
+
+- **Broke:** three breaks, one at a time. In `src/ui/game/pit-words.ts`, made "You sit this one out." very long, and then what is explained about a tip. Then in `src/table/layout.ts`, moved the place to the left on the phone and down on a desktop.
+- **Saw:** failed in both windows each time. First a list with every line that has it, and then the explanation, which was too low. Then "Drink" on the phone, and "Add $1,000", "Clear" and "Deal" on a desktop, for the buttons it was on top of.
+
+### `e2e/heat.spec.ts` the pit boss walks closer, but only where things may move
+
+- **Broke:** in `src/ui/game/Pit.css`, removed the rule that stops it.
+- **Saw:** failed in both windows: "0.9s" where "0s" was expected.

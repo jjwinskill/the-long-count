@@ -13,6 +13,7 @@ import type {
   TriesOptions,
 } from './tasks.ts';
 import type { Grades } from './grades.ts';
+import type { VisitOptions, Visits } from './visit.ts';
 
 /** One question, answered by playing it out. */
 export interface Study {
@@ -81,6 +82,15 @@ export class Bench {
 
   async climbs(options: Omit<ClimbsOptions, 'seed'>): Promise<Climb[]> {
     return (await this.#crew.run('playClimbs', this.#cut(options))).flat();
+  }
+
+  /** Visits with a pit boss, in pieces that are each added up. */
+  visits({ visits, ...options }: Omit<VisitOptions, 'seed'>): Promise<Visits[]> {
+    const pieces = this.#cut({ ...options, tries: visits });
+    return this.#crew.run(
+      'playVisits',
+      pieces.map(({ tries, ...piece }) => ({ ...piece, visits: tries })),
+    );
   }
 
   /** The same tries in pieces, each with the seeds it would have had in one go. */

@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { decksOf } from '../../engine/card.ts';
 import { dollars } from '../../engine/money.ts';
 import { LAS_VEGAS, RENO } from '../../engine/rules.ts';
+import { STAGES, stageOf } from '../../heat/heat.ts';
 import { checksAt } from '../../progress/count-check.ts';
 import { gameFrom } from './playing.ts';
 
@@ -68,4 +69,33 @@ test('the first shoe can be chosen, after the card that is burned, and the same 
   expect(second!.slice(1, 4).map((card) => card.slice(0, -1))).not.toEqual(['A', '10', '6']);
   expect(deal()).toEqual([first, second]);
   expect(() => gameFrom('?shoe=A,1', () => 0)).toThrow('"1" isn\'t a card');
+});
+
+test('the address says who is in the pit, whether they watch, and where they start', () => {
+  const at = (search: string) => {
+    const { boss, heat, remembered } = gameFrom(search, () => 0).options;
+    return [boss, heat, remembered && stageOf(remembered)];
+  };
+  expect(['', '?town=hot-springs', '?town=las-vegas', '?heat=off'].map(at)).toEqual([
+    ['gus', true, undefined],
+    ['dub', true, undefined],
+    ['pruitt', true, undefined],
+    ['gus', false, undefined],
+  ]);
+  expect(STAGES.map((stage) => at(`?heat=${stage.replaceAll(' ', '-')}`)[2])).toEqual([...STAGES]);
+  // Nobody's watched before level 7, unless the address asks for it.
+  expect(['?level=6', '?level=7', '?level=5&heat=closer'].map(at)).toEqual([
+    ['gus', false, undefined],
+    ['gus', true, undefined],
+    ['gus', true, 'closer'],
+  ]);
+});
+
+test('what the stranger says is up to chance too, but never moves a card or a count check', () => {
+  const numbers = (which: 'chatter' | 'random') => {
+    const { options } = gameFrom('?seed=4', () => 0);
+    return Array.from({ length: 5 }, options[which]);
+  };
+  expect(numbers('chatter')).toEqual(numbers('chatter'));
+  expect(numbers('chatter')).not.toEqual(numbers('random'));
 });

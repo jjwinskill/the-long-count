@@ -8,6 +8,8 @@ import { AID_SETTINGS, AIDS, type Aids, type AidSetting } from '../../progress/a
 import { checksAt, judgingAt, type CheckRules } from '../../progress/count-check.ts';
 import type { PlaysBy } from '../../progress/advice.ts';
 import { PACES, type Pace } from '../../table/pace.ts';
+import { heatAt, STAGES, type Heat } from '../../heat/heat.ts';
+import type { Boss } from './pit-words.ts';
 import type { SittingOptions } from './sitting.ts';
 
 /** How often the count is asked for, as the settings put it. */
@@ -31,11 +33,13 @@ export interface Game {
   reduceMotion: boolean | null;
 }
 
-const TOWNS: Readonly<Record<string, Rules>> = {
-  'hot-springs': HOT_SPRINGS,
-  reno: RENO,
-  'las-vegas': LAS_VEGAS,
+const TOWNS: Readonly<Record<string, { rules: Rules; boss: Boss }>> = {
+  'hot-springs': { rules: HOT_SPRINGS, boss: 'dub' },
+  reno: { rules: RENO, boss: 'gus' },
+  'las-vegas': { rules: LAS_VEGAS, boss: 'pruitt' },
 };
+/** Nobody is watched before this. */
+const FIRST_LEVEL_WITH_HEAT = 7;
 
 const USUAL_AIDS: Aids = {
   'card values': 'always',
@@ -51,7 +55,7 @@ const USUAL_AIDS: Aids = {
  */
 export function gameFrom(search: string, chance: () => number): Game {
   const asked = new URLSearchParams(search);
-  const town = TOWNS[asked.get('town') ?? 'reno'] ?? RENO;
+  const { rules: town, boss } = TOWNS[asked.get('town') ?? 'reno'] ?? TOWNS['reno']!;
   const decks = ([1, 2, 4, 6] as const).find((one) => String(one) === asked.get('decks'));
   const rules = decks ? { ...town, decks, dealtBeforeShuffle: DEALT_BEFORE_SHUFFLE[decks] } : town;
   const level = wholeNumber(asked.get('level'), 8);
@@ -66,6 +70,7 @@ export function gameFrom(search: string, chance: () => number): Game {
       (choice) => choice === asked.get('checks')?.replaceAll('-', ' '),
     ) ?? 'every other hand';
   const motion = asked.get('motion');
+  const heat = asked.get('heat');
   return {
     options: {
       rules,
@@ -83,11 +88,22 @@ export function gameFrom(search: string, chance: () => number): Game {
         return shoes === 1 && chosen.length > 0 ? stack(all, chosen) : shuffle(all, cards);
       },
       random: seededRandom(2 * seed + 1),
+      heat: heat === null ? level >= FIRST_LEVEL_WITH_HEAT : heat !== 'off',
+      boss,
+      remembered: startingHeat(heat),
+      // Below 0, where nothing else takes its numbers from.
+      chatter: seededRandom(-1 - seed),
     },
     pace: PACES.find((known) => known === asked.get('pace')) ?? 'medium',
     checks,
     reduceMotion: motion === null ? null : motion === 'reduced',
   };
+}
+
+/** The pit boss at one of their stages from the start, for having a look at it. */
+function startingHeat(asked: string | null): Heat | undefined {
+  const stage = STAGES.find((known) => known.replaceAll(' ', '-') === asked);
+  return stage && heatAt(stage);
 }
 
 /** Level 8 only has advice for the plays it teaches. Playing freely, every hand has some. */

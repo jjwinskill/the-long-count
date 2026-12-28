@@ -8,6 +8,7 @@ export interface Chosen {
   pace: Pace;
   aids: Aids;
   checks: CheckChoice;
+  heat: boolean;
 }
 
 const PACE_NAMES: Readonly<Record<Pace, string>> = {
@@ -27,6 +28,9 @@ const AID_NAMES: Readonly<Record<Aid, string>> = {
 };
 
 const SETTING_NAMES = { always: 'Always', 'on request': 'Ask', gone: 'Off' } as const;
+
+const HEAT_CHOICES = ['on', 'off'] as const;
+const HEAT_NAMES = { on: 'Watching', off: 'Off' } as const;
 
 const CHECK_NAMES: Readonly<Record<CheckChoice, string>> = {
   never: 'Off',
@@ -98,6 +102,13 @@ export function Settings({
             names={CHECK_NAMES}
             value={chosen.checks}
             onChange={(checks) => onChange({ ...chosen, checks })}
+          />
+          <Choice
+            name="Pit boss"
+            choices={HEAT_CHOICES}
+            names={HEAT_NAMES}
+            value={chosen.heat ? 'on' : 'off'}
+            onChange={(heat) => onChange({ ...chosen, heat: heat === 'on' })}
           />
         </div>
       </form>

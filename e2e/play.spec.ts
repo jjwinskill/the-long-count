@@ -1,47 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { DESKTOP, fit, PHONE } from '../src/table/layout.ts';
+import { button, cards, isPhone, onTheTable, press, sitDown } from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
 
 // These tests are about what happens and not how sharp it looks. The pipeline draws without a
 // graphics chip, and three dots for every pixel would take it so long that the page falls behind.
 test.use({ deviceScaleFactor: 1 });
-
-/** How many times faster the clock on the page goes in these tests. Everything on it still happens. */
-const FASTER = 5;
-
-/** Opens a table to play at, and collects anything that goes wrong on the page. */
-async function sitDown(page: Page, address: string, faster = FASTER): Promise<string[]> {
-  if (faster > 1) await page.addInitScript(hurry, faster);
-  const problems: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') problems.push(message.text());
-  });
-  page.on('pageerror', (error) => problems.push(error.message));
-  // A right answer is only there for a moment, so everything that's said about one is kept.
-  await page.addInitScript(() => {
-    const verdicts: string[] = [];
-    Object.assign(window, { verdicts });
-    new MutationObserver(() => {
-      const said = document.querySelector('.verdict')?.textContent;
-      if (said && said !== verdicts.at(-1)) verdicts.push(said);
-    }).observe(document, { childList: true, subtree: true });
-  });
-  await page.goto(address);
-  await expect(button(page, 'Deal')).toBeVisible();
-  return problems;
-}
-
-/** Runs in the page before anything else does. */
-function hurry(faster: number): void {
-  const frame = window.requestAnimationFrame.bind(window);
-  const wait = window.setTimeout.bind(window);
-  window.requestAnimationFrame = (draw) => frame((time) => draw(time * faster));
-  const clock = performance.now.bind(performance);
-  performance.now = () => clock() * faster;
-  Object.assign(window, {
-    setTimeout: (then: () => void, time = 0) => wait(then, time / faster),
-  });
-}
 
 /** Lets time pass on a page with a clock of its own, without drawing every frame in between. */
 async function pass(page: Page, milliseconds: number): Promise<void> {
@@ -64,22 +28,9 @@ async function expectVerdict(page: Page, verdict: string): Promise<void> {
   await expect.poll(last).toBe(verdict);
 }
 
-const isPhone = (page: Page) => page.viewportSize()!.height < 520;
-const button = (page: Page, name: string | RegExp) =>
-  page.getByRole('button', { name, exact: typeof name === 'string' });
-const onTheTable = (page: Page) => page.getByRole('list', { name: 'On the table' });
-const cards = (page: Page) => onTheTable(page).getByRole('listitem');
 const running = (page: Page) => page.locator('.plate-running-count b');
 const trueCount = (page: Page) => page.locator('.plate-true-count b');
 const question = (page: Page) => page.getByRole('heading', { level: 2 });
-
-/** A finger on the middle of a button, or the mouse where there's no touch screen. */
-async function press(page: Page, target: Locator): Promise<void> {
-  await expect(target).toBeVisible();
-  await expect(target).not.toHaveAttribute('aria-disabled', 'true');
-  if (isPhone(page)) await target.tap();
-  else await target.click();
-}
 
 /** Moves the strip of numbers to an answer by tapping the ones that can be seen. */
 async function tapAnswer(page: Page, answer: number): Promise<void> {

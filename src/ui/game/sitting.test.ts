@@ -1,106 +1,17 @@
 import { describe, expect, test } from 'vitest';
-import { TRUE_COUNT_BETS } from '../../counting/bets.ts';
 import type { Card } from '../../engine/card.ts';
 import type { TableEvent } from '../../engine/events.ts';
 import { dollars } from '../../engine/money.ts';
 import { HOT_SPRINGS, LAS_VEGAS, RENO } from '../../engine/rules.ts';
-import { seededRandom, shuffle, type RandomSource } from '../../engine/shuffle.ts';
+import { seededRandom, shuffle } from '../../engine/shuffle.ts';
 import { ranksIn, stackedShoe } from '../../engine/testing/stacked.ts';
-import { AIDS, type Aids, type AidSetting } from '../../progress/aids.ts';
+import { heatAt, STAGES } from '../../heat/heat.ts';
 import { checksAt, judgingAt, type CheckRules } from '../../progress/count-check.ts';
 import type { Note } from '../../progress/note.ts';
 import { PACES, type Pace } from '../../table/pace.ts';
 import { Sitting, type SittingOptions, type View } from './sitting.ts';
 import { StandIn } from './stand-in.ts';
-
-const EVERY_HAND: CheckRules = { ...checksAt(9)!, every: 1, atRandom: false, decksLeft: false };
-
-function aids(all: AidSetting, some: Partial<Aids> = {}): Aids {
-  return { ...(Object.fromEntries(AIDS.map((aid) => [aid, all])) as Aids), ...some };
-}
-
-/** Everything about a sitting that a test doesn't care about. */
-function options(change: Partial<SittingOptions> = {}): SittingOptions {
-  const random = seededRandom(1964);
-  return {
-    rules: RENO,
-    smallestBet: dollars(25),
-    cash: dollars(2_000),
-    others: 0,
-    judging: judgingAt(8),
-    betTable: TRUE_COUNT_BETS,
-    playsBy: 'chart and count',
-    aids: aids('always'),
-    checks: null,
-    shuffle: (cards) => shuffle(cards, random),
-    random: seededRandom(1),
-    ...change,
-  };
-}
-
-/** A sitting whose shoe starts with these cards, after the one that's burned. */
-function dealt(ranks: string, change: Partial<SittingOptions> = {}) {
-  const stage = new StandIn();
-  const notes: Note[] = [];
-  const events: TableEvent[] = [];
-  const rules = change.rules ?? RENO;
-  const sitting = new Sitting(
-    options({
-      shuffle: () => stackedShoe(rules.decks, ranksIn(`9 ${ranks}`)),
-      onNote: (note) => notes.push(note),
-      ...change,
-    }),
-    stage,
-  );
-  stage.listen({ shown: (event) => events.push(event) });
-  /** Lets everything that has happened land. */
-  const settle = () => {
-    stage.playback.advance(60_000);
-    return sitting.view;
-  };
-  const bet = (chip = 25) => {
-    sitting.addChip(dollars(chip));
-    sitting.deal();
-    return settle();
-  };
-  return { sitting, stage, notes, events, settle, bet };
-}
-
-/** What someone with no idea would do next. Null when there's nothing to do but wait. */
-function anything(sitting: Sitting, random: RandomSource): (() => void) | null {
-  const { step, plays, canAskFor, check, bet, insurance } = sitting.view;
-  const pick = <T>(from: readonly T[]) => from[Math.floor(random() * from.length)]!;
-  if (canAskFor.length > 0 && random() < 0.3) {
-    const aid = pick(canAskFor);
-    return () => sitting.askFor(aid);
-  }
-  switch (step) {
-    case 'watch':
-      return null;
-    case 'broke':
-      return () => sitting.buyIn();
-    case 'bet': {
-      const chip = dollars(pick([25, 25, 100]));
-      return bet > 0 && random() < 0.7 ? () => sitting.deal() : () => sitting.addChip(chip);
-    }
-    case 'insurance': {
-      const take = random() < 0.5 && insurance!.whyNot === null;
-      return () => sitting.insure(take);
-    }
-    case 'play': {
-      const allowed = (['hit', 'stand', 'double', 'split'] as const).filter(
-        (play) => plays![play] === null,
-      );
-      const play = pick(allowed);
-      return () => sitting.play(play);
-    }
-    case 'check': {
-      const { verdict, strip } = check!;
-      const answer = Math.round(random() * 6 - 3) * strip.step;
-      return verdict ? () => sitting.carryOn() : () => sitting.answer(answer);
-    }
-  }
-}
+import { aids, anything, dealt, EVERY_HAND, options } from './testing/sit-down.ts';
 
 /** Counts by hand, so that this doesn't lean on the code it checks. */
 function worth({ rank }: Card): number {
@@ -222,7 +133,14 @@ test('nothing on the screen depends on a card that has not landed yet', () => {
     const tables = [cards, other].map((shoe) => {
       const stage = new StandIn(pace);
       const everything = aids(seed % 2 ? 'always' : 'on request');
-      const chosen = options({ others: seed % 5, aids: everything, shuffle: () => shoe });
+      const chosen = options({
+        others: seed % 5,
+        aids: everything,
+        shuffle: () => shoe,
+        // The pit boss starts somewhere else each time, and now and then nobody's watching.
+        heat: seed % 7 > 0,
+        remembered: heatAt(STAGES[seed % STAGES.length]!),
+      });
       const sitting = new Sitting(chosen, stage);
       const started: string[] = [];
       const landed: string[] = [];
@@ -245,6 +163,8 @@ test('nothing on the screen depends on a card that has not landed yet', () => {
         seen: `${started.join()} ${landed.join()}`,
       }));
       if (one!.seen !== two!.seen) return { problem: null, compared };
+      // Thrown out, both of them, before there was anything to tell them apart.
+      if (tables[0]!.sitting.view.over) return { problem: null, compared };
       compared += 1;
       if (one!.view !== two!.view) {
         return { problem: `${pace}, seed ${seed}: ${one!.view} and ${two!.view}`, compared };

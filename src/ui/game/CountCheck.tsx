@@ -77,7 +77,7 @@ export function CountCheck({ sitting, check, decks, typed, paused }: CountCheckP
 const DOUBLE_TAP = 400;
 
 /** A button that comes where another one was. The second half of a double tap isn't meant for it. */
-function WayOn({
+export function WayOn({
   children,
   focus = false,
   onClick,

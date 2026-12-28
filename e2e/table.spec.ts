@@ -150,12 +150,16 @@ test('reduce motion follows the computer, and a card then fades in without flyin
 
 test('turning or resizing the window draws the layout that fits', async ({ page }) => {
   await open(page, `${HARDEST}&areas&still`);
-  // On a desktop, the pit boss has a place of his own. A phone has no room for one.
-  const pitBoss = page.getByText('The pit boss');
+  // On a phone the pit boss is at the bottom left, beside the thumb, and on a desktop at the right.
+  const side = async () => {
+    const { x } = (await page.getByText('The pit boss').boundingBox())!;
+    return x < page.viewportSize()!.width / 2 ? 'left' : 'right';
+  };
+  await expect(page.getByText('The pit boss')).toBeVisible();
   await page.setViewportSize({ width: 844, height: 390 });
-  await expect(pitBoss).toBeHidden();
+  await expect.poll(side).toBe('left');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(pitBoss).toBeVisible();
+  await expect.poll(side).toBe('right');
   await expect(onTheTable(page).getByRole('listitem')).toHaveCount(9);
   const canvas = (await page.locator('canvas').boundingBox())!;
   expect(canvas).toMatchObject({ width: 1440, height: 900 });

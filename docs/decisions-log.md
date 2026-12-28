@@ -4,6 +4,55 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 7: heat, 2026-12-28
+
+Every number comes from [simulation-results.md](research/simulation-results.md#heat), where what counts as good was written down before the first run. What to try when judging whether it's fun is in [heat-notes.md](heat-notes.md).
+
+**What makes the casino suspicious**
+
+| Call | Why |
+|---|---|
+| A jump is a bet more than twice the last one, and only upward | "More than one step" is the design's, and every step of the bet table is a doubling. Going by the table itself left two gaps: 1, 3, 7, 15 would be one step each, and from 8 to 800 none at all. This is also easier to say. Going down is what anybody does after a shuffle |
+| Every jump counts a little more than the one before it at the same table | Repeating is what gives a counter away. It's also what keeps the two apart: a bet table followed exactly jumps about 5 times in 60 hands, and somebody who jumps on purpose 30 times |
+| Winning is noticed from 15 bets ahead, after 15 hands. It brings the pit boss closer, and never to the table | Winning is what a right player does. It may make the rest more tense, but it can't get anybody thrown out by itself |
+| After two hands sat out, the dealer wants to see three bets for each before the next one, and the button says so | Otherwise the best way to play would be to sit out every bad count. At first a third hand made the pit boss suspicious instead. Reviewers showed that this could be gotten around, and that a button that promised to cool things could then get somebody thrown out. **It replaces the eighth line of what counts as good**, which was about a player who sits out every bad count. Nobody can now |
+| Leaving in a hurry is held against the player from the second time on, at the next table: right after a shuffle, or before ten hands. A longer stay makes up for half of one. The first time only gets a word of warning, and a shuffle that the pit boss asked for doesn't count | The design says "always leaving right after a shuffle". A reviewer found that leaving every bad shoe early was worth more than twice as much as the bet table, and never noticed |
+| The first bet at a table is never a jump | There's nothing to compare it with. In level 9 the player sits down at a hot table with a big bet, and that's the whole trick |
+| Heat has no chance in it. Only what the stranger says is drawn, from a source of its own | The same bets always get the same answer, so it can be learned |
+
+**What the pit boss does**
+
+| Call | Why |
+|---|---|
+| One stage in a hand is the most, and a phone call takes three hands, or two from the second time on | Nobody is thrown out without having seen it coming, and there's always a moment to do something |
+| Thrown out only once the hand is over and paid. The count isn't asked for then | They keep their cash, so it has to be all of it |
+| From the third stage the dealer shuffles once half as many cards are out as usual, after the count check and before anybody bets | Decision 55. A bet that's down is never touched, so it's always dealt from the shoe it was made for |
+| Gus is the pit boss in Reno, Dub in Hot Springs and Mr. Pruitt in Las Vegas, each with words of their own | They're the ones in the scenes. Dub and Mr. Pruitt had no picture with a phone, so the table puts one to their ear |
+| There's a line of words beside the picture | It says why he came closer, and it's what a screen reader says. It has no number and never says "heat". On the phone it says that small bets won't help now, because a reviewer bet small and was thrown out all the same. Before the last hand it names what still helps, and during it says that it's the last |
+| Someone who follows the bet advice to the letter is told about their jumps too | It's what the heat is about: the count jumps by itself, and doubling is just as right. The end says so, and so should the lesson in session 16 |
+| The pit boss has a small picture, at the bottom left on a phone and the bottom right on a desktop. Far away, turned to us, half length, close behind the edge of the table, and in front of a window with blinds | Each is another kind of shot, so they can be told apart in gray and without comparing sizes |
+
+**The levers**
+
+| Call | Why |
+|---|---|
+| A tip is one smallest bet | It's what hurts a little at every table, from $5 to $10,000 |
+| Drinks and hands sat out wear off with repeating too, not only tips | With one lever that never wears out, nobody would ever be thrown out |
+| All four only work between hands | It's one more thing to look at while deciding on a play |
+| Each one gets the pit boss off the phone the first time | Whatever a player tries has to help |
+| Walking away takes half of the heat to the next table, and so does being thrown out: "Gus remembers you." A table without a hand played there changes nothing | Without that, walking away after every shuffle would be free, and being thrown out cheaper than walking |
+| A hand sat out holds up a phone call, and the last warning names only what still helps | Levers wear off. Nobody should be told to do something that doesn't work |
+| A drink brings a stranger who says two things in each of the next four hands, mostly numbers. They have nothing to do with the count | The design wants chatter as the price. Numbers are what makes it one |
+| A tip that would leave less than a bet isn't possible | It would end the visit by itself |
+
+**The page for now**
+
+| Call | Why |
+|---|---|
+| Heat is on when the page opens, except for a level below 7. It's off in the settings with "Pit boss" | The owner wants to judge it |
+| Switching it off and on again leaves the heat as it was | Otherwise that would be the best lever of all |
+| On a phone the name of the game makes room for the levers. On a desktop it moves up | There's no other room for a left thumb |
+
 ## Orchestrator, after sessions 6 and 9, 2026-12-28
 
 | Call | Why |

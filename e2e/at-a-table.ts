@@ -1,0 +1,53 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+
+/** What the browser tests that play at a table share. */
+
+/** How many times faster the clock on the page goes in these tests. Everything on it still happens. */
+const FASTER = 5;
+
+/** Opens a table to play at, and collects anything that goes wrong on the page. */
+export async function sitDown(page: Page, address: string, faster = FASTER): Promise<string[]> {
+  if (faster > 1) await page.addInitScript(hurry, faster);
+  const problems: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
+  page.on('pageerror', (error) => problems.push(error.message));
+  // A right answer is only there for a moment, so everything that's said about one is kept.
+  await page.addInitScript(() => {
+    const verdicts: string[] = [];
+    Object.assign(window, { verdicts });
+    new MutationObserver(() => {
+      const said = document.querySelector('.verdict')?.textContent;
+      if (said && said !== verdicts.at(-1)) verdicts.push(said);
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto(address);
+  await expect(button(page, 'Deal')).toBeVisible();
+  return problems;
+}
+
+/** Runs in the page before anything else does. */
+function hurry(faster: number): void {
+  const frame = window.requestAnimationFrame.bind(window);
+  const wait = window.setTimeout.bind(window);
+  window.requestAnimationFrame = (draw) => frame((time) => draw(time * faster));
+  const clock = performance.now.bind(performance);
+  performance.now = () => clock() * faster;
+  Object.assign(window, {
+    setTimeout: (then: () => void, time = 0) => wait(then, time / faster),
+  });
+}
+
+export const isPhone = (page: Page) => page.viewportSize()!.height < 520;
+export const button = (page: Page, name: string | RegExp) =>
+  page.getByRole('button', { name, exact: typeof name === 'string' });
+export const onTheTable = (page: Page) => page.getByRole('list', { name: 'On the table' });
+export const cards = (page: Page) => onTheTable(page).getByRole('listitem');
+/** A finger on the middle of a button, or the mouse where there's no touch screen. */
+export async function press(page: Page, target: Locator): Promise<void> {
+  await expect(target).toBeVisible();
+  await expect(target).not.toHaveAttribute('aria-disabled', 'true');
+  if (isPhone(page)) await target.tap();
+  else await target.click();
+}

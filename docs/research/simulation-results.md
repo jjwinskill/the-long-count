@@ -17,6 +17,7 @@ What the game's own rules, chart, count and bets come to when they're played out
 | Is the four-step bet table the right one? | It stays, narrowly. Most tables that win more also go broke more often. A gentler climb does about as well or slightly better |
 | Do other players at the table change anything? | Not by much. They cost the player rounds from each shoe, but no answer on this page changes |
 | Does a pass always reach the next level's money? | Yes, by rule. Top grades arrive with 1.6 to 2 times what's needed |
+| Does heat punish right play? | No. One step at a time is never even reported. Followed to the letter, the bet table gets a player thrown out of Reno in 2 to 4 visits of 100, and never with a lever now and then |
 | Can the last night be won? | Yes, about three times in four, but mostly because it starts three quarters of the way there. The grades are what tell a counter from a gambler |
 
 ## House edge
@@ -497,6 +498,162 @@ Heat is how suspicious the casino is of the player, and the pit boss shows it in
 | 7 | The same, with every lever except walking away | Still thrown out in at least 3 visits of 4 |
 | 8 | Sits out every hand at a bad count, and bets eight times the smallest at a good one | Thrown out in at least half of all visits. Otherwise sitting out would be a way around everything |
 
+**What came of it.** The first seven are true, at every one of the three levels. The eighth was about a player who can no longer exist: the dealer now wants to see some bets after two hands sat out, so nobody can skip every bad count. What that does instead is under the table. 200,000 visits for each row.
+
+`npm run simulate heat -- --write`
+
+<!-- heat -->
+
+| Player | Level | Glance | Closer | At the table | On the phone | Thrown out | After which hand: middle, soonest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| One step at a time | 7 | 27.0 ± 0.2% | 17.0 ± 0.2% | 0 in 200,000 | 0 in 200,000 | 0 in 200,000 |  |
+| One step at a time | 8 | 26.7 ± 0.2% | 16.8 ± 0.2% | 0 in 200,000 | 0 in 200,000 | 0 in 200,000 |  |
+| One step at a time | 9 | 26.4 ± 0.2% | 17.0 ± 0.2% | 0 in 200,000 | 0 in 200,000 | 0 in 200,000 |  |
+| By the bet table, to the letter | 7 | 99.8 ± 0.0% | 54.1 ± 0.2% | 16.7 ± 0.2% | 4.0 ± 0.1% | 3.5 ± 0.1% | 51, 23 |
+| By the bet table, to the letter | 8 | 99.6 ± 0.0% | 50.1 ± 0.2% | 13.6 ± 0.2% | 2.1 ± 0.1% | 1.9 ± 0.1% | 51, 22 |
+| By the bet table, to the letter | 9 | 93.8 ± 0.1% | 27.8 ± 0.2% | 1.6 ± 0.1% | 33 in 200,000 | 26 in 200,000 | 53, 35 |
+| To the letter, with levers | 7 | 99.8 ± 0.0% | 54.1 ± 0.2% | 7.0 ± 0.1% | 32 in 200,000 | 0 in 200,000 |  |
+| To the letter, with levers | 8 | 99.6 ± 0.0% | 50.1 ± 0.2% | 5.5 ± 0.1% | 12 in 200,000 | 0 in 200,000 |  |
+| To the letter, with levers | 9 | 93.8 ± 0.1% | 27.8 ± 0.2% | 0.5 ± 0.0% | 0 in 200,000 | 0 in 200,000 |  |
+| To the letter, walks when the phone is picked up | 7 | 99.8 ± 0.0% | 54.1 ± 0.2% | 16.7 ± 0.2% | 4.0 ± 0.1% | 0 in 200,000 |  |
+| To the letter, walks when the phone is picked up | 8 | 99.6 ± 0.0% | 50.1 ± 0.2% | 13.6 ± 0.2% | 2.1 ± 0.1% | 0 in 200,000 |  |
+| To the letter, walks when the phone is picked up | 9 | 93.8 ± 0.1% | 27.8 ± 0.2% | 1.6 ± 0.1% | 33 in 200,000 | 0 in 200,000 |  |
+| From smallest to eight times, over and over | 7 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 12, 12 |
+| From smallest to eight times, over and over | 8 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 12, 12 |
+| From smallest to eight times, over and over | 9 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 12, 12 |
+| Over and over, with every lever but walking | 7 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 27, 27 |
+| Over and over, with every lever but walking | 8 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 27, 27 |
+| Over and over, with every lever but walking | 9 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 200,000 in 200,000 | 27, 27 |
+| Eight times at good counts, and no bet at bad ones as often as the dealer lets them | 7 | 199,945 in 200,000 | 73.5 ± 0.2% | 34.0 ± 0.2% | 11.9 ± 0.1% | 10.0 ± 0.1% | 52, 23 |
+| Eight times at good counts, and no bet at bad ones as often as the dealer lets them | 8 | 199,946 in 200,000 | 74.3 ± 0.2% | 34.8 ± 0.2% | 12.5 ± 0.1% | 10.6 ± 0.1% | 51, 25 |
+| Eight times at good counts, and no bet at bad ones as often as the dealer lets them | 9 | 99.3 ± 0.0% | 51.1 ± 0.2% | 12.5 ± 0.1% | 1.7 ± 0.1% | 1.5 ± 0.1% | 52, 24 |
+| Only at good counts, with levers | 7 | 199,945 in 200,000 | 73.5 ± 0.2% | 34.0 ± 0.2% | 2.0 ± 0.1% | 8 in 200,000 | 58, 56 |
+| Only at good counts, with levers | 8 | 199,946 in 200,000 | 74.3 ± 0.2% | 34.8 ± 0.2% | 2.1 ± 0.1% | 12 in 200,000 | 55, 46 |
+| Only at good counts, with levers | 9 | 99.3 ± 0.0% | 51.1 ± 0.2% | 12.5 ± 0.1% | 0.1 ± 0.0% | 0 in 200,000 |  |
+| To the letter, and leaves every table when the count is below 0 | 7 | 200,000 in 200,000 | 199,957 in 200,000 | 99.8 ± 0.0% | 99.7 ± 0.0% | 99.5 ± 0.0% | 21, 7 |
+| To the letter, and leaves every table when the count is below 0 | 8 | 200,000 in 200,000 | 199,941 in 200,000 | 99.8 ± 0.0% | 99.6 ± 0.0% | 99.4 ± 0.0% | 21, 7 |
+| To the letter, and leaves every table when the count is below 0 | 9 | 199,999 in 200,000 | 98.2 ± 0.1% | 95.5 ± 0.1% | 93.8 ± 0.1% | 92.0 ± 0.1% | 27, 7 |
+| To the letter, and sits out every bad hand the dealer lets them | 7 | 99.6 ± 0.0% | 40.2 ± 0.2% | 7.9 ± 0.1% | 0.9 ± 0.0% | 0.7 ± 0.0% | 54, 29 |
+| To the letter, and sits out every bad hand the dealer lets them | 8 | 99.3 ± 0.0% | 37.5 ± 0.2% | 6.1 ± 0.1% | 0.4 ± 0.0% | 0.3 ± 0.0% | 53, 33 |
+| To the letter, and sits out every bad hand the dealer lets them | 9 | 91.7 ± 0.1% | 23.9 ± 0.2% | 0.5 ± 0.0% | 4 in 200,000 | 4 in 200,000 | 57, 56 |
+| 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | 7 | 199,981 in 200,000 | 94.0 ± 0.1% | 78.6 ± 0.2% | 54.4 ± 0.2% | 51.9 ± 0.2% | 42, 14 |
+| 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | 8 | 199,985 in 200,000 | 93.5 ± 0.1% | 77.6 ± 0.2% | 52.7 ± 0.2% | 50.1 ± 0.2% | 42, 14 |
+| 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | 9 | 99.5 ± 0.0% | 78.1 ± 0.2% | 47.1 ± 0.2% | 15.6 ± 0.2% | 14.5 ± 0.2% | 46, 13 |
+| Always the smallest | 7 | 4.8 ± 0.1% | 1.9 ± 0.1% | 0 in 200,000 | 0 in 200,000 | 0 in 200,000 |  |
+| Always the smallest | 8 | 4.8 ± 0.1% | 1.9 ± 0.1% | 0 in 200,000 | 0 in 200,000 | 0 in 200,000 |  |
+| Always the smallest | 9 | 6.3 ± 0.1% | 2.7 ± 0.1% | 0 in 200,000 | 0 in 200,000 | 0 in 200,000 |  |
+
+| Player | Level | Wins per 100 hands, tips paid | Jumps in a visit | Hands sat out | Drinks | Tips | Tables left | Early shuffles |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| One step at a time | 7 | 0.09 ± 0.13 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| One step at a time | 8 | 0.48 ± 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| One step at a time | 9 | 0.99 ± 0.14 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| By the bet table, to the letter | 7 | 0.61 ± 0.19 | 4.90 | 0.00 | 0.00 | 0.00 | 0.00 | 0.34 |
+| By the bet table, to the letter | 8 | 1.26 ± 0.18 | 4.52 | 0.00 | 0.00 | 0.00 | 0.00 | 0.26 |
+| By the bet table, to the letter | 9 | 1.41 ± 0.17 | 2.41 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 |
+| To the letter, with levers | 7 | 0.62 ± 0.19 | 4.84 | 2.25 | 0.06 | 0.00 | 0.00 | 0.05 |
+| To the letter, with levers | 8 | 1.26 ± 0.18 | 4.47 | 2.09 | 0.04 | 0.00 | 0.00 | 0.03 |
+| To the letter, with levers | 9 | 1.43 ± 0.17 | 2.39 | 1.22 | 0.00 | 0.00 | 0.00 | 0.00 |
+| To the letter, walks when the phone is picked up | 7 | 0.61 ± 0.19 | 4.90 | 0.00 | 0.00 | 0.00 | 0.00 | 0.30 |
+| To the letter, walks when the phone is picked up | 8 | 1.25 ± 0.18 | 4.52 | 0.00 | 0.00 | 0.00 | 0.00 | 0.24 |
+| To the letter, walks when the phone is picked up | 9 | 1.41 ± 0.17 | 2.41 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 |
+| From smallest to eight times, over and over | 7 | -3.88 ± 0.84 | 6.00 | 0.00 | 0.00 | 0.00 | 0.00 | 1.72 |
+| From smallest to eight times, over and over | 8 | -3.57 ± 0.82 | 6.00 | 0.00 | 0.00 | 0.00 | 0.00 | 1.71 |
+| From smallest to eight times, over and over | 9 | -1.71 ± 0.83 | 6.00 | 0.00 | 0.00 | 0.00 | 0.00 | 1.00 |
+| Over and over, with every lever but walking | 7 | -24.85 ± 0.45 | 10.00 | 7.00 | 7.00 | 6.00 | 0.00 | 2.73 |
+| Over and over, with every lever but walking | 8 | -24.45 ± 0.44 | 10.00 | 7.00 | 7.00 | 6.00 | 0.00 | 2.72 |
+| Over and over, with every lever but walking | 9 | -23.11 ± 0.52 | 10.00 | 7.00 | 7.00 | 6.00 | 0.00 | 1.97 |
+| Eight times at good counts, and no bet at bad ones as often as the dealer lets them | 7 | 1.10 ± 0.25 | 5.59 | 15.68 | 0.00 | 0.00 | 0.00 | 0.80 |
+| Eight times at good counts, and no bet at bad ones as often as the dealer lets them | 8 | 1.76 ± 0.24 | 5.57 | 15.66 | 0.00 | 0.00 | 0.00 | 0.80 |
+| Eight times at good counts, and no bet at bad ones as often as the dealer lets them | 9 | 2.02 ± 0.24 | 3.78 | 15.54 | 0.00 | 0.00 | 0.00 | 0.16 |
+| Only at good counts, with levers | 7 | 1.09 ± 0.25 | 5.70 | 15.93 | 0.54 | 0.01 | 0.00 | 0.52 |
+| Only at good counts, with levers | 8 | 1.80 ± 0.25 | 5.68 | 15.93 | 0.55 | 0.01 | 0.00 | 0.49 |
+| Only at good counts, with levers | 9 | 2.04 ± 0.24 | 3.79 | 15.56 | 0.14 | 0.00 | 0.00 | 0.09 |
+| To the letter, and leaves every table when the count is below 0 | 7 | 1.44 ± 0.34 | 2.52 | 0.00 | 0.00 | 0.00 | 7.09 | 0.47 |
+| To the letter, and leaves every table when the count is below 0 | 8 | 2.28 ± 0.32 | 2.18 | 0.00 | 0.00 | 0.00 | 7.16 | 0.45 |
+| To the letter, and leaves every table when the count is below 0 | 9 | 2.54 ± 0.26 | 1.29 | 0.00 | 0.00 | 0.00 | 8.09 | 0.21 |
+| To the letter, and sits out every bad hand the dealer lets them | 7 | 0.89 ± 0.19 | 4.34 | 15.91 | 0.00 | 0.00 | 0.00 | 0.12 |
+| To the letter, and sits out every bad hand the dealer lets them | 8 | 1.43 ± 0.18 | 3.98 | 15.91 | 0.00 | 0.00 | 0.00 | 0.08 |
+| To the letter, and sits out every bad hand the dealer lets them | 9 | 1.43 ± 0.17 | 2.15 | 15.54 | 0.00 | 0.00 | 0.00 | 0.00 |
+| 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | 7 | 0.45 ± 0.22 | 9.17 | 0.00 | 0.00 | 0.00 | 0.00 | 2.07 |
+| 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | 8 | 0.96 ± 0.21 | 9.15 | 0.00 | 0.00 | 0.00 | 0.00 | 2.02 |
+| 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | 9 | 1.56 ± 0.20 | 7.13 | 0.00 | 0.00 | 0.00 | 0.00 | 0.77 |
+| Always the smallest | 7 | -0.79 ± 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Always the smallest | 8 | -0.68 ± 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Always the smallest | 9 | -0.32 ± 0.06 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| To the letter, with nobody watching | 7 | 0.65 ± 0.19 | 4.92 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| To the letter, with nobody watching | 8 | 1.29 ± 0.18 | 4.54 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| To the letter, with nobody watching | 9 | 1.41 ± 0.17 | 2.41 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+<!-- end of heat -->
+
+| | What had to be true | Two decks, levels 7 and 8 | Four decks, level 9 |
+|---|---|---|---|
+| 1 | One step at a time: never thrown out, no phone | 0 in 400,000 | 0 in 200,000 |
+| 2 | To the letter: a glance in half of all visits, closer in a quarter | 99.8% and 99.6%, then 54% and 50% | 94%, then 28% |
+| 3 | To the letter, no levers: thrown out at most 1 visit in 20 | 3.5% and 1.9%, so 1 in 28 and 1 in 53 | 26 in 200,000 |
+| 4 | To the letter, with levers: at most 1 in 200, and at most two tips | 0 in 400,000, and next to no tips | 0 in 200,000 |
+| 5 | The same, and wins more than the smallest bet always | +0.62 and +1.26 against −0.79 and −0.68 | +1.43 against −0.32 |
+| 6 | Smallest to eight times, over and over: thrown out 19 times in 20, half by hand 20, never before hand 5 | Always, after hand 12 | Always, after hand 12 |
+| 7 | The same with every lever but walking: 3 times in 4 | Always, after hand 27 | Always, after hand 27 |
+| 8 | No bet at bad counts, eight times at good ones: at least half | Can't be done any more. The nearest to it: 10% and 11% | The nearest to it: 1.5% |
+
+- **Playing exactly as taught is watched, and hardly ever ends at the door.** The count jumps by itself, so a bet table followed to the letter jumps about 5 times in a visit to Reno and 2 or 3 times on the Strip. Each jump gets a look. When it does end at the door, half of those times it's after hand 50.
+- **There's always a way to prevent it, and it costs next to nothing.** With a lever now and then the player in these runs sat out about 2 hands in Reno, and hardly ever ordered a drink or tipped. They win as much as with nobody watching.
+- **Going up one step at a time is always safe**, and it's still a right bet, because anything from twice the smallest up is right at a good count. It does win less: about 0.5 to 0.8 bets fewer per 100 hands in Reno.
+- **An early shuffle hurts a right player very little**: about one visit in four to three has one.
+- **The first try missed two of the eight.** With a two-step jump at 16 instead of 12 and nothing for repeating, a bet table followed to the letter ended at the door in 8.6% of visits to Reno, and a jumper who used every lever was never thrown out at all. So single jumps became cheaper, every jump now adds to the next one, levers wear out, and a second phone call is shorter than the first.
+- **Sitting out is a lever, and no way to play.** A player who sits out every bad hand the dealer lets them, about one in four, wins 0.9 instead of 0.6 at level 7, 1.4 instead of 1.3 at level 8, and the same at level 9. That's what the eighth line was there for.
+- **Reviewers found three ways around heat**, and the rules changed twice more. Players who bet as they're taught come out as before. These are the numbers at level 8, where the bet table to the letter wins 1.26:
+
+| What they did | Before: thrown out, and wins per 100 hands | Now | What changed |
+|---|---|---|---|
+| Leave every table when the count is below 0 | Never, 3.2 | 99%, 2.3 | Leaving before ten hands is a hurry, like leaving right after a shuffle. A longer stay makes up for half of one |
+| Sit out two bad hands of three | 1 in 5,000, 1.8 | 1 in 300, 1.4 | After two, the dealer wants to see three bets for each |
+| Bet 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | Never, 1.8 | 50%, 1.0 | A jump is more than twice the last bet, whatever the steps of the bet table are |
+
+  The numbers for before are the first reviewer's own, from fewer visits. Leaving still pays, because walking away is always safe. But it costs the player a new table every few hands, and it doesn't last.
+
+**Other tables**, 40,000 visits for each row:
+
+`npm run simulate heat-elsewhere -- --write`
+
+<!-- heat-elsewhere -->
+
+| Table | Player | Glance | Closer | At the table | On the phone | Thrown out | After which hand: middle, soonest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| One deck, two others | One step at a time | 20.8 ± 0.4% | 11.5 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| One deck, two others | By the bet table, to the letter | 39,994 in 40,000 | 88.3 ± 0.3% | 59.8 ± 0.5% | 27.3 ± 0.4% | 25.2 ± 0.4% | 48, 18 |
+| One deck, two others | To the letter, with levers | 39,994 in 40,000 | 88.3 ± 0.3% | 33.5 ± 0.5% | 0.9 ± 0.1% | 0 in 40,000 |  |
+| Two decks, alone | One step at a time | 28.8 ± 0.5% | 19.3 ± 0.4% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| Two decks, alone | By the bet table, to the letter | 93.6 ± 0.2% | 29.6 ± 0.5% | 2.0 ± 0.1% | 0.1 ± 0.0% | 0.1 ± 0.0% | 54, 28 |
+| Two decks, alone | To the letter, with levers | 93.6 ± 0.2% | 29.6 ± 0.5% | 2.0 ± 0.1% | 0 in 40,000 | 0 in 40,000 |  |
+| Two decks, two others | One step at a time | 27.9 ± 0.4% | 18.0 ± 0.4% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| Two decks, two others | By the bet table, to the letter | 99.1 ± 0.1% | 42.3 ± 0.5% | 8.2 ± 0.3% | 0.8 ± 0.1% | 0.7 ± 0.1% | 51, 24 |
+| Two decks, two others | To the letter, with levers | 99.1 ± 0.1% | 42.3 ± 0.5% | 3.0 ± 0.2% | 0 in 40,000 | 0 in 40,000 |  |
+| Two decks, two others, twice as long | One step at a time | 45.5 ± 0.5% | 36.2 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| Two decks, two others, twice as long | By the bet table, to the letter | 39,997 in 40,000 | 71.6 ± 0.5% | 35.4 ± 0.5% | 7.5 ± 0.3% | 7.2 ± 0.3% | 94, 24 |
+| Two decks, two others, twice as long | To the letter, with levers | 39,997 in 40,000 | 71.6 ± 0.5% | 23.1 ± 0.4% | 0.2 ± 0.0% | 0 in 40,000 |  |
+| Four decks, alone | One step at a time | 25.1 ± 0.4% | 13.6 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| Four decks, alone | By the bet table, to the letter | 66.4 ± 0.5% | 17.3 ± 0.4% | 0.1 ± 0.0% | 0 in 40,000 | 0 in 40,000 |  |
+| Four decks, alone | To the letter, with levers | 66.4 ± 0.5% | 17.3 ± 0.4% | 0.1 ± 0.0% | 0 in 40,000 | 0 in 40,000 |  |
+| Six decks, two others | One step at a time | 19.8 ± 0.4% | 12.7 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| Six decks, two others | By the bet table, to the letter | 58.9 ± 0.5% | 15.0 ± 0.4% | 10 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| Six decks, two others | To the letter, with levers | 58.9 ± 0.5% | 15.0 ± 0.4% | 1 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| The last night by the bet table, 160 hands | One step at a time | 51.6 ± 0.5% | 43.1 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| The last night by the bet table, 160 hands | By the bet table, to the letter | 39,983 in 40,000 | 59.1 ± 0.5% | 18.5 ± 0.4% | 0.8 ± 0.1% | 0.8 ± 0.1% | 129, 36 |
+| The last night by the bet table, 160 hands | To the letter, with levers | 39,983 in 40,000 | 59.1 ± 0.5% | 11.6 ± 0.3% | 2 in 40,000 | 0 in 40,000 |  |
+| The last night with 16 at +5, 90 hands | One step at a time | 40.7 ± 0.5% | 31.1 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| The last night with 16 at +5, 90 hands | By the bet table, to the letter | 98.8 ± 0.1% | 54.9 ± 0.5% | 17.6 ± 0.4% | 0.6 ± 0.1% | 0.6 ± 0.1% | 73, 34 |
+| The last night with 16 at +5, 90 hands | To the letter, with levers | 98.8 ± 0.1% | 54.9 ± 0.5% | 12.4 ± 0.3% | 3 in 40,000 | 0 in 40,000 |  |
+
+<!-- end of heat-elsewhere -->
+
+- **One deck is the exception.** Its true count swings so wildly that following the table to the letter ends at the door 1 time in 4 without a lever, and never with one. No level has heat at one deck. Free Play can.
+- **With six decks, or alone at four, hardly anybody gets past "closer".** The count moves slowly there.
+- **The longer a visit, the more it matters.** Twice as long in Reno is about ten times as risky without a lever. With one it's still never. On very long visits, 600 hands and more at one table, the levers wear out, and then the only way is to walk.
+- **On the last night**, Earl's advice to bet 16 at +5 isn't a problem. 16 is one more step above 8.
+
 ## How it was done
 
 - The simulator hands the engine a shuffled shoe, and everything after that is the game's own code: its rules, its chart, its count, its bet tables and its grades.
@@ -504,4 +661,4 @@ Heat is how suspicious the casino is of the player, and the pit boss shows it in
 - Every run is cut into 200 pieces, each with its own seed. The margins of edges and wins come from how much the pieces differ from each other. For a share of tries, it's the usual formula for a share. The seeds were fixed before the first run and never changed.
 - A small version of every study runs in the pipeline, and has to give exactly the numbers in `tools/simulator/small-results.md`.
 
-**Limits:** the other players play the chart and bet the smallest bet. Nobody gets tired, and mistakes are spread evenly. Heat isn't included.
+**Limits:** the other players play the chart and bet the smallest bet. Nobody gets tired, and mistakes are spread evenly. Heat is only in the section about it.

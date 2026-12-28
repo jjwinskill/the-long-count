@@ -6,6 +6,7 @@ import { CHIPS } from '../../table/chips.ts';
 import { moneyText, signed } from '../../table/words.ts';
 import { ChipPicture } from './ChipPicture.tsx';
 import { Key } from './Key.tsx';
+import type { Boss } from './pit-words.ts';
 import type { Sitting, View } from './sitting.ts';
 import { adviceText, chipsToBetWith, PLAY_DETAILS, PLAY_NAMES, whyNotText } from './wording.ts';
 
@@ -20,16 +21,20 @@ export interface ControlsProps {
   smallestBet: Cents;
   /** What the player gets for running out of chips. */
   stake: Cents;
+  /** Who's in the pit. */
+  boss: Boss;
   /** At the slowest pace, every card waits for the player. */
   tapping: boolean;
   onNext: () => void;
   /** Shows a line of explanation, or takes it away. */
   tell: (text: string | null) => void;
+  /** The same for the levers. On a desktop they're far from the other buttons. */
+  tellAboutLevers: (text: string | null) => void;
   /** The letters are only written on the buttons where there's a keyboard. */
   keys: boolean;
 }
 
-/** The keys that do the same as the buttons. T, W, O and K are for the heat levers. */
+/** The keys that do the same as the buttons. */
 export const HOTKEYS = {
   hit: 'H',
   stand: 'S',
@@ -45,6 +50,10 @@ export const HOTKEYS = {
   'bet advice': 'A',
   'play advice': 'A',
   menu: 'M',
+  'walk away': 'W',
+  'sit out': 'O',
+  tip: 'T',
+  drink: 'K',
 } as const;
 
 export function PlayKey({ play, ...props }: { play: Play } & ControlsProps) {
