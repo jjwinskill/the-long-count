@@ -10,7 +10,7 @@ For the owner, 2026-12-28. The orchestrator writes this. Current state is the st
 
 **Building now:** sessions 6 (controls and count checks, so you can play) and 9 (story scenes and the characters), side by side.
 
-**Waiting on you:** nothing to keep these two going. While you're connected through Remote Control, the app only starts a session in answer to a message from you, so the ones after them will need another "Carry on with the build."
+**Waiting on you:** nothing. Remote Control is off for this build, so each session can start after the last without you. If it ever goes quiet, "Carry on with the build." picks it up. Switching Remote Control back on is fine for a look, but the next session then waits for a message from you.
 
 **Two things to decide**, whenever you like. Nothing waits for them before session 8:
 

@@ -22,7 +22,8 @@ Carry on with the build.
 2. Confirm this session is in auto mode. Sessions it starts can't have more permission than it has, and anything less stops overnight to ask.
 3. Ask the app to keep the computer awake until this session is idle.
 4. Confirm `main` is clean and up to date, and that `gh` is signed in.
-5. Check plan usage. Don't start a session with less than 10% of the weekly limit left.
+5. Confirm Remote Control is off for this session. While it's on, every new session waits for a message from the owner, even if they aren't using it. If it's on, ask them to switch it off.
+6. Check plan usage. Don't start a session with less than 10% of the weekly limit left.
 
 ## The loop
 
@@ -112,7 +113,7 @@ Allowed from session 14, once the pipeline exists, for this game only:
 ## Known limits
 
 - **Sleep:** a closed lid stops everything, even with the computer kept awake.
-- **What may start a session:** the app lets the orchestrator start one only in a turn that the owner started, or in the unbroken run of turns that finished sessions start after it. A finished background task also starts a turn, and that breaks the run. So check, merge and start the next session all in one turn, with nothing left running in the background. After session 2 this cost a wait for the owner. While the owner is connected through Remote Control it's stricter: only a turn that begins with their own message may start one. That stopped the build after session 3. Don't work around either limit. Set the row back to waiting, notify the owner, and start as many sessions as can run side by side when they answer.
+- **What may start a session:** the app lets the orchestrator start one only in a turn that the owner started, or in the unbroken run of turns that finished sessions start after it. A finished background task also starts a turn, and that breaks the run. So check, merge and start the next session all in one turn, with nothing left running in the background. After session 2 this cost a wait for the owner. While Remote Control is switched on for this session it's stricter, whether or not the owner is using it: only a turn that begins with their own message may start one. That stopped the build after session 3. Don't work around either limit. Set the row back to waiting, notify the owner, and start as many sessions as can run side by side when they answer.
 - **Long silence:** the app may stop continuing the orchestrator after many automatic turns with no message from the owner. How many isn't documented. The status table is always current, so "Carry on with the build" is enough to resume.
 - **Proof time:** the pipeline gives the proof 30 minutes. The whole engine took 7.5 in session 2. If a run passes 20, speed it up before it starts failing for no real reason.
 - **Two sessions at once:** they share one computer. Tell each what the other is doing, and to repeat any timing that looks off. Whichever finishes second brings `main` into its branch and runs everything again before it's merged.
