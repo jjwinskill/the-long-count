@@ -11,7 +11,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | # | Session | Needs | State | Pull request |
 |---|---|---|---|---|
 | | **Phase 0: foundation** | | | |
-| 1 | Project skeleton and test proof | | waiting | |
+| 1 | Project skeleton and test proof | | building | |
 | 2 | Blackjack engine | 1 | waiting | |
 | 3 | Counting, strategy and grading | 2 | waiting | |
 | 4 | Simulator and the game's numbers | 3 | waiting | |
