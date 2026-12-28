@@ -1,0 +1,40 @@
+import { gradesOf } from '../grades.ts';
+import { LEVELS } from '../levels.ts';
+import { FLAT, taughtBy, type Skill } from '../player.ts';
+import { percent, table, type Study } from '../study.ts';
+import { share } from '../statistics.ts';
+
+/** What the report card says about players who are missing one skill, at every level. */
+export const missingSkills: Study = {
+  name: 'missing-skills',
+  seed: 13,
+  run: async (bench) => {
+    const players: [string, (level: number) => Partial<Skill>, from: number][] = [
+      ['Everything right', () => ({}), 3],
+      ['Misses 1 card in 100', () => ({ misses: 0.01 }), 3],
+      ['Never raises the bet', () => ({ bets: FLAT }), 5],
+      ['Never divides', () => ({ divides: 'never' }), 6],
+      ['Plays the chart alone', () => ({ plays: 'chart' }), 8],
+    ];
+    const rows = [];
+    for (const [name, change, from] of players) {
+      for (const { level } of LEVELS) {
+        if (level < from) continue;
+        const skill = { ...taughtBy(level), ...change(level) };
+        const cards = await bench.graded({ level, skill, tries: bench.many(20_000, 100) });
+        const { shares, passed } = gradesOf(level, cards);
+        const shown = (one: number | null) =>
+          one === null ? 'Not graded' : `${(100 * one).toFixed(1)}%`;
+        rows.push([
+          name,
+          String(level),
+          shown(shares.counts),
+          shown(shares.bets),
+          shown(shares.plays),
+          percent(share(passed, cards.length)),
+        ]);
+      }
+    }
+    return table(['Player', 'Level', 'Counts right', 'Bets right', 'Plays right', 'Passes'], rows);
+  },
+};
