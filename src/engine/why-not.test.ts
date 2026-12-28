@@ -1,17 +1,20 @@
 import { describe, expect, test } from 'vitest';
+import { act } from './act.ts';
 import { dollars } from './money.ts';
-import { HOT_SPRINGS, LAS_VEGAS, RENO } from './rules.ts';
+import { HOT_SPRINGS, LAS_VEGAS, RENO, type Rules } from './rules.ts';
 import { openTable } from './table.ts';
 import { Game } from './testing/game.ts';
-import { whyNot, type Action, type Refusal } from './why-not.ts';
+import { whyNot, type Action } from './why-not.ts';
 import type { Play } from './events.ts';
 
-/** Tries something, and says why it was refused, or that something changed anyway. */
-function refusal(game: Game, action: Action): Refusal | 'allowed' | 'refused, but changed' {
-  const before = JSON.stringify([game.table, game.events]);
+/**
+ * Asks whether something is allowed, as a button would, and then tries it. Says why it was refused.
+ * `Game.try` checks that a refusal changed nothing.
+ */
+function refusal(game: Game, action: Action): string {
+  const said = whyNot(game.table, action);
   const refused = game.try(action);
-  if (!refused) return 'allowed';
-  return JSON.stringify([game.table, game.events]) === before ? refused : 'refused, but changed';
+  return refused === said ? (refused ?? 'allowed') : `${refused}, but whyNot said ${said}`;
 }
 
 const deal = (hands: string[], dealer = '9 7', cash = 1000) =>
@@ -20,17 +23,17 @@ const between = (cash = 1000) => deal(['10 9'], '10 7', cash).play('stand');
 const bet = (amount: number, seat = 0): Action => ({ type: 'bet', seat, bet: dollars(amount) });
 
 describe('doubling', () => {
-  const canDouble = (rules: typeof RENO, hand: string) =>
-    whyNot(new Game(rules, { hands: [hand], dealer: '9 7' }).table, { type: 'double', seat: 0 });
+  const double = (rules: Rules, hand: string) =>
+    refusal(new Game(rules, { hands: [hand], dealer: '9 7' }), { type: 'double', seat: 0 });
 
   test('Reno allows it on 10 and 11', () => {
     const hands = ['6 4', '8 2', '5 5', '6 5', '9 2'];
-    expect(hands.map((hand) => canDouble(RENO, hand))).toEqual([null, null, null, null, null]);
+    expect(hands.map((hand) => double(RENO, hand))).toEqual(hands.map(() => 'allowed'));
   });
 
   test('Reno refuses it on anything else, soft hands included', () => {
     const hands = ['5 4', '5 3', '10 2', 'A 9', 'A 8', 'A A'];
-    expect(hands.map((hand) => canDouble(RENO, hand))).toEqual(hands.map(() => 'only-on-10-or-11'));
+    expect(hands.map((hand) => double(RENO, hand))).toEqual(hands.map(() => 'only-on-10-or-11'));
   });
 
   test('Reno refuses it after a split, even on 10 and 11', () => {
@@ -44,7 +47,7 @@ describe('doubling', () => {
   test('Hot Springs and Las Vegas allow any first two cards', () => {
     const hands = ['5 4', '10 2', 'A 9', 'A A', '10 10'];
     for (const rules of [HOT_SPRINGS, LAS_VEGAS]) {
-      expect(hands.map((hand) => canDouble(rules, hand))).toEqual([null, null, null, null, null]);
+      expect(hands.map((hand) => double(rules, hand))).toEqual(hands.map(() => 'allowed'));
     }
   });
 
@@ -164,7 +167,9 @@ describe('dealing', () => {
     expect(refusal(between(), { type: 'deal' })).toBe('no-bets');
     const due = between().do(bet(10)).do({ type: 'call-shuffle' });
     expect(refusal(due, { type: 'deal' })).toBe('shuffle-first');
-    expect(whyNot(openTable(HOT_SPRINGS, dollars(5)), { type: 'deal' })).toBe('shuffle-first');
+    const opened = openTable(HOT_SPRINGS, dollars(5));
+    expect(act(opened, { type: 'deal' })).toBe('shuffle-first');
+    expect(opened).toEqual(openTable(HOT_SPRINGS, dollars(5)));
   });
 
   test('waits for the round to end', () => {

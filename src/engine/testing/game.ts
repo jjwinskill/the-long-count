@@ -57,9 +57,15 @@ export class Game {
     return this;
   }
 
-  /** Does something the rules may refuse, and says why they did. */
-  try(action: Action): Refusal | null {
-    return act(this.table, action, this.events);
+  /**
+   * Does something the rules may refuse, and says why they did. A refusal must leave the table and
+   * the events exactly as they were, so this says so if it didn't.
+   */
+  try(action: Action): Refusal | 'refused, but changed something' | null {
+    const before = JSON.stringify([this.table, this.events]);
+    const refusal = act(this.table, action, this.events);
+    if (!refusal || JSON.stringify([this.table, this.events]) === before) return refusal;
+    return 'refused, but changed something';
   }
 
   /** Plays for whoever's turn it is, as in `play('split', 'stand', 'stand')`. */

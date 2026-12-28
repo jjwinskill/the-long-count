@@ -76,8 +76,18 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 
 ### `tools/lint/lint.test.ts` core code > random numbers are refused
 
-- **Broke:** in `eslint.config.js`, changed `object: 'Math'` to `'Maths'`.
-- **Saw:** `Math['random']()` and `const { random } = Math` got through in all four core folders.
+- **Broke:** in `eslint.config.js`, switched off both rules that name `random`: changed `object: 'Math'` to `'Maths'`, and removed the first line of `coreSyntax`. Either one alone still catches it.
+- **Saw:** `Math.random()` got through in all four core folders.
+
+### `tools/lint/lint.test.ts` core code > Math is only allowed as Math.name, so random numbers cannot hide
+
+- **Broke:** two breaks, one at a time. In `eslint.config.js`, removed the entry in `coreSyntax` that names `Math`. Then removed `globalThis` from `notRepeatable`.
+- **Saw:** first, the six ways to rename or look into `Math` got through in all four core folders, such as `const m = Math` followed by `m['random']()`. Then the two ways that reach it through `globalThis` did.
+
+### `tools/lint/lint.test.ts` core code > the clock is refused
+
+- **Broke:** two breaks, one at a time. In `eslint.config.js`, removed `Date` from `notRepeatable`. Then removed `globalThis` from it.
+- **Saw:** first, `Date.now()`, `new Date()`, `Date()`, a clock as a default value and a renamed `Date` got through in all four core folders. Then `const g = globalThis` followed by `g.Date.now()` did.
 
 ### `tools/lint/lint.test.ts` core code > browser code is refused
 

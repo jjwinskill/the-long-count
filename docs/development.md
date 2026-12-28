@@ -33,7 +33,7 @@ The same three run on every pull request. Each merge to `main` runs `check` agai
 
 The folder table is in [plan.md](plan.md), and `tools/folders.ts` is the copy that lint enforces. Change both together. Files directly in `src/` start the app and join the folders together, so they can import from any of them.
 
-**In the core** (`engine`, `counting`, `progress`, `heat`), lint also refuses browser code, random numbers, timers and packages. Have the caller pass in what's needed: a shoe, or somewhere to save.
+**In the core** (`engine`, `counting`, `progress`, `heat`), lint also refuses browser code, random numbers, the clock, timers and packages. Have the caller pass in what's needed: a shoe, the time, or somewhere to save. `Math` can only be written as `Math.<name>`, and `globalThis` not at all, so that nothing refused can come in under another name.
 
 **End imports with `.ts`**, as in `import { deal } from './deal.ts'`. The tools run directly in Node, which needs it.
 

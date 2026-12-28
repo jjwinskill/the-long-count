@@ -122,6 +122,37 @@ describe('core code', { timeout: 30_000 }, () => {
     ).toEqual([]);
   });
 
+  test('Math is only allowed as Math.name, so random numbers cannot hide', async () => {
+    expect(
+      await letThrough([
+        `const m = Math; export const n = m['random']();`,
+        'const m = Math; export const { random } = m;',
+        `const key = 'random'; export const n = Math[key]();`,
+        'export const { floor } = Math;',
+        'export const maths = [Math];',
+        'export const roll = (source = Math) => source;',
+        `const m = globalThis.Math; export const n = m['random']();`,
+        `const g = globalThis; export const n = g['Math']['random']();`,
+      ]),
+    ).toEqual([]);
+  });
+
+  test('the clock is refused', async () => {
+    expect(
+      await letThrough([
+        'export const now = Date.now();',
+        'export const now = new Date();',
+        'export const now = Date();',
+        'export const roll = (seed = Date.now()) => seed;',
+        'const Clock = Date; export const now = new Clock();',
+        'export const now = globalThis.Date.now();',
+        'const g = globalThis; export const now = g.Date.now();',
+        'export const now = performance.now();',
+        'export const now = Temporal.Now.instant();',
+      ]),
+    ).toEqual([]);
+  });
+
   test('browser code is refused', async () => {
     expect(
       await letThrough([
@@ -147,7 +178,8 @@ describe('core code', { timeout: 30_000 }, () => {
   });
 
   test('ordinary code, and tests that use Vitest, are let through', async () => {
-    expect(await complaints('src/engine/a.ts', 'export const n = Math.floor(1.5);')).toEqual([]);
+    const code = 'export const n = Math.floor(1.5) + [1, 2].map(Math.abs).length;';
+    expect(await complaints('src/engine/a.ts', code)).toEqual([]);
     expect(
       await complaints(
         'src/engine/a.test.ts',

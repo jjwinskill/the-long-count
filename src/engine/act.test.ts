@@ -136,12 +136,17 @@ describe('splitting', () => {
   });
 
   test('goes up to four hands, and the new hand comes right after the one it came from', () => {
-    const game = new Game(LAS_VEGAS, { hands: ['8 8'], dealer: '6 10', next: '8 K 8 Q J 9 5' });
-    game.play('split', 'split', 'stand', 'split');
-    expect(
-      game.table.seats[0]?.hands.map(({ cards }) => cards.map(({ rank }) => rank).join(' ')),
-    ).toEqual(['8 K', '8 Q', '8', '8']);
-    game.play('stand', 'stand', 'stand');
+    // Four different tens, so that every hand can be told from the others while it waits its turn.
+    const game = new Game(LAS_VEGAS, { hands: ['K 10'], dealer: '6 10', next: 'J 5 Q 6 7 8 5' });
+    const hands = () =>
+      game.table.seats[0]?.hands.map(({ cards }) => cards.map(({ rank }) => rank).join(' '));
+    game.play('split', 'split');
+    expect(hands()).toEqual(['K 5', 'J', '10']);
+    game.play('stand', 'split');
+    expect(hands()).toEqual(['K 5', 'J 6', 'Q', '10']);
+    game.play('stand', 'stand');
+    expect(hands()).toEqual(['K 5', 'J 6', 'Q 7', '10 8']);
+    game.play('stand');
     expect(game.dealerShowed).toBe('6 10 5');
     expect(game.results).toEqual(['lose', 'lose', 'lose', 'lose']);
     expect(game.won()).toBe(-40);

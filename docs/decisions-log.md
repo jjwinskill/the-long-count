@@ -23,6 +23,7 @@ The documents don't settle these. Each is what's usual at an American table, and
 | When the cut card comes out, the round is finished and then the dealer shuffles | The usual rule |
 | If one deck runs out in the middle of a round, the dealer shuffles the discard tray to finish it. The count then starts from the cards still on the table | As at a real table. With five players it happens about once in 50,000 rounds, by a quick simulation |
 | Players sit down and leave between rounds only | Keeps a round simple. Nothing planned needs more |
+| Core code can't read the clock, rename `Math` or use `globalThis`, and lint enforces it | Any of them could bring chance in by a side door. The orchestrator's review found the gap |
 | The lint tests may take 30 seconds instead of 5 | One took 5.2 seconds on GitHub's slower machine and failed the pipeline by chance. What they check hasn't changed |
 
 ## Orchestrator, after session 1, 2026-12-27
