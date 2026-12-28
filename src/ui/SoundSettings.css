@@ -1,6 +1,6 @@
 .sound-settings {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px 20px;
   align-items: end;
   margin: 0;
@@ -62,4 +62,10 @@
 /* The slider is tall enough for a thumb, and its ring would reach into the name above it. */
 .sound-volume input:focus-visible {
   outline-offset: -9px;
+}
+
+@media (max-width: 600px) {
+  .sound-settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
