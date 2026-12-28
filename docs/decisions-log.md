@@ -4,6 +4,19 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 1: project skeleton, 2026-12-27
+
+| Call | Why |
+|---|---|
+| A test that only crashes doesn't count as catching a break | A break in shared setup crashes every test near it, even empty ones. Details are in [ADR (architecture decision record) 0004](adr/0004-a-crash-is-not-a-catch.md) |
+| Every test outside the core needs a break log entry, not only browser tests, and `npm run check` enforces it | The rule is that a test that has never failed doesn't count. This makes it impossible to forget |
+| Code that no test covers is listed by `npm run prove`, but doesn't fail it | The agreed rule judges tests, not coverage |
+| Core code can't use any package at all | Keeps it free of browser code, and quick to simulate |
+| The phone window in browser tests is a phone-sized touch window in Chromium, not Safari | One browser keeps the pipeline quick. An iPhone uses a different one, so a check there is worth adding before the first release |
+| TypeScript 6, although 7 is out | The lint tool doesn't support 7 yet |
+| Screenshots are shown in pull requests but not kept in the repository | Nineteen sessions of images would make it slow to download |
+| The page shows the game's name and says there's nothing to play yet | A blank page looks broken to anyone who finds the address |
+
 ## Planning, 2026-12-27
 
 | Call | Why |

@@ -10,7 +10,7 @@ It's 1964. A retired dealer with a grudge teaches you to count at his kitchen ta
 
 ## Status
 
-**Planning is finished and building hasn't started.** The [implementation plan](docs/plan.md) has a status table that's updated as each piece is done.
+**Building is under way, and there's nothing to play yet.** The [implementation plan](docs/plan.md) has a status table that's updated as each piece is done.
 
 ## What it will do
 
@@ -30,6 +30,8 @@ Claude builds it from a written plan. One session acts as orchestrator: it start
 - [Counting math](docs/research/counting-math.md) and [1960s history](docs/research/1960s-setting.md): the research behind it
 
 **About the tests:** each feature is built, tested, then broken on purpose. A test that has never caught a break doesn't count, and [the build enforces that](docs/adr/0003-a-test-counts-only-after-it-has-failed.md).
+
+**To run it yourself:** the setup steps and commands are in [Development](docs/development.md).
 
 ## Worth knowing
 
