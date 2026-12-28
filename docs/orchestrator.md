@@ -40,7 +40,10 @@ Carry on with the build.
 
 ## Checking a session
 
-A session's report is a claim. Check the work itself:
+A session's report is a claim. Check the work itself.
+
+**Match the depth to the risk**, as the owner agreed on 2026-12-28. Go deep where a mistake would be invisible to a player: counting, the odds, grades and money. For screens, scenes and sound, mostly look, listen and play. Don't repeat a check the session has already done well. Look where it didn't.
+
 
 - Check out the branch in a clean worktree and run `npm run check`, `npm run e2e` and `npm run prove`. The first two can run side by side, twice. The proof uses every processor core for minutes, so run it by itself in the background, and compare its result with the pipeline's.
 - Go through both checklists box by box, and find the evidence for each. No evidence means not checked.
