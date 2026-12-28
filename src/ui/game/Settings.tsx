@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AID_SETTINGS, AIDS, type Aid, type Aids } from '../../progress/aids.ts';
 import { PACES, type Pace } from '../../table/pace.ts';
+import { SoundSettings } from '../SoundSettings.tsx';
 import { useSince } from './Key.tsx';
 import { CHECK_CHOICES, type CheckChoice } from './playing.ts';
 
@@ -99,6 +100,9 @@ export function Settings({
             value={chosen.checks}
             onChange={(checks) => onChange({ ...chosen, checks })}
           />
+        </div>
+        <div className="settings-sound">
+          <SoundSettings />
         </div>
       </form>
     </dialog>

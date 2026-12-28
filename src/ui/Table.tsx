@@ -4,6 +4,8 @@ import { describe } from '../table/describe.ts';
 import type { Pace } from '../table/pace.ts';
 import type { Shown } from '../table/shown.ts';
 import { TableScreen } from '../table/table-screen.ts';
+import { sound, useHold } from './sound.ts';
+import { playTable } from './table-sounds.ts';
 import './Table.css';
 
 interface TableProps {
@@ -39,7 +41,10 @@ export function Table(props: TableProps) {
     open.setReduceMotion(reduceMotion);
     open.listen({ shown: () => setLanded(structuredClone(open.shown)) });
     setScreen(open);
+    playTable(open, sound);
     onOpen(open);
+    // The table is up, so now there's time to fetch the recordings.
+    sound.load();
   });
 
   useEffect(() => {
@@ -82,6 +87,7 @@ export function Table(props: TableProps) {
   useEffect(() => {
     screen?.setPaused(paused);
   }, [screen, paused]);
+  useHold('table', paused);
 
   const lines = landed ? describe(landed, cardValues) : [];
 

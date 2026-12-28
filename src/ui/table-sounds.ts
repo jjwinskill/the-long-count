@@ -1,0 +1,120 @@
+import type { How, Sound } from '../audio/sound.ts';
+import type { SoundName } from '../audio/recordings.ts';
+import type { TableEvent } from '../engine/events.ts';
+import { beatFor, type Pace } from '../table/pace.ts';
+import type { Listener } from '../table/playback.ts';
+
+/** The table's own player is in the middle. Everybody else's chips are further away. */
+const PLAYER = 2;
+/** Seat 0 is on the right. A phone's two speakers are close together, so it's never far. */
+const TO_THE_SIDE = 0.22;
+
+interface Heard extends How {
+  sound: SoundName;
+}
+
+/**
+ * Gives the table its sounds: a slide when a card starts to move, a snap when it lands. They follow
+ * what's shown, and nothing in them depends on which card it is, who won, or what comes next.
+ *
+ * Whatever happens in one moment, as after skipping ahead, makes one sound and not ten.
+ */
+export function playTable(
+  screen: { listen(listener: Listener): () => void; readonly pace: Pace },
+  sound: Pick<Sound, 'play'>,
+): () => void {
+  let started: TableEvent[] = [];
+  let landed: TableEvent[] = [];
+  let inTheAir: (() => void)[] = [];
+
+  const moment = () => {
+    const [last] = landed.flatMap(landing).slice(-1);
+    if (landed.length > 0) {
+      for (const stop of inTheAir) stop();
+      inTheAir = [];
+    }
+    if (last) sound.play(last.sound, last);
+    // Something that has landed already was never seen to move.
+    const moving = started.filter((event) => !landed.includes(event)).slice(-1);
+    for (const event of moving) {
+      const sounds = setOff(event, screen.pace);
+      inTheAir.push(...sounds.map((one) => sound.play(one.sound, one)));
+    }
+    started = [];
+    landed = [];
+  };
+  const soon = () => {
+    // Everything that happens before the browser gets around to this is the same moment.
+    if (started.length + landed.length === 1) queueMicrotask(moment);
+  };
+  return screen.listen({
+    started: (event) => {
+      started.push(event);
+      soon();
+    },
+    shown: (event) => {
+      landed.push(event);
+      soon();
+    },
+  });
+}
+
+/** What's heard when something starts to move. */
+export function setOff(event: TableEvent, pace: Pace): Heard[] {
+  switch (event.type) {
+    case 'card-dealt':
+      return [{ sound: 'card slides', ...from(event.seat) }];
+    case 'dealer-dealt':
+    case 'dealer-dealt-face-down':
+    case 'burned':
+    case 'cut-card-out':
+      return [{ sound: 'card slides' }];
+    case 'dealer-turned-over':
+      return [{ sound: 'card turns' }];
+    case 'round-over':
+      return [{ sound: 'cards gathered' }];
+    case 'shuffled': {
+      // In the middle of a round the cards go straight back into the shoe.
+      if (event.faceUp.length > 0) return [{ sound: 'card slides' }];
+      // The two halves start to fall together at these points of the shuffle in `between.ts`.
+      const { move } = beatFor(event, pace);
+      return [0.276, 0.596].map((part) => ({ sound: 'riffle', after: part * move }));
+    }
+    default:
+      return [];
+  }
+}
+
+/** What's heard when it lands. */
+export function landing(event: TableEvent): Heard[] {
+  switch (event.type) {
+    case 'card-dealt':
+      return [{ sound: 'card lands', ...from(event.seat) }];
+    case 'dealer-dealt':
+    case 'dealer-dealt-face-down':
+    case 'dealer-turned-over':
+      return [{ sound: 'card lands' }];
+    case 'burned':
+      return [{ sound: 'card lands', volume: 0.5 }];
+    case 'shuffled':
+      return [{ sound: 'deck down' }];
+    case 'bet-placed':
+      return [{ sound: 'chip lands', ...from(event.seat) }];
+    case 'insurance-answered':
+      return event.insurance > 0 ? [{ sound: 'chip lands', ...from(event.seat) }] : [];
+    case 'played':
+      return event.play === 'double' || event.play === 'split'
+        ? [{ sound: 'chip lands', ...from(event.seat) }]
+        : [];
+    case 'settled':
+    case 'insurance-settled':
+      // The same for chips that come and chips that go. A push moves none.
+      return event.net === 0 ? [] : [{ sound: 'chips spill', ...from(event.seat) }];
+    default:
+      return [];
+  }
+}
+
+function from(seat: number): How {
+  return seat === PLAYER ? {} : { volume: 0.55, pan: (PLAYER - seat) * TO_THE_SIDE };
+}

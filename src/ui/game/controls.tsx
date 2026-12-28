@@ -45,6 +45,7 @@ export const HOTKEYS = {
   'bet advice': 'A',
   'play advice': 'A',
   menu: 'M',
+  mute: 'Q',
 } as const;
 
 export function PlayKey({ play, ...props }: { play: Play } & ControlsProps) {

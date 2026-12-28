@@ -263,6 +263,12 @@
   font-size: 1.35em;
 }
 
+/* The one piece of advice that's a sentence. */
+.around-phone .advice .plate span {
+  font-size: 0.82em;
+  line-height: 1;
+}
+
 .money {
   flex-direction: column;
   gap: 0.1em;
@@ -719,6 +725,11 @@
 
 .settings-table {
   gap: 12px;
+}
+
+.settings-sound {
+  grid-column: 1 / -1;
+  margin-top: 8px;
 }
 
 .settings-aids .choice {

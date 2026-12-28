@@ -9,11 +9,13 @@ import {
 import { CHIPS } from '../../table/chips.ts';
 import type { Pace } from '../../table/pace.ts';
 import type { Placement, TableScreen } from '../../table/table-screen.ts';
+import { toggleMute, usePlace } from '../sound.ts';
 import { Table } from '../Table.tsx';
 import { HOTKEYS, type ControlsProps } from './controls.tsx';
 import { CountCheck } from './CountCheck.tsx';
 import { DesktopControls } from './DesktopControls.tsx';
 import { Key } from './Key.tsx';
+import { MuteKey } from './MuteKey.tsx';
 import { PhoneControls } from './PhoneControls.tsx';
 import { CHECK_CHOICES, type Game as Setup } from './playing.ts';
 import { Settings, type Chosen } from './Settings.tsx';
@@ -38,6 +40,7 @@ export function Game({ game }: { game: Setup }) {
   const view = useSyncExternalStore(open?.sitting.subscribe ?? never, () => open?.sitting.view);
   const paused = menu || upright;
   useEffect(() => watchTaps(), []);
+  usePlace(game.place);
 
   const change = (next: Chosen) => {
     if (next.aids !== chosen.aids) open?.sitting.setAids(next.aids);
@@ -140,7 +143,7 @@ function Around({ screen, sitting, game, view, chosen, paused, onMenu }: AroundP
       ) : (
         <DesktopControls {...props} />
       )}
-      <Spot placement={placement} area={menu!} look="row menu">
+      <Spot placement={placement} area={menu!} look="column menu">
         <Key
           name="Settings"
           detail={`Dealing speed, aids and count checks${phone ? '' : ` (${HOTKEYS.menu})`}.`}
@@ -154,6 +157,7 @@ function Around({ screen, sitting, game, view, chosen, paused, onMenu }: AroundP
             <circle cx="13.5" cy="17" r="2.2" />
           </svg>
         </Key>
+        <MuteKey keys={!phone} tell={setNote} />
       </Spot>
       {/* The only thing that's read out by itself. A new one each time, so that it's always heard. */}
       <div role="status" className="says">
@@ -187,6 +191,7 @@ function useKeys(
       to.menu();
       return;
     }
+    if (letter === HOTKEYS.mute) toggleMute();
     if (view.step === 'check') return;
     for (const aid of view.canAskFor) {
       if (letter === HOTKEYS[aid]) sitting.askFor(aid);

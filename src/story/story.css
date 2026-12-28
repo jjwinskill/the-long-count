@@ -358,8 +358,9 @@
 
   .scene-ways-out {
     position: absolute;
+    /* The corner on the left is kept free for the button that mutes the sound. */
     inset: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) auto
-      max(14px, env(safe-area-inset-left));
+      calc(max(14px, env(safe-area-inset-left)) + 54px);
     display: flex;
     pointer-events: none;
   }
