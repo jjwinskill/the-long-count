@@ -50,10 +50,10 @@ This table is a draft built from the agreed three-step rule.
 ## Count checks
 
 - **How often (start):** after every hand in levels 2 to 4; every other hand in level 5; about 1 hand in 3 in level 6, 1 in 4 in levels 7 and 8, and 1 in 5 from level 9. There's always one at the shuffle from level 4 on.
-- **What's asked:** the running count. From level 6, sometimes the true count, and from level 7, sometimes the decks left.
+- **What's asked:** the running count. From level 6, sometimes the true count, and only when dividing by the decks left changes the answer. In levels 6 and 7 that's rare, so it's asked after every hand where it does, on top of the others. From level 7, about one check in three asks for the decks left instead.
 - **When:** between hands, never in the middle of a decision.
 - **Input:** a number strip to flick or tap on the phone, typed digits on desktop. It always starts at 0 and all aids are hidden while it's open.
-- **Wrong answers:** the cards replay one at a time with the count beside each, so the player sees where it slipped.
+- **Wrong answers:** the cards since the player last had the count right replay one at a time with the count beside each, so they see where it slipped.
 
 ## Grades and passing
 

@@ -4,6 +4,16 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after sessions 6 and 9, 2026-12-28
+
+| Call | Why |
+|---|---|
+| Session 13, sound, runs beside session 7 instead of waiting for 12 | All it needs is the table and the scenes, and both are there. It works in a folder of its own |
+| The screens in `src/ui/` may use the story and the sound | Something has to join the levels, the scenes and the sound, and the pit boss at the table should look like the one in the scenes. The story and the sound still can't use the screens |
+| True counts get a line of their own on the report card from level 6: at least one asked for, and at least half of them right | It's what session 6 found would stop a player who never divides, and it keeps nobody back who does. The owner's pass marks stay as they are. Session 8 builds it |
+| Reloading the page can't be used to get out of a count check | Otherwise it's the easiest way to pass |
+| Lessons, rule cards and whatever the dealer says go through the same check for gendering the player as the scenes | The owner's rule covers the whole game, and the check only read the scenes |
+
 ## Session 6: controls and count checks, 2026-12-28
 
 **Count checks**

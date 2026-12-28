@@ -9,9 +9,17 @@ export const MAY_IMPORT_FROM = {
   'src/progress': ['src/engine', 'src/counting'],
   'src/heat': ['src/engine', 'src/counting'],
   'src/table': ['src/engine', 'src/counting', 'src/progress', 'src/heat'],
-  'src/ui': ['src/engine', 'src/counting', 'src/progress', 'src/heat', 'src/table'],
   'src/story': ['src/progress'],
   'src/audio': [],
+  'src/ui': [
+    'src/engine',
+    'src/counting',
+    'src/progress',
+    'src/heat',
+    'src/table',
+    'src/story',
+    'src/audio',
+  ],
   tools: ['src/engine', 'src/counting', 'src/progress'],
 } as const satisfies Record<string, readonly string[]>;
 

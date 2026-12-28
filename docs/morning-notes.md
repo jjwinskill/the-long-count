@@ -2,19 +2,21 @@
 
 For the owner, 2026-12-28. The orchestrator writes this. Current state is the status table in [plan.md](plan.md).
 
-**Finished:** sessions 1 to 5 and 9 of 19. The latest is the story: a title screen, the characters, and three draft scenes.
+**Finished:** sessions 1 to 6 and 9 of 19. You can play it now.
 
-**To look at:** [the list of everything in the story](https://jjwinskill.github.io/the-long-count/?scene). Start with the title screen, or play [the opening](https://jjwinskill.github.io/the-long-count/?scene=title). Hold a phone sideways. [The table](https://jjwinskill.github.io/the-long-count/) still plays by itself until session 6 is merged.
+**To play:** [the test version](https://jjwinskill.github.io/the-long-count/). Hold a phone sideways. You sit down in Reno with $2,000, two other players and a count check after every other hand. The button at the top right sets the dealing speed, each kind of help, and how often you're asked for the count.
 
-**What to look for:** whether Earl, Lorraine and Calloway look the way you pictured them, and whether the lines sound right. The scenes are drafts, and sessions 10, 11 and 15 have the last word on them. Nobody has tried any of it on a real phone or in Safari yet.
+**To look at:** [the title screen](https://jjwinskill.github.io/the-long-count/?scene=title), which leads into the opening scene, and [everything in the story](https://jjwinskill.github.io/the-long-count/?scene).
 
-**Building now:** session 6, the controls and count checks. It has passed every check on the game itself, and is adding five tests.
+**What to look for:** at the table, whether the buttons sit right under your thumbs, whether the speed feels right, and whether going through the cards again helps you see where you slipped. In the story, whether Earl, Lorraine and Calloway look the way you pictured them, and whether the lines sound right. The scenes are drafts. Nobody has tried any of it on a real phone or in Safari yet.
+
+**Building now:** sessions 7 (heat) and 13 (sound), side by side.
 
 **Waiting on you:** nothing. Remote Control is off for this build, so each session can start after the last without you. If it ever goes quiet, "Carry on with the build." picks it up. Switching Remote Control back on is fine for a look, but the next session then waits for a message from you.
 
 **Two things to decide**, whenever you like. Nothing waits for them before session 8:
 
-1. **Is level 9 too strict?** It asks for the count about 15 times and needs 95% right, so a single wrong count fails it. In the simulator, someone who misses 1 card in 400 passes 29% of the time. If one wrong count were always let through, that would be 68%. No other level changes. The orchestrator would let one through.
+1. **Is level 9 too strict?** It asks for the count about 16 times and needs 95% right, so a single wrong answer fails it. In the simulator, someone who misses 1 card in 400 passes 20% of the time. If one wrong answer were always let through, that would be 52%. No other level changes much. The orchestrator would let one through. (These are new numbers. The count checks from session 6 made the level a little harder.)
 2. **Which bet table from level 6 on?** Yours, 1, 2, 4, 8, stays. A gentler one, 2, 4, 6, 8, 10 from a true count of +2, goes broke just as often and wins $4 to $5 more per 100 hands, but takes until +6 to reach its top bet. The orchestrator would keep yours, because it's easier to remember.
 
 **What the simulator found:** the house's edge matches the published figures, a pass always pays enough for the next level, and someone who plays right wins the last night about three times in four. On that night Earl will say to bet 16 at a true count of +5, which brings a typical try down from about 45 minutes to 25.

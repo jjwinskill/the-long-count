@@ -17,15 +17,15 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 4 | Simulator and the game's numbers | 3 | done | [#6](https://github.com/jjwinskill/the-long-count/pull/6) |
 | | **Phase 1: prototype** | | | |
 | 5 | The table | 2 | done | [#5](https://github.com/jjwinskill/the-long-count/pull/5) |
-| 6 | Controls and count checks | 3, 5 | checking | [#8](https://github.com/jjwinskill/the-long-count/pull/8) |
-| 7 | Heat | 4, 6 | waiting | |
+| 6 | Controls and count checks | 3, 5 | done | [#8](https://github.com/jjwinskill/the-long-count/pull/8) |
+| 7 | Heat | 4, 6 | building | |
 | | **Phase 2: Hot Springs and Free Play** | | | |
 | 8 | Levels, money and saving | 4, 6 | waiting | |
 | 9 | Story scenes and art kit | 1 | done | [#7](https://github.com/jjwinskill/the-long-count/pull/7) |
 | 10 | Levels 1 and 2 | 8, 9 | waiting | |
 | 11 | Levels 3 to 5 | 10 | waiting | |
 | 12 | Free Play and settings | 7, 8 | waiting | |
-| 13 | Sound | 5, 9 | waiting | |
+| 13 | Sound | 5, 9 | building | |
 | 14 | First release | 11, 12, 13 | waiting | |
 | | **Phase 3: Reno** | | | |
 | 15 | Reno and level 6 | 14 | waiting | |
@@ -35,7 +35,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 18 | The Finale | 17 | waiting | |
 | 19 | Full release | 18 | waiting | |
 
-**Side by side:** sessions 4 and 5 may run at the same time, and so may 12 and 13. They touch different folders. Session 9 may run beside 6, 7 or 8, as long as it keeps to `src/story/` and shows its work at an address of its own. Everything else runs one at a time.
+**Side by side:** sessions 4 and 5 ran at the same time, and so did 6 and 9. Session 13 may run beside 7, 8 or 12, as long as it keeps to `src/audio/` and joins it to the screens in as few lines as it can. Everything else runs one at a time.
 
 **No planned stops:** the orchestrator runs from session 1 to session 19, and only a stop rule or a limit in [orchestrator.md](orchestrator.md) pauses it.
 
@@ -60,9 +60,9 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | `src/progress/` | Grades, aids, levels, money, montage, saving | `engine`, `counting` |
 | `src/heat/` | Suspicion and levers | `engine`, `counting` |
 | `src/table/` | PixiJS table | all of the above |
-| `src/ui/` | React screens, both control layouts | all of the above |
 | `src/story/` | Scenes, script, art kit | `progress` |
 | `src/audio/` | Playback | nothing |
+| `src/ui/` | React screens, both control layouts, and what joins the levels, the story and the sound | all of the above |
 | `tools/` | Simulator, test proof check | `engine`, `counting`, `progress` |
 
 The first four folders are the **core**: no browser code, and covered by automated breaks.
@@ -194,15 +194,15 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - Count checks with the replay
 
 **Checklist**
-- [ ] A browser test plays a full stacked shoe in each layout, using only that layout's controls
-- [ ] Desktop can be played start to finish with the keyboard alone
-- [ ] Phone buttons are at least 44 pixels, and none sits over a card
-- [ ] A count check hides every aid and starts at 0
-- [ ] A wrong count replays the right cards in the right order
-- [ ] A card is counted when it lands on the screen and never before, at every dealing speed, after skipping ahead and with reduce motion
-- [ ] The true count is asked for when dividing changes the answer. In simulated runs of levels 6 and 7, a player who gives the running count instead gets fewer than half of those checks right
-- [ ] Holding the phone upright asks the player to turn it
-- [ ] Each aid can be always on, on request or gone, on its own
+- [x] A browser test plays a full stacked shoe in each layout, using only that layout's controls
+- [x] Desktop can be played start to finish with the keyboard alone
+- [x] Phone buttons are at least 44 pixels, and none sits over a card
+- [x] A count check hides every aid and starts at 0
+- [x] A wrong count replays the right cards in the right order
+- [x] A card is counted when it lands on the screen and never before, at every dealing speed, after skipping ahead and with reduce motion
+- [x] The true count is asked for when dividing changes the answer. In simulated runs of levels 6 and 7, a player who gives the running count instead gets fewer than half of those checks right
+- [x] Holding the phone upright asks the player to turn it
+- [x] Each aid can be always on, on request or gone, on its own
 
 ### Session 7: Heat
 
@@ -212,6 +212,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - Suspicion, the pit boss's four stages, four levers, early shuffles, being thrown out, and the off switch
 - Sitting out a hand is only offered while someone else has a bet, because nobody deals to an empty table
 - The simulator plays with heat. `tools/` may then import `heat` too, so the folder table and the lint rule change with it
+- The pit boss from the art kit in `src/story/art/`, if the table wants a picture of them
 
 **Checklist**
 - [ ] Following the bet table one step at a time for a typical session doesn't get the player thrown out, shown by simulation
@@ -219,6 +220,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] Each lever changes suspicion and has its cost, tested separately
 - [ ] Grades are identical with heat on and off for the same shoe and actions
 - [ ] All four stages can be told apart with the sound off
+- [ ] Nothing the pit boss or a lever does gives away the count, or a card that hasn't landed
 - [ ] `docs/heat-notes.md` lists what to watch for when judging whether it's fun
 
 ## Phase 2: Hot Springs and Free Play
@@ -229,16 +231,18 @@ Every session, on top of its own list. These boxes stay empty here, because each
 
 **Build**
 - Level flow: lesson, table, report card, montage, next level
+- True counts judged on a line of their own from level 6, on top of the owner's pass marks. A level then goes on until at least one has been asked for
+- What asking for an aid costs, which nobody has decided yet
 - Passing, failing and bringing an aid back; minimum cash; restarting; going broke and Earl's stakes
 - Saving in the browser, with a version number so later updates don't lose progress. Core code can't reach the browser's storage, so it's handed somewhere to save. A saved table doesn't know which cards the player has seen, so the count and the cards since the shuffle are saved with it. So is anything that has happened at the table but hasn't been shown yet
 - The simulator uses these levels and this montage, and its own copies of them are deleted
 
 **Checklist**
 - [ ] Each pass mark is tested just below and just at the line
-- [ ] Nobody passes without the level's skill. Over 1,000 simulated tries, a player who never raises the bet passes level 6 or 7 less than 1 time in 20. So does one who never divides in level 6 or 7, and one who plays the chart alone in level 8 or 9. Before anything is added, the simulator has them at about 35%, 98% and 45%. A player who does everything right always passes. The owner's pass marks stay as they are, and something can be asked for on top
+- [ ] Nobody passes without the level's skill. Over 1,000 simulated tries, a player who never raises the bet passes level 6 or 7 less than 1 time in 20. So does one who never divides in level 6 or 7, and one who plays the chart alone in level 8 or 9. Before anything is added, the simulator has them at about 35%, 55% and 45%. A player who does everything right always passes. The owner's pass marks stay as they are, and something can be asked for on top
 - [ ] Failing one grade brings back only the aid tied to it
 - [ ] Going broke in any level always leads back to a playable state
-- [ ] Closing the tab mid-hand and coming back loses nothing that was earned, and can't be used to undo a loss
+- [ ] Closing the tab mid-hand and coming back loses nothing that was earned, and can't be used to undo a loss or to get out of a count check
 - [ ] A save from an older version still loads, and a damaged one starts fresh with a clear message
 - [ ] The chance of going broke on the report card matches the simulator
 
@@ -313,9 +317,10 @@ Every session, on top of its own list. These boxes stay empty here, because each
 **Checklist**
 - [ ] Every file is in `docs/audio-credits.md` with its source, author, license and a link, and each license page was opened and read
 - [ ] A check fails if an audio file has no credit
-- [ ] No license forbids changes or commercial use
+- [ ] No license forbids changes or commercial use. For music that goes for the tune as well as the recording, because each has an owner of its own
 - [ ] Nothing plays before the player's first tap, and mute is remembered
 - [ ] The first screen doesn't wait for music to load
+- [ ] A page plays every sound by itself, so that the owner can listen to each one and judge it
 
 ### Session 14: First release
 

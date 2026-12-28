@@ -52,3 +52,12 @@ Merged 2026-12-28, first try. [Pull request 7](https://github.com/jjwinskill/the
 - **There now:** a title screen, a place to type a name, and three draft scenes: Earl's kitchen, the last night in Hot Springs, and Reno. Earl, Lorraine, Calloway and the pit bosses each have an outline of their own, and there are seven places. It's all drawn in code. See it at [the test version](https://jjwinskill.github.io/the-long-count/?scene). The levels join it to the table later.
 - **Checked by the orchestrator:** every command, twice, with the same results. All 58 of the session's breaks were caught again, and so were nine new ones. Every scene was played to its end in three window sizes. Thirty-five difficult names were all judged right. Of 69 new lines written to gender the player, the check stopped 64, and it let all 29 harmless ones through. The title doesn't fetch the table.
 - **Worth knowing:** the check on gendering words only reads the scenes, so session 10 now has a box for the lessons and everything else. Fresh reviewers said two early drawings looked like old racist caricatures. Both were redrawn until nobody did.
+
+## Session 6: controls and count checks
+
+Merged 2026-12-28, after two short rounds. [Pull request 8](https://github.com/jjwinskill/the-long-count/pull/8).
+
+- **There now:** anyone can sit down and play at [the test version](https://jjwinskill.github.io/the-long-count/), by thumb on a phone or with the keyboard on a desktop. Five aids can each be always on, on request or gone. Between hands the game asks for the count, and after a wrong answer it goes through the cards again.
+- **Checked by the orchestrator:** every command, twice, with the same results. A referee written separately played about five million hands, switching aids, speed and checks in the middle of them. The count, what was asked, every judgment, every replay and all the advice agreed. All 88 of the session's breaks were caught again. Two studies were run again and came out identical.
+- **Sent back twice**, and never for a mistake in the game. First for seven of the orchestrator's breaks that no test noticed, such as insurance advice that ignores the count. Then for one of session 9's tests, which sometimes read the page before it was there.
+- **Worth knowing:** asking for the true count more often brings a player who never divides from 98% down to 55% at levels 6 and 7. Session 8 has to do the rest. A hand with two other players takes about 25 seconds at medium speed.
