@@ -43,7 +43,7 @@ export const BETWEEN_TUNES = 50_000;
 /** How long the settings let one kind of sound be heard after its volume changes. */
 export const SAMPLE = 2_500;
 /** Everything has faded by then, and the browser can stop working on it. */
-const FADED = 400;
+const FADED = 250;
 
 const KINDS: readonly Kind[] = ['table', 'room', 'music'];
 const SMALL = RECORDINGS.filter((recording) => 'plays' in recording);
