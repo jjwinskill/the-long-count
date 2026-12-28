@@ -1,0 +1,240 @@
+# Game design
+
+What gets built, in one place. It gathers [decisions.md](decisions.md) into the detail a building session needs. Words follow [GLOSSARY.md](../GLOSSARY.md). If this file and `decisions.md` disagree, `decisions.md` wins.
+
+Values marked **(start)** are starting points that the simulator or play may change. Values marked **(draft)** were filled in during planning without the owner, and are listed in [decisions-log.md](decisions-log.md) for a veto.
+
+## The game in short
+
+It's March 1964. Earl Tackett, a retired dealer with a grudge, teaches you to count cards at his kitchen table. You learn in Hot Springs, sharpen up in Reno, and take on Royce Calloway's casino in Las Vegas. Each level removes some of your help, until you're counting four decks at full speed with nothing on screen but the cards.
+
+It's for anyone who knows how to play blackjack. No knowledge of counting or basic strategy is assumed.
+
+## Levels
+
+| Level | Place | Decks | New skill | Seats filled besides you (draft) | Pace |
+|---|---|---|---|---|---|
+| 1 | Earl's kitchen table | 1 | Basic strategy, including splitting, doubling and insurance | 0 | Waits for a tap |
+| 2 | Earl's kitchen table | 1 | What each card is worth | 0 | Waits for a tap |
+| 3 | Hot Springs club | 1 | Running count through a hand | 1 | Slow, waits between hands |
+| 4 | Hot Springs club | 1 | Running count through the deck | 2 | Slow, dealer leads |
+| 5 | Hot Springs club | 1 | Betting with the count | 2 | Slow, dealer leads |
+| 6 | Reno casino | 2 | True count | 2 | Medium |
+| 7 | Reno casino | 2 | Judging decks left, and managing heat | 3 | Medium |
+| 8 | Reno casino | 2 | Plays that change with the count | 3 | Brisk |
+| 9 | Las Vegas Strip | 4 | Full speed, distractions, and joining the partner's table | 4 | Full |
+| 10 | Calloway's casino | 4 | Finale | 4 | Full |
+
+Full speed is a card about every 0.6 seconds during the deal (start).
+
+**Length:** 15 to 20 minutes per level, about 40 hands early and 60 later (start). A level ends at a shuffle once enough has been graded: at least 10 count checks, 40 plays and, where bets are graded, 30 bets.
+
+## Aids
+
+Each aid goes from **always** shown, to shown on **request** at a cost to the grade, to **gone**. Failing a level brings back the aid tied to the failed grade for the retry.
+
+| Level | Card values | Running count | True count | Bet advice | Play advice |
+|---|---|---|---|---|---|
+| 1 | Not yet | Not yet | Not yet | Not yet | Always, then request |
+| 2 | Always | Always | Not yet | Not yet | Request |
+| 3 | Always | Always, then request | Not yet | Not yet | Request |
+| 4 | Request | Request | Not yet | Not yet | Gone |
+| 5 | Gone | Request | Not yet | Always | Gone |
+| 6 | Gone | Gone | Always | Always, with the new table | Gone |
+| 7 | Gone | Gone | Request | Request | Gone |
+| 8 | Gone | Gone | Gone | Gone | Always for the five count-based plays, then request |
+| 9 and 10 | Gone | Gone | Gone | Gone | Gone |
+
+This table is a draft built from the agreed three-step rule.
+
+## Count checks
+
+- **How often (start):** after every hand in levels 2 to 4; every other hand in level 5; about 1 hand in 3 in level 6, 1 in 4 in levels 7 and 8, and 1 in 5 from level 9. There's always one at the shuffle from level 4 on.
+- **What's asked:** the running count. From level 6, sometimes the true count, and from level 7, sometimes the decks left.
+- **When:** between hands, never in the middle of a decision.
+- **Input:** a number strip to flick or tap on the phone, typed digits on desktop. It always starts at 0 and all aids are hidden while it's open.
+- **Wrong answers:** the cards replay one at a time with the count beside each, so the player sees where it slipped.
+
+## Grades and passing
+
+| Levels | Count checks right | Bets right | Plays right |
+|---|---|---|---|
+| 1 | Not graded | Not graded | 90% |
+| 2 and 3 | 80% | Not graded | 90% |
+| 4 | 90% | Not graded | 95% |
+| 5 to 7 | 90% | 85% | 95% |
+| 8 to 10 | 95% | 95% | 98% |
+
+- **A right count** is exact for the running count. A true count within 1 is right through level 7, and exact by the game's rounding after that (draft).
+- **A right bet** at a bad count is the smallest bet. At a good count it's at least twice the smallest bet, with no upper limit. In level 5, a good count is a running count of +1 or more. From level 6, it's a true count of +2 or more.
+- **A right play** follows the chart. From level 8 it follows the five count-based plays where they apply. Where a town's rules or the number of decks change the best play, either answer is right.
+- **The report card** shows the three grades, the hands that went wrong, and the chance of going broke betting that way.
+
+## The math the lessons teach
+
+Sources and simulations are in [counting-math.md](research/counting-math.md).
+
+**Card values:** 2 to 6 are +1, 7 to 9 are 0, and tens, face cards and aces are −1.
+
+**True count:** running count divided by decks left, rounded down to a whole number. Whole decks are accepted when judging decks is first taught, half decks later, and never anything finer.
+
+**One basic strategy chart:** the one for four to eight decks where the dealer hits soft 17.
+
+**Bets at level 5**, by running count:
+
+| Running count | Bet |
+|---|---|
+| 0 or lower | $5 |
+| +1 | $10 |
+| +2 | $15 |
+| +3 or higher | $20 |
+
+**Bets from level 6**, by true count. This table is the bet advice in levels 6 and 7, and then it's gone:
+
+| True count | Bet, in smallest bets |
+|---|---|
+| +1 or lower | 1 |
+| +2 | 2 |
+| +3 | 4 |
+| +4 or higher | 8 |
+
+**Plays that change with the count**, at level 8:
+
+| Play | True count |
+|---|---|
+| Take insurance | +3 or higher |
+| Stand on 16 against a 10 | 0 or higher |
+| Stand on 15 against a 10 | +4 or higher |
+| Stand on 12 against a 3 | +2 or higher |
+| Stand on 12 against a 2 | +3 or higher |
+
+## Table rules by town
+
+Same everywhere: blackjack pays 3 to 2, insurance is offered, no surrender, pairs split to at most four hands, aces split once and get one card each, and there is no largest bet.
+
+| Town | Decks | Dealt before the shuffle | Dealer on soft 17 | Doubling | Double after a split (draft) |
+|---|---|---|---|---|---|
+| Hot Springs | 1 | A bit over half | Hits | Any first two cards | Yes |
+| Reno | 2 | About 65% | Hits | 10 or 11 only | No |
+| Las Vegas | 4 | About 75% | Stands | Any first two cards | Yes |
+
+**On arriving in each town**, the player gets a **rule card**: the rules in plain words, what changed since the last town, why it matters, and one quick hand to try it. The rules stay a tap away at the table.
+
+Cards are dealt face up, with a discard tray tipped toward the player.
+
+## Lessons
+
+Every lesson follows **why, show, try**, for people with very short attention spans:
+
+- One idea at a time, each under 45 seconds, with something to touch within 10 seconds.
+- No screen of text longer than two short sentences.
+- 2 to 3 minutes in total, skippable on a replay.
+- Splitting, doubling and insurance each get their own short lesson, including when to use them. Insurance is "never" until level 8 explains when it becomes right.
+- Level 1 opens with a quick test. Passing it skips to level 2.
+
+## Money
+
+| Level | Smallest bet | Minimum cash to enter (start) |
+|---|---|---|
+| 1 and 2 | Matchsticks | None |
+| 3 | $5 | $200 |
+| 4 | $5 | $500 |
+| 5 | $5 | $1,000 |
+| 6 | $25 | $2,000 |
+| 7 | $25 | $5,000 |
+| 8 | $25 | $10,000 |
+| 9 | $50 | $20,000 |
+| 10 | $10,000 | $200,000 |
+
+- **At the table**, wins and losses are real and stay with the player.
+- **After a pass**, a montage covers weeks of play. The grades set how much it pays. A pass always reaches the next minimum, and top grades go well past it.
+- **Going broke** brings a short scene and a small stake from Earl, added to what the player owes him. The player settles up with Earl at the end.
+- **Restarting** a level gives the player its minimum cash.
+- **The Finale** opens with a montage that takes the player from $200,000 to $750,000. The last night is played live for the final $250,000. It can be retried freely, and needs the money and passing grades.
+
+Rough simulation of the last night, to be redone in session 4 with the real engine: following the bet table reaches the money about 73% of the time in around 200 hands. Waiting for +3 and then betting big gets there about 68% of the time in around 40. Ignoring the count and betting big works about 66% of the time, which is why grades count too.
+
+## Heat
+
+How suspicious the casino is. It starts in level 7, and can be turned off in settings.
+
+- **It never touches the grades.**
+- **What raises it:** jumping more than one step in bet size, winning for a long time at one table, and always leaving right after a shuffle.
+- **How it shows:** the pit boss glances over, walks closer, stands at the table, then picks up the phone. There's no number or meter.
+- **What it does:** from the third stage the dealer shuffles early. After the fourth, the player is thrown out for the session and keeps their cash.
+
+| Lever | What it does | What it costs |
+|---|---|---|
+| Walk away | Ends the session safely | A hot deck |
+| Sit out a hand | Cools things a little | The count still moves, and has to be kept |
+| Tip the dealer | Cools things a little | Chips, and less effect each time |
+| Order a drink | Makes the player look like a tourist | Chatter over the next few hands |
+
+Heat stays only if it's fun. Ejections in the Story happen whether it's on or off.
+
+## Story
+
+Gritty, dry and about PG-13. Second person. The player types a name, is never shown and is never given a gender, so nobody says "sir", "miss" or "son". Every person and club is invented.
+
+| Character | Who they are |
+|---|---|
+| **Earl Tackett** | Mentor. Dealt cards for decades. Calloway fired and blacklisted him for refusing to cheat a customer (draft) |
+| **Lorraine Voss** | Partner, and an old flame. Quick, proud and funny. The best counter Earl knows |
+| **Royce Calloway** | Owns the casino in Las Vegas. Charming until he's losing |
+| **Dub Hensley** (draft) | Pit boss, Hot Springs. Friendly in a way that isn't |
+| **Gus Lindqvist** (draft) | Pit boss, Reno. Has seen everything |
+| **Mr. Pruitt** (draft) | Pit boss, Las Vegas. Calloway's man, who set up you and Lorraine |
+
+| Level | Beat |
+|---|---|
+| 1 | Early March 1964. Earl wants to see if you can play before he wastes his time |
+| 2 | He explains the count, which he picked up from an engineer's talk in Las Vegas in November 1963 |
+| 3 | Your first night in a real club. Nobody notices you, which is the point |
+| 4 | You last a whole deck. Earl starts to believe it |
+| 5 | March 28, the last night before the town shuts. You win too steadily and get beaten up behind the club. Days later, Las Vegas announces tougher rules, and Earl laughs for the first time |
+| 6 | Reno. Earl introduces the best counter he knows. It's Lorraine, and neither of you is pleased |
+| 7 | She trains you, coldly. You learn to watch the pit boss, and each other |
+| 8 | A truce, then the second ejection. She could have left you there, and didn't |
+| 9 | The Strip. You work as a pair: she counts, signals, and you sit down. The two of you learn who really talked |
+| 10 | 1967. Calloway has brought in four-deck games to stop people like you. You break him anyway. Your photo goes in every casino's book, and you and Lorraine drive out of town together |
+
+Some replies can be chosen. They change the banter, never the outcome.
+
+**Why "The Long Count":** Earl remembers the 1927 Dempsey and Tunney fight that made the phrase famous. He uses it for what the long run does for a patient player.
+
+## Free Play
+
+Open from the first visit, with nothing locked. The player chooses:
+
+- 1, 2, 4 or 6 decks
+- 0 to 4 other players
+- Dealing speed
+- Heat on or off
+- Each aid on or off
+- Town rules, or their own, including the 6 to 5 payout common today, with a plain warning about what it costs
+
+## Look and sound
+
+- **Table:** wide, five seats, player in the middle, realistic felt, wood, chips and cards under low light. The starting point is [table-mockup.html](design/table-mockup.html).
+- **Scenes:** high-contrast noir silhouettes in short panels or simple animation. People dress for the place: suits on the Strip, resort clothes in Hot Springs, tourists everywhere.
+- **Everything visual is original and drawn in code.** No pixel art.
+- **Sound:** real recordings only, public domain or free to share with credit. Cards, chips, room noise and sparse jazz. No chiptune, no voice acting.
+
+## Controls
+
+| | Phone, held sideways (primary) | Desktop |
+|---|---|---|
+| Plays | Large buttons under the right thumb | Buttons, plus H, S, D and P |
+| Heat levers | Smaller buttons under the left thumb | Buttons, plus W, O, T and K |
+| Bets | Tap chips | Click chips, or number keys |
+| Count | Number strip | Type it |
+| Details | Tap and hold | Hover |
+
+These are two layouts over one table. Neither is a resized copy of the other. Holding a phone upright shows a prompt to turn it.
+
+## Always true
+
+- English only. No ads, tracking, accounts, server or real money. Progress saves in the browser.
+- Color is never the only signal, and there's a reduce-motion setting.
+- Works with a keyboard alone on desktop.
+- The About page says what the game is, and where to get help with gambling.

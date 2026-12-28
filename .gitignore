@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+reports/
+test-results/
+playwright-report/
+.stryker-tmp/
+.DS_Store
+.env*
+.claude/worktrees/
+.claude/settings.local.json

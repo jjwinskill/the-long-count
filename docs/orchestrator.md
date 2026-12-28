@@ -1,0 +1,109 @@
+# Orchestrator guide
+
+For the session that runs the build. It starts a session for each step of [plan.md](plan.md), checks the result, merges it, archives the session and moves on. It doesn't write the game itself.
+
+## Starting it
+
+The owner opens a new session in this repository, in auto mode, and sends:
+
+```text
+Run the build in docs/orchestrator.md. You have my OK to do what it describes without asking me: start a new session for each step, merge its pull request when its checklist passes, push plan updates to main, archive the session, download freely licensed audio, and publish the game to joshua.win from session 14 on. Keep going until you hit a stop rule.
+```
+
+For the first night, add: `Only do sessions 1 and 2.`
+
+If it ever goes quiet, this picks it up again:
+
+```text
+Carry on with the build.
+```
+
+## Before the first session
+
+1. Read `CLAUDE.md`, `GLOSSARY.md`, and in `docs/`: `plan.md`, `game-design.md`, `decisions.md`, `decisions-log.md`.
+2. Confirm this session is in auto mode. Sessions it starts can't have more permission than it has, and anything less stops overnight to ask.
+3. Ask the app to keep the computer awake until this session is idle.
+4. Confirm `main` is clean and up to date, and that `gh` is signed in.
+5. Check plan usage. Don't start a session with less than 10% of the weekly limit left.
+
+## The loop
+
+1. **Pick** the first session in the status table that's waiting and whose needs are all done.
+2. **Update** local `main` with `git pull --ff-only`, because new worktrees are cut from it.
+3. **Start** it with the brief below, in its own worktree cut from `main`, with a name like `s02-engine`. Set its row to building.
+4. **Wait.** End the turn. The app continues the orchestrator when the session finishes. Don't poll.
+5. **Check** it (next section). Set its row to checking.
+6. **Send back** what failed, to the same session, naming the exact box and what was seen. Count each round.
+7. **Merge** with a squash merge once every box is verified. Never merge with a red or missing pipeline.
+8. **Record** it: check the boxes in `plan.md`, set the row to done, link the pull request, and add a short entry to `docs/build-journal.md`. Commit this to `main`.
+9. **Archive** the session, after confirming its work is merged and its worktree has nothing left to keep.
+10. **Look ahead.** Did this session change anything for later ones? Add work, reorder it, or edit later checklists, and log why in `decisions-log.md`. Boxes can be added or made clearer. Never remove or loosen one to get past it.
+11. **Go again.**
+
+## Checking a session
+
+A session's report is a claim. Check the work itself:
+
+- Check out the branch in a clean worktree and run `npm run check`, `npm run e2e` and `npm run prove`.
+- Go through both checklists box by box, and find the evidence for each. No evidence means not checked.
+- Pick two tests from the break log, repeat their breaks, and confirm they fail as described.
+- Open the game and look at anything visible, in both layouts.
+- Read the change for work outside the session's scope, removed tests, and loosened checks.
+
+## The brief
+
+Each session starts fresh, so its brief carries what it needs:
+
+```text
+You are building session <N>, "<name>", of The Long Count.
+
+Read first: CLAUDE.md, GLOSSARY.md, docs/game-design.md, docs/decisions.md, and
+session <N> plus the shared checklist in docs/plan.md.
+
+Build only that session. Its folders: <folders>. Other sessions running now: <none, or
+their folders, which you must not touch>.
+
+Work in this order for each feature: build it, write its tests, then break it on purpose
+and confirm the tests catch it. Follow docs/adr/0003.
+
+From earlier sessions you should know: <two or three facts, or "nothing special">.
+
+You're finished when every box in both checklists is true, and a pull request is open with
+the plain-English report and evidence for each box. Don't merge it. Don't edit docs/plan.md.
+
+If something isn't decided, choose, log it in docs/decisions-log.md and carry on. If you hit
+a stop rule in docs/orchestrator.md, stop and say which one.
+```
+
+## Stop rules
+
+Stop and ask the owner only when:
+
+- A decision in `decisions.md` turns out to be impossible or wrong
+- Something costs money, or needs a new account or password
+- It would touch anything outside this repository. The exception is publishing this game to joshua.win from session 14 on, as below
+- The same session has failed its checklist three times
+
+When stopping, set the row to stopped, write what happened and the choices in `docs/morning-notes.md`, and send the owner a notification. Then carry on with any session that doesn't depend on the stopped one.
+
+Everything else gets decided, logged and carried on, including whether heat is fun. It has an off switch, so the owner can judge it later.
+
+## Publishing to joshua.win
+
+Allowed from session 14, once the pipeline exists, for this game only:
+
+- Follow the site repository's own instructions, and copy how it ships Mahjitos: a pinned commit, changed in a pull request there.
+- Touch only what serves this game.
+- Never name the game in a robots.txt. As of December 2026 the site has none, and keeps every page out of search engines with a header. The game inherits that. If either has changed, stop and ask.
+- Merge the site's pull request only when its own checks pass, then open the live page and check it.
+
+## Known limits
+
+- **Sleep:** a closed lid stops everything, even with the computer kept awake.
+- **Long silence:** the app may stop continuing the orchestrator after many automatic turns with no message from the owner. How many isn't documented. The status table is always current, so "Carry on with the build" is enough to resume.
+- **Usage:** when the weekly limit is nearly gone, finish the session in progress, write `docs/morning-notes.md`, and stop.
+- **After a crash or restart:** trust the status table and GitHub over memory. List linked sessions before starting anything, so that no session is started twice.
+
+## Each morning
+
+`docs/morning-notes.md` tells the owner, in under a page: what got finished, the link to play it, what to try, what was decided without them, and anything waiting on them.

@@ -1,0 +1,413 @@
+# Counting math
+
+The blackjack numbers this game has to get right, with sources. Researched December 2026 for a deck path of 1, then 2, then 4 decks, with 6 in Free Play. Words follow [GLOSSARY.md](../../GLOSSARY.md).
+
+## How to read this
+
+Three kinds of number appear here, and each is labeled:
+
+- **Published**: read at the linked source.
+- **Our simulation**: run for this document because no source answered the question. Method and checks are at the end. The code is not in this repo, so treat these as strong estimates, not citations.
+- **Unverified**: a source could not be opened or found, or only secondhand text was seen.
+
+Shorthand used throughout:
+
+- **H17 / S17**: the dealer hits, or stands on, a soft 17.
+- **DAS / no DAS**: doubling after a split is, or is not, allowed.
+- **3:2 and 6:5**: what a blackjack pays.
+- **SCORE**: a standard measure of how fast a counter earns for the same risk. Twice the SCORE is twice the hourly win.
+- **Unit**: the smallest bet the player makes.
+
+## What this means for the game
+
+1. **Teach one basic strategy chart**, the 4 to 8 deck H17 chart. At one deck it costs about 2 cents per $100 bet. At two decks it costs about a fifth of a cent. ([Section 3](#3-one-chart-or-several))
+2. **Bet by the running count at one deck.** Nothing meaningful is lost. The true count starts to pay at two decks and clearly pays at four, which matches the Story's order. ([Section 4](#4-running-count-true-count-and-judging-decks-left))
+3. **Deal about half to 60% of a single deck, 60 to 65% of two decks, and 75% of four or six.** Those are realistic depths, and depth changes the player's win rate more than any skill past the basics. ([Section 6](#6-how-deep-the-cards-are-dealt))
+4. **One set of thresholds for count-based plays works at every deck count**, except insurance, which is worth taking earlier with fewer decks. ([Section 5](#5-count-based-plays))
+5. **Never judge a session by its result.** A flawless counter still finishes 100 hands behind about 47% of the time. ([Section 9](#9-how-often-a-perfect-counter-loses))
+6. **Always pay 3:2.** A 6:5 table costs more than counting usually earns.
+
+## 1. House edge with basic strategy
+
+Published, from [Wizard of Odds, Appendix 15](https://wizardofodds.com/games/blackjack/appendix/15/). First hand from a full shuffle, 3:2, no surrender, no resplitting aces. A minus sign means the player has the edge.
+
+| Decks | H17, no DAS | H17, DAS | S17, no DAS | S17, DAS |
+|---|---|---|---|---|
+| 1 | 0.19% | 0.04% | -0.003% | -0.14% |
+| 2 | 0.54% | 0.39% | 0.34% | 0.19% |
+| 4 | 0.71% | 0.56% | 0.50% | 0.35% |
+| 6 | 0.76% | 0.62% | 0.55% | 0.41% |
+
+**At a real table it is a little worse.** Dealing to a fixed cut card favors the house slightly. [Modern Blackjack, page 44](https://www.qfit.com/book/ModernBlackjackPage44.htm) includes that effect:
+
+| Decks | H17, no DAS | H17, DAS |
+|---|---|---|
+| 1, fixed number of rounds | 0.19% | 0.05% |
+| 1, cut card | 0.30% | 0.17% |
+| 2 | 0.60% | 0.46% |
+| 4 | 0.74% | 0.60% |
+| 6 | 0.78% | 0.64% |
+
+**6:5 adds about 1.4 points to the house edge**: 1.39 ([Wizard of Odds](https://wizardofodds.com/games/blackjack/rule-variations/)) or 1.36 to 1.40 ([Modern Blackjack, page 47](https://www.qfit.com/book/ModernBlackjackPage47.htm)). The arithmetic agrees. At one deck the player gets an untied blackjack on 4.65% of hands, and loses 0.3 of a bet each time: 4.65% × 0.3 = 1.40%.
+
+**Where sources conflict**
+
+- [Snyder's table](https://www.lasvegasadvisor.com/gambling-with-an-edge/the-house-edge-at-blackjack/) puts the cost of 6:5 at 1.71 to 1.74 points. That would need far more blackjacks than the cards allow, so we don't use it.
+- The Wizard's [rule page](https://wizardofodds.com/games/blackjack/rule-variations/) values one deck at 0.48 points better than eight. His own Appendix 15 implies 0.58. The table above uses Appendix 15, which our simulation matched.
+
+## 2. Edge per true count point
+
+**Rule of thumb: each true count point is worth about half a percent to the player.** Blackjack Apprenticeship teaches 0.5% per point, with the player pulling ahead around +1 ([page](https://www.blackjackapprenticeship.com/how-true-count-changes-your-edge-in-blackjack/), unverified: seen only as a search extract).
+
+Published, from a [20-billion-round Hi-Lo simulation](https://www.qfit.com/book/HILOData.htm): six decks, S17, DAS, late surrender, 5 of 6 decks dealt, with count-based plays.
+
+| True count | Player's edge | Share of hands |
+|---|---|---|
+| -2 | -1.1% | 12% |
+| 0 | -0.1% | 24% |
+| +1 | +0.5% | 11% |
+| +2 | +1.1% | 8% |
+| +3 | +1.6% | 4% |
+| +4 | +2.3% | 3% |
+| +5 | +2.9% | 1% |
+
+**Where the player pulls ahead, by deck count.** Our simulation, H17, 3:2. One deck is no DAS with 5 rounds dealt; the rest are DAS with 65%, 75% and 75% dealt.
+
+| Decks | Value of one point, basic strategy only | Value with count-based plays | True count where the player pulls ahead |
+|---|---|---|---|
+| 1 | 0.48% | 0.56% | about +0.1 |
+| 2 | 0.50% | 0.55% | about +0.5 |
+| 4 | 0.50% | 0.55% | about +0.9 |
+| 6 | 0.51% | 0.55% | about +1.0 |
+
+In plain terms: at one deck, any positive count favors the player. At four and six, wait for +1. The slope hardly changes with decks. What changes is how far behind the player starts.
+
+**At 6:5 the player needs roughly 3 more points.** The extra 1.4% divided by 0.5% per point is about 3. The game should say so and never ask the player to beat such a table.
+
+**How high is high?** Large counts are rare, and a bigger count stops mattering once the bet is at its top. In our four-deck runs:
+
+- +5 or more came up on about 4% of hands.
+- +8 or more came up on about 1% of hands.
+
+[QFIT](https://www.blackjackincolor.com/truecount3.htm) places most top bets at true counts of +4 and +5. So a true count of 9 and a true count of 15 call for the same bet: the most the player is willing to put out.
+
+## 3. One chart or several
+
+**One chart is enough.**
+
+### What the charts disagree on
+
+H17 charts, from Wizard of Odds: [1 deck](https://wizardofodds.com/games/blackjack/strategy/1-deck/), [2 decks](https://wizardofodds.com/games/blackjack/strategy/2-decks/), [4 to 8 decks](https://wizardofodds.com/games/blackjack/strategy/4-decks/). Four and six decks share a chart.
+
+| Hand | 4 to 8 decks | 2 decks | 1 deck |
+|---|---|---|---|
+| 8 against 5, 6 | Hit | Hit | Double |
+| 9 against 2 | Hit | Double | Double |
+| Ace-2 against 4 | Hit | Hit | Double |
+| Ace-3 against 4 | Hit | Double | Double |
+| Ace-6 against 2 | Hit | Hit | Double |
+| Ace-7 against 2 | Double | Double | Stand |
+| 2-2 against 3, no DAS | Hit | Hit | Split |
+| 6-6 against 2, no DAS | Hit | Split | Split |
+| 6-6 against 7, DAS | Hit | Split | Split |
+| 7-7 against 8, DAS | Hit | Split | Split |
+| 3-3 against 8, DAS | Hit | Hit | Split |
+| 4-4 against 4, DAS | Hit | Hit | Split |
+| 7-7 against 10 | Hit | Hit | Stand |
+| 9-9 against ace, DAS | Stand | Stand | Split |
+
+S17 changes three more in the 4 to 8 deck chart: 11 against an ace (hit), ace-7 against 2 (stand) and ace-8 against 6 (stand).
+
+### What the wrong chart costs
+
+Published:
+
+- 4 to 8 deck chart at two decks, H17: **0.012%**. Two-deck chart at six decks: **0.008%**. The multi-deck S17 chart in a single-deck H17 game, which the Wizard calls the more extreme case: **0.038%** ([Wizard of Odds](https://wizardofodds.com/ask-the-wizard/blackjack/basic-strategy/)).
+- Using multi-deck S17 hard doubles in a single-deck H17 game: **0.034%** ([Modern Blackjack, page 55](https://www.qfit.com/book/ModernBlackjackPage55.htm)).
+
+Our simulation, which reproduced the 0.038% and 0.012% figures using the S17 multi-deck chart. Extra house edge, in percent of each bet:
+
+| Chart used | 1 deck | 2 decks | 6 decks |
+|---|---|---|---|
+| **4 to 8 deck, same soft 17 rule, H17 game** | 0.017 to 0.021 | 0.002 | 0 |
+| 4 to 8 deck, same soft 17 rule, S17 game | 0.028 to 0.032 | 0.002 to 0.003 | 0 |
+| 2 deck, H17 game | 0.007 to 0.008 | 0 | 0.004 to 0.005 |
+| 1 deck, H17 game | 0 | 0.016 | 0.036 to 0.038 |
+
+Ranges cover no DAS and DAS. Four decks was not run separately because it uses the 4 to 8 deck chart by definition.
+
+At 0.02%, the wrong chart costs one bet about every 5,000 hands. One true count point is worth 25 times more.
+
+**Recommendation**
+
+- Teach the 4 to 8 deck H17 chart from the first lesson. It is the right chart for the tables a player is most likely to meet today.
+- Keep the soft 17 and DAS rules the same at every level, so the chart never appears to change.
+- Offer the single-deck differences as an optional extra. Never mark a player wrong for either version.
+
+The two-deck chart is slightly cheaper across the whole Story, but the gap is about a hundredth of a percent, and it isn't the chart sold for six-deck games.
+
+## 4. Running count, true count and judging decks left
+
+### Is the running count alone enough for one deck?
+
+**Yes, for betting.** Our simulation compared the best possible bets using only the running count with the best possible bets using the true count. All rows are H17 with count-based plays, judging quarter decks at one deck and half decks otherwise.
+
+| Game | Bet range | SCORE, running count only | SCORE, true count | Lost by skipping the true count |
+|---|---|---|---|---|
+| 1 deck, 5 rounds (about half dealt) | 1 to 4 | 54.1 | 54.7 | 1% |
+| 1 deck, 75% dealt | 1 to 4 | 113.9 | 121.1 | 6% |
+| 2 decks, 65% dealt | 1 to 6 | 34.1 | 36.1 | 6% |
+| 2 decks, 75% dealt | 1 to 6 | 52.9 | 58.6 | 10% |
+| 4 decks, 75% dealt | 1 to 12 | 23.5 | 27.9 | 16% |
+| 6 decks, 75% dealt | 1 to 12 | 9.7 | 11.9 | 18% |
+| 6 decks, 83% dealt | 1 to 12 | 15.6 | 21.4 | 27% |
+
+These assume running-count bets tuned to each deck count. A player who carries single-deck habits to four decks does worse, because a running count of +4 means about +1 per deck, not +4.
+
+Published evidence points the same way but is about other systems that use only a running count, and it conflicts on size:
+
+- [Modern Blackjack](https://www.qfit.com/book/ModernBlackjackPage103.htm) has its running-count system beating Hi-Lo with the true count by 3 to 4% at one deck.
+- [Another comparison](https://www.lasvegasadvisor.com/gambling-with-an-edge/evaluating-the-simplest-card-counting-systems/) has two such systems 1% to 9% behind Hi-Lo at one deck.
+
+**What the simplification hides.** The same running count is worth more as the deck runs down. In our single-deck runs, a running count of +2 was worth about 1.1% in the first fifth of the deck and 2.2% around the middle. That makes a natural first lesson for the true count.
+
+### A starter bet plan
+
+Our simulation, with count-based plays. These are simple plans, not the best possible ones.
+
+| Decks | Plan | Edge | Share of the best possible SCORE |
+|---|---|---|---|
+| 1 | Running count 0 or less: 1 unit. +1: 2. +2: 3. +3 or more: 4 | 1.0% | 98% |
+| 2 | True count +1 or less: 1 unit. +2: 2. +3: 4. +4: 6. +5 or more: 8 | 1.1% | 94% |
+| 4 | Same as two decks, then 10 at +6 and 12 at +7 | 0.8% | 78% |
+
+The four-deck plan is too timid. A better one climbs faster and reaches the top bet nearer +4 or +5. The exact steps are not worked out here.
+
+### Less than one deck left
+
+Dividing by a fraction makes the true count larger than the running count. With half a deck left, double the running count. With three quarters left, add a third.
+
+Teachers handle it in different ways:
+
+- **Quarter decks.** [QFIT](https://www.qfit.com/CalculatingTrueCounts.htm) advises judging quarter decks at one deck, and whole or half decks from a multi-deck shoe.
+- **By round.** The same page describes a method that looks up a multiplier from the number of players and the round number.
+- **Half decks are disputed.** [Snyder](https://www.lasvegasadvisor.com/gambling-with-an-edge/how-true-is-your-true-count/) calls half decks too rough for a single deck and finds quarter decks as good as exact counting. In our runs, half and quarter decks were within 1% for betting at half a deck dealt, and within about 2% at 75% dealt.
+
+### How precisely people judge decks left
+
+No measured study of human accuracy was found. What exists is advice and the cost of being rough:
+
+- Most players judge whole or half decks from the discard tray ([QFIT](https://www.qfit.com/CalculatingTrueCounts.htm)).
+- Blackjack Apprenticeship teaches whole decks first. Its own six-deck run puts half decks about 6% ahead: $42.14 an hour against $39.80 ([guide](https://www.blackjackapprenticeship.com/bja-guide-to-deck-estimation/), unverified: search extract only).
+- Being 10% off on the cards left costs about 3% of SCORE at six decks; 20% off costs about 7% (read off a [chart](https://www.qfit.com/book/ModernBlackjackPage410.htm)).
+- In our runs, whole decks were 1 to 2% behind half decks at two, four and six decks at ordinary depths.
+
+**For the game**: accept whole decks when judging decks is first taught, move to half decks later, and never demand better. Say which rounding the game uses. Rounding down is the most popular method, and rounding down or to the nearest performs about the same ([QFIT](https://www.qfit.com/CalculatingTrueCounts.htm)).
+
+## 5. Count-based plays
+
+**The five to teach**: insurance, 16 against 10, 15 against 10, 12 against 3, 12 against 2.
+
+Published thresholds are for six decks and Hi-Lo ([Wizard of Odds](https://wizardofodds.com/games/blackjack/card-counting/high-low/), [BJ21](https://bj21.com/articles/blackjack/blackjack-deviations-chart-and-index-plays)). The other columns are our simulation: the exact true count where the two plays are equal, for two-card hands, counting the cards in view. H17 first, then S17.
+
+| Play | Published | 1 deck | 2 decks | 4 decks | 6 decks |
+|---|---|---|---|---|---|
+| Take insurance | +3 | 1.4 | 2.4 | 2.9 | 3.0 |
+| Stand on 16 against 10 | 0 | 1.7 / 1.7 | 1.0 / 1.0 | 0.6 / 0.6 | 0.5 / 0.4 |
+| Stand on 15 against 10 | +4 | 2.0 / 2.0 | 3.0 / 3.0 | 3.6 / 3.5 | 3.6 / 3.6 |
+| Stand on 12 against 3 | +2 | 3.3 / 3.7 | 2.0 / 2.4 | 1.5 / 1.9 | 1.3 / 1.7 |
+| Stand on 12 against 2 | +3 | 4.8 / 5.3 | 3.6 / 4.2 | 3.1 / 3.6 | 2.9 / 3.4 |
+| Double 10 against 10 | +4 | 1.6 / 1.5 | 2.6 / 2.6 | 3.1 / 3.2 | 3.3 / 3.3 |
+
+**Do thresholds change by deck count?** Yes, but it rarely matters. Insurance is the clear case, and a [published derivation](https://www.lasvegasadvisor.com/gambling-with-an-edge/algebraic-indices-for-unbalanced-count-systems/) gives the same figures: 1.42, 2.38, 2.85 and 3.01 for 1, 2, 4 and 6 decks. Using the six-deck numbers for all five plays cost about 2% of SCORE at one deck, and nothing we could measure at two.
+
+**Do they change by soft 17 rule?** A little. The 12s move by about half a point. The biggest change is 11 against an ace: H17 basic strategy already doubles it, so the count-based play (+1) exists only under S17 with four or more decks.
+
+**At one deck, running-count thresholds work just as well**: insurance at +1, 16 against 10 at +1, 15 against 10 at +2, 12 against 3 at +2, 12 against 2 at +3. In our runs these matched the true-count versions.
+
+### What they are worth
+
+Our simulation, in units won per 100 hands, betting one unit per true count point:
+
+| Play | 1 deck | 2 decks | 4 decks | 6 decks |
+|---|---|---|---|---|
+| Insurance | 0.23 | 0.22 | 0.15 | 0.07 |
+| 16 against 10 | 0.08 | 0.11 | 0.09 | 0.06 |
+| 15 against 10 | 0.05 | 0.05 | 0.04 | 0.02 |
+| 12 against 3 | 0.03 | 0.04 | 0.03 | 0.02 |
+| 12 against 2 | 0.02 | 0.03 | 0.02 | 0.01 |
+
+- These five captured 83 to 89% of the gain from all thirteen plays we tested.
+- Double 10 against 10 is worth about as much as 12 against 2, so either could be fifth.
+- Splitting tens against 5 or 6 ranks higher than some of these, but we leave it out. It is a well-known sign of a counter ([Modern Blackjack, page 126](https://www.qfit.com/book/ModernBlackjackPage126.htm)).
+- One encyclopedia says insurance alone is worth [over 30%](https://www.blackjackreview.com/wp/encyclopedia/i/) of the gain from the standard list of 18 plays. Schlesinger's original table was not seen, so his exact figures are unverified.
+
+## 6. How deep the cards are dealt
+
+**No current survey was found.** The best data is old or anecdotal, so the ranges below are a judgment.
+
+| Decks | What sources report | Suggested for the game |
+|---|---|---|
+| 1 | "Rule of 6": players plus rounds equals six. One player gets 5 rounds, two get 4, three get 3 ([2004](https://www.blackjackinfo.com/what-is-the-rule-of-6/), [2016](https://bj21.com/articles/card-counting/singledeckgameselection)). At 2.7 cards a hand, that is about 53 to 62% of the deck. A 2022 forum post reports only 18 to 20 cards at one casino (unverified) | Rule of 6 |
+| 2 | 59.5% across the U.S. and 56% in Las Vegas in [2009](https://www.qfit.com/book/ModernBlackjackPage164.htm); 50 to 60% in a [2017 forum post](https://wizardofvegas.com/forum/gambling/blackjack/28689-comparing-2-deck-vs-6-deck-blackjack/); 67 to 75% at many Las Vegas casinos in a [2023 article](https://www.casino.org/blog/what-is-deck-penetration-in-blackjack-and-why-its-important/) | 60 to 65% |
+| 4 | Nothing published found. Four-deck games were already rare in 2009: [4% of U.S. tables](https://www.qfit.com/book/ModernBlackjackPage158.htm) | 75% |
+| 6 | 72% in [2009](https://www.qfit.com/book/ModernBlackjackPage164.htm); 75% as standard and 83% at some Strip games in [2017](https://wizardofvegas.com/forum/gambling/blackjack/28689-comparing-2-deck-vs-6-deck-blackjack/) | 75% |
+
+The two-deck sources conflict: 2009 and 2017 say about 55 to 60%, 2023 says about 70%.
+
+### How much depth matters
+
+A great deal. Published, Hi-Lo with the true count: [1 deck](https://www.qfit.com/book/ModernBlackjackPage335.htm) (H17, no DAS, bets 1 to 4), [2 decks](https://www.qfit.com/book/ModernBlackjackPage327.htm) (H17, DAS, 1 to 6), [6 decks](https://www.qfit.com/book/ModernBlackjackPage309.htm) (H17, DAS, 1 to 12).
+
+| Decks | Cards dealt | Player's edge | SCORE |
+|---|---|---|---|
+| 1 | 50% | 0.92% | 44 |
+| 1 | 60% | 1.04% | 57 |
+| 1 | 75% | 1.61% | 136 |
+| 2 | 50% | 0.60% | 15 |
+| 2 | 60% | 0.80% | 27 |
+| 2 | 75% | 1.15% | 57 |
+| 6 | 67% | 0.48% | 6 |
+| 6 | 75% | 0.65% | 12 |
+| 6 | 83% | 0.88% | 22 |
+
+For four decks (our simulation, H17, DAS, 1 to 12): 0.78% and SCORE 17 at 67% dealt, 0.99% and SCORE 28 at 75%.
+
+Dealing one deck to 75% instead of 50% triples the win rate. That makes depth a strong and honest lever: an owner who suspects the player can simply shuffle sooner.
+
+### Single deck today
+
+By 2022 only one 3:2 single-deck game was left in Las Vegas, and about 69% of Strip blackjack paid 6:5 ([Easy Vegas](https://easy.vegas/games/blackjack/trends), citing Vegas Advantage). No newer count was found. Single deck is a fine place to learn, but the skill a player takes to a table today is two decks and six.
+
+## 7. Bet spreads and getting noticed
+
+A spread is the smallest bet to the largest.
+
+| Decks | Common spread | Source |
+|---|---|---|
+| 1 | 1 to 2, up to 1 to 4 | [Modern Blackjack, page 71](https://www.qfit.com/book/ModernBlackjackPage71.htm) and [111](https://www.qfit.com/book/ModernBlackjackPage111.htm): casinos don't tolerate more |
+| 2 | 1 to 4, up to 1 to 8 | [Tables](https://www.qfit.com/book/ModernBlackjackPage327.htm). A [2024 casino-industry article](https://ggbmagazine.com/article/casino-ology-card-counting-indicators) says about 1 to 5 |
+| 4 | 1 to 15 in the one plan found | [Modern Blackjack, page 72](https://www.qfit.com/book/ModernBlackjackPage72.htm), which shares it with six decks |
+| 6 | 1 to 8, up to 1 to 16 | [Tables](https://www.qfit.com/book/ModernBlackjackPage309.htm). The same industry article says about 1 to 15, and the [Wizard](https://wizardofodds.com/games/blackjack/card-counting/high-low/) treats 1 to 15 as about the most aggressive advisable |
+
+### What gets counters noticed
+
+From [Modern Blackjack, pages 119 to 129](https://www.qfit.com/book/ModernBlackjackPage119.htm), and [the industry article](https://ggbmagazine.com/article/casino-ology-card-counting-indicators), written for casino staff:
+
+- **Bets that follow the count.** This is the real evidence. Staff confirm a suspicion by comparing bets with the count, not from one hand ([Bill Zender](https://billzender.com/?p=1247)).
+- A wide spread, especially at one deck. Single-deck tables are watched most closely.
+- Raising after a loss, lowering after a win, or changing after a tie. Gamblers tend to do the reverse.
+- Dropping from a big bet to the smallest right after a shuffle.
+- Always taking insurance at the right moment, changing how 16 against 10 is played, and splitting tens.
+- Staying too long. One long-standing rule is 45 minutes at a casino.
+- Watching the discard tray.
+
+**Sources conflict on jumps.** Modern Blackjack and the [Wizard](https://wizardofodds.com/games/blackjack/card-counting/introduction/) say more than doubling a bet draws attention. The industry article says counters climb slowly, and that a leap from $25 to $1,000 suggests someone who isn't counting.
+
+**For the game's heat idea**: correct betting is itself the giveaway, so heat will always pull against the skill being taught. Two ways to keep them from fighting:
+
+- Score bets on correctness alone, and let heat only affect the Story.
+- Give the player answers that cost no accuracy, such as leaving the table, playing shorter sessions or choosing a smaller spread before sitting down.
+
+## 8. Skill benchmarks
+
+| Skill | Benchmark | Source |
+|---|---|---|
+| Count down one deck | 30 seconds, 25 is better, ending on the right count | [Blackjack Apprenticeship](https://www.blackjackapprenticeship.com/how-to-practice-blackjack/), unverified: search extract only, exact page not confirmed |
+| Count down one deck | 20 seconds | [Modern Blackjack, page 78](https://www.qfit.com/book/ModernBlackjackPage78.htm) |
+| Accuracy | 100 hands played perfectly | Blackjack Apprenticeship, same page, unverified |
+| Team entry test | Perfect basic strategy, perfect running count and best bets; usually 4 to 6 months of work | An MIT team leader's account, unverified: search extract only, no page confirmed |
+
+**No published error rate for "table-ready" was found.** Trainers say "perfect" and stop there. What is published is the cost of errors, read off the charts on [pages 410 and 411](https://www.qfit.com/book/ModernBlackjackPage410.htm). Figures are SCORE lost:
+
+| Mistakes per 100 hands | 6 decks, bet off by one count | 6 decks, wrong play | 1 deck, bet off by one count | 1 deck, wrong play |
+|---|---|---|---|---|
+| 1 | about 2% | about 10% | about 4% | about 11% |
+| 5 | about 8% | about 47% | about 20% | about 53% |
+
+**Wrong plays cost several times more than slightly wrong bets.** A reasonable pass mark, which is our suggestion and not a standard: at most 1 wrong play and 3 wrong bets per 100 hands, and the running count exactly right at the shuffle.
+
+### Table speed
+
+Published, from Kilby's casino management book by way of [Wizard of Odds](https://wizardofodds.com/ask-the-wizard/136/):
+
+| Players | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| Hands per hour | 209 | 139 | 105 | 84 | 70 | 60 | 52 |
+
+At about 2.7 cards a hand, that is one card every 3 seconds on average, however many people are playing. More players means bigger bursts, not more cards. Counting a deck in 30 seconds is about 0.6 seconds a card, so the benchmark leaves a margin of five for bursts, decisions and distraction.
+
+## 9. How often a perfect counter loses
+
+**The working.** Over many hands, results settle into a bell curve. For a game with SCORE *S*:
+
+- Hands needed for the expected win to equal one standard deviation: *N0* = 1,000,000 / *S*
+- Chance of being behind after *n* hands = the share of a normal curve below -√(*n* / *N0*)
+
+Example: four decks, 75% dealt, bets 1 to 12, SCORE 27.9.
+
+1. *N0* = 1,000,000 / 27.9 = 35,800 hands.
+2. For 500 hands: √(500 / 35,800) = 0.118.
+3. The share of a normal curve below -0.118 is 45.3%.
+
+Our simulation, H17, count-based plays, no mistakes:
+
+| Game | Behind after 100 | After 500 | After 1,000 | After 10,000 | Average win per 100 hands | Typical swing over 1,000 hands |
+|---|---|---|---|---|---|---|
+| 1 deck, 5 rounds, bets 1 to 4 | 47% | 43% | 41% | 23% | 1.8 units | ±76 units |
+| 2 decks, 65% dealt, 1 to 6 | 48% | 45% | 43% | 27% | 1.9 units | ±100 units |
+| 4 decks, 75% dealt, 1 to 12 | 48% | 45% | 43% | 30% | 2.6 units | ±154 units |
+| 6 decks, 75% dealt, 1 to 12 | 49% | 47% | 46% | 37% | 1.7 units | ±154 units |
+
+**Checks**
+
+- Playing sessions out directly at one deck, with a slightly different bet plan, gave 46.6%, 43.3% and 40.7% behind at 100, 500 and 1,000 hands. Under 1% finished exactly even.
+- The published six-deck run in section 2 has SCORE 54.6. The same formula gives 47%, 43% and 41%.
+- [Modern Blackjack](https://www.qfit.com/book/ModernBlackjackPage415.htm) reports winning 56% of 500-hand sessions and [75% of 10,000-hand trips](https://www.qfit.com/book/ModernBlackjackPage416.htm), in a better six-deck game than ours.
+
+### What this means for the Finale
+
+The Finale is won with money, so luck will decide it unless the design prevents that. Over 200 hands at four decks, a flawless player is behind 47% of the time.
+
+The lever is how much the player brings compared with how much they must win. Chance of reaching a 100-unit target before going broke, at the four-deck game above with perfect play:
+
+| Units brought | Chance of winning 100 more |
+|---|---|
+| 100 | 55% |
+| 200 | 74% |
+| 400 | 88% |
+
+(Formula: (1 - e^(-kB)) / (1 - e^(-k(B + T))), with *B* the units brought, *T* the target, and *k* = 2 × average win per hand / variance per hand = 0.00217.)
+
+These chances assume no limit on hands. A fair Finale needs a deep bankroll, a modest target, or free retries. The same warning applies to any level that asks for a minimum amount of cash: good play alone won't reliably reach it.
+
+## How our own numbers were made
+
+- One player against the dealer, blackjack paying 3:2, no surrender, up to four hands from splits, aces split once with one card each.
+- Chart costs: 3 billion hands per rule set, with each chart playing the same cards. Error about 0.0003 points.
+- Counting: 1 billion hands per setup (600 million for four decks), one card burned. Bets were chosen afterward from the recorded results at each count and depth.
+- Thresholds: 200 million hands per play (30 million for four decks), at random depths between 15% and 75% dealt.
+
+**Checked against published figures**
+
+| Quantity | Published | Ours |
+|---|---|---|
+| House edge, 1 deck, H17, no DAS | 0.1881% | 0.1878% |
+| House edge, 6 decks, S17, DAS | 0.4062% | 0.4063% |
+| Cost of the multi-deck S17 chart at 1 deck, H17 | 0.038% | 0.038% |
+| Insurance threshold, 1 deck | 1.42 | 1.43 |
+| SCORE, 1 deck, 50% dealt, 1 to 4 | 44.4 | 42.4 |
+| SCORE, 2 decks, 75% dealt, 1 to 6 | 56.6 | 58.6 |
+| SCORE, 6 decks, 75% dealt, 1 to 12 | 11.7 | 11.9 |
+
+**Limits**: other players at the table were not simulated, and real players make mistakes.
+
+## Not verified
+
+- **Current dealing depth** for any deck count. The newest sources are single articles or forum posts.
+- **Blackjack Apprenticeship's figures.** Its site blocks automated reading, so they come from search extracts. Open the pages before quoting them.
+- **Schlesinger's original values** for each count-based play.
+- **A numeric pass mark** used by any trainer or team.
+- **How accurately people judge decks left.**
+- **Four-deck depth and spreads in real casinos**, beyond the one plan cited.
+- **The best four-deck bet plan.** The starter plan above is known to be too cautious.

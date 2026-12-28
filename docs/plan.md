@@ -1,0 +1,395 @@
+# Implementation plan
+
+The whole build, split into 19 sessions. One orchestrator session runs them in order, following [orchestrator.md](orchestrator.md). What to build is in [game-design.md](game-design.md); why is in [decisions.md](decisions.md) and [adr/](adr/).
+
+**The rule:** a session is done only when every box in its checklist, and every box in the shared checklist, is checked and the orchestrator has verified it. Nothing that depends on it starts before then.
+
+## Status
+
+The orchestrator keeps this table current. States: waiting, building, checking, done, stopped.
+
+| # | Session | Needs | State | Pull request |
+|---|---|---|---|---|
+| | **Phase 0: foundation** | | | |
+| 1 | Project skeleton and test proof | | waiting | |
+| 2 | Blackjack engine | 1 | waiting | |
+| 3 | Counting, strategy and grading | 2 | waiting | |
+| 4 | Simulator and the game's numbers | 3 | waiting | |
+| | **Phase 1: prototype** | | | |
+| 5 | The table | 2 | waiting | |
+| 6 | Controls and count checks | 3, 5 | waiting | |
+| 7 | Heat | 4, 6 | waiting | |
+| | **Phase 2: Hot Springs and Free Play** | | | |
+| 8 | Levels, money and saving | 4, 6 | waiting | |
+| 9 | Story scenes and art kit | 1 | waiting | |
+| 10 | Levels 1 and 2 | 8, 9 | waiting | |
+| 11 | Levels 3 to 5 | 10 | waiting | |
+| 12 | Free Play and settings | 7, 8 | waiting | |
+| 13 | Sound | 5, 9 | waiting | |
+| 14 | First release | 11, 12, 13 | waiting | |
+| | **Phase 3: Reno** | | | |
+| 15 | Reno and level 6 | 14 | waiting | |
+| 16 | Levels 7 and 8 | 15 | waiting | |
+| | **Phase 4: Las Vegas** | | | |
+| 17 | Las Vegas and level 9 | 16 | waiting | |
+| 18 | The Finale | 17 | waiting | |
+| 19 | Full release | 18 | waiting | |
+
+**Side by side:** sessions 4 and 5 may run at the same time, and so may 12 and 13. They touch different folders. Everything else runs one at a time.
+
+**First night:** run sessions 1 and 2 only, as a trial of the orchestrator itself.
+
+## Tech
+
+| Part | Choice |
+|---|---|
+| Language and build | TypeScript in strict mode, Vite, npm |
+| Table | PixiJS |
+| Menus, lessons and scenes | React |
+| Unit tests | Vitest |
+| Automated breaks | Stryker, with its Vitest runner |
+| Browser tests | Playwright, in a phone-sized and a desktop-sized window |
+| Pipeline | GitHub Actions |
+| Test version | GitHub Pages, updated on every merge to `main` |
+| Release | joshua.win, the same way it ships Mahjitos: the site builds a pinned commit of this repository |
+
+| Folder | What's in it | May import from |
+|---|---|---|
+| `src/engine/` | Blackjack rules, as in [ADR (architecture decision record) 0001](adr/0001-headless-engine-with-a-supplied-shoe.md) | nothing |
+| `src/counting/` | Hi-Lo, true count, chart, count-based plays, bet tables | `engine` |
+| `src/progress/` | Grades, aids, levels, money, montage, saving | `engine`, `counting` |
+| `src/heat/` | Suspicion and levers | `engine`, `counting` |
+| `src/table/` | PixiJS table | all of the above |
+| `src/ui/` | React screens, both control layouts | all of the above |
+| `src/story/` | Scenes, script, art kit | `progress` |
+| `src/audio/` | Playback | nothing |
+| `tools/` | Simulator, test proof check | `engine`, `counting`, `progress` |
+
+The first four folders are the **core**: no browser code, and covered by automated breaks.
+
+## Shared checklist
+
+Every session, on top of its own list:
+
+- [ ] The feature was built, then tested, then broken on purpose, in that order
+- [ ] Every new test has been seen to fail: `npm run prove` passes for core code, and each browser test has an entry in `docs/break-log.md`
+- [ ] Tests that aren't about chance use mocks or a stacked shoe. Tests that are about chance use a fixed seed
+- [ ] The full test run passes twice in a row with identical results
+- [ ] `npm run check` passes: types, lint, formatting, unit tests, build
+- [ ] The pipeline is green on the pull request
+- [ ] Anything visible was looked at, in both layouts, and the screenshots are in the pull request
+- [ ] The words used match `GLOSSARY.md`, and new terms were added to it
+- [ ] Calls made without the owner are in `docs/decisions-log.md`
+- [ ] The pull request has the plain-English report: what works now, what was broken on purpose, what caught it, and what's left
+- [ ] No personal details, private paths or secrets anywhere in the change
+
+---
+
+## Phase 0: foundation
+
+### Session 1: Project skeleton and test proof
+
+**Goal:** an empty page that builds, tests, deploys and can prove its own tests.
+
+**Build**
+- The project with the tech and folders above, and lint rules that enforce the import column
+- `npm run check`, `npm run e2e` and `npm run prove`
+- `npm run prove`: runs Stryker with its stop-at-first-failure option turned off, reads the report, and fails if any test caught no break
+- Pipeline on every pull request, and GitHub Pages on every merge
+- Pull request template with the report headings, and an empty `docs/break-log.md` with its format explained
+
+**Checklist**
+- [ ] The page opens from the GitHub Pages address, on a phone-sized and a desktop-sized window
+- [ ] `npm run prove` passes on a small sample module with useful tests
+- [ ] Adding a test that asserts nothing useful makes `npm run prove` fail and name that test. The proof is in the report, then the bad test is removed
+- [ ] The Stryker report from the Vitest runner lists every test that caught each break. If it doesn't, another way to get this was found and written up as an ADR
+- [ ] A forbidden import, such as `engine` importing `ui`, fails lint
+- [ ] A failing test blocks the pipeline, shown on a throwaway pull request that was then closed
+- [ ] Pages asks search engines not to list it, and there is no robots.txt
+
+### Session 2: Blackjack engine
+
+**Goal:** correct blackjack for every town, with no screen.
+
+**Build**
+- Cards, a shoe handed in from outside, one to five seats, betting, dealing, hit, stand, double, split, insurance, dealer play, payouts
+- Rule sets for the three towns, plus the options Free Play needs, including 6 to 5
+- The cut card, burn card, reshuffle, and an early shuffle that can be asked for
+- Events for every card revealed, in order, so counting and replay can follow
+
+**Checklist**
+- [ ] A stacked-shoe test for each: blackjack, both have blackjack, bust, push, double, split, split to four hands, split aces, insurance won and lost, dealer soft 17 under both rules
+- [ ] Reno refuses doubles other than 10 and 11, and refuses doubling after a split
+- [ ] The dealer's face-down card isn't in any event or player view until it's turned over
+- [ ] An illegal action is refused and changes nothing
+- [ ] Replaying the same shoe and actions gives an identical event list
+- [ ] Money in equals money out over a long fixed-seed run
+- [ ] No use of browser code or random numbers inside `src/engine/`, enforced by lint
+
+### Session 3: Counting, strategy and grading
+
+**Goal:** the game knows the right count, bet and play at any moment.
+
+**Build**
+- Running count, true count, decks left at whole and half decks, rounding down
+- The basic strategy chart, the five count-based plays, both bet tables
+- Grading for counts, bets and plays, with "either answer is right" where rules or decks differ
+- Replay data for a wrong count check
+
+**Checklist**
+- [ ] The full chart matches the published one, cell by cell, with its source noted
+- [ ] Every disagreement between charts listed in `counting-math.md` accepts either answer
+- [ ] Each count-based play flips at exactly its number, tested one below, at, and one above
+- [ ] The face-down card isn't counted until it's turned over
+- [ ] Negative counts round down properly, with examples
+- [ ] Bets grade as in `game-design.md`, including a very large bet at a good count
+- [ ] A whole deck counts to 0
+
+### Session 4: Simulator and the game's numbers
+
+**Goal:** every number a player relies on has been checked by playing it out.
+
+**Build**
+- A simulator that runs the real engine across all processor cores, with fixed seeds
+- Runs for house edge, both bet tables, each town, the money climb, the montage and the last night
+- `docs/research/simulation-results.md`, and updates to every **(start)** number it settles
+
+**Checklist**
+- [ ] House edge from a fresh shuffle is within 0.03 percentage points of the published figures in `counting-math.md`, for 1, 2, 4 and 6 decks, over at least 100 million hands each
+- [ ] Reno's edge is measured, since its rules have no published figure in our research
+- [ ] The level 5 and level 6 bet tables beat flat betting, by a stated amount
+- [ ] The four-step table is compared with at least two alternatives at four decks, and the better one is adopted
+- [ ] A montage pays at least the next minimum for a bare pass, and clearly more for top grades
+- [ ] A player who bets right reaches the last night's money in at least two of three tries, at a typical length of 30 to 200 hands. If not, the amounts are changed until they do
+- [ ] A small version runs in the pipeline in under a minute and gives identical results every time
+
+## Phase 1: prototype
+
+### Session 5: The table
+
+**Goal:** a table that looks real and deals smoothly.
+
+**Build**
+- The wide five-seat table from the mockup in PixiJS: felt, rail, chips, cards, light, the tipped discard tray
+- Animation for dealing, turning, betting, paying and clearing, driven only by engine events
+- Dealing speeds from tap-to-continue to full casino speed
+
+**Checklist**
+- [ ] Five hands, including a player who has split to four, fit without overlap on an 844 by 390 phone window
+- [ ] Every card's rank can be read at that size
+- [ ] The discard tray visibly grows, and its height matches the cards played
+- [ ] Holds 60 frames a second at full speed on this computer, with the measurement in the report
+- [ ] Reduce motion replaces movement with simple fades
+- [ ] No pixel art, and no image files that weren't made for this game
+
+### Session 6: Controls and count checks
+
+**Goal:** a playable blackjack game with counting help.
+
+**Build**
+- Phone and desktop layouts as in `game-design.md`
+- Chip betting, all plays, card values, running count, true count, bet advice and play advice
+- Count checks with the replay
+
+**Checklist**
+- [ ] A browser test plays a full stacked shoe in each layout, using only that layout's controls
+- [ ] Desktop can be played start to finish with the keyboard alone
+- [ ] Phone buttons are at least 44 pixels, and none sits over a card
+- [ ] A count check hides every aid and starts at 0
+- [ ] A wrong count replays the right cards in the right order
+- [ ] Holding the phone upright asks the player to turn it
+- [ ] Each aid can be always on, on request or gone, on its own
+
+### Session 7: Heat
+
+**Goal:** a version of heat worth judging.
+
+**Build**
+- Suspicion, the pit boss's four stages, four levers, early shuffles, being thrown out, and the off switch
+
+**Checklist**
+- [ ] Following the bet table one step at a time for a typical session doesn't get the player thrown out, shown by simulation
+- [ ] Jumping from the smallest bet to eight times it, over and over, does
+- [ ] Each lever changes suspicion and has its cost, tested separately
+- [ ] Grades are identical with heat on and off for the same shoe and actions
+- [ ] All four stages can be told apart with the sound off
+- [ ] `docs/heat-notes.md` lists what to watch for when judging whether it's fun
+
+## Phase 2: Hot Springs and Free Play
+
+### Session 8: Levels, money and saving
+
+**Goal:** the frame every level hangs on.
+
+**Build**
+- Level flow: lesson, table, report card, montage, next level
+- Passing, failing and bringing an aid back; minimum cash; restarting; going broke and Earl's stakes
+- Saving in the browser, with a version number so later updates don't lose progress
+
+**Checklist**
+- [ ] Each pass mark is tested just below and just at the line
+- [ ] Failing one grade brings back only the aid tied to it
+- [ ] Going broke in any level always leads back to a playable state
+- [ ] Closing the tab mid-hand and coming back loses nothing that was earned, and can't be used to undo a loss
+- [ ] A save from an older version still loads, and a damaged one starts fresh with a clear message
+- [ ] The chance of going broke on the report card matches the simulator
+
+### Session 9: Story scenes and art kit
+
+**Goal:** noir scenes that can be written quickly.
+
+**Build**
+- A scene player: panels, simple animation, text, a few replies, tap or key to advance, skip
+- An art kit drawn in code: Earl, Lorraine, Calloway, three pit bosses, crowds, and backgrounds for each place
+- Title screen and the name input
+
+**Checklist**
+- [ ] Every character can be recognized by silhouette alone, shown side by side in the report
+- [ ] Clothes suit each place
+- [ ] A scene plays, skips and resumes in both layouts
+- [ ] Any name up to 20 characters fits, including accents and emoji, and an empty one is refused kindly
+- [ ] A check over the whole script fails on any word that genders the player
+- [ ] Replies change only the lines that follow
+
+### Session 10: Levels 1 and 2
+
+**Goal:** the kitchen table, and the lessons that set the tone.
+
+**Build**
+- The skip test, basic strategy lessons (including splitting, doubling and insurance), the card value lesson, and both levels
+
+**Checklist**
+- [ ] Every lesson has a why, a show and a try
+- [ ] The first touch comes within 10 seconds, and no screen has more than two short sentences
+- [ ] Passing the skip test goes to level 2; failing it says kindly what to work on
+- [ ] Each claim in a lesson points to its source in `counting-math.md`
+- [ ] A fresh reader (a subagent told it knows blackjack but not counting) can explain back why low cards are +1, from the lesson alone
+- [ ] A browser test passes and fails each level
+
+### Session 11: Levels 3 to 5
+
+**Goal:** the Hot Springs act, start to ejection.
+
+**Build**
+- The club, its rule card, the slow chatty dealer, three lessons, three levels, the scenes through March 28, 1964
+
+**Checklist**
+- [ ] The rule card appears on arrival and explains the town's rules
+- [ ] Aids fade exactly as in the table in `game-design.md`
+- [ ] The level 5 betting lesson says why a higher count is worth a bigger bet, with an amount
+- [ ] The ejection happens for every player, whatever they win
+- [ ] A browser test plays from the title screen to the end of the act
+
+### Session 12: Free Play and settings
+
+**Goal:** just let people play.
+
+**Build**
+- The Free Play setup screen, its table, simple statistics, and settings for sound, motion, heat and speed
+
+**Checklist**
+- [ ] A new visitor can be playing within three taps
+- [ ] Every combination of decks, seats and rules starts a game, tested in bulk
+- [ ] Choosing 6 to 5 shows what it costs in dollars
+- [ ] Free Play never changes Story progress
+
+### Session 13: Sound
+
+**Goal:** real sound, properly credited.
+
+**Build**
+- Recordings for cards, chips, rooms and sparse jazz for each place, playback, and volume controls
+
+**Checklist**
+- [ ] Every file is in `docs/audio-credits.md` with its source, author, license and a link, and each license page was opened and read
+- [ ] A check fails if an audio file has no credit
+- [ ] No license forbids changes or commercial use
+- [ ] Nothing plays before the player's first tap, and mute is remembered
+- [ ] The first screen doesn't wait for music to load
+
+### Session 14: First release
+
+**Goal:** Hot Springs and Free Play, live.
+
+**Build**
+- Fixes from a full playthrough, the About page (with the current national gambling helpline, checked at its source because the number changed in 2026), a README with screenshots, and the release pipeline to joshua.win
+
+**Checklist**
+- [ ] A full playthrough in both layouts, with every problem fixed or logged
+- [ ] The full `npm run prove` run passes on all core code
+- [ ] An automated accessibility check finds nothing serious on any screen
+- [ ] The first screen is ready in under 3 seconds on a simulated mid-range phone
+- [ ] The site builds this repository at a pinned commit and serves it at `/skill/the-long-count/`, following the site's own instructions for Mahjitos
+- [ ] The live page still tells search engines not to list it, and the game isn't named in any robots.txt
+- [ ] `docs/morning-notes.md` tells the owner what to play and what to judge, starting with heat
+
+## Phase 3: Reno
+
+### Session 15: Reno and level 6
+
+**Build**
+- The Reno casino, its rule card, two decks, the true count lesson and level, meeting Lorraine
+
+**Checklist**
+- [ ] The rule card says what changed from Hot Springs, and doubling only on 10 or 11 gets a hand to try
+- [ ] The lesson shows why +9 can mean two different bets
+- [ ] A fresh reader can work out a true count from the lesson alone
+- [ ] The scenes set up Lorraine's history without explaining it all
+- [ ] Saves from the first release carry on into Reno
+
+### Session 16: Levels 7 and 8
+
+**Build**
+- Judging the discard tray, heat in the Story, the five count-based plays, the truce, the second ejection
+
+**Checklist**
+- [ ] The tray lesson accepts whole decks, then half decks, and never anything finer
+- [ ] The heat lesson introduces each lever by using it
+- [ ] Each of the five plays gets a hand where the count changes the answer
+- [ ] With heat off, both levels still work and the ejection still happens
+- [ ] Reno is released to joshua.win, and the release checks from session 14 pass again
+
+## Phase 4: Las Vegas
+
+### Session 17: Las Vegas and level 9
+
+**Build**
+- The Strip, its rule card, four decks, full speed, distractions, Lorraine's signals and joining mid-shoe, the truth about who talked
+
+**Checklist**
+- [ ] The rule card says what changed from Reno, including the dealer standing on soft 17
+- [ ] The signal lesson is clear enough that a fresh reader gets the count from it
+- [ ] The player sits down mid-shoe at the right count, with the tray at the right height
+- [ ] Distractions never cover a card or a control
+- [ ] Every aid is gone
+
+### Session 18: The Finale
+
+**Build**
+- Calloway's casino, the opening montage, the last night, retries, the ending, credits
+
+**Checklist**
+- [ ] The last night needs both the money and the grades, with all four combinations tested
+- [ ] A retry is quick, and changes its opening lines
+- [ ] The simulator's success rate for the last night is confirmed again with the finished rules
+- [ ] The player settles up with Earl, for any amount owed
+- [ ] The ending pays off Earl's grudge, Lorraine, and the photo in the casinos' book
+
+### Session 19: Full release
+
+**Build**
+- A complete playthrough, a balance pass, a writing pass, and the release
+
+**Checklist**
+- [ ] A complete playthrough in both layouts, from name to credits
+- [ ] The Story takes about 3 hours, estimated from hand counts and dealing speed
+- [ ] Every Story line was reread for tone, period and continuity
+- [ ] The full `npm run prove` run passes on all core code
+- [ ] Every entry in `docs/decisions-log.md` is up to date for the owner's veto
+- [ ] The complete game is live on joshua.win, and the release checks from session 14 pass again
+
+---
+
+## Later
+
+Not in this plan: a how-to-play tutorial for complete beginners, practice drills with skill breakdowns, and other counting systems.
