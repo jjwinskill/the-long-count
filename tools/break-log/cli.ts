@@ -9,12 +9,15 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { isCore } from '../folders.ts';
+import { isTest } from '../prove/scope.ts';
 import { headingFor, missingEntries, type Test } from './missing.ts';
 
 const run = promisify(execFile);
 
 const [unit, browser] = await Promise.all([unitTests(), browserTests()]);
-const tests = [...unit.filter(({ file }) => !isCore(file)), ...browser];
+// Whatever the proof doesn't judge has to be in the log.
+const proved = (file: string) => isCore(file) && isTest(file);
+const tests = [...unit.filter(({ file }) => !proved(file)), ...browser];
 const missing = missingEntries(tests, readFileSync('docs/break-log.md', 'utf8'));
 
 if (missing.length > 0) {
