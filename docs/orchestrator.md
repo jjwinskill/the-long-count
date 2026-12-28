@@ -31,9 +31,9 @@ Carry on with the build.
 3. **Start** it with the brief below, in its own worktree cut from `main`, with a name like `s02-engine`. Set its row to building.
 4. **Wait.** End the turn. The app continues the orchestrator when the session finishes. Don't poll.
 5. **Check** it (next section). Set its row to checking.
-6. **Send back** what failed, to the same session, naming the exact box and what was seen. Count each round.
+6. **Send back** what failed, to the same session, naming the exact box and what was seen. Count each round. Afterward, check what changed and run all the commands again.
 7. **Merge** with a squash merge once every box is verified. Never merge with a red or missing pipeline. GitHub won't stop you: `main` has no protection rule, so that plan updates can be pushed. A box about a live address can only be proven after the merge, so check it then, before recording the session as done.
-8. **Record** it: check the boxes in `plan.md`, set the row to done, link the pull request, and add a short entry to `docs/build-journal.md`. Commit this to `main`.
+8. **Record** it: check the boxes in `plan.md`, set the row to done, link the pull request, and add a short entry to `docs/build-journal.md`. Commit this to `main`. While a session is open, leave `decisions-log.md` alone on `main`: the session adds to the top of it too, and the two would clash.
 9. **Archive** the session, after confirming its work is merged and its worktree has nothing left to keep.
 10. **Look ahead.** Did this session change anything for later ones? Add work, reorder it, or edit later checklists, and log why in `decisions-log.md`. Boxes can be added or made clearer. Never remove or loosen one to get past it.
 11. **Go again.** After session 2 only, first look at the process itself: did starting, checking, merging and archiving work as written here? Fix this guide if not, then carry on without waiting.
@@ -42,11 +42,17 @@ Carry on with the build.
 
 A session's report is a claim. Check the work itself:
 
-- Check out the branch in a clean worktree and run `npm run check`, `npm run e2e` and `npm run prove`.
+- Check out the branch in a clean worktree and run `npm run check`, `npm run e2e` and `npm run prove`. The first two can run side by side, twice. The proof uses every processor core for minutes, so run it by itself in the background, and compare its result with the pipeline's.
 - Go through both checklists box by box, and find the evidence for each. No evidence means not checked.
 - Pick two tests from the break log, repeat their breaks, and confirm they fail as described. Give each break its own copy of the worktree (`cp -Rc` is instant on a Mac), so they can run side by side.
+- For core code there's no break log. Break it by hand in ways the session didn't list, the way a real mistake would, and see whether a test notices.
+- Have a few fresh reviewers look independently at anything the later sessions stand on, each with one question and its own copy, and have someone else try to refute what they report. In session 2 this found three tests that promised more than they checked.
 - Open the game and look at anything visible, in both layouts.
 - Read the change for work outside the session's scope, removed tests, and loosened checks.
+
+## Notes between sessions
+
+The app gives every session the orchestrator starts one shared notes folder, outside this repository. Sessions leave a short hand-over there for the later ones that need it, and briefs point to it. It isn't public or permanent, so anything needed for good belongs in [development.md](development.md) or an ADR (architecture decision record).
 
 ## The brief
 
@@ -64,13 +70,18 @@ their folders, which you must not touch>.
 Work in this order for each feature: build it, write its tests, then break it on purpose
 and confirm the tests catch it. Follow docs/adr/0003.
 
-From earlier sessions you should know: <two or three facts, or "nothing special">.
+From earlier sessions you should know: <two or three facts, or "nothing special">. Read their
+hand-over notes in the shared notes folder, and leave one there for the sessions after you.
 
 You're finished when every box in both checklists is true, and a pull request is open with
 the plain-English report and evidence for each box. Don't merge it. Don't edit docs/plan.md.
 
-If something isn't decided, choose, log it in docs/decisions-log.md and carry on. If you hit
-a stop rule in docs/orchestrator.md, stop and say which one.
+If something isn't decided, choose, log it in docs/decisions-log.md and carry on. Don't stop to
+ask the owner, because nobody is there to answer. If you hit a stop rule in
+docs/orchestrator.md, stop and say which one.
+
+End with a short message: the pull request link, any box you couldn't verify, and what later
+sessions need to know.
 ```
 
 ## Stop rules
@@ -99,6 +110,7 @@ Allowed from session 14, once the pipeline exists, for this game only:
 
 - **Sleep:** a closed lid stops everything, even with the computer kept awake.
 - **Long silence:** the app may stop continuing the orchestrator after many automatic turns with no message from the owner. How many isn't documented. The status table is always current, so "Carry on with the build" is enough to resume.
+- **Proof time:** the pipeline gives the proof 30 minutes. The whole engine took 7.5 in session 2. If a run passes 20, speed it up before it starts failing for no real reason.
 - **Usage:** when the weekly limit is nearly gone, finish the session in progress, write `docs/morning-notes.md`, and stop.
 - **After a crash or restart:** trust the status table and GitHub over memory. List linked sessions before starting anything, so that no session is started twice.
 

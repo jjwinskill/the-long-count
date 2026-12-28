@@ -207,6 +207,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 
 **Build**
 - Suspicion, the pit boss's four stages, four levers, early shuffles, being thrown out, and the off switch
+- Sitting out a hand is only offered while someone else has a bet, because nobody deals to an empty table
 
 **Checklist**
 - [ ] Following the bet table one step at a time for a typical session doesn't get the player thrown out, shown by simulation
@@ -225,7 +226,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 **Build**
 - Level flow: lesson, table, report card, montage, next level
 - Passing, failing and bringing an aid back; minimum cash; restarting; going broke and Earl's stakes
-- Saving in the browser, with a version number so later updates don't lose progress. Core code can't reach the browser's storage, so it's handed somewhere to save
+- Saving in the browser, with a version number so later updates don't lose progress. Core code can't reach the browser's storage, so it's handed somewhere to save. A saved table doesn't know which cards the player has seen, so the count and the cards since the shuffle are saved with it
 
 **Checklist**
 - [ ] Each pass mark is tested just below and just at the line
@@ -290,7 +291,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 
 **Checklist**
 - [ ] A new visitor can be playing within three taps
-- [ ] Every combination of decks, seats and rules starts a game, tested in bulk
+- [ ] Every combination of decks, seats and rules starts a game, tested in bulk, including heat with no other players
 - [ ] Choosing 6 to 5 shows what it costs in dollars
 - [ ] Free Play never changes Story progress
 
