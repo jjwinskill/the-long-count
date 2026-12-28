@@ -48,7 +48,7 @@ The folder table is in [plan.md](plan.md), and `tools/folders.ts` is the copy th
 - **Core tests** are proved by `npm run prove`. The reasons are in ADRs (architecture decision records) [0003](adr/0003-a-test-counts-only-after-it-has-failed.md) and [0004](adr/0004-a-crash-is-not-a-catch.md).
 - **Every other test** needs an entry in the [break log](break-log.md), or `npm run check` fails and names it.
 - **Every core test needs a fixed name.** The proof can't match up tests made with `test.each` or in a loop. Put the cases in a list inside one test.
-- **Browser tests can't count on a quick computer.** The pipeline's draw without a graphics chip, and one can be three times slower than the next. Wait for something to be there, never for a number of seconds. To try it, `taskpolicy -b npx playwright test --workers 2` uses only a Mac's slow cores.
+- **Browser tests can't count on a quick computer.** The pipeline's draw without a graphics chip, and one can be three times slower than the next. Wait for something to be there, never for a number of seconds: `evaluateAll`, `innerText()` and `isVisible()` read what's there now and don't wait. To try it, `taskpolicy -b npx playwright test --workers 2` uses only a Mac's slow cores.
 - **Give loops in tests a limit.** Broken code may never reach the end of a round, and a test that hangs gets no credit.
 
 ## Using the engine
