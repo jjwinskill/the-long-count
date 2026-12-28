@@ -100,9 +100,12 @@ export function percent(measured: Measured, digits = 1): string {
   return `${show(measured, digits, 100)}%`;
 }
 
-/** How often something happened. If that's never or always, a margin would claim too much. */
+/** How often something happened. "0.0 ± 0.0%" would claim too much, so that becomes "2 in 20,000". */
 export function chance(times: number, tries: number, digits = 1): string {
-  if (times === 0 || times === tries) return `${number(times)} in ${number(tries)}`;
+  const rounded = number((100 * times) / tries, digits);
+  if (rounded === number(0, digits) || rounded === number(100, digits)) {
+    return `${number(times)} in ${number(tries)}`;
+  }
   return percent(share(times, tries), digits);
 }
 

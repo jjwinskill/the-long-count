@@ -31,6 +31,7 @@ Every number here comes from [simulation-results.md](research/simulation-results
 |---|---|
 | A margin of error is two standard errors, so the truth is inside it 19 times out of 20 | The usual choice, and stricter than the one in earlier sessions' quick runs |
 | "Typical length" means the middle try. The average and the share of long ones are reported beside it | A few very long tries pull the average up |
+| On a simulated report card, an insurance answer counts as a play | It's one of the five count-based plays. Session 8 decides it for the real one |
 | The simulator's player misses each card with the same chance, and everyone else at the table plays the chart for the smallest bet | Simple enough to explain. Real mistakes come in clumps |
 
 ## Orchestrator, after session 3, 2026-12-28

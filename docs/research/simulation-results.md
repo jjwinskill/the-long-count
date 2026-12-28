@@ -62,7 +62,7 @@ What it costs to learn one chart for all three towns, with both charts dealt the
 
 ## What each town is worth
 
-Dealt as in the game, to the cut card, with the chart the game teaches. The bet table is the one for that town: by the running count in Hot Springs, and by the true count after that.
+Wins are in smallest bets. Dealt as in the game, to the cut card, with the chart the game teaches. The bet table is the one for that town: by the running count in Hot Springs, and by the true count after that.
 
 `npm run simulate towns -- --write`
 
@@ -81,6 +81,10 @@ Dealt as in the game, to the cut card, with the chart the game teaches. The bet 
 | Las Vegas | 4 | 9.9 | -0.37 ± 0.05% | -0.37 ± 0.05 | 1.11 ± 0.13 | 1.51 ± 0.13 |
 
 <!-- end of towns -->
+
+- **With the chart alone nobody wins** in any town. The bet table is what turns it around, and the count-based plays add about half as much again.
+- **Other players** take rounds away from each shoe, but what a player wins per 100 hands stays about the same. The exception is one deck with four others, which no level has. There it's a little less, because only two rounds come out of a deck.
+- **The house does better here than after a full shuffle**, most of all at one deck: 0.22% instead of about 0.06% with the same chart. Dealing to a cut card favors the house a little, and the published figure for that at one deck is 0.17%.
 
 ## What each count is worth
 
@@ -374,7 +378,7 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 
 ## Players who are missing a skill
 
-20,000 visits to each level, graded by the game. The running count is asked for before every hand here, which is more often than in the game. Insurance is graded apart from the plays.
+20,000 visits to each level, asked and graded as the design says. Counts are asked for at the level's own pace, and always before a shuffle from level 4. From level 6, it's the true count when dividing changes the answer. After a wrong answer the player has seen the cards again, and carries on from the right count. An insurance answer counts as a play.
 
 `npm run simulate missing-skills -- --write`
 
@@ -411,10 +415,11 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 <!-- end of missing-skills -->
 
 - **Never raising the bet** still passes levels 6 and 7 one time in three.
-- **Never dividing** always passes levels 6 and 7, if only bets and plays show it.
-- **The chart alone** passes levels 8 and 9 more than half the time.
+- **Never dividing** nearly always passes levels 6 and 7, even though every true count is wrong. They come up too rarely there to matter among the other checks. From level 8 it never passes.
+- **The chart alone** passes levels 8 and 9 nearly half the time.
+- **Counting has to be close to perfect.** Missing one card in 100 passes level 4 four times in five, level 6 one time in six, and level 9 one time in a hundred.
 
-Sessions 6 and 8 each have a box to close these gaps.
+Sessions 6 and 8 each have a box to close the first three gaps.
 
 ## How it was done
 

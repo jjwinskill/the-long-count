@@ -338,10 +338,10 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 - **Broke:** in `tools/simulator/studies/bet-tables.ts`, removed the line that says "Never".
 - **Saw:** 10 thousand hands for a player who loses.
 
-### `tools/simulator/studies.test.ts` how often something happened > has a margin, except when it never or always did
+### `tools/simulator/studies.test.ts` how often something happened > has a margin, except when it almost never or almost always did
 
 - **Broke:** in `tools/simulator/study.ts`, only made an exception for never.
-- **Saw:** "100.0 ± 0.0%", where "4,000 in 4,000" was expected.
+- **Saw:** "100.0 ± 0.0%", where "3,999 in 4,000" and "4,000 in 4,000" were expected.
 
 ### `tools/simulator/studies.test.ts` the page of results > gets a study's tables in that study's place, and nothing else changes
 

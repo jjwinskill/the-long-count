@@ -78,11 +78,14 @@ describe('hands until skill beats luck', () => {
 });
 
 describe('how often something happened', () => {
-  test('has a margin, except when it never or always did', () => {
-    expect([chance(0, 4_000), chance(4_000, 4_000), chance(400, 1_600)]).toEqual([
+  test('has a margin, except when it almost never or almost always did', () => {
+    const chances = [0, 1, 1_000, 3_999, 4_000].map((times) => chance(times, 4_000));
+    expect(chances).toEqual([
       '0 in 4,000',
+      '1 in 4,000',
+      '25.0 ± 1.4%',
+      '3,999 in 4,000',
       '4,000 in 4,000',
-      '25.0 ± 2.2%',
     ]);
   });
 });
