@@ -413,8 +413,13 @@ describe('going quiet', () => {
     sound.set({ muted: true });
     await begin();
     sound.hold('table', true);
+    // Nothing has been downloaded yet, and that takes a moment.
+    const chips = RECORDINGS.map(({ file }) => file).filter((file) => file.startsWith('chip-l'));
+    for (const file of chips) audio.slow.add(file);
     sound.set({ muted: false });
     sound.sample('table');
+    await settled();
+    for (const file of chips) audio.arrive(file);
     await settled();
     expect(audio.files).toHaveLength(1);
     expect(audio.played[0]!.volume()).toBeGreaterThan(0);
