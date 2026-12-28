@@ -173,7 +173,7 @@ export class Sound {
 
   /** Lets one kind be heard for a moment while everything is on hold, for setting its volume. */
   sample(kind: Kind): void {
-    if (this.#volumes.muted || !this.#context) return;
+    if (this.#volumes.muted || this.#holds.has(HIDDEN) || !this.#context) return;
     clearTimeout(this.#sampled);
     this.#sampled = setTimeout(() => {
       this.#sampling = null;

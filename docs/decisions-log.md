@@ -4,6 +4,42 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 13: sound, 2026-12-28
+
+Nobody has heard any of this yet. It was chosen by its description and measured, so everything here waits for a pair of ears. The page at `?sounds` plays each recording by itself, and taking one out is one line.
+
+**What's heard**
+
+| Call | Why |
+|---|---|
+| **Cards:** a swipe out of a dealer's shoe when one leaves, a drop onto other cards when it lands, a flick when the face-down card turns, two riffles for a shuffle. **Chips:** one clay chip onto another for a bet, a handful for a payout. Each has three to six recordings, and never the same one twice in a row | Real cards and chips, and never a machine repeating itself |
+| **Earl's kitchen** is an old fridge and a faint clock. **The club** is a few people murmuring over glasses. **Reno** is a crowd around mechanical slot machines, from old Hollywood film. **A table on the Strip** is a big casino crowd, from the same place. **Calloway's** is a large, hushed room. Behind the club and out on the Strip there's distant traffic, and the drive out of town is a car | Each says where we are, and Reno's machines have wheels and not beeps |
+| **The jazz** is guitar and double bass in the kitchen and the club, a guitar trio in Reno and on the Strip, and a saxophone ballad at Calloway's | They were the sparsest that could be found. All are by the people who play them, so the tunes are free as well |
+| A tune plays once, then the band rests for 50 seconds. The first one waits three seconds | Music that never stops is hard to count by |
+| Rooms and music are made to sound further away. At the usual volumes a card landing is 8 to 16 decibels louder than both together, and one sliding 9 to 11 | When in doubt, less |
+| A black picture in a scene is silent | It's where the beating happens. The quiet says more |
+| The title and the drive out of town have the kitchen's tune | It ends where it began |
+
+**What isn't**
+
+| Call | Why |
+|---|---|
+| The dealer looking for blackjack is silent, winning sounds like losing, and a count check has no sound at all | Sound gives nothing away, and never says it first |
+| Buttons don't click | Only what's on the table makes a noise |
+| No modern café or bar | Music might be playing in the background, and that has owners |
+
+**How it's set**
+
+| Call | Why |
+|---|---|
+| Mute is under the settings button, in the top right corner of the table, and Q on a keyboard. In a scene it's in the top left | It has to be one tap away. M was taken |
+| To make room for it on a phone, the advice plate and the Double and Split buttons got a bit less high. They're still 57 pixels at the usual size, and 44 on the smallest phones | There was no other free corner. A split hand reaches into the one beside the settings |
+| Opening the settings quiets everything, and moving a volume lets that one be heard for a moment | Otherwise nobody could hear what they're setting |
+| Volumes go from 0 to 10 and start at 7. They and mute are remembered apart from the saved game | There's room to go up, and starting over doesn't bring the sound back |
+| Somebody who has muted the game doesn't download any of the sound | It's 4 MB that they don't want |
+| ShareAlike licenses aren't allowed by the check | They'd ask something of the whole game. That takes a decision first |
+| Sites that ask automated visitors to stay away were left alone, even where the sounds were free. That's Freesound, OpenGameArt, Kenney and BigSoundBank. Freesound's sounds came from collections that its own university gives to everybody | It's their site |
+
 ## Orchestrator, after sessions 6 and 9, 2026-12-28
 
 | Call | Why |

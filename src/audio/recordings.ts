@@ -60,34 +60,34 @@ export const RECORDINGS: readonly Recording[] = [
 
 /** When each sound at the table is heard, for the list at `?sounds`, and how loud it is. */
 export const SOUNDS = {
-  'card slides': { when: 'A card leaves the shoe', volume: 0.2 },
-  'card lands': { when: 'A card lands on the felt', volume: 0.5 },
-  'card turns': { when: 'The dealer starts to turn over the face-down card', volume: 0.32 },
-  'cards gathered': { when: 'The dealer sweeps up the cards after a round', volume: 0.18 },
-  riffle: { when: 'The dealer shuffles. It’s heard twice', volume: 0.25 },
-  'deck down': { when: 'The shuffled cards go into the shoe', volume: 0.25 },
-  'chip lands': { when: 'A bet goes down', volume: 0.4 },
-  'chips spill': { when: 'Chips are paid out, or taken away', volume: 0.22 },
+  'card slides': { when: 'A card leaves the shoe', volume: 0.3 },
+  'card lands': { when: 'A card lands on the felt', volume: 0.7 },
+  'card turns': { when: 'The dealer starts to turn over the face-down card', volume: 0.45 },
+  'cards gathered': { when: 'The dealer sweeps up the cards after a round', volume: 0.28 },
+  riffle: { when: 'The dealer shuffles. It’s heard twice', volume: 0.35 },
+  'deck down': { when: 'The shuffled cards go into the shoe', volume: 0.35 },
+  'chip lands': { when: 'A bet goes down', volume: 0.56 },
+  'chips spill': { when: 'Chips are paid out, or taken away', volume: 0.32 },
 } as const satisfies Record<string, { when: string; volume: number }>;
 export type SoundName = keyof typeof SOUNDS;
 
 export const ROOMS = {
-  kitchen: { when: 'Earl’s kitchen', volume: 0.22 },
-  club: { when: 'The club in Hot Springs', volume: 0.3 },
-  street: { when: 'Behind the club, and out on the Strip', volume: 0.22 },
-  reno: { when: 'The casino in Reno', volume: 0.36 },
-  casino: { when: 'At a table on the Las Vegas Strip', volume: 0.32 },
-  calloways: { when: 'Calloway’s casino', volume: 0.28 },
-  road: { when: 'The drive out of town', volume: 0.25 },
+  kitchen: { when: 'Earl’s kitchen', volume: 0.18 },
+  club: { when: 'The club in Hot Springs', volume: 0.16 },
+  street: { when: 'Behind the club, and out on the Strip', volume: 0.14 },
+  reno: { when: 'The casino in Reno', volume: 0.18 },
+  casino: { when: 'At a table on the Las Vegas Strip', volume: 0.16 },
+  calloways: { when: 'Calloway’s casino', volume: 0.14 },
+  road: { when: 'The drive out of town', volume: 0.17 },
 } as const satisfies Record<string, { when: string; volume: number }>;
 export type RoomName = keyof typeof ROOMS;
 
 export const TUNES = {
-  'guitar and bass': { when: 'The title, Earl’s kitchen, and the drive out of town', volume: 0.3 },
-  'busy guitar and bass': { when: 'The club in Hot Springs', volume: 0.26 },
-  'medium trio': { when: 'The casino in Reno', volume: 0.26 },
-  'late trio': { when: 'The Las Vegas Strip', volume: 0.26 },
-  ballad: { when: 'Calloway’s casino', volume: 0.26 },
+  'guitar and bass': { when: 'The title, Earl’s kitchen, and the drive out of town', volume: 0.14 },
+  'busy guitar and bass': { when: 'The club in Hot Springs', volume: 0.12 },
+  'medium trio': { when: 'The casino in Reno', volume: 0.13 },
+  'late trio': { when: 'The Las Vegas Strip', volume: 0.13 },
+  ballad: { when: 'Calloway’s casino', volume: 0.13 },
 } as const satisfies Record<string, { when: string; volume: number }>;
 export type TuneName = keyof typeof TUNES;
 

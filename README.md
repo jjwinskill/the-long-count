@@ -39,4 +39,4 @@ There's no real money in this game. Counting cards gives a small edge over a ver
 
 ## License
 
-[MIT](LICENSE). The two typefaces keep their own open license, and are credited in [font-credits.md](docs/font-credits.md). Audio recordings, once added, will keep their own licenses and be credited.
+[MIT](LICENSE). The two typefaces keep their own open license, and are credited in [font-credits.md](docs/font-credits.md). The recordings in `public/sounds/` keep theirs too, and are credited in [audio-credits.md](docs/audio-credits.md).

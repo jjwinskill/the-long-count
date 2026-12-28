@@ -1,0 +1,287 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { RECORDINGS } from './recordings.ts';
+import { BEFORE_A_TUNE, BETWEEN_TUNES, HIDDEN, SAMPLE, type Sound } from './sound.ts';
+import { FakeAudio, settled } from './testing/fake-audio.ts';
+
+let audio: FakeAudio;
+let sound: Sound;
+beforeEach(() => {
+  vi.useFakeTimers();
+  audio = new FakeAudio();
+  sound = audio.sound();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+/** The first screen is up, the player has tapped, and the small sounds are here. */
+async function begin(): Promise<void> {
+  sound.load();
+  sound.wake();
+  await settled();
+}
+
+/** Lets time pass for the timers and for the sound. */
+async function pass(milliseconds: number): Promise<void> {
+  audio.now += milliseconds / 1000;
+  await vi.advanceTimersByTimeAsync(milliseconds);
+  await settled();
+}
+
+describe('before and after the first tap', () => {
+  test('nothing is opened and nothing plays until the player taps something', async () => {
+    sound.load();
+    sound.goTo('reno');
+    sound.play('card lands');
+    await pass(60_000);
+    expect(audio.opened).toBe(0);
+    expect(audio.files).toEqual([]);
+
+    sound.wake();
+    await settled();
+    expect(audio.opened).toBe(1);
+    // What was asked for before is left out. The room is where we are now.
+    expect(audio.files).toEqual(['room-reno']);
+    sound.wake();
+    await settled();
+    expect(audio.opened).toBe(1);
+  });
+
+  test('nothing is fetched before the first screen is up, and then the small sounds come first', async () => {
+    sound.wake();
+    sound.goTo('reno');
+    await settled();
+    expect(audio.fetched).toEqual([]);
+    audio.slow.add('riffle-1');
+    sound.load();
+    await settled();
+    const small = RECORDINGS.filter((one) => 'plays' in one).map(({ file }) => file);
+    // The room waits for the very last of them.
+    expect(audio.fetched).toEqual(small);
+    audio.arrive('riffle-1');
+    await settled();
+    expect(audio.fetched).toEqual([...small, 'room-reno']);
+    // The music is the biggest, and the last.
+    await pass(BEFORE_A_TUNE);
+    expect(audio.fetched.at(-1)).toBe('music-reno');
+  });
+
+  test('somebody who has muted the game downloads none of it, until they want to hear it', async () => {
+    sound.set({ muted: true });
+    await begin();
+    sound.goTo('reno');
+    await pass(60_000);
+    expect(audio.fetched).toEqual([]);
+    expect(audio.opened).toBe(0);
+    sound.set({ muted: false });
+    await settled();
+    expect(audio.files).toEqual(['room-reno']);
+  });
+});
+
+describe('a sound at the table', () => {
+  test('is never the same recording twice in a row, or quite the same speed', async () => {
+    await begin();
+    for (let turn = 0; turn < 40; turn++) sound.play('card lands');
+    expect(new Set(audio.files).size).toBeGreaterThan(3);
+    const twice = audio.played.filter(({ file }, at) => file === audio.played[at - 1]?.file);
+    expect(twice).toEqual([]);
+    expect(new Set(audio.played.map(({ rate }) => rate)).size).toBeGreaterThan(3);
+    for (const { rate } of audio.played) expect(Math.abs(rate - 1)).toBeLessThanOrEqual(0.04);
+  });
+
+  test('that can’t play right now is left out, and never comes later', async () => {
+    const quiet: [string, () => void, () => void][] = [
+      ['muted', () => sound.set({ muted: true }), () => sound.set({ muted: false })],
+      ['paused', () => sound.hold('table', true), () => sound.hold('table', false)],
+      ['in another tab', () => sound.hold(HIDDEN, true), () => sound.hold(HIDDEN, false)],
+      ['turned down', () => sound.set({ table: 0 }), () => sound.set({ table: 7 })],
+    ];
+    await begin();
+    const heard: string[] = [];
+    for (const [why, on, off] of quiet) {
+      on();
+      // At once, and also when everything has faded.
+      sound.play('card lands');
+      await pass(1_000);
+      sound.play('card lands');
+      if (audio.played.length > 0) heard.push(`while it’s ${why}`);
+      off();
+      await pass(1_000);
+      if (audio.played.length > 0) heard.push(`after it was ${why}`);
+      sound.play('card lands');
+      if (audio.played.length !== 1) heard.push(`nothing once it’s no longer ${why}`);
+      audio.played.length = 0;
+    }
+    expect(heard).toEqual([]);
+  });
+
+  test('can wait for its moment, and be cut short before that', async () => {
+    await begin();
+    audio.now = 5;
+    sound.play('riffle', { after: 700 });
+    const stop = sound.play('riffle', { after: 1_500 });
+    expect(audio.played.map(({ at }) => at)).toEqual([5.7, 6.5]);
+    stop();
+    expect(audio.played[0]!.stopped).toBeNull();
+    expect(audio.played[1]!.stopped).toBeLessThan(6.5);
+  });
+
+  test('that didn’t load is silence, and the others still play', async () => {
+    for (const { file } of RECORDINGS) {
+      if (file.startsWith('card-lands')) audio.missing.add(file);
+      if (file.startsWith('chip-lands') && file !== 'chip-lands-3') audio.broken.add(file);
+    }
+    audio.missing.add('room-reno').add('music-reno');
+    await begin();
+    sound.goTo('reno');
+    await pass(BEFORE_A_TUNE);
+    sound.play('card lands');
+    sound.play('chip lands');
+    sound.play('chip lands');
+    expect(audio.files).toEqual(['chip-lands-3', 'chip-lands-3']);
+  });
+});
+
+describe('a place', () => {
+  test('gives way to the next one, and carries on where it’s the same', async () => {
+    await begin();
+    sound.goTo('kitchen');
+    await pass(BEFORE_A_TUNE);
+    expect(audio.on).toEqual(['room-kitchen', 'music-kitchen']);
+    // The same kitchen with another calendar.
+    sound.goTo('kitchenInApril');
+    await pass(BEFORE_A_TUNE);
+    expect(audio.files).toEqual(['room-kitchen', 'music-kitchen']);
+    sound.goTo('club');
+    await settled();
+    expect(audio.on).toEqual(['room-club']);
+    // The old one takes its time to go.
+    expect(audio.played[0]!.stopped! - audio.now).toBeGreaterThan(1);
+    // A black screen is silent.
+    sound.goTo('dark');
+    await pass(BEFORE_A_TUNE);
+    expect(audio.on).toEqual([]);
+  });
+
+  test('that’s left before its room has loaded is never heard', async () => {
+    await begin();
+    audio.slow.add('room-club');
+    sound.goTo('kitchen');
+    sound.goTo('club');
+    await settled();
+    sound.goTo('reno');
+    await settled();
+    expect(audio.fetched).toContain('room-club');
+    audio.arrive('room-club');
+    await settled();
+    expect(audio.files).toEqual(['room-reno']);
+  });
+
+  test('has a room that goes around where the list says', async () => {
+    await begin();
+    sound.goTo('reno');
+    await settled();
+    const { loop } = RECORDINGS.find(({ file }) => file === 'room-reno') as { loop: number };
+    const [room] = audio.played;
+    // Exactly as long, or it would drift out of step with its own join.
+    expect(room!.loop!.end - room!.loop!.start).toBeCloseTo(loop, 6);
+    expect(room!.rate).toBe(1);
+  });
+
+  test('has music that comes, goes, and leaves a long rest before it comes again', async () => {
+    await begin();
+    sound.goTo('reno');
+    await settled();
+    const music = () => audio.played.filter(({ file }) => file.startsWith('music'));
+    expect(music()).toHaveLength(0);
+    await pass(BEFORE_A_TUNE);
+    expect(music()).toHaveLength(1);
+    await pass(98_000);
+    music()[0]!.end();
+    await pass(BETWEEN_TUNES - 100);
+    expect(music()).toHaveLength(1);
+    await pass(100);
+    expect(music()).toHaveLength(2);
+  });
+
+  test('starts no music while everything is on hold', async () => {
+    await begin();
+    sound.goTo('reno');
+    await settled();
+    sound.hold('table', true);
+    await pass(BEFORE_A_TUNE * 3);
+    expect(audio.on).toEqual(['room-reno']);
+    sound.hold('table', false);
+    await pass(BEFORE_A_TUNE);
+    expect(audio.on).toEqual(['room-reno', 'music-reno']);
+  });
+});
+
+describe('going quiet', () => {
+  test('stops everything where it is, and carries on from there', async () => {
+    await begin();
+    sound.goTo('reno');
+    await pass(BEFORE_A_TUNE);
+    const volumes = () => audio.played.map(({ volume }) => volume());
+    for (const on of [() => sound.hold('table', true), () => sound.set({ muted: true })]) {
+      on();
+      expect(volumes()).toEqual([0, 0]);
+      await pass(1_000);
+      expect(audio.state).toBe('suspended');
+    }
+    // Only one of the two reasons is gone.
+    sound.set({ muted: false });
+    await pass(1_000);
+    expect(audio.state).toBe('suspended');
+    sound.hold('table', false);
+    await pass(1_000);
+    expect(audio.state).toBe('running');
+    expect(Math.min(...volumes())).toBeGreaterThan(0);
+    // The same ones, and not from the beginning.
+    expect(audio.files).toEqual(['room-reno', 'music-reno']);
+  });
+
+  test('a new volume can be heard behind the settings for a moment, and only that kind', async () => {
+    await begin();
+    sound.goTo('reno');
+    await pass(BEFORE_A_TUNE);
+    sound.hold('table', true);
+    await pass(1_000);
+    const [room, music] = audio.played;
+    sound.sample('room');
+    await settled();
+    expect(audio.state).toBe('running');
+    expect(room!.volume()).toBeGreaterThan(0);
+    expect(music!.volume()).toBe(0);
+    await pass(SAMPLE + 1_000);
+    expect(audio.state).toBe('suspended');
+    // The table has nothing to be heard by itself, so it gets a chip.
+    sound.sample('table');
+    await settled();
+    expect(audio.files.at(-1)).toMatch(/^chip-lands/);
+    // Not for somebody who has muted it, or who isn't looking.
+    await pass(SAMPLE + 1_000);
+    for (const on of [() => sound.hold(HIDDEN, true), () => sound.set({ muted: true })]) {
+      on();
+      sound.sample('table');
+      await pass(100);
+    }
+    expect(audio.played).toHaveLength(3);
+    expect(audio.state).toBe('suspended');
+  });
+
+  test('each kind has a volume of its own', async () => {
+    await begin();
+    sound.goTo('reno');
+    await pass(BEFORE_A_TUNE);
+    const [room, music] = audio.played;
+    const before = [room!.volume(), music!.volume()];
+    sound.set({ music: 0 });
+    expect(music!.volume()).toBe(0);
+    expect(room!.volume()).toBe(before[0]);
+    sound.set({ music: 10, room: 2 });
+    expect(music!.volume()).toBeGreaterThan(before[1]!);
+    expect(room!.volume()).toBeLessThan(before[0]!);
+  });
+});
