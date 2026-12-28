@@ -251,7 +251,7 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 ### `tools/simulator/statistics.test.ts` a margin of error > holds the truth about 19 times in 20
 
 - **Broke:** two breaks, one at a time, in `tools/simulator/statistics.ts`. Made the margin one standard error instead of two. Then took the size of the first chunk for the usual size.
-- **Saw:** the truth was inside it 694 times in 1,000, then 814 times, where at least 922 was expected.
+- **Saw:** the truth was inside it 689 times in 1,000, then 814 times, where at least 922 was expected.
 
 ### `tools/simulator/statistics.test.ts` a margin of error > is right for a difference too, and far smaller when both had the same luck
 
