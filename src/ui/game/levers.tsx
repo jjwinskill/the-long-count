@@ -4,7 +4,7 @@ import { moneyText } from '../../table/words.ts';
 import { HOTKEYS, type ControlsProps } from './controls.tsx';
 import { Key } from './Key.tsx';
 import type { View } from './sitting.ts';
-import { LEVER_DETAILS, LEVER_NAMES, NOT_NOW_WORDS } from './pit-words.ts';
+import { HOLD_TO_READ, LEVER_DETAILS, LEVER_NAMES, NOT_NOW_WORDS } from './pit-words.ts';
 
 /** A door, a hand that stays down, a chip, and a glass with an umbrella. */
 const PICTURES: Readonly<Record<Lever, ReactNode>> = {
@@ -29,7 +29,7 @@ export function areUrgent({ heat }: View): boolean {
 export function hintAboutLevers({ heat, step }: View): string | null {
   if (!heat || heat.tried || step !== 'bet') return null;
   const needed = STAGES.indexOf(heat.stage) >= STAGES.indexOf('closer');
-  return needed ? 'Hold a button on the left to read what it does.' : null;
+  return needed ? HOLD_TO_READ : null;
 }
 
 /** What a player can do about the pit boss. One this table doesn't have isn't there at all. */

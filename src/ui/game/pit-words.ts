@@ -132,7 +132,7 @@ export type Happened =
 export const HAPPENED_WORDS: Readonly<Record<Happened, string>> = {
   jump: 'That was a big jump.',
   'jump again': 'Another big jump.',
-  winning: 'You’ve been lucky for a while.',
+  winning: 'You’ve been lucky a while.',
   leaving: 'You never stay for long.',
   known: '{boss} remembers you.',
   'sit out': 'You sit this one out.',
@@ -234,10 +234,13 @@ export const LEVER_NAMES: Readonly<Record<Lever, string>> = {
 /** What each one does, and what it costs. */
 export const LEVER_DETAILS: Readonly<Record<Lever, string>> = {
   'walk away': 'Leave with your cash. You lose this shoe.',
-  'sit out': 'Cools things, a bit less each time. Keep counting.',
-  tip: 'Cools things at once, and much less each time.',
-  drink: 'Cools things for four hands. A stranger talks to you.',
+  'sit out': 'Cools things. Less each time. Keep counting.',
+  tip: 'Cools things at once. Much less each time.',
+  drink: 'Cools things for four hands. A stranger talks.',
 };
+
+/** For somebody on a phone, who can't point at a button to read that. */
+export const HOLD_TO_READ = 'Hold a button on the left to read about it.';
 
 /** Why one of them can't be used now. */
 export type NotNow =

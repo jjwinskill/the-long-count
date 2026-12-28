@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { STAGES, type Stage } from '../src/heat/heat.ts';
 import { DESKTOP, fit, PHONE } from '../src/table/layout.ts';
-import { CHATTER, LEVER_DETAILS } from '../src/ui/game/pit-words.ts';
+import { CHATTER, HOLD_TO_READ, LEVER_DETAILS, NOT_NOW_WORDS } from '../src/ui/game/pit-words.ts';
 import { everythingSaid } from '../src/ui/game/testing/everything-said.ts';
 import { button, cards, isPhone, press, sitDown } from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
@@ -172,7 +172,7 @@ test('the last warning has a picture of its own, and points at the levers until 
   await page.addStyleTag({ content: '.pit-words { visibility: visible !important }' });
   await screenshot(page, info, 'heat-last-warning');
   // On a desktop pointing at one explains it. On a phone somebody has to say so.
-  const hint = page.getByText('Hold a button on the left to read what it does.');
+  const hint = page.getByText(HOLD_TO_READ);
   await expect(hint).toHaveCount(isPhone(page) ? 1 : 0);
   await use(page, /^Tip/, 't');
   await use(page, /^Drink/, 'k');
@@ -235,6 +235,10 @@ test('the pit boss has a place of their own in every window, and all of their wo
     ...CHATTER.map((line) => `“${line}”`),
   ];
   await sitDown(page, '?others=4&checks=never&seed=3&heat=closer');
+  // Letters aren't equally wide on every kind of computer, so everything has to fit with some to spare.
+  await page.addStyleTag({
+    content: '.pit-words, .note, .lever-note { letter-spacing: 0.02em !important }',
+  });
   for (const window of windows) {
     await page.setViewportSize(window);
     await expect(page.locator('canvas').first()).toHaveCSS('width', `${window.width}px`);
@@ -257,19 +261,22 @@ test('the pit boss has a place of their own in every window, and all of their wo
 
     // What a lever does is explained somewhere else, and has to be there in full too.
     const explained = page.locator(isPhone(page) ? '.note' : '.lever-note');
-    const tooLow = await explained.evaluate((place, texts) => {
-      const [before, bar] = [place.textContent, document.querySelector('.levers .key')!];
-      const wrong = texts.filter((text) => {
-        place.textContent = text;
-        const { top, bottom } = place.getBoundingClientRect();
-        const most = place.matches('.note')
-          ? document.documentElement.clientHeight
-          : bar.getBoundingClientRect().top;
-        return bottom > most + 0.5 || top < 0;
-      });
-      place.textContent = before;
-      return wrong;
-    }, Object.values(LEVER_DETAILS));
+    const tooLow = await explained.evaluate(
+      (place, texts) => {
+        const [before, bar] = [place.textContent, document.querySelector('.levers .key')!];
+        const wrong = texts.filter((text) => {
+          place.textContent = text;
+          const { top, bottom } = place.getBoundingClientRect();
+          const most = place.matches('.note')
+            ? document.documentElement.clientHeight
+            : bar.getBoundingClientRect().top;
+          return bottom > most + 0.5 || top < 0;
+        });
+        place.textContent = before;
+        return wrong;
+      },
+      [...Object.values(LEVER_DETAILS), ...Object.values(NOT_NOW_WORDS), HOLD_TO_READ],
+    );
     expect([window.width, window.height, ...tooLow]).toEqual([window.width, window.height]);
 
     const [pit, ...buttons] = await page.locator('.pit, .key').evaluateAll((all) =>
