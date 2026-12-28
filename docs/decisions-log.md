@@ -4,6 +4,15 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after session 1, 2026-12-27
+
+| Call | Why |
+|---|---|
+| Session 1 merged with one box open, the live address, which was checked right after | GitHub Pages only publishes from `main`, so nothing could be there before the merge |
+| `main` has no protection rule on GitHub | It would also block the plan updates that go straight to `main`. The orchestrator's own rule is what stops a red merge |
+| Session 14 also tests in WebKit | iPhones use it, and the phone comes first. Everything until then is tested in Chromium |
+| Sessions 2 and 8 gained a build line each, and sessions 14 and 19 name the full proof command | Things session 1 found out that later sessions need |
+
 ## Session 1: project skeleton, 2026-12-27
 
 | Call | Why |

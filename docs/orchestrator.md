@@ -32,7 +32,7 @@ Carry on with the build.
 4. **Wait.** End the turn. The app continues the orchestrator when the session finishes. Don't poll.
 5. **Check** it (next section). Set its row to checking.
 6. **Send back** what failed, to the same session, naming the exact box and what was seen. Count each round.
-7. **Merge** with a squash merge once every box is verified. Never merge with a red or missing pipeline.
+7. **Merge** with a squash merge once every box is verified. Never merge with a red or missing pipeline. GitHub won't stop you: `main` has no protection rule, so that plan updates can be pushed. A box about a live address can only be proven after the merge, so check it then, before recording the session as done.
 8. **Record** it: check the boxes in `plan.md`, set the row to done, link the pull request, and add a short entry to `docs/build-journal.md`. Commit this to `main`.
 9. **Archive** the session, after confirming its work is merged and its worktree has nothing left to keep.
 10. **Look ahead.** Did this session change anything for later ones? Add work, reorder it, or edit later checklists, and log why in `decisions-log.md`. Boxes can be added or made clearer. Never remove or loosen one to get past it.
@@ -44,7 +44,7 @@ A session's report is a claim. Check the work itself:
 
 - Check out the branch in a clean worktree and run `npm run check`, `npm run e2e` and `npm run prove`.
 - Go through both checklists box by box, and find the evidence for each. No evidence means not checked.
-- Pick two tests from the break log, repeat their breaks, and confirm they fail as described.
+- Pick two tests from the break log, repeat their breaks, and confirm they fail as described. Give each break its own copy of the worktree (`cp -Rc` is instant on a Mac), so they can run side by side.
 - Open the game and look at anything visible, in both layouts.
 - Read the change for work outside the session's scope, removed tests, and loosened checks.
 

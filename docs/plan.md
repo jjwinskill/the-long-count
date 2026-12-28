@@ -11,8 +11,8 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | # | Session | Needs | State | Pull request |
 |---|---|---|---|---|
 | | **Phase 0: foundation** | | | |
-| 1 | Project skeleton and test proof | | checking | [#1](https://github.com/jjwinskill/the-long-count/pull/1) |
-| 2 | Blackjack engine | 1 | waiting | |
+| 1 | Project skeleton and test proof | | done | [#1](https://github.com/jjwinskill/the-long-count/pull/1) |
+| 2 | Blackjack engine | 1 | building | |
 | 3 | Counting, strategy and grading | 2 | waiting | |
 | 4 | Simulator and the game's numbers | 3 | waiting | |
 | | **Phase 1: prototype** | | | |
@@ -69,10 +69,10 @@ The first four folders are the **core**: no browser code, and covered by automat
 
 ## Shared checklist
 
-Every session, on top of its own list:
+Every session, on top of its own list. These boxes stay empty here, because each session's pull request carries its own checked copy:
 
 - [ ] The feature was built, then tested, then broken on purpose, in that order
-- [ ] Every new test has been seen to fail: `npm run prove` passes for core code, and each browser test has an entry in `docs/break-log.md`
+- [ ] Every new test has been seen to fail: `npm run prove` passes for core code, and every other test has an entry in `docs/break-log.md`
 - [ ] Tests that aren't about chance use mocks or a stacked shoe. Tests that are about chance use a fixed seed
 - [ ] The full test run passes twice in a row with identical results
 - [ ] `npm run check` passes: types, lint, formatting, unit tests, build
@@ -99,13 +99,13 @@ Every session, on top of its own list:
 - Pull request template with the report headings, and an empty `docs/break-log.md` with its format explained
 
 **Checklist**
-- [ ] The page opens from the GitHub Pages address, on a phone-sized and a desktop-sized window
-- [ ] `npm run prove` passes on a small sample module with useful tests
-- [ ] Adding a test that asserts nothing useful makes `npm run prove` fail and name that test. The proof is in the report, then the bad test is removed
-- [ ] The Stryker report from the Vitest runner lists every test that caught each break. If it doesn't, another way to get this was found and written up as an ADR
-- [ ] A forbidden import, such as `engine` importing `ui`, fails lint
-- [ ] A failing test blocks the pipeline, shown on a throwaway pull request that was then closed
-- [ ] Pages asks search engines not to list it, and there is no robots.txt
+- [x] The page opens from the GitHub Pages address, on a phone-sized and a desktop-sized window
+- [x] `npm run prove` passes on a small sample module with useful tests
+- [x] Adding a test that asserts nothing useful makes `npm run prove` fail and name that test. The proof is in the report, then the bad test is removed
+- [x] The Stryker report from the Vitest runner lists every test that caught each break. If it doesn't, another way to get this was found and written up as an ADR
+- [x] A forbidden import, such as `engine` importing `ui`, fails lint
+- [x] A failing test blocks the pipeline, shown on a throwaway pull request that was then closed
+- [x] Pages asks search engines not to list it, and there is no robots.txt
 
 ### Session 2: Blackjack engine
 
@@ -116,6 +116,7 @@ Every session, on top of its own list:
 - Rule sets for the three towns, plus the options Free Play needs, including 6 to 5
 - The cut card, burn card, reshuffle, and an early shuffle that can be asked for
 - Events for every card revealed, in order, so counting and replay can follow
+- One definition of a card's rank, in the engine. The sample module from session 1, `src/counting/hi-lo.ts`, then uses it instead of its own
 
 **Checklist**
 - [ ] A stacked-shoe test for each: blackjack, both have blackjack, bust, push, double, split, split to four hands, split aces, insurance won and lost, dealer soft 17 under both rules
@@ -224,7 +225,7 @@ Every session, on top of its own list:
 **Build**
 - Level flow: lesson, table, report card, montage, next level
 - Passing, failing and bringing an aid back; minimum cash; restarting; going broke and Earl's stakes
-- Saving in the browser, with a version number so later updates don't lose progress
+- Saving in the browser, with a version number so later updates don't lose progress. Core code can't reach the browser's storage, so it's handed somewhere to save
 
 **Checklist**
 - [ ] Each pass mark is tested just below and just at the line
@@ -316,8 +317,9 @@ Every session, on top of its own list:
 
 **Checklist**
 - [ ] A full playthrough in both layouts, with every problem fixed or logged
-- [ ] The full `npm run prove` run passes on all core code
+- [ ] The full proof, `npm run prove:all`, passes on all core code
 - [ ] An automated accessibility check finds nothing serious on any screen
+- [ ] The browser tests also pass in WebKit, the engine behind Safari on an iPhone, because every earlier session tested in Chromium only
 - [ ] The first screen is ready in under 3 seconds on a simulated mid-range phone
 - [ ] The site builds this repository at a pinned commit and serves it at `/skill/the-long-count/`, following the site's own instructions for Mahjitos
 - [ ] The live page still tells search engines not to list it, and the game isn't named in any robots.txt
@@ -384,7 +386,7 @@ Every session, on top of its own list:
 - [ ] A complete playthrough in both layouts, from name to credits
 - [ ] The Story takes about 3 hours, estimated from hand counts and dealing speed
 - [ ] Every Story line was reread for tone, period and continuity
-- [ ] The full `npm run prove` run passes on all core code
+- [ ] The full proof, `npm run prove:all`, passes on all core code
 - [ ] Every entry in `docs/decisions-log.md` is up to date for the owner's veto
 - [ ] The complete game is live on joshua.win, and the release checks from session 14 pass again
 
