@@ -151,12 +151,25 @@ Every lesson follows **why, show, try**, for people with very short attention sp
 | 10 | $10,000 | $200,000 | | |
 
 - **At the table**, wins and losses are real and stay with the player.
-- **After a pass**, a montage covers weeks of play. The grades set how much it pays. A pass always reaches the next minimum, and top grades go well past it.
+- **After a pass**, a montage covers weeks of play, and the grades set what it pays. A bare pass, with every grade exactly on its line, earns the step from this level's minimum cash to the next one's. Top grades, all at 100%, earn twice that. In between, it goes by how far each grade is from its pass mark to 100%, averaged over the grades that count at that level.
+- **A pass always reaches the next minimum.** If a bad night at the table leaves the player short of it, the montage makes up the difference.
 - **Going broke** brings a short scene and a small stake from Earl, added to what the player owes him. The player settles up with Earl at the end.
 - **Restarting** a level gives the player its minimum cash.
-- **The Finale** opens with a montage that takes the player from $200,000 to $750,000. The last night is played live for the final $250,000. It can be retried freely, and needs the money and passing grades.
+- **The Finale** opens with a montage that takes the player from $200,000 to $750,000. Everyone sits down with exactly $750,000, and anything they had above $200,000 is added to what they leave with. The last night is played live for the final $250,000. It can be retried freely, and needs the money and passing grades.
+- **How to bet on the last night** (draft): Earl tells the player not to stop at 8. At a true count of +5 or higher, bet 16 times the smallest bet. It's advice in a scene, not an aid, and any right bet still counts as right.
 
-Rough simulation of the last night, to be redone in session 4 with the real engine: following the bet table reaches the money about 73% of the time in around 200 hands. Waiting for +3 and then betting big gets there about 68% of the time in around 40. Ignoring the count and betting big works about 66% of the time, which is why grades count too.
+**The last night, played out** with the real engine, 40,000 times each. More is in [simulation-results.md](research/simulation-results.md):
+
+| How the player bets | Reaches the money | Hands it takes, in the middle try |
+|---|---|---|
+| Earl's advice: 2, 4, 8, then 16 at +5 | 73% | 90 |
+| The bet table: 2, 4, then 8 | 76% | 159 |
+| Only ever 2 at a good count | 75% | 591 |
+| Waits for +3, then bets 20 | 69% | 41 |
+| 8 at every count, ignoring it | 69% | 20 |
+| Everything they have at a good count | 48% | 9 |
+
+Ignoring the count works nearly as often, which is why the grades count too.
 
 ## Heat
 

@@ -173,7 +173,7 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 - **Broke:** two breaks, one at a time, in `tools/simulator/game.ts`. After a shuffle in mid-round, started counting from the second card (`#counted = 1`). Then removed `end -= 1`, so that the face-down card was counted at once.
 - **Saw:** the count was wrong 621 times, then 4,449 times, where 0 was expected.
 
-### `tools/simulator/game.test.ts` a simulated player > who does everything right gets full marks from the game, at every level
+### `tools/simulator/game.test.ts` a simulated player > who does everything right is graded right every time, at every level
 
 - **Broke:** two breaks, one at a time, in `tools/simulator/player.ts`. Read whole decks by rounding up (`Math.ceil`). Then taught the count-based plays from level 9 instead of 8.
 - **Saw:** first 60 wrong bets at level 6. Then 70 wrong plays and 27 wrong insurance answers at level 8.

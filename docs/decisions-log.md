@@ -4,6 +4,35 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 4: simulator and the game's numbers, 2026-12-28
+
+Every number here comes from [simulation-results.md](research/simulation-results.md).
+
+**Bets**
+
+| Call | Why |
+|---|---|
+| The four-step bet table from decision 30 stays: 1, then 2 at +2, 4 at +3 and 8 at +4 | Five others were tried at four decks. The ones that win more also go broke more often with level 9's $20,000. The closest, 2, 4, 6, 8, 10, 12, wins 17% more and goes broke in 9.6% of long runs instead of 8.5%. The rule for choosing was written down before the first run |
+| The level 5 table from decision 56 stays too | It wins $6.70 more per 100 hands than flat bets |
+| On the last night, Earl's advice is to bet 16 at a true count of +5 or higher | By the bet table alone, four tries in ten last more than 200 hands. With this the middle try takes 90 instead of 159, and it still reaches the money 73% of the time instead of 76%. It's a line in a scene, not an aid or a rule. All of decision 48's amounts stay |
+
+**Money**
+
+| Call | Why |
+|---|---|
+| The minimum cash for each level stays as drafted | A careful player goes broke in about 1 visit in 360 at level 6, and never did in 100,000 visits to any other level |
+| A montage pays the step from this level's minimum to the next one's for a bare pass, and twice that for top grades. In between it goes by how far each grade is from its pass mark to 100%, averaged | Easy to say on a report card, and it follows the owner's amounts. After level 6 that's $3,000 to $6,000 |
+| If that isn't enough to reach the next minimum, the montage makes up the difference | Decision 47 says a pass always reaches it, and a bad night can cost $1,000 at level 6 |
+| Everyone sits down on the last night with exactly $750,000. Whatever they had above $200,000 is added to what they leave with | Decision 48 fixes both amounts, and a player with top grades arrives with about $400,000 |
+
+**The simulator**
+
+| Call | Why |
+|---|---|
+| A margin of error is two standard errors, so the truth is inside it 19 times out of 20 | The usual choice, and stricter than the one in earlier sessions' quick runs |
+| "Typical length" means the middle try. The average and the share of long ones are reported beside it | A few very long tries pull the average up |
+| The simulator's player misses each card with the same chance, and everyone else at the table plays the chart for the smallest bet | Simple enough to explain. Real mistakes come in clumps |
+
 ## Orchestrator, after session 3, 2026-12-28
 
 | Call | Why |

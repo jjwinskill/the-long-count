@@ -52,12 +52,19 @@ describe('the levels', () => {
         .split(`## ${section}\n`)[1]!
         .split('\n## ')[0]!
         .split('\n')
-        .filter((line) => /^\| \d/.test(line))
+        .filter((line) => /^\| \d+( and \d+)? \|/.test(line))
         .map((line) => line.split('|').map((cell) => cell.trim()));
     const played = rows('Levels').map(([, level, , decks, , others]) => [level, decks, others]);
     expect(played.slice(2, 9)).toEqual(
       LEVELS.map(({ level, rules, others }) => [level, rules.decks, others].map(String)),
     );
+    // "1 hand in 3 in level 6, 1 in 4 in levels 7 and 8" and so on, in the section on count checks.
+    const asks = design.split('- **How often')[1]!.split('\n')[0]!;
+    expect(asks).toContain('every hand in levels 2 to 4; every other hand in level 5');
+    expect(asks).toContain(
+      '1 hand in 3 in level 6, 1 in 4 in levels 7 and 8, and 1 in 5 from level 9',
+    );
+    expect(LEVELS.map(({ countCheckEvery }) => countCheckEvery)).toEqual([1, 1, 2, 3, 4, 4, 5]);
     const money = (cents: number) => `$${(cents / 100).toLocaleString('en-US')}`;
     const paid = rows('Money').map((cells) => cells.slice(1, 6));
     expect(paid.slice(1)).toEqual([

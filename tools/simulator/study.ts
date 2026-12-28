@@ -1,6 +1,6 @@
 import type { Cents } from '../../src/engine/money.ts';
 import type { Crew } from './crew.ts';
-import type { Measured } from './statistics.ts';
+import { share, type Measured } from './statistics.ts';
 import type { ClimbsOptions, GradedOptions, RoundsOptions, TriesOptions } from './tasks.ts';
 import type { Climb, Rounds, Tries } from './tasks.ts';
 import type { Grades } from './grades.ts';
@@ -98,6 +98,12 @@ export function showGain(measured: Measured, digits: number, times = 1): string 
 
 export function percent(measured: Measured, digits = 1): string {
   return `${show(measured, digits, 100)}%`;
+}
+
+/** How often something happened. If that's never or always, a margin would claim too much. */
+export function chance(times: number, tries: number, digits = 1): string {
+  if (times === 0 || times === tries) return `${number(times)} in ${number(tries)}`;
+  return percent(share(times, tries), digits);
 }
 
 export function money(cents: Cents): string {

@@ -7,7 +7,7 @@ import { dollars } from '../../src/engine/money.ts';
 import { HOT_SPRINGS, LAS_VEGAS, RENO } from '../../src/engine/rules.ts';
 import { seededRandom } from '../../src/engine/shuffle.ts';
 import { ENDLESS, PLAYER, SimulatedGame, shuffleTop, type Watch } from './game.ts';
-import { gradeAll } from './grades.ts';
+import { gradeAll, gradesOf } from './grades.ts';
 import { findLevel } from './levels.ts';
 import { FLAT, PERFECT, taughtBy, type Skill } from './player.ts';
 import type { TableEvent } from '../../src/engine/events.ts';
@@ -43,29 +43,36 @@ describe('a simulated player', () => {
     expect(ranOut).toBeGreaterThan(300);
   });
 
-  test('who does everything right gets full marks from the game, at every level', () => {
+  test('who does everything right is graded right every time, at every level', () => {
     for (const level of [3, 4, 5, 6, 7, 8, 9]) {
-      const { counts, bets, plays, insurance } = report(level, {});
-      const wrong = [counts, bets, plays, insurance].map(({ asked, right }) => asked - right);
-      expect([level, ...wrong]).toEqual([level, 0, 0, 0, 0]);
-      expect(Math.min(plays.asked, counts.asked, insurance.asked)).toBeGreaterThan(60);
-      expect(bets.asked).toBe(level < 5 ? 0 : counts.asked);
+      const { runningCounts, trueCounts, bets, plays, insurance } = report(level, {});
+      const all = [runningCounts, trueCounts, bets, plays, insurance];
+      expect([level, ...all.map(({ asked, right }) => asked - right)]).toEqual([
+        level,
+        ...all.map(() => 0),
+      ]);
+      expect(Math.min(plays.asked, runningCounts.asked, insurance.asked)).toBeGreaterThan(60);
+      expect(bets.asked).toBe(level < 5 ? 0 : 3_000);
+      expect(trueCounts.asked > 0).toBe(level >= 6);
     }
   });
 
   test('who lacks one skill loses marks for that one and no other', () => {
     const lost = (level: number, missing: Partial<Skill>) => {
-      const { counts, bets, plays, insurance } = report(level, missing);
-      const some = { counts, bets, plays, insurance };
-      return Object.entries(some).flatMap(([name, { asked, right }]) =>
-        right < asked ? [name] : [],
-      );
+      const lines = Object.entries(report(level, missing));
+      return lines.flatMap(([name, { asked, right }]) => (right < asked ? [name] : []));
     };
     expect(lost(9, { bets: FLAT })).toEqual(['bets']);
     expect(lost(9, { plays: 'chart' })).toEqual(['plays', 'insurance']);
     // Everything that needs a true count.
-    expect(lost(9, { divides: 'never' })).toEqual(['bets', 'plays', 'insurance']);
-    expect(lost(9, { misses: 0.02 })).toEqual(['counts', 'bets', 'plays', 'insurance']);
+    expect(lost(9, { divides: 'never' })).toEqual(['trueCounts', 'bets', 'plays', 'insurance']);
+    expect(lost(9, { misses: 0.02 })).toEqual([
+      'runningCounts',
+      'trueCounts',
+      'bets',
+      'plays',
+      'insurance',
+    ]);
     // At level 5 it's the running count that's bet by, so not dividing costs nothing.
     expect(lost(5, { divides: 'never' })).toEqual([]);
   });
@@ -107,6 +114,63 @@ describe('a simulated player', () => {
     expect(new Set(perfect).size).toBe(20);
     expect(shoes({ plays: 'chart', bets: FLAT, misses: 0.1 })).toEqual(perfect);
     expect(shoes({}, SEED + 1)).not.toEqual(perfect);
+  });
+});
+
+describe('count checks', () => {
+  test('come before the shuffle, and a wrong answer is put right by the replay', () => {
+    for (const number of [3, 4, 5, 9]) {
+      const level = findLevel(number);
+      const skill = { ...taughtBy(number), misses: 0.05 };
+      const game = new SimulatedGame(level, skill, ENDLESS, SEED);
+      const { watch, grades } = gradeAll(number);
+      const asked = () => grades.runningCounts.asked + grades.trueCounts.asked;
+      const seen = { hands: 0, shuffles: 0, askedThen: 0, notZero: 0, wrongAfter: 0 };
+      const roundOver: Watch['roundOver'] = () => {
+        const before = asked();
+        const running = game.running;
+        watch.roundOver!(game);
+        seen.hands += 1;
+        if (asked() > before && game.thinks !== running) seen.wrongAfter += 1;
+        if (game.table.waitingFor !== 'shuffle') return;
+        seen.shuffles += 1;
+        seen.askedThen += asked() - before;
+        if (running !== 0) seen.notZero += 1;
+      };
+      for (let round = 0; round < 1_000; round++) game.playRound({ ...watch, roundOver });
+      expect(seen.wrongAfter).toBe(0);
+      expect(grades.runningCounts.right).toBeLessThan(grades.runningCounts.asked);
+      expect(seen.notZero).toBeGreaterThan(seen.shuffles / 2);
+      // At level 3 they come after every hand anyway.
+      expect(seen.askedThen).toBe(seen.shuffles);
+      const others = Math.floor(1_000 / level.countCheckEvery);
+      expect(asked()).toBeGreaterThanOrEqual(others);
+      expect(asked()).toBeLessThanOrEqual(others + seen.shuffles);
+    }
+  });
+});
+
+describe('a report card', () => {
+  test('passes on its line and not below it, with insurance among the plays', () => {
+    const card = (counts: number, bets: number, plays: number, insurance: number) => {
+      const outOf = (asked: number, right: number) => ({ asked, right });
+      return gradesOf(8, [
+        {
+          runningCounts: outOf(90, Math.min(90, counts)),
+          trueCounts: outOf(10, Math.max(0, counts - 90)),
+          bets: outOf(100, bets),
+          plays: outOf(90, plays),
+          insurance: outOf(10, insurance),
+        },
+      ]);
+    };
+    // Level 8 needs 95%, 95% and 98%.
+    expect(card(95, 95, 90, 8)).toEqual({
+      shares: { counts: 0.95, bets: 0.95, plays: 0.98 },
+      passed: 1,
+    });
+    const below = [card(94, 95, 90, 8), card(95, 94, 90, 8), card(95, 95, 90, 7)];
+    expect(below.map(({ passed }) => passed)).toEqual([0, 0, 0]);
   });
 });
 

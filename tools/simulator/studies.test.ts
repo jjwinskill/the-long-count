@@ -5,7 +5,9 @@ import { putInto } from './results-page.ts';
 import { sum } from './statistics.ts';
 import { printed, runStudy, STUDIES } from './studies.ts';
 import { MAIN, measureEdge } from './studies/house-edge.ts';
-import { Bench } from './study.ts';
+import { untilAhead, untilAheadAgainst } from './studies/bet-tables.ts';
+import { Bench, chance } from './study.ts';
+import type { Rounds } from './tasks.ts';
 
 const A_MINUTE = 60_000;
 
@@ -44,6 +46,44 @@ describe('the house edge', () => {
     // The margin of error is about 0.23 for one game, and 0.1 for the average of five.
     expect(Math.max(...off.map(Math.abs))).toBeLessThan(0.25);
     expect(Math.abs(sum(off) / off.length)).toBeLessThan(0.12);
+  });
+});
+
+describe('hands until skill beats luck', () => {
+  // Ten rounds each, a little different so that there's a margin.
+  const wins = (each: number, usualSwing: number): Rounds[] =>
+    [0.9, 1.1].map((part) => {
+      const squared = 10 * (usualSwing ** 2 + each ** 2);
+      return { rounds: 10, bet: 10, won: 10 * each * part, squared, shuffles: 1, byCount: {} };
+    });
+
+  test('is when the average win has caught up with the usual swing', () => {
+    // A swing of 3 a round, and 0.03 won a round: after 10,000 rounds both are 300.
+    const ours = wins(0.03, 3);
+    expect(untilAhead(ours)).toMatch(/^10\.0 ± /);
+    // Twice the win at the same swing takes a quarter of the hands.
+    const better = wins(0.06, 3);
+    expect(untilAhead(better)).toMatch(/^2\.5 ± /);
+    expect(untilAheadAgainst(better, ours)).toMatch(/^-75 ± /);
+    expect(untilAheadAgainst(ours, better)).toMatch(/^\+300 ± /);
+  });
+
+  test('never comes for someone who loses on average', () => {
+    const loser = wins(-0.03, 3);
+    expect([untilAhead(loser), untilAheadAgainst(loser, wins(0.03, 3))]).toEqual([
+      'Never',
+      'Never',
+    ]);
+  });
+});
+
+describe('how often something happened', () => {
+  test('has a margin, except when it never or always did', () => {
+    expect([chance(0, 4_000), chance(4_000, 4_000), chance(400, 1_600)]).toEqual([
+      '0 in 4,000',
+      '4,000 in 4,000',
+      '25.0 ± 2.2%',
+    ]);
   });
 });
 

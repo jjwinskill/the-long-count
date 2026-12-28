@@ -5,12 +5,12 @@ import {
   BET_PER_ROUND,
   difference,
   measure,
-  share,
+  ratio,
   shareDifference,
   swing,
   WON_PER_ROUND,
 } from '../statistics.ts';
-import { money, number, percent, show, showGain, table, type Study } from '../study.ts';
+import { chance, money, number, show, showGain, table, type Study } from '../study.ts';
 import type { Rounds } from '../tasks.ts';
 
 /** Levels 5 and 6 as they're played, each with its bet table and without. */
@@ -128,7 +128,8 @@ export const betTables: Study = {
         isOurs ? '' : showGain(difference(chunks, ours, WON_PER_ROUND), 2, 100),
         number(swing(chunks) * 10, 0),
         untilAhead(chunks),
-        percent(share(broke.filter(Boolean).length, broke.length)),
+        untilAheadAgainst(chunks, ours),
+        chance(broke.filter(Boolean).length, broke.length),
         isOurs ? '' : showGain(shareDifference(broke, oursBroke), 1, 100),
       ]);
     }
@@ -141,6 +142,7 @@ export const betTables: Study = {
         'Against four steps',
         'Usual swing over 100 hands',
         'Thousand hands until skill beats luck',
+        'Against four steps',
         `Goes broke in 10,000 hands, starting with ${money(level.minimumCash)}`,
         'Against four steps',
       ],
@@ -174,6 +176,7 @@ export const betTablesElsewhere: Study = {
           show(measure(chunks, WON_PER_ROUND), 2, 100),
           chunks === ours ? '' : showGain(difference(chunks, ours, WON_PER_ROUND), 2, 100),
           untilAhead(chunks),
+          untilAheadAgainst(chunks, ours),
         ]);
       }
       const headings = [
@@ -181,6 +184,7 @@ export const betTablesElsewhere: Study = {
         'Wins per 100 hands',
         'Against four steps',
         'Thousand hands until skill beats luck',
+        'Against four steps',
       ];
       sections.push(`**${name}**\n\n${table(headings, rows)}`);
     }
@@ -192,8 +196,20 @@ export const betTablesElsewhere: Study = {
  * In thousands, how many hands it takes until the average win is as big as the usual swing. By then
  * a player is ahead about five times in six. The fewer, the more is won for the same risk.
  */
-function untilAhead(chunks: Rounds[]): string {
+export function untilAhead(chunks: Rounds[]): string {
   const { value, margin } = measure(chunks, WON_PER_ROUND);
+  // Nobody who loses on average gets there.
+  if (value <= 0) return 'Never';
   const thousands = (swing(chunks) / value) ** 2 / 1000;
-  return `${number(thousands, 1)} ± ${number((2 * thousands * margin) / Math.abs(value), 1)}`;
+  return `${number(thousands, 1)} ± ${number((2 * thousands * margin) / value, 1)}`;
+}
+
+/** How many more hands that is than with the four steps, in percent. Dealt the same shoes. */
+export function untilAheadAgainst(chunks: Rounds[], ours: Rounds[]): string {
+  if (chunks === ours) return '';
+  const won = ratio(chunks, ours, WON_PER_ROUND);
+  if (measure(chunks, WON_PER_ROUND).value <= 0 || won.value <= 0) return 'Never';
+  const hands = (swing(chunks) / swing(ours) / won.value) ** 2;
+  const more = { value: hands - 1, margin: (2 * hands * won.margin) / won.value };
+  return `${showGain(more, 0, 100)}%`;
 }

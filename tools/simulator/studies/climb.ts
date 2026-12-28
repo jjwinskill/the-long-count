@@ -1,8 +1,8 @@
 import { LEVELS, nextMinimum } from '../levels.ts';
 import { barePass, montagePays, topGrades } from '../montage.ts';
 import { always, taughtBy, type Skill } from '../player.ts';
-import { measure, quantile, share, WON_PER_ROUND } from '../statistics.ts';
-import { money, number, percent, table, type Study } from '../study.ts';
+import { measure, quantile, WON_PER_ROUND } from '../statistics.ts';
+import { chance, money, number, table, type Study } from '../study.ts';
 import type { ClimbsOptions } from '../tasks.ts';
 
 /** One visit to each level with its minimum cash, and nothing more. */
@@ -21,23 +21,17 @@ export const levels: Study = {
           tries: bench.many(100_000, 200),
         });
         const broke = cash.filter((end) => end < level.smallestBet).length;
-        return {
-          cash,
-          broke:
-            broke === 0 ? `0 in ${number(cash.length)}` : percent(share(broke, cash.length), 2),
-        };
+        return { cash, broke: chance(broke, cash.length, 2) };
       };
       const taught = await visit(taughtBy(level.level));
       const reckless = await visit({ ...taughtBy(level.level), bets: always(8) });
+      const ahead = taught.cash.filter((end) => end > level.minimumCash).length;
       rows.push([
         number(level.level),
         money(level.minimumCash),
         number(level.hands),
         [0.05, 0.5, 0.95].map((part) => money(quantile(taught.cash, part))).join(', '),
-        percent(
-          share(taught.cash.filter((end) => end > level.minimumCash).length, taught.cash.length),
-          0,
-        ),
+        chance(ahead, taught.cash.length),
         taught.broke,
         reckless.broke,
       ]);
@@ -121,19 +115,11 @@ export const climb: Study = {
           money(quantile(cash, 0)),
           money(quantile(cash, 0.5)),
           money(quantile(cash, 0.95)),
-          percent(share(cash.filter((amount) => amount >= least).length, cash.length), 0),
+          chance(cash.filter((amount) => amount >= least).length, cash.length, 0),
         ]);
       });
       const broke = climbs.filter(({ wentBroke }) => wentBroke.length > 0).length;
-      rows.push([
-        name,
-        'Went broke on the way',
-        '',
-        '',
-        '',
-        '',
-        percent(share(broke, climbs.length), 1),
-      ]);
+      rows.push([name, 'Went broke on the way', '', '', '', '', chance(broke, climbs.length, 1)]);
     }
     return table(
       [

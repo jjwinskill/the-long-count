@@ -1,8 +1,8 @@
 import { dollars } from '../../../src/engine/money.ts';
 import { LAST_NIGHT } from '../levels.ts';
 import { always, FLAT, PERFECT, waitFor, type Skill } from '../player.ts';
-import { mean, quantile, share } from '../statistics.ts';
-import { money, number, percent, table, type Bench, type Study } from '../study.ts';
+import { mean, quantile } from '../statistics.ts';
+import { chance, money, number, table, type Bench, type Study } from '../study.ts';
 import { CANDIDATES } from './bet-tables.ts';
 
 /** Long enough that every try ends one way or the other, however small its bets. */
@@ -32,14 +32,14 @@ async function play(
     mostRounds: NO_END,
     tries: bench.many(40_000, 100),
   });
-  const part = (is: (rounds: number) => boolean) => share(rounds.filter(is).length, rounds.length);
+  const part = (is: (rounds: number) => boolean) => chance(rounds.filter(is).length, rounds.length);
   return [
-    percent(share(cash.filter((end) => end >= goal).length, cash.length)),
+    chance(cash.filter((end) => end >= goal).length, cash.length),
     number(quantile(rounds, 0.5)),
     `${number(quantile(rounds, 0.25))} to ${number(quantile(rounds, 0.75))}`,
     number(mean(rounds)),
-    percent(part((hands) => hands < 30)),
-    percent(part((hands) => hands > 200)),
+    part((hands) => hands < 30),
+    part((hands) => hands > 200),
   ];
 }
 
@@ -92,7 +92,7 @@ export const openingMontage: Study = {
       const made = rounds.filter((_, one) => cash[one]! >= LAST_NIGHT.startsWith);
       rows.push([
         money(smallestBet),
-        percent(share(made.length, cash.length)),
+        chance(made.length, cash.length),
         made.length > 0 ? number(quantile(made, 0.5)) : 'None got there',
       ]);
     }

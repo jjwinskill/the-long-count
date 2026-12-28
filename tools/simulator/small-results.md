@@ -124,50 +124,50 @@
 
 ## bet-tables
 
-| Bet table, in smallest bets | Facts to remember | Average bet | Wins per 100 hands | Against four steps | Usual swing over 100 hands | Thousand hands until skill beats luck | Goes broke in 10,000 hands, starting with $20,000 | Against four steps |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Four steps: 1, then 2, 4, 8 from +2 | 3: start at +2, double each time, stop at 8 | 1.70 | 0.89 ± 5.55 |  | 30 | 110.2 ± 1,374.6 | 0.0 ± 0.0% |  |
-| Bet the count: 2 at +2, 3 at +3, up to 8 | 2: bet the count, stop at 8 | 1.47 | 0.80 ± 4.14 | -0.09 ± 1.90 | 23 | 80.3 ± 836.1 | 0.0 ± 0.0% | 0.0 ± 0.0 |
-| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 3: start at +2, add 2 each time, stop at 12 | 1.74 | 2.05 ± 5.81 | +1.16 ± 1.44 | 32 | 24.0 ± 136.3 | 0.0 ± 0.0% | 0.0 ± 0.0 |
-| One jump: 8 from +2 | 2: from +2, bet 8 | 2.31 | 1.36 ± 7.96 | +0.47 ± 4.04 | 42 | 94.0 ± 1,100.1 | 0.0 ± 0.0% | 0.0 ± 0.0 |
-| A step sooner: 2, 4, 8 from +1 | 3: start at +1, double each time, stop at 8 | 2.10 | 0.05 ± 6.86 | -0.85 ± 2.18 | 36 | 62,550.5 ± 19,064,953.5 | 0.0 ± 0.0% | 0.0 ± 0.0 |
-| A step further: 2, 4, 8, 16 from +2 | 3: start at +2, double each time, stop at 16 | 2.05 | 3.81 ± 8.27 | +2.92 ± 3.67 | 45 | 14.0 ± 60.9 | 0.0 ± 0.0% | 0.0 ± 0.0 |
+| Bet table, in smallest bets | Facts to remember | Average bet | Wins per 100 hands | Against four steps | Usual swing over 100 hands | Thousand hands until skill beats luck | Against four steps | Goes broke in 10,000 hands, starting with $20,000 | Against four steps |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Four steps: 1, then 2, 4, 8 from +2 | 3: start at +2, double each time, stop at 8 | 1.70 | 0.89 ± 5.55 |  | 30 | 110.2 ± 1,374.6 |  | 0 in 50 |  |
+| Bet the count: 2 at +2, 3 at +3, up to 8 | 2: bet the count, stop at 8 | 1.47 | 0.80 ± 4.14 | -0.09 ± 1.90 | 23 | 80.3 ± 836.1 | -27 ± 268% | 0 in 50 | 0.0 ± 0.0 |
+| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 3: start at +2, add 2 each time, stop at 12 | 1.74 | 2.05 ± 5.81 | +1.16 ± 1.44 | 32 | 24.0 ± 136.3 | -78 ± 155% | 0 in 50 | 0.0 ± 0.0 |
+| One jump: 8 from +2 | 2: from +2, bet 8 | 2.31 | 1.36 ± 7.96 | +0.47 ± 4.04 | 42 | 94.0 ± 1,100.1 | -15 ± 507% | 0 in 50 | 0.0 ± 0.0 |
+| A step sooner: 2, 4, 8 from +1 | 3: start at +1, double each time, stop at 8 | 2.10 | 0.05 ± 6.86 | -0.85 ± 2.18 | 36 | 62,550.5 ± 19,064,953.5 | +56,685 ± 16,628,821% | 0 in 50 | 0.0 ± 0.0 |
+| A step further: 2, 4, 8, 16 from +2 | 3: start at +2, double each time, stop at 16 | 2.05 | 3.81 ± 8.27 | +2.92 ± 3.67 | 45 | 14.0 ± 60.9 | -87 ± 109% | 0 in 50 | 0.0 ± 0.0 |
 
 ## bet-tables-elsewhere
 
 **Four decks, alone at the table**
 
-| Bet table, in smallest bets | Wins per 100 hands | Against four steps | Thousand hands until skill beats luck |
-| --- | --- | --- | --- |
-| Four steps: 1, then 2, 4, 8 from +2 | -2.63 ± 5.74 |  | 11.0 ± 47.8 |
-| Bet the count: 2 at +2, 3 at +3, up to 8 | -2.18 ± 4.49 | +0.46 ± 1.80 | 9.7 ± 40.0 |
-| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | -1.62 ± 6.23 | +1.01 ± 1.43 | 33.6 ± 258.6 |
-| One jump: 8 from +2 | -2.23 ± 8.14 | +0.40 ± 4.24 | 32.2 ± 235.3 |
-| A step sooner: 2, 4, 8 from +1 | -2.60 ± 7.02 | +0.03 ± 2.39 | 17.1 ± 92.6 |
-| A step further: 2, 4, 8, 16 from +2 | -1.91 ± 8.45 | +0.72 ± 3.45 | 46.7 ± 412.8 |
+| Bet table, in smallest bets | Wins per 100 hands | Against four steps | Thousand hands until skill beats luck | Against four steps |
+| --- | --- | --- | --- | --- |
+| Four steps: 1, then 2, 4, 8 from +2 | -2.63 ± 5.74 |  | Never |  |
+| Bet the count: 2 at +2, 3 at +3, up to 8 | -2.18 ± 4.49 | +0.46 ± 1.80 | Never | Never |
+| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | -1.62 ± 6.23 | +1.01 ± 1.43 | Never | Never |
+| One jump: 8 from +2 | -2.23 ± 8.14 | +0.40 ± 4.24 | Never | Never |
+| A step sooner: 2, 4, 8 from +1 | -2.60 ± 7.02 | +0.03 ± 2.39 | Never | Never |
+| A step further: 2, 4, 8, 16 from +2 | -1.91 ± 8.45 | +0.72 ± 3.45 | Never | Never |
 
 **Two decks, as in level 6**
 
-| Bet table, in smallest bets | Wins per 100 hands | Against four steps | Thousand hands until skill beats luck |
-| --- | --- | --- | --- |
-| Four steps: 1, then 2, 4, 8 from +2 | 1.70 ± 6.63 |  | 37.3 ± 291.0 |
-| Bet the count: 2 at +2, 3 at +3, up to 8 | -0.18 ± 5.03 | -1.88 ± 2.10 | 2,079.0 ± 119,459.0 |
-| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 0.18 ± 7.53 | -1.52 ± 1.94 | 4,202.9 ± 351,477.8 |
-| One jump: 8 from +2 | 1.81 ± 8.46 | +0.11 ± 4.01 | 55.4 ± 518.0 |
-| A step sooner: 2, 4, 8 from +1 | 0.78 ± 7.61 | -0.92 ± 2.29 | 238.0 ± 4,614.4 |
-| A step further: 2, 4, 8, 16 from +2 | 1.62 ± 10.97 | -0.08 ± 5.01 | 108.2 ± 1,466.0 |
+| Bet table, in smallest bets | Wins per 100 hands | Against four steps | Thousand hands until skill beats luck | Against four steps |
+| --- | --- | --- | --- | --- |
+| Four steps: 1, then 2, 4, 8 from +2 | 1.70 ± 6.63 |  | 37.3 ± 291.0 |  |
+| Bet the count: 2 at +2, 3 at +3, up to 8 | -0.18 ± 5.03 | -1.88 ± 2.10 | Never | Never |
+| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 0.18 ± 7.53 | -1.52 ± 1.94 | 4,202.9 ± 351,477.8 | +11,162 ± 856,892% |
+| One jump: 8 from +2 | 1.81 ± 8.46 | +0.11 ± 4.01 | 55.4 ± 518.0 | +48 ± 645% |
+| A step sooner: 2, 4, 8 from +1 | 0.78 ± 7.61 | -0.92 ± 2.29 | 238.0 ± 4,614.4 | +538 ± 7,738% |
+| A step further: 2, 4, 8, 16 from +2 | 1.62 ± 10.97 | -0.08 ± 5.01 | 108.2 ± 1,466.0 | +190 ± 1,880% |
 
 ## levels
 
 | Level | Enters with | Hands | Leaves the table with: a bad night, a middling one, a good one | Leaves ahead | Goes broke | Goes broke betting 8 at every count |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3 | $200 | 40 | $145, $195, $260 | 46 ± 7% | 0 in 200 | 54.00 ± 7.05% |
-| 4 | $500 | 40 | $440, $498, $563 | 46 ± 7% | 0 in 200 | 8.50 ± 3.94% |
-| 5 | $1,000 | 40 | $910, $998, $1,118 | 47 ± 7% | 0 in 200 | 0 in 200 |
-| 6 | $2,000 | 60 | $738, $1,925, $3,138 | 43 ± 7% | 0.50 ± 1.00% | 25.00 ± 6.12% |
-| 7 | $5,000 | 60 | $3,950, $5,088, $6,238 | 54 ± 7% | 0 in 200 | 0.50 ± 1.00% |
-| 8 | $10,000 | 60 | $9,075, $10,025, $11,363 | 52 ± 7% | 0 in 200 | 0 in 200 |
-| 9 | $20,000 | 60 | $18,250, $19,925, $22,100 | 48 ± 7% | 0 in 200 | 0 in 200 |
+| 3 | $200 | 40 | $145, $195, $260 | 46.0 ± 7.0% | 0 in 200 | 54.00 ± 7.05% |
+| 4 | $500 | 40 | $440, $498, $563 | 45.5 ± 7.0% | 0 in 200 | 8.50 ± 3.94% |
+| 5 | $1,000 | 40 | $910, $998, $1,118 | 47.0 ± 7.1% | 0 in 200 | 0 in 200 |
+| 6 | $2,000 | 60 | $738, $1,925, $3,138 | 42.5 ± 7.0% | 0.50 ± 1.00% | 25.00 ± 6.12% |
+| 7 | $5,000 | 60 | $3,950, $5,088, $6,238 | 53.5 ± 7.1% | 0 in 200 | 0.50 ± 1.00% |
+| 8 | $10,000 | 60 | $9,075, $10,025, $11,363 | 52.0 ± 7.1% | 0 in 200 | 0 in 200 |
+| 9 | $20,000 | 60 | $18,250, $19,925, $22,100 | 47.5 ± 7.1% | 0 in 200 | 0 in 200 |
 
 ## montages
 
@@ -185,30 +185,30 @@
 
 | Report card | Arrives at level | Has to have | Least | Middle | A lucky one | Has enough |
 | --- | --- | --- | --- | --- | --- | --- |
-| A bare pass every time | 4 | $500 | $500 | $500 | $558 | 100 ± 0% |
-| A bare pass every time | 5 | $1,000 | $1,000 | $1,008 | $1,108 | 100 ± 0% |
-| A bare pass every time | 6 | $2,000 | $2,000 | $2,043 | $2,180 | 100 ± 0% |
-| A bare pass every time | 7 | $5,000 | $5,000 | $5,100 | $6,083 | 100 ± 0% |
-| A bare pass every time | 8 | $10,000 | $10,000 | $10,133 | $11,600 | 100 ± 0% |
-| A bare pass every time | 9 | $20,000 | $20,000 | $20,365 | $21,893 | 100 ± 0% |
-| A bare pass every time | 10, Calloway’s | $200,000 | $200,000 | $200,413 | $202,945 | 100 ± 0% |
-| A bare pass every time | Went broke on the way |  |  |  |  | 0.0 ± 0.0% |
-| Top grades every time | 4 | $500 | $703 | $793 | $858 | 100 ± 0% |
-| Top grades every time | 5 | $1,000 | $1,648 | $1,795 | $1,885 | 100 ± 0% |
-| Top grades every time | 6 | $2,000 | $3,598 | $3,813 | $3,948 | 100 ± 0% |
-| Top grades every time | 7 | $5,000 | $8,648 | $9,813 | $10,875 | 100 ± 0% |
-| Top grades every time | 8 | $10,000 | $17,900 | $19,690 | $21,280 | 100 ± 0% |
-| Top grades every time | 9 | $20,000 | $37,700 | $39,688 | $41,520 | 100 ± 0% |
-| Top grades every time | 10, Calloway’s | $200,000 | $396,430 | $399,633 | $402,673 | 100 ± 0% |
-| Top grades every time | Went broke on the way |  |  |  |  | 0.0 ± 0.0% |
+| A bare pass every time | 4 | $500 | $500 | $500 | $558 | 100 in 100 |
+| A bare pass every time | 5 | $1,000 | $1,000 | $1,008 | $1,108 | 100 in 100 |
+| A bare pass every time | 6 | $2,000 | $2,000 | $2,043 | $2,180 | 100 in 100 |
+| A bare pass every time | 7 | $5,000 | $5,000 | $5,100 | $6,083 | 100 in 100 |
+| A bare pass every time | 8 | $10,000 | $10,000 | $10,133 | $11,600 | 100 in 100 |
+| A bare pass every time | 9 | $20,000 | $20,000 | $20,365 | $21,893 | 100 in 100 |
+| A bare pass every time | 10, Calloway’s | $200,000 | $200,000 | $200,413 | $202,945 | 100 in 100 |
+| A bare pass every time | Went broke on the way |  |  |  |  | 0 in 100 |
+| Top grades every time | 4 | $500 | $703 | $793 | $858 | 100 in 100 |
+| Top grades every time | 5 | $1,000 | $1,648 | $1,795 | $1,885 | 100 in 100 |
+| Top grades every time | 6 | $2,000 | $3,598 | $3,813 | $3,948 | 100 in 100 |
+| Top grades every time | 7 | $5,000 | $8,648 | $9,813 | $10,875 | 100 in 100 |
+| Top grades every time | 8 | $10,000 | $17,900 | $19,690 | $21,280 | 100 in 100 |
+| Top grades every time | 9 | $20,000 | $37,700 | $39,688 | $41,520 | 100 in 100 |
+| Top grades every time | 10, Calloway’s | $200,000 | $396,430 | $399,633 | $402,673 | 100 in 100 |
+| Top grades every time | Went broke on the way |  |  |  |  | 0 in 100 |
 
 ## opening-montage
 
 | Smallest bet | Gets from $200,000 to $750,000 | Hands it takes, the middle one |
 | --- | --- | --- |
-| $500 | 0.0 ± 0.0% | None got there |
-| $1,000 | 0.0 ± 0.0% | None got there |
-| $2,000 | 0.0 ± 0.0% | None got there |
+| $500 | 0 in 20 | None got there |
+| $1,000 | 0 in 20 | None got there |
+| $2,000 | 0 in 20 | None got there |
 | $5,000 | 10.0 ± 13.4% | 489 |
 | $10,000 | 30.0 ± 20.5% | 273 |
 
@@ -222,12 +222,12 @@
 | One jump: 8 from +2 | 75.0 ± 8.7% | 88 | 38 to 199 | 143 | 16.0 ± 7.3% | 23.0 ± 8.4% |
 | A step sooner: 2, 4, 8 from +1 | 76.0 ± 8.5% | 102 | 49 to 244 | 179 | 11.0 ± 6.3% | 34.0 ± 9.5% |
 | A step further: 2, 4, 8, 16 from +2 | 73.0 ± 8.9% | 85 | 38 to 148 | 123 | 18.0 ± 7.7% | 18.0 ± 7.7% |
-| Only ever 2 at a good count | 76.0 ± 8.5% | 550 | 187 to 1,248 | 921 | 0.0 ± 0.0% | 73.0 ± 8.9% |
+| Only ever 2 at a good count | 76.0 ± 8.5% | 550 | 187 to 1,248 | 921 | 0 in 100 | 73.0 ± 8.9% |
 | Waits for +3, then bets 8 | 76.0 ± 8.5% | 135 | 61 to 314 | 220 | 8.0 ± 5.4% | 38.0 ± 9.7% |
 | Waits for +3, then bets 20 | 68.0 ± 9.3% | 48 | 28 to 78 | 61 | 30.0 ± 9.2% | 3.0 ± 3.4% |
-| Everything at a good count | 41.0 ± 9.8% | 14 | 6 to 24 | 16 | 84.0 ± 7.3% | 0.0 ± 0.0% |
-| The smallest bet always | 73.0 ± 8.9% | 1,144 | 424 to 2,175 | 1,482 | 0.0 ± 0.0% | 96.0 ± 3.9% |
-| 8 at every count | 75.0 ± 8.7% | 23 | 7 to 42 | 29 | 63.0 ± 9.7% | 0.0 ± 0.0% |
+| Everything at a good count | 41.0 ± 9.8% | 14 | 6 to 24 | 16 | 84.0 ± 7.3% | 0 in 100 |
+| The smallest bet always | 73.0 ± 8.9% | 1,144 | 424 to 2,175 | 1,482 | 0 in 100 | 96.0 ± 3.9% |
+| 8 at every count | 75.0 ± 8.7% | 23 | 7 to 42 | 29 | 63.0 ± 9.7% | 0 in 100 |
 | Four steps, but the chart alone | 73.0 ± 8.9% | 129 | 60 to 373 | 242 | 9.0 ± 5.7% | 39.0 ± 9.8% |
 | Four steps, but misses 1 card in 100 | 75.0 ± 8.7% | 158 | 68 to 411 | 277 | 7.0 ± 5.1% | 45.0 ± 9.9% |
 | Four steps, but never divides | 72.0 ± 9.0% | 67 | 37 to 138 | 102 | 19.0 ± 7.8% | 14.0 ± 6.9% |
@@ -244,31 +244,31 @@
 
 ## missing-skills
 
-| Player | Level | Counts right | Bets right | Plays right | Passes |
-| --- | --- | --- | --- | --- | --- |
-| Everything right | 3 | 100.0% | Not graded | 100.0% | 100.0 ± 0.0% |
-| Everything right | 4 | 100.0% | Not graded | 100.0% | 100.0 ± 0.0% |
-| Everything right | 5 | 100.0% | 100.0% | 100.0% | 100.0 ± 0.0% |
-| Everything right | 6 | 100.0% | 100.0% | 100.0% | 100.0 ± 0.0% |
-| Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0 ± 0.0% |
-| Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0 ± 0.0% |
-| Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0 ± 0.0% |
-| Misses 1 card in 100 | 3 | 91.8% | Not graded | 100.0% | 97.0 ± 3.4% |
-| Misses 1 card in 100 | 4 | 92.7% | Not graded | 100.0% | 84.0 ± 7.3% |
-| Misses 1 card in 100 | 5 | 92.7% | 98.9% | 100.0% | 84.0 ± 7.3% |
-| Misses 1 card in 100 | 6 | 82.8% | 99.1% | 100.0% | 27.0 ± 8.9% |
-| Misses 1 card in 100 | 7 | 81.6% | 98.9% | 100.0% | 19.0 ± 7.8% |
-| Misses 1 card in 100 | 8 | 82.3% | 98.9% | 99.9% | 6.0 ± 4.7% |
-| Misses 1 card in 100 | 9 | 65.3% | 98.7% | 99.9% | 1.0 ± 2.0% |
-| Never raises the bet | 5 | 100.0% | 73.4% | 100.0% | 5.0 ± 4.4% |
-| Never raises the bet | 6 | 100.0% | 80.2% | 100.0% | 31.0 ± 9.2% |
-| Never raises the bet | 7 | 100.0% | 81.0% | 100.0% | 38.0 ± 9.7% |
-| Never raises the bet | 8 | 100.0% | 79.8% | 100.0% | 2.0 ± 2.8% |
-| Never raises the bet | 9 | 100.0% | 83.4% | 100.0% | 12.0 ± 6.5% |
-| Never divides | 6 | 100.0% | 98.6% | 100.0% | 100.0 ± 0.0% |
-| Never divides | 7 | 100.0% | 98.3% | 100.0% | 100.0 ± 0.0% |
-| Never divides | 8 | 100.0% | 96.8% | 99.9% | 84.0 ± 7.3% |
-| Never divides | 9 | 100.0% | 86.3% | 99.3% | 4.0 ± 3.9% |
-| Plays the chart alone | 8 | 100.0% | 100.0% | 98.2% | 56.0 ± 9.9% |
-| Plays the chart alone | 9 | 100.0% | 100.0% | 98.5% | 67.0 ± 9.4% |
+| Player | Level | Running counts right | True counts right | Bets right | Plays right, insurance included | Passes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Everything right | 3 | 100.0% |  |  | 100.0% | 100 in 100 |
+| Everything right | 4 | 100.0% |  |  | 100.0% | 100 in 100 |
+| Everything right | 5 | 100.0% |  | 100.0% | 100.0% | 100 in 100 |
+| Everything right | 6 | 100.0% | 100.0% | 100.0% | 100.0% | 100 in 100 |
+| Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0% | 100 in 100 |
+| Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 100 in 100 |
+| Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 100 in 100 |
+| Misses 1 card in 100 | 3 | 94.2% |  |  | 100.0% | 100 in 100 |
+| Misses 1 card in 100 | 4 | 92.0% |  |  | 100.0% | 78.0 ± 8.3% |
+| Misses 1 card in 100 | 5 | 88.4% |  | 99.6% | 100.0% | 39.0 ± 9.8% |
+| Misses 1 card in 100 | 6 | 83.4% | 98.8% | 99.8% | 100.0% | 22.0 ± 8.3% |
+| Misses 1 card in 100 | 7 | 77.1% | 100.0% | 99.5% | 100.0% | 4.0 ± 3.9% |
+| Misses 1 card in 100 | 8 | 76.7% | 84.5% | 99.4% | 99.9% | 1.0 ± 2.0% |
+| Misses 1 card in 100 | 9 | 64.4% | 87.7% | 99.4% | 99.9% | 1.0 ± 2.0% |
+| Never raises the bet | 5 | 100.0% |  | 73.4% | 100.0% | 5.0 ± 4.4% |
+| Never raises the bet | 6 | 100.0% | 100.0% | 80.2% | 100.0% | 31.0 ± 9.2% |
+| Never raises the bet | 7 | 100.0% | 100.0% | 81.0% | 100.0% | 38.0 ± 9.7% |
+| Never raises the bet | 8 | 100.0% | 100.0% | 79.8% | 100.0% | 2.0 ± 2.8% |
+| Never raises the bet | 9 | 100.0% | 100.0% | 83.4% | 100.0% | 12.0 ± 6.5% |
+| Never divides | 6 | 100.0% | 0.0% | 98.6% | 100.0% | 94.0 ± 4.7% |
+| Never divides | 7 | 100.0% | 0.0% | 98.3% | 100.0% | 97.0 ± 3.4% |
+| Never divides | 8 | 100.0% | 0.0% | 96.8% | 99.8% | 0 in 100 |
+| Never divides | 9 | 100.0% | 0.0% | 86.3% | 98.7% | 0 in 100 |
+| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 97.6% | 39.0 ± 9.8% |
+| Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 98.1% | 52.0 ± 10.0% |
 

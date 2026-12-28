@@ -34,13 +34,15 @@ const OTHER_SEATS = [1, 3, 0, 4];
 /** More than anyone could lose, for when running out of money isn't the question. */
 export const ENDLESS: Cents = 1e14;
 
-/** Looks on as a round is played. Each is called just before the table changes. */
+/** Looks on as a round is played. All but `roundOver` are called just before the table changes. */
 export interface Watch {
   bet?: (game: SimulatedGame, bet: Cents) => void;
   insurance?: (game: SimulatedGame, take: boolean) => void;
   play?: (game: SimulatedGame, play: Play) => void;
   /** The same for a play by any of the other players. `table.turn` says whose it is. */
   otherPlay?: (game: SimulatedGame, play: Play) => void;
+  /** Every card is counted, and nothing is shuffled yet. This is when the game asks for a count. */
+  roundOver?: (game: SimulatedGame) => void;
 }
 
 /**
@@ -137,6 +139,7 @@ export class SimulatedGame {
       }
     }
     this.#count();
+    watch?.roundOver?.(this);
     return bet;
   }
 

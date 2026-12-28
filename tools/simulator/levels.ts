@@ -12,6 +12,8 @@ export interface Level extends Setting {
   minimumCash: Cents;
   /** About how many hands it lasts. */
   hands: number;
+  /** The count is asked for after one hand in this many, and always before a shuffle from level 4. */
+  countCheckEvery: number;
   /** The share of answers that has to be right. Null where that isn't graded. */
   passMarks: { counts: number; bets: number | null; plays: number };
 }
@@ -26,6 +28,7 @@ export const LEVELS: readonly Level[] = [
     level: 3,
     others: 1,
     minimumCash: dollars(200),
+    countCheckEvery: 1,
     passMarks: { counts: 0.8, bets: null, plays: 0.9 },
   },
   {
@@ -33,6 +36,7 @@ export const LEVELS: readonly Level[] = [
     level: 4,
     others: 2,
     minimumCash: dollars(500),
+    countCheckEvery: 1,
     passMarks: { counts: 0.9, bets: null, plays: 0.95 },
   },
   {
@@ -40,6 +44,7 @@ export const LEVELS: readonly Level[] = [
     level: 5,
     others: 2,
     minimumCash: dollars(1_000),
+    countCheckEvery: 2,
     passMarks: { counts: 0.9, bets: 0.85, plays: 0.95 },
   },
   {
@@ -47,6 +52,7 @@ export const LEVELS: readonly Level[] = [
     level: 6,
     others: 2,
     minimumCash: dollars(2_000),
+    countCheckEvery: 3,
     passMarks: { counts: 0.9, bets: 0.85, plays: 0.95 },
   },
   {
@@ -54,6 +60,7 @@ export const LEVELS: readonly Level[] = [
     level: 7,
     others: 3,
     minimumCash: dollars(5_000),
+    countCheckEvery: 4,
     passMarks: { counts: 0.9, bets: 0.85, plays: 0.95 },
   },
   {
@@ -61,6 +68,7 @@ export const LEVELS: readonly Level[] = [
     level: 8,
     others: 3,
     minimumCash: dollars(10_000),
+    countCheckEvery: 4,
     passMarks: { counts: 0.95, bets: 0.95, plays: 0.98 },
   },
   {
@@ -70,6 +78,7 @@ export const LEVELS: readonly Level[] = [
     others: 4,
     minimumCash: dollars(20_000),
     hands: 60,
+    countCheckEvery: 5,
     passMarks: { counts: 0.95, bets: 0.95, plays: 0.98 },
   },
 ];

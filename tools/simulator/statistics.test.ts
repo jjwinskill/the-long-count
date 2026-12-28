@@ -4,6 +4,7 @@ import {
   difference,
   measure,
   quantile,
+  ratio,
   share,
   shareDifference,
   swing,
@@ -67,6 +68,24 @@ describe('a margin of error', () => {
       for (let one = 0; one < 400; one++) if (random() < 0.7) times += 1;
       const { value, margin } = share(times, 400);
       if (Math.abs(value - 0.7) <= margin) held += 1;
+    }
+    expect(held).toBeGreaterThan(930);
+    expect(held).toBeLessThan(970);
+  });
+});
+
+describe('how many times as much', () => {
+  test('is right 19 times in 20 when both runs had the same luck', () => {
+    const luck = seededRandom(SEED);
+    const other = seededRandom(SEED + 1);
+    let held = 0;
+    for (let run = 0; run < 1_000; run++) {
+      const shared = Array.from({ length: 50 }, () => coins(luck, 0.8, 200));
+      const alone = Array.from({ length: 50 }, () => coins(other, 0.65, 200));
+      // Wins 0.6 a round, and then 0.3 on top.
+      const both = shared.map((sums, chunk) => ({ ...sums, won: sums.won + alone[chunk]!.won }));
+      const { value, margin } = ratio(both, shared, WON_PER_ROUND);
+      if (Math.abs(value - 1.5) <= margin) held += 1;
     }
     expect(held).toBeGreaterThan(930);
     expect(held).toBeLessThan(970);

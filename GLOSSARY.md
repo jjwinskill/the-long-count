@@ -120,6 +120,13 @@ _Avoid_: spotter, teammate
 The three grades shown after a level, for count, bets and plays, with the chance of going broke.
 _Avoid_: score screen, results
 
+**Bare pass**:
+A report card with every grade exactly on its pass mark. The least that passes.
+
+**Top grades**:
+A report card with every grade at 100%.
+_Avoid_: perfect score, full marks
+
 **Montage**:
 The short scene after a passed level that covers weeks of play and pays the player according to their grades.
 

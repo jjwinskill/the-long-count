@@ -41,6 +41,16 @@ export function difference(chunks: readonly Sums[], others: readonly Sums[], rat
   return { value: one.value - two.value, margin: marginOf(misses) };
 }
 
+/** How many times as high the first rate is as the second, for runs dealt the same shoes. */
+export function ratio(chunks: readonly Sums[], others: readonly Sums[], rate: Rate): Measured {
+  if (chunks.length !== others.length) throw new Error('Only runs with the same chunks compare');
+  const one = fit(chunks, rate);
+  const two = fit(others, rate);
+  const value = one.value / two.value;
+  const misses = one.misses.map((miss, chunk) => (miss - value * two.misses[chunk]!) / two.value);
+  return { value, margin: marginOf(misses) };
+}
+
 /** The rate, and how far each chunk was from it. */
 function fit(chunks: readonly Sums[], { of, per }: Rate): { value: number; misses: number[] } {
   const value = sum(chunks.map(of)) / sum(chunks.map(per));

@@ -215,7 +215,7 @@ Our simulation, with count-based plays. These are simple plans, not the best pos
 | 2 | True count +1 or less: 1 unit. +2: 2. +3: 4. +4: 6. +5 or more: 8 | 1.1% | 94% |
 | 4 | Same as two decks, then 10 at +6 and 12 at +7 | 0.8% | 78% |
 
-The four-deck plan is too timid. A better one climbs faster and reaches the top bet nearer +4 or +5. The exact steps are not worked out here.
+The four-deck plan is too timid. A better one climbs faster and reaches the top bet nearer +4 or +5. The game's own steps, and five others, are compared in [simulation-results.md](simulation-results.md#the-four-steps-against-other-bet-tables).
 
 ### Less than one deck left
 
@@ -439,7 +439,7 @@ These chances assume no limit on hands. A fair Finale needs a deep bankroll, a m
 | SCORE, 2 decks, 75% dealt, 1 to 6 | 56.6 | 58.6 |
 | SCORE, 6 decks, 75% dealt, 1 to 12 | 11.7 | 11.9 |
 
-**Limits**: other players at the table were not simulated, and real players make mistakes.
+**Limits**: other players at the table were not simulated, and real players make mistakes. The later runs in [simulation-results.md](simulation-results.md) have both, with the game's own engine, and their code is in this repo.
 
 ## Not verified
 
