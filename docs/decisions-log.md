@@ -4,6 +4,14 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after session 2, 2026-12-27
+
+| Call | Why |
+|---|---|
+| Sitting out a hand isn't offered when nobody else has a bet | A dealer doesn't deal to an empty table. It only comes up in Free Play, with heat on and no other players |
+| A saved game also keeps the count and the cards since the shuffle | The table alone doesn't know what the player has already seen |
+| Core code and money get independent reviewers, and screens and story get lighter checks | Mistakes in the odds are invisible to a player. The owner agreed to this split |
+
 ## Session 2: blackjack engine, 2026-12-27
 
 The documents don't settle these. Each is what's usual at an American table, and all three towns share it unless it says otherwise.

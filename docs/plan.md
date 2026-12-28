@@ -12,8 +12,8 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 |---|---|---|---|---|
 | | **Phase 0: foundation** | | | |
 | 1 | Project skeleton and test proof | | done | [#1](https://github.com/jjwinskill/the-long-count/pull/1) |
-| 2 | Blackjack engine | 1 | checking | [#3](https://github.com/jjwinskill/the-long-count/pull/3) |
-| 3 | Counting, strategy and grading | 2 | waiting | |
+| 2 | Blackjack engine | 1 | done | [#3](https://github.com/jjwinskill/the-long-count/pull/3) |
+| 3 | Counting, strategy and grading | 2 | building | |
 | 4 | Simulator and the game's numbers | 3 | waiting | |
 | | **Phase 1: prototype** | | | |
 | 5 | The table | 2 | waiting | |
@@ -119,13 +119,13 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - One definition of a card's rank, in the engine. The sample module from session 1, `src/counting/hi-lo.ts`, then uses it instead of its own
 
 **Checklist**
-- [ ] A stacked-shoe test for each: blackjack, both have blackjack, bust, push, double, split, split to four hands, split aces, insurance won and lost, dealer soft 17 under both rules
-- [ ] Reno refuses doubles other than 10 and 11, and refuses doubling after a split
-- [ ] The dealer's face-down card isn't in any event or player view until it's turned over
-- [ ] An illegal action is refused and changes nothing
-- [ ] Replaying the same shoe and actions gives an identical event list
-- [ ] Money in equals money out over a long fixed-seed run
-- [ ] No use of browser code or random numbers inside `src/engine/`, enforced by lint
+- [x] A stacked-shoe test for each: blackjack, both have blackjack, bust, push, double, split, split to four hands, split aces, insurance won and lost, dealer soft 17 under both rules
+- [x] Reno refuses doubles other than 10 and 11, and refuses doubling after a split
+- [x] The dealer's face-down card isn't in any event or player view until it's turned over
+- [x] An illegal action is refused and changes nothing
+- [x] Replaying the same shoe and actions gives an identical event list
+- [x] Money in equals money out over a long fixed-seed run
+- [x] No use of browser code or random numbers inside `src/engine/`, enforced by lint
 
 ### Session 3: Counting, strategy and grading
 
