@@ -13,10 +13,10 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Decks left means the cards still in the shoe. The dealer's face-down card has been dealt, so it isn't left, and it isn't counted until it's turned over | It's what the glossary says: decks left to deal. One card changes the answer by a fiftieth of a deck |
 | The game reads decks left to the nearest half deck. Exactly halfway goes to the higher one, and less than half a deck is read as half | Two published sources use the nearest half deck, and the owner ruled out anything finer |
 | When the real amount is within an eighth of a deck of halfway between two marks, both readings are right, and so is everything that follows from either | Nobody can tell 1.2 decks from 1.3 by eye. An eighth of a deck is 6 cards, and it's a judgment, not a published number |
-| In the middle of a round, decks left can be judged from the shoe or from the discard tray | Most players use the tray, which doesn't have this round's cards yet. With a full table that's nearly half a deck |
-| The true count worked out from the exact number of cards is always right too | The truth should never be marked wrong |
+| In the middle of a round, decks left can be judged from the shoe or from the discard tray | Most players use the tray, which doesn't have this round's cards yet. With a full table that's about a quarter of a deck |
+| With half a deck or more left, the true count worked out from the exact number of cards is always right too | The truth shouldn't be marked wrong. With less than half a deck left, the exact number would need a finer reading than the game ever asks for |
 | Through level 7, whole decks and half decks are both right, for bets too. From level 8 it's half decks only | The design accepts whole decks first and half decks later |
-| A true count within 1 through level 7 means within 1 of any of those answers | Otherwise a fair reading in whole decks could be marked wrong |
+| A true count through level 7 is right if it's within 1 of the game's own, or if it follows from a fair reading in whole decks | Within 1 alone would mark one in five good readings in whole decks wrong. Adding 1 on top of those readings let a player pass without dividing at all |
 
 **Plays**
 
@@ -27,9 +27,10 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Two decks, dealer stands on soft 17, soft 18 against an ace: hit and stand are both right | The source's chart says to hit, and its text says to stand |
 | Doubling on 10 or 11 only, but also after a split, splits the same pairs as ordinary doubling after a split | The second source has a chart for this mix, and that's what it shows |
 | A double that isn't allowed becomes a hit, but soft 18 and 19 stand. A pair that can't be split is played as its total, and two aces are hit | This is what the published charts say to do |
-| The five count-based numbers are the same at every number of decks | They're the owner's (decision 57). With one or two decks insurance is really worth taking a little earlier, at about +1.4 and +2.4. Using one set cost about 2% of the win rate at one deck and nothing measurable at two |
+| The five count-based numbers are the same at every number of decks | They're the owner's (decision 57), and the published ones for six decks. With one or two decks the exact points are a little different. Insurance is worth taking earlier, at about +1.4 and +2.4. Standing on 16 against a 10 is only better from about +1.7 and +1.0, so at exactly 0 the game marks a hit wrong that is really slightly better. Using one set cost about 2% of the win rate at one deck and nothing measurable at two |
 | Count-based plays are for a hard total of any number of cards. A pair of 8s against a 10 is split first, and only stands if it can't be split | The published numbers are for the total. Splitting 8s isn't on the list, so it doesn't change |
 | Insurance goes by the count alone, even for a player holding a blackjack | It's a bet on the dealer's card. The player's own cards are already in the count |
+| A player who can't pay for insurance is right to turn it down | It's the only answer they have |
 | Before level 8, a play that only the count makes right is graded wrong, and so is any insurance | It hasn't been taught yet, and the chart is what's being graded |
 
 **Bets**
@@ -38,6 +39,7 @@ To change one, say so in any session. The orchestrator then updates `game-design
 |---|---|
 | At a good count, a player who can't afford twice the smallest bet has to bet everything they have, in whole dollars | They can't do more than that, so it's right |
 | At a good count, anything between the smallest bet and twice that is wrong | The design says at least twice |
+| When a shuffle is due, the next bet is graded by a count of 0 | It's dealt from a new shoe, so the old count means nothing |
 | Sitting a round out isn't graded | It's a way to cool the heat, not a bet |
 | A bet is on the highest step of the bet table that it reaches | Heat needs this to tell how far a bet jumped |
 

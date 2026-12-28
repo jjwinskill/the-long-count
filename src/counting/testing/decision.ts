@@ -1,3 +1,4 @@
+import { act } from '../../engine/act.ts';
 import { RANKS, points, type Rank } from '../../engine/card.ts';
 import { dollars } from '../../engine/money.ts';
 import { openTable, type Hand, type Table } from '../../engine/table.ts';
@@ -10,6 +11,10 @@ export interface Decision {
   hand: string;
   /** The dealer's card that shows. */
   dealer: string;
+  /** The dealer's other card, which nobody may use for anything. A 7 if left out. */
+  faceDown?: string;
+  /** Seat 0 if left out. Any seats before it have rich players with other hands. */
+  seat?: number;
   /** In dollars. The bet on each hand is $10. */
   cash?: number;
   /** How many hands the player has, after splits. This is the first of them. */
@@ -18,15 +23,27 @@ export interface Decision {
   inShoe?: number;
   /** The same as `inShoe` if left out, as it is between rounds. */
   notInTray?: number;
+  /** The player is asked about insurance instead of for a play. */
+  insurance?: boolean;
 }
 
 /**
- * A table that's waiting for the player in seat 0 to play one hand. It's put together by hand
- * instead of dealt, because the charts need thousands. `Game` deals real ones.
+ * A table that's waiting for a player to decide something. It's put together by hand instead of
+ * dealt, because the charts need thousands. `Game` deals real ones.
  */
 export function decision(
   rules: Rules,
-  { hand, dealer, cash = 1000, hands = 1, inShoe = 104, notInTray = inShoe }: Decision,
+  {
+    hand,
+    dealer,
+    faceDown = '7',
+    seat = 0,
+    cash = 1000,
+    hands = 1,
+    inShoe = 104,
+    notInTray = inShoe,
+    insurance = false,
+  }: Decision,
 ): Table {
   const holding = (held: string): Hand => ({
     cards: cards(held),
@@ -38,13 +55,49 @@ export function decision(
   });
   const others = Array.from({ length: hands - 1 }, () => holding('10 8'));
   const table = openTable(rules, dollars(5));
-  table.seats[0] = { cash: dollars(cash), hands: [holding(hand), ...others], insurance: null };
-  table.dealer = { cards: cards(dealer), faceDown: cards('7')[0]! };
+  for (let before = 0; before < seat; before++) {
+    table.seats[before] = { cash: dollars(1000), hands: [holding('10 9')], insurance: null };
+  }
+  table.seats[seat] = { cash: dollars(cash), hands: [holding(hand), ...others], insurance: null };
+  table.dealer = { cards: cards(dealer), faceDown: cards(faceDown)[0]! };
   table.shoe = Array.from({ length: inShoe }, () => cards('8')[0]!);
   table.discards = rules.decks * 52 - notInTray;
-  table.step = 'play';
-  table.waitingFor = 'play';
-  table.turn = { seat: 0, hand: 0 };
+  table.step = insurance ? 'insurance' : 'play';
+  table.waitingFor = table.step;
+  table.turn = { seat, hand: 0 };
+  return table;
+}
+
+export interface Between {
+  /** In dollars. */
+  smallestBet: number;
+  inShoe: number;
+  /** What each player has, in dollars, from seat 0 on. */
+  cash: number[];
+}
+
+/** A table that's waiting for bets, in the middle of a shoe. */
+export function between(rules: Rules, { smallestBet, inShoe, cash }: Between): Table {
+  const table = openTable(rules, dollars(smallestBet));
+  table.shoe = Array.from({ length: inShoe }, () => cards('8')[0]!);
+  table.discards = rules.decks * 52 - inShoe;
+  table.shuffleDue = false;
+  table.waitingFor = 'bets';
+  cash.forEach((amount, seat) => {
+    table.seats[seat] = { cash: dollars(amount), hands: [], insurance: null };
+  });
+  return table;
+}
+
+/** Puts a bet down for real, in dollars. */
+export function placeBet(table: Table, seat: number, bet: number): Table {
+  act(table, { type: 'bet', seat, bet: dollars(bet) });
+  return table;
+}
+
+/** Has the dealer shuffle before the next round, for real. */
+export function callShuffle(table: Table): Table {
+  act(table, { type: 'call-shuffle' });
   return table;
 }
 

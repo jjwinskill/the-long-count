@@ -131,9 +131,12 @@ describe('when the chart’s play isn’t allowed, in every kind of game', () =>
   });
 
   test('two aces without the cash to split them are hit, whatever the dealer shows', () => {
-    const plays = Array.from({ length: 10 }, (_, column) =>
-      bestPlay(decision(H17, { hand: 'A A', dealer: dealerCard(column + 2), cash: 9 }), null),
+    const plays = games.flatMap((rules) =>
+      Array.from({ length: 10 }, (_, column) => {
+        const table = decision(rules, { hand: 'A A', dealer: dealerCard(column + 2), cash: 9 });
+        return bestPlay(table, null, exactChart(rules));
+      }),
     );
-    expect(plays).toEqual(Array.from({ length: 10 }, () => 'hit'));
+    expect(plays).toEqual(Array.from({ length: games.length * 10 }, () => 'hit'));
   });
 });

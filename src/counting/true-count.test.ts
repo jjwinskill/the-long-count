@@ -137,7 +137,7 @@ describe('fair true counts', () => {
     expect(fairTrueCounts(6, between(84), 'whole')).toEqual({ low: 3, high: 6 });
   });
 
-  test('always include the answer from the exact number of cards', () => {
+  test('include the answer from the exact number of cards, down to half a deck', () => {
     // 32 cards read as half a deck, which makes +8 into 16. Exactly, it's 8 x 52 / 32 = 13.
     expect(fairTrueCounts(8, between(32), 'half')).toEqual({ low: 13, high: 16 });
   });

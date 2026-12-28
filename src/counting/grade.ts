@@ -1,8 +1,14 @@
 import { whyNot, whoseTurn, type Refusal } from '../engine/why-not.ts';
-import { bestBet, leastRaise, mostToBet, stepForCount, type BetTable } from './bets.ts';
+import {
+  bestBet,
+  countToBetBy,
+  leastRaise,
+  mostToBet,
+  stepForCount,
+  type BetTable,
+} from './bets.ts';
 import { exactChart, TAUGHT_CHART } from './chart.ts';
-import { countPlayFor, type CountPlay } from './count-plays.ts';
-import { bestPlay, shouldInsure } from './strategy.ts';
+import { bestPlay, countPlayNow, shouldInsure, whyNotInsure } from './strategy.ts';
 import {
   cardsLeft,
   decksLeft,
@@ -13,8 +19,8 @@ import {
   type Marks,
   type Range,
 } from './true-count.ts';
-import { points, type Card } from '../engine/card.ts';
-import { isSoft, total } from '../engine/hand.ts';
+import type { CountPlay } from './count-plays.ts';
+import type { Card } from '../engine/card.ts';
 import type { Play } from '../engine/events.ts';
 import type { Cents } from '../engine/money.ts';
 import type { Table } from '../engine/table.ts';
@@ -50,20 +56,25 @@ export interface TrueCountGrade extends Grade<number> {
   rightAnswers: Range;
 }
 
-/** `within` is how far off a true count may be: 1 through level 7, and 0 after that. */
+/**
+ * `within` is how far a true count may be from the game's own: 1 through level 7, and 0 after that.
+ * Whatever follows from a fair reading of the decks left is right too, but nothing beyond it.
+ */
 export function gradeTrueCount(
   answer: number,
   { running, marks }: CountNow,
   cards: CardsLeft,
   within: 0 | 1,
 ): TrueCountGrade {
+  const best = trueCount(running, cards.inShoe);
   const fair = fairTrueCounts(running, cards, marks);
-  const rightAnswers = { low: fair.low - within, high: fair.high + within };
+  const low = Math.min(fair.low, best - within);
+  const high = Math.max(fair.high, best + within);
   return {
-    right: Number.isInteger(answer) && rightAnswers.low <= answer && answer <= rightAnswers.high,
+    right: Number.isInteger(answer) && low <= answer && answer <= high,
     answer,
-    best: trueCount(running, cards.inShoe),
-    rightAnswers,
+    best,
+    rightAnswers: { low, high },
   };
 }
 
@@ -91,8 +102,9 @@ export interface BetGrade extends Grade<Cents> {
 }
 
 /**
- * Grades the bet a seat is about to make, or has just made, for the next round. Sitting a round out
- * isn't a bet, so don't grade it.
+ * Grades the bet a seat is about to make, or has just made, for the next round. If a shuffle is due,
+ * that round starts a new count, so only the smallest bet is right. Sitting a round out isn't a bet,
+ * so don't grade it.
  */
 export function gradeBet(
   table: Table,
@@ -102,23 +114,20 @@ export function gradeBet(
   betTable: BetTable,
 ): BetGrade {
   const { smallestBet } = table;
-  const cards = cardsLeft(table);
-  const most = mostToBet(table.seats[seat]!);
-  const byTrueCount = betTable.by === 'true';
-  const counts = byTrueCount
-    ? fairTrueCounts(running, cards, marks)
-    : { low: running, high: running };
+  const count = countToBetBy(table, running);
+  const counts =
+    betTable.by === 'true'
+      ? fairTrueCounts(count, cardsLeft(table), marks)
+      : { low: count, high: count };
   const smallestIsRight = stepForCount(betTable, counts.low) === 0;
-  const rightFrom = stepForCount(betTable, counts.high) > 0 ? leastRaise(smallestBet, most) : null;
+  const rightFrom =
+    stepForCount(betTable, counts.high) > 0
+      ? leastRaise(smallestBet, mostToBet(table.seats[seat]!))
+      : null;
   return {
     right: (smallestIsRight && bet === smallestBet) || (rightFrom !== null && bet >= rightFrom),
     answer: bet,
-    best: bestBet(
-      betTable,
-      byTrueCount ? trueCount(running, cards.inShoe) : running,
-      smallestBet,
-      most,
-    ),
+    best: bestBet(table, seat, running, betTable),
     counts,
     smallestIsRight,
     rightFrom,
@@ -130,22 +139,30 @@ export interface InsuranceGrade extends Grade<boolean> {
   eitherIsRight: boolean;
   /** The true counts it was judged by, or null before the count matters. */
   trueCounts: Range | null;
+  /** Why it couldn't be taken, whatever the count. Turning it down is right then. */
+  notAllowed: Refusal | null;
 }
 
-/** `count` is null before level 8, when insurance is never right. */
+/**
+ * Grades the answer of the player who's being asked about insurance. `count` is null before level 8,
+ * when taking it is never right.
+ */
 export function gradeInsurance(
   table: Table,
   take: boolean,
   count: CountNow | null,
 ): InsuranceGrade {
-  const { best, fair } = countsToJudgeBy(table, count);
-  const eitherIsRight = shouldInsure(fair?.low ?? null) !== shouldInsure(fair?.high ?? null);
+  const { best: now, fair } = countsToJudgeBy(table, count);
+  const best = shouldInsure(table, now);
+  const eitherIsRight =
+    shouldInsure(table, fair?.low ?? null) !== shouldInsure(table, fair?.high ?? null);
   return {
-    right: eitherIsRight || take === shouldInsure(best),
+    right: eitherIsRight || take === best,
     answer: take,
-    best: shouldInsure(best),
+    best,
     eitherIsRight,
     trueCounts: fair,
+    notAllowed: whyNotInsure(table),
   };
 }
 
@@ -156,7 +173,10 @@ export interface PlayGrade extends Grade<Play> {
   dealer: Card;
   /** The true counts it was judged by, or null before the count matters. */
   trueCounts: Range | null;
-  /** The count-based play for this hand, whether or not the count was high enough for it. */
+  /**
+   * The count-based play for this hand, whether or not the count was high enough for it. Null for
+   * every other hand, and before the count matters.
+   */
   countPlay: CountPlay | null;
   /** What would have been best if the rules or the player's cash had allowed it. */
   notAllowed: { play: Play; because: Refusal } | null;
@@ -191,10 +211,7 @@ export function gradePlay(table: Table, play: Play, count: CountNow | null): Pla
     cards: [...hand.cards],
     dealer,
     trueCounts: fair,
-    countPlay:
-      count && !isSoft(hand.cards)
-        ? (countPlayFor(total(hand.cards), points(dealer)) ?? null)
-        : null,
+    countPlay: count && countPlayNow(table),
     notAllowed: refusal && { play: wish, because: refusal },
   };
 }

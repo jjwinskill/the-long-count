@@ -1,5 +1,6 @@
 import { dollars, type Cents } from '../engine/money.ts';
-import type { Seat } from '../engine/table.ts';
+import { cardsLeft, trueCount } from './true-count.ts';
+import type { Seat, Table } from '../engine/table.ts';
 
 /** How much to bet at each count, in smallest bets. */
 export interface BetTable {
@@ -37,19 +38,39 @@ export const TRUE_COUNT_BETS: BetTable = {
   ],
 };
 
-/** The step of the table that a count is on, from 0. Any step after that is for a good count. */
-export function stepForCount(table: BetTable, count: number): number {
-  return table.steps.findLastIndex(({ from }) => count >= from);
+/** The step of the bet table that a count is on, from 0. Any step after that is for a good count. */
+export function stepForCount(betTable: BetTable, count: number): number {
+  return betTable.steps.findLastIndex(({ from }) => count >= from);
 }
 
-/** What the table says to bet at this count, or all the player can bet if that's less. */
-export function bestBet(
-  table: BetTable,
+/** What the bet table says to bet at this count, or all the player can bet if that's less. */
+export function betForCount(
+  betTable: BetTable,
   count: number,
   smallestBet: Cents,
   most: Cents = Infinity,
 ): Cents {
-  return asFarAs(most, table.steps[stepForCount(table, count)]!.bets * smallestBet, smallestBet);
+  const { bets } = betTable.steps[stepForCount(betTable, count)]!;
+  return asFarAs(most, bets * smallestBet, smallestBet);
+}
+
+/** What a seat should bet on the next round, going by the right running count. */
+export function bestBet(table: Table, seat: number, running: number, betTable: BetTable): Cents {
+  const count = countToBetBy(table, running);
+  return betForCount(
+    betTable,
+    betTable.by === 'true' ? trueCount(count, cardsLeft(table).inShoe) : count,
+    table.smallestBet,
+    mostToBet(table.seats[seat]!),
+  );
+}
+
+/**
+ * The running count that the next round starts with. When a shuffle is due it's 0, whatever the old
+ * shoe came to, because the next round is dealt from a new one.
+ */
+export function countToBetBy(table: Table, running: number): number {
+  return table.shuffleDue ? 0 : running;
 }
 
 /** The least that counts as raising the bet: twice the smallest, or everything if that's less. */
@@ -68,9 +89,9 @@ export function mostToBet(seat: Seat): Cents {
 }
 
 /**
- * The step of the table that a bet has reached, from 0. It's -1 for no bet at all, and there's
+ * The step of the bet table that a bet has reached, from 0. It's -1 for no bet at all, and there's
  * nothing above the last step, however big the bet is.
  */
-export function stepForBet(table: BetTable, bet: Cents, smallestBet: Cents): number {
-  return table.steps.findLastIndex(({ bets }) => bet >= bets * smallestBet);
+export function stepForBet(betTable: BetTable, bet: Cents, smallestBet: Cents): number {
+  return betTable.steps.findLastIndex(({ bets }) => bet >= bets * smallestBet);
 }

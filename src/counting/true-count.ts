@@ -87,7 +87,8 @@ export interface Range {
 /**
  * The true counts that a player with the right running count can fairly have. Usually it's only
  * one. When two readings of the decks left are fair, it runs from one answer to the other. The
- * answer from the exact number of cards is always in it, because the truth is never wrong.
+ * answer from the exact number of cards is in it too, down to half a deck, so that nobody is marked
+ * wrong for the truth.
  */
 export function fairTrueCounts(running: number, cards: CardsLeft, marks: Marks): Range {
   const amounts = [

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { dollars } from '../engine/money.ts';
 import {
   bestBet,
+  betForCount,
   leastRaise,
   mostToBet,
   RUNNING_COUNT_BETS,
@@ -9,13 +10,17 @@ import {
   stepForCount,
   TRUE_COUNT_BETS,
 } from './bets.ts';
+import { RENO } from '../engine/rules.ts';
+import { between, callShuffle, placeBet } from './testing/decision.ts';
 import type { Hand, Seat } from '../engine/table.ts';
 
 const FIVE = dollars(5);
 
 describe('the bet tables', () => {
   test('level 5 goes by the running count: $5, then $10, $15 and $20', () => {
-    const bets = [-9, 0, 1, 2, 3, 4, 20].map((count) => bestBet(RUNNING_COUNT_BETS, count, FIVE));
+    const bets = [-9, 0, 1, 2, 3, 4, 20].map((count) =>
+      betForCount(RUNNING_COUNT_BETS, count, FIVE),
+    );
     expect([RUNNING_COUNT_BETS.by, ...bets]).toEqual([
       'running',
       ...[5, 5, 10, 15, 20, 20, 20].map(dollars),
@@ -23,7 +28,9 @@ describe('the bet tables', () => {
   });
 
   test('from level 6 it goes by the true count: 1, 2, 4, then 8 times the smallest bet', () => {
-    const bets = [-9, 0, 1, 2, 3, 4, 5, 20].map((count) => bestBet(TRUE_COUNT_BETS, count, FIVE));
+    const bets = [-9, 0, 1, 2, 3, 4, 5, 20].map((count) =>
+      betForCount(TRUE_COUNT_BETS, count, FIVE),
+    );
     expect([TRUE_COUNT_BETS.by, ...bets]).toEqual([
       'true',
       ...[5, 5, 5, 10, 20, 40, 40, 40].map(dollars),
@@ -31,14 +38,40 @@ describe('the bet tables', () => {
   });
 
   test('a bet table is measured in smallest bets, so it works in every town', () => {
-    expect([25, 50, 10_000].map((least) => bestBet(TRUE_COUNT_BETS, 3, dollars(least)))).toEqual(
-      [100, 200, 40_000].map(dollars),
-    );
+    expect(
+      [25, 50, 10_000].map((least) => betForCount(TRUE_COUNT_BETS, 3, dollars(least))),
+    ).toEqual([100, 200, 40_000].map(dollars));
   });
 
   test('nobody is told to bet more than they have, or less than the smallest bet', () => {
-    const advice = (most: number) => bestBet(TRUE_COUNT_BETS, 4, FIVE, dollars(most));
+    const advice = (most: number) => betForCount(TRUE_COUNT_BETS, 4, FIVE, dollars(most));
     expect([40, 39, 6, 5, 3].map(advice)).toEqual([40, 39, 6, 5, 5].map(dollars));
+  });
+});
+
+describe('the best bet at a table', () => {
+  // Reno's smallest bet is $25. The player is in the middle, beside others with other money.
+  const table = (inShoe: number, cash = 5000) =>
+    between(RENO, { smallestBet: 25, inShoe, cash: [25, 60, cash] });
+
+  test('goes by the count that the bet table is for', () => {
+    // Two decks left, so +6 is a true count of +3.
+    expect(bestBet(table(104), 2, 6, TRUE_COUNT_BETS)).toBe(dollars(100));
+    expect(bestBet(table(104), 2, 6, RUNNING_COUNT_BETS)).toBe(dollars(100));
+    expect(bestBet(table(104), 2, 1, TRUE_COUNT_BETS)).toBe(dollars(25));
+    expect(bestBet(table(104), 2, 1, RUNNING_COUNT_BETS)).toBe(dollars(50));
+  });
+
+  test('is never more than that seat has, chips it has already bet included', () => {
+    expect(bestBet(table(104, 130), 2, 20, TRUE_COUNT_BETS)).toBe(dollars(130));
+    const placed = placeBet(table(104, 130), 2, 50);
+    expect(bestBet(placed, 2, 20, TRUE_COUNT_BETS)).toBe(dollars(130));
+  });
+
+  test('is the smallest when a shuffle is due, whatever the old shoe came to', () => {
+    const due = callShuffle(table(104));
+    expect(bestBet(due, 2, 20, TRUE_COUNT_BETS)).toBe(dollars(25));
+    expect(bestBet(due, 2, 20, RUNNING_COUNT_BETS)).toBe(dollars(25));
   });
 });
 

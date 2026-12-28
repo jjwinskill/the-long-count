@@ -138,9 +138,9 @@ S17 changes three more in the 4 to 8 deck chart: 11 against an ace (hit), ace-7 
 | 9-9 against ace, DAS | Stand | Stand | Stand |
 
 - **11 against an ace** is doubled at one and two decks, even with S17.
-- **Ace-7 against an ace, two decks, S17:** the chart says to hit. [The text below it](https://wizardofodds.com/games/blackjack/strategy/2-decks/) says that standing is better once soft 18s of three or more cards are included. Both are right to within 0.02% of a bet.
+- **Ace-7 against an ace, two decks, S17:** the chart says to hit. [The text below it](https://wizardofodds.com/games/blackjack/strategy/2-decks/) says that standing is better once soft 18s of three or more cards are included. With two cards, hitting is ahead by 0.014% of a bet. With more, standing is ahead by more than that.
 
-**4-4 where a split can't be doubled** has no row of its own. It's played as an 8, so one deck doubles it against 5 and 6, and the other charts hit.
+**4-4 where a split can't be doubled** is played as an 8, so one deck doubles it against 5 and 6, and the other charts hit.
 
 **If the chart's play isn't allowed**, the charts say what to do instead. A double becomes a hit, except that soft 18 and 19 stand. A pair that can't be split is played as its total. Two aces that can't be split are hit.
 
@@ -148,7 +148,7 @@ S17 changes three more in the 4 to 8 deck chart: 11 against an ace (hit), ace-7 
 
 All six charts were compared, cell by cell, with [BlackjackInfo's strategy engine](https://www.blackjackinfo.com/blackjack-basic-strategy-engine/) in December 2026, for each mix of 1, 2, 4 and 6 decks, both soft 17 rules, both doubling rules, and DAS or not: 32 in all, without surrender. **They agree on every cell.** The 4 and 6 deck charts are the same there too.
 
-It also covers a mix that Wizard of Odds doesn't draw, doubling only on 10 or 11 but also after a split. Its pairs are split the same as with ordinary DAS. Our simulation agrees for each of the 14 pairs that depend on DAS, at 1.5 million hands per choice (error about 0.2% of a bet). The closest is 7-7 against 8 at two decks, where splitting is ahead by 0.2%.
+It also covers a mix that Wizard of Odds doesn't draw, doubling only on 10 or 11 but also after a split. Its pairs are split the same as with ordinary DAS. Our simulation found nothing against that. It tried the 12 pairs that depend on DAS, at 1.5 million hands per choice, with an error of about 0.2% of a bet. Splitting was ahead in all of them, though in close cases, such as 7-7 against 8 at two decks, by no more than the error.
 
 ### What the wrong chart costs
 
@@ -169,6 +169,8 @@ Our simulation, which reproduced the 0.038% and 0.012% figures using the S17 mul
 Ranges cover no DAS and DAS. Four decks was not run separately because it uses the 4 to 8 deck chart by definition.
 
 At 0.02%, the wrong chart costs one bet about every 5,000 hands. One true count point is worth 25 times more.
+
+**A source that leans the other way.** For someone who plays both kinds of table and wants to learn only one chart, [Wizard of Odds](https://wizardofodds.com/games/blackjack/strategy/4-decks/) recommends the S17 chart. Using the H17 chart in an S17 game costs 2.3 times as much as the reverse. We still teach the H17 chart, because the player meets that dealer first and most often, and either answer is right in Las Vegas.
 
 **Recommendation**
 
@@ -253,6 +255,8 @@ Each play is made when the true count is at its number or higher. Published thre
 | Stand on 12 against 3 | +2 | 3.3 / 3.7 | 2.0 / 2.4 | 1.5 / 1.9 | 1.3 / 1.7 |
 | Stand on 12 against 2 | +3 | 4.8 / 5.3 | 3.6 / 4.2 | 3.1 / 3.6 | 2.9 / 3.4 |
 | Double 10 against 10 | +4 | 1.6 / 1.5 | 2.6 / 2.6 | 3.1 / 3.2 | 3.3 / 3.3 |
+
+**Does the rounding fit the numbers?** [QFIT](https://www.qfit.com/CalculatingTrueCounts.htm) says to round the way the numbers were made. The game rounds down, which is the most popular way. The Wizard's page rounds to the nearest in its example, and BJ21's examples come out whole. The same QFIT page says the two methods perform nearly the same.
 
 **Do thresholds change by deck count?** Yes, but it rarely matters. Insurance is the clear case, and a [published derivation](https://www.lasvegasadvisor.com/gambling-with-an-edge/algebraic-indices-for-unbalanced-count-systems/) gives the same figures: 1.42, 2.38, 2.85 and 3.01 for 1, 2, 4 and 6 decks. Using the six-deck numbers for all five plays cost about 2% of SCORE at one deck, and nothing we could measure at two.
 

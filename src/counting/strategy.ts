@@ -1,8 +1,8 @@
 import { points } from '../engine/card.ts';
 import { isSoft, total } from '../engine/hand.ts';
-import { whoseTurn, whyNot } from '../engine/why-not.ts';
+import { whoseTurn, whyNot, type Refusal } from '../engine/why-not.ts';
 import { TAUGHT_CHART, type Chart, type PairCell } from './chart.ts';
-import { countPlayFor, INSURE_FROM } from './count-plays.ts';
+import { countPlayFor, INSURE_FROM, type CountPlay } from './count-plays.ts';
 import type { Play } from '../engine/events.ts';
 import type { Table } from '../engine/table.ts';
 
@@ -10,8 +10,8 @@ import type { Table } from '../engine/table.ts';
 type Allowed = (table: Table, play: 'double' | 'split') => boolean;
 
 /**
- * The best play for whoever's turn it is. Only for when the table is waiting for a play, and it's
- * always one the rules allow.
+ * The best play for whoever's turn it is, and always one the rules allow. Only for when
+ * `table.waitingFor` is `'play'`.
  *
  * With a true count, the count-based plays come before the chart. Without one (null), it's the chart
  * alone.
@@ -61,7 +61,26 @@ function byTheRules(table: Table, type: 'double' | 'split'): boolean {
   return whyNot(table, { type, seat: table.turn!.seat }) === null;
 }
 
-/** Whether to take insurance. Without a true count (null) the answer is always no. */
-export function shouldInsure(trueCount: number | null): boolean {
-  return trueCount !== null && trueCount >= INSURE_FROM;
+/**
+ * The count-based play for the hand that's being played, whether or not the count is high enough
+ * for it now. Null for every other hand, and for a pair that's split at any count.
+ */
+export function countPlayNow(table: Table): CountPlay | null {
+  if (bestPlay(table, Infinity) === bestPlay(table, null)) return null;
+  const { hand } = whoseTurn(table);
+  return countPlayFor(total(hand.cards), points(table.dealer.cards[0]!)) ?? null;
+}
+
+/**
+ * Whether the player who's being asked should take insurance. Without a true count (null), or
+ * without the cash for it, the answer is always no. Only for when `table.waitingFor` is
+ * `'insurance'`.
+ */
+export function shouldInsure(table: Table, trueCount: number | null): boolean {
+  return trueCount !== null && trueCount >= INSURE_FROM && whyNotInsure(table) === null;
+}
+
+/** Why the player who's being asked can't take insurance, or null if they can. */
+export function whyNotInsure(table: Table): Refusal | null {
+  return whyNot(table, { type: 'insure', seat: table.turn!.seat, take: true });
 }
