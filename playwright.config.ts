@@ -30,8 +30,9 @@ export default defineConfig({
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
-    // The real build, served from the same path as on GitHub Pages.
-    command: `npx vite build --outDir ${site} --emptyOutDir --logLevel warn && npx vite preview --outDir ${site} --port ${port} --strictPort`,
+    // The real build, served from the same path as on GitHub Pages. It has a folder of its own, so
+    // it can skip Vite's lock and run beside `npm run check`, which is building too.
+    command: `npx vite build --outDir ${site} --emptyOutDir --bypass-lock --logLevel warn && npx vite preview --outDir ${site} --port ${port} --strictPort --bypass-lock`,
     env: { BASE_PATH: '/the-long-count/' },
     url: address,
     reuseExistingServer: false,

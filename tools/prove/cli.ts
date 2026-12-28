@@ -143,9 +143,13 @@ async function listTests(files: string[]): Promise<Test[]> {
     { maxBuffer: Infinity },
   );
   const wanted = new Set(files);
-  return (JSON.parse(stdout) as Test[])
-    .map(({ file, name }) => ({ file: slashes(path.relative(root, file)), name }))
-    .filter(({ file }) => wanted.has(file));
+  return (
+    (JSON.parse(stdout) as Test[])
+      .map(({ file, name }) => ({ file: slashes(path.relative(root, file)), name }))
+      .filter(({ file }) => wanted.has(file))
+      // Vitest lists files in the order they finish loading, which changes from run to run.
+      .sort((a, b) => files.indexOf(a.file) - files.indexOf(b.file))
+  );
 }
 
 interface Result {

@@ -92,7 +92,7 @@ export function sameNames(tests: readonly Test[]): Test[] {
 
 /** Breaks that no test noticed, as "file:line what changed". */
 export function missedBreaks(report: Report): string[] {
-  return Object.entries(report.files).flatMap(([file, { mutants }]) =>
+  const missed = Object.entries(report.files).flatMap(([file, { mutants }]) =>
     mutants
       .filter(({ status }) => status === 'Survived' || status === 'NoCoverage')
       .map(
@@ -100,6 +100,7 @@ export function missedBreaks(report: Report): string[] {
           `${file}:${location.start.line} ${mutatorName}: ${replacement.replace(/\s+/g, ' ').slice(0, 60)}`,
       ),
   );
+  return missed.sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 }
 
 export function countBreaks(report: Report): number {

@@ -11,10 +11,11 @@ afterAll(() => {
   rmSync(out, { recursive: true, force: true });
 });
 
+// It has a folder of its own, so it can skip Vite's lock and run while another build does.
 function build(basePath: string) {
   return run(
     process.execPath,
-    ['node_modules/vite/bin/vite.js', 'build', '--outDir', out, '--emptyOutDir'],
+    ['node_modules/vite/bin/vite.js', 'build', '--outDir', out, '--emptyOutDir', '--bypass-lock'],
     { env: { ...process.env, NODE_ENV: 'production', BASE_PATH: basePath } },
   );
 }

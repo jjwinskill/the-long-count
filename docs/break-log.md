@@ -114,7 +114,7 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 ### `tools/prove/prove.test.ts` npm run prove:all > names every test that catches nothing, and no others
 
 - **Broke:** in `tools/prove/witness.ts`, set `onItsOwnCheck` to `true` for every failure, so that crashes counted.
-- **Saw:** the two empty tests hiding behind crashed setup were each credited with 3 breaks, and only the third was named.
+- **Saw:** the two empty tests hiding behind crashed setup were each credited with 3 breaks, and only the third was named. It also failed by itself once, because Vitest listed the files in another order. The proof now sorts them.
 
 ### `tools/prove/prove.test.ts` npm run prove:all > passes when every test catches something
 
