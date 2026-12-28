@@ -56,8 +56,10 @@
 }
 
 /* Where a window is so small that a button is bigger than its place, it grows away from the edge. */
-.around-phone .spot {
-  padding: 0;
+@media (max-width: 600px) {
+  .around-phone .spot {
+    padding: 0;
+  }
 }
 
 .around-phone .menu,
