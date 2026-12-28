@@ -1,4 +1,4 @@
-import { dollars, type Cents } from '../../../src/engine/money.ts';
+import { dollars } from '../../../src/engine/money.ts';
 import { LAST_NIGHT } from '../levels.ts';
 import { always, FLAT, PERFECT, waitFor, type Skill } from '../player.ts';
 import { mean, quantile, share } from '../statistics.ts';
@@ -21,17 +21,9 @@ const HEADINGS = [
 async function play(
   bench: Bench,
   skill: Skill,
-  {
-    others = LAST_NIGHT.others,
-    startsWith = LAST_NIGHT.startsWith,
-    goal = LAST_NIGHT.goal,
-  } = {} as {
-    others?: number;
-    startsWith?: Cents;
-    goal?: Cents;
-  },
+  others: number = LAST_NIGHT.others,
 ): Promise<string[]> {
-  const { rules, smallestBet } = LAST_NIGHT;
+  const { rules, smallestBet, startsWith, goal } = LAST_NIGHT;
   const { cash, rounds } = await bench.tries({
     setting: { rules, smallestBet, others },
     skill,
@@ -77,7 +69,7 @@ export const lastNight: Study = {
     for (const [name, skill] of players) rows.push([name, ...(await play(bench, skill))]);
     const company = [];
     for (const others of [0, 1, 2, 3, 4]) {
-      company.push([number(others), ...(await play(bench, PERFECT, { others }))]);
+      company.push([number(others), ...(await play(bench, PERFECT, others))]);
     }
     return [
       table(HEADINGS, rows),
