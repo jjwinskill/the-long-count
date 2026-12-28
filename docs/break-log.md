@@ -591,6 +591,220 @@ Five times faster than for a player, except where a test moves the clock itself.
 - **Broke:** in `src/ui/game/controls.tsx`, had the button do nothing.
 - **Saw:** failed in both windows: "Cash $0", where "Cash $25" was expected.
 
+## The story
+
+Each break was made in a copy of the project, one at a time.
+
+### `src/story/player-words.test.ts` words that would give the player a gender > are found however they’re said
+
+- **Broke:** two breaks, one at a time, in `src/story/player-words.ts`. Took "sir" and "sire" off the list. Then stopped turning curly apostrophes into straight ones.
+- **Saw:** a list of lines that got through where none was expected, starting with "Good evening, sir.", and then with "Yes, ma’am."
+
+### `src/story/player-words.test.ts` words that would give the player a gender > aren’t found where there are none
+
+- **Broke:** two breaks, one at a time, in `src/story/player-words.ts`. Stopped treating "Mr. Pruitt" as a name. Then took every "miss" to be a person.
+- **Saw:** "mr: Mr. Pruitt would like a word." where nothing was expected, and then "miss: Don’t miss a card."
+
+### `src/story/player-words.test.ts` words that would give the player a gender > are fine about somebody else, as long as the line says who
+
+- **Broke:** three breaks, one at a time, in `src/story/player-words.ts`. Let any `about` cover any word. Then allowed an `about` that nothing in the line needs. Then let it excuse a "miss" that's said to the player, too.
+- **Saw:** no problems, where one was expected, all three times.
+
+### `src/story/player-words.test.ts` nothing in the story’s own screens gives the player a gender
+
+- **Broke:** in `src/story/Title.tsx`, wrote "An old man, a deck of cards, and a grudge." under the title.
+- **Saw:** "Title.tsx: man", where nothing was expected. It really happened: that was the first version of the line.
+
+### `src/story/player-words.test.ts` every scene file is checked, without being listed anywhere
+
+- **Broke:** in `src/story/scenes.ts`, left one file out of the search for scenes.
+- **Saw:** "last-night" was missing from the list of scenes.
+
+### `src/story/read.test.ts` a scene that’s right has nothing wrong with it
+
+- **Broke:** in `src/story/read.ts`, no longer let a line be about Earl.
+- **Saw:** a problem with step 3, where none was expected.
+
+### `src/story/read.test.ts` a reply has nowhere to lead: it can only be followed by lines
+
+- **Broke:** two breaks, one at a time, in `src/story/read.ts`. Stopped refusing words it doesn't know. Then let a reply be followed by more replies.
+- **Saw:** the ways to lead somewhere that got through: "a jump to another scene" and four others, then "more replies".
+
+### `src/story/read.test.ts` every word in a scene is checked, wherever it’s written
+
+- **Broke:** two breaks, one at a time, in `src/story/read.ts`. Left out who's speaking. Then left out what a picture shows.
+- **Saw:** "a voice" got through the first time and "what the picture shows" the second, where nothing should.
+
+### `src/story/read.test.ts` a mistake is named, with where it is
+
+- **Broke:** two breaks, one at a time, in `src/story/read.ts`. Let Lorraine drive in a kitchen. Then let any word stand in curly brackets.
+- **Saw:** the mistake that wasn't named: the driving, and then `{nmae}`.
+
+### `src/story/read.test.ts` a scene with something wrong can’t be played at all
+
+- **Broke:** in `src/story/read.ts`, only refused a scene with ten or more problems.
+- **Saw:** no error, where one was expected.
+
+### `src/story/read.test.ts` what plays is what was checked, whatever the script does afterward
+
+- **Broke:** two breaks, one at a time, in `src/story/read.ts`. Checked a copy of the scene but played the original. Then left the copy open to changes.
+- **Saw:** first "Your deal, sir.", a line that nobody had checked. Then no error when the place was changed.
+
+### `src/story/read.test.ts` scenes are written in the scenes folder and nowhere else
+
+- **Broke:** in `src/story/Title.tsx`, used the shape of a scene.
+- **Saw:** "story/Title.tsx", where nothing was expected.
+
+### `src/story/reader.test.ts` a scene is read line by line, through the lines after a reply, to its end
+
+- **Broke:** in `src/story/reader.ts`, went on to the next step after the first line of a reply.
+- **Saw:** "A two." was missing from what was said.
+
+### `src/story/reader.test.ts` in every scene, whatever is answered, everything but the lines right after it is the same
+
+- **Broke:** in `src/story/reader.ts`, moved further ahead after the second and third replies.
+- **Saw:** two lines of "The last night in Hot Springs" were missing after one reply and not after another.
+
+### `src/story/reader.test.ts` a question waits for an answer, and only for one it has
+
+- **Broke:** in `src/story/reader.ts`, gave the first reply whenever somebody went on.
+- **Saw:** a bookmark after the first reply, where the question was expected.
+
+### `src/story/reader.test.ts` a bookmark kept as text picks up at the same line, from every line there is
+
+- **Broke:** in `src/story/reader.ts`, forgot which reply had been given.
+- **Saw:** the same place without its reply, in the second picture of "The last night in Hot Springs".
+
+### `src/story/reader.test.ts` a damaged bookmark goes back only as far as it has to
+
+- **Broke:** in `src/story/reader.ts`, didn't check that a step exists.
+- **Saw:** step 4 of a picture that has one, where step 0 was expected.
+
+### `src/story/name.test.ts` letters are counted as a person counts them
+
+- **Broke:** two breaks, one at a time, in `src/story/name.ts`. Counted characters one by one. Then counted any chain of consonants as one letter.
+- **Saw:** 4 letters in "Zoë" where 3 were expected, and 1 in a Hindi chain of 101.
+
+### `src/story/name.test.ts` twenty letters are fine, and twenty-one aren’t, whatever they’re made of
+
+- **Broke:** in `src/story/name.ts`, measured the name as a computer does.
+- **Saw:** twenty of "é", typed as two characters each, were refused.
+
+### `src/story/name.test.ts` a name with nothing in it to read is refused
+
+- **Broke:** in `src/story/name.ts`, only refused an empty name.
+- **Saw:** a list of the names that got through: spaces, joiners, marks with no letter and the rest.
+
+### `src/story/name.test.ts` ordinary and unusual names are kept as they were typed
+
+- **Broke:** in `src/story/name.ts`, took out everything that isn't a letter or a number.
+- **Saw:** "🎰" and others came back empty.
+
+### `src/story/name.test.ts` a name is tidied: spaces, hidden characters, and piles of marks
+
+- **Broke:** two breaks, one at a time, in `src/story/name.ts`. Kept every accent. Then kept characters that can't be seen.
+- **Saw:** a Z under 40 marks where 4 were expected, and then a hidden character inside "Anna".
+
+### `src/story/name.test.ts` a refusal says what to do about it
+
+- **Broke:** in `src/story/name.ts`, only said that the name is too long.
+- **Saw:** "That’s too long.", where "23 letters" was expected.
+
+### `src/story/art/art.test.ts` everybody can be drawn in every pose, with a face where the camera looks for it
+
+- **Broke:** in `src/story/art/people/gus.ts`, put the face of one pose half a person too low.
+- **Saw:** "gus, lean: face", where nothing was expected.
+
+### `src/story/art/art.test.ts` the crowd is dressed for where it is, and there are tourists everywhere
+
+- **Broke:** in `src/story/art/places/strip.tsx`, turned the tourist into a ranch hand.
+- **Saw:** no tourist on the Las Vegas Strip, where one was expected.
+
+### `e2e/story.spec.ts` a scene plays from its first line to its last
+
+- **Broke:** in `src/story/reader.ts`, ended the scene with its first picture.
+- **Saw:** failed in both windows: only the narrator's two lines were heard, and "Earl Tackett: Casey. That’s what you’re going with?" wasn't.
+
+### `e2e/story.spec.ts` a scene can be skipped whole
+
+- **Broke:** two breaks, one at a time, in `src/story/ScenePlayer.tsx`. Let the first Escape skip. Then made Skip and Escape go on by one line.
+- **Saw:** first failed on desktop, where nothing asked for a second press. Then failed in both windows: the list of scenes never came up.
+
+### `e2e/story.spec.ts` a scene that’s left is picked up again at the same line
+
+- **Broke:** in `src/story/ScenePlayer.tsx`, stopped handing out the bookmark.
+- **Saw:** failed in both windows: after opening the page again it was back at the question.
+
+### `e2e/story.spec.ts` the second half of a double tap never skips a line
+
+- **Broke:** in `src/story/ScenePlayer.tsx`, let a line take a press at once, by changing `LINE_SETTLES` from 420 to 0.
+- **Saw:** failed in both windows: the line after "Mind the chair" was up.
+
+### `e2e/story.spec.ts` a tap meant for the line before never picks a reply
+
+- **Broke:** in `src/story/ScenePlayer.tsx`, let replies take a press at once, by changing `REPLIES_SETTLE` from 750 to 0.
+- **Saw:** failed in both windows: the replies were gone, because one had been picked.
+
+### `e2e/story.spec.ts` a key held down reads one line, and never picks a reply
+
+- **Broke:** in `src/story/ScenePlayer.tsx`, treated every repeat of a held key as a press.
+- **Saw:** failed in both windows: the replies were up, one line too far.
+
+### `e2e/story.spec.ts` on a desktop, the keyboard is enough, and it’s always clear where it is
+
+- **Broke:** two breaks, one at a time. In `src/story/ScenePlayer.tsx`, left the keyboard where it was when a new line came. Then in `src/story/story.css`, took away the outline.
+- **Saw:** failed on desktop both times: nothing showed where the keyboard was. On the phone the test asks for the opposite, and passed.
+
+### `e2e/story.spec.ts` a screen reader gets every line, who says it, and what the picture shows
+
+- **Broke:** two breaks, one at a time, in `src/story/ScenePlayer.tsx`. Left out who says the line. Then described only what people do at first.
+- **Saw:** failed in both windows both times: "Evening, Casey." with no name before it, and then no "Dub Hensley points at the door."
+
+### `e2e/story.spec.ts` any name fits in every line it’s in, and nothing else is pushed off the screen
+
+- **Broke:** two breaks, one at a time. In `src/story/Words.tsx`, never made a line smaller. Then in `src/story/story.css`, never let a name break.
+- **Saw:** twenty wide dashes ran out of their box on desktop the first time. Twenty W's ran off sideways on the phone the second.
+
+### `e2e/story.spec.ts` a name is typed once, refused kindly when it’s empty, and shown as plain text
+
+- **Broke:** in `src/story/NameScreen.tsx`, accepted whatever was typed.
+- **Saw:** failed in both windows: the refusal never came.
+
+### `e2e/story.spec.ts` the title opens without waiting for the table, or fetching any of it
+
+- **Broke:** in `src/main.tsx`, imported the table's page at the top.
+- **Saw:** failed in both windows: PixiJS was among the scripts, where it wasn't expected.
+
+### `e2e/story.spec.ts` with reduce motion on, or asked for by the computer, nothing moves
+
+- **Broke:** two breaks, one at a time. In `src/story/Picture.css`, let the lamp sway whatever the setting. Then in `src/story/motion.ts`, ignored the computer's setting.
+- **Saw:** failed in both windows: "sway" in a list that should be empty, first with the game's setting and then with the computer's.
+
+### `e2e/story.spec.ts` buttons are big enough for a thumb, on the screen, and apart
+
+- **Broke:** in `src/story/story.css`, made buttons 30 pixels high.
+- **Saw:** failed in both windows: 30 where at least 44 was expected.
+
+### `e2e/story.spec.ts` nothing ever covers a face
+
+- **Broke:** in `src/story/Picture.tsx`, aimed the camera lower.
+- **Saw:** failed on the phone, naming Earl and Lorraine in three pictures.
+
+### `e2e/story.spec.ts` a phone held upright is asked to turn
+
+- **Broke:** two breaks, one at a time. In `src/story/story.css`, left the scene showing behind the request. Then in `src/story/ScenePlayer.tsx`, let taps on the request through.
+- **Saw:** failed on the phone both times: the line was visible, where it should be hidden, and then the scene was four lines further on.
+
+### `e2e/story.spec.ts` a click with no press before it counts, because it’s all some screen readers send
+
+- **Broke:** in `src/story/ScenePlayer.tsx`, only took a click after a press it had seen.
+- **Saw:** failed in both windows: the replies never came up.
+
+### `e2e/story.spec.ts` everybody, everywhere and every scene can be opened from the list
+
+- **Broke:** in `src/story/Gallery.tsx`, misspelled the page of places.
+- **Saw:** failed in both windows: nothing was drawn there.
+
 ## The address it's served from
 
 ### `tools/site/base-path.test.ts` BASE_PATH > moves every file the page loads to another address

@@ -1,0 +1,48 @@
+/*
+ * The story loads its own typefaces, because it's on the screen before the table is. Their
+ * licenses are in docs/font-credits.md. The second half of each is letters such as Ł and Ő, and is
+ * only fetched for a name that has one.
+ */
+@font-face {
+  font-family: 'Besley';
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/besley/files/besley-latin-700-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Besley';
+  font-weight: 500;
+  font-display: swap;
+  src: url('@fontsource/besley/files/besley-latin-500-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Besley';
+  font-weight: 500;
+  font-display: swap;
+  src: url('@fontsource/besley/files/besley-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 600;
+  font-display: swap;
+  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 600;
+  font-display: swap;
+  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-600-normal.woff2')
+    format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF;
+}

@@ -1,0 +1,428 @@
+@import './fonts.css';
+
+/* The story's screens. A window as low or as narrow as a phone's gets the phone's layout, at the
+   same size where the table changes. */
+
+.story {
+  --ink: #0c0809;
+  --paper: #f7ecd2;
+  --dim: #c9b48c;
+  --gold: #f0bd62;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'Besley', Georgia, serif;
+  font-weight: 500;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.story button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1.5px solid rgb(240 189 98 / 0.55);
+  border-radius: 6px;
+  background: rgb(18 11 11 / 0.82);
+  color: var(--paper);
+  font:
+    600 18px/1.15 'Barlow Condensed',
+    'Arial Narrow',
+    sans-serif;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.story button:hover {
+  border-color: var(--gold);
+  background: rgb(58 34 18 / 0.92);
+}
+
+.story :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #000;
+}
+
+.story kbd {
+  padding: 1px 7px 2px;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+  color: var(--dim);
+  font:
+    600 14px/1.3 'Barlow Condensed',
+    'Arial Narrow',
+    sans-serif;
+}
+
+/* Read out, but not seen: the picture already shows it. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.player-name {
+  overflow-wrap: anywhere;
+}
+
+.fitted {
+  display: block;
+  min-width: 0;
+  max-height: 44px;
+  overflow: hidden;
+}
+
+/* A scene */
+
+.scene {
+  cursor: pointer;
+  user-select: none;
+}
+
+.scene-picture {
+  position: absolute;
+  inset: 0 0 var(--foot) 0;
+  animation: fade-in 500ms ease-out both;
+}
+
+.scene-foot {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--foot);
+  display: grid;
+}
+
+.scene-said {
+  min-width: 0;
+}
+
+.scene-speaker {
+  margin: 0;
+  color: var(--gold);
+  font:
+    600 22px/1.2 'Barlow Condensed',
+    'Arial Narrow',
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.scene-line {
+  overflow: hidden;
+  animation: fade-in 220ms ease-out both;
+}
+
+.scene-line p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.scene-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: fade-in 300ms ease-out both;
+}
+
+.scene-replies button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 14px;
+  text-align: start;
+}
+
+.scene-replies .fitted {
+  overflow-wrap: anywhere;
+}
+
+.scene-hint {
+  display: none;
+}
+
+.scene-onward svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Desktop: the picture is letterboxed like a film, and the script runs under it in three columns:
+   who, what, and what to press. */
+
+@media (min-width: 520px) and (min-height: 520px) {
+  .scene {
+    --foot: clamp(200px, 27vh, 260px);
+  }
+
+  /* A tall window gets black above the picture instead of losing the people at its sides. */
+  .scene-picture {
+    top: max(0px, 100dvh - var(--foot) - 66vw);
+  }
+
+  .scene-foot {
+    grid-template-columns: minmax(150px, 1fr) minmax(0, 860px) minmax(150px, 1fr);
+    column-gap: 32px;
+    padding: 30px 40px 22px;
+    box-sizing: border-box;
+    border-top: 3px solid var(--gold);
+    background: linear-gradient(#17100f, #0c0809);
+  }
+
+  .scene-said {
+    display: contents;
+  }
+
+  .scene-speaker {
+    grid-column: 1;
+    padding-top: 9px;
+    text-align: end;
+  }
+
+  .scene-line {
+    grid-column: 2;
+    grid-row: 1;
+    max-height: 100%;
+    font-size: 30px;
+    line-height: 1.36;
+  }
+
+  .scene-said[data-narrator] .scene-line {
+    color: #e4d3ae;
+  }
+
+  .scene-onward {
+    grid-column: 3;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    align-self: end;
+    justify-self: end;
+    padding: 0 16px;
+    font-size: 20px !important;
+  }
+
+  /* A low window has less room than three replies need, so they rise over the picture a little. */
+  .scene-foot[data-asking] {
+    grid-template-rows: auto auto;
+    align-content: start;
+    height: auto;
+    min-height: var(--foot);
+    padding-top: 16px;
+    row-gap: 10px;
+  }
+
+  .scene-foot[data-asking] .scene-speaker {
+    padding-top: 2px;
+  }
+
+  .scene-foot[data-asking] .scene-line {
+    max-height: 62px;
+    color: var(--dim);
+    font-size: 21px;
+  }
+
+  .scene-replies {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    border-radius: 6px;
+  }
+
+  .scene-replies button {
+    font-size: 21px;
+  }
+
+  /* The keyboard is beside the replies, not on one: a line down the side, and what to press. */
+  .scene-replies:focus-visible {
+    outline: none;
+    box-shadow: -10px 0 0 -4px #fff;
+  }
+
+  .scene-hint {
+    position: absolute;
+    right: 40px;
+    bottom: 26px;
+    display: block;
+    margin: 0;
+    color: var(--dim);
+    font:
+      600 20px/1.2 'Barlow Condensed',
+      'Arial Narrow',
+      sans-serif;
+    letter-spacing: 0.03em;
+  }
+
+  .scene-ways-out {
+    position: absolute;
+    top: 24px;
+    right: 32px;
+    display: flex;
+    gap: 12px;
+  }
+
+  .scene-ways-out button {
+    padding: 0 16px;
+  }
+}
+
+/* Phone, held sideways: the picture fills the screen, the words lie over the bottom of it, and
+   whatever there is to press is under the right thumb. */
+
+@media (max-width: 519.98px), (max-height: 519.98px) {
+  .scene {
+    --foot: 0px;
+  }
+
+  .scene-foot {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 18px;
+    padding: 64px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+      max(22px, env(safe-area-inset-left));
+    background: linear-gradient(transparent, rgb(8 5 6 / 0.72) 42%, rgb(8 5 6 / 0.94));
+  }
+
+  .scene-speaker {
+    font-size: 17px;
+  }
+
+  .scene-line {
+    min-height: 2.76em;
+    max-height: 106px;
+    max-width: 620px;
+    font-size: 19px;
+    line-height: 1.38;
+    text-shadow: 0 1px 3px #000;
+  }
+
+  .scene-foot[data-asking] {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+
+  .scene-foot[data-asking] .scene-line {
+    min-height: 5.6em;
+    max-height: 136px;
+    font-size: 17px;
+  }
+
+  .scene-onward {
+    display: grid;
+    place-content: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 4px;
+    border-radius: 50% !important;
+  }
+
+  .scene-onward span,
+  .scene-onward kbd,
+  .scene-ways-out kbd,
+  .scene-replies kbd {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .scene-onward svg {
+    width: 24px;
+    height: 24px;
+    margin-left: 3px;
+  }
+
+  .scene-replies button {
+    min-height: 46px;
+    font-size: 18px;
+  }
+
+  /* A finger doesn't need to see where the keyboard is, until there is one. */
+  .scene:not([data-keys]) :focus-visible {
+    outline-color: transparent;
+    box-shadow: none;
+  }
+
+  .scene-ways-out {
+    position: absolute;
+    inset: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) auto
+      max(14px, env(safe-area-inset-left));
+    display: flex;
+    pointer-events: none;
+  }
+
+  .scene-ways-out button:last-child {
+    margin-left: auto;
+  }
+
+  .scene-ways-out button {
+    padding: 0 12px;
+    border-color: rgb(240 189 98 / 0.3);
+    background: rgb(12 8 9 / 0.88);
+    font-size: 16px;
+    pointer-events: auto;
+  }
+}
+
+/* A phone held upright */
+
+.turn-your-phone {
+  display: none;
+}
+
+@media (max-width: 519.98px) and (orientation: portrait) {
+  .turn-your-phone {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 6px;
+    background: var(--ink);
+    text-align: center;
+    cursor: default;
+  }
+
+  .story > :not(.turn-your-phone) {
+    visibility: hidden;
+  }
+
+  .turn-your-phone svg {
+    width: 120px;
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .turn-your-phone p {
+    margin: 0;
+    font-size: 21px;
+  }
+
+  .turn-your-phone p + p {
+    color: var(--dim);
+    font-size: 17px;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

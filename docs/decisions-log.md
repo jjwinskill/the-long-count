@@ -55,6 +55,65 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | A player who runs out gets $2,000 more | Money rules come in session 8 |
 | The other players always bet the same: one, one, two and four times the smallest bet | They don't count, and nothing depends on it |
 
+## Session 9: story scenes and art kit, 2026-12-28
+
+**How it looks**
+
+| Call | Why |
+|---|---|
+| People are flat black shapes with a crisp rim of light, one bright color and a few folds, like a film poster of the time. Every place has a palette of its own: amber in Earl's kitchen, cold green behind the club, coral and green inside it, red in Reno, violet and neon on the Strip, gold at Calloway's | It's what the design asks for, it stays sharp at any size, and a player knows the town before reading a word |
+| **Earl** is thin and stooped, in a green eyeshade at home and a flat cap in town. **Lorraine** has big hair that flips out, and a hand on her hip. **Calloway** is huge, with a coat over his shoulders like a cape, a mane of silver hair and a cigar. **Dub** is round, with a hat too small for him and his thumbs in his suspenders. **Gus** is very tall, in a cowboy hat, with a mustache like a broom. **Mr. Pruitt** is small, narrow and straight, with thick square glasses | The design says who they are and not what they look like. Each has a shape nobody else has, so they can be told apart all in black |
+| No white grins on black faces, and no hooked noses or drooping brims on anybody | In flat black they turn into old racist and antisemitic caricatures. Fresh reviewers caught Earl and Gus, and both were redrawn until they passed |
+| The seventh outline is the dealer. The big man who works for Dub and a waitress are in the kit too | The list of characters has six names. Scenes at a table need a dealer, and the beating needs somebody big |
+| Nobody in a crowd has their back to us, and the chair at Earl's table is empty | Anyone seen from behind would look like the player, who is never shown |
+| Anybody who sits gets a blackjack table in front of them, without the writer asking for it | Without one they look cut off at the waist |
+| Dub's club wears resort clothes and nobody there wears a suit. The Strip and Calloway's wear suits and cocktail dresses. Reno has ranch hands. Tourists are everywhere | Decision 21 |
+| Calloway's sign is on the Strip from the start | Players should see where they're going |
+
+**How it plays**
+
+| Call | Why |
+|---|---|
+| Lines appear at once, with a short fade, and never letter by letter | People read at their own speed, and a screen reader needs the whole line |
+| A press does nothing for the first 0.42 seconds of a line, and for 0.75 seconds when replies come up | A double tap is quicker than that, so its second half never skips a line or picks a reply |
+| When there's a question, the keyboard waits beside the replies and not on the first one. Number keys, or arrows and Enter, pick one | Somebody pressing Enter to read on would otherwise answer without meaning to |
+| The Skip button skips at once. Escape has to be pressed twice | A retry should be quick, but Escape is also what people press to leave a full screen, and a skipped scene is gone. Session 8 can offer scenes again from a menu |
+| What the player answered isn't handed to anybody when the scene ends, and neither is whether it was skipped | Then nothing later can depend on it, even by mistake |
+| Something a person does during one line, such as laughing, ends with that line | Otherwise a reply could change the pictures after it |
+| Lines are at most 120 letters, with the name counted as 20, and replies 48 | It's what fits under the picture on a small phone |
+| On a phone the picture fills the screen, the words lie over the bottom of it and the button is under the right thumb. On a desktop the picture is letterboxed like a film, with the script under it in columns | Two layouts, neither a resized copy |
+| Scenes, the title and the name also ask for a phone held upright to be turned | Same rule as at the table |
+
+**The name**
+
+| Call | Why |
+|---|---|
+| Almost anything goes: any language, numbers, emoji, punctuation. Characters that can't be seen, or that turn the text around them backward, are taken out | It's their name. Only a name that shows nothing is refused |
+| No more than four accents stay on one letter | A pile of them covers the lines above. Marks that belong to one language, such as Burmese, aren't touched |
+| A chain that a computer calls one letter, such as three hundred emoji joined up, counts as what it's made of | It would run off the screen |
+| A very wide name makes its line smaller, down to 11 pixels, before anything is cut off | Twenty of the widest letters there are would fill half the screen. Ordinary names never shrink anything |
+| Someone called "Mr. Smith" can be. The check is over our words, not the player's | |
+
+**The check over the script**
+
+| Call | Why |
+|---|---|
+| It takes every "he", "she", "man", "sir" and so on to be about the player, unless the line says who it's about | A word list can't tell who "she" is. This way a mistake is caught and a right line costs one more word |
+| "Sir", "miss" and the like need more than that: the line has to say who hears it | "She likes you, miss" is about Lorraine, and still tells the player who they are |
+| It runs when a scene is read, as well as in the tests, and nothing else can make a scene that plays | Later sessions can't forget it |
+| "Honey", "sweetheart", "kid", "friend" and "pal" are allowed | They were said to everybody |
+
+**The three scenes**
+
+| Call | Why |
+|---|---|
+| They're drafts: the opening for session 10, the last night in Hot Springs for 11, and meeting Lorraine for 15. Those sessions have the last word | They were written to prove the kit, and they use every part of it |
+| The beating is a fist, two words and a black screen | About PG-13, and the player is never shown, so they can't be shown getting hit |
+| The radio says the hotels will limit splitting and doubling | It's what [1960s-setting.md](research/1960s-setting.md) says they announced on April 1, 1964 |
+| Calloway told Earl to cheat a schoolteacher from Tulsa, and Earl had dealt for 31 years | The design says "a customer" and "decades" |
+| Lorraine and the player haven't met for four years, and she brings up policemen first | It hints at the job that went wrong without explaining it |
+| The story has an address of its own, `?scene`, with a list of everything | Until session 8 joins it to the levels, the plain address stays the game |
+
 ## Orchestrator, after sessions 4 and 5, 2026-12-28
 
 | Call | Why |
