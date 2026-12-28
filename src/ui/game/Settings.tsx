@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AID_SETTINGS, AIDS, type Aid, type Aids } from '../../progress/aids.ts';
 import { PACES, type Pace } from '../../table/pace.ts';
+import { useStrayTaps } from './Key.tsx';
 import { CHECK_CHOICES, type CheckChoice } from './playing.ts';
 
 export interface Chosen {
@@ -45,6 +46,7 @@ export function Settings({
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const isStray = useStrayTaps(true);
   useEffect(() => {
     dialog.current!.showModal();
   }, []);
@@ -55,7 +57,9 @@ export function Settings({
       aria-labelledby="settings-title"
       onClose={onClose}
       // A click on the dialog itself, and not on anything in it, is a click beside it.
-      onClick={(event) => event.target === event.currentTarget && dialog.current!.close()}
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !isStray(event)) dialog.current!.close();
+      }}
     >
       <form method="dialog">
         <header>

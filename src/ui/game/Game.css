@@ -55,6 +55,16 @@
   outline: none;
 }
 
+/* Where a window is so small that a button is bigger than its place, it grows away from the edge. */
+.around-phone .spot {
+  padding: 0;
+}
+
+.around-phone .menu,
+.around-phone .chips {
+  justify-content: end;
+}
+
 /* On a phone the plays are in two places, so the ring goes around each. */
 .moves:focus-visible .spot,
 .around-desktop .moves:focus-visible {

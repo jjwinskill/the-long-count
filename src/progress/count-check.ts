@@ -32,8 +32,8 @@ export interface CheckRules {
   /**
    * The true count is only ever asked for when dividing by the decks left changes the answer.
    * `'every chance'` asks after every hand where it does, on top of the others, because at two
-   * decks that's rare. `'in turn'` asks for it instead of the running count when a check comes up
-   * anyway. Null before it's been taught.
+   * decks that's rare. `'in turn'` only asks when a check comes up anyway, and then for either
+   * count. Null before it's been taught.
    */
   trueCount: 'every chance' | 'in turn' | null;
   /** Some of the checks ask for the decks left instead. */
@@ -112,8 +112,15 @@ export interface BetweenHands {
   judging: Judging;
 }
 
-/** Of the checks that could ask for the running count or the decks left, this many ask for decks. */
+/** Of the checks that could ask for the decks left, this many do. */
 const SHARE_OF_DECKS_LEFT = 1 / 3;
+
+/**
+ * Where dividing changes the answer, this many ask for the true count, and the others for the
+ * running count. If it were all of them, being asked for the running count would mean that it's
+ * close to 0.
+ */
+const SHARE_OF_TRUE_COUNTS = 1 / 2;
 
 /**
  * Call it once after every hand. Says what to ask before the next one, or null to play on.
@@ -131,12 +138,11 @@ export function questionAfterHand(
   const itsTime = checks.handsToGo <= 0;
   if (itsTime) checks.handsToGo = gap(rules, random);
   const due = itsTime || (rules.beforeShuffle && now.shuffleDue);
-  if (rules.trueCount !== null && (due || rules.trueCount === 'every chance') && dividing(now)) {
-    return 'true count';
-  }
+  const divides = rules.trueCount !== null && dividing(now);
+  if (divides && rules.trueCount === 'every chance') return 'true count';
   if (!due) return null;
-  const askForDecks = rules.decksLeft && !now.shuffleDue && random() < SHARE_OF_DECKS_LEFT;
-  return askForDecks ? 'decks left' : 'running count';
+  if (rules.decksLeft && !now.shuffleDue && random() < SHARE_OF_DECKS_LEFT) return 'decks left';
+  return divides && random() < SHARE_OF_TRUE_COUNTS ? 'true count' : 'running count';
 }
 
 /** Whether a player who gives the running count when asked for the true count would be wrong. */

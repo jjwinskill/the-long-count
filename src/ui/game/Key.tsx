@@ -1,4 +1,5 @@
-import { useEffect, useEffectEvent, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, type MouseEvent, type ReactNode } from 'react';
+import { tappingSinceBefore } from './taps.ts';
 
 interface KeyProps {
   children: ReactNode;
@@ -16,6 +17,8 @@ interface KeyProps {
   /** What a screen reader calls it, when that isn't what's written on it. */
   name?: string;
   look?: string;
+  /** It can't be taken back, so quick taps that began before it was there aren't meant for it. */
+  careful?: boolean;
 }
 
 /** Long enough that a slow tap isn't taken for it. In thousandths of a second. */
@@ -23,13 +26,25 @@ const HOLD = 450;
 
 /** One of the buttons around the table. */
 export function Key(props: KeyProps) {
-  const { children, onPress, hotkey, whyNot = null, detail, tell, name, look = '' } = props;
+  const {
+    children,
+    onPress,
+    hotkey,
+    whyNot = null,
+    detail,
+    tell,
+    name,
+    look = '',
+    careful,
+  } = props;
   const holding = useRef(0);
   /** When it was let go of after being held. Before that it's never, and while it's held it's later. */
   const held = useRef(-Infinity);
   const reason = useId();
   const off = whyNot !== null;
   const words = whyNot || detail;
+
+  const isStray = useStrayTaps(!off);
 
   // The button can go away under the pointer, and what it said about itself has to go with it.
   const gone = useEffectEvent(() => tell(null));
@@ -50,9 +65,10 @@ export function Key(props: KeyProps) {
       aria-label={name}
       aria-describedby={reason}
       aria-keyshortcuts={hotkey}
-      onClick={() => {
+      onClick={(event) => {
         // Holding a button only explains it. The click comes right after letting go.
         if (performance.now() - held.current < HOLD) return;
+        if (careful && isStray(event)) return;
         if (off) tell(whyNot || null);
         else onPress();
       }}
@@ -79,4 +95,14 @@ export function Key(props: KeyProps) {
       </span>
     </button>
   );
+}
+
+/** Tells whether a click is one of a run of quick taps that began before the button was there. */
+export function useStrayTaps(there: boolean): (event: MouseEvent) => boolean {
+  const since = useRef(Infinity);
+  useEffect(() => {
+    since.current = there ? performance.now() : Infinity;
+  }, [there]);
+  // A click by keyboard has no place, and is never one of those.
+  return ({ detail }) => detail > 0 && tappingSinceBefore(since.current);
 }

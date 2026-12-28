@@ -549,8 +549,8 @@ describe('a count check', () => {
       canAskFor: [],
       bet: 0,
     });
-    // Nothing that's said gives it away either.
-    expect(sitting.view.says.words).not.toMatch(/count|advice/i);
+    // Nothing that was said is still there either.
+    expect(sitting.view.says.words).toBe('');
     expect(JSON.stringify(sitting.view.check)).not.toContain('"running":');
   });
 
@@ -578,7 +578,7 @@ describe('a count check', () => {
     expect(sitting.view.says.words).toContain('Running count −2.');
     next();
     expect(sitting.view.step).toBe('check');
-    expect(sitting.view.says.words).not.toMatch(/count/i);
+    expect(sitting.view.says.words).toBe('');
   });
 
   test('that was right goes on to the next hand, and is noted', () => {
@@ -662,6 +662,34 @@ describe('a count check', () => {
     expect(again).toMatchObject({ from: -2 });
     expect(again!.steps.slice(0, 2).map(({ card }) => card.rank)).toEqual(['5', '5']);
   });
+});
+
+test('how a hand came out is said at every pace, before anything else comes', () => {
+  for (const pace of PACES) {
+    const stage = new StandIn(pace);
+    const shoe = stackedShoe(2, ranksIn('9 10 10 9 7'));
+    const sitting = new Sitting(options({ shuffle: () => shoe }), stage);
+    const heard: string[] = [];
+    // The page only gets to show what's there between two frames.
+    const frame = () => {
+      stage.playback.advance(16);
+      const { words } = sitting.view.says;
+      if (words !== heard.at(-1)) heard.push(words);
+    };
+    sitting.addChip(dollars(25));
+    sitting.deal();
+    for (let frames = 0; frames < 3_000; frames++) {
+      if (frames % 60 === 59) stage.playback.tap();
+      frame();
+      if (sitting.view.step === 'play') sitting.play('stand');
+    }
+    const [result, next] = heard.slice(-2);
+    expect([pace, result, next]).toEqual([
+      pace,
+      expect.stringContaining('You win $25, 19 against 17.'),
+      expect.stringMatching(/^Place your bet\./),
+    ]);
+  }
 });
 
 describe('the other players', () => {

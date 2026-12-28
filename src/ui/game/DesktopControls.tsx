@@ -2,7 +2,6 @@ import type { Area } from '../../table/geometry.ts';
 import type { Placement } from '../../table/table-screen.ts';
 import {
   AdvicePlate,
-  AfterTaps,
   BuyInKey,
   Cash,
   ChipKeys,
@@ -50,20 +49,16 @@ export function DesktopControls({
               <DealKey {...props} />
             </>
           )}
-          {view.step === 'insurance' && (
-            <AfterTaps {...props}>
-              <InsuranceKeys {...props} />
-            </AfterTaps>
-          )}
+          {view.step === 'insurance' && <InsuranceKeys {...props} />}
           {view.step === 'broke' && <BuyInKey {...props} />}
           {view.step === 'watch' && tapping && <NextKey {...props} />}
           {(view.step === 'play' || (view.step === 'watch' && !tapping)) && (
-            <AfterTaps {...props}>
+            <>
               <PlayKey {...props} play="hit" />
               <PlayKey {...props} play="stand" />
               <PlayKey {...props} play="double" />
               <PlayKey {...props} play="split" />
-            </AfterTaps>
+            </>
           )}
         </div>
       </Spot>

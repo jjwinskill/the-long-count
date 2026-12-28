@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import type { Play } from '../../engine/events.ts';
 import type { Cents } from '../../engine/money.ts';
 import type { Aid, Aids } from '../../progress/aids.ts';
@@ -52,6 +52,7 @@ export function PlayKey({ play, ...props }: { play: Play } & ControlsProps) {
   const refusal = view.plays && view.plays[play];
   return (
     <Key
+      careful
       look={`key-${play}`}
       hotkey={keys ? HOTKEYS[play] : undefined}
       detail={PLAY_DETAILS[play]}
@@ -71,6 +72,7 @@ export function InsuranceKeys({ sitting, view, tell, keys }: ControlsProps) {
   return (
     <>
       <Key
+        careful
         look="key-decline"
         hotkey={keys ? HOTKEYS.decline : undefined}
         detail="Play on without it."
@@ -80,6 +82,7 @@ export function InsuranceKeys({ sitting, view, tell, keys }: ControlsProps) {
         No insurance
       </Key>
       <Key
+        careful
         look="key-insure"
         hotkey={keys ? HOTKEYS.insure : undefined}
         detail="Half your bet more. It pays 2 to 1 if the dealer has blackjack."
@@ -157,22 +160,6 @@ export function NextKey({ onNext, tell }: ControlsProps) {
       Next
     </Key>
   );
-}
-
-/** A little longer than the time between two quick taps, in thousandths of a second. */
-const STILL_TAPPING = 350;
-
-/**
- * At the slowest pace the player taps for every card. The tap after the last one mustn't land on a
- * play that has just appeared there, so "Next" stays a moment longer.
- */
-export function AfterTaps({ children, ...props }: { children: ReactNode } & ControlsProps) {
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setDone(true), STILL_TAPPING);
-    return () => clearTimeout(timer);
-  }, []);
-  return done || !props.tapping ? children : <NextKey {...props} />;
 }
 
 export function BuyInKey({ sitting, stake, tell }: ControlsProps) {

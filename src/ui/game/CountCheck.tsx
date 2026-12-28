@@ -1,7 +1,8 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import type { Rules } from '../../engine/rules.ts';
-import type { Again, Question, Verdict } from '../../progress/count-check.ts';
+import type { Again, Question, Strip, Verdict } from '../../progress/count-check.ts';
 import { signed } from '../../table/words.ts';
+import { useStrayTaps } from './Key.tsx';
 import { NumberStrip } from './NumberStrip.tsx';
 import type { Sitting, View } from './sitting.ts';
 import { answerText, questionText, typedAnswer, verdictText } from './wording.ts';
@@ -25,6 +26,8 @@ export function CountCheck({ sitting, check, decks, typed, paused }: CountCheckP
   const title = useRef<HTMLHeadingElement>(null);
   const goOn = useEffectEvent(() => sitting.carryOn());
   const right = verdict?.grade.right ?? false;
+  // Kept here, so that it's still there after the window has changed to the other layout.
+  const [answer, setAnswer] = useState(0);
 
   useEffect(() => {
     if (!right || paused) return;
@@ -42,12 +45,20 @@ export function CountCheck({ sitting, check, decks, typed, paused }: CountCheckP
       </h2>
       {!verdict &&
         (typed ? (
-          <TypedAnswer check={check} onAnswer={(answer) => sitting.answer(answer)} />
+          <TypedAnswer
+            question={question}
+            strip={strip}
+            value={answer}
+            onChange={setAnswer}
+            onAnswer={(typed) => sitting.answer(typed)}
+          />
         ) : (
           <FlickedAnswer
             question={question}
             strip={strip}
-            onAnswer={(answer) => sitting.answer(answer)}
+            value={answer}
+            onChange={setAnswer}
+            onAnswer={(picked) => sitting.answer(picked)}
           />
         ))}
       <div role="status" className="verdict">
@@ -57,25 +68,55 @@ export function CountCheck({ sitting, check, decks, typed, paused }: CountCheckP
         <CardsAgain verdict={verdict} paused={paused} onDone={() => sitting.carryOn()} />
       )}
       {right && (
-        <button type="button" className="key key-gold" autoFocus onClick={() => sitting.carryOn()}>
+        <WayOn focus onClick={() => sitting.carryOn()}>
           Next hand
-        </button>
+        </WayOn>
       )}
     </section>
   );
 }
 
-type Asked = Pick<NonNullable<View['check']>, 'question' | 'strip'>;
+/** A button that comes where another one was. A second quick tap on that one isn't meant for it. */
+function WayOn({
+  children,
+  focus = false,
+  onClick,
+}: {
+  children: ReactNode;
+  focus?: boolean;
+  onClick: () => void;
+}) {
+  const isStray = useStrayTaps(true);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (focus) button.current!.focus({ preventScroll: true });
+  }, [focus]);
+  return (
+    <button
+      ref={button}
+      type="button"
+      className="key key-gold"
+      onClick={(event) => {
+        if (!isStray(event)) onClick();
+      }}
+    >
+      {children}
+    </button>
+  );
+}
 
-function FlickedAnswer({
-  question,
-  strip,
-  onAnswer,
-}: Asked & { onAnswer: (answer: number) => void }) {
-  const [value, setValue] = useState(0);
+interface AnswerProps {
+  question: Question;
+  strip: Strip;
+  value: number;
+  onChange: (value: number) => void;
+  onAnswer: (answer: number) => void;
+}
+
+function FlickedAnswer({ question, strip, value, onChange, onAnswer }: AnswerProps) {
   return (
     <>
-      <NumberStrip question={question} strip={strip} value={value} onChange={setValue} />
+      <NumberStrip question={question} strip={strip} value={value} onChange={onChange} />
       <button type="button" className="key key-gold" onClick={() => onAnswer(value)}>
         That’s it: {answerText(question, value)}
       </button>
@@ -83,27 +124,31 @@ function FlickedAnswer({
   );
 }
 
-function TypedAnswer({
-  check: { question, strip },
-  onAnswer,
-}: {
-  check: Asked;
-  onAnswer: (answer: number) => void;
-}) {
-  const [text, setText] = useState('0');
+function TypedAnswer({ question, strip, value, onChange, onAnswer }: AnswerProps) {
+  const [text, setText] = useState(() => written(value));
   const [problem, setProblem] = useState<string | null>(null);
-  const touched = useRef(false);
+  const touched = useRef(value !== 0);
   const box = useRef<HTMLInputElement>(null);
   useEffect(() => {
     box.current!.focus();
     box.current!.select();
+    // A click beside the box doesn't stop anyone from typing.
+    const typing = (event: KeyboardEvent) => {
+      if (document.activeElement === document.body && event.key !== 'Tab') box.current!.focus();
+    };
+    window.addEventListener('keydown', typing);
+    return () => window.removeEventListener('keydown', typing);
   }, []);
+  const write = (next: string) => {
+    setText(next);
+    setProblem(null);
+    touched.current = true;
+    onChange(typedAnswer(next, strip) ?? 0);
+  };
   const step = (up: number) => {
     const now = typedAnswer(text, strip) ?? 0;
     const next = Math.min(strip.high, Math.max(strip.low, now + up * strip.step));
-    setText(String(next).replace('-', '−'));
-    setProblem(null);
-    touched.current = true;
+    write(written(next));
   };
   return (
     <form
@@ -111,7 +156,11 @@ function TypedAnswer({
       onSubmit={(event) => {
         event.preventDefault();
         const answer = typedAnswer(text, strip);
-        if (answer === null) setProblem(howTo(question));
+        // Someone who was pressing Enter for the next card hasn't answered 0. That very press can
+        // end up here, because the box takes the focus while the key is still down.
+        const stray = !touched.current && document.activeElement === box.current;
+        if (stray) setProblem('Type your answer first. If it’s 0, type 0.');
+        else if (answer === null) setProblem(howTo(question));
         else onAnswer(answer);
       }}
     >
@@ -125,17 +174,8 @@ function TypedAnswer({
         aria-invalid={problem !== null}
         value={text}
         maxLength={6}
-        onChange={({ target }) => {
-          setText(target.value);
-          setProblem(null);
-          touched.current = true;
-        }}
+        onChange={({ target }) => write(target.value)}
         onKeyDown={(event) => {
-          // Someone who was pressing Enter for the next card hasn't answered 0.
-          if (event.key === 'Enter' && !touched.current) {
-            event.preventDefault();
-            setProblem('Type your answer first. If it’s 0, type 0.');
-          }
           const up = { ArrowUp: 1, ArrowDown: -1 }[event.key];
           if (!up) return;
           event.preventDefault();
@@ -150,6 +190,10 @@ function TypedAnswer({
       </p>
     </form>
   );
+}
+
+function written(answer: number): string {
+  return String(answer).replace('-', '−');
 }
 
 function howTo(question: Question): string {
@@ -188,6 +232,9 @@ function CardsAgain({
     row.current?.scrollTo({ top: row.current.scrollHeight });
   }, [shown]);
 
+  // The cards have the focus while they come, so that a second Enter doesn't hurry them along.
+  useEffect(() => row.current?.focus({ preventScroll: true }), []);
+
   return (
     <>
       {again && (
@@ -205,14 +252,13 @@ function CardsAgain({
           ))}
         </ol>
       )}
-      <button
-        type="button"
-        className="key key-gold"
-        autoFocus
+      <WayOn
+        key={done ? 'on' : 'all'}
+        focus={done}
         onClick={() => (done ? onDone() : setShown(steps.length))}
       >
         {done ? 'Next hand' : 'Show them all'}
-      </button>
+      </WayOn>
       {again && question === 'running count' && (
         <p className="again-said">
           You said {answerText(question, grade.answer)}. Each number is the count after that card.

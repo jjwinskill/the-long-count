@@ -147,10 +147,14 @@ describe('what is asked', () => {
       { nothing: 0, running: 0, true: 12_000, decks: 0 },
       { nothing: 0, running: 0, true: 12_000, decks: 0 },
     ]);
-    const [eight, nine] = asked.slice(2).map(({ true: times }) => 12_000 / times);
-    expect(eight).toBeCloseTo(4, 0);
-    expect(nine).toBeCloseTo(5, 0);
-    expect(asked[2]).toMatchObject({ running: 0, decks: 0 });
+    // One in four at level 8 and one in five at level 9, less the third that asks for the decks.
+    const [eight, nine] = asked.slice(2) as [ReturnType<typeof tally>, ReturnType<typeof tally>];
+    expect((eight.true + eight.running + eight.decks) / 12_000).toBeCloseTo(1 / 4, 1);
+    expect((nine.true + nine.running + nine.decks) / 12_000).toBeCloseTo(1 / 5, 1);
+    // Then it's as often the running count, so that being asked for that one says nothing.
+    for (const { true: times, running } of [eight, nine]) {
+      expect(times / (times + running)).toBeCloseTo(1 / 2, 1);
+    }
     // Before it's been taught, it's never asked.
     expect(tally(askedOver(100, checksAt(5)!, between(8, 104, { level: 5 }))).true).toBe(0);
   });
@@ -161,6 +165,10 @@ describe('what is asked', () => {
     for (const level of [7, 8, 9]) {
       const { decks, running } = asked(level);
       expect(decks / (decks + running)).toBeCloseTo(1 / 3, 1);
+      // From level 8 it's no less often where dividing matters, so that this says nothing either.
+      const high = tally(askedOver(24_000, checksAt(level)!, between(8, 104, { level })));
+      const share = high.decks / (high.decks + high.running + high.true);
+      expect(share).toBeCloseTo(level === 7 ? 0 : 1 / 3, 1);
       expect(asked(level, true)).toMatchObject({ decks: 0, running: 24_000 });
     }
     expect(asked(6).decks).toBe(0);

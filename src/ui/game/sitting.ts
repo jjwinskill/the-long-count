@@ -45,7 +45,6 @@ import {
   type Verdict,
 } from '../../progress/count-check.ts';
 import type { Note } from '../../progress/note.ts';
-import { waitsForTap, type Pace } from '../../table/pace.ts';
 import type { Listener } from '../../table/playback.ts';
 import { nothingShown, show } from '../../table/shown.ts';
 import { signed } from '../../table/words.ts';
@@ -63,7 +62,6 @@ export const PLAYS = ['hit', 'stand', 'double', 'split'] as const satisfies read
 
 /** Whatever shows the events: the table on the page, or a stand-in for it in a test. */
 export interface Stage {
-  readonly pace: Pace;
   play(events: readonly TableEvent[]): void;
   skip(): void;
   listen(listener: Listener): () => void;
@@ -163,6 +161,17 @@ export class Sitting {
     stage.listen({
       shown: (event) => this.#landed(event),
       caughtUp: () => this.#caughtUp(),
+      // How the hand came out is said before the cards are gone, and before the count is asked for.
+      started: ({ type }) => {
+        if (type !== 'round-over') return;
+        this.#say();
+        this.#publish();
+      },
+      // Nothing else comes until the next tap, so what has landed so far can be said.
+      waiting: () => {
+        this.#say();
+        this.#publish();
+      },
     });
 
     const events: TableEvent[] = [];
@@ -333,8 +342,6 @@ export class Sitting {
     followChecks(this.#checks, event);
     this.#announcer.hear(event, this.#shown);
     if (event.type === 'round-over') this.#handOver = true;
-    // At the slowest pace nothing else comes until the next tap, so each card can be said at once.
-    if (this.#stage.pace === 'tap' && waitsForTap(event, null)) this.#say();
     this.#publish();
   }
 
@@ -389,8 +396,8 @@ export class Sitting {
     putAway(this.#help);
     this.#check = { question, strip: stripFor(question, rules.decks), now, verdict: null };
     this.#step = 'check';
-    // Even with nothing new to say, the last thing that was said has to go: it may be the count.
-    this.#says = { number: this.#says.number + 1, words: this.#announcer.take() };
+    // The last thing that was said has to go: it has the last cards in it, and maybe the count.
+    this.#says = { number: this.#says.number + 1, words: '' };
     this.#publish();
   }
 

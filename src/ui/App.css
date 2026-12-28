@@ -6,7 +6,7 @@
 
 .app h1 {
   position: absolute;
-  left: 14px;
+  left: calc(14px + env(safe-area-inset-left, 0px));
   bottom: 12px;
   width: min-content;
   margin: 0;

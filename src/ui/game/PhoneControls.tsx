@@ -2,7 +2,6 @@ import type { Area } from '../../table/geometry.ts';
 import type { Placement } from '../../table/table-screen.ts';
 import {
   AdvicePlate,
-  AfterTaps,
   BuyInKey,
   Cash,
   ChipKeys,
@@ -39,6 +38,8 @@ export function PhoneControls({
   const [aids] = keptFree.aids as [Area];
   const [advice] = keptFree.advice as [Area];
   const [cash] = keptFree.cash as [Area];
+  // On the narrowest phones only two are big enough for a thumb.
+  const chips = Math.min(3, Math.max(2, Math.floor((corner.w * placement.scale) / 45)));
   const spot = (area: Area, look: string, children: React.ReactNode) => (
     <Spot placement={placement} area={area} look={look}>
       {children}
@@ -50,7 +51,7 @@ export function PhoneControls({
       <div role="group" aria-label="Your move" tabIndex={-1} ref={group} className="moves">
         {view.step === 'bet' && (
           <>
-            {spot(corner, 'row chips', <ChipKeys {...props} count={3} />)}
+            {spot(corner, 'row chips', <ChipKeys {...props} count={chips} />)}
             {spot(
               column,
               'column',
@@ -61,14 +62,7 @@ export function PhoneControls({
             )}
           </>
         )}
-        {view.step === 'insurance' &&
-          spot(
-            corner,
-            'row',
-            <AfterTaps {...props}>
-              <InsuranceKeys {...props} />
-            </AfterTaps>,
-          )}
+        {view.step === 'insurance' && spot(corner, 'row', <InsuranceKeys {...props} />)}
         {view.step === 'broke' && spot(corner, 'row', <BuyInKey {...props} />)}
         {view.step === 'watch' && tapping && spot(corner, 'row', <NextKey {...props} />)}
         {(view.step === 'play' || (view.step === 'watch' && !tapping)) && (
@@ -76,10 +70,10 @@ export function PhoneControls({
             {spot(
               corner,
               'row big',
-              <AfterTaps {...props}>
+              <>
                 <PlayKey {...props} play="stand" />
                 <PlayKey {...props} play="hit" />
-              </AfterTaps>,
+              </>,
             )}
             {spot(
               column,

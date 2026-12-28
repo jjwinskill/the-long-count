@@ -32,9 +32,19 @@ function hurry(faster: number): void {
   const frame = window.requestAnimationFrame.bind(window);
   const wait = window.setTimeout.bind(window);
   window.requestAnimationFrame = (draw) => frame((time) => draw(time * faster));
+  const clock = performance.now.bind(performance);
+  performance.now = () => clock() * faster;
   Object.assign(window, {
     setTimeout: (then: () => void, time = 0) => wait(then, time / faster),
   });
+}
+
+/** Lets time pass on a page with a clock of its own, without drawing every frame in between. */
+async function pass(page: Page, milliseconds: number): Promise<void> {
+  // The table never takes a bigger step than a quarter of a second.
+  for (let left = milliseconds; left > 0; left -= 200) {
+    await page.clock.fastForward(Math.min(200, left));
+  }
 }
 
 /** Waits until this is what came of the last count check. */
@@ -86,8 +96,11 @@ const SHOE = [
   '8 A 8 5 3 10 2 9 4', // No insurance. 8 3 10 beats the dealer's 20, and 8 2 9 loses. +3.
   'J 9 Q 7 2', // 20 beats 18, and the cut card comes out. +2.
 ].join(' ');
-/** Chance picks the kind of question. With this seed, none of the first six is for the decks left. */
-const FOR_THE_COUNT = 'checks=every-hand&seed=18';
+/**
+ * Chance picks the kind of question. With this seed none of the first ones is for the decks left,
+ * and it's the true count wherever that's of use.
+ */
+const FOR_THE_COUNT = 'checks=every-hand&seed=78';
 const WHOLE_SHOE = `?town=hot-springs&others=0&pace=full&${FOR_THE_COUNT}&shoe=${SHOE}`;
 
 /** What each round needs, whoever's hands are doing it. */
@@ -238,6 +251,7 @@ test('buttons are big enough for a thumb, and stay off the cards', async ({ page
     ? [
         { width: 844, height: 390 },
         { width: 667, height: 375 },
+        { width: 568, height: 320 },
       ]
     : [
         { width: 1440, height: 900 },
@@ -276,7 +290,8 @@ test('buttons are big enough for a thumb, and stay off the cards', async ({ page
             bottom <= below + edge
           );
         });
-        if (!inOne) wrong.push(`${where} is over the table`);
+        // On the smallest phones a button that's big enough is a little bigger than its place.
+        if (!inOne && window.width > 600) wrong.push(`${where} is over the table`);
       }
     }
     await page.setViewportSize(windows[0]!);
@@ -337,7 +352,7 @@ test('a card is counted when it lands, and not while it is in the air', async ({
     await sitDown(page, `?others=0&pace=tap&motion=${motion}&aids=a,a,a,a,a&shoe=5 6 K A`, 1);
     await press(page, page.getByRole('button', { name: /^Add \$25/ }));
     await press(page, button(page, 'Deal'));
-    await page.clock.runFor(1000);
+    await pass(page, 1000);
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
     const next = button(page, 'Next');
     // The five, the six, the king, and then the card that's face down.
@@ -349,10 +364,10 @@ test('a card is counted when it lands, and not while it is in the air', async ({
     ] as const) {
       const words = await onTheTable(page).innerText();
       await press(page, next);
-      await page.clock.runFor(330);
+      await pass(page, 330);
       await expect(running(page)).toHaveText(before);
       expect(await onTheTable(page).innerText()).toBe(words);
-      await page.clock.runFor(300);
+      await pass(page, 300);
       await expect(running(page)).toHaveText(after);
       expect(await onTheTable(page).innerText()).not.toBe(words);
     }
@@ -428,10 +443,10 @@ test('a tap on a button does not reach the table under it', async ({ page }) => 
   await sitDown(page, '?others=0&pace=tap&aids=a,a,o,o,o&shoe=5 6 K A', 1);
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
-  await page.clock.runFor(1500);
+  await pass(page, 1500);
   // The table waits for a tap now. A tap on an aid isn't one.
   await press(page, page.getByRole('button', { name: 'Show true count' }));
-  await page.clock.runFor(1500);
+  await pass(page, 1500);
   await expect(running(page)).toHaveText('0');
   await expect(trueCount(page)).toHaveText('0');
   // The one that did it is gone now, and with it the focus. It's somewhere sensible again.
@@ -439,37 +454,143 @@ test('a tap on a button does not reach the table under it', async ({ page }) => 
   expect(await page.evaluate(() => document.activeElement?.className)).toMatch(/moves|key/);
   // One on the button for it is, once.
   await press(page, button(page, 'Next'));
-  await page.clock.runFor(1500);
+  await pass(page, 1500);
   await expect(running(page)).toHaveText('+1');
   // And so is one on the table itself.
   const { width, height } = page.viewportSize()!;
   await page.mouse.click(width / 2, height * 0.45);
-  await page.clock.runFor(1500);
+  await pass(page, 1500);
   await expect(running(page)).toHaveText('+2');
 });
 
-test('the tap that brings the last card is not taken for a play', async ({ page }) => {
+test('quick taps in one place never turn into a play', async ({ page }) => {
+  test.setTimeout(60_000);
   await page.clock.install();
-  await sitDown(page, '?others=0&pace=tap&shoe=5 6 K A 9', 1);
-  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
-  await press(page, button(page, 'Deal'));
-  await page.clock.runFor(1500);
-  // From here on, time only passes when this test says so.
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
-  const next = (await button(page, 'Next').boundingBox())!;
   // Not in the middle, because that could be between two of the buttons that come next.
-  const tap = () => page.mouse.click(next.x + next.width * 0.2, next.y + next.height / 2);
-  // A tap to start each card and another to land it, as fast as a finger goes. Then some more: the
-  // plays could be there about seven taps after the last card has landed.
-  for (let taps = 0; taps < 8 + 14; taps++) {
-    await tap();
-    await page.clock.runFor(30);
+  const spotOn = async (where: Locator) => {
+    const { x, y, width, height } = (await where.boundingBox())!;
+    return [x + width * 0.2, y + height / 2] as const;
+  };
+  const taps = async (spot: readonly [x: number, y: number], times: number, apart: number) => {
+    for (let tap = 0; tap < times; tap++) {
+      await page.mouse.click(...spot);
+      await pass(page, apart);
+    }
+  };
+  const start = async (address: string) => {
+    await sitDown(page, address, 1);
+    await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+    await pass(page, 1000);
+    // From here on, time only passes when this test says so.
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  };
+
+  // At the slowest pace, for the next card: 5 and 6, against a 6 that has a king under it.
+  await start('?others=0&pace=tap&shoe=5 6 6 K A 9');
+  await press(page, button(page, 'Deal'));
+  await pass(page, 1000);
+  const spot = await spotOn(button(page, 'Next'));
+  await taps(spot, 20, 30);
+  await taps(spot, 12, 500);
+  await expect(cards(page).last()).toContainText('11, to play');
+  await expect(cards(page).last()).toContainText('bet $25');
+  // After a pause, a tap in the very same place is a play.
+  await pass(page, 700);
+  await expect(button(page, 'Next')).toBeHidden();
+  await taps(spot, 1, 700);
+  await expect(button(page, 'Next')).toBeVisible();
+  await page.clock.resume();
+
+  // At full speed, on the spot where Deal was. On a phone that's where Double comes.
+  await start('?others=0&pace=full&shoe=5 6 6 K A 9');
+  await taps(await spotOn(button(page, 'Deal')), 12, 350);
+  await expect(button(page, 'Double')).toHaveAttribute('aria-disabled', 'false');
+  await expect(cards(page).last()).toContainText('11, to play; bet $25');
+});
+
+test('a second quick tap or a stray Enter does not answer a check or skip what comes of it', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.clock.install();
+  await sitDown(page, `?others=0&pace=tap&${FOR_THE_COUNT}&shoe=10 10 9 7`, 1);
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  await press(page, button(page, 'Deal'));
+  const nextUntil = async (there: Locator, next: () => Promise<void>) => {
+    for (let more = 0; more < 12; more++) {
+      await pass(page, 800);
+      if (await there.isVisible()) return;
+      await next();
+    }
+  };
+  await nextUntil(button(page, 'Stand'), () => press(page, button(page, 'Next')));
+  await pass(page, 800);
+  await press(page, button(page, 'Stand'));
+  // Hurrying through the end of the hand, by keyboard on a desktop.
+  await nextUntil(question(page), () =>
+    isPhone(page) ? press(page, button(page, 'Next')) : page.keyboard.press('Enter'),
+  );
+  await expect(question(page)).toBeVisible();
+  if (isPhone(page)) {
+    const done = page.getByRole('button', { name: /^That’s it/ });
+    const { x, y, width, height } = (await done.boundingBox())!;
+    for (let tap = 0; tap < 3; tap++) {
+      await page.touchscreen.tap(x + width / 2, y + height / 2);
+      await pass(page, 150);
+    }
+  } else {
+    // Whatever was pressed so far, nobody has answered yet.
+    await page.keyboard.press('Enter');
+    await pass(page, 800);
+    await expect(page.locator('.verdict')).toBeEmpty();
+    await page.keyboard.type('5');
+    for (let press = 0; press < 3; press++) await page.keyboard.press('Enter');
+    await pass(page, 450);
   }
-  await expect(cards(page).last()).toContainText('15, to play');
-  await page.clock.runFor(1500);
-  await expect(button(page, 'Hit')).toBeVisible();
-  await expect(cards(page).last()).toContainText('5 of ');
-  await expect(cards(page).last()).toContainText('15, to play');
+  // It's −2, so the cards come back, and they're still coming.
+  await expect(page.getByRole('list', { name: 'The cards again' })).toBeVisible();
+  await expect(button(page, 'Show them all')).toBeVisible();
+});
+
+test('Tab goes to every button, and all the way around', async ({ page }) => {
+  await sitDown(page, '?others=0&pace=full&checks=never&aids=o,o,o,o,o&shoe=8 A 8 6');
+  const around = async () => {
+    const all = await page
+      .getByRole('button')
+      .evaluateAll((every) => every.map((one) => one.textContent));
+    const reached = new Set<string | null>();
+    // Twice around, with room for the page itself in between.
+    for (let tab = 0; tab < all.length * 2 + 4; tab++) {
+      await page.keyboard.press('Tab');
+      reached.add(await page.evaluate(() => document.activeElement?.textContent ?? null));
+    }
+    expect(all.filter((one) => !reached.has(one))).toEqual([]);
+    return all.length;
+  };
+  const press = async (name: string | RegExp) => {
+    const target = page.getByRole('button', { name });
+    await expect(target).toHaveAttribute('aria-disabled', 'false', { timeout: 25_000 });
+    for (let tab = 0; tab < 30; tab++) {
+      if (await target.evaluate((one) => one === document.activeElement)) break;
+      await page.keyboard.press('Tab');
+    }
+    await page.keyboard.press('Enter');
+  };
+  // Three or four chips, two more for the bet, four aids, and the settings.
+  expect(await around()).toBeGreaterThanOrEqual(10);
+  await press(/^Add \$25/);
+  await press(/^Deal/);
+  // And so a whole hand can be played with Tab and Enter alone.
+  await expect(button(page, 'No insurance')).toHaveAttribute('aria-disabled', 'false', {
+    timeout: 25_000,
+  });
+  await around();
+  await press('No insurance');
+  await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false', { timeout: 25_000 });
+  await around();
+  await press('Stand');
+  await expect(button(page, /^Same bet/)).toBeVisible({ timeout: 25_000 });
 });
 
 test('holding a phone upright asks to turn it, and the hand waits', async ({ page }, info) => {
@@ -566,6 +687,8 @@ test('an answer can be flicked or typed, and typing nonsense is not an answer', 
     await page.keyboard.press('Enter');
     await expect(page.locator('.problem')).toContainText('Type a whole number');
     await expect(question(page)).toBeVisible();
+    // Clicking somewhere else doesn't stop anybody from typing.
+    await page.locator('.table-picture').click({ position: { x: 300, y: 600 } });
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.type('-2');
     await page.keyboard.press('Enter');
@@ -613,7 +736,10 @@ test('everything is read out once, and only after it can be seen', async ({ page
   await press(page, button(page, 'Stand'));
   await expect(button(page, /^Same bet/)).toBeVisible({ timeout: 25_000 });
   const heard = await page.evaluate(() => (window as unknown as { heard: string[] }).heard);
-  expect(heard).toHaveLength(2);
+  // Each thing when it happens: the cards and the choice, how it came out, and what's next.
+  expect(heard).toHaveLength(3);
+  expect(heard[1]).toMatch(/^The dealer turns over a 7\. .*You \w+ \$25/);
+  expect(heard[2]).toMatch(/^Place your bet\./);
   expect(heard[0]).toMatch(
     /^Bet: \$25\. Seat 2: 5\. You: king\. Dealer: 9\. Seat 2: 6\. You: 8\. Dealer: a face-down card\./,
   );

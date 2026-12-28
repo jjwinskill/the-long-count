@@ -19,6 +19,7 @@ import { CHECK_CHOICES, type Game as Setup } from './playing.ts';
 import { Settings, type Chosen } from './Settings.tsx';
 import { PLAYS, Sitting, type View } from './sitting.ts';
 import { Spot } from './Spot.tsx';
+import { watchTaps } from './taps.ts';
 import { TurnPhone, useUpright } from './TurnPhone.tsx';
 import { chipsToBetWith, whyNotText } from './wording.ts';
 import './Game.css';
@@ -36,6 +37,7 @@ export function Game({ game }: { game: Setup }) {
   const upright = useUpright();
   const view = useSyncExternalStore(open?.sitting.subscribe ?? never, () => open?.sitting.view);
   const paused = menu || upright;
+  useEffect(() => watchTaps(), []);
 
   const change = (next: Chosen) => {
     if (next.aids !== chosen.aids) open?.sitting.setAids(next.aids);
@@ -233,31 +235,35 @@ function useKeys(
 }
 
 /**
- * Buttons come and go, and the focus would be lost with them. So whenever that happens it moves to
- * the ones that are there now. For a bet that's the Deal button. For a play it's all of them
- * together, so that pressing Enter once too often doesn't play a hand.
+ * Buttons come and go. When the one that has the focus goes, the focus moves to the ones that are
+ * there now. For a bet that's the Deal button. For a play it's all of them together, so that
+ * pressing Enter once too often doesn't play a hand.
  */
 function useFocus(group: RefObject<HTMLDivElement | null>, { step }: View, paused: boolean) {
-  const started = useRef(false);
-  const find = useEffectEvent(() => {
-    if (!started.current || paused || document.activeElement !== document.body) return;
+  const last = useRef<Element | null>(null);
+  const move = useEffectEvent(() => {
+    if (paused || document.activeElement !== document.body) return;
     const all = group.current;
     const one = step === 'play' || step === 'insurance' ? null : all?.querySelector('.key-gold');
     (one instanceof HTMLElement ? one : all)?.focus({ preventScroll: true });
   });
   useEffect(() => {
-    // Not before the player has touched anything, because then nobody asked for it.
-    const start = ({ type, key }: { type: string; key?: string }) => {
-      started.current = true;
-      if (type === 'keydown' && key !== 'Tab') find();
+    const focused = ({ target }: FocusEvent) => {
+      last.current = target instanceof Element ? target : null;
     };
-    window.addEventListener('pointerdown', start);
-    window.addEventListener('keydown', start);
+    // The first key that isn't for moving around: from now on there's a place to show.
+    const pressed = ({ key }: KeyboardEvent) => {
+      if (!last.current && key !== 'Tab') move();
+    };
+    window.addEventListener('focusin', focused);
+    window.addEventListener('keydown', pressed);
     return () => {
-      window.removeEventListener('pointerdown', start);
-      window.removeEventListener('keydown', start);
+      window.removeEventListener('focusin', focused);
+      window.removeEventListener('keydown', pressed);
     };
   }, []);
-  // Any change can take a button away, such as an aid that turns into its answer.
-  useEffect(() => find());
+  // Any change can take a button away. A player who left the buttons by themselves is left alone.
+  useEffect(() => {
+    if (last.current && !last.current.isConnected) move();
+  });
 }

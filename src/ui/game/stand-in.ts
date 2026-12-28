@@ -11,10 +11,6 @@ export class StandIn implements Stage {
     this.playback = new Playback(pace);
   }
 
-  get pace(): Pace {
-    return this.playback.pace;
-  }
-
   play(events: readonly TableEvent[]): void {
     this.playback.add(events);
   }
