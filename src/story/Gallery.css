@@ -1,0 +1,109 @@
+/* The page that lists everything. It's a tool, so it's plain. */
+
+.gallery {
+  box-sizing: border-box;
+  max-width: 1240px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 4vw, 48px) 64px;
+  color: #f7ecd2;
+  font:
+    500 19px/1.5 'Besley',
+    Georgia,
+    serif;
+}
+
+.gallery h1 {
+  margin: 12px 0 20px;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.gallery h2 {
+  margin: 28px 0 8px;
+  color: #f0bd62;
+  font:
+    600 24px/1.2 'Barlow Condensed',
+    'Arial Narrow',
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.gallery ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery a {
+  display: inline-block;
+  padding: 8px 0;
+  color: #ffe3a8;
+  text-underline-offset: 4px;
+}
+
+.gallery a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.gallery code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #2a1c17;
+  color: #e4d3ae;
+  font-size: 15px;
+}
+
+.gallery-kept {
+  color: #c9b48c;
+  font-size: 16px;
+}
+
+.outlines {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outlines li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  background: #f4ead2;
+  color: #1c120c;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.outlines svg {
+  width: 100%;
+}
+
+.poses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.poses figure {
+  margin: 0;
+}
+
+.poses svg {
+  width: 100%;
+  background: linear-gradient(#e9a355, #7a2f1e);
+}
+
+.poses figcaption {
+  font-size: 15px;
+}
+
+.place {
+  position: relative;
+  aspect-ratio: 1600 / 740;
+}

@@ -1,0 +1,24 @@
+import { alley } from './alley.tsx';
+import { calloways } from './calloways.tsx';
+import { club } from './club.tsx';
+import { dark } from './dark.tsx';
+import { kitchen, kitchenInApril } from './kitchen.tsx';
+import { reno } from './reno.tsx';
+import { road } from './road.tsx';
+import { strip } from './strip.tsx';
+import type { Place } from './place.ts';
+
+/** Everywhere a scene can happen. */
+export const PLACES = {
+  kitchen,
+  kitchenInApril,
+  alley,
+  club,
+  reno,
+  strip,
+  calloways,
+  road,
+  dark,
+} as const satisfies Record<string, Place>;
+
+export type PlaceId = keyof typeof PLACES;

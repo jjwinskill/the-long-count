@@ -1,0 +1,247 @@
+/* A picture: what's far away, what's close, and grain over both. */
+
+.picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0c0809;
+}
+
+.picture-layer,
+.picture-layer > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.picture svg {
+  display: block;
+}
+
+.picture-grain {
+  position: absolute;
+  inset: 0;
+  background-size: 96px;
+}
+
+.picture::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 42%, transparent 52%, rgb(0 0 0 / 0.5));
+  content: '';
+}
+
+/* Everything that moves is in here, and only when it may. */
+@media not print {
+  [data-motion='full'] .picture-layer {
+    animation: 16s cubic-bezier(0.2, 0.5, 0.4, 1) both;
+    will-change: transform;
+  }
+
+  [data-motion='full'] .picture[data-move='closer'] .picture-near {
+    animation-name: closer;
+  }
+
+  [data-motion='full'] .picture[data-move='closer'] .picture-far {
+    animation-name: closer-far;
+  }
+
+  [data-motion='full'] .picture[data-move='left'] .picture-near {
+    animation-name: leftward;
+  }
+
+  [data-motion='full'] .picture[data-move='left'] .picture-far {
+    animation-name: leftward-far;
+  }
+
+  [data-motion='full'] .picture[data-move='right'] .picture-near {
+    animation-name: rightward;
+  }
+
+  [data-motion='full'] .picture[data-move='right'] .picture-far {
+    animation-name: rightward-far;
+  }
+
+  [data-motion='full'] .enters-left {
+    animation: from-the-left 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+
+  [data-motion='full'] .enters-right {
+    animation: from-the-right 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+
+  /* Small things go in steps, a few a second. It suits the drawing, and it costs a phone little. */
+  [data-motion='full'] .life-ember {
+    animation: glow 2.8s steps(8) infinite alternate;
+  }
+
+  [data-motion='full'] .life-smoke {
+    animation: curl 4.8s steps(20) infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  [data-motion='full'] .life-steam {
+    animation: steam 7s steps(28) infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  [data-motion='full'] .life-sway {
+    animation: sway 5.2s steps(42) infinite alternate;
+    transform-origin: 800px -120px;
+  }
+
+  [data-motion='full'] .life-chase {
+    animation: chase 1.2s steps(1) infinite;
+  }
+
+  [data-motion='full'] .life-flicker {
+    animation: flicker 7s steps(1) infinite;
+  }
+
+  [data-motion='full'] .life-pass {
+    animation: pass 9s linear infinite;
+  }
+
+  [data-motion='full'] .life-pass-slow {
+    animation: pass 26s linear infinite;
+  }
+}
+
+@keyframes closer {
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes closer-far {
+  to {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes leftward {
+  from {
+    transform: scale(1.05) translateX(1.8%);
+  }
+
+  to {
+    transform: scale(1.05) translateX(-1.8%);
+  }
+}
+
+@keyframes leftward-far {
+  from {
+    transform: scale(1.05) translateX(0.6%);
+  }
+
+  to {
+    transform: scale(1.05) translateX(-0.6%);
+  }
+}
+
+@keyframes rightward {
+  from {
+    transform: scale(1.05) translateX(-1.8%);
+  }
+
+  to {
+    transform: scale(1.05) translateX(1.8%);
+  }
+}
+
+@keyframes rightward-far {
+  from {
+    transform: scale(1.05) translateX(-0.6%);
+  }
+
+  to {
+    transform: scale(1.05) translateX(0.6%);
+  }
+}
+
+@keyframes from-the-left {
+  from {
+    transform: translateX(-900px);
+  }
+}
+
+@keyframes from-the-right {
+  from {
+    transform: translateX(900px);
+  }
+}
+
+@keyframes glow {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes curl {
+  from {
+    transform: skewX(-7deg) scaleY(0.94);
+  }
+
+  to {
+    transform: skewX(8deg) scaleY(1.05);
+  }
+}
+
+@keyframes steam {
+  from {
+    opacity: 0.5;
+    transform: scale(0.94, 0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.06, 1.1);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-1.1deg);
+  }
+
+  to {
+    transform: rotate(1.1deg);
+  }
+}
+
+@keyframes chase {
+  50% {
+    opacity: 0.62;
+  }
+}
+
+@keyframes flicker {
+  83% {
+    opacity: 0.45;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  88% {
+    opacity: 0.6;
+  }
+
+  90% {
+    opacity: 1;
+  }
+}
+
+@keyframes pass {
+  to {
+    transform: translateX(-2000px);
+  }
+}

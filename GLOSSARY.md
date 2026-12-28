@@ -155,3 +155,29 @@ The last level, at four decks, and the only one won by beating the house for mon
 **Free Play**:
 Blackjack with no lessons and no Story, on 1, 2, 4 or 6 decks.
 _Avoid_: sandbox, endless mode, practice mode
+
+## The story's scenes
+
+**Scene**:
+A short stretch of the Story told in pictures and lines, between turns at the table. It can be skipped, and picked up again where it was left.
+_Avoid_: cutscene, cinematic
+
+**Panel**:
+One picture in a scene, and everything said while it's up.
+_Avoid_: slide, frame, shot (which is how close a panel looks)
+
+**Line**:
+What one person, or the narrator, says at a time. The next one waits for the player.
+_Avoid_: dialogue box, caption
+
+**Reply**:
+One of two or three things the player can say in a scene. It changes the lines right after it and nothing else.
+_Avoid_: choice, option, branch
+
+**Bookmark**:
+Where a player is in a scene, down to the line, kept so that they can carry on from it.
+_Avoid_: checkpoint, save point
+
+**Outline**:
+A person drawn all in black. Everybody in the cast can be told apart by theirs alone.
+_Avoid_: silhouette, except for the style of the whole

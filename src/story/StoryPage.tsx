@@ -1,0 +1,83 @@
+import { useEffect, useState } from 'react';
+import { readAddress, writeAddress, type Address } from './address.ts';
+import { Gallery, OnePlace } from './Gallery.tsx';
+import { nameProblem, tidyName } from './name.ts';
+import { NameScreen } from './NameScreen.tsx';
+import type { Bookmark } from './reader.ts';
+import { ScenePlayer } from './ScenePlayer.tsx';
+import { SCENES } from './scenes.ts';
+import { Title } from './Title.tsx';
+
+/** Somebody to talk to when the address doesn't say who. */
+const SOMEBODY = 'Casey';
+
+/** The story by itself, one screen at a time, until the levels join it to the table. */
+export function StoryPage() {
+  const [address, setAddress] = useState<Address>(() => readAddress(location.search));
+  /** Where each scene was left. Session 8 keeps these for good. */
+  const [kept, setKept] = useState<Record<string, Bookmark>>({});
+  const { screen, reduceMotion } = address;
+  const asked = address.name ?? '';
+  const name = nameProblem(asked) ? SOMEBODY : tidyName(asked);
+
+  useEffect(() => {
+    const back = () => setAddress(readAddress(location.search));
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+
+  const go = (to: string, more: Partial<Address> = {}) => {
+    const search = new URLSearchParams(writeAddress(location.search, to, null));
+    if (more.name) search.set('name', more.name);
+    history.pushState(null, '', `?${search.toString()}`);
+    setAddress({ ...address, ...more, screen: to, at: null });
+  };
+
+  if (screen === 'title') {
+    return (
+      <Title
+        reduceMotion={reduceMotion}
+        onBegin={() => go('name')}
+        // Whoever's name is in the address has been here before.
+        carryOn={address.name ? { name, onCarryOn: () => go('opening') } : undefined}
+      />
+    );
+  }
+  if (screen === 'name') {
+    return (
+      <NameScreen
+        reduceMotion={reduceMotion}
+        onName={(chosen) => {
+          setKept({});
+          go('opening', { name: chosen });
+        }}
+      />
+    );
+  }
+  const scene = SCENES.get(screen);
+  if (scene) {
+    return (
+      <ScenePlayer
+        key={screen}
+        scene={scene}
+        name={name}
+        reduceMotion={reduceMotion}
+        from={address.at ? { scene: screen, ...address.at } : kept[screen]}
+        onMove={(bookmark) => {
+          setKept((all) => ({ ...all, [screen]: bookmark }));
+          // The address follows along, so that it opens again at the same line.
+          history.replaceState(null, '', writeAddress(location.search, screen, bookmark));
+        }}
+        onDone={() => {
+          setKept((all) => Object.fromEntries(Object.entries(all).filter(([id]) => id !== screen)));
+          go('list');
+        }}
+        onLeave={() => go('list')}
+      />
+    );
+  }
+  if (screen.startsWith('place-')) {
+    return <OnePlace place={screen.slice('place-'.length)} reduceMotion={reduceMotion} />;
+  }
+  return <Gallery screen={screen} name={name} kept={kept} go={go} />;
+}
