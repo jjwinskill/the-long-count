@@ -2,7 +2,7 @@ name: GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, throwaway/s01-pipeline-trial]
   workflow_dispatch:
 
 permissions:
