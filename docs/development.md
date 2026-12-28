@@ -177,7 +177,7 @@ node tools/simulator/cli.ts all --small > tools/simulator/small-results.md
 | Know when to let the player act | `caughtUp`, or `screen.isCaughtUp` |
 | Play a sound | `started` for a card sliding or chips being picked up, `shown` for them landing |
 | Change the pace | The `pace` of `<Table>`: `tap`, `slow`, `medium`, `brisk` or `full`. It takes over at once |
-| Deal the next card at the `tap` pace | `screen.tap()`. `screen.isWaitingForTap` says whether it's waiting |
+| Deal the next card at the `tap` pace | `screen.tap()`. `screen.isWaitingForTap` says whether it's waiting, and the `waiting` listener hears when it starts to |
 | Skip ahead | `screen.skip()` shows everything that has happened, at once |
 | Fade instead of moving | The `reduceMotion` of `<Table>`: true, false, or null to follow the computer's own setting |
 | Write on each card what it counts | The `cardValues` of `<Table>`. The words for screen readers then say it too |
@@ -229,7 +229,7 @@ sitting.deal();
 | Make a report card | `onNote`. It hears every bet, play, insurance answer and count check with its grade, and every aid that was asked for, in the order they happened |
 | Change the aids or the checks at the table | `setAids` and `setChecks` |
 | Test a table without a page | `StandIn` in `stand-in.ts`, which has the same timing and draws nothing |
-| Add a button | `Key`, which explains itself and keeps the focus while it's off, inside a `Spot` on one of the areas in `layout.keptFree`. Put it in both `PhoneControls.tsx` and `DesktopControls.tsx`, and its letter in `HOTKEYS` |
+| Add a button | `Key`, which explains itself and keeps the focus while it's off, inside a `Spot` on one of the areas in `layout.keptFree`. Put it in both `PhoneControls.tsx` and `DesktopControls.tsx`, and its letter in `HOTKEYS`. Make it `careful` if it can't be taken back: then quick taps that were meant for whatever was there before don't count |
 
 **The rules behind it** are in `src/progress/`, without a browser:
 

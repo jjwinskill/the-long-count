@@ -12,7 +12,7 @@ To change one, say so in any session. The orchestrator then updates `game-design
 |---|---|
 | A replay starts from the last time the player gave the right running count, or was shown it. If that hasn't happened since the shuffle, it starts there | The slip can only be in the cards after that, and 10 to 30 cards are easier to follow than a whole shoe. A right true count or number of decks left doesn't count for this, because either can come from a wrong running count |
 | In levels 6 and 7 the true count is asked for after every hand where dividing changes the answer, on top of the level's other checks | That's only about 1 hand in 24. On the ordinary schedule it was almost never asked, and a player who never divides passed 98% of the time. Now it's 55%. **Session 8 has to do the rest:** a line of its own for true counts, at least one asked for and half of them right. Then it's 0%, in [simulation-results.md](research/simulation-results.md). The owner's pass marks stay as they are |
-| From level 8 the true count takes the place of the running count in an ordinary check, whenever dividing changes the answer | There it has to be exact, so it comes up in half the checks at level 9 without asking more often |
+| From level 8 only the ordinary checks ask for the true count. Where dividing changes the answer, half of them do, and the other half ask for the running count | A reviewer noticed that the question gave the answer away. When it was always the true count there, being asked for the running count meant 0 or −1 nine times in ten at four decks. Now it's 1 in 4, against 1 in 7 after any hand. That being asked for the true count means the count isn't near 0 can't be helped, because there's nothing to divide at 0 |
 | Up to level 5 the checks come exactly as often as the design says. From level 6 they're at random: "1 hand in 4" means the next one comes after 1 to 7 hands | Decision 18 wants random moments later. Pure chance would sometimes leave out a whole shoe |
 | From level 7, one ordinary check in three asks for the decks left. Never before a shuffle | Before a shuffle a player should find out whether the whole shoe went right |
 | A wrong number of decks left gets no replay, only how much is in the tray | The cards don't explain it |
@@ -39,10 +39,12 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | "Same bet" puts down the last bet, and a second press deals | Quick to repeat, but the player still sees the bet before the cards |
 | On desktop, Y and N answer about insurance, V, C, X and A ask for the aids, and M opens the settings. T, W, O and K are left for the heat levers | The design only named H, S, D, P and the number keys |
 | After a bet by keyboard, the focus is on the group of plays and not on one of them. Holding Enter down does nothing more | So that pressing it once too often never plays a hand |
-| At the slowest pace, the Next button stays a third of a second after the last card | A quick tap for one more card would otherwise land on Stand |
+| A press on a play, on insurance or on what comes after a check doesn't count when it's one of a run of quick taps in one place that began before the button was there. After a pause of 0.6 seconds it does | Double comes where Deal was on a phone, and Stand where Next was. Someone tapping for one more card would otherwise double or stand |
+| Enter doesn't answer a count check until something has been typed. For 0, the player types 0 | Someone pressing Enter for the next card would otherwise answer 0 without having seen the question |
+| The narrowest phones, under about 640 pixels, get two chips instead of three | Three that are big enough for a thumb don't fit |
 | There's no button to skip ahead. A tap on the table lands the card that's in the air, and that's all | Skipping would sweep up cards that the player still has to count |
 | The table stands still while a phone is upright or the settings are open | Cards that land unseen can't be counted |
-| A screen reader hears everything since the player's last move in one go, then what they have to decide. At the slowest pace it's card by card. Suits are left out | A card every 0.6 seconds is too fast to read one by one, and suits don't matter |
+| A screen reader hears everything since the player's last move in one go, then what they have to decide, and how the hand came out before the cards are cleared away. At the slowest pace it's card by card. Suits are left out | A card every 0.6 seconds is too fast to read one by one, and suits don't matter |
 
 **The page for now**
 

@@ -664,6 +664,21 @@ describe('a count check', () => {
   });
 });
 
+test('at the slowest pace every card is said by itself, while the table waits for the next tap', () => {
+  const stage = new StandIn('tap');
+  const shoe = stackedShoe(2, ranksIn('9 10 6 9 7'));
+  const sitting = new Sitting(options({ shuffle: () => shoe }), stage);
+  sitting.addChip(dollars(25));
+  sitting.deal();
+  const heard: string[] = [];
+  for (let taps = 0; taps < 4; taps++) {
+    for (let frame = 0; frame < 100; frame++) stage.playback.advance(16);
+    heard.push(sitting.view.says.words);
+    stage.playback.tap();
+  }
+  expect(heard).toEqual(['Bet: $25.', 'You: 10.', 'Dealer: 6.', 'You: 9.']);
+});
+
 test('how a hand came out is said at every pace, before anything else comes', () => {
   for (const pace of PACES) {
     const stage = new StandIn(pace);

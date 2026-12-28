@@ -99,6 +99,11 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** in `src/table/pace.ts`, removed `'card-dealt'` from the events that wait for a tap.
 - **Saw:** 3, 7, 12 and 13 cards were out before each tap, where 0, 1, 2 and 3 were expected.
 
+### `src/table/playback.test.ts` playing events back > it says once each time it starts to wait for a tap, and never at another pace
+
+- **Broke:** in `src/table/playback.ts`, said so in every frame.
+- **Saw:** over a thousand times 0, where 0, 1, 2 and 3 cards were expected.
+
 ### `src/table/playback.test.ts` playing events back > leaving the slowest pace lets the cards come by themselves
 
 - **Broke:** in `src/table/playback.ts`, kept waiting for a tap that was already being waited for, whatever the new pace.
@@ -370,7 +375,7 @@ The first group needs no page: a stand-in plays the events back with the same ti
 ### `src/ui/game/sitting.test.ts` a count check > leaves nothing behind for a screen reader either, however late the count was asked for
 
 - **Broke:** in `src/ui/game/sitting.ts`, only replaced the last words when there was something new to say. That's how it was at first.
-- **Saw:** "You win $25, 19 against 17. Running count −2." was still there while the count was being asked for.
+- **Saw:** "Running count −2." was still there while the count was being asked for.
 
 ### `src/ui/game/sitting.test.ts` a count check > that was right goes on to the next hand, and is noted
 
@@ -396,6 +401,16 @@ The first group needs no page: a stand-in plays the events back with the same ti
 
 - **Broke:** in `src/ui/game/sitting.ts`, started all over when checks were turned back on.
 - **Saw:** a replay from 0, where one from −2 was expected.
+
+### `src/ui/game/sitting.test.ts` at the slowest pace every card is said by itself, while the table waits for the next tap
+
+- **Broke:** in `src/ui/game/sitting.ts`, said nothing while the table waits.
+- **Saw:** nothing at all, where "Bet: $25." and then "You: 10." were expected.
+
+### `src/ui/game/sitting.test.ts` how a hand came out is said at every pace, before anything else comes
+
+- **Broke:** in `src/ui/game/sitting.ts`, kept the result for later. A reviewer found that at the slowest pace nobody ever heard it.
+- **Saw:** "You win $25, 19 against 17. Place your bet." in one go, where two were expected.
 
 ### `src/ui/game/sitting.test.ts` the other players > sit beside the player first, bet, and play the chart
 
@@ -526,10 +541,20 @@ Five times faster than for a player, except where a test moves the clock itself.
 - **Broke:** in `src/ui/Table.tsx`, listened for taps on everything instead of the table alone.
 - **Saw:** failed in both windows: a card had come, and the count was +1 where 0 was expected.
 
-### `e2e/play.spec.ts` the tap that brings the last card is not taken for a play
+### `e2e/play.spec.ts` quick taps in one place never turn into a play
 
-- **Broke:** in `src/ui/game/controls.tsx`, showed the plays at once.
-- **Saw:** failed in both windows: the hand had been played, and the hit button wasn't there. At first this test passed anyway, because it tapped between two buttons and stopped too soon.
+- **Broke:** in `src/ui/game/Key.tsx`, took every tap for a press.
+- **Saw:** failed in both windows: the hand had been played while the taps were still going on. An earlier version of this test passed anyway, because it tapped between two buttons and stopped too soon.
+
+### `e2e/play.spec.ts` a second quick tap or a stray Enter does not answer a check or skip what comes of it
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/CountCheck.tsx`. Took every tap on the button after an answer for a press. Then took any Enter for an answer. Both are how it was at first, and reviewers noticed them.
+- **Saw:** on the phone, the cards had stopped coming. On desktop, the check had been answered. The other window passed each time.
+
+### `e2e/play.spec.ts` Tab goes to every button, and all the way around
+
+- **Broke:** in `src/ui/game/Game.tsx`, moved the focus back to the plays whenever nothing had it. That's how it was at first, and a reviewer noticed it.
+- **Saw:** failed in both windows: a list of buttons that were never reached, starting with "Add $25 to your bet."
 
 ### `e2e/play.spec.ts` holding a phone upright asks to turn it, and the hand waits
 
