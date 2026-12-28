@@ -44,6 +44,22 @@ The other rule sets, for Free Play:
 `npm run simulate house-edge-rest -- --write`
 
 <!-- house-edge-rest -->
+
+| Game | Million hands | Published | Measured | Difference | Within 0.03 |
+| --- | --- | --- | --- | --- | --- |
+| 1 deck, H17, no DAS | 200 | 0.19% | 0.196 ± 0.017% | +0.006 ± 0.017 | Yes |
+| 1 deck, S17, no DAS | 200 | -0.003% | 0.004 ± 0.017% | +0.007 ± 0.017 | Yes |
+| 1 deck, S17, DAS | 200 | -0.14% | -0.137 ± 0.017% | +0.003 ± 0.017 | Yes |
+| 2 decks, H17, no DAS | 200 | 0.54% | 0.541 ± 0.017% | +0.001 ± 0.017 | Yes |
+| 2 decks, S17, no DAS | 200 | 0.34% | 0.339 ± 0.016% | -0.001 ± 0.016 | Yes |
+| 2 decks, S17, DAS | 200 | 0.19% | 0.198 ± 0.016% | +0.008 ± 0.016 | Yes |
+| 4 decks, H17, no DAS | 200 | 0.71% | 0.700 ± 0.015% | -0.010 ± 0.015 | Yes |
+| 4 decks, H17, DAS | 200 | 0.56% | 0.557 ± 0.016% | -0.003 ± 0.016 | Yes |
+| 4 decks, S17, no DAS | 200 | 0.5% | 0.488 ± 0.015% | -0.012 ± 0.015 | Yes |
+| 6 decks, H17, no DAS | 200 | 0.76% | 0.766 ± 0.017% | +0.006 ± 0.017 | Yes |
+| 6 decks, H17, DAS | 200 | 0.62% | 0.621 ± 0.017% | +0.001 ± 0.017 | Yes |
+| 6 decks, S17, no DAS | 200 | 0.55% | 0.551 ± 0.017% | +0.001 ± 0.017 | Yes |
+
 <!-- end of house-edge-rest -->
 
 What it costs to learn one chart for all three towns, with both charts dealt the same cards:
@@ -281,7 +297,7 @@ A bare pass has every grade exactly on its line, and earns the step to the next 
 
 <!-- end of montages -->
 
-At a table that size a player gets about 85 to 140 hands an hour ([section 8 of counting-math.md](counting-math.md#table-speed)). So that's about a week of full days after level 3, and about two months after level 8. After level 9 it's more than a year, not weeks, which leaves room for the Story: Calloway's is in 1967.
+With one to four others at the table, a player gets about 140 down to 70 hands an hour ([section 8 of counting-math.md](counting-math.md#table-speed)). So that's about a week of full days after level 3, and about two months after level 8. After level 9 it's about a year and a half of full weeks, which leaves room for the Story: Calloway's is in 1967.
 
 ## The climb
 
@@ -351,8 +367,8 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 | Only ever 2 at a good count | 75.3 ± 0.4% | 591 | 234 to 1,248 | 903 | 0.2 ± 0.0% | 78.5 ± 0.4% |
 | Waits for +3, then bets 8 | 75.2 ± 0.4% | 135 | 58 to 279 | 202 | 11.3 ± 0.3% | 36.1 ± 0.5% |
 | Waits for +3, then bets 20 | 68.6 ± 0.5% | 41 | 19 to 79 | 59 | 38.0 ± 0.5% | 2.7 ± 0.2% |
-| Everything at a good count | 48.1 ± 0.5% | 9 | 5 to 18 | 14 | 90.4 ± 0.3% | 0.0 ± 0.0% |
-| The smallest bet always | 70.6 ± 0.5% | 969 | 386 to 2,015 | 1,454 | 0.0 ± 0.0% | 88.6 ± 0.3% |
+| Everything at a good count | 48.1 ± 0.5% | 9 | 5 to 18 | 14 | 90.4 ± 0.3% | 0 in 40,000 |
+| The smallest bet always | 70.6 ± 0.5% | 969 | 386 to 2,015 | 1,454 | 1 in 40,000 | 88.6 ± 0.3% |
 | 8 at every count | 69.3 ± 0.5% | 20 | 9 to 39 | 28 | 64.5 ± 0.5% | 0.1 ± 0.0% |
 | Four steps, but the chart alone | 75.1 ± 0.4% | 163 | 69 to 336 | 245 | 8.7 ± 0.3% | 42.6 ± 0.5% |
 | Four steps, but misses 1 card in 100 | 75.7 ± 0.4% | 159 | 69 to 333 | 243 | 8.7 ± 0.3% | 42.4 ± 0.5% |
@@ -393,7 +409,7 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 | Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
 | Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
 | Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
-| Misses 1 card in 100 | 3 | 93.9% |  |  | 100.0% | 100.0 ± 0.0% |
+| Misses 1 card in 100 | 3 | 93.9% |  |  | 100.0% | 19,992 in 20,000 |
 | Misses 1 card in 100 | 4 | 92.0% |  |  | 100.0% | 79.1 ± 0.6% |
 | Misses 1 card in 100 | 5 | 88.6% |  | 99.6% | 100.0% | 39.4 ± 0.7% |
 | Misses 1 card in 100 | 6 | 82.9% | 99.4% | 99.7% | 100.0% | 16.7 ± 0.5% |
@@ -407,7 +423,7 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 | Never raises the bet | 9 | 100.0% | 100.0% | 82.5% | 100.0% | 8.8 ± 0.4% |
 | Never divides | 6 | 100.0% | 0.0% | 98.4% | 100.0% | 97.0 ± 0.2% |
 | Never divides | 7 | 100.0% | 0.0% | 98.1% | 100.0% | 99.2 ± 0.1% |
-| Never divides | 8 | 100.0% | 0.0% | 96.5% | 99.7% | 0.0 ± 0.0% |
+| Never divides | 8 | 100.0% | 0.0% | 96.5% | 99.7% | 1 in 20,000 |
 | Never divides | 9 | 100.0% | 0.0% | 86.6% | 98.7% | 0 in 20,000 |
 | Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 97.7% | 42.8 ± 0.7% |
 | Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 97.9% | 48.9 ± 0.7% |
