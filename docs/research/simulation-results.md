@@ -480,6 +480,23 @@ The true count is only asked for when a player who gives the running count inste
 - **Among the other checks that isn't enough.** Two or three wrong answers in a visit of 25 to 27 checks leave them close to the 90% mark, so they still pass more than half the time.
 - **With a line of their own for true counts, they never pass**, and hardly anyone who divides is kept back by it. The few who are had no true count to answer: that's 1 visit in 15 to 18 at levels 6, 7 and 9, and 1 in 90 at level 8. So a visit has to go on until at least one has been asked for.
 
+## Heat
+
+Heat is how suspicious the casino is of the player, and the pit boss shows it in four stages: a glance, coming closer, standing at the table, and picking up the phone. After that the player is thrown out.
+
+**What counts as good.** This was written down on 2026-12-28, before the first run. A visit is 60 hands, at the tables of levels 7, 8 and 9: two decks with three other players, and four decks with four.
+
+| | The player | What has to be true |
+|---|---|---|
+| 1 | Bets by the bet table, but never goes up more than one step at a time. Uses no lever | Never thrown out, and never sees the phone picked up. Not once, in any visit |
+| 2 | Bets by the bet table to the letter, so the bet jumps when the count does. Uses no lever | Feels watched: at least half of all visits get a glance, and at least a quarter see the pit boss come closer |
+| 3 | The same | Thrown out in no more than 1 visit in 20 |
+| 4 | The same, but does something about it with a tip, a drink or a hand sat out. Never walks away | Thrown out in no more than 1 visit in 200, for no more than two tips a visit |
+| 5 | The same as in 4 | Still wins more than someone who always bets the smallest |
+| 6 | Goes from the smallest bet to eight times it and back, over and over, whatever the count. Uses no lever | Thrown out in at least 19 visits of 20, and half of them by hand 20. Never before hand 5, so that every stage can be seen |
+| 7 | The same, with every lever except walking away | Still thrown out in at least 3 visits of 4 |
+| 8 | Sits out every hand at a bad count, and bets eight times the smallest at a good one | Thrown out in at least half of all visits. Otherwise sitting out would be a way around everything |
+
 ## How it was done
 
 - The simulator hands the engine a shuffled shoe, and everything after that is the game's own code: its rules, its chart, its count, its bet tables and its grades.
