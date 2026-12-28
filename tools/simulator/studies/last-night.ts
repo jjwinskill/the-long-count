@@ -30,7 +30,7 @@ async function play(
     cash: startsWith,
     goal,
     mostRounds: NO_END,
-    tries: bench.many(100_000, 100),
+    tries: bench.many(40_000, 100),
   });
   const part = (is: (rounds: number) => boolean) => share(rounds.filter(is).length, rounds.length);
   return [
@@ -38,14 +38,8 @@ async function play(
     number(quantile(rounds, 0.5)),
     `${number(quantile(rounds, 0.25))} to ${number(quantile(rounds, 0.75))}`,
     number(mean(rounds)),
-    percent(
-      part((hands) => hands < 30),
-      0,
-    ),
-    percent(
-      part((hands) => hands > 200),
-      0,
-    ),
+    percent(part((hands) => hands < 30)),
+    percent(part((hands) => hands > 200)),
   ];
 }
 
@@ -59,6 +53,7 @@ export const lastNight: Study = {
       ['Only ever 2 at a good count', { ...PERFECT, bets: waitFor(2, 2) }],
       ['Waits for +3, then bets 8', { ...PERFECT, bets: waitFor(3, 8) }],
       ['Waits for +3, then bets 20', { ...PERFECT, bets: waitFor(3, 20) }],
+      ['Everything at a good count', { ...PERFECT, bets: waitFor(2, 1_000) }],
       ['The smallest bet always', { ...PERFECT, bets: FLAT }],
       ['8 at every count', { ...PERFECT, bets: always(8) }],
       ['Four steps, but the chart alone', { ...PERFECT, plays: 'chart' }],

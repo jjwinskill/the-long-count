@@ -1,8 +1,17 @@
 import { TRUE_COUNT_BETS, type BetTable } from '../../../src/counting/bets.ts';
 import { findLevel } from '../levels.ts';
 import { FLAT, PERFECT, taughtBy, waitFor } from '../player.ts';
-import { BET_PER_ROUND, difference, measure, share, swing, WON_PER_ROUND } from '../statistics.ts';
+import {
+  BET_PER_ROUND,
+  difference,
+  measure,
+  share,
+  shareDifference,
+  swing,
+  WON_PER_ROUND,
+} from '../statistics.ts';
 import { money, number, percent, show, showGain, table, type Study } from '../study.ts';
+import type { Rounds } from '../tasks.ts';
 
 /** Levels 5 and 6 as they're played, each with its bet table and without. */
 export const againstFlat: Study = {
@@ -91,6 +100,7 @@ export const betTables: Study = {
     const level = findLevel(9);
     const rows = [];
     let ours;
+    let oursBroke;
     for (const { name, bets, toLearn } of CANDIDATES) {
       const skill = { ...PERFECT, bets };
       const chunks = await bench.rounds({
@@ -100,25 +110,26 @@ export const betTables: Study = {
       });
       ours ??= chunks;
       const won = measure(chunks, WON_PER_ROUND);
-      const spread = swing(chunks);
-      const untilAhead = (spread / won.value) ** 2;
       const weeks = await bench.tries({
         setting: level,
         skill,
         cash: level.minimumCash,
         mostRounds: bench.many(10_000, 200),
-        tries: bench.many(10_000, 50),
+        tries: bench.many(4_000, 50),
       });
-      const wentBroke = weeks.cash.filter((cash) => cash < level.smallestBet).length;
+      const broke = weeks.cash.map((cash) => cash < level.smallestBet);
+      oursBroke ??= broke;
+      const isOurs = chunks === ours;
       rows.push([
         name,
         toLearn,
         number(measure(chunks, BET_PER_ROUND).value, 2),
         show(won, 2, 100),
-        chunks === ours ? '' : showGain(difference(chunks, ours, WON_PER_ROUND), 2, 100),
-        number(spread * 10, 0),
-        `${number(untilAhead / 1000, 1)} ± ${number((2 * untilAhead * won.margin) / Math.abs(won.value) / 1000, 1)}`,
-        percent(share(wentBroke, weeks.cash.length)),
+        isOurs ? '' : showGain(difference(chunks, ours, WON_PER_ROUND), 2, 100),
+        number(swing(chunks) * 10, 0),
+        untilAhead(chunks),
+        percent(share(broke.filter(Boolean).length, broke.length)),
+        isOurs ? '' : showGain(shareDifference(broke, oursBroke), 1, 100),
       ]);
     }
     return table(
@@ -131,8 +142,58 @@ export const betTables: Study = {
         'Usual swing over 100 hands',
         'Thousand hands until skill beats luck',
         `Goes broke in 10,000 hands, starting with ${money(level.minimumCash)}`,
+        'Against four steps',
       ],
       rows,
     );
   },
 };
+
+/** Whether the order changes where there's nobody else, and in Reno, where the table is taught. */
+export const betTablesElsewhere: Study = {
+  name: 'bet-tables-elsewhere',
+  seed: 14,
+  run: async (bench) => {
+    const places = [
+      { name: 'Four decks, alone at the table', setting: { ...findLevel(9), others: 0 }, level: 9 },
+      { name: 'Two decks, as in level 6', setting: findLevel(6), level: 6 },
+    ];
+    const sections = [];
+    for (const { name, setting, level } of places) {
+      const rows = [];
+      let ours;
+      for (const { name, bets } of CANDIDATES) {
+        const chunks = await bench.rounds({
+          setting,
+          skill: { ...taughtBy(level), bets },
+          rounds: bench.many(40e6, 10_000),
+        });
+        ours ??= chunks;
+        rows.push([
+          name,
+          show(measure(chunks, WON_PER_ROUND), 2, 100),
+          chunks === ours ? '' : showGain(difference(chunks, ours, WON_PER_ROUND), 2, 100),
+          untilAhead(chunks),
+        ]);
+      }
+      const headings = [
+        'Bet table, in smallest bets',
+        'Wins per 100 hands',
+        'Against four steps',
+        'Thousand hands until skill beats luck',
+      ];
+      sections.push(`**${name}**\n\n${table(headings, rows)}`);
+    }
+    return sections.join('\n\n');
+  },
+};
+
+/**
+ * In thousands, how many hands it takes until the average win is as big as the usual swing. By then
+ * a player is ahead about five times in six. The fewer, the more is won for the same risk.
+ */
+function untilAhead(chunks: Rounds[]): string {
+  const { value, margin } = measure(chunks, WON_PER_ROUND);
+  const thousands = (swing(chunks) / value) ** 2 / 1000;
+  return `${number(thousands, 1)} ± ${number((2 * thousands * margin) / Math.abs(value), 1)}`;
+}

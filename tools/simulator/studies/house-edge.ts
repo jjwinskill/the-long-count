@@ -40,9 +40,9 @@ export const MAIN: Game[] = [
 ];
 
 const REST: Game[] = [
-  game(1, 'hits', false, 0.19, 400),
-  game(1, 'stands', false, -0.003, 400),
-  game(1, 'stands', true, -0.14, 400),
+  game(1, 'hits', false, 0.19, 200),
+  game(1, 'stands', false, -0.003, 200),
+  game(1, 'stands', true, -0.14, 200),
   game(2, 'hits', false, 0.54, 200),
   game(2, 'stands', false, 0.34, 200),
   game(2, 'stands', true, 0.19, 200),

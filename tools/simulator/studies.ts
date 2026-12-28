@@ -1,5 +1,5 @@
 import { Bench, type Size, type Study } from './study.ts';
-import { againstFlat, betTables } from './studies/bet-tables.ts';
+import { againstFlat, betTables, betTablesElsewhere } from './studies/bet-tables.ts';
 import { climb, levels, montages } from './studies/climb.ts';
 import { counts } from './studies/counts.ts';
 import { houseEdge, houseEdgeOfTheRest } from './studies/house-edge.ts';
@@ -17,6 +17,7 @@ export const STUDIES: readonly Study[] = [
   counts,
   againstFlat,
   betTables,
+  betTablesElsewhere,
   levels,
   montages,
   climb,

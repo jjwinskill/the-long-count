@@ -16,7 +16,7 @@ export const towns: Study = {
   name: 'towns',
   seed: 3,
   run: async (bench) => {
-    const rounds = bench.many(40e6, 10_000);
+    const rounds = bench.many(20e6, 10_000);
     const rows = [];
     for (const { town, rules, bets } of TOWNS) {
       for (const others of [0, 2, 4]) {
@@ -66,7 +66,7 @@ export const oneChart: Study = {
         bench.rounds({
           setting: { rules, smallestBet: dollars(1), others: 0, freshShuffle: true },
           skill: { ...PERFECT, plays: 'chart', bets: FLAT, chart },
-          rounds: bench.many(200e6, 100_000),
+          rounds: bench.many(100e6, 100_000),
         });
       const published = await play('published');
       const taught = await play('taught');

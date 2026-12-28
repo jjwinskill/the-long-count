@@ -166,6 +166,158 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 - **Broke:** in `tools/prove/verdict.ts`, changed `disableBail !== true` to `disableBail === undefined`.
 - **Saw:** the incomplete report was accepted, where an error was expected.
 
+## The simulator
+
+### `tools/simulator/game.test.ts` a simulated player > knows the same count as the game does, even when the shoe runs out in mid-round
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/game.ts`. After a shuffle in mid-round, started counting from the second card (`#counted = 1`). Then removed `end -= 1`, so that the face-down card was counted at once.
+- **Saw:** the count was wrong 621 times, then 4,449 times, where 0 was expected.
+
+### `tools/simulator/game.test.ts` a simulated player > who does everything right gets full marks from the game, at every level
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/player.ts`. Read whole decks by rounding up (`Math.ceil`). Then taught the count-based plays from level 9 instead of 8.
+- **Saw:** first 60 wrong bets at level 6. Then 70 wrong plays and 27 wrong insurance answers at level 8.
+
+### `tools/simulator/game.test.ts` a simulated player > who lacks one skill loses marks for that one and no other
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/player.ts`. Made a player who never divides divide after all. Then made a player with the chart alone use the count for plays.
+- **Saw:** each time an empty list of lost marks, where "bets, plays, insurance" and then "plays, insurance" were expected.
+
+### `tools/simulator/game.test.ts` a simulated player > misses as many cards as it was told to
+
+- **Broke:** in `tools/simulator/game.ts`, halved the chance of missing a card.
+- **Saw:** a player who should miss half the cards kept 0.77 of the count, where 0.5 was expected.
+
+### `tools/simulator/game.test.ts` a simulated player > meets the same shoes as any other player with the same seed
+
+- **Broke:** in `tools/simulator/game.ts`, took mistakes from the same source of chance as the cards (`this.#slips = this.#cards`).
+- **Saw:** the list of 20 shoes was different for a player who misses cards.
+
+### `tools/simulator/game.test.ts` the other players > play the chart for the smallest bet, and never insure
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/game.ts`. Gave the other players the player's own bet. Then let them play by the count (`bestPlay(this.table, this.running)`).
+- **Saw:** first, bets of $10 among the $5 ones. Then some of their plays were graded wrong.
+
+### `tools/simulator/game.test.ts` a quick shuffle > gives every card the same chance of every place that can be dealt
+
+- **Broke:** in `tools/simulator/game.ts`, picked only from the first deck (`DECK - place`).
+- **Saw:** one card was 20 standard deviations away from its fair share, where less than 5 was expected.
+
+### `tools/simulator/statistics.test.ts` a margin of error > holds the truth about 19 times in 20
+
+- **Broke:** in `tools/simulator/statistics.ts`, made the margin one standard error instead of two.
+- **Saw:** the truth was inside it 694 times in 1,000, where at least 930 was expected.
+
+### `tools/simulator/statistics.test.ts` a margin of error > is right for a difference too, and far smaller when both had the same luck
+
+- **Broke:** in `tools/simulator/statistics.ts`, added the two runs' luck together instead of taking one from the other.
+- **Saw:** the margin held the truth all 1,000 times, which is far too wide. Fewer than 970 was expected.
+
+### `tools/simulator/statistics.test.ts` a margin of error > is right for a share of tries
+
+- **Broke:** in `tools/simulator/statistics.ts`, left out `(1 - value)`.
+- **Saw:** the margin held the truth 999 times in 1,000, where fewer than 970 was expected.
+
+### `tools/simulator/statistics.test.ts` summing up > the usual swing is the standard deviation of one round
+
+- **Broke:** in `tools/simulator/statistics.ts`, didn't take the average away.
+- **Saw:** 3.54, where 1.87 was expected.
+
+### `tools/simulator/statistics.test.ts` summing up > the middle one is in the middle by size, not by place
+
+- **Broke:** in `tools/simulator/statistics.ts`, sorted the numbers like words (`toSorted()`).
+- **Saw:** 1, 20, 3, 9, where 1, 9, 20, 100 was expected.
+
+### `tools/simulator/tasks.test.ts` many rounds > add up to what the table says it paid
+
+- **Broke:** in `tools/simulator/tasks.ts`, looked at the player's cash after the round instead of before it.
+- **Saw:** 2.8 bets won in all, where the table had paid 363.
+
+### `tools/simulator/tasks.test.ts` many rounds > are sorted by the count they were bet at
+
+- **Broke:** in `tools/simulator/tasks.ts`, divided by the whole shoe instead of the cards left in it.
+- **Saw:** an average bet of 1.07 at a count of 0, and 2.99 at +1, where exactly 1 was expected at both.
+
+### `tools/simulator/tasks.test.ts` many tries > stop at the money, at the last chip, or when time is up
+
+- **Broke:** in `tools/simulator/game.ts`, called a player broke who still had exactly the smallest bet (`<=`).
+- **Saw:** 43 tries stopped for no reason, where 0 was expected.
+
+### `tools/simulator/tasks.test.ts` many tries > stop as soon as they can, not a round later
+
+- **Broke:** in `tools/simulator/tasks.ts`, kept playing with exactly the goal in hand (`<= goal`).
+- **Saw:** two tries that ran on.
+
+### `tools/simulator/tasks.test.ts` a climb > carries the money from each table, through its montage, to the next table
+
+- **Broke:** in `tools/simulator/tasks.ts`, started every level with its minimum cash.
+- **Saw:** the player arrived at level 5 with $1,510 instead of $1,825.
+
+### `tools/simulator/tasks.test.ts` a climb > says where the player went broke, and still goes on from there
+
+- **Broke:** in `tools/simulator/tasks.ts`, wrote down the next level instead of this one.
+- **Saw:** level 7, where level 6 was expected.
+
+### `tools/simulator/montage.test.ts` a montage > pays the step to the next minimum for a bare pass, and twice that for top grades
+
+- **Broke:** in `tools/simulator/montage.ts`, paid `step * average` instead of `step * (1 + average)`.
+- **Saw:** a bare pass paid $0 at every level.
+
+### `tools/simulator/montage.test.ts` a montage > pays in between for grades in between, and every grade counts the same
+
+- **Broke:** in `tools/simulator/montage.ts`, didn't divide the bets grade by how far it could go.
+- **Saw:** perfect bets alone paid $3,150, where $4,000 was expected.
+
+### `tools/simulator/montage.test.ts` a montage > always gets a player to the next minimum, whatever happened at the table
+
+- **Broke:** in `tools/simulator/montage.ts`, removed the top-up to the next minimum.
+- **Saw:** a player who had lost everything arrived with $10,000, where $20,000 was expected.
+
+### `tools/simulator/montage.test.ts` the levels > are the ones in the design, down to the money
+
+- **Broke:** two breaks, one at a time. In `docs/game-design.md`, raised level 8's minimum cash to $12,000. Then in `tools/simulator/levels.ts`, took one player away from level 7.
+- **Saw:** the row for level 8 differed in its minimum cash. Then the row for level 7 did in its players.
+
+### `tools/simulator/crew.test.ts` spreading work over the processor cores > gives the results in the order they were asked for, whoever finishes first
+
+- **Broke:** in `tools/simulator/crew.ts`, returned the results in the order they came in.
+- **Saw:** with three workers, the longest task's results came last instead of first.
+
+### `tools/simulator/crew.test.ts` spreading work over the processor cores > says so when something goes wrong, instead of waiting forever
+
+- **Broke:** in `tools/simulator/crew.ts`, ignored a worker's error.
+- **Saw:** the test waited until its time ran out.
+
+### `tools/simulator/crew.test.ts` spreading work over the processor cores > cuts tries into pieces without changing any of them
+
+- **Broke:** in `tools/simulator/study.ts`, gave each piece a seed by its own number instead of its first try's.
+- **Saw:** many tries lasted another number of rounds.
+
+### `tools/simulator/studies.test.ts` the small version of every study > gives the same numbers on every computer, within a minute
+
+- **Broke:** in `src/counting/bets.ts`, changed the highest bet from 8 to 6.
+- **Saw:** the tables that use the bet table didn't match the ones written down.
+
+### `tools/simulator/studies.test.ts` the small version of every study > is dealt cards that no other study gets
+
+- **Broke:** in `tools/simulator/studies/climb.ts`, gave two studies the same seed.
+- **Saw:** 12 different seeds, where 13 was expected.
+
+### `tools/simulator/studies.test.ts` the house edge > is close to the published one, even in a short run
+
+- **Broke:** in `tools/simulator/player.ts`, turned the answer about insurance around.
+- **Saw:** one game was 0.30 points away from its published edge, where less than 0.25 was expected.
+
+### `tools/simulator/studies.test.ts` the page of results > gets a study's tables in that study's place, and nothing else changes
+
+- **Broke:** in `tools/simulator/results-page.ts`, left out everything after the tables.
+- **Saw:** the rest of the page was gone.
+
+### `tools/simulator/studies.test.ts` the page of results > is left alone when it has no place for a study
+
+- **Broke:** in `tools/simulator/results-page.ts`, only refused when both markers were wrong at once.
+- **Saw:** nothing was refused, where an error was expected.
+
 ## This log's own check
 
 ### `tools/break-log/break-log.test.ts` the break log > names the tests that have no entry

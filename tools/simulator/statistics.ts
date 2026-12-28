@@ -66,6 +66,18 @@ export function share(times: number, tries: number): Measured {
   return { value, margin: 2 * Math.sqrt((value * (1 - value)) / tries) };
 }
 
+/**
+ * How much more often something happened in the first list than in the second. Try for try they were
+ * dealt the same shoes, so only the tries that came out differently add to the margin.
+ */
+export function shareDifference(first: readonly boolean[], second: readonly boolean[]): Measured {
+  if (first.length !== second.length) throw new Error('Only runs with the same tries compare');
+  const each = first.map((happened, one) => Number(happened) - Number(second[one]));
+  const value = mean(each);
+  const spread = Math.sqrt(mean(each.map((one) => (one - value) ** 2)));
+  return { value, margin: (2 * spread) / Math.sqrt(each.length) };
+}
+
 /** The value that this share of the list is below. A half gives the middle one. */
 export function quantile(values: readonly number[], part: number): number {
   const sorted = values.toSorted((a, b) => a - b);

@@ -49,13 +49,13 @@ describe('the house edge', () => {
 
 describe('the page of results', () => {
   const page =
-    'Before\n<!-- one -->\nold\n<!-- end of one -->\nAfter\n<!-- two -->\n<!-- end of two -->\n';
+    'Before\n<!-- one -->\n\nold\n\n<!-- end of one -->\nAfter\n<!-- two -->\n<!-- end of two -->\n';
 
   test("gets a study's tables in that study's place, and nothing else changes", () => {
     const once = putInto(page, 'one', 'new');
     expect(once).toBe(page.replace('old', 'new'));
     expect(putInto(once, 'two', 'more')).toBe(
-      once.replace('<!-- two -->\n', '<!-- two -->\nmore\n'),
+      once.replace('<!-- two -->\n', '<!-- two -->\n\nmore\n\n'),
     );
   });
 

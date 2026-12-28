@@ -1,6 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import { seededRandom } from '../../src/engine/shuffle.ts';
-import { difference, measure, quantile, share, swing, WON_PER_ROUND } from './statistics.ts';
+import {
+  difference,
+  measure,
+  quantile,
+  share,
+  shareDifference,
+  swing,
+  WON_PER_ROUND,
+} from './statistics.ts';
 import type { Sums } from './tasks.ts';
 
 const SEED = 1964;
@@ -62,6 +70,25 @@ describe('a margin of error', () => {
     }
     expect(held).toBeGreaterThan(930);
     expect(held).toBeLessThan(970);
+  });
+});
+
+describe('how much more often something happened', () => {
+  test('counts only the tries that came out differently, both in the difference and the margin', () => {
+    const random = seededRandom(SEED);
+    let held = 0;
+    let smaller = 0;
+    for (let run = 0; run < 1_000; run++) {
+      // The second player makes it in half of the tries, and the first in 1 in 20 of the rest too.
+      const second = Array.from({ length: 800 }, () => random() < 0.5);
+      const first = second.map((made) => random() < 0.05 || made);
+      const { value, margin } = shareDifference(first, second);
+      if (Math.abs(value - 0.025) <= margin) held += 1;
+      if (margin < share(400, 800).margin / 2) smaller += 1;
+    }
+    expect(held).toBeGreaterThan(920);
+    expect(held).toBeLessThan(970);
+    expect(smaller).toBe(1_000);
   });
 });
 
