@@ -13,6 +13,8 @@
     "node": ">=26"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "6.0.1",
+    "@fontsource/besley": "6.0.0",
     "pixi.js": "8.24.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

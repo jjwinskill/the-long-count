@@ -27,7 +27,7 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 
 ### `e2e/page.spec.ts` the page fits its window without scrolling
 
-- **Broke:** in `src/ui/App.css`, changed `min-height: 100dvh` to `120dvh`.
+- **Broke:** in `src/ui/App.css`, changed `height: 100dvh` to `120dvh`.
 - **Saw:** failed in both windows: only 0.83 of the page was in view, where all of it was expected.
 
 ### `e2e/page.spec.ts` the page asks search engines not to list it
@@ -39,6 +39,224 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 
 - **Broke:** added a `public/robots.txt`.
 - **Saw:** failed in both windows: expected 404, received 200.
+
+## The table
+
+The first group needs no browser. Each break was made in a copy of the project, one at a time.
+
+### `src/table/layout.test.ts` any mix of hands, in both layouts > nothing overlaps, except the cards of one hand
+
+- **Broke:** in `src/table/layout.ts`, moved the second seat on the phone 13.5 pixels to the right, from `x: 586.5` to `x: 600`.
+- **Saw:** a list of clashes where none was expected, starting with "card 4 of seat 0, hand 0 is on card 0 of seat 1, hand 3", with the mix of hands that showed it.
+
+### `src/table/layout.test.ts` any mix of hands, in both layouts > no card covers the rank of another
+
+- **Broke:** in `src/table/layout.ts`, laid cards closer together by changing `NEXT_CARD` from 0.469 to 0.4.
+- **Saw:** "card 1 of seat 0, hand 0 covers the rank of card 0 of seat 0, hand 0", with only two cards in the hand.
+
+### `src/table/layout.test.ts` any mix of hands, in both layouts > the suits of the player's own cards show too, with up to five cards in each hand
+
+- **Broke:** in `src/table/layout.ts`, always laid rows as close together as they go, by changing `ROOMY_ROW` from 0.66 to 0.44.
+- **Saw:** "card 1 of seat 2, hand 0 covers the suit of card 0 of seat 2, hand 0".
+
+### `src/table/layout.test.ts` any mix of hands, in both layouts > every rank is big enough to read
+
+- **Broke:** in `src/table/layout.ts`, made the other players' cards smaller after a split on the phone, from 32 wide to 24.
+- **Saw:** "the rank of card 0 of seat 0, hand 0 is 7.5 high", where at least 10 was expected.
+
+### `src/table/layout.test.ts` any mix of hands, in both layouts > everything is on the felt, and nothing is where the controls go
+
+- **Broke:** two breaks, one at a time. In `src/table/layout.ts`, moved the first seat on the phone from `x: 701` to `x: 720`. Then moved the discard tray from `x: 227` to `x: 200`.
+- **Saw:** first, "card 0 of seat 4, hand 0 is under the aids". Then "insurance money of seat 4 is on the furniture".
+
+### `src/table/layout.test.ts` any mix of hands, in both layouts > the tray, the chips, the shoe and the cut card are clear of each other
+
+- **Broke:** in `src/table/layout.ts`, moved the cut card on the phone from `x: 534` to `x: 560`.
+- **Saw:** the place of the cut card in a list of clashes, where an empty list was expected.
+
+### `src/table/playback.test.ts` playing events back > every event is shown once and in order, however often the speed changes or is skipped
+
+- **Broke:** two breaks, one at a time. In `src/table/playback.ts`, made `skip` empty the queue instead of showing what's in it. Then made it stop too early, by counting every step as an event.
+- **Saw:** "seed 1: skipping left some out" both times. The second break wasn't caught at first, because the test had usually shown everything before it skipped. The test now checks after every skip.
+
+### `src/table/playback.test.ts` playing events back > at full speed the first cards land 0.6 seconds apart
+
+- **Broke:** in `src/table/pace.ts`, made the pause after a dealt card 320 instead of 220.
+- **Saw:** the gap was off by 100, where at most 5 was expected.
+
+### `src/table/playback.test.ts` playing events back > each pace is slower than the next
+
+- **Broke:** in `src/table/pace.ts`, made `brisk` as slow as `medium`.
+- **Saw:** 3 different speeds where 4 were expected.
+
+### `src/table/playback.test.ts` playing events back > at the slowest pace nothing happens until a tap, and then one card comes
+
+- **Broke:** in `src/table/pace.ts`, removed `'card-dealt'` from the events that wait for a tap.
+- **Saw:** 3, 7, 12 and 13 cards were out before each tap, where 0, 1, 2 and 3 were expected.
+
+### `src/table/playback.test.ts` playing events back > leaving the slowest pace lets the cards come by themselves
+
+- **Broke:** in `src/table/playback.ts`, kept waiting for a tap that was already being waited for, whatever the new pace.
+- **Saw:** no card had come after a second at full speed.
+
+### `src/table/playback.test.ts` playing events back > it says when everything has been shown, at the moment the last event lands
+
+- **Broke:** in `src/table/playback.ts`, counted the pause after the last event as something still to be shown.
+- **Saw:** nobody was ever told, where one message after 38 events was expected.
+
+### `src/table/playback.test.ts` playing events back > a new pace takes over halfway through a move, without starting it again
+
+- **Broke:** in `src/table/playback.ts`, left out how much of the move was already done.
+- **Saw:** the card had started but wasn't shown in the time that was left.
+
+### `src/table/shown.test.ts` what the screen shows > it always ends up the same as the table, in long games with no sense to them
+
+- **Broke:** in `src/table/shown.ts`, put the new hand after a split last, instead of right after the old one.
+- **Saw:** the game stopped at the first difference and printed both: what the screen showed, and what the table was.
+
+### `src/table/shown.test.ts` what the screen shows > a table that was already in progress is shown as it is, and carries on from there
+
+- **Broke:** in `src/table/shown.ts`, left out the dealer's face-down card when starting from a table in progress.
+- **Saw:** the dealer had one card, where a second one lying face down was expected.
+
+### `src/table/shown.test.ts` what the screen shows > a card keeps its key when its hand is split, so that it can be followed there
+
+- **Broke:** in `src/table/shown.ts`, gave the card that moves to the new hand a new key.
+- **Saw:** key 7 where key 4 was expected.
+
+### `src/table/between.test.ts` from one moment to the next > with reduce motion, nothing is ever between two places
+
+- **Broke:** in `src/table/between.ts`, ignored the setting.
+- **Saw:** "packet-0 moves during "shuffled"", where nothing was expected to move.
+
+### `src/table/between.test.ts` from one moment to the next > with reduce motion, what is new fades in and what is gone fades out
+
+- **Broke:** in `src/table/between.ts`, drew new things at once instead of fading them in.
+- **Saw:** "deck doesn't fade in", then the same for bets and cards.
+
+### `src/table/between.test.ts` from one moment to the next > nothing jumps: everything starts where it was and lands exactly where it belongs
+
+- **Broke:** in `src/table/between.ts`, put things that were already on the table straight at their new place across.
+- **Saw:** "card-3 jumps at "dealer-dealt"".
+
+### `src/table/between.test.ts` from one moment to the next > a bet stays where it was put when it is doubled, paid or pushed
+
+- **Broke:** in `src/table/layout.ts`, centered the piles of chips as a group, so that the bet slid aside when another pile came. This is how it was at first, and a reviewer noticed it.
+- **Saw:** "bet-1 moved at "played"".
+
+### `src/table/between.test.ts` from one moment to the next > the discard tray fills up hand by hand, and ends with every card that was cleared
+
+- **Broke:** in `src/table/between.ts`, counted every card as soon as the dealer began to clear the table.
+- **Saw:** "filled too soon: 1 8 8 8", with 8 all the way to the end.
+
+### `src/table/between.test.ts` from one moment to the next > a card comes out of the shoe face down and lands face up
+
+- **Broke:** in `src/table/between.ts`, dealt cards face up from the start.
+- **Saw:** 1, meaning face up, where 0 was expected.
+
+### `src/table/between.test.ts` from one moment to the next > the face-down card shows nothing until it is turned over
+
+- **Broke:** in `src/table/between.ts`, turned every dealt card over on its way, the face-down one too.
+- **Saw:** over 1,500 moments where it was partly turned, where none was expected.
+
+### `src/table/tray.test.ts` the discard tray > its height is true to the number of cards, for 1, 2, 4 and 6 decks
+
+- **Broke:** in `src/table/tray.ts`, rounded the height to whole pixels.
+- **Saw:** a height of 1 where 0 was expected: cards that add nothing, and others that add too much.
+
+### `src/table/tray.test.ts` the discard tray > a deck is as thick as a real one: a quarter as high as a card is wide
+
+- **Broke:** in `src/table/tray.ts`, changed `DECK_THICKNESS` from 0.245 to 0.35.
+- **Saw:** 22.05 millimeters where less than 16 was expected.
+
+### `src/table/tray.test.ts` the discard tray > a full pile fits in the tray, and half a deck can be told apart on a phone
+
+- **Broke:** in `src/table/tray.ts`, drew the cards as wide as fits, without leaving room for a full pile.
+- **Saw:** the pile's top was at −13, above the edge of the screen, where 2 or more was expected.
+
+### `src/table/chips.test.ts` a pile of chips is worth exactly what was bet or won
+
+- **Broke:** in `src/table/chips.ts`, ended a pile after 5 chips.
+- **Saw:** a list of 290 amounts that came out wrong, starting with $14.
+
+### `src/table/words.test.ts` what the labels say > a soft hand has two totals until its player stands
+
+- **Broke:** in `src/table/words.ts`, forgot whether the hand was finished.
+- **Saw:** "7/17" where "17" was expected.
+
+### `src/table/words.test.ts` what the labels say > every way a hand can end has its own words, and says what it won or lost
+
+- **Broke:** in `src/table/words.ts`, showed what a push won instead of the bet that comes back.
+- **Saw:** "18 Push, $0" where "18 Push, $50" was expected.
+
+### `src/table/words.test.ts` what the labels say > a doubled bet is written as the two piles it lies in, where there is room for two
+
+- **Broke:** in `src/table/words.ts`, wrote the whole bet after the "2 ×" instead of half of it.
+- **Saw:** "2 × $520" where "2 × $260" was expected.
+
+### `src/table/words.test.ts` what the labels say > the dealer has no total until the face-down card is turned over
+
+- **Broke:** in `src/table/words.ts`, gave the dealer a total from the first card on.
+- **Saw:** "6" where nothing was expected.
+
+## Chosen situations, and the table that plays itself
+
+### `src/ui/situation.test.ts` a situation asked for in the address > is dealt exactly as asked, with empty seats left empty
+
+- **Broke:** in `src/ui/situation.ts`, skipped empty places in the list of bets. This was a real mistake, and this test found it.
+- **Saw:** a bet of $25 where $200 was asked for.
+
+### `src/ui/situation.test.ts` a situation asked for in the address > starts with as many cards in the tray as asked
+
+- **Broke:** in `src/ui/situation.ts`, removed the line that sets the discards.
+- **Saw:** 1 card in the tray where 156 were asked for.
+
+### `src/ui/situation.test.ts` a situation asked for in the address > says what is wrong when it cannot be dealt
+
+- **Broke:** in `src/ui/situation.ts`, removed the check that a card exists.
+- **Saw:** "There aren't that many of 1 in the shoe" where ""1" isn't a card" was expected.
+
+### `src/ui/situation.test.ts` a situation asked for in the address > is not there when the address does not ask for one
+
+- **Broke:** in `src/ui/situation.ts`, dealt a 10 and a 6 when nothing was asked for.
+- **Saw:** a whole situation where nothing was expected.
+
+### `src/ui/demo/players.test.ts` the table that plays itself never gets stuck, with all five seats playing
+
+- **Broke:** in `src/ui/demo/players.ts`, never let anybody buy more chips.
+- **Saw:** a long list of "bet: not-enough-cash", where no action was expected to be refused.
+
+## The table in a browser
+
+### `e2e/table.spec.ts` the table deals and plays by itself
+
+- **Broke:** in `src/ui/demo/Demo.tsx`, removed the first `playOn()`.
+- **Saw:** failed in both windows: nothing on the table after 20 seconds, where "Dealer:" was expected.
+
+### `e2e/table.spec.ts` five hands with the player split to four are all on the table
+
+- **Broke:** in `src/table/shown.ts`, put the new hand after a split last, instead of right after the old one.
+- **Saw:** failed in both windows: the 8 of spades and the 8 of clubs had changed places, with the cards that came to them.
+
+### `e2e/table.spec.ts` the cards that are asked for are really drawn
+
+- **Broke:** in `src/table/nodes.ts`, drew the back of a card on both sides.
+- **Saw:** failed in both windows: no difference at all between a 6 and a king.
+
+### `e2e/table.spec.ts` the pile in the discard tray is as high as the cards that were played
+
+- **Broke:** in `src/table/nodes.ts`, always drew the pile as high as a full one.
+- **Saw:** failed in both windows: one deck more added −1 rows of dots on the phone and 1 on desktop, where more than 9 was expected.
+
+### `e2e/table.spec.ts` reduce motion follows the computer, and a card then fades in without flying
+
+- **Broke:** in `src/table/table-screen.ts`, ignored the computer's own setting.
+- **Saw:** failed in both windows: 0.3 of the dots changed between the shoe and the hand, where 0 was expected.
+
+### `e2e/table.spec.ts` turning or resizing the window draws the layout that fits
+
+- **Broke:** in `src/table/table-screen.ts`, stopped watching the size of the window.
+- **Saw:** failed in both windows. The phone kept its layout in a desktop window, and the other way around.
 
 ## The address it's served from
 

@@ -25,6 +25,7 @@ The second line downloads the browser the browser tests use, and is needed once.
 | `npm run prove:all` | The same for all core code. Run it at the end of each phase |
 | `npm run format` | Fixes the formatting |
 | `npm run simulate` | Lists the simulator's studies. Add a name, such as `npm run simulate last-night`, to run one |
+| `node e2e/smoothness.ts` | Measures how smoothly the table deals, in a real Chrome window. Needs Google Chrome, and takes about a minute |
 
 The same three run on every pull request. Each merge to `main` runs `check` again and updates [the test version](https://jjwinskill.github.io/the-long-count/).
 
@@ -151,6 +152,62 @@ for (let hand = 0; hand < level.hands && !game.broke; hand++) game.playRound(wat
 ```bash
 node tools/simulator/cli.ts all --small > tools/simulator/small-results.md
 ```
+
+## Using the table on the screen
+
+`TableScreen` in `src/table/table-screen.ts` draws the table and plays events back at the dealer's pace. `<Table>` in `src/ui/Table.tsx` puts one on the page, and writes out what's on it for screen readers and tests. Reasons are in [ADR (architecture decision record) 0007](adr/0007-the-screen-follows-the-events-and-remembers-nothing-else.md).
+
+```tsx
+<Table rules={RENO} pace="slow" onOpen={(screen) => {
+  screen.showNow(look(table)); // a table already in progress, with nothing moving
+  screen.listen({
+    started: (event) => {}, // it starts to move: a card leaves the shoe
+    shown: (event) => follow(count, event), // it's on the screen: count it now
+    caughtUp: () => {}, // everything that happened has been shown: the player's turn
+  });
+  screen.play(events); // whatever `act` just added
+}}>
+  {/* Controls go here, on top of the table. */}
+</Table>
+```
+
+| To | Use |
+|---|---|
+| Know when a card can be counted | `shown`. Every event is shown exactly once, in order, whatever happens to the pace |
+| Know when to let the player act | `caughtUp`, or `screen.isCaughtUp` |
+| Play a sound | `started` for a card sliding or chips being picked up, `shown` for them landing |
+| Change the pace | The `pace` of `<Table>`: `tap`, `slow`, `medium`, `brisk` or `full`. It takes over at once |
+| Deal the next card at the `tap` pace | `screen.tap()`. `screen.isWaitingForTap` says whether it's waiting |
+| Skip ahead | `screen.skip()` shows everything that has happened, at once |
+| Fade instead of moving | The `reduceMotion` of `<Table>`: true, false, or null to follow the computer's own setting |
+| Place a control | `screen.onPlaced`, which gives the layout, and how it's scaled. `layout.keptFree` lists the areas where no card, chip or number ever goes |
+| Move something on the table | `src/table/layout.ts`, then `layout.test.ts`, which tries a thousand mixes of hands |
+
+**Two layouts:** `PHONE` and `DESKTOP` in `layout.ts` have their own positions and sizes. A window less than 520 pixels high or wide gets the phone's.
+
+### Opening the page on chosen cards
+
+Add these to the page's address. Nothing in it is random, so a picture of it is always the same.
+
+| Part | What it does | Example |
+|---|---|---|
+| `hands` | Two cards for each seat, from seat 0. Leave one empty for an empty seat. The suit can be left out | `hands=As Jh,,8d 8s` |
+| `dealer` | The dealer's card that shows, then the face-down one | `dealer=6c 10h` |
+| `next` | Every card after that | `next=3h 9 K` |
+| `plays` | What the players do, in order: `hit`, `stand`, `double`, `split`, `insure`, `decline` | `plays=stand,split` |
+| `bets` | In dollars, for each seat. $25 if left out | `bets=25,,200` |
+| `town` | `hot-springs`, `reno` or `las-vegas`. Reno if left out | `town=las-vegas` |
+| `decks` | Another number of decks: 1, 2, 4 or 6 | `decks=6` |
+| `discards` | How many cards are in the tray at the start | `discards=104` |
+| `pace` | As above | `pace=tap` |
+| `motion` | `reduced` or `full`, instead of the computer's own setting | `motion=reduced` |
+| `still` | Skip to the end, with nothing moving | `still` |
+| `clear` | Clear the table away at the end of the round, which is otherwise left out | `clear` |
+| `areas` | Outline where the controls go | `areas` |
+
+For example, the hardest case for the layout: `?town=las-vegas&hands=4s Ah,Qh 7c,8d 8s,Ks 9d,5h 8c&dealer=6c 10h&next=3h 8h 8c 3d 2c 5c 9h 4d 2h Ac 5d 3c 10c 7d&plays=hit,stand,stand,split,split,split,hit,hit,stand,stand,hit,hit,hit,stand,double,stand,stand&still`
+
+**Without `hands`**, the page plays by itself until session 6 adds controls. That takes `pace`, `decks` and a `seed`. It's all in `src/ui/demo/`: delete the folder and its two lines in `App.tsx`.
 
 ## Screenshots in a pull request
 

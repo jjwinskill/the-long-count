@@ -68,6 +68,14 @@ _Avoid_: shuffle card, marker
 Where used cards go. Its height is how a player judges the decks left.
 _Avoid_: discard pile, rack
 
+**Rail**:
+The wooden edge around the players' side of the table.
+_Avoid_: border, rim
+
+**Pace**:
+How fast the dealer goes, from waiting for a tap before every card to a card every 0.6 seconds. Players see it as the dealing speed.
+_Avoid_: tempo
+
 **Soft hand**:
 A hand with an ace that counts as 11, so one more card can't bust it. Any other hand is hard.
 
