@@ -25,7 +25,7 @@ The second line downloads the browser the browser tests use, and is needed once.
 | `npm run prove:all` | The same for all core code. Run it at the end of each phase |
 | `npm run format` | Fixes the formatting |
 | `npm run simulate` | Lists the simulator's studies. Add a name, such as `npm run simulate last-night`, to run one |
-| `node e2e/smoothness.ts` | Measures how smoothly the table deals, in a real Chrome window. Needs Google Chrome, and takes about a minute |
+| `node e2e/smoothness.ts` | Measures how smoothly the table deals to five players, in a real Chrome window. Needs Google Chrome, and takes about a minute |
 
 The same three run on every pull request. Each merge to `main` runs `check` again and updates [the test version](https://jjwinskill.github.io/the-long-count/).
 
@@ -130,7 +130,7 @@ It plays the real engine with the real chart, count, bets and grades, millions o
 // Someone at level 6 who never divides, 60 hands, with the game's own grades.
 const level = findLevel(6);
 const skill: Skill = { ...taughtBy(6), divides: 'never' };
-const { watch, grades } = gradeAll(6);
+const { watch, grades } = gradeAll(6, seededRandom(-1 - seed)); // the moments of the count checks
 const game = new SimulatedGame(level, skill, level.minimumCash, seed);
 for (let hand = 0; hand < level.hands && !game.broke; hand++) game.playRound(watch);
 ```
@@ -173,13 +173,16 @@ node tools/simulator/cli.ts all --small > tools/simulator/small-results.md
 
 | To | Use |
 |---|---|
-| Know when a card can be counted | `shown`. Every event is shown exactly once, in order, whatever happens to the pace |
+| Know when a card can be counted | `shown`. Every event is shown exactly once, in order, whatever happens to the pace. `screen.shown` is only safe to read inside it, because it changes as soon as a card starts to move |
 | Know when to let the player act | `caughtUp`, or `screen.isCaughtUp` |
 | Play a sound | `started` for a card sliding or chips being picked up, `shown` for them landing |
 | Change the pace | The `pace` of `<Table>`: `tap`, `slow`, `medium`, `brisk` or `full`. It takes over at once |
 | Deal the next card at the `tap` pace | `screen.tap()`. `screen.isWaitingForTap` says whether it's waiting |
 | Skip ahead | `screen.skip()` shows everything that has happened, at once |
 | Fade instead of moving | The `reduceMotion` of `<Table>`: true, false, or null to follow the computer's own setting |
+| Write on each card what it counts | The `cardValues` of `<Table>`. The words for screen readers then say it too |
+| Hold everything still | The `paused` of `<Table>`, for when the player can't see it |
+| Hear a tap on the table | The `onTap` of `<Table>`. Taps on whatever is on top of it never get there |
 | Place a control | `screen.onPlaced`, which gives the layout, and how it's scaled. `layout.keptFree` lists the areas where no card, chip or number ever goes |
 | Move something on the table | `src/table/layout.ts`, then `layout.test.ts`, which tries a thousand mixes of hands |
 
@@ -207,7 +210,54 @@ Add these to the page's address. Nothing in it is random, so a picture of it is 
 
 For example, the hardest case for the layout: `?town=las-vegas&hands=4s Ah,Qh 7c,8d 8s,Ks 9d,5h 8c&dealer=6c 10h&next=3h 8h 8c 3d 2c 5c 9h 4d 2h Ac 5d 3c 10c 7d&plays=hit,stand,stand,split,split,split,hit,hit,stand,stand,hit,hit,hit,stand,double,stand,stand&still`
 
-**Without `hands`**, the page plays by itself until session 6 adds controls. That takes `pace`, `decks` and a `seed`. It's all in `src/ui/demo/`: delete the folder and its two lines in `App.tsx`.
+## Using the controls and the count checks
+
+`Sitting` in `src/ui/game/sitting.ts` is one player at one table. It moves the table on, waits for the screen, and says what the player can do. `<Game>` in `src/ui/game/Game.tsx` puts the table, the controls and the count checks around it.
+
+```tsx
+const sitting = new Sitting(options, screen); // in the onOpen of <Table>
+sitting.subscribe(() => draw(sitting.view)); // everything the player may know right now
+sitting.addChip(dollars(25));
+sitting.deal();
+```
+
+| To | Use |
+|---|---|
+| Set up a table | `SittingOptions`: the rules, the smallest bet, cash, other players, what answers are judged by, aids, count checks, and the two sources of chance |
+| Know what the player can do now | `view.step`: `watch`, `bet`, `insurance`, `play`, `check` or `broke`. `view.plays` says why a play isn't allowed |
+| Show anything beside the table | Only what's in `view`. It's made from what has landed, so it can't give anything away. If you add to it, `sitting.test.ts` tries it with shoes that only differ in cards nobody has seen |
+| Make a report card | `onNote`. It hears every bet, play, insurance answer and count check with its grade, and every aid that was asked for, in the order they happened |
+| Change the aids or the checks at the table | `setAids` and `setChecks` |
+| Test a table without a page | `StandIn` in `stand-in.ts`, which has the same timing and draws nothing |
+| Add a button | `Key`, which explains itself and keeps the focus while it's off, inside a `Spot` on one of the areas in `layout.keptFree`. Put it in both `PhoneControls.tsx` and `DesktopControls.tsx`, and its letter in `HOTKEYS` |
+
+**The rules behind it** are in `src/progress/`, without a browser:
+
+| To | Use |
+|---|---|
+| Know when a level asks for the count, and what for | `checksAt(level)`, and `judgingAt(level)` for how strictly it's judged |
+| Decide what to ask after a hand | `questionAfterHand(checks, rules, now, random)`, once after every hand. Null means play on |
+| Judge an answer | `answerCheck(checks, question, answer, now)`. It says what was right, and which cards to go through again |
+| Remember between checks | `Checks`, plain data to save with the table. Give it every event with `followChecks` |
+| Know which aids are showing | `Help` in `aids.ts`: `isShown`, `canAskFor`, `askFor`, and `putAway` after each move. Save it too |
+| Advise a play or insurance | `adviseOnPlay` and `adviseOnInsurance`, with `PlaysBy` for what has been taught |
+
+### Opening the page at a table of your choice
+
+Without `hands`, the page is a table to play at. The address can set it up:
+
+| Part | What it does | Example |
+|---|---|---|
+| `town`, `decks`, `pace`, `motion` | As above. The pace is `medium` if left out | `town=hot-springs` |
+| `others` | How many other players, 0 to 4. Two if left out | `others=0` |
+| `cash`, `smallest` | What the player has, and the smallest bet, in dollars | `cash=100` |
+| `aids` | Card values, running count, true count, bet advice and play advice: `a` for always, `o` for on request, `g` for gone | `aids=a,a,o,o,g` |
+| `checks` | `never`, `every-hand`, `every-other-hand` or `now-and-then` | `checks=every-hand` |
+| `level` | The count checks, bet table and judging of that level instead. Nothing else about the level | `level=6` |
+| `shoe` | The first cards after the burned one, without suits. The rest follow in an order that never changes | `shoe=10 6 5 A` |
+| `seed` | Another order for the shoes, and other moments for the count checks | `seed=3` |
+
+With a `shoe` or a `seed` the same moves always give the same game. Cards are dealt from the first seat, on the right: with nobody else there, the player's first card, the dealer's, the player's second, and the one that's face down.
 
 ## Screenshots in a pull request
 

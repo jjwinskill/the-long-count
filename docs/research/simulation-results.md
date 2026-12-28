@@ -402,7 +402,7 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 
 ## Players who are missing a skill
 
-20,000 visits to each level, asked and graded as the design says. Counts are asked for at the level's own pace, and always before a shuffle from level 4. From level 6, it's the true count when dividing changes the answer. After a wrong answer the player has seen the cards again, and carries on from the right count. An insurance answer counts as a play.
+20,000 visits to each level, asked and graded by the game's own count checks and grades. Counts are asked for at the level's own pace, at random moments from level 6, and always before a shuffle from level 4. In levels 6 and 7 the true count is also asked for after every hand where dividing changes the answer, and from level 7 some checks ask for the decks left. After a wrong count the player has seen the cards again, and carries on from the right one. An insurance answer counts as a play.
 
 `npm run simulate missing-skills -- --write`
 
@@ -439,13 +439,17 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 <!-- end of missing-skills -->
 
 - **Never raising the bet** still passes levels 6 and 7 one time in three.
-- **Never dividing** nearly always passes levels 6 and 7, even though every true count is wrong. They come up too rarely there to matter among the other checks. From level 8 it passed once in 20,000 tries, and at level 9 never.
+- **Never dividing** passes levels 6 and 7 a little more than half the time, even though every true count is wrong. Asking for them after every hand where they matter brought that down from 97% and 99%, and asking more often isn't possible. The next section has what would stop it. From level 8 it passed once in 20,000 tries, and at level 9 never.
 - **The chart alone** passes levels 8 and 9 nearly half the time.
 - **Counting has to be close to perfect.** Missing one card in 100 passes level 4 four times in five, level 6 one time in six, and level 9 one time in a hundred.
 
-Session 8 has a box for the first and the third. Session 6's box makes sure that a player who never divides gets the true counts wrong, but that alone won't stop them from passing.
+Session 8 has a box for the first three.
 
 ## Asking for the true count
+
+The true count is only asked for when a player who gives the running count instead would be wrong. In Reno that's rare, because about one deck is left most of the time, and then both counts are the same. So in levels 6 and 7 it's asked for after every such hand, on top of the level's other checks. From level 8 a true count has to be exact and by half decks, so it comes up often enough in the ordinary checks.
+
+20,000 visits for each row. The last column asks for one thing on top of the owner's pass marks: at least one true count was asked for, and at least half of them were right.
 
 `npm run simulate true-counts -- --write`
 
@@ -471,6 +475,10 @@ Session 8 has a box for the first and the third. Session 6's box makes sure that
 | Misses 1 card in 100 | 9 | 7.7 | 0 in 20,000 | 87.2% | 0.5 ± 0.1% | 0.5 ± 0.1% |
 
 <!-- end of true-counts -->
+
+- **A player who gives the running count gets none of these checks right**, and 5 or 6 in 100 when they also miss a card now and then, because two mistakes sometimes cancel out.
+- **Among the other checks that isn't enough.** Two or three wrong answers in a visit of 25 to 27 checks leave them close to the 90% mark, so they still pass more than half the time.
+- **With a line of their own for true counts, they never pass**, and hardly anyone who divides is kept back by it. The few who are had no true count to answer: that's 1 visit in 15 to 18 at levels 6 and 7. So a visit has to go on until at least one has been asked for.
 
 ## How it was done
 
