@@ -54,8 +54,16 @@ describe('an aid', () => {
     expect(askFor(help, 'running count', false)).toBe(true);
     expect(shownNow(help)).toEqual(['running count', 'true count']);
     putAway(help);
+    expect(help.asked).toEqual([]);
     expect(shownNow(help)).toEqual(['true count']);
     expect(askable(help)).toEqual(['running count']);
+  });
+
+  test('that is taken away is gone at once, even if it was just asked for', () => {
+    const help = newHelp(aids('on request'));
+    askFor(help, 'running count', false);
+    help.aids = aids('on request', { 'running count': 'gone' });
+    expect(shownNow(help)).toEqual([]);
   });
 
   test('is only asked for once at a time, so that a second tap costs nothing', () => {

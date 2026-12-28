@@ -17,6 +17,12 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Two quick taps are two taps, and not a way to zoom in. */
+.game {
+  touch-action: manipulation;
 }
 
 .around p {

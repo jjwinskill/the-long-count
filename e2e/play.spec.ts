@@ -339,7 +339,7 @@ test('a card is counted when it lands, and not while it is in the air', async ({
     await press(page, button(page, 'Deal'));
     await page.clock.runFor(1000);
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
-    const next = button(page, 'Next card');
+    const next = button(page, 'Next');
     // The five, the six, the king, and then the card that's face down.
     for (const [before, after] of [
       ['0', '+1'],
@@ -432,8 +432,11 @@ test('a tap on a button does not reach the table under it', async ({ page }) => 
   await page.clock.runFor(1500);
   await expect(running(page)).toHaveText('0');
   await expect(trueCount(page)).toHaveText('0');
+  // The one that did it is gone now, and with it the focus. It's somewhere sensible again.
+  await page.keyboard.press('Shift');
+  expect(await page.evaluate(() => document.activeElement?.className)).toMatch(/moves|key/);
   // One on the button for it is, once.
-  await press(page, button(page, 'Next card'));
+  await press(page, button(page, 'Next'));
   await page.clock.runFor(1500);
   await expect(running(page)).toHaveText('+1');
   // And so is one on the table itself.
@@ -449,7 +452,7 @@ test('the tap that brings the last card is not taken for a play', async ({ page 
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   await page.clock.runFor(1500);
-  const next = (await button(page, 'Next card').boundingBox())!;
+  const next = (await button(page, 'Next').boundingBox())!;
   const tap = () => page.mouse.click(next.x + next.width / 2, next.y + next.height / 2);
   // A tap to start each card and another to land it, as fast as a finger goes, and some more.
   for (let taps = 0; taps < 11; taps++) {

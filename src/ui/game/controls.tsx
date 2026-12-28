@@ -153,8 +153,8 @@ export function DealKey({ sitting, view, tell, keys }: ControlsProps) {
 
 export function NextKey({ onNext, tell }: ControlsProps) {
   return (
-    <Key look="key-gold key-next" detail="Show the next card." tell={tell} onPress={onNext}>
-      Next card
+    <Key look="key-gold key-next" detail="See what comes next." tell={tell} onPress={onNext}>
+      Next
     </Key>
   );
 }
@@ -164,7 +164,7 @@ const STILL_TAPPING = 350;
 
 /**
  * At the slowest pace the player taps for every card. The tap after the last one mustn't land on a
- * play that has just appeared there, so "Next card" stays a moment longer.
+ * play that has just appeared there, so "Next" stays a moment longer.
  */
 export function AfterTaps({ children, ...props }: { children: ReactNode } & ControlsProps) {
   const [done, setDone] = useState(false);

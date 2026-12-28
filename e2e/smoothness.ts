@@ -11,6 +11,12 @@ import { build, preview } from 'vite';
 const SECONDS = Number(process.argv[2] ?? 10);
 const SITE = 'reports/smoothness-site';
 
+/** Five players and as many cards as fit, which takes about 25 seconds to deal and clear away. */
+const FULL_TABLE =
+  '?town=las-vegas&hands=4s Ah,Qh 7c,8d 8s,Ks 9d,5h 8c&dealer=6c 10h' +
+  '&next=3h 8h 8c 3d 2c 5c 9h 4d 2h Ac 5d 3c 10c 7d&clear' +
+  '&plays=hit,stand,stand,split,split,split,hit,hit,stand,stand,hit,hit,hit,stand,double,stand,stand';
+
 const SIZES = [
   { name: 'phone, 844 by 390', width: 844, height: 390, sharpness: 3 },
   { name: 'desktop, 1440 by 900', width: 1440, height: 900, sharpness: 2 },
@@ -50,8 +56,8 @@ async function measure(browser: Browser, size: (typeof SIZES)[number], slower: n
   const page = await context.newPage();
   const tools = await context.newCDPSession(page);
   if (slower > 1) await tools.send('Emulation.setCPUThrottlingRate', { rate: slower });
-  // The same shoes every time. By the time the first cards are out, everything has been loaded.
-  await page.goto(`${address}?seed=11&decks=4`);
+  // The same cards every time. By the time the first ones are out, everything has been loaded.
+  await page.goto(address + FULL_TABLE);
   await page.getByText('Dealer:').waitFor({ state: 'attached', timeout: 60_000 });
   const { frames, work, renderer, sums, cards } = await page.evaluate(async (seconds) => {
     const canvas = document.querySelector('canvas')!;

@@ -38,6 +38,10 @@ export function Key(props: KeyProps) {
     clearTimeout(holding.current);
     if (held.current) tell(null);
   };
+  const slipAway = () => {
+    letGo();
+    held.current = false;
+  };
 
   return (
     <button
@@ -62,9 +66,9 @@ export function Key(props: KeyProps) {
         }, HOLD);
       }}
       onPointerUp={letGo}
-      onPointerCancel={letGo}
+      onPointerCancel={slipAway}
       onPointerEnter={({ pointerType }) => pointerType === 'mouse' && tell(words)}
-      onPointerLeave={({ pointerType }) => (pointerType === 'mouse' ? tell(null) : letGo())}
+      onPointerLeave={({ pointerType }) => (pointerType === 'mouse' ? tell(null) : slipAway())}
       onFocus={({ target }) => target.matches(':focus-visible') && tell(words)}
       onBlur={() => tell(null)}
       onContextMenu={(event) => event.preventDefault()}

@@ -66,7 +66,9 @@ export function Game({ game }: { game: Setup }) {
             />
           )}
         </Table>
-        {menu && <Settings chosen={chosen} onChange={change} onClose={() => setMenu(false)} />}
+        {menu && !upright && (
+          <Settings chosen={chosen} onChange={change} onClose={() => setMenu(false)} />
+        )}
       </div>
       {upright && <TurnPhone />}
     </>
@@ -256,5 +258,6 @@ function useFocus(group: RefObject<HTMLDivElement | null>, { step }: View, pause
       window.removeEventListener('keydown', start);
     };
   }, []);
-  useEffect(() => find(), [step, paused]);
+  // Any change can take a button away, such as an aid that turns into its answer.
+  useEffect(() => find());
 }

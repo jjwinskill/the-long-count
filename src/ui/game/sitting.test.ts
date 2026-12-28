@@ -520,6 +520,33 @@ describe('a count check', () => {
     expect(JSON.stringify(sitting.view.check)).not.toContain('"running":');
   });
 
+  test('leaves nothing behind for a screen reader either, however late the count was asked for', () => {
+    // At the slowest pace the player can ask while the cards are waiting to be cleared away.
+    const stage = new StandIn('tap');
+    const shoe = stackedShoe(2, ranksIn('9 10 10 9 7'));
+    const sitting = new Sitting(
+      options({ checks: EVERY_HAND, aids: aids('on request'), shuffle: () => shoe }),
+      stage,
+    );
+    const next = () => {
+      stage.playback.advance(5_000);
+      stage.playback.tap();
+      stage.playback.advance(5_000);
+    };
+    sitting.addChip(dollars(25));
+    sitting.deal();
+    while (sitting.view.step !== 'play') next();
+    sitting.play('stand');
+    const checking = () => sitting.view.check !== null;
+    for (let taps = 0; taps < 9 && !checking(); taps++) {
+      sitting.askFor('running count');
+      expect(sitting.view.aids.running).not.toBeNull();
+      next();
+    }
+    expect(checking()).toBe(true);
+    expect(sitting.view.says.words).not.toMatch(/count/i);
+  });
+
   test('that was right goes on to the next hand, and is noted', () => {
     const { sitting, notes, settle } = played();
     settle();

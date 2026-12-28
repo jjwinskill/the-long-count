@@ -65,7 +65,7 @@ export function NumberStrip({ question, strip, value, onChange }: NumberStripPro
       <button
         type="button"
         className="key"
-        aria-label="One lower"
+        aria-label="Lower"
         aria-disabled={at === 0}
         onClick={() => goTo(at - 1)}
       >
@@ -103,7 +103,7 @@ export function NumberStrip({ question, strip, value, onChange }: NumberStripPro
       <button
         type="button"
         className="key"
-        aria-label="One higher"
+        aria-label="Higher"
         aria-disabled={at === last}
         onClick={() => goTo(at + 1)}
       >

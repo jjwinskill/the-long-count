@@ -374,7 +374,8 @@ export class Sitting {
     putAway(this.#help);
     this.#check = { question, strip: stripFor(question, rules.decks), now, verdict: null };
     this.#step = 'check';
-    this.#say();
+    // Even with nothing new to say, the last thing that was said has to go: it may be the count.
+    this.#says = { number: this.#says.number + 1, words: this.#announcer.take() };
     this.#publish();
   }
 
