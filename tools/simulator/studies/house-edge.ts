@@ -67,12 +67,12 @@ function compare(name: string, seed: number, games: Game[]): Study {
     run: async (bench) => {
       const rows = [];
       for (const { rules, published, rounds } of games) {
-        const played = bench.many(rounds * 1e6, 100_000);
+        const played = bench.many(rounds * 1e6, 40_000);
         const house = await measureEdge(bench, rules, played);
         const off = { value: house.value - published, margin: house.margin };
         rows.push([
           describe(rules),
-          number(played / 1e6, bench.size === 'full' ? 0 : 1),
+          number(played / 1e6, bench.size === 'full' ? 0 : 2),
           `${published}%`,
           `${show(house, 3)}%`,
           showGain(off, 3),

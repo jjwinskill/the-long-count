@@ -20,7 +20,7 @@ export const missingSkills: Study = {
       for (const { level } of LEVELS) {
         if (level < from) continue;
         const skill = { ...taughtBy(level), ...change(level) };
-        const cards = await bench.graded({ level, skill, tries: bench.many(20_000, 100) });
+        const cards = await bench.graded({ level, skill, tries: bench.many(20_000, 50) });
         const { shares, passed } = gradesOf(level, cards);
         const shown = (one: number | null) => (one === null ? '' : `${(100 * one).toFixed(1)}%`);
         const right = (which: 'runningCounts' | 'trueCounts') =>

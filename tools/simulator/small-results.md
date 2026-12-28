@@ -2,36 +2,36 @@
 
 | Game | Million hands | Published | Measured | Difference | Within 0.03 |
 | --- | --- | --- | --- | --- | --- |
-| 1 deck, H17, DAS | 0.1 | 0.04% | 0.040 ± 0.719% | +0.000 ± 0.719 | Too close to call |
-| 2 decks, H17, DAS | 0.1 | 0.39% | 0.585 ± 0.777% | +0.195 ± 0.777 | Too close to call |
-| 2 decks, H17, no DAS, double 10 or 11 only | 0.1 | 0.75% | 1.022 ± 0.724% | +0.272 ± 0.724 | Too close to call |
-| 4 decks, S17, DAS | 0.1 | 0.35% | 0.149 ± 0.738% | -0.201 ± 0.738 | Too close to call |
-| 6 decks, S17, DAS | 0.1 | 0.41% | 0.844 ± 0.778% | +0.434 ± 0.778 | Too close to call |
+| 1 deck, H17, DAS | 0.04 | 0.04% | 0.095 ± 1.107% | +0.055 ± 1.107 | Too close to call |
+| 2 decks, H17, DAS | 0.04 | 0.39% | 0.201 ± 1.179% | -0.189 ± 1.179 | Too close to call |
+| 2 decks, H17, no DAS, double 10 or 11 only | 0.04 | 0.75% | 0.671 ± 1.094% | -0.079 ± 1.094 | Too close to call |
+| 4 decks, S17, DAS | 0.04 | 0.35% | 0.438 ± 1.218% | +0.088 ± 1.218 | Too close to call |
+| 6 decks, S17, DAS | 0.04 | 0.41% | 1.635 ± 1.181% | +1.225 ± 1.181 | No |
 
 ## house-edge-rest
 
 | Game | Million hands | Published | Measured | Difference | Within 0.03 |
 | --- | --- | --- | --- | --- | --- |
-| 1 deck, H17, no DAS | 0.1 | 0.19% | 0.145 ± 0.739% | -0.045 ± 0.739 | Too close to call |
-| 1 deck, S17, no DAS | 0.1 | -0.003% | -0.129 ± 0.745% | -0.126 ± 0.745 | Too close to call |
-| 1 deck, S17, DAS | 0.1 | -0.14% | -0.371 ± 0.757% | -0.231 ± 0.757 | Too close to call |
-| 2 decks, H17, no DAS | 0.1 | 0.54% | 0.785 ± 0.800% | +0.245 ± 0.800 | Too close to call |
-| 2 decks, S17, no DAS | 0.1 | 0.34% | 0.615 ± 0.782% | +0.275 ± 0.782 | Too close to call |
-| 2 decks, S17, DAS | 0.1 | 0.19% | 0.476 ± 0.801% | +0.286 ± 0.801 | Too close to call |
-| 4 decks, H17, no DAS | 0.1 | 0.71% | 0.862 ± 0.756% | +0.152 ± 0.756 | Too close to call |
-| 4 decks, H17, DAS | 0.1 | 0.56% | 0.735 ± 0.774% | +0.175 ± 0.774 | Too close to call |
-| 4 decks, S17, no DAS | 0.1 | 0.5% | 0.718 ± 0.750% | +0.218 ± 0.750 | Too close to call |
-| 6 decks, H17, no DAS | 0.1 | 0.76% | 1.055 ± 0.745% | +0.295 ± 0.745 | Too close to call |
-| 6 decks, H17, DAS | 0.1 | 0.62% | 0.885 ± 0.765% | +0.265 ± 0.765 | Too close to call |
-| 6 decks, S17, no DAS | 0.1 | 0.55% | 0.759 ± 0.737% | +0.208 ± 0.737 | Too close to call |
+| 1 deck, H17, no DAS | 0.04 | 0.19% | 0.254 ± 1.211% | +0.064 ± 1.211 | Too close to call |
+| 1 deck, S17, no DAS | 0.04 | -0.003% | 0.016 ± 1.216% | +0.019 ± 1.216 | Too close to call |
+| 1 deck, S17, DAS | 0.04 | -0.14% | -0.279 ± 1.240% | -0.139 ± 1.240 | Too close to call |
+| 2 decks, H17, no DAS | 0.04 | 0.54% | 0.078 ± 1.256% | -0.463 ± 1.256 | Too close to call |
+| 2 decks, S17, no DAS | 0.04 | 0.34% | -0.105 ± 1.256% | -0.445 ± 1.256 | Too close to call |
+| 2 decks, S17, DAS | 0.04 | 0.19% | -0.265 ± 1.268% | -0.455 ± 1.268 | Too close to call |
+| 4 decks, H17, no DAS | 0.04 | 0.71% | 0.796 ± 1.118% | +0.086 ± 1.118 | Too close to call |
+| 4 decks, H17, DAS | 0.04 | 0.56% | 0.524 ± 1.124% | -0.036 ± 1.124 | Too close to call |
+| 4 decks, S17, no DAS | 0.04 | 0.5% | 0.596 ± 1.105% | +0.096 ± 1.105 | Too close to call |
+| 6 decks, H17, no DAS | 0.04 | 0.76% | 1.063 ± 1.101% | +0.303 ± 1.101 | Too close to call |
+| 6 decks, H17, DAS | 0.04 | 0.62% | 0.798 ± 1.126% | +0.178 ± 1.126 | Too close to call |
+| 6 decks, S17, no DAS | 0.04 | 0.55% | 0.818 ± 1.069% | +0.267 ± 1.069 | Too close to call |
 
 ## one-chart
 
 | Town | What the one chart costs, of each bet |
 | --- | --- |
-| Hot Springs | -0.055 ± 0.112% |
-| Reno | 0.009 ± 0.026% |
-| Las Vegas | -0.042 ± 0.077% |
+| Hot Springs | -0.035 ± 0.181% |
+| Reno | -0.007 ± 0.037% |
+| Las Vegas | -0.073 ± 0.130% |
 
 ## towns
 
@@ -219,60 +219,60 @@
 
 | Player | Reaches the money | And passes the grades | Hands, the middle try | Hands, half of all tries | Hands, average | Under 30 hands | Over 200 hands |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Four steps: 1, then 2, 4, 8 from +2 | 79.0 ± 8.1% | 79.0 ± 8.1% | 139 | 65 to 341 | 258 | 6.0 ± 4.7% | 42.0 ± 9.9% |
-| Bet the count: 2 at +2, 3 at +3, up to 8 | 81.0 ± 7.8% | 81.0 ± 7.8% | 222 | 99 to 544 | 391 | 2.0 ± 2.8% | 55.0 ± 9.9% |
-| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 78.0 ± 8.3% | 78.0 ± 8.3% | 139 | 60 to 317 | 224 | 9.0 ± 5.7% | 39.0 ± 9.8% |
-| One jump: 8 from +2 | 75.0 ± 8.7% | 75.0 ± 8.7% | 88 | 38 to 199 | 143 | 16.0 ± 7.3% | 23.0 ± 8.4% |
-| A step sooner: 2, 4, 8 from +1 | 76.0 ± 8.5% | 12.0 ± 6.5% | 102 | 49 to 244 | 179 | 11.0 ± 6.3% | 34.0 ± 9.5% |
-| A step further: 2, 4, 8, 16 from +2 | 73.0 ± 8.9% | 73.0 ± 8.9% | 85 | 38 to 148 | 123 | 18.0 ± 7.7% | 18.0 ± 7.7% |
-| Gentler climb: 2, 4, 6, 8, 10 from +2 | 79.0 ± 8.1% | 79.0 ± 8.1% | 148 | 61 to 388 | 259 | 8.0 ± 5.4% | 43.0 ± 9.9% |
-| Only ever 2 at a good count | 76.0 ± 8.5% | 76.0 ± 8.5% | 550 | 187 to 1,248 | 921 | 0 in 100 | 73.0 ± 8.9% |
-| Waits for +3, then bets 8 | 76.0 ± 8.5% | 35.0 ± 9.5% | 135 | 61 to 314 | 220 | 8.0 ± 5.4% | 38.0 ± 9.7% |
-| Waits for +3, then bets 20 | 68.0 ± 9.3% | 36.0 ± 9.6% | 48 | 28 to 78 | 61 | 30.0 ± 9.2% | 3.0 ± 3.4% |
-| Everything at a good count | 41.0 ± 9.8% | 41.0 ± 9.8% | 14 | 6 to 24 | 16 | 84.0 ± 7.3% | 0 in 100 |
-| The smallest bet always | 73.0 ± 8.9% | 0 in 100 | 1,144 | 424 to 2,175 | 1,482 | 0 in 100 | 96.0 ± 3.9% |
-| 8 at every count | 75.0 ± 8.7% | 0 in 100 | 23 | 7 to 42 | 29 | 63.0 ± 9.7% | 0 in 100 |
-| Four steps, but the chart alone | 73.0 ± 8.9% | 42.0 ± 9.9% | 129 | 60 to 373 | 242 | 9.0 ± 5.7% | 39.0 ± 9.8% |
-| Four steps, but misses 1 card in 100 | 77.0 ± 8.4% | 2.0 ± 2.8% | 146 | 68 to 435 | 283 | 7.0 ± 5.1% | 44.0 ± 9.9% |
-| Four steps, but never divides | 72.0 ± 9.0% | 0 in 100 | 67 | 37 to 138 | 102 | 19.0 ± 7.8% | 14.0 ± 6.9% |
+| Four steps: 1, then 2, 4, 8 from +2 | 83.3 ± 13.6% | 83.3 ± 13.6% | 112 | 60 to 212 | 186 | 6.7 ± 9.1% | 30.0 ± 16.7% |
+| Bet the count: 2 at +2, 3 at +3, up to 8 | 83.3 ± 13.6% | 83.3 ± 13.6% | 139 | 81 to 382 | 250 | 3.3 ± 6.6% | 36.7 ± 17.6% |
+| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 83.3 ± 13.6% | 83.3 ± 13.6% | 125 | 60 to 278 | 199 | 13.3 ± 12.4% | 33.3 ± 17.2% |
+| One jump: 8 from +2 | 70.0 ± 16.7% | 70.0 ± 16.7% | 79 | 50 to 194 | 131 | 10.0 ± 11.0% | 20.0 ± 14.6% |
+| A step sooner: 2, 4, 8 from +1 | 76.7 ± 15.4% | 23.3 ± 15.4% | 93 | 55 to 207 | 190 | 13.3 ± 12.4% | 26.7 ± 16.1% |
+| A step further: 2, 4, 8, 16 from +2 | 76.7 ± 15.4% | 76.7 ± 15.4% | 74 | 32 to 136 | 95 | 23.3 ± 15.4% | 10.0 ± 11.0% |
+| Gentler climb: 2, 4, 6, 8, 10 from +2 | 83.3 ± 13.6% | 83.3 ± 13.6% | 125 | 68 to 292 | 201 | 10.0 ± 11.0% | 33.3 ± 17.2% |
+| Only ever 2 at a good count | 83.3 ± 13.6% | 83.3 ± 13.6% | 419 | 169 to 712 | 591 | 0 in 30 | 66.7 ± 17.2% |
+| Waits for +3, then bets 8 | 80.0 ± 14.6% | 40.0 ± 17.9% | 130 | 65 to 238 | 210 | 10.0 ± 11.0% | 26.7 ± 16.1% |
+| Waits for +3, then bets 20 | 73.3 ± 16.1% | 40.0 ± 17.9% | 47 | 18 to 77 | 63 | 33.3 ± 17.2% | 3.3 ± 6.6% |
+| Everything at a good count | 30.0 ± 16.7% | 30.0 ± 16.7% | 9 | 5 to 14 | 12 | 93.3 ± 9.1% | 0 in 30 |
+| The smallest bet always | 80.0 ± 14.6% | 0 in 30 | 681 | 333 to 1,803 | 1,071 | 0 in 30 | 93.3 ± 9.1% |
+| 8 at every count | 66.7 ± 17.2% | 0 in 30 | 21 | 8 to 42 | 30 | 66.7 ± 17.2% | 0 in 30 |
+| Four steps, but the chart alone | 80.0 ± 14.6% | 36.7 ± 17.6% | 121 | 60 to 266 | 170 | 6.7 ± 9.1% | 30.0 ± 16.7% |
+| Four steps, but misses 1 card in 100 | 83.3 ± 13.6% | 0 in 30 | 114 | 60 to 312 | 198 | 10.0 ± 11.0% | 33.3 ± 17.2% |
+| Four steps, but never divides | 73.3 ± 16.1% | 0 in 30 | 78 | 41 to 129 | 107 | 16.7 ± 13.6% | 20.0 ± 14.6% |
 
 **Four steps, with other numbers of players at the table**
 
 | Other players | Reaches the money | And passes the grades | Hands, the middle try | Hands, half of all tries | Hands, average | Under 30 hands | Over 200 hands |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 80.0 ± 8.0% | 80.0 ± 8.0% | 196 | 99 to 312 | 249 | 9.0 ± 5.7% | 47.0 ± 10.0% |
-| 1 | 75.0 ± 8.7% | 75.0 ± 8.7% | 171 | 88 to 353 | 251 | 6.0 ± 4.7% | 44.0 ± 9.9% |
-| 2 | 75.0 ± 8.7% | 75.0 ± 8.7% | 140 | 66 to 274 | 237 | 9.0 ± 5.7% | 36.0 ± 9.6% |
-| 3 | 77.0 ± 8.4% | 77.0 ± 8.4% | 131 | 53 to 328 | 200 | 14.0 ± 6.9% | 33.0 ± 9.4% |
-| 4 | 79.0 ± 8.1% | 79.0 ± 8.1% | 139 | 65 to 341 | 258 | 6.0 ± 4.7% | 42.0 ± 9.9% |
+| 0 | 80.0 ± 14.6% | 80.0 ± 14.6% | 230 | 133 to 404 | 310 | 6.7 ± 9.1% | 50.0 ± 18.3% |
+| 1 | 66.7 ± 17.2% | 66.7 ± 17.2% | 263 | 167 to 574 | 352 | 0 in 30 | 63.3 ± 17.6% |
+| 2 | 76.7 ± 15.4% | 76.7 ± 15.4% | 139 | 70 to 255 | 231 | 13.3 ± 12.4% | 33.3 ± 17.2% |
+| 3 | 76.7 ± 15.4% | 76.7 ± 15.4% | 160 | 43 to 329 | 190 | 20.0 ± 14.6% | 36.7 ± 17.6% |
+| 4 | 83.3 ± 13.6% | 83.3 ± 13.6% | 112 | 60 to 212 | 186 | 6.7 ± 9.1% | 30.0 ± 16.7% |
 
 ## missing-skills
 
 | Player | Level | Running counts right | True counts right | Bets right | Plays right, insurance included | Passes |
 | --- | --- | --- | --- | --- | --- | --- |
-| Everything right | 3 | 100.0% |  |  | 100.0% | 100 in 100 |
-| Everything right | 4 | 100.0% |  |  | 100.0% | 100 in 100 |
-| Everything right | 5 | 100.0% |  | 100.0% | 100.0% | 100 in 100 |
-| Everything right | 6 | 100.0% | 100.0% | 100.0% | 100.0% | 100 in 100 |
-| Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0% | 100 in 100 |
-| Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 100 in 100 |
-| Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 100 in 100 |
-| Misses 1 card in 100 | 3 | 94.2% |  |  | 100.0% | 100 in 100 |
-| Misses 1 card in 100 | 4 | 92.0% |  |  | 100.0% | 78.0 ± 8.3% |
-| Misses 1 card in 100 | 5 | 88.4% |  | 99.6% | 100.0% | 39.0 ± 9.8% |
-| Misses 1 card in 100 | 6 | 83.4% | 98.8% | 99.8% | 100.0% | 22.0 ± 8.3% |
-| Misses 1 card in 100 | 7 | 77.1% | 100.0% | 99.5% | 100.0% | 4.0 ± 3.9% |
-| Misses 1 card in 100 | 8 | 76.7% | 84.5% | 99.4% | 99.9% | 1.0 ± 2.0% |
-| Misses 1 card in 100 | 9 | 64.4% | 87.7% | 99.4% | 99.9% | 1.0 ± 2.0% |
-| Never raises the bet | 5 | 100.0% |  | 73.4% | 100.0% | 5.0 ± 4.4% |
-| Never raises the bet | 6 | 100.0% | 100.0% | 80.2% | 100.0% | 31.0 ± 9.2% |
-| Never raises the bet | 7 | 100.0% | 100.0% | 81.0% | 100.0% | 38.0 ± 9.7% |
-| Never raises the bet | 8 | 100.0% | 100.0% | 79.8% | 100.0% | 2.0 ± 2.8% |
-| Never raises the bet | 9 | 100.0% | 100.0% | 83.4% | 100.0% | 12.0 ± 6.5% |
-| Never divides | 6 | 100.0% | 0.0% | 98.6% | 100.0% | 94.0 ± 4.7% |
-| Never divides | 7 | 100.0% | 0.0% | 98.3% | 100.0% | 97.0 ± 3.4% |
-| Never divides | 8 | 100.0% | 0.0% | 96.8% | 99.8% | 0 in 100 |
-| Never divides | 9 | 100.0% | 0.0% | 86.3% | 98.7% | 0 in 100 |
-| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 97.6% | 39.0 ± 9.8% |
-| Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 98.1% | 52.0 ± 10.0% |
+| Everything right | 3 | 100.0% |  |  | 100.0% | 50 in 50 |
+| Everything right | 4 | 100.0% |  |  | 100.0% | 50 in 50 |
+| Everything right | 5 | 100.0% |  | 100.0% | 100.0% | 50 in 50 |
+| Everything right | 6 | 100.0% | 100.0% | 100.0% | 100.0% | 50 in 50 |
+| Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0% | 50 in 50 |
+| Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 50 in 50 |
+| Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 50 in 50 |
+| Misses 1 card in 100 | 3 | 94.0% |  |  | 100.0% | 50 in 50 |
+| Misses 1 card in 100 | 4 | 91.8% |  |  | 100.0% | 80.0 ± 11.3% |
+| Misses 1 card in 100 | 5 | 88.1% |  | 99.6% | 100.0% | 36.0 ± 13.6% |
+| Misses 1 card in 100 | 6 | 83.5% | 96.9% | 99.8% | 100.0% | 16.0 ± 10.4% |
+| Misses 1 card in 100 | 7 | 77.1% | 100.0% | 99.6% | 100.0% | 4.0 ± 5.5% |
+| Misses 1 card in 100 | 8 | 77.0% | 83.1% | 99.2% | 99.9% | 2.0 ± 4.0% |
+| Misses 1 card in 100 | 9 | 65.9% | 88.9% | 99.4% | 100.0% | 0 in 50 |
+| Never raises the bet | 5 | 100.0% |  | 73.8% | 100.0% | 8.0 ± 7.7% |
+| Never raises the bet | 6 | 100.0% | 100.0% | 80.7% | 100.0% | 34.0 ± 13.4% |
+| Never raises the bet | 7 | 100.0% | 100.0% | 81.2% | 100.0% | 38.0 ± 13.7% |
+| Never raises the bet | 8 | 100.0% | 100.0% | 80.0% | 100.0% | 2.0 ± 4.0% |
+| Never raises the bet | 9 | 100.0% | 100.0% | 82.8% | 100.0% | 12.0 ± 9.2% |
+| Never divides | 6 | 100.0% | 0.0% | 98.7% | 100.0% | 96.0 ± 5.5% |
+| Never divides | 7 | 100.0% | 0.0% | 98.2% | 100.0% | 96.0 ± 5.5% |
+| Never divides | 8 | 100.0% | 0.0% | 96.9% | 99.8% | 0 in 50 |
+| Never divides | 9 | 100.0% | 0.0% | 85.7% | 98.6% | 0 in 50 |
+| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 97.7% | 44.0 ± 14.0% |
+| Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 98.2% | 52.0 ± 14.1% |
 

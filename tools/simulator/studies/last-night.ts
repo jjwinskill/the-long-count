@@ -34,7 +34,7 @@ async function play(
     mostRounds: NO_END,
     // The Finale has the same pass marks as level 9.
     gradedAs: 9,
-    tries: bench.many(40_000, 100),
+    tries: bench.many(40_000, 30),
   });
   allEnded(cash, smallestBet, goal);
   const part = (is: (rounds: number) => boolean) => chance(rounds.filter(is).length, rounds.length);

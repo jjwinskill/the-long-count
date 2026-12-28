@@ -66,7 +66,7 @@ export const oneChart: Study = {
         bench.rounds({
           setting: { rules, smallestBet: dollars(1), others: 0, freshShuffle: true },
           skill: { ...PERFECT, plays: 'chart', bets: FLAT, chart },
-          rounds: bench.many(100e6, 100_000),
+          rounds: bench.many(100e6, 40_000),
         });
       const published = await play('published');
       const taught = await play('taught');
