@@ -12,9 +12,10 @@ Every number here comes from [simulation-results.md](research/simulation-results
 
 | Call | Why |
 |---|---|
-| The four-step bet table from decision 30 stays: 1, then 2 at +2, 4 at +3 and 8 at +4 | Five others were tried at four decks. The ones that win more also go broke more often with level 9's $20,000. The closest, 2, 4, 6, 8, 10, 12, wins 17% more and goes broke in 9.6% of long runs instead of 8.5%. The rule for choosing was written down before the first run |
+| The four-step bet table from decision 30 stays: 1, then 2 at +2, 4 at +3 and 8 at +4. **Worth a look:** 2, 4, 6, 8, 10 from +2 is slightly better | Six others were tried at four decks. That one goes broke just as often and wins $5 more per 100 hands at level 9, and $4 more at level 6. It needs 9% fewer hands until skill beats luck at four decks, and 22% fewer in Reno. The bar for a change was 10% at four decks. The four steps reach their top bet at +4 instead of +6, so there's less to keep track of. The others that win more also go broke more often. The rule for choosing was written down before the first run, and leans toward the owner's table on purpose |
 | The level 5 table from decision 56 stays too | It wins $6.70 more per 100 hands than flat bets |
 | On the last night, Earl's advice is to bet 16 at a true count of +5 or higher | By the bet table alone, four tries in ten last more than 200 hands. With this the middle try takes 90 instead of 159, and it still reaches the money 73% of the time instead of 76%. It's a line in a scene, not an aid or a rule. All of decision 48's amounts stay |
+| The last night has no minimum number of hands to grade. It ends when the money's there, and whatever was played is graded | A level needs at least 30 graded bets, but 1 night in 11 is over sooner, and with Earl's advice 1 in 6. A perfect player would win the money and still have to go on, and could lose it again. The grades still stop gamblers: someone who bets 8 at every count gets the money 69% of the time and never passed in 40,000 nights |
 
 **The table**
 
@@ -36,7 +37,7 @@ Every number here comes from [simulation-results.md](research/simulation-results
 | Call | Why |
 |---|---|
 | A margin of error is two standard errors, so the truth is inside it 19 times out of 20 | The usual choice, and stricter than the one in earlier sessions' quick runs |
-| "Typical length" means the middle try. The average and the share of long ones are reported beside it | A few very long tries pull the average up |
+| "Typical length" means the middle try, and the average is reported beside it | A few very long tries pull the average up. With Earl's advice both are between 30 and 200 hands. By the bet table alone only the middle try is |
 | On a simulated report card, an insurance answer counts as a play | It's one of the five count-based plays. Session 8 decides it for the real one |
 | The simulator's player misses each card with the same chance, and everyone else at the table plays the chart for the smallest bet | Simple enough to explain. Real mistakes come in clumps |
 

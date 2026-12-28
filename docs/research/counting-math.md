@@ -215,7 +215,7 @@ Our simulation, with count-based plays. These are simple plans, not the best pos
 | 2 | True count +1 or less: 1 unit. +2: 2. +3: 4. +4: 6. +5 or more: 8 | 1.1% | 94% |
 | 4 | Same as two decks, then 10 at +6 and 12 at +7 | 0.8% | 78% |
 
-The four-deck plan is too timid. A better one climbs faster and reaches the top bet nearer +4 or +5. The game's own steps, and five others, are compared in [simulation-results.md](simulation-results.md#the-four-steps-against-other-bet-tables).
+The four-deck plan is too timid. A better one climbs faster and reaches the top bet nearer +4 or +5. The game's own steps, and six others, are compared in [simulation-results.md](simulation-results.md#the-four-steps-against-other-bet-tables).
 
 ### Less than one deck left
 

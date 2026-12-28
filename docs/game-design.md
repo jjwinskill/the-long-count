@@ -155,21 +155,21 @@ Every lesson follows **why, show, try**, for people with very short attention sp
 - **A pass always reaches the next minimum.** If a bad night at the table leaves the player short of it, the montage makes up the difference.
 - **Going broke** brings a short scene and a small stake from Earl, added to what the player owes him. The player settles up with Earl at the end.
 - **Restarting** a level gives the player its minimum cash.
-- **The Finale** opens with a montage that takes the player from $200,000 to $750,000. Everyone sits down with exactly $750,000, and anything they had above $200,000 is added to what they leave with. The last night is played live for the final $250,000. It can be retried freely, and needs the money and passing grades.
+- **The Finale** opens with a montage that takes the player from $200,000 to $750,000. Everyone sits down with exactly $750,000, and anything they had above $200,000 is added to what they leave with. The last night is played live for the final $250,000. It can be retried freely, and needs the money and passing grades. It ends as soon as the money's there, and is graded on whatever was played, with no minimum (draft).
 - **How to bet on the last night** (draft): Earl tells the player not to stop at 8. At a true count of +5 or higher, bet 16 times the smallest bet. It's advice in a scene, not an aid, and any right bet still counts as right.
 
 **The last night, played out** with the real engine, 40,000 times each. More is in [simulation-results.md](research/simulation-results.md):
 
-| How the player bets | Reaches the money | Hands it takes, in the middle try |
-|---|---|---|
-| Earl's advice: 2, 4, 8, then 16 at +5 | 73% | 90 |
-| The bet table: 2, 4, then 8 | 76% | 159 |
-| Only ever 2 at a good count | 75% | 591 |
-| Waits for +3, then bets 20 | 69% | 41 |
-| 8 at every count, ignoring it | 69% | 20 |
-| Everything they have at a good count | 48% | 9 |
+| How the player bets | Reaches the money | And passes the grades | Hands it takes, in the middle try |
+|---|---|---|---|
+| Earl's advice: 2, 4, 8, then 16 at +5 | 73% | 73% | 90 |
+| The bet table: 2, 4, then 8 | 76% | 76% | 159 |
+| Only ever 2 at a good count | 75% | 75% | 591 |
+| Everything they have at a good count | 48% | 48% | 9 |
+| The smallest bet always | 71% | 0.2% | 969 |
+| 8 at every count, ignoring it | 69% | Never | 20 |
 
-Ignoring the count works nearly as often, which is why the grades count too.
+It starts three quarters of the way there, so even ignoring the count works nearly as often. That's why the grades count too.
 
 ## Heat
 

@@ -14,10 +14,10 @@ What the game's own rules, chart, count and bets come to when they're played out
 |---|---|
 | Does the engine play like the published games? | Yes. Every house edge measured is within 0.03 points of the published one, for one deck too |
 | Do the bet tables work? | Yes. They win $6.70 more per 100 hands than flat bets at level 5, and $38.60 more at level 6 |
-| Is the four-step bet table the right one? | It stays. Tables that win more also go broke more often with the money the game gives |
+| Is the four-step bet table the right one? | It stays, narrowly. Most tables that win more also go broke more often. A gentler climb does about as well or slightly better |
 | Do other players at the table change anything? | Not by much. They cost the player rounds from each shoe, but no answer on this page changes |
-| Does a pass always reach the next level's money? | Yes, by rule. Top grades arrive with about twice what's needed |
-| Can the last night be won? | Yes, three times in four by the bet table, in 159 hands in the middle try. Betting 16 at +5 as well takes 90 |
+| Does a pass always reach the next level's money? | Yes, by rule. Top grades arrive with 1.6 to 2 times what's needed |
+| Can the last night be won? | Yes, about three times in four, but mostly because it starts three quarters of the way there. The grades are what tell a counter from a gambler |
 
 ## House edge
 
@@ -37,7 +37,7 @@ One player, a full shuffle before every hand, and the published chart for exactl
 
 <!-- end of house-edge -->
 
-**One deck was the worry.** Quick runs in earlier sessions had it at 0.06% and 0.11%, give or take 0.03. Over a billion hands it's 0.045%, and the exact published figure is 0.0438% ([Wizard of Odds, Appendix 15](https://wizardofodds.com/games/blackjack/appendix/15/)). The earlier difference was luck. That page also has a lower figure for one deck, 0.0077%, for a player who looks at the exact cards and not only the total. Nobody in this game does, so it isn't the one to compare with.
+**One deck was the worry.** Quick runs in earlier sessions had it at 0.06% and 0.11%, give or take 0.03. Over a billion hands it's 0.045%, and the exact published figure is 0.0438% ([Wizard of Odds, Appendix 15](https://wizardofodds.com/games/blackjack/appendix/15/)). The earlier difference was most likely luck. That page also has a lower figure for one deck, 0.0077%, for a player who looks at the exact cards and not only the total. Nobody in this game does, so it isn't the one to compare with.
 
 The other rule sets, for Free Play:
 
@@ -100,7 +100,7 @@ Wins are in smallest bets. Dealt as in the game, to the cut card, with the chart
 
 - **With the chart alone nobody wins** in any town. The bet table is what turns it around, and the count-based plays add another 0.4 to 0.6 bets per 100 hands.
 - **Other players** take rounds away from each shoe, but what a player wins per 100 hands stays about the same. The exception is one deck with four others, which no level has. There it's a little less, because only two rounds come out of a deck.
-- **The house does better here than after a full shuffle**, most of all at one deck: 0.22% instead of about 0.06% with the same chart. Dealing to a cut card favors the house a little, and the published figure for that at one deck is 0.17%.
+- **The house does better here than after a full shuffle**, most of all for a player alone at one deck: 0.22% instead of about 0.06% with the same chart. In Reno it's 0.81% to 0.83%, where a full shuffle gives 0.75%. Dealing to a cut card favors the house a little, and the published figures for that are 0.17% at one deck, and about 0.06 more than usual at two.
 
 ## What each count is worth
 
@@ -213,14 +213,16 @@ Four decks and a full table, as at level 9, with all the skills. **How the winne
 | One jump: 8 from +2 | 2: from +2, bet 8 | 2.38 | 2.18 ± 0.12 | +0.67 ± 0.06 | 42 | 36.5 ± 4.2 | -5 ± 6% | 18.7 ± 1.2% | +10.2 ± 1.1 |
 | A step sooner: 2, 4, 8 from +1 | 3: start at +1, double each time, stop at 8 | 2.16 | 1.93 ± 0.11 | +0.42 ± 0.03 | 36 | 34.3 ± 3.9 | -10 ± 3% | 13.2 ± 1.1% | +4.7 ± 0.8 |
 | A step further: 2, 4, 8, 16 from +2 | 3: start at +2, double each time, stop at 16 | 2.13 | 2.77 ± 0.14 | +1.26 ± 0.06 | 45 | 26.3 ± 2.7 | -31 ± 3% | 19.7 ± 1.3% | +11.2 ± 1.0 |
+| Gentler climb: 2, 4, 6, 8, 10 from +2 | 3: start at +2, add 2 each time, stop at 10 | 1.75 | 1.61 ± 0.10 | +0.10 ± 0.02 | 30 | 34.9 ± 4.1 | -9 ± 2% | 8.6 ± 0.9% | +0.1 ± 0.5 |
 
 <!-- end of bet-tables -->
 
-**The four steps stay.** Against each of the others:
+**The four steps stay, narrowly.** The rule leans toward them on purpose, because they're the owner's decision and a change has to earn its place. Where a difference is within its margin, it's taken as none. Against each of the others:
 
 - **Bet the count** is the easiest to remember and the safest. It wins over a third less, and luck takes over 40% longer to fade.
-- **The slow climb** comes closest. It wins 17% more and needs 16% fewer hands, but it goes broke a little more often, and that's more than chance.
-- **One jump** and **a step sooner** win more and go broke far more often. For the same risk they're only a little better, if at all: 5% ± 6 and 10% ± 3 fewer hands.
+- **The slow climb** wins 17% more and needs 16% fewer hands, but it goes broke a little more often, and that's more than chance.
+- **The gentler climb** comes closest. It was added after the first run, because a reviewer asked for it. It wins 7% more, goes broke just as often, and needs 9% ± 2 fewer hands. So it's slightly better, and just misses the rule's 10%. At level 9 it's worth $5 per 100 hands. It also takes a count of +6 to reach its top bet, where the four steps take +4.
+- **One jump** and **a step sooner** win more and go broke far more often. For the same risk, one jump is no better, and a step sooner is a little better.
 - **A step further** wins the most for its risk by a wide margin, but one player in five goes broke. That makes it wrong for level 9 and right for the last night, where the player can try again for free.
 
 Whether it's different elsewhere:
@@ -231,29 +233,33 @@ Whether it's different elsewhere:
 
 **Four decks, alone at the table**
 
-| Bet table, in smallest bets | Wins per 100 hands | Against four steps | Thousand hands until skill beats luck | Against four steps |
-| --- | --- | --- | --- | --- |
-| Four steps: 1, then 2, 4, 8 from +2 | 1.57 ± 0.10 |  | 36.4 ± 4.8 |  |
-| Bet the count: 2 at +2, 3 at +3, up to 8 | 1.02 ± 0.08 | -0.55 ± 0.03 | 50.1 ± 7.8 | +38 ± 6% |
-| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 1.87 ± 0.11 | +0.30 ± 0.03 | 29.6 ± 3.5 | -19 ± 3% |
-| One jump: 8 from +2 | 2.23 ± 0.14 | +0.66 ± 0.07 | 35.9 ± 4.6 | -1 ± 6% |
-| A step sooner: 2, 4, 8 from +1 | 2.01 ± 0.13 | +0.44 ± 0.04 | 32.6 ± 4.1 | -10 ± 3% |
-| A step further: 2, 4, 8, 16 from +2 | 2.93 ± 0.16 | +1.36 ± 0.07 | 24.0 ± 2.6 | -34 ± 3% |
+| Bet table, in smallest bets | Wins per 100 hands | Against four steps | Thousand hands until skill beats luck | Against four steps | Goes broke in 10,000 hands, starting with $20,000 | Against four steps |
+| --- | --- | --- | --- | --- | --- | --- |
+| Four steps: 1, then 2, 4, 8 from +2 | 1.57 ± 0.10 |  | 36.4 ± 4.8 |  | 9.8 ± 0.9% |  |
+| Bet the count: 2 at +2, 3 at +3, up to 8 | 1.02 ± 0.08 | -0.55 ± 0.03 | 50.1 ± 7.8 | +38 ± 6% | 4.1 ± 0.6% | -5.7 ± 0.7 |
+| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 1.87 ± 0.11 | +0.30 ± 0.03 | 29.6 ± 3.5 | -19 ± 3% | 10.7 ± 1.0% | +1.0 ± 0.6 |
+| One jump: 8 from +2 | 2.23 ± 0.14 | +0.66 ± 0.07 | 35.9 ± 4.6 | -1 ± 6% | 20.4 ± 1.3% | +10.7 ± 1.1 |
+| A step sooner: 2, 4, 8 from +1 | 2.01 ± 0.13 | +0.44 ± 0.04 | 32.6 ± 4.1 | -10 ± 3% | 14.8 ± 1.1% | +5.1 ± 0.8 |
+| A step further: 2, 4, 8, 16 from +2 | 2.93 ± 0.16 | +1.36 ± 0.07 | 24.0 ± 2.6 | -34 ± 3% | 21.6 ± 1.3% | +11.9 ± 1.0 |
+| Gentler climb: 2, 4, 6, 8, 10 from +2 | 1.70 ± 0.11 | +0.13 ± 0.02 | 32.0 ± 4.0 | -12 ± 2% | 9.6 ± 0.9% | -0.1 ± 0.5 |
 
 **Two decks, as in level 6**
 
-| Bet table, in smallest bets | Wins per 100 hands | Against four steps | Thousand hands until skill beats luck | Against four steps |
-| --- | --- | --- | --- | --- |
-| Four steps: 1, then 2, 4, 8 from +2 | 0.78 ± 0.10 |  | 176.9 ± 46.9 |  |
-| Bet the count: 2 at +2, 3 at +3, up to 8 | 0.34 ± 0.08 | -0.43 ± 0.03 | 532.5 ± 247.0 | +201 ± 65% |
-| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 1.10 ± 0.12 | +0.32 ± 0.03 | 111.9 ± 23.9 | -37 ± 5% |
-| One jump: 8 from +2 | 1.07 ± 0.14 | +0.29 ± 0.06 | 160.6 ± 41.6 | -9 ± 10% |
-| A step sooner: 2, 4, 8 from +1 | 0.97 ± 0.12 | +0.20 ± 0.04 | 154.9 ± 39.5 | -12 ± 6% |
-| A step further: 2, 4, 8, 16 from +2 | 2.04 ± 0.17 | +1.26 ± 0.08 | 68.2 ± 11.3 | -61 ± 4% |
+| Bet table, in smallest bets | Wins per 100 hands | Against four steps | Thousand hands until skill beats luck | Against four steps | Goes broke in 10,000 hands, starting with $2,000 | Against four steps |
+| --- | --- | --- | --- | --- | --- | --- |
+| Four steps: 1, then 2, 4, 8 from +2 | 0.78 ± 0.10 |  | 176.9 ± 46.9 |  | 77.5 ± 1.3% |  |
+| Bet the count: 2 at +2, 3 at +3, up to 8 | 0.34 ± 0.08 | -0.43 ± 0.03 | 532.5 ± 247.0 | +201 ± 65% | 73.2 ± 1.4% | -4.3 ± 0.9 |
+| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 1.10 ± 0.12 | +0.32 ± 0.03 | 111.9 ± 23.9 | -37 ± 5% | 78.6 ± 1.3% | +1.2 ± 0.9 |
+| One jump: 8 from +2 | 1.07 ± 0.14 | +0.29 ± 0.06 | 160.6 ± 41.6 | -9 ± 10% | 81.5 ± 1.2% | +4.0 ± 1.1 |
+| A step sooner: 2, 4, 8 from +1 | 0.97 ± 0.12 | +0.20 ± 0.04 | 154.9 ± 39.5 | -12 ± 6% | 80.1 ± 1.3% | +2.6 ± 0.9 |
+| A step further: 2, 4, 8, 16 from +2 | 2.04 ± 0.17 | +1.26 ± 0.08 | 68.2 ± 11.3 | -61 ± 4% | 83.8 ± 1.2% | +6.3 ± 1.0 |
+| Gentler climb: 2, 4, 6, 8, 10 from +2 | 0.93 ± 0.11 | +0.15 ± 0.02 | 137.3 ± 32.6 | -22 ± 4% | 77.4 ± 1.3% | -0.1 ± 0.8 |
 
 <!-- end of bet-tables-elsewhere -->
 
-It isn't. The same tables win more and less for their risk with nobody else at the table, and in Reno, where the table is taught.
+**Mostly not, with one exception.** The same tables win more and less for their risk. But the gentler climb does better here than at a full table: 12% ± 2 fewer hands alone at four decks, and 22% ± 4 in Reno, where the bet table is taught, and it goes broke no more often. By the rule's numbers it would win in both. The rule was for four decks and a full table, and at level 6 the difference is worth $4 per 100 hands, so the four steps stay and the choice is in the decisions log for the owner.
+
+With level 6's $2,000, about three players in four go broke if they keep going for 10,000 hands, however they bet. The montage is what gets them to Las Vegas, not the table.
 
 ## Going broke at a level
 
@@ -297,7 +303,7 @@ A bare pass has every grade exactly on its line, and earns the step to the next 
 
 <!-- end of montages -->
 
-With one to four others at the table, a player gets about 140 down to 70 hands an hour ([section 8 of counting-math.md](counting-math.md#table-speed)). So that's about a week of full days after level 3, and about two months after level 8. After level 9 it's about a year and a half of full weeks, which leaves room for the Story: Calloway's is in 1967.
+With one to four others at the table, a player gets about 140 down to 70 hands an hour ([section 8 of counting-math.md](counting-math.md#table-speed)). So that's about a week of full days after level 3, and about two months after level 8. After level 9 it's about a year and a half, which leaves room for the Story: Calloway's is in 1967.
 
 ## The climb
 
@@ -346,51 +352,53 @@ The montage that opens the Finale isn't played, so its amounts can't go wrong. T
 
 <!-- end of opening-montage -->
 
-So it's a long, patient season at $500 or $1,000 a hand, not one hot week at $10,000.
+Alone at a table a player gets about 209 hands an hour. So it's about six weeks of full days with a smallest bet of $500, or one lucky hour with $10,000.
 
 ## The last night
 
-$750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. Four decks, four other players, and all the skills unless it says otherwise. A night ends when the money's there, or when the player can't make the smallest bet.
+$750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. Four decks, four other players, and all the skills unless it says otherwise. A night ends when the money's there, or when the player can't make the smallest bet. It's graded with the Finale's pass marks, however short it is.
 
 `npm run simulate last-night -- --write`
 
 <!-- last-night -->
 
-| Player | Reaches the money | Hands, the middle try | Hands, half of all tries | Hands, average | Under 30 hands | Over 200 hands |
-| --- | --- | --- | --- | --- | --- | --- |
-| Four steps: 1, then 2, 4, 8 from +2 | 75.9 ± 0.4% | 159 | 69 to 332 | 242 | 8.7 ± 0.3% | 42.0 ± 0.5% |
-| Bet the count: 2 at +2, 3 at +3, up to 8 | 77.3 ± 0.4% | 254 | 107 to 541 | 392 | 3.7 ± 0.2% | 57.1 ± 0.5% |
-| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 75.6 ± 0.4% | 146 | 66 to 302 | 220 | 9.6 ± 0.3% | 38.9 ± 0.5% |
-| One jump: 8 from +2 | 74.7 ± 0.4% | 87 | 38 to 176 | 128 | 19.6 ± 0.4% | 20.7 ± 0.4% |
-| A step sooner: 2, 4, 8 from +1 | 75.4 ± 0.4% | 113 | 49 to 233 | 169 | 14.0 ± 0.3% | 29.9 ± 0.5% |
-| A step further: 2, 4, 8, 16 from +2 | 73.1 ± 0.4% | 90 | 41 to 180 | 133 | 17.5 ± 0.4% | 21.4 ± 0.4% |
-| Only ever 2 at a good count | 75.3 ± 0.4% | 591 | 234 to 1,248 | 903 | 0.2 ± 0.0% | 78.5 ± 0.4% |
-| Waits for +3, then bets 8 | 75.2 ± 0.4% | 135 | 58 to 279 | 202 | 11.3 ± 0.3% | 36.1 ± 0.5% |
-| Waits for +3, then bets 20 | 68.6 ± 0.5% | 41 | 19 to 79 | 59 | 38.0 ± 0.5% | 2.7 ± 0.2% |
-| Everything at a good count | 48.1 ± 0.5% | 9 | 5 to 18 | 14 | 90.4 ± 0.3% | 0 in 40,000 |
-| The smallest bet always | 70.6 ± 0.5% | 969 | 386 to 2,015 | 1,454 | 1 in 40,000 | 88.6 ± 0.3% |
-| 8 at every count | 69.3 ± 0.5% | 20 | 9 to 39 | 28 | 64.5 ± 0.5% | 0.1 ± 0.0% |
-| Four steps, but the chart alone | 75.1 ± 0.4% | 163 | 69 to 336 | 245 | 8.7 ± 0.3% | 42.6 ± 0.5% |
-| Four steps, but misses 1 card in 100 | 75.7 ± 0.4% | 159 | 69 to 333 | 243 | 8.7 ± 0.3% | 42.4 ± 0.5% |
-| Four steps, but never divides | 73.9 ± 0.4% | 72 | 32 to 145 | 107 | 23.7 ± 0.4% | 15.2 ± 0.4% |
+| Player | Reaches the money | And passes the grades | Hands, the middle try | Hands, half of all tries | Hands, average | Under 30 hands | Over 200 hands |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Four steps: 1, then 2, 4, 8 from +2 | 75.9 ± 0.4% | 75.9 ± 0.4% | 159 | 69 to 332 | 242 | 8.7 ± 0.3% | 42.0 ± 0.5% |
+| Bet the count: 2 at +2, 3 at +3, up to 8 | 77.3 ± 0.4% | 77.3 ± 0.4% | 254 | 107 to 541 | 392 | 3.7 ± 0.2% | 57.1 ± 0.5% |
+| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 75.6 ± 0.4% | 75.6 ± 0.4% | 146 | 66 to 302 | 220 | 9.6 ± 0.3% | 38.9 ± 0.5% |
+| One jump: 8 from +2 | 74.7 ± 0.4% | 74.7 ± 0.4% | 87 | 38 to 176 | 128 | 19.6 ± 0.4% | 20.7 ± 0.4% |
+| A step sooner: 2, 4, 8 from +1 | 75.4 ± 0.4% | 11.2 ± 0.3% | 113 | 49 to 233 | 169 | 14.0 ± 0.3% | 29.9 ± 0.5% |
+| A step further: 2, 4, 8, 16 from +2 | 73.1 ± 0.4% | 73.1 ± 0.4% | 90 | 41 to 180 | 133 | 17.5 ± 0.4% | 21.4 ± 0.4% |
+| Gentler climb: 2, 4, 6, 8, 10 from +2 | 75.9 ± 0.4% | 75.9 ± 0.4% | 157 | 69 to 328 | 238 | 8.8 ± 0.3% | 41.5 ± 0.5% |
+| Only ever 2 at a good count | 75.3 ± 0.4% | 75.3 ± 0.4% | 591 | 234 to 1,248 | 903 | 0.2 ± 0.0% | 78.5 ± 0.4% |
+| Waits for +3, then bets 8 | 75.2 ± 0.4% | 28.8 ± 0.5% | 135 | 58 to 279 | 202 | 11.3 ± 0.3% | 36.1 ± 0.5% |
+| Waits for +3, then bets 20 | 68.6 ± 0.5% | 32.0 ± 0.5% | 41 | 19 to 79 | 59 | 38.0 ± 0.5% | 2.7 ± 0.2% |
+| Everything at a good count | 48.1 ± 0.5% | 48.1 ± 0.5% | 9 | 5 to 18 | 14 | 90.4 ± 0.3% | 0 in 40,000 |
+| The smallest bet always | 70.6 ± 0.5% | 0.2 ± 0.0% | 969 | 386 to 2,015 | 1,454 | 1 in 40,000 | 88.6 ± 0.3% |
+| 8 at every count | 69.3 ± 0.5% | 0 in 40,000 | 20 | 9 to 39 | 28 | 64.5 ± 0.5% | 0.1 ± 0.0% |
+| Four steps, but the chart alone | 75.1 ± 0.4% | 39.7 ± 0.5% | 163 | 69 to 336 | 245 | 8.7 ± 0.3% | 42.6 ± 0.5% |
+| Four steps, but misses 1 card in 100 | 75.9 ± 0.4% | 4.0 ± 0.2% | 159 | 69 to 332 | 242 | 8.8 ± 0.3% | 42.1 ± 0.5% |
+| Four steps, but never divides | 73.9 ± 0.4% | 0.3 ± 0.1% | 72 | 32 to 145 | 107 | 23.7 ± 0.4% | 15.2 ± 0.4% |
 
 **Four steps, with other numbers of players at the table**
 
-| Other players | Reaches the money | Hands, the middle try | Hands, half of all tries | Hands, average | Under 30 hands | Over 200 hands |
-| --- | --- | --- | --- | --- | --- | --- |
-| 0 | 75.3 ± 0.4% | 173 | 82 to 355 | 262 | 8.3 ± 0.3% | 45.0 ± 0.5% |
-| 1 | 75.3 ± 0.4% | 168 | 75 to 341 | 250 | 6.8 ± 0.3% | 43.9 ± 0.5% |
-| 2 | 75.6 ± 0.4% | 163 | 71 to 335 | 245 | 9.1 ± 0.3% | 43.3 ± 0.5% |
-| 3 | 76.0 ± 0.4% | 162 | 70 to 337 | 244 | 7.9 ± 0.3% | 42.6 ± 0.5% |
-| 4 | 75.9 ± 0.4% | 159 | 69 to 332 | 242 | 8.7 ± 0.3% | 42.0 ± 0.5% |
+| Other players | Reaches the money | And passes the grades | Hands, the middle try | Hands, half of all tries | Hands, average | Under 30 hands | Over 200 hands |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 75.3 ± 0.4% | 75.3 ± 0.4% | 173 | 82 to 355 | 262 | 8.3 ± 0.3% | 45.0 ± 0.5% |
+| 1 | 75.3 ± 0.4% | 75.3 ± 0.4% | 168 | 75 to 341 | 250 | 6.8 ± 0.3% | 43.9 ± 0.5% |
+| 2 | 75.6 ± 0.4% | 75.6 ± 0.4% | 163 | 71 to 335 | 245 | 9.1 ± 0.3% | 43.3 ± 0.5% |
+| 3 | 76.0 ± 0.4% | 76.0 ± 0.4% | 162 | 70 to 337 | 244 | 7.9 ± 0.3% | 42.6 ± 0.5% |
+| 4 | 75.9 ± 0.4% | 75.9 ± 0.4% | 159 | 69 to 332 | 242 | 8.7 ± 0.3% | 42.0 ± 0.5% |
 
 <!-- end of last-night -->
 
-- **Every sensible way of betting right gets there at least two times in three**, because $750,000 is already three quarters of the way.
-- **By the bet table** the middle try takes 159 hands, but four tries in ten run past 200. **A step further**, with 16 at +5, brings the middle try to 90 and the average to 133, and still gets there 73% of the time. The design makes that Earl's advice for the night.
-- **Two ways of betting that count as right don't fit the box.** Only ever doubling the bet takes about 600 hands. Betting everything at a good count gets there less than half the time.
-- **Counting hardly shows in one night.** Someone who bets 8 at every count does nearly as well, so the grades have to count too.
-- **Between 1 night in 11 and 1 in 6 is over in fewer than 30 hands**, which is too short to grade 30 bets.
+- **The head start does most of the work.** $750,000 is three quarters of the way, so a fair coin would get there 75% of the time too. Every way of betting right does so at least two times in three, except betting everything.
+- **By the bet table** the middle try takes 159 hands, but the average is 242, and four tries in ten run past 200. **A step further**, with 16 at +5, brings the middle try to 90 and the average to 133, and still gets there 73% of the time. The design makes that Earl's advice for the night.
+- **In minutes:** at the design's pace, 60 hands in 15 to 20 minutes, 159 hands is 40 to 53 minutes, and 90 hands is 23 to 30.
+- **Three ways of betting that count as right don't fit the box.** Only ever 2 takes about 600 hands, and betting the count about 250. Betting everything at a good count gets there less than half the time.
+- **The grades do their job.** Someone who bets 8 at every count reaches the money 69% of the time, and never passed in 40,000 nights. Always betting the smallest passes 1 night in 500. Playing the chart alone still passes 4 in 10, the same gap that session 8 has a box for at levels 8 and 9.
+- **Short nights:** between 1 in 11 and 1 in 6 is over in fewer than 30 hands. A level needs at least 30 graded bets, and if the last night did too, a perfect player could win the money, have to go on, and lose it again. So the last night has no such minimum.
 
 ## Players who are missing a skill
 
@@ -435,13 +443,13 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 - **The chart alone** passes levels 8 and 9 nearly half the time.
 - **Counting has to be close to perfect.** Missing one card in 100 passes level 4 four times in five, level 6 one time in six, and level 9 one time in a hundred.
 
-Sessions 6 and 8 each have a box to close the first three gaps.
+Session 8 has a box for the first and the third. Session 6's box makes sure that a player who never divides gets the true counts wrong, but that alone won't stop them from passing.
 
 ## How it was done
 
 - The simulator hands the engine a shuffled shoe, and everything after that is the game's own code: its rules, its chart, its count, its bet tables and its grades.
 - Cards and mistakes come from separate sources of chance. With the same seed, two players are dealt the same shoes in the same order, so a comparison is about their skill and not their luck.
-- Every run is cut into 200 pieces, each with its own seed. The margins come from how much the pieces differ from each other. The seeds were fixed before the first run and never changed.
+- Every run is cut into 200 pieces, each with its own seed. The margins of edges and wins come from how much the pieces differ from each other. For a share of tries, it's the usual formula for a share. The seeds were fixed before the first run and never changed.
 - A small version of every study runs in the pipeline, and has to give exactly the numbers in `tools/simulator/small-results.md`.
 
 **Limits:** the other players play the chart and bet the smallest bet. Nobody gets tired, and mistakes are spread evenly. Heat isn't included.
