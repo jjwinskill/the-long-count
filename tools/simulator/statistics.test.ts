@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { seededRandom } from '../../src/engine/shuffle.ts';
 import {
+  BET_PER_ROUND,
   difference,
   measure,
   quantile,
@@ -8,6 +9,7 @@ import {
   share,
   shareDifference,
   swing,
+  WON_PER_BET,
   WON_PER_ROUND,
 } from './statistics.ts';
 import type { Sums } from './tasks.ts';
@@ -35,13 +37,34 @@ function coins(random: () => number, chance: number, rounds: number): Sums {
   return sums;
 }
 
+describe('a rate', () => {
+  test('counts every round the same, however the rounds are spread over the chunks', () => {
+    // One round that wins 1, and three that win nothing.
+    const chunks = [
+      { rounds: 1, bet: 2, won: 1, squared: 1 },
+      { rounds: 3, bet: 6, won: 0, squared: 0 },
+    ];
+    expect(
+      [WON_PER_ROUND, BET_PER_ROUND, WON_PER_BET].map((rate) => measure(chunks, rate).value),
+    ).toEqual([0.25, 2, 0.125]);
+  });
+
+  test('the difference between two is the first less the second', () => {
+    const wins = (won: number) => [1, 2].map(() => ({ rounds: 10, bet: 10, won, squared: 10 }));
+    expect(difference(wins(5), wins(2), WON_PER_ROUND).value).toBeCloseTo(0.3, 10);
+    expect(ratio(wins(5), wins(2), WON_PER_ROUND).value).toBeCloseTo(2.5, 10);
+    expect(shareDifference([true, true], [true, false]).value).toBe(0.5);
+  });
+});
+
 describe('a margin of error', () => {
   test('holds the truth about 19 times in 20', () => {
     const random = seededRandom(SEED);
     const truth = 0.1;
     let held = 0;
     for (let run = 0; run < 1_000; run++) {
-      const chunks = Array.from({ length: 50 }, () => coins(random, 0.55, 40));
+      // Some chunks are three times as long as others, as they are when they're sorted by count.
+      const chunks = Array.from({ length: 50 }, (_, one) => coins(random, 0.55, one % 2 ? 20 : 60));
       const { value, margin } = measure(chunks, WON_PER_ROUND);
       if (Math.abs(value - truth) <= margin) held += 1;
     }

@@ -1,4 +1,5 @@
-import { dollars } from '../../../src/engine/money.ts';
+import { dollars, type Cents } from '../../../src/engine/money.ts';
+import { isBroke } from '../game.ts';
 import { LAST_NIGHT } from '../levels.ts';
 import { always, FLAT, PERFECT, waitFor, type Skill } from '../player.ts';
 import { mean, quantile } from '../statistics.ts';
@@ -32,6 +33,7 @@ async function play(
     mostRounds: NO_END,
     tries: bench.many(40_000, 100),
   });
+  allEnded(cash, smallestBet, goal);
   const part = (is: (rounds: number) => boolean) => chance(rounds.filter(is).length, rounds.length);
   return [
     chance(cash.filter((end) => end >= goal).length, cash.length),
@@ -41,6 +43,12 @@ async function play(
     part((hands) => hands < 30),
     part((hands) => hands > 200),
   ];
+}
+
+/** A try that was cut short would count as a failure, and nobody would notice. */
+export function allEnded(cash: readonly Cents[], smallestBet: Cents, goal: Cents): void {
+  const unfinished = cash.filter((end) => end < goal && !isBroke(end, { smallestBet })).length;
+  if (unfinished > 0) throw new Error(`${unfinished} tries stopped before they were decided`);
 }
 
 /** $750,000, playing for the final $250,000. */
@@ -89,6 +97,7 @@ export const openingMontage: Study = {
         mostRounds: bench.many(1e7, 1_000),
         tries: bench.many(4_000, 20),
       });
+      if (bench.size === 'full') allEnded(cash, smallestBet, LAST_NIGHT.startsWith);
       const made = rounds.filter((_, one) => cash[one]! >= LAST_NIGHT.startsWith);
       rows.push([
         money(smallestBet),

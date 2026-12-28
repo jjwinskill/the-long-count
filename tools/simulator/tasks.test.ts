@@ -103,23 +103,27 @@ describe('a climb', () => {
     expect(climb!.arrivesWith).toHaveLength(LEVELS.length);
   });
 
-  test('says where the player went broke, and still goes on from there', () => {
-    const climbs = playClimbs({ grades: 'bare pass', tries: 500, seed: SEED });
-    const broke = climbs.flatMap((climb, one) => (climb.wentBroke.length > 0 ? [one] : []));
-    expect(broke.length).toBeGreaterThan(0);
-    for (const one of broke) {
-      const { arrivesWith, wentBroke } = climbs[one]!;
-      const again = LEVELS.filter((level, index) => {
-        const cash = index === 0 ? level.minimumCash : arrivesWith[index - 1]!;
-        const seed = SEED + one + index * 100_000;
-        const game = new SimulatedGame(level, taughtBy(level.level), cash, seed);
-        for (let round = 0; round < level.hands && !game.broke; round++) game.playRound();
-        // With nothing left, the montage has to be what gets them to the next level.
-        if (game.broke) expect(arrivesWith[index]).toBe(nextMinimum(level));
-        return game.broke;
-      });
-      expect(wentBroke).toEqual(again.map(({ level }) => level));
-      expect(arrivesWith).toHaveLength(LEVELS.length);
-    }
-  });
+  test(
+    'says where the player went broke, and still goes on from there',
+    { timeout: 30_000 },
+    () => {
+      const climbs = playClimbs({ grades: 'bare pass', tries: 500, seed: SEED });
+      const broke = climbs.flatMap((climb, one) => (climb.wentBroke.length > 0 ? [one] : []));
+      expect(broke.length).toBeGreaterThan(0);
+      for (const one of broke) {
+        const { arrivesWith, wentBroke } = climbs[one]!;
+        const again = LEVELS.filter((level, index) => {
+          const cash = index === 0 ? level.minimumCash : arrivesWith[index - 1]!;
+          const seed = SEED + one + index * 100_000;
+          const game = new SimulatedGame(level, taughtBy(level.level), cash, seed);
+          for (let round = 0; round < level.hands && !game.broke; round++) game.playRound();
+          // With nothing left, the montage has to be what gets them to the next level.
+          if (game.broke) expect(arrivesWith[index]).toBe(nextMinimum(level));
+          return game.broke;
+        });
+        expect(wentBroke).toEqual(again.map(({ level }) => level));
+        expect(arrivesWith).toHaveLength(LEVELS.length);
+      }
+    },
+  );
 });

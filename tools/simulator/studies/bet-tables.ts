@@ -1,4 +1,5 @@
 import { TRUE_COUNT_BETS, type BetTable } from '../../../src/counting/bets.ts';
+import { isBroke } from '../game.ts';
 import { findLevel } from '../levels.ts';
 import { FLAT, PERFECT, taughtBy, waitFor } from '../player.ts';
 import {
@@ -98,6 +99,12 @@ export const betTables: Study = {
   seed: 7,
   run: async (bench) => {
     const level = findLevel(9);
+    // A small run starts with less, so that somebody goes broke in it.
+    const longRun = {
+      cash: bench.many(level.minimumCash, level.minimumCash / 10),
+      mostRounds: bench.many(10_000, 200),
+      tries: bench.many(4_000, 50),
+    };
     const rows = [];
     let ours;
     let oursBroke;
@@ -110,14 +117,8 @@ export const betTables: Study = {
       });
       ours ??= chunks;
       const won = measure(chunks, WON_PER_ROUND);
-      const weeks = await bench.tries({
-        setting: level,
-        skill,
-        cash: level.minimumCash,
-        mostRounds: bench.many(10_000, 200),
-        tries: bench.many(4_000, 50),
-      });
-      const broke = weeks.cash.map((cash) => cash < level.smallestBet);
+      const weeks = await bench.tries({ setting: level, skill, ...longRun });
+      const broke = weeks.cash.map((cash) => isBroke(cash, level));
       oursBroke ??= broke;
       const isOurs = chunks === ours;
       rows.push([
@@ -143,7 +144,7 @@ export const betTables: Study = {
         'Usual swing over 100 hands',
         'Thousand hands until skill beats luck',
         'Against four steps',
-        `Goes broke in 10,000 hands, starting with ${money(level.minimumCash)}`,
+        `Goes broke in ${number(longRun.mostRounds)} hands, starting with ${money(longRun.cash)}`,
         'Against four steps',
       ],
       rows,

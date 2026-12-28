@@ -193,10 +193,35 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 - **Broke:** in `tools/simulator/game.ts`, took mistakes from the same source of chance as the cards (`this.#slips = this.#cards`).
 - **Saw:** the list of 20 shoes was different for a player who misses cards.
 
+### `tools/simulator/game.test.ts` what a level has taught > is betting by the count from level 5, and playing by it from level 8
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/player.ts`. Taught betting at level 4. Then taught the count-based plays at level 7.
+- **Saw:** a list of bets that didn't match at level 4, then plays that didn't at level 7.
+
+### `tools/simulator/game.test.ts` what a level has taught > ways of betting that the game never teaches do what they are called
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/player.ts`. Made `waitFor` start one count late. Then made `FLAT` bet twice the smallest bet.
+- **Saw:** the smallest bet at +3, where 20 times as much was expected. Then $2 at every count, where $1 was expected.
+
+### `tools/simulator/game.test.ts` what a level has taught > a player who cannot make the smallest bet is broke, and one who just can is not
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/game.ts`. Called a player broke only at $0. Then called one broke who had exactly the smallest bet.
+- **Saw:** a player with $4.50 at a $5 table wasn't broke. Then one with $5 was.
+
+### `tools/simulator/game.test.ts` a true count check > lets one off through until level 7, and nothing off from level 8
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/grades.ts`. Let one off through at every level. Then at none.
+- **Saw:** all of them let through at level 8 or 9, where less than 0.3 was expected. Then only 0.14 at level 6, where all of them should be.
+
 ### `tools/simulator/game.test.ts` count checks > come before the shuffle, and a wrong answer is put right by the replay
 
 - **Broke:** two breaks, one at a time, in `tools/simulator/grades.ts`. Never asked just before a shuffle. Then let the player carry on from the wrong count.
 - **Saw:** at level 5, 168 checks before 334 shuffles. Then 456 times a wrong count after a check, where 0 was expected.
+
+### `tools/simulator/game.test.ts` a report card > is judged by itself, not by the average of them all
+
+- **Broke:** in `tools/simulator/grades.ts`, judged every report card by the average of all of them.
+- **Saw:** 3 passes, where 2 was expected.
 
 ### `tools/simulator/game.test.ts` a report card > passes on its line and not below it, with insurance among the plays
 
@@ -213,10 +238,20 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 - **Broke:** in `tools/simulator/game.ts`, picked only from the first deck (`DECK - place`).
 - **Saw:** one card was 20 standard deviations away from its fair share, where less than 5 was expected.
 
+### `tools/simulator/statistics.test.ts` a rate > counts every round the same, however the rounds are spread over the chunks
+
+- **Broke:** in `tools/simulator/statistics.ts`, took the average of the chunks' own rates.
+- **Saw:** 0.5 a round, where 0.25 was expected.
+
+### `tools/simulator/statistics.test.ts` a rate > the difference between two is the first less the second
+
+- **Broke:** in `tools/simulator/statistics.ts`, took the first from the second.
+- **Saw:** -0.3, where 0.3 was expected.
+
 ### `tools/simulator/statistics.test.ts` a margin of error > holds the truth about 19 times in 20
 
-- **Broke:** in `tools/simulator/statistics.ts`, made the margin one standard error instead of two.
-- **Saw:** the truth was inside it 694 times in 1,000, where at least 922 was expected.
+- **Broke:** two breaks, one at a time, in `tools/simulator/statistics.ts`. Made the margin one standard error instead of two. Then took the size of the first chunk for the usual size.
+- **Saw:** the truth was inside it 694 times in 1,000, then 814 times, where at least 922 was expected.
 
 ### `tools/simulator/statistics.test.ts` a margin of error > is right for a difference too, and far smaller when both had the same luck
 
@@ -251,7 +286,7 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 ### `tools/simulator/tasks.test.ts` many rounds > add up to what the table says it paid
 
 - **Broke:** in `tools/simulator/tasks.ts`, looked at the player's cash after the round instead of before it.
-- **Saw:** 2.8 bets won in all, where the table had paid 363.
+- **Saw:** 0 bets won in all, where the table had paid 363.
 
 ### `tools/simulator/tasks.test.ts` many rounds > are sorted by the count they were bet at
 
@@ -295,8 +330,8 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 
 ### `tools/simulator/montage.test.ts` the levels > are the ones in the design, down to the money
 
-- **Broke:** two breaks, one at a time. In `docs/game-design.md`, raised level 8's minimum cash to $12,000. Then in `tools/simulator/levels.ts`, took one player away from level 7.
-- **Saw:** the row for level 8 differed in its minimum cash. Then the row for level 7 did in its players.
+- **Broke:** five breaks, one at a time. In `docs/game-design.md`, raised level 8's minimum cash to $12,000. Then in `tools/simulator/levels.ts`, took one player away from level 7, passed level 9 at 90% of counts, started the last night with $700,000, and took one player away from it.
+- **Saw:** each time, the row or the amount that had been changed didn't match.
 
 ### `tools/simulator/crew.test.ts` spreading work over the processor cores > gives the results in the order they were asked for, whoever finishes first
 
@@ -310,8 +345,8 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 
 ### `tools/simulator/crew.test.ts` spreading work over the processor cores > cuts tries into pieces without changing any of them
 
-- **Broke:** in `tools/simulator/study.ts`, gave each piece a seed by its own number instead of its first try's.
-- **Saw:** many tries lasted another number of rounds.
+- **Broke:** three breaks, one at a time. In `tools/simulator/study.ts`, gave each piece a seed by its own number instead of its first try's. Then in `tools/simulator/tasks.ts`, gave every graded visit in a piece the same seed, and then every climb.
+- **Saw:** many tries lasted another number of rounds. Then report cards, and then amounts of cash, that repeated the ones before them.
 
 ### `tools/simulator/studies.test.ts` the small version of every study > gives the same numbers on every computer, within a minute
 
@@ -321,7 +356,42 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 ### `tools/simulator/studies.test.ts` the small version of every study > is dealt cards that no other study gets
 
 - **Broke:** in `tools/simulator/studies/climb.ts`, gave two studies the same seed.
-- **Saw:** 12 different seeds, where 13 was expected.
+- **Saw:** 13 different seeds, where 14 was expected.
+
+### `tools/simulator/studies.test.ts` the full version of every study > stays with its own seeds, and has a place on the page with the same headings
+
+- **Broke:** four breaks, one at a time. In `tools/simulator/studies/climb.ts`, played 200,000 climbs. In `bet-tables.ts`, stopped at 1,000 hands in a full run. In `tools/simulator/study.ts`, put the studies' seeds only 100 apart. On the page of results, removed the end marker of `towns`.
+- **Saw:** 200,000 climbs, where 100,000 is the most that keeps the levels' seeds apart. A heading that said "in 1,000 hands", where the page says 10,000. Seeds outside the first study's own. Then the headings of every later study under `towns`.
+
+### `tools/simulator/studies.test.ts` the full version of every study > plays at least 100 million hands for each house edge
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/studies/house-edge.ts`. Played a tenth of the hands. Then did so without saying it in the table.
+- **Saw:** 40 million, where at least 100 was expected. Then 100, 40, 40, 40 and 40 million played, where the table said 1,000 and 400.
+
+### `tools/simulator/studies.test.ts` the tables > compare in the direction that they say
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/studies/bet-tables.ts`. Swapped the two sides of the "goes broke" comparison. Then swapped the two sides of the wins.
+- **Saw:** the columns were 44 points apart, then 0.18, where they should agree to within rounding.
+
+### `tools/simulator/studies.test.ts` the tables > try the bet tables that they name
+
+- **Broke:** in `tools/simulator/studies/bet-tables.ts`, made the slow climb bet 10 at +5.
+- **Saw:** the third table bet 10 where 8 was expected.
+
+### `tools/simulator/studies.test.ts` the tables > refuse a last night that was cut short
+
+- **Broke:** in `tools/simulator/studies/last-night.ts`, put up with one unfinished try.
+- **Saw:** nothing was refused, where "1 tries stopped" was expected.
+
+### `tools/simulator/studies.test.ts` the house edge > is compared with every published figure for these games
+
+- **Broke:** in `tools/simulator/studies/house-edge.ts`, typed 0.45 instead of 0.54 for two decks.
+- **Saw:** 0.45 beside the 0.54 on the research page.
+
+### `tools/simulator/studies.test.ts` the house edge > counts as close enough only when the margin leaves no doubt
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/studies/house-edge.ts`. Allowed 0.3 instead of 0.03. Then let any edge that was low enough through.
+- **Saw:** "Yes" where "Too close to call" was expected. Then "Yes" for an edge that's 0.05 too low.
 
 ### `tools/simulator/studies.test.ts` the house edge > is close to the published one, even in a short run
 
@@ -348,10 +418,15 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 - **Broke:** in `tools/simulator/results-page.ts`, left out everything after the tables.
 - **Saw:** the rest of the page was gone.
 
-### `tools/simulator/studies.test.ts` the page of results > is left alone when it has no place for a study
+### `tools/simulator/studies.test.ts` the page of results > is left alone when a study has no place in it, or only half of one
 
-- **Broke:** in `tools/simulator/results-page.ts`, only refused when both markers were wrong at once.
-- **Saw:** nothing was refused, where an error was expected.
+- **Broke:** two breaks, one at a time, in `tools/simulator/results-page.ts`. Only refused when the markers were missing and in the wrong order at once. Then only looked for the first marker.
+- **Saw:** nothing was refused either time, where an error was expected.
+
+### `tools/simulator/studies.test.ts` the page of results > gets every study from one command, but never a small run
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/cli.ts`. Refused to write full runs instead of small ones. Then read the page only once, at the start.
+- **Saw:** first, a small run was written onto the real page of the copy. Then only the last of two studies was on the page.
 
 ## This log's own check
 

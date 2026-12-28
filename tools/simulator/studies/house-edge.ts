@@ -39,7 +39,7 @@ export const MAIN: Game[] = [
   game(6, 'stands', true, 0.41, 400),
 ];
 
-const REST: Game[] = [
+export const REST: Game[] = [
   game(1, 'hits', false, 0.19, 200),
   game(1, 'stands', false, -0.003, 200),
   game(1, 'stands', true, -0.14, 200),
@@ -67,11 +67,12 @@ function compare(name: string, seed: number, games: Game[]): Study {
     run: async (bench) => {
       const rows = [];
       for (const { rules, published, rounds } of games) {
-        const house = await measureEdge(bench, rules, bench.many(rounds * 1e6, 100_000));
+        const played = bench.many(rounds * 1e6, 100_000);
+        const house = await measureEdge(bench, rules, played);
         const off = { value: house.value - published, margin: house.margin };
         rows.push([
           describe(rules),
-          number(bench.many(rounds, 0.1), bench.size === 'full' ? 0 : 1),
+          number(played / 1e6, bench.size === 'full' ? 0 : 1),
           `${published}%`,
           `${show(house, 3)}%`,
           showGain(off, 3),
@@ -97,7 +98,7 @@ export async function measureEdge(bench: Bench, rules: Rules, rounds: number): P
   return { value: -100 * value, margin: 100 * margin };
 }
 
-function verdict(off: number, margin: number): string {
+export function verdict(off: number, margin: number): string {
   if (Math.abs(off) + margin <= CLOSE_ENOUGH) return 'Yes';
   return Math.abs(off) - margin > CLOSE_ENOUGH ? 'No' : 'Too close to call';
 }

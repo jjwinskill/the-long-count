@@ -1,3 +1,4 @@
+import { isBroke } from '../game.ts';
 import { LEVELS, nextMinimum } from '../levels.ts';
 import { barePass, montagePays, topGrades } from '../montage.ts';
 import { always, taughtBy, type Skill } from '../player.ts';
@@ -20,7 +21,7 @@ export const levels: Study = {
           mostRounds: level.hands,
           tries: bench.many(100_000, 200),
         });
-        const broke = cash.filter((end) => end < level.smallestBet).length;
+        const broke = cash.filter((end) => isBroke(end, level)).length;
         return { cash, broke: chance(broke, cash.length, 2) };
       };
       const taught = await visit(taughtBy(level.level));

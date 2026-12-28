@@ -34,6 +34,11 @@ const OTHER_SEATS = [1, 3, 0, 4];
 /** More than anyone could lose, for when running out of money isn't the question. */
 export const ENDLESS: Cents = 1e14;
 
+/** Whether this isn't enough for even the smallest bet. */
+export function isBroke(cash: Cents, { smallestBet }: Pick<Setting, 'smallestBet'>): boolean {
+  return cash < smallestBet;
+}
+
 /** Looks on as a round is played. All but `roundOver` are called just before the table changes. */
 export interface Watch {
   bet?: (game: SimulatedGame, bet: Cents) => void;
@@ -90,7 +95,7 @@ export class SimulatedGame {
 
   /** Whether the player can't make even the smallest bet. */
   get broke(): boolean {
-    return this.seat.cash < this.table.smallestBet;
+    return isBroke(this.seat.cash, this.table);
   }
 
   /** The true count the player works out right now. */

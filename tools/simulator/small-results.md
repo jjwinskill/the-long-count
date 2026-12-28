@@ -124,14 +124,14 @@
 
 ## bet-tables
 
-| Bet table, in smallest bets | Facts to remember | Average bet | Wins per 100 hands | Against four steps | Usual swing over 100 hands | Thousand hands until skill beats luck | Against four steps | Goes broke in 10,000 hands, starting with $20,000 | Against four steps |
+| Bet table, in smallest bets | Facts to remember | Average bet | Wins per 100 hands | Against four steps | Usual swing over 100 hands | Thousand hands until skill beats luck | Against four steps | Goes broke in 200 hands, starting with $2,000 | Against four steps |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Four steps: 1, then 2, 4, 8 from +2 | 3: start at +2, double each time, stop at 8 | 1.70 | 0.89 ± 5.55 |  | 30 | 110.2 ± 1,374.6 |  | 0 in 50 |  |
-| Bet the count: 2 at +2, 3 at +3, up to 8 | 2: bet the count, stop at 8 | 1.47 | 0.80 ± 4.14 | -0.09 ± 1.90 | 23 | 80.3 ± 836.1 | -27 ± 268% | 0 in 50 | 0.0 ± 0.0 |
-| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 3: start at +2, add 2 each time, stop at 12 | 1.74 | 2.05 ± 5.81 | +1.16 ± 1.44 | 32 | 24.0 ± 136.3 | -78 ± 155% | 0 in 50 | 0.0 ± 0.0 |
-| One jump: 8 from +2 | 2: from +2, bet 8 | 2.31 | 1.36 ± 7.96 | +0.47 ± 4.04 | 42 | 94.0 ± 1,100.1 | -15 ± 507% | 0 in 50 | 0.0 ± 0.0 |
-| A step sooner: 2, 4, 8 from +1 | 3: start at +1, double each time, stop at 8 | 2.10 | 0.05 ± 6.86 | -0.85 ± 2.18 | 36 | 62,550.5 ± 19,064,953.5 | +56,685 ± 16,628,821% | 0 in 50 | 0.0 ± 0.0 |
-| A step further: 2, 4, 8, 16 from +2 | 3: start at +2, double each time, stop at 16 | 2.05 | 3.81 ± 8.27 | +2.92 ± 3.67 | 45 | 14.0 ± 60.9 | -87 ± 109% | 0 in 50 | 0.0 ± 0.0 |
+| Four steps: 1, then 2, 4, 8 from +2 | 3: start at +2, double each time, stop at 8 | 1.70 | 0.89 ± 5.55 |  | 30 | 110.2 ± 1,374.6 |  | 34.0 ± 13.4% |  |
+| Bet the count: 2 at +2, 3 at +3, up to 8 | 2: bet the count, stop at 8 | 1.47 | 0.80 ± 4.14 | -0.09 ± 1.90 | 23 | 80.3 ± 836.1 | -27 ± 268% | 12.0 ± 9.2% | -22.0 ± 11.7 |
+| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 3: start at +2, add 2 each time, stop at 12 | 1.74 | 2.05 ± 5.81 | +1.16 ± 1.44 | 32 | 24.0 ± 136.3 | -78 ± 155% | 30.0 ± 13.0% | -4.0 ± 11.3 |
+| One jump: 8 from +2 | 2: from +2, bet 8 | 2.31 | 1.36 ± 7.96 | +0.47 ± 4.04 | 42 | 94.0 ± 1,100.1 | -15 ± 507% | 56.0 ± 14.0% | +22.0 ± 14.2 |
+| A step sooner: 2, 4, 8 from +1 | 3: start at +1, double each time, stop at 8 | 2.10 | 0.05 ± 6.86 | -0.85 ± 2.18 | 36 | 62,550.5 ± 19,064,953.5 | +56,685 ± 16,628,821% | 46.0 ± 14.1% | +12.0 ± 10.8 |
+| A step further: 2, 4, 8, 16 from +2 | 3: start at +2, double each time, stop at 16 | 2.05 | 3.81 ± 8.27 | +2.92 ± 3.67 | 45 | 14.0 ± 60.9 | -87 ± 109% | 50.0 ± 14.1% | +16.0 ± 11.8 |
 
 ## bet-tables-elsewhere
 

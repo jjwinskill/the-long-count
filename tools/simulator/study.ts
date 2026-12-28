@@ -1,8 +1,17 @@
 import type { Cents } from '../../src/engine/money.ts';
-import type { Crew } from './crew.ts';
 import { share, type Measured } from './statistics.ts';
-import type { ClimbsOptions, GradedOptions, RoundsOptions, TriesOptions } from './tasks.ts';
-import type { Climb, Rounds, Tries } from './tasks.ts';
+import type {
+  Climb,
+  ClimbsOptions,
+  GradedOptions,
+  Options,
+  Result,
+  Rounds,
+  RoundsOptions,
+  TaskName,
+  Tries,
+  TriesOptions,
+} from './tasks.ts';
 import type { Grades } from './grades.ts';
 
 /** One question, answered by playing it out. */
@@ -17,18 +26,23 @@ export interface Study {
 /** A small run is for the pipeline. It shows that everything still works, not what's true. */
 export type Size = 'full' | 'small';
 
+/** Whoever does the work: a `Crew`, or something that stands in for one in a test. */
+export interface Workers {
+  run: <Name extends TaskName>(name: Name, options: Options<Name>[]) => Promise<Result<Name>[]>;
+}
+
 /** Every run is cut into this many pieces, on any computer, or the seeds would change. */
 const CHUNKS = 200;
 /** Leaves room for this many tries before one study reaches the seeds of the next. */
-const SEEDS_EACH = 1_000_000;
+export const SEEDS_EACH = 1_000_000;
 
 /** What a study works with: a crew, a size, and seeds of its own. */
 export class Bench {
-  readonly #crew: Crew;
+  readonly #crew: Workers;
   readonly #seed: number;
   readonly size: Size;
 
-  constructor(crew: Crew, study: number, size: Size) {
+  constructor(crew: Workers, study: number, size: Size) {
     this.#crew = crew;
     this.#seed = study * SEEDS_EACH;
     this.size = size;

@@ -7,7 +7,7 @@ export function putInto(page: string, study: string, result: string): string {
   const end = `<!-- end of ${study} -->`;
   const from = page.indexOf(start);
   const to = page.indexOf(end);
-  if (from < 0 || to < from)
+  if (from < 0 || to < from + start.length)
     throw new Error(`The page has no place for ${study}: add ${start} and ${end}`);
   return `${page.slice(0, from + start.length)}\n\n${result}\n\n${page.slice(to)}`;
 }

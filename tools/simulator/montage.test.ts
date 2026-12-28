@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { dollars } from '../../src/engine/money.ts';
+import { HOT_SPRINGS, LAS_VEGAS, RENO, type Rules } from '../../src/engine/rules.ts';
 import { findLevel, LAST_NIGHT, LEVELS, nextMinimum } from './levels.ts';
 import { barePass, cashAfterMontage, montagePays, topGrades } from './montage.ts';
 
@@ -52,12 +53,37 @@ describe('the levels', () => {
         .split(`## ${section}\n`)[1]!
         .split('\n## ')[0]!
         .split('\n')
-        .filter((line) => /^\| \d+( and \d+)? \|/.test(line))
+        .filter((line) => /^\| \d+( (and|to) \d+)? \|/.test(line))
         .map((line) => line.split('|').map((cell) => cell.trim()));
-    const played = rows('Levels').map(([, level, , decks, , others]) => [level, decks, others]);
-    expect(played.slice(2, 9)).toEqual(
-      LEVELS.map(({ level, rules, others }) => [level, rules.decks, others].map(String)),
-    );
+    const towns = new Map<Rules, string>([
+      [HOT_SPRINGS, 'Hot Springs club'],
+      [RENO, 'Reno casino'],
+      [LAS_VEGAS, 'Las Vegas Strip'],
+    ]);
+    const played = rows('Levels').map(([, ...cells]) => [0, 1, 2, 4].map((cell) => cells[cell]));
+    expect(played.slice(2)).toEqual([
+      ...LEVELS.map(({ level, rules, others }) => [
+        String(level),
+        towns.get(rules),
+        String(rules.decks),
+        String(others),
+      ]),
+      ['10', "Calloway's casino", String(LAST_NIGHT.rules.decks), String(LAST_NIGHT.others)],
+    ]);
+    expect(design).toContain('about 40 hands early and 60 later');
+    expect(LEVELS.map(({ hands }) => hands)).toEqual([40, 40, 40, 60, 60, 60, 60]);
+
+    // "5 to 7" in the design is three levels here.
+    const marks = rows('Grades and passing').flatMap(([, levels, ...cells]) => {
+      const [first, last] = levels!.split(/ to | and /).map(Number);
+      const share = (cell: string) => (cell === 'Not graded' ? null : parseInt(cell) / 100);
+      const [counts, bets, plays] = cells.map(share);
+      return Array.from({ length: (last ?? first!) - first! + 1 }, () => ({ counts, bets, plays }));
+    });
+    expect(marks.slice(2, 9)).toEqual(LEVELS.map(({ passMarks }) => passMarks));
+    expect(design).toContain('from $200,000 to $750,000');
+    expect(design).toContain('for the final $250,000');
+    expect([LAST_NIGHT.startsWith, LAST_NIGHT.goal]).toEqual([750_000, 1_000_000].map(dollars));
     // "1 hand in 3 in level 6, 1 in 4 in levels 7 and 8" and so on, in the section on count checks.
     const asks = design.split('- **How often')[1]!.split('\n')[0]!;
     expect(asks).toContain('every hand in levels 2 to 4; every other hand in level 5');

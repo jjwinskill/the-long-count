@@ -150,7 +150,7 @@ export interface Climb {
 }
 
 /** Each level takes its seeds from here on, so that no two games in a study share one. */
-const MOST_CLIMBS = 100_000;
+export const MOST_CLIMBS = 100_000;
 
 /** The whole way from level 3 to Calloway's, with real luck at the tables. */
 export function playClimbs({ grades, tries, seed }: ClimbsOptions): Climb[] {
