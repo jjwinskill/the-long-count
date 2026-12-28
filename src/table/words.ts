@@ -40,9 +40,14 @@ export function dealerText(cards: readonly ShownCard[]): string {
   return faces.length === 2 && sum === 21 ? RESULTS.blackjack : String(sum);
 }
 
-/** What was bet, or once it's settled, what that came to. */
-export function betText({ bet, result, net }: ShownHand): string {
-  if (result === null || net === 0) return moneyText(bet);
+/**
+ * What was bet, or once it's settled, what that came to. A doubled bet lies in two piles, so where
+ * there's room for those it's written that way too.
+ */
+export function betText({ bet, doubled, result, net }: ShownHand, inPiles = false): string {
+  if (result === null || net === 0) {
+    return doubled && inPiles ? `2 × ${moneyText(bet / 2)}` : moneyText(bet);
+  }
   return net > 0 ? `+${moneyText(net)}` : moneyText(net);
 }
 

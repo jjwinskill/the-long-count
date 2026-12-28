@@ -86,7 +86,16 @@ function pileBox(
 }
 
 function rankOf(card: Box): Box {
+  return partOf(card, RANK_CORNER);
+}
+
+/** The middle of the suit under the rank, which is enough to tell it by. */
+function suitOf(card: Box): Box {
   const { x, y, w, h } = RANK_CORNER;
+  return partOf(card, { x: x + w * 0.3, y: y + h + 0.06, w: w * 0.4, h: 0.15 });
+}
+
+function partOf(card: Box, { x, y, w, h }: typeof RANK_CORNER): Box {
   const from = turn(
     { x: (x + w / 2) * card.w - card.w / 2, y: (y + h / 2) * card.w - card.h / 2 },
     card.angle,
@@ -147,6 +156,22 @@ describe('any mix of hands, in both layouts', () => {
           .slice(index + 1)
           .filter((later) => overlap(rankOf(one.box), later.box))
           .map((later) => `${later.name} covers the rank of ${one.name}`),
+      );
+    });
+    expect(found).toEqual([]);
+  });
+
+  test("the suits of the player's own cards show too, with up to five cards in each hand", () => {
+    const found = problems((layout, mix) => {
+      const own = everything(layout, mix).filter(
+        ({ card, hand }) => card && hand.includes('seat 2'),
+      );
+      const cards = mix.seats[2]!.some((count) => count > 5) ? [] : own;
+      return cards.flatMap((one, index) =>
+        cards
+          .slice(index + 1)
+          .filter((later) => overlap(suitOf(one.box), later.box))
+          .map((later) => `${later.name} covers the suit of ${one.name}`),
       );
     });
     expect(found).toEqual([]);

@@ -43,7 +43,7 @@ export function drawChip(pen: Pen, chip: Chip, size: number): void {
   const radius = size / 2 - 0.5;
   const [x, y] = [size / 2, size / 2];
   if (!look) {
-    drawCoin(pen, size);
+    drawCoin(pen, chip, size);
     return;
   }
 
@@ -130,7 +130,7 @@ function spotAngle(spot: number): number {
 }
 
 /** Silver, for the part of a payout that's less than a dollar. */
-function drawCoin(pen: Pen, size: number): void {
+function drawCoin(pen: Pen, cents: number, size: number): void {
   const radius = size * 0.36;
   const [x, y] = [size / 2, size / 2];
   fill(pen, '#5d5f63', () => pen.arc(x, y + size * 0.045, radius, 0, Math.PI * 2));
@@ -149,10 +149,10 @@ function drawCoin(pen: Pen, size: number): void {
     pen.arc(x, y, radius * 0.86, 0, Math.PI * 2),
   );
   apart(pen, () => {
-    pen.fillStyle = 'rgba(60, 62, 68, 0.75)';
+    pen.fillStyle = 'rgba(34, 36, 42, 0.92)';
     pen.textAlign = 'center';
     pen.textBaseline = 'middle';
-    pen.font = font(LABELS, size * 0.42);
-    pen.fillText('¢', x, y);
+    pen.font = font(LABELS, size * 0.36);
+    pen.fillText(`${cents}¢`, x, y + size * 0.02);
   });
 }

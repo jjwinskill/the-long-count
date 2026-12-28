@@ -12,6 +12,8 @@ export const RANK_CORNER = { x: 0.04, y: 0.04, w: 0.39, h: 0.37 };
 /** How far the next card of a hand lies from the last one, in card widths. Clear of its rank. */
 const NEXT_CARD = 0.469;
 const NEXT_ROW = 0.44;
+/** With room to spare, rows are this far apart, so that the suit under each rank shows too. */
+const ROOMY_ROW = 0.67;
 
 export interface SeatPlace {
   /** The middle of the space this seat has to itself, turned to face the dealer. */
@@ -236,6 +238,14 @@ export function placeSeat(layout: Layout, index: number, sizes: readonly HandSiz
     ...sizes.map(({ cards }) => biggestCard(cards, column - gap, cardsHeight, roomy)),
   );
 
+  // The same number across and the same rows for every hand here, so that they line up.
+  const across = Math.max(
+    1,
+    Math.floor((column - gap - cardWidth) / (cardWidth * NEXT_CARD) + 1.001),
+  );
+  const mostRows = Math.max(1, ...sizes.map(({ cards }) => Math.ceil(cards / across)));
+  const row = Math.min(ROOMY_ROW, (cardsHeight / cardWidth - CARD_HEIGHT) / (mostRows - 1));
+
   const totalWidth = Math.min(column - gap / 2, text.total * 5.4);
   const moneyWidth = Math.min(column - gap / 2, text.money * 5.4);
 
@@ -246,12 +256,8 @@ export function placeSeat(layout: Layout, index: number, sizes: readonly HandSiz
 
   const hands = sizes.map(({ cards, piles }, hand): HandPlace => {
     const middle = (hand - (sizes.length - 1) / 2) * column;
-    const across = Math.max(
-      1,
-      Math.floor((column - gap - cardWidth) / (cardWidth * NEXT_CARD) + 1.001),
-    );
     return {
-      cards: fanOut(cards, across, cardWidth).map(({ x, y }, card) =>
+      cards: fanOut(cards, across, cardWidth, row).map(({ x, y }, card) =>
         at(middle + x, cardsBottom + y, cardWidth, cardWidth * CARD_HEIGHT, lean(card)),
       ),
       total: at(middle, totalY, totalWidth, text.total * 1.4),
@@ -315,11 +321,11 @@ function biggestCard(count: number, width: number, height: number, most: number)
   });
   // One row is easier to read than two, so a second one has to be worth it.
   const biggest = Math.max(...sizes);
-  return sizes.find((size) => size > biggest * 0.9)!;
+  return sizes.find((size) => size > biggest * 0.84)!;
 }
 
 /** The middle of each card, from the middle of the bottom edge of the hand. */
-function fanOut(count: number, across: number, card: number): Point[] {
+function fanOut(count: number, across: number, card: number, gap: number): Point[] {
   const rows = Math.ceil(count / across);
   const widest = Math.min(count, across);
   const height = card * CARD_HEIGHT;
@@ -327,7 +333,7 @@ function fanOut(count: number, across: number, card: number): Point[] {
     const row = Math.floor(index / across);
     return {
       x: ((index % across) - (widest - 1) / 2) * card * NEXT_CARD,
-      y: -height / 2 - (rows - 1 - row) * card * NEXT_ROW,
+      y: -height / 2 - (rows - 1 - row) * card * gap,
     };
   });
 }

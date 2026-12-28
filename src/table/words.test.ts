@@ -47,6 +47,13 @@ describe('what the labels say', () => {
     expect(dealerText(shown.dealer)).toBe('18');
   });
 
+  test('a doubled bet is written as the two piles it lies in, where there is room for two', () => {
+    const setup = { hands: ['6 5', '10 7'], dealer: '6 10', next: '6', bets: [260] };
+    const { hands } = shownAfter(setup, 'double').seats[0]!;
+    expect(betText(hands[0]!, true)).toBe('2 × $260');
+    expect(betText(hands[0]!, false)).toBe('$520');
+  });
+
   test('the dealer has no total until the face-down card is turned over', () => {
     const setup = { hands: ['10 8'], dealer: '6 10', next: 'K' };
     expect(dealerText(shownAfter(setup).dealer)).toBe('');

@@ -48,7 +48,7 @@ export interface Thing {
 
 export type Scene = ReadonlyMap<string, Thing>;
 
-const DIMMED = 0.45;
+const DIMMED = 0.35;
 
 /** Four decks are too many to hold, so they're dealt from a box. */
 export function inABox(decks: Rules['decks']): boolean {
@@ -120,7 +120,7 @@ export function sceneOf(shown: Shown, layout: Layout, decks: Rules['decks']): Sc
         );
       });
       label(`total-${hand.key}`, handText(hand), toneOf(hand, itsTurn), total);
-      label(`money-${hand.key}`, betText(hand), 'money', money);
+      label(`money-${hand.key}`, betText(hand, roomy), 'money', money);
       if (itsTurn && cards.length > 0) {
         const { middle, w, h, angle } = around(cards);
         add('light', { type: 'light', h }, { ...middle, angle }, w, 10);

@@ -56,9 +56,12 @@ describe('playing events back', () => {
         const what = below(12);
         if (what === 0) playback.pace = PACES[below(PACES.length)]!;
         else if (what === 1) playback.tap();
-        else if (what === 2 && below(8) === 0) playback.skip();
-        else if (what === 3) {
-          const more = below(6);
+        else if (what === 2 && below(4) === 0) {
+          playback.skip();
+          const all = Math.min(given, events.length);
+          if (heard.shown.length !== all) problems.push(`seed ${seed}: skipping left some out`);
+        } else if (what === 3) {
+          const more = below(4);
           playback.add(events.slice(given, given + more));
           given += more;
         } else playback.advance(random() ** 3 * 2000);

@@ -8,7 +8,7 @@
 import { chromium, type Browser } from '@playwright/test';
 import { build, preview } from 'vite';
 
-const SECONDS = Number(process.argv[2] ?? 12);
+const SECONDS = Number(process.argv[2] ?? 10);
 const SITE = 'reports/smoothness-site';
 
 const SIZES = [
@@ -53,10 +53,20 @@ async function measure(browser: Browser, size: (typeof SIZES)[number], slower: n
   // The same shoes every time. By the time the first cards are out, everything has been loaded.
   await page.goto(`${address}?seed=11&decks=4`);
   await page.getByText('Dealer:').waitFor({ state: 'attached', timeout: 60_000 });
-  const { frames, work, renderer } = await page.evaluate(async (seconds) => {
+  const { frames, work, renderer, sums, cards } = await page.evaluate(async (seconds) => {
     const canvas = document.querySelector('canvas')!;
     const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl')!;
     const info = gl.getExtension('WEBGL_debug_renderer_info')!;
+    // The same sums every time, to show how much slower the processor really is.
+    const began = performance.now();
+    let sum = 0;
+    for (let at = 1; at < 2e7; at++) sum += 1 / at;
+    const sums = performance.now() - began + sum * 0;
+    // Every card that lands changes what's written beside the table.
+    let cards = 0;
+    const list = document.querySelector('ul')!;
+    const landed = new MutationObserver(() => (cards += 1));
+    landed.observe(list, { childList: true, subtree: true, characterData: true });
     const frames: number[] = [];
     const work: number[] = [];
     const end = performance.now() + seconds * 1000;
@@ -73,7 +83,7 @@ async function measure(browser: Browser, size: (typeof SIZES)[number], slower: n
       last = now;
     }
     const renderer = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
-    return { frames, work, renderer };
+    return { frames, work, renderer, sums, cards };
   }, SECONDS);
   await context.close();
 
@@ -87,6 +97,8 @@ async function measure(browser: Browser, size: (typeof SIZES)[number], slower: n
     row: {
       window: name,
       processor: slower === 1 ? 'as it is' : `${slower} times slower`,
+      'same sums took': Math.round(sums),
+      'changes shown': cards,
       'frames a second': round((frames.length / total) * 1000),
       'middle frame': round(at(0.5)),
       '99th of 100': round(at(0.99)),
