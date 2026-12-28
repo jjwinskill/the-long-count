@@ -44,3 +44,11 @@ Merged 2026-12-28, after bringing in session 5. [Pull request 6](https://github.
 - **Checked by the orchestrator:** every command, twice, before and after session 5 came in. A second simulator, written separately and with other seeds, agreed on the last night and both bet tables. Five of the published studies were run again and came out identical. Of 22 new breaks, all were caught.
 - **Sent back once**, for more time and not for a mistake: several copies of the tests at once on a busy computer hit the 5-second limit. Every unit test now has 30.
 - **Worth knowing:** never dividing passes levels 6 and 7 almost every time, so session 8's box now covers that too. Level 9 allows no wrong counts at all in practice, which is a question for the owner in [morning-notes.md](morning-notes.md).
+
+## Session 9: story scenes and art kit
+
+Merged 2026-12-28, first try. [Pull request 7](https://github.com/jjwinskill/the-long-count/pull/7).
+
+- **There now:** a title screen, a place to type a name, and three draft scenes: Earl's kitchen, the last night in Hot Springs, and Reno. Earl, Lorraine, Calloway and the pit bosses each have an outline of their own, and there are seven places. It's all drawn in code. See it at [the test version](https://jjwinskill.github.io/the-long-count/?scene). The levels join it to the table later.
+- **Checked by the orchestrator:** every command, twice, with the same results. All 58 of the session's breaks were caught again, and so were nine new ones. Every scene was played to its end in three window sizes. Thirty-five difficult names were all judged right. Of 68 new lines written to gender the player, the check stopped 63, and it let all 30 harmless ones through. The title doesn't fetch the table.
+- **Worth knowing:** the check on gendering words only reads the scenes, so session 10 now has a box for the lessons and everything else. Fresh reviewers said two early drawings looked like old racist caricatures. Both were redrawn until nobody did.

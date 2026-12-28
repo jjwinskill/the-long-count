@@ -2,13 +2,13 @@
 
 For the owner, 2026-12-28. The orchestrator writes this. Current state is the status table in [plan.md](plan.md).
 
-**Finished:** sessions 1 to 5 of 19. The latest two are the table and the simulator, which checked the game's numbers by playing them out.
+**Finished:** sessions 1 to 5 and 9 of 19. The latest is the story: a title screen, the characters, and three draft scenes.
 
-**To watch:** [the test version](https://jjwinskill.github.io/the-long-count/) now shows the real table, playing by itself. Hold a phone sideways. The menus at the bottom right change the dealing speed and the number of decks. You can't play yet: that's session 6.
+**To look at:** [the list of everything in the story](https://jjwinskill.github.io/the-long-count/?scene). Start with the title screen, or play [the opening](https://jjwinskill.github.io/the-long-count/?scene=title). Hold a phone sideways. [The table](https://jjwinskill.github.io/the-long-count/) still plays by itself until session 6 is merged.
 
-**What to look for:** whether it feels like a real table, whether you can read every card on your phone, and whether the discard tray (the glass box on the left) looks like something you could judge by eye. Nobody has tried it on a real phone or in Safari yet.
+**What to look for:** whether Earl, Lorraine and Calloway look the way you pictured them, and whether the lines sound right. The scenes are drafts, and sessions 10, 11 and 15 have the last word on them. Nobody has tried any of it on a real phone or in Safari yet.
 
-**Building now:** sessions 6 (controls and count checks, so you can play) and 9 (story scenes and the characters), side by side.
+**Building now:** session 6, the controls and count checks. It has passed every check on the game itself, and is adding five tests.
 
 **Waiting on you:** nothing. Remote Control is off for this build, so each session can start after the last without you. If it ever goes quiet, "Carry on with the build." picks it up. Switching Remote Control back on is fine for a look, but the next session then waits for a message from you.
 
