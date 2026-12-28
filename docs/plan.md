@@ -37,7 +37,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 
 **Side by side:** sessions 4 and 5 may run at the same time, and so may 12 and 13. They touch different folders. Everything else runs one at a time.
 
-**First night:** run sessions 1 and 2 only, as a trial of the orchestrator itself.
+**No planned stops:** the orchestrator runs from session 1 to session 19, and only a stop rule or a limit in [orchestrator.md](orchestrator.md) pauses it.
 
 ## Tech
 

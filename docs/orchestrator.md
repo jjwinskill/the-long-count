@@ -10,8 +10,6 @@ The owner opens a new session in this repository, in auto mode, and sends:
 Run the build in docs/orchestrator.md. You have my OK to do what it describes without asking me: start a new session for each step, merge its pull request when its checklist passes, push plan updates to main, archive the session, download freely licensed audio, and publish the game to joshua.win from session 14 on. Keep going until you hit a stop rule.
 ```
 
-For the first night, add: `Only do sessions 1 and 2.`
-
 If it ever goes quiet, this picks it up again:
 
 ```text
@@ -38,7 +36,7 @@ Carry on with the build.
 8. **Record** it: check the boxes in `plan.md`, set the row to done, link the pull request, and add a short entry to `docs/build-journal.md`. Commit this to `main`.
 9. **Archive** the session, after confirming its work is merged and its worktree has nothing left to keep.
 10. **Look ahead.** Did this session change anything for later ones? Add work, reorder it, or edit later checklists, and log why in `decisions-log.md`. Boxes can be added or made clearer. Never remove or loosen one to get past it.
-11. **Go again.**
+11. **Go again.** After session 2 only, first look at the process itself: did starting, checking, merging and archiving work as written here? Fix this guide if not, then carry on without waiting.
 
 ## Checking a session
 
