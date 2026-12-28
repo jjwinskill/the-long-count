@@ -209,8 +209,8 @@ function shuffling(before: Scene, part: number, stage: Stage): Thing[] {
       { type: 'label', text: 'Shuffling', tone: 'notice', ...noticeSize(layout) },
       900,
     ),
-    x: middle.x,
-    y: middle.y + dealer.card * 1.05,
+    x: layout.width / 2,
+    y: layout.print.smallY + layout.print.small * 7,
     size: noticeSize(layout).w,
     alpha: easing(part / 0.15) * (1 - easing((part - 0.85) / 0.15)),
   };
@@ -245,7 +245,7 @@ function shuffling(before: Scene, part: number, stage: Stage): Thing[] {
 }
 
 function noticeSize({ text }: Layout): { w: number; h: number } {
-  return { w: text.total * 7, h: text.total * 1.8 };
+  return { w: text.total * 8, h: text.total * 2 };
 }
 
 function shoeEnd({ at, angle, card }: Layout['shoe']) {

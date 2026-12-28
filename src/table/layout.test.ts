@@ -113,6 +113,17 @@ function problems(find: (layout: Layout, mix: Mix) => string[]): string[] {
   return found;
 }
 
+/** What stands on the table all the time. */
+function furniture({ tray, rack, shoe, cutCard }: Layout): Box[] {
+  const card = { w: shoe.card, h: shoe.card * CARD_HEIGHT };
+  return [
+    boxOf(tray),
+    boxOf(rack),
+    { ...shoe.at, angle: shoe.angle, ...card },
+    { ...cutCard, ...card },
+  ];
+}
+
 describe('any mix of hands, in both layouts', () => {
   test('nothing overlaps, except the cards of one hand', () => {
     const found = problems((layout, mix) => {
@@ -157,13 +168,7 @@ describe('any mix of hands, in both layouts', () => {
       const controls = Object.entries(layout.keptFree).flatMap(([name, areas]) =>
         areas.map((area) => ({ name, box: boxOf(area) })),
       );
-      const { shoe, cutCard } = layout;
-      const card = { w: shoe.card, h: shoe.card * CARD_HEIGHT };
-      const fixed: Box[] = [
-        ...[layout.tray, layout.rack].map(boxOf),
-        { ...shoe.at, angle: shoe.angle, ...card },
-        { ...cutCard, ...card },
-      ];
+      const fixed = furniture(layout);
       return everything(layout, mix).flatMap(({ name, box }) => [
         ...corners(box)
           .filter((corner) => !inside(corner, felt))
@@ -175,5 +180,15 @@ describe('any mix of hands, in both layouts', () => {
       ]);
     });
     expect(found).toEqual([]);
+  });
+
+  test('the tray, the chips, the shoe and the cut card are clear of each other', () => {
+    for (const layout of [PHONE, DESKTOP]) {
+      const things = furniture(layout);
+      const clashes = things.flatMap((one, index) =>
+        things.slice(index + 1).filter((other) => overlap(one, other)),
+      );
+      expect(clashes).toEqual([]);
+    }
   });
 });

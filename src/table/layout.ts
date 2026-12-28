@@ -57,13 +57,13 @@ export interface Layout {
 const PHONE_SEATS: readonly SeatPlace[] = [
   seat({ x: 701, y: 109.5, w: 123, h: 197, angle: -9 }, 45, 32, 21),
   seat({ x: 586.5, y: 220, w: 123, h: 205, angle: -5 }, 45, 32, 21),
-  seat({ x: 422, y: 234.5, w: 188, h: 252, angle: 0 }, 62, 45, 26),
+  seat({ x: 422, y: 235, w: 188, h: 251, angle: 0 }, 62, 45, 26),
 ];
 
 const DESKTOP_SEATS: readonly SeatPlace[] = [
   seat({ x: 1196, y: 250, w: 202, h: 296, angle: -14 }, 82, 55, 38),
   seat({ x: 1015, y: 463, w: 207, h: 346, angle: -7 }, 82, 55, 38),
-  seat({ x: 720, y: 458, w: 340, h: 512, angle: 0 }, 112, 82, 46),
+  seat({ x: 720, y: 460, w: 340, h: 508, angle: 0 }, 112, 82, 46),
 ];
 
 function seat(space: Box, card: number, splitCard: number, chip: number): SeatPlace {
@@ -87,11 +87,11 @@ export const PHONE: Layout = {
   felt: { left: 36, bottom: 374, shoulder: 70, belly: 250, reach: 190 },
   rail: 24,
   seats: bothSides(844, PHONE_SEATS),
-  dealer: { space: { x: 334, y: 17, w: 176, h: 84 }, card: 50 },
+  dealer: { space: { x: 334, y: 18.5, w: 176, h: 84 }, card: 50 },
   tray: { x: 227, y: 2, w: 78, h: 104 },
   shoe: { at: { x: 598, y: 31 }, card: 42, angle: 16 },
-  cutCard: { x: 539, y: 38, angle: 7 },
-  rack: { x: 322, y: -8, w: 200, h: 21 },
+  cutCard: { x: 540, y: 42, angle: 7 },
+  rack: { x: 330, y: -8, w: 184, h: 20 },
   text: { total: 12, money: 11.5, gap: 2.4 },
   print: { size: 13, y: 129, small: 8.5, smallY: 148, width: 330, sag: 15 },
   keptFree: {
@@ -118,11 +118,11 @@ export const DESKTOP: Layout = {
   felt: { left: 74, bottom: 742, shoulder: 150, belly: 520, reach: 330 },
   rail: 44,
   seats: bothSides(1440, DESKTOP_SEATS),
-  dealer: { space: { x: 566, y: 44, w: 308, h: 150 }, card: 90 },
+  dealer: { space: { x: 566, y: 49, w: 308, h: 150 }, card: 90 },
   tray: { x: 378, y: 10, w: 124, h: 204 },
   shoe: { at: { x: 1010, y: 76 }, card: 76, angle: 16 },
-  cutCard: { x: 920, y: 92, angle: 7 },
-  rack: { x: 540, y: -10, w: 360, h: 46 },
+  cutCard: { x: 921, y: 98, angle: 7 },
+  rack: { x: 555, y: -10, w: 330, h: 46 },
   text: { total: 17, money: 16, gap: 5 },
   print: { size: 25, y: 254, small: 15.5, smallY: 292, width: 640, sag: 32 },
   keptFree: {

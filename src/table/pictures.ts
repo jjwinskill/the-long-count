@@ -117,14 +117,12 @@ function drawCutCard(pen: Pen, w: number): void {
     [0, 0],
     [w, h],
     [
-      [0, '#f4c542'],
-      [0.45, '#dba424'],
-      [0.55, '#e9b634'],
-      [1, '#b17f14'],
+      [0, '#cfae3e'],
+      [1, '#b8952a'],
     ],
   );
   fill(pen, plastic, () => pen.roundRect(0, 0, w, h, w * 0.075));
-  line(pen, 'rgba(90, 55, 0, 0.55)', w * 0.015, () =>
+  line(pen, 'rgba(255, 240, 180, 0.35)', w * 0.02, () =>
     pen.roundRect(w * 0.01, w * 0.01, w * 0.98, h - w * 0.02, w * 0.07),
   );
 }

@@ -1,0 +1,103 @@
+/**
+ * node e2e/smoothness.ts [seconds]
+ *
+ * Measures how smoothly the table deals at full casino speed: in a real Chrome window, with the
+ * graphics chip, in both sizes, and again with the processor slowed down four times as a stand-in
+ * for a phone. It isn't a test, because the answer depends on the computer and what else it's doing.
+ */
+import { chromium, type Browser } from '@playwright/test';
+import { build, preview } from 'vite';
+
+const SECONDS = Number(process.argv[2] ?? 12);
+const SITE = 'reports/smoothness-site';
+
+const SIZES = [
+  { name: 'phone, 844 by 390', width: 844, height: 390, sharpness: 3 },
+  { name: 'desktop, 1440 by 900', width: 1440, height: 900, sharpness: 2 },
+];
+
+process.env.BASE_PATH = '/the-long-count/';
+await build({ logLevel: 'warn', build: { outDir: SITE, emptyOutDir: true } });
+const server = await preview({ build: { outDir: SITE }, preview: { port: 0 } });
+const address = server.resolvedUrls!.local[0]!;
+const browser = await chromium.launch({
+  channel: 'chrome',
+  headless: false,
+  // Another window in front of this one must not slow it down.
+  args: ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'],
+});
+
+const results: Record<string, unknown>[] = [];
+let chip = '';
+for (const slower of [1, 4]) {
+  for (const size of SIZES) {
+    const { row, renderer } = await measure(browser, size, slower);
+    results.push(row);
+    chip = renderer;
+  }
+}
+await browser.close();
+await server.close();
+console.log(`Chrome ${browser.version()}, drawing with ${chip}`);
+console.table(results);
+
+async function measure(browser: Browser, size: (typeof SIZES)[number], slower: number) {
+  const { name, width, height, sharpness } = size;
+  const context = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: sharpness,
+  });
+  const page = await context.newPage();
+  const tools = await context.newCDPSession(page);
+  if (slower > 1) await tools.send('Emulation.setCPUThrottlingRate', { rate: slower });
+  // The same shoes every time. By the time the first cards are out, everything has been loaded.
+  await page.goto(`${address}?seed=11&decks=4`);
+  await page.getByText('Dealer:').waitFor({ state: 'attached', timeout: 60_000 });
+  const { frames, work, renderer } = await page.evaluate(async (seconds) => {
+    const canvas = document.querySelector('canvas')!;
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl')!;
+    const info = gl.getExtension('WEBGL_debug_renderer_info')!;
+    const frames: number[] = [];
+    const work: number[] = [];
+    const end = performance.now() + seconds * 1000;
+    let last = await new Promise<number>(requestAnimationFrame);
+    while (last < end) {
+      const now = await new Promise<number>((resolve) =>
+        requestAnimationFrame((time) => {
+          // From the start of the frame until the table has finished its part of it.
+          work.push(performance.now() - time);
+          resolve(time);
+        }),
+      );
+      frames.push(now - last);
+      last = now;
+    }
+    const renderer = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    return { frames, work, renderer };
+  }, SECONDS);
+  await context.close();
+
+  const sorted = frames.toSorted((a, b) => a - b);
+  const at = (part: number) =>
+    sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * part))]!;
+  const total = frames.reduce((sum, frame) => sum + frame, 0);
+  const worked = work.toSorted((a, b) => a - b);
+  return {
+    renderer,
+    row: {
+      window: name,
+      processor: slower === 1 ? 'as it is' : `${slower} times slower`,
+      'frames a second': round((frames.length / total) * 1000),
+      'middle frame': round(at(0.5)),
+      '99th of 100': round(at(0.99)),
+      'slowest ms': sorted.slice(-5).map(round).reverse().join(', '),
+      // A little over a sixtieth of a second, because the clock isn't exact.
+      'missed a 60th': `${frames.filter((frame) => frame > 17.5).length} of ${frames.length}`,
+      'work, 99th of 100': round(worked[Math.floor(worked.length * 0.99)]!),
+    },
+  };
+}
+
+function round(milliseconds: number): number {
+  return Math.round(milliseconds * 10) / 10;
+}
