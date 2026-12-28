@@ -2,16 +2,22 @@
 
 For the owner, 2026-12-28. The orchestrator writes this. Current state is the status table in [plan.md](plan.md).
 
-**Finished:** sessions 1 to 3 of 19. The game can deal, play and pay blackjack correctly, and it knows the right count, bet and play at every moment and grades yours.
+**Finished:** sessions 1, 2, 3 and 5 of 19. Session 4, the simulator, passed its checks and is being brought up to date with the table before it's merged.
 
-**To play:** nothing yet. [The test version](https://jjwinskill.github.io/the-long-count/) still shows only the name. The first table you can see is session 5.
+**To watch:** [the test version](https://jjwinskill.github.io/the-long-count/) now shows the real table, playing by itself. Hold a phone sideways. The menus at the bottom right change the dealing speed and the number of decks. You can't play yet: that's session 6.
 
-**Being built now:** sessions 4 (the simulator) and 5 (the table), at the same time.
+**What to look for:** whether it feels like a real table, whether you can read every card on your phone, and whether the discard tray (the glass box on the left) looks like something you could judge by eye. Nobody has tried it on a real phone or in Safari yet.
 
-**Waiting on you:** probably a message once those finish. While you're connected through Remote Control, the app only starts a session in answer to a message from you. "Carry on with the build." is enough.
+**Waiting on you:** "Carry on with the build." starts sessions 6 (controls) and 9 (story scenes) side by side. While you're connected through Remote Control, the app only starts a session in answer to a message from you.
+
+**Two things to decide**, whenever you like. Nothing waits for them before session 8:
+
+1. **Is level 9 too strict?** It asks for the count about 15 times and needs 95% right, so a single wrong count fails it. In the simulator, someone who misses 1 card in 400 passes 29% of the time. If one wrong count were always let through, that would be 68%. No other level changes. The orchestrator would let one through.
+2. **Which bet table from level 6 on?** Yours, 1, 2, 4, 8, stays. A gentler one, 2, 4, 6, 8, 10 from a true count of +2, goes broke just as often and wins $4 to $5 more per 100 hands, but takes until +6 to reach its top bet. The orchestrator would keep yours, because it's easier to remember.
 
 **Decided without you**, all in [decisions-log.md](decisions-log.md) for a veto:
 
-- When the discard tray could fairly be read two ways, both answers are right. "Fairly" means within an eighth of a deck of halfway.
-- Your pass marks stay, but levels 6 to 9 will ask for something on top. Otherwise a player who never raises the bet could pass by luck.
-- The true count is asked for only when dividing changes the answer. In Reno, a player who never divides would otherwise be right about 97% of the time.
+- The discard tray and the shoe changed sides from the mockup, to where they are at a real table.
+- Every hand shows its total. Adding up isn't what the game teaches.
+- When the discard tray could fairly be read two ways, both answers are right.
+- Your pass marks stay, but some levels will ask for something on top, so that nobody passes without that level's skill.
