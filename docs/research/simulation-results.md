@@ -82,7 +82,7 @@ Wins are in smallest bets. Dealt as in the game, to the cut card, with the chart
 
 <!-- end of towns -->
 
-- **With the chart alone nobody wins** in any town. The bet table is what turns it around, and the count-based plays add about half as much again.
+- **With the chart alone nobody wins** in any town. The bet table is what turns it around, and the count-based plays add another 0.4 to 0.6 bets per 100 hands.
 - **Other players** take rounds away from each shoe, but what a player wins per 100 hands stays about the same. The exception is one deck with four others, which no level has. There it's a little less, because only two rounds come out of a deck.
 - **The house does better here than after a full shuffle**, most of all at one deck: 0.22% instead of about 0.06% with the same chart. Dealing to a cut card favors the house a little, and the published figure for that at one deck is 0.17%.
 
@@ -189,14 +189,14 @@ Four decks and a full table, as at level 9, with all the skills. **How the winne
 
 <!-- bet-tables -->
 
-| Bet table, in smallest bets | Facts to remember | Average bet | Wins per 100 hands | Against four steps | Usual swing over 100 hands | Thousand hands until skill beats luck | Goes broke in 10,000 hands, starting with $20,000 | Against four steps |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Four steps: 1, then 2, 4, 8 from +2 | 3: start at +2, double each time, stop at 8 | 1.75 | 1.51 ± 0.09 |  | 30 | 38.3 ± 4.7 | 8.5 ± 0.9% |  |
-| Bet the count: 2 at +2, 3 at +3, up to 8 | 2: bet the count, stop at 8 | 1.51 | 0.96 ± 0.07 | -0.55 ± 0.03 | 23 | 54.7 ± 8.1 | 3.5 ± 0.6% | -5.0 ± 0.7 |
-| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 3: start at +2, add 2 each time, stop at 12 | 1.79 | 1.77 ± 0.10 | +0.26 ± 0.02 | 32 | 32.2 ± 3.7 | 9.6 ± 0.9% | +1.1 ± 0.6 |
-| One jump: 8 from +2 | 2: from +2, bet 8 | 2.38 | 2.18 ± 0.12 | +0.67 ± 0.06 | 42 | 36.5 ± 4.2 | 18.7 ± 1.2% | +10.2 ± 1.1 |
-| A step sooner: 2, 4, 8 from +1 | 3: start at +1, double each time, stop at 8 | 2.16 | 1.93 ± 0.11 | +0.42 ± 0.03 | 36 | 34.3 ± 3.9 | 13.2 ± 1.1% | +4.7 ± 0.8 |
-| A step further: 2, 4, 8, 16 from +2 | 3: start at +2, double each time, stop at 16 | 2.13 | 2.77 ± 0.14 | +1.26 ± 0.06 | 45 | 26.3 ± 2.7 | 19.7 ± 1.3% | +11.2 ± 1.0 |
+| Bet table, in smallest bets | Facts to remember | Average bet | Wins per 100 hands | Against four steps | Usual swing over 100 hands | Thousand hands until skill beats luck | Against four steps | Goes broke in 10,000 hands, starting with $20,000 | Against four steps |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Four steps: 1, then 2, 4, 8 from +2 | 3: start at +2, double each time, stop at 8 | 1.75 | 1.51 ± 0.09 |  | 30 | 38.3 ± 4.7 |  | 8.5 ± 0.9% |  |
+| Bet the count: 2 at +2, 3 at +3, up to 8 | 2: bet the count, stop at 8 | 1.51 | 0.96 ± 0.07 | -0.55 ± 0.03 | 23 | 54.7 ± 8.1 | +43 ± 6% | 3.5 ± 0.6% | -5.0 ± 0.7 |
+| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 3: start at +2, add 2 each time, stop at 12 | 1.79 | 1.77 ± 0.10 | +0.26 ± 0.02 | 32 | 32.2 ± 3.7 | -16 ± 2% | 9.6 ± 0.9% | +1.1 ± 0.6 |
+| One jump: 8 from +2 | 2: from +2, bet 8 | 2.38 | 2.18 ± 0.12 | +0.67 ± 0.06 | 42 | 36.5 ± 4.2 | -5 ± 6% | 18.7 ± 1.2% | +10.2 ± 1.1 |
+| A step sooner: 2, 4, 8 from +1 | 3: start at +1, double each time, stop at 8 | 2.16 | 1.93 ± 0.11 | +0.42 ± 0.03 | 36 | 34.3 ± 3.9 | -10 ± 3% | 13.2 ± 1.1% | +4.7 ± 0.8 |
+| A step further: 2, 4, 8, 16 from +2 | 3: start at +2, double each time, stop at 16 | 2.13 | 2.77 ± 0.14 | +1.26 ± 0.06 | 45 | 26.3 ± 2.7 | -31 ± 3% | 19.7 ± 1.3% | +11.2 ± 1.0 |
 
 <!-- end of bet-tables -->
 
@@ -204,7 +204,7 @@ Four decks and a full table, as at level 9, with all the skills. **How the winne
 
 - **Bet the count** is the easiest to remember and the safest. It wins over a third less, and luck takes over 40% longer to fade.
 - **The slow climb** comes closest. It wins 17% more and needs 16% fewer hands, but it goes broke a little more often, and that's more than chance.
-- **One jump** and **a step sooner** win more and go broke far more often. For the same risk they're only a little better, 5% and 10%.
+- **One jump** and **a step sooner** win more and go broke far more often. For the same risk they're only a little better, if at all: 5% ± 6 and 10% ± 3 fewer hands.
 - **A step further** wins the most for its risk by a wide margin, but one player in five goes broke. That makes it wrong for level 9 and right for the last night, where the player can try again for free.
 
 Whether it's different elsewhere:
@@ -215,25 +215,25 @@ Whether it's different elsewhere:
 
 **Four decks, alone at the table**
 
-| Bet table, in smallest bets | Wins per 100 hands | Against four steps | Thousand hands until skill beats luck |
-| --- | --- | --- | --- |
-| Four steps: 1, then 2, 4, 8 from +2 | 1.57 ± 0.10 |  | 36.4 ± 4.8 |
-| Bet the count: 2 at +2, 3 at +3, up to 8 | 1.02 ± 0.08 | -0.55 ± 0.03 | 50.1 ± 7.8 |
-| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 1.87 ± 0.11 | +0.30 ± 0.03 | 29.6 ± 3.5 |
-| One jump: 8 from +2 | 2.23 ± 0.14 | +0.66 ± 0.07 | 35.9 ± 4.6 |
-| A step sooner: 2, 4, 8 from +1 | 2.01 ± 0.13 | +0.44 ± 0.04 | 32.6 ± 4.1 |
-| A step further: 2, 4, 8, 16 from +2 | 2.93 ± 0.16 | +1.36 ± 0.07 | 24.0 ± 2.6 |
+| Bet table, in smallest bets | Wins per 100 hands | Against four steps | Thousand hands until skill beats luck | Against four steps |
+| --- | --- | --- | --- | --- |
+| Four steps: 1, then 2, 4, 8 from +2 | 1.57 ± 0.10 |  | 36.4 ± 4.8 |  |
+| Bet the count: 2 at +2, 3 at +3, up to 8 | 1.02 ± 0.08 | -0.55 ± 0.03 | 50.1 ± 7.8 | +38 ± 6% |
+| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 1.87 ± 0.11 | +0.30 ± 0.03 | 29.6 ± 3.5 | -19 ± 3% |
+| One jump: 8 from +2 | 2.23 ± 0.14 | +0.66 ± 0.07 | 35.9 ± 4.6 | -1 ± 6% |
+| A step sooner: 2, 4, 8 from +1 | 2.01 ± 0.13 | +0.44 ± 0.04 | 32.6 ± 4.1 | -10 ± 3% |
+| A step further: 2, 4, 8, 16 from +2 | 2.93 ± 0.16 | +1.36 ± 0.07 | 24.0 ± 2.6 | -34 ± 3% |
 
 **Two decks, as in level 6**
 
-| Bet table, in smallest bets | Wins per 100 hands | Against four steps | Thousand hands until skill beats luck |
-| --- | --- | --- | --- |
-| Four steps: 1, then 2, 4, 8 from +2 | 0.78 ± 0.10 |  | 176.9 ± 46.9 |
-| Bet the count: 2 at +2, 3 at +3, up to 8 | 0.34 ± 0.08 | -0.43 ± 0.03 | 532.5 ± 247.0 |
-| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 1.10 ± 0.12 | +0.32 ± 0.03 | 111.9 ± 23.9 |
-| One jump: 8 from +2 | 1.07 ± 0.14 | +0.29 ± 0.06 | 160.6 ± 41.6 |
-| A step sooner: 2, 4, 8 from +1 | 0.97 ± 0.12 | +0.20 ± 0.04 | 154.9 ± 39.5 |
-| A step further: 2, 4, 8, 16 from +2 | 2.04 ± 0.17 | +1.26 ± 0.08 | 68.2 ± 11.3 |
+| Bet table, in smallest bets | Wins per 100 hands | Against four steps | Thousand hands until skill beats luck | Against four steps |
+| --- | --- | --- | --- | --- |
+| Four steps: 1, then 2, 4, 8 from +2 | 0.78 ± 0.10 |  | 176.9 ± 46.9 |  |
+| Bet the count: 2 at +2, 3 at +3, up to 8 | 0.34 ± 0.08 | -0.43 ± 0.03 | 532.5 ± 247.0 | +201 ± 65% |
+| Slow climb: 2, 4, 6, 8, 10, 12 from +2 | 1.10 ± 0.12 | +0.32 ± 0.03 | 111.9 ± 23.9 | -37 ± 5% |
+| One jump: 8 from +2 | 1.07 ± 0.14 | +0.29 ± 0.06 | 160.6 ± 41.6 | -9 ± 10% |
+| A step sooner: 2, 4, 8 from +1 | 0.97 ± 0.12 | +0.20 ± 0.04 | 154.9 ± 39.5 | -12 ± 6% |
+| A step further: 2, 4, 8, 16 from +2 | 2.04 ± 0.17 | +1.26 ± 0.08 | 68.2 ± 11.3 | -61 ± 4% |
 
 <!-- end of bet-tables-elsewhere -->
 

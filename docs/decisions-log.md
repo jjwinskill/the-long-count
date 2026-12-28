@@ -16,6 +16,12 @@ Every number here comes from [simulation-results.md](research/simulation-results
 | The level 5 table from decision 56 stays too | It wins $6.70 more per 100 hands than flat bets |
 | On the last night, Earl's advice is to bet 16 at a true count of +5 or higher | By the bet table alone, four tries in ten last more than 200 hands. With this the middle try takes 90 instead of 159, and it still reaches the money 73% of the time instead of 76%. It's a line in a scene, not an aid or a rule. All of decision 48's amounts stay |
 
+**The table**
+
+| Call | Why |
+|---|---|
+| The cut card stays after 55% of one deck, and 75% of six | One deck then gives 5.5 rounds to a player alone and 3 to a table of three. That's close to the usual "Rule of 6", players plus rounds make six, in [counting-math.md](research/counting-math.md) |
+
 **Money**
 
 | Call | Why |
