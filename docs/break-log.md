@@ -126,6 +126,11 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 - **Broke:** in `tools/prove/verdict.ts`, removed the line that records a repeated name.
 - **Saw:** one "adds the cards" was shown with 3 catches. The empty test with the same name wasn't mentioned.
 
+### `tools/prove/prove.test.ts` npm run prove:all > says so when a test already fails
+
+- **Broke:** in `tools/prove/cli.ts`, changed `process.exit(1)` to `process.exit(0)` under "Some of these tests already fail".
+- **Saw:** the command ended with 0, meaning success, where 1 was expected.
+
 ### `tools/prove/prove.test.ts` npm run prove > puts only changed tests, and tests of changed code, on trial
 
 - **Broke:** in `tools/prove/scope.ts`, put every core test on trial, changed or not.

@@ -173,6 +173,11 @@ async function breakAndTest(scope: Scope, round: number): Promise<Result | undef
     log = stdout;
   } catch (error) {
     const { stdout = '', stderr = '' } = error as { stdout?: string; stderr?: string };
+    if (stdout.includes('There were failed tests in the initial test run')) {
+      say('Some of these tests already fail, before anything was broken on purpose.');
+      say('Fix them first, then prove them. To see them: npm test');
+      process.exit(1);
+    }
     throw new Error(`Stryker did not finish:\n${stdout}\n${stderr}`, { cause: error });
   }
   const report = path.join(directory, 'mutation.json');

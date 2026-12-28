@@ -130,6 +130,17 @@ describe.concurrent('npm run prove:all', { timeout: 60_000 }, () => {
     expect(output).toContain('are both named "adds the cards"');
     expect(code).toBe(1);
   });
+
+  test('says so when a test already fails', async ({ expect }) => {
+    const directory = project({
+      'src/engine/hand.ts': HAND,
+      'src/engine/hand.test.ts': USEFUL.replace('toBe(16)', 'toBe(17)'),
+    });
+    const { code, output } = await prove(directory, '--all');
+    expect(output).toContain('Some of these tests already fail');
+    expect(output).not.toContain('PROVED');
+    expect(code).toBe(1);
+  });
 });
 
 describe.concurrent('npm run prove', { timeout: 60_000 }, () => {
