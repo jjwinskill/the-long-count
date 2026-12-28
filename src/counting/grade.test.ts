@@ -346,12 +346,23 @@ describe('grading a play', () => {
 
   test('before the count-based plays are taught, following them is wrong', () => {
     expect(plays(RENO, '10 6 v 10', null)).toBe('hit');
+    const grade = gradePlay(decision(RENO, { hand: '10 6', dealer: '10' }), 'stand', null);
+    expect(grade).toMatchObject({ right: false, best: 'hit', trueCounts: null });
   });
 
   test('both plays are right when the tray can be read either way', () => {
     // 1¼ decks: +5 is 5 with 1 deck, and 3 with 1½.
     const count: CountNow = { running: 5, marks: 'half' };
     expect(plays(RENO, '10 5 v 10', count, { inShoe: 65 })).toBe('hit or stand');
+    // The game reads 65 cards as 1½ decks and 60 as 1, and puts its own answer first.
+    const inOrder = [65, 60].map((inShoe) => {
+      const table = decision(RENO, { hand: '10 5', dealer: '10', inShoe });
+      return gradePlay(table, 'hit', count).rightPlays;
+    });
+    expect(inOrder).toEqual([
+      ['hit', 'stand'],
+      ['stand', 'hit'],
+    ]);
   });
 
   test('both are right when this round’s cards make the tray and the shoe differ', () => {
@@ -429,9 +440,9 @@ describe('grading a play', () => {
   test('stays as it was when the table plays on', () => {
     const game = new Game(RENO, { hands: ['10 2'], dealer: '3 7', next: '2 3' });
     const grade = gradePlay(game.table, 'hit', null);
-    const before = JSON.stringify(grade);
     game.play('hit', 'hit');
-    expect(JSON.stringify(grade)).toBe(before);
+    expect(game.dealtTo(0)).toBe('10 2 2 3');
+    expect(grade.cards.map(({ rank }) => rank)).toEqual(['10', '2']);
   });
 });
 

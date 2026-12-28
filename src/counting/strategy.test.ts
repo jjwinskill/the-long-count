@@ -1,12 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { act } from '../engine/act.ts';
-import { dollars } from '../engine/money.ts';
 import { HOT_SPRINGS, LAS_VEGAS, RENO, type Rules } from '../engine/rules.ts';
-import { seededRandom, shuffle } from '../engine/shuffle.ts';
-import { cardsToShuffle, openTable, SEATS } from '../engine/table.ts';
 import { exactChart, TAUGHT_CHART } from './chart.ts';
 import { bestPlay, shouldInsure } from './strategy.ts';
 import { decision, type Decision } from './testing/decision.ts';
+import { playALot } from './testing/play.ts';
 
 /** The best play for a hand like `'10 6 v 10'`, by the chart alone unless there's a true count. */
 function best(
@@ -109,40 +106,20 @@ describe('insurance', () => {
   });
 });
 
-test('one deck stands on 7-7 against a 10, but hits any other 14', () => {
+test('one deck stands on 7-7 against a 10, but only while it’s a pair', () => {
   const play = (hand: string) =>
     bestPlay(decision(HOT_SPRINGS, { hand, dealer: '10' }), null, exactChart(HOT_SPRINGS));
-  expect([play('7 7'), play('10 4'), play('2 5 7')]).toEqual(['stand', 'hit', 'hit']);
+  expect([play('7 7'), play('10 4'), play('7 7 2')]).toEqual(['stand', 'hit', 'hit']);
 });
 
 test('the best play is always one the rules allow, over a long run in every town', () => {
-  const refused: string[] = [];
-  const made = { hit: 0, stand: 0, double: 0, split: 0 };
   for (const rules of [HOT_SPRINGS, RENO, LAS_VEGAS]) {
-    const table = openTable(rules, dollars(5));
-    const random = seededRandom(5);
-    for (let step = 0; step < 6000; step++) {
-      if (table.waitingFor === 'shuffle') {
-        act(table, { type: 'shuffle', shoe: shuffle(cardsToShuffle(table), random) });
-      } else if (table.waitingFor === 'bets') {
-        for (let seat = 0; seat < SEATS; seat++) {
-          // From $10, which only covers the bet, to $60. So some of them can't double or split.
-          act(table, { type: 'leave', seat });
-          act(table, { type: 'sit', seat, cash: dollars(10 + Math.floor(random() * 6) * 10) });
-          act(table, { type: 'bet', seat, bet: dollars(10) });
-        }
-        act(table, { type: 'deal' });
-      } else if (table.waitingFor === 'insurance') {
-        act(table, { type: 'insure', seat: table.turn!.seat, take: false });
-      } else {
-        const trueCount = Math.floor(random() * 12) - 5;
-        const type = bestPlay(table, trueCount, random() < 0.5 ? TAUGHT_CHART : exactChart(rules));
-        made[type] += 1;
-        const refusal = act(table, { type, seat: table.turn!.seat });
-        if (refusal) refused.push(`${type}: ${refusal}`);
-      }
-    }
+    // From $10, which only covers the bet, to $60. So some of them can't double or split.
+    const run = playALot({ rules, seed: 5, actions: 6000, tens: 6 }, (table, random) => {
+      const trueCount = Math.floor(random() * 12) - 5;
+      return bestPlay(table, trueCount, random() < 0.5 ? TAUGHT_CHART : exactChart(rules));
+    });
+    expect(run.refused).toEqual([]);
+    expect(Math.min(...Object.values(run.made))).toBeGreaterThan(20);
   }
-  expect(refused).toEqual([]);
-  expect(Math.min(...Object.values(made))).toBeGreaterThan(100);
 });

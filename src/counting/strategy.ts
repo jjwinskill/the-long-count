@@ -1,7 +1,7 @@
 import { points } from '../engine/card.ts';
 import { isSoft, total } from '../engine/hand.ts';
 import { whoseTurn, whyNot } from '../engine/why-not.ts';
-import { TAUGHT_CHART, type Cell, type Chart } from './chart.ts';
+import { TAUGHT_CHART, type Chart, type PairCell } from './chart.ts';
 import { countPlayFor, INSURE_FROM } from './count-plays.ts';
 import type { Play } from '../engine/events.ts';
 import type { Table } from '../engine/table.ts';
@@ -29,9 +29,9 @@ export function bestPlay(
 
   // First, whether to split. If the chart would but the rules won't let it, the pair is played as
   // its total, like any other hand.
-  let pair: Cell | undefined;
+  let pair: PairCell | undefined;
   if (cards.length === 2 && points(cards[0]!) === points(cards[1]!)) {
-    pair = chart.pairs[points(cards[0]!)]?.[column];
+    pair = chart.pair[points(cards[0]!)]?.[column];
     const split = pair === 'P' || (pair === 'Ph' && table.rules.doubleAfterSplit);
     if (split && allowed(table, 'split')) return 'split';
   }
@@ -45,14 +45,14 @@ export function bestPlay(
 
   // One deck has a pair that isn't split and isn't played as its total either: 7-7 against a 10.
   if (pair === 'S') return 'stand';
-  switch ((soft ? chart.soft : chart.hard)[sum]![column]) {
+  switch ((soft ? chart.soft : chart.hard)[sum]![column]!) {
     case 'Dh':
       return allowed(table, 'double') ? 'double' : 'hit';
     case 'Ds':
       return allowed(table, 'double') ? 'double' : 'stand';
     case 'S':
       return 'stand';
-    default:
+    case 'H':
       return 'hit';
   }
 }

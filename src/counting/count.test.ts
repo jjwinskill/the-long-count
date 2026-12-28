@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { act } from '../engine/act.ts';
-import { dollars } from '../engine/money.ts';
 import { HOT_SPRINGS, LAS_VEGAS, RENO } from '../engine/rules.ts';
-import { cardsToShuffle, openTable, type Table } from '../engine/table.ts';
+import { cardsToShuffle, type Table } from '../engine/table.ts';
 import { Game } from '../engine/testing/game.ts';
 import { playAtRandom } from '../engine/testing/random-game.ts';
-import { cards, stackedShoe } from '../engine/testing/stacked.ts';
+import { cards } from '../engine/testing/stacked.ts';
 import { follow, newCount, replay, type Count } from './count.ts';
 import { runningCount } from './hi-lo.ts';
-import type { Rank } from '../engine/card.ts';
+import { dealAWholeDeck } from './testing/play.ts';
 import type { TableEvent } from '../engine/events.ts';
 
 function countOf(events: readonly TableEvent[]): Count {
@@ -18,6 +16,10 @@ function countOf(events: readonly TableEvent[]): Count {
 }
 
 describe('keeping the count', () => {
+  test('begins at 0, with no card seen', () => {
+    expect(newCount()).toEqual({ running: 0, cardsLeft: 0, seen: [] });
+  });
+
   test('moves with every card as it is shown, whoever it goes to', () => {
     const game = new Game(HOT_SPRINGS, { hands: ['5 6', 'K 2'], dealer: '4 9', next: '7 3 A J' });
     game.play('hit', 'stand', 'hit', 'stand');
@@ -58,10 +60,17 @@ describe('keeping the count', () => {
   });
 
   test('a finished shoe counts to minus the burn card, which nobody saw', () => {
-    expect(['5', '8', 'K'].map((burned) => finishedShoe(burned as Rank))).toEqual([
-      { running: -1, cardsLeft: 0 },
-      { running: 0, cardsLeft: 0 },
-      { running: 1, cardsLeft: 0 },
+    const counts = (['5', '8', 'K'] as const).map((burned) => {
+      const { events, table } = dealAWholeDeck(burned);
+      const { running, cardsLeft, seen } = countOf(events);
+      // The last round has just been cleared, so there's no face-down card either.
+      return { running, cardsLeft, seen: seen.length, faceDown: table.dealer.faceDown };
+    });
+    const finished = { cardsLeft: 0, seen: 51, faceDown: null };
+    expect(counts).toEqual([
+      { ...finished, running: -1 },
+      { ...finished, running: 0 },
+      { ...finished, running: 1 },
     ]);
   });
 
@@ -90,26 +99,6 @@ function problemWith(count: Count, table: Table): string | null {
   const hidden = [burned, table.dealer.faceDown].filter((card) => card != null);
   const should = -runningCount([...unseen, ...hidden].map(({ rank }) => rank));
   return count.running - should === 0 ? null : `a count of ${count.running}, not ${should}`;
-}
-
-/** Deals a whole deck to one player who always stands, then counts it. */
-function finishedShoe(burned: Rank): Pick<Count, 'running' | 'cardsLeft'> {
-  const table = openTable({ ...HOT_SPRINGS, dealtBeforeShuffle: 1 }, dollars(5));
-  const events: TableEvent[] = [];
-  act(table, { type: 'shuffle', shoe: stackedShoe(1, [burned]) }, events);
-  act(table, { type: 'sit', seat: 0, cash: dollars(1000) }, events);
-  for (let turn = 0; turn < 100 && table.waitingFor !== 'shuffle'; turn++) {
-    if (table.waitingFor === 'bets') {
-      act(table, { type: 'bet', seat: 0, bet: dollars(5) }, events);
-      act(table, { type: 'deal' }, events);
-    } else if (table.waitingFor === 'insurance') {
-      act(table, { type: 'insure', seat: 0, take: false }, events);
-    } else {
-      act(table, { type: 'stand', seat: 0 }, events);
-    }
-  }
-  const { running, cardsLeft } = countOf(events);
-  return { running, cardsLeft };
 }
 
 describe('the replay after a wrong answer', () => {
