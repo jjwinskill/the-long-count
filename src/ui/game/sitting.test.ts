@@ -351,10 +351,13 @@ describe('a bet', () => {
 
   test('is on the table at once, however quickly the chips come', () => {
     const { sitting, events } = dealt('');
+    const landed = () =>
+      events.flatMap((event) => (event.type === 'bet-placed' ? [event.bet / 100] : []));
     for (let chip = 0; chip < 4; chip++) sitting.addChip(dollars(100));
+    // Each new chip lands the one before it, and dealing lands the last.
+    expect(landed()).toEqual([100, 200, 300]);
     sitting.deal();
-    const bets = events.flatMap((event) => (event.type === 'bet-placed' ? [event.bet / 100] : []));
-    expect(bets).toEqual([100, 200, 300, 400]);
+    expect(landed()).toEqual([100, 200, 300, 400]);
   });
 
   test('that loses the last chip leads to more chips, and then on with the game', () => {
@@ -528,6 +531,8 @@ describe('a count check', () => {
       options({ checks: EVERY_HAND, aids: aids('on request'), shuffle: () => shoe }),
       stage,
     );
+    let settled = false;
+    stage.listen({ shown: ({ type }) => (settled ||= type === 'settled') });
     const next = () => {
       stage.playback.advance(5_000);
       stage.playback.tap();
@@ -537,13 +542,11 @@ describe('a count check', () => {
     sitting.deal();
     while (sitting.view.step !== 'play') next();
     sitting.play('stand');
-    const checking = () => sitting.view.check !== null;
-    for (let taps = 0; taps < 9 && !checking(); taps++) {
-      sitting.askFor('running count');
-      expect(sitting.view.aids.running).not.toBeNull();
-      next();
-    }
-    expect(checking()).toBe(true);
+    for (let taps = 0; taps < 9 && !settled; taps++) next();
+    sitting.askFor('running count');
+    expect(sitting.view.says.words).toContain('Running count −2.');
+    next();
+    expect(sitting.view.step).toBe('check');
     expect(sitting.view.says.words).not.toMatch(/count/i);
   });
 

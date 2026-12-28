@@ -25,7 +25,8 @@ const HOLD = 450;
 export function Key(props: KeyProps) {
   const { children, onPress, hotkey, whyNot = null, detail, tell, name, look = '' } = props;
   const holding = useRef(0);
-  const held = useRef(false);
+  /** When it was let go of after being held. Before that it's never, and while it's held it's later. */
+  const held = useRef(-Infinity);
   const reason = useId();
   const off = whyNot !== null;
   const words = whyNot || detail;
@@ -36,11 +37,9 @@ export function Key(props: KeyProps) {
 
   const letGo = () => {
     clearTimeout(holding.current);
-    if (held.current) tell(null);
-  };
-  const slipAway = () => {
-    letGo();
-    held.current = false;
+    if (held.current !== Infinity) return;
+    held.current = performance.now();
+    tell(null);
   };
 
   return (
@@ -52,23 +51,23 @@ export function Key(props: KeyProps) {
       aria-describedby={reason}
       aria-keyshortcuts={hotkey}
       onClick={() => {
-        // Holding a button only explains it.
-        if (held.current) held.current = false;
-        else if (off) tell(whyNot || null);
+        // Holding a button only explains it. The click comes right after letting go.
+        if (performance.now() - held.current < HOLD) return;
+        if (off) tell(whyNot || null);
         else onPress();
       }}
       onPointerDown={({ pointerType }) => {
-        held.current = false;
+        held.current = -Infinity;
         if (pointerType === 'mouse') return;
         holding.current = window.setTimeout(() => {
-          held.current = true;
+          held.current = Infinity;
           tell(words);
         }, HOLD);
       }}
       onPointerUp={letGo}
-      onPointerCancel={slipAway}
+      onPointerCancel={letGo}
       onPointerEnter={({ pointerType }) => pointerType === 'mouse' && tell(words)}
-      onPointerLeave={({ pointerType }) => (pointerType === 'mouse' ? tell(null) : slipAway())}
+      onPointerLeave={({ pointerType }) => (pointerType === 'mouse' ? tell(null) : letGo())}
       onFocus={({ target }) => target.matches(':focus-visible') && tell(words)}
       onBlur={() => tell(null)}
       onContextMenu={(event) => event.preventDefault()}

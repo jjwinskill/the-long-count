@@ -408,6 +408,8 @@ test('what each card counts is really drawn on it', async ({ page }) => {
     await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false', {
       timeout: 25_000,
     });
+    // Only the table itself. The aids beside it change too, and that's not what this is about.
+    await page.addStyleTag({ content: '.around { visibility: hidden }' });
     await page.waitForTimeout(300);
     return page.locator('.table-picture canvas').screenshot();
   };
@@ -452,10 +454,14 @@ test('the tap that brings the last card is not taken for a play', async ({ page 
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   await page.clock.runFor(1500);
+  // From here on, time only passes when this test says so.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
   const next = (await button(page, 'Next').boundingBox())!;
-  const tap = () => page.mouse.click(next.x + next.width / 2, next.y + next.height / 2);
-  // A tap to start each card and another to land it, as fast as a finger goes, and some more.
-  for (let taps = 0; taps < 11; taps++) {
+  // Not in the middle, because that could be between two of the buttons that come next.
+  const tap = () => page.mouse.click(next.x + next.width * 0.2, next.y + next.height / 2);
+  // A tap to start each card and another to land it, as fast as a finger goes. Then some more: the
+  // plays could be there about seven taps after the last card has landed.
+  for (let taps = 0; taps < 8 + 14; taps++) {
     await tap();
     await page.clock.runFor(30);
   }
