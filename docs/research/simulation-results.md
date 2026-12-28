@@ -441,7 +441,7 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 - **Never raising the bet** still passes levels 6 and 7 one time in three.
 - **Never dividing** passes levels 6 and 7 a little more than half the time, even though every true count is wrong. Asking for them after every hand where they matter brought that down from 97% and 99%, and asking more often isn't possible. The next section has what would stop it. From level 8 it passed once in 20,000 tries, and at level 9 never.
 - **The chart alone** passes levels 8 and 9 nearly half the time.
-- **Counting has to be close to perfect.** Missing one card in 100 passes level 4 four times in five, level 6 one time in six, and level 9 one time in a hundred.
+- **Counting has to be close to perfect.** Missing one card in 100 passes level 4 four times in five, level 6 one time in five, and level 9 one time in 300.
 
 Session 8 has a box for the first three.
 

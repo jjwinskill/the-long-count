@@ -11,7 +11,7 @@ test('a typed count can be written in every way people write numbers', () => {
   const typed = ['3', '+3', '-2', '−2', '–2', ' 0 ', '-0', '007'];
   expect(typed.map((text) => typedAnswer(text, strip))).toEqual([3, 3, -2, -2, -2, 0, 0, 7]);
   // Half a count is never an answer, so it's asked again instead of marked wrong.
-  for (const nonsense of ['', '-', 'three', '1.5', '2½', '1-', '--2', '1e3']) {
+  for (const nonsense of ['', '-', 'three', '1.5', '2½', '1-', '--2', '1e3', '1,000']) {
     expect([nonsense, typedAnswer(nonsense, strip)]).toEqual([nonsense, null]);
   }
 });

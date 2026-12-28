@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Rules } from '../../engine/rules.ts';
-import type { Again, Verdict } from '../../progress/count-check.ts';
+import type { Again, Question, Verdict } from '../../progress/count-check.ts';
 import { signed } from '../../table/words.ts';
 import { NumberStrip } from './NumberStrip.tsx';
 import type { Sitting, View } from './sitting.ts';
@@ -91,7 +91,8 @@ function TypedAnswer({
   onAnswer: (answer: number) => void;
 }) {
   const [text, setText] = useState('0');
-  const [problem, setProblem] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const touched = useRef(false);
   const box = useRef<HTMLInputElement>(null);
   useEffect(() => {
     box.current!.focus();
@@ -101,7 +102,8 @@ function TypedAnswer({
     const now = typedAnswer(text, strip) ?? 0;
     const next = Math.min(strip.high, Math.max(strip.low, now + up * strip.step));
     setText(String(next).replace('-', '−'));
-    setProblem(false);
+    setProblem(null);
+    touched.current = true;
   };
   return (
     <form
@@ -109,7 +111,7 @@ function TypedAnswer({
       onSubmit={(event) => {
         event.preventDefault();
         const answer = typedAnswer(text, strip);
-        if (answer === null) setProblem(true);
+        if (answer === null) setProblem(howTo(question));
         else onAnswer(answer);
       }}
     >
@@ -120,14 +122,20 @@ function TypedAnswer({
         autoComplete="off"
         aria-label="Your answer"
         aria-describedby="check-how"
-        aria-invalid={problem}
+        aria-invalid={problem !== null}
         value={text}
         maxLength={6}
         onChange={({ target }) => {
           setText(target.value);
-          setProblem(false);
+          setProblem(null);
+          touched.current = true;
         }}
         onKeyDown={(event) => {
+          // Someone who was pressing Enter for the next card hasn't answered 0.
+          if (event.key === 'Enter' && !touched.current) {
+            event.preventDefault();
+            setProblem('Type your answer first. If it’s 0, type 0.');
+          }
           const up = { ArrowUp: 1, ArrowDown: -1 }[event.key];
           if (!up) return;
           event.preventDefault();
@@ -138,12 +146,16 @@ function TypedAnswer({
         That’s it <kbd aria-hidden="true">⏎</kbd>
       </button>
       <p id="check-how" className={problem ? 'problem' : ''}>
-        {question === 'decks left'
-          ? 'Type whole or half decks, like 1.5. The discard tray is still there to look at.'
-          : 'Type a whole number, like 3 or −2.'}
+        {problem ?? howTo(question)}
       </p>
     </form>
   );
+}
+
+function howTo(question: Question): string {
+  return question === 'decks left'
+    ? 'Type whole or half decks, like 1.5. The discard tray is still there to look at.'
+    : 'Type a whole number, like 3 or −2.';
 }
 
 /** A long shoe goes faster, so that it never takes much more than this to see it all. */

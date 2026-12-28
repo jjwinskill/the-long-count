@@ -61,7 +61,7 @@ export function typedAnswer(typed: string, { low, step }: Strip): number | null 
     .trim()
     .replace(/[−–]/, '-')
     .replace(/^\+/, '')
-    .replace(',', '.')
+    .replace(/,(?=[05]$)/, '.')
     .replace(/^(-?\d*)\s*½$/, '$1.5');
   if (!/^-?(\d+(\.\d+)?|\.\d+)$/.test(plain)) return null;
   const answer = Number(plain);

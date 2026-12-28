@@ -559,9 +559,12 @@ test('an answer can be flicked or typed, and typing nonsense is not an answer', 
     await expect(strip).toHaveAttribute('aria-valuenow', '-2');
     await button(page, 'That’s it: −2').tap();
   } else {
+    // One Enter too many, meant for the last card, isn't an answer of 0.
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.problem')).toContainText('If it’s 0, type 0.');
     await page.keyboard.type('two');
     await page.keyboard.press('Enter');
-    await expect(page.locator('.problem')).toBeVisible();
+    await expect(page.locator('.problem')).toContainText('Type a whole number');
     await expect(question(page)).toBeVisible();
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.type('-2');

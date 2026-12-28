@@ -182,6 +182,37 @@ describe('the count on the screen', () => {
   });
 });
 
+test('a replay after such a shuffle has the cards in the order they landed, not seat by seat', () => {
+  const random = seededRandom(3);
+  const rules = { ...HOT_SPRINGS, dealtBeforeShuffle: 1 };
+  const stage = new StandIn();
+  const always: CheckRules = { ...EVERY_HAND, trueCount: null };
+  const sitting = new Sitting(options({ rules, others: 4, checks: always }), stage);
+  const name = ({ rank, suit }: Card) => rank + suit;
+  let round: string[] = [];
+  let ranOut = false;
+  const pairs: [string, string][] = [];
+  stage.listen({
+    shown: (event) => {
+      if (event.type === 'round-started') [round, ranOut] = [[], false];
+      if (event.type === 'shuffled' && event.faceUp.length > 0) ranOut = true;
+      if ('card' in event) round.push(name(event.card));
+    },
+  });
+  for (let step = 0; pairs.length < 10 && step < 20_000; step++) {
+    stage.playback.advance(2_000);
+    if (sitting.view.check && !sitting.view.check.verdict) {
+      sitting.answer(20);
+      const { again } = sitting.view.check.verdict!;
+      if (ranOut)
+        pairs.push([again!.steps.map(({ card }) => name(card)).join(' '), round.join(' ')]);
+    }
+    anything(sitting, random)?.();
+  }
+  expect(pairs.length).toBe(10);
+  expect(pairs.map(([replayed]) => replayed)).toEqual(pairs.map(([, landed]) => landed));
+});
+
 test('nothing on the screen depends on a card that has not landed yet', () => {
   /** Plays the same moves with two shoes that are the same up to some card, for as long as they are. */
   const compare = (pace: Pace, seed: number): { problem: string | null; compared: number } => {

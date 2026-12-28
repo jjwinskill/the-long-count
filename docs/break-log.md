@@ -277,6 +277,11 @@ The first group needs no page: a stand-in plays the events back with the same ti
 - **Broke:** in `src/ui/game/sitting.ts`, let the count run on when that happened.
 - **Saw:** counts such as 1, 1, 1 and 1, where the cards on the table made 2, 0, 0 and −4.
 
+### `src/ui/game/sitting.test.ts` a replay after such a shuffle has the cards in the order they landed, not seat by seat
+
+- **Broke:** in `src/ui/game/sitting.ts`, took the cards from the table's own list. That's how it was at first, and a reviewer noticed it.
+- **Saw:** the same cards in another order, all ten times.
+
 ### `src/ui/game/sitting.test.ts` nothing on the screen depends on a card that has not landed yet
 
 - **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Said which plays are allowed while the last cards are still in the air. Then showed the cash from the table instead of from the screen.
@@ -538,8 +543,8 @@ Five times faster than for a player, except where a test moves the clock itself.
 
 ### `e2e/play.spec.ts` an answer can be flicked or typed, and typing nonsense is not an answer
 
-- **Broke:** two breaks, one at a time. In `src/ui/game/NumberStrip.tsx`, ignored that the strip had moved. Then in `src/ui/game/CountCheck.tsx`, took nonsense for a 0.
-- **Saw:** on the phone, 0 where −2 was expected. On desktop, no word about it, because the check was over.
+- **Broke:** three breaks, one at a time. In `src/ui/game/NumberStrip.tsx`, ignored that the strip had moved. Then in `src/ui/game/CountCheck.tsx`, took nonsense for a 0, and took Enter for an answer before anything had been typed. That last one is how it was at first, and a reviewer noticed it.
+- **Saw:** on the phone, 0 where −2 was expected. On desktop, no word about it both times, because the check was over.
 
 ### `e2e/play.spec.ts` decks left are answered in half decks, with the tray in sight
 

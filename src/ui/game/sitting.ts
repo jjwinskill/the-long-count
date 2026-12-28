@@ -142,6 +142,8 @@ export class Sitting {
   readonly #help: Help;
   #step: Step = 'watch';
   #lastBet: Cents = 0;
+  /** How many cards had been counted when this round started. */
+  #roundFrom = 0;
   /** A hand has just been cleared away, and nothing has been done about that yet. */
   #handOver = false;
   #check: { question: Question; strip: Strip; now: BetweenHands; verdict: Verdict | null } | null =
@@ -327,13 +329,26 @@ export class Sitting {
   /** One more thing is on the screen now. Everything that's counted, shown or said starts here. */
   #landed(event: TableEvent): void {
     show(this.#shown, event);
-    follow(this.#count, event);
+    follow(this.#count, this.#inOrder(event));
     followChecks(this.#checks, event);
     this.#announcer.hear(event, this.#shown);
     if (event.type === 'round-over') this.#handOver = true;
     // At the slowest pace nothing else comes until the next tap, so each card can be said at once.
     if (this.#stage.pace === 'tap' && waitsForTap(event, null)) this.#say();
     this.#publish();
+  }
+
+  /**
+   * When the shoe runs out in the middle of a round, the table lists the cards that are still out
+   * seat by seat. For the replay they have to stay in the order they landed.
+   */
+  #inOrder(event: TableEvent): TableEvent {
+    const { seen } = this.#count;
+    if (event.type === 'round-started') this.#roundFrom = seen.length;
+    if (event.type !== 'shuffled') return event;
+    const landed = event.faceUp.length > 0 ? seen.slice(this.#roundFrom) : [];
+    this.#roundFrom = 0;
+    return { ...event, faceUp: landed };
   }
 
   #caughtUp(): void {
