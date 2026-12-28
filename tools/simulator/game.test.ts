@@ -131,17 +131,18 @@ describe('count checks', () => {
       const { watch, grades } = gradeAll(number, seededRandom(SEED));
       const { runningCounts, trueCounts, decksLeft } = grades;
       const asked = () => runningCounts.asked + trueCounts.asked + decksLeft.asked;
-      const seen = { hands: 0, shuffles: 0, askedThen: 0, notZero: 0, wrongAfter: 0, decks: 0 };
+      // A right true count can come from a wrong running count, and then nothing puts it right.
+      const wrong = () =>
+        [runningCounts, trueCounts].reduce((sum, t) => sum + t.asked - t.right, 0);
+      const seen = { shuffles: 0, askedThen: 0, notZero: 0, wrong: 0, wrongAfter: 0 };
       const roundOver: Watch['roundOver'] = () => {
         const before = asked();
+        const wrongBefore = wrong();
         const running = game.running;
         watch.roundOver!(game);
-        seen.hands += 1;
-        const decksBefore = seen.decks;
-        seen.decks = decksLeft.asked;
-        // Only the decks left can be asked for without the count being put right.
-        if (asked() > before && seen.decks === decksBefore && game.thinks !== running) {
-          seen.wrongAfter += 1;
+        if (wrong() > wrongBefore) {
+          seen.wrong += 1;
+          if (game.thinks !== running) seen.wrongAfter += 1;
         }
         if (game.table.waitingFor !== 'shuffle') return;
         seen.shuffles += 1;
@@ -150,7 +151,7 @@ describe('count checks', () => {
       };
       for (let round = 0; round < 1_000; round++) game.playRound({ ...watch, roundOver });
       expect(seen.wrongAfter).toBe(0);
-      expect(runningCounts.right).toBeLessThan(runningCounts.asked);
+      expect(seen.wrong).toBeGreaterThan(20);
       expect(seen.notZero).toBeGreaterThan(seen.shuffles / 2);
       // At level 3 they come after every hand anyway.
       expect(seen.askedThen).toBe(seen.shuffles);
