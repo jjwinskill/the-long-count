@@ -693,22 +693,42 @@ test('an answer can be flicked or typed, and typing nonsense is not an answer', 
   if (isPhone(page)) {
     const strip = page.getByRole('slider');
     const { x, y, width, height } = (await strip.boundingBox())!;
+    const places = await strip.evaluateHandle((row) => {
+      const seen = [Math.round(row.scrollLeft)];
+      row.addEventListener('scroll', () => seen.push(Math.round(row.scrollLeft)));
+      return seen;
+    });
+    // A finger that pulls the strip two numbers to the right, and lets go.
     const finger = await page.context().newCDPSession(page);
-    // A slow computer can miss the finger altogether. A player would flick again, and so does this.
-    for (let flicks = 0; flicks < 5; flicks++) {
-      await finger.send('Input.synthesizeScrollGesture', {
-        x: x + width / 2,
-        y: y + height / 2,
-        xDistance: 130,
-        yDistance: 0,
-        speed: 600,
-        gestureSourceType: 'touch',
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', by = 0) =>
+      finger.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x: x + width / 2 + by, y: y + height / 2 }],
       });
-      await page.waitForTimeout(1000);
-      if ((await strip.getAttribute('aria-valuenow')) !== '0') break;
+    await touch('touchStart');
+    for (let by = 10; by <= 130; by += 10) {
+      await touch('touchMove', by);
+      await page.waitForTimeout(16);
     }
-    // Two numbers to the right is the one in the middle now, exactly.
-    await expect(strip).toHaveAttribute('aria-valuenow', '-2');
+    await touch('touchEnd');
+    // It goes on by itself for a bit, and then stops with a number exactly in the middle.
+    await expect
+      .poll(async () => [
+        Number(await strip.getAttribute('aria-valuenow')) < 0,
+        await places.jsonValue(),
+      ])
+      .toEqual([true, expect.any(Array)]);
+    await page.waitForTimeout(1000);
+    const now = await strip.evaluate((row) => {
+      const under = [...row.children].find((one) => {
+        const [box, whole] = [one.getBoundingClientRect(), row.getBoundingClientRect()];
+        return Math.abs(box.x + box.width / 2 - whole.x - whole.width / 2) < 2;
+      });
+      return { inTheMiddle: under?.textContent, answer: row.getAttribute('aria-valuetext') };
+    });
+    expect(now.inTheMiddle).toBe(now.answer);
+    // The last bit is easier with a tap.
+    await strip.getByText('−2', { exact: true }).tap();
     await button(page, 'That’s it: −2').tap();
   } else {
     // One Enter too many, meant for the last card, isn't an answer of 0.
