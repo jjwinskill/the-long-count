@@ -138,17 +138,17 @@ Every lesson follows **why, show, try**, for people with very short attention sp
 
 ## Money
 
-| Level | Smallest bet | Minimum cash to enter (start) |
-|---|---|---|
-| 1 and 2 | Matchsticks | None |
-| 3 | $5 | $200 |
-| 4 | $5 | $500 |
-| 5 | $5 | $1,000 |
-| 6 | $25 | $2,000 |
-| 7 | $25 | $5,000 |
-| 8 | $25 | $10,000 |
-| 9 | $50 | $20,000 |
-| 10 | $10,000 | $200,000 |
+| Level | Smallest bet | Minimum cash to enter | Montage pays for a bare pass | Montage pays for top grades |
+|---|---|---|---|---|
+| 1 and 2 | Matchsticks | None | | |
+| 3 | $5 | $200 | $300 | $600 |
+| 4 | $5 | $500 | $500 | $1,000 |
+| 5 | $5 | $1,000 | $1,000 | $2,000 |
+| 6 | $25 | $2,000 | $3,000 | $6,000 |
+| 7 | $25 | $5,000 | $5,000 | $10,000 |
+| 8 | $25 | $10,000 | $10,000 | $20,000 |
+| 9 | $50 | $20,000 | $180,000 | $360,000 |
+| 10 | $10,000 | $200,000 | | |
 
 - **At the table**, wins and losses are real and stay with the player.
 - **After a pass**, a montage covers weeks of play. The grades set how much it pays. A pass always reaches the next minimum, and top grades go well past it.

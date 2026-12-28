@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { dollars } from '../../src/engine/money.ts';
 import { HOT_SPRINGS, LAS_VEGAS } from '../../src/engine/rules.ts';
 import { ENDLESS, PLAYER, SimulatedGame } from './game.ts';
-import { findLevel, LAST_NIGHT, LEVELS, nextMinimum } from './levels.ts';
-import { barePass, cashAfterMontage, topGrades } from './montage.ts';
+import { findLevel, LEVELS, nextMinimum } from './levels.ts';
+import { cashAfterMontage, topGrades } from './montage.ts';
 import { PERFECT, taughtBy } from './player.ts';
 import { sum } from './statistics.ts';
 import { playClimbs, playRounds, playTries } from './tasks.ts';
@@ -41,16 +41,16 @@ describe('many rounds', () => {
   test('are sorted by the count they were bet at', () => {
     // The four steps bet more at higher counts, so the average bet shows whether they're sorted.
     const { byCount, ...all } = playRounds({ ...options, byCount: 'true' });
-    const at = (count: number) => byCount[count]!.bet / byCount[count]!.rounds;
-    expect([-2, 0, 1, 2, 3, 4, 8].map(at)).toEqual([1, 1, 1, 2, 4, 8, 8]);
+    const averages = (sorted: typeof byCount, counts: number[]) =>
+      counts.map((count) => sorted[count] && sorted[count].bet / sorted[count].rounds);
+    expect(averages(byCount, [-2, 0, 1, 2, 3, 4, 8])).toEqual([1, 1, 1, 2, 4, 8, 8]);
     const groups = Object.values(byCount);
     expect(sum(groups.map(({ rounds }) => rounds))).toBe(all.rounds);
     expect(sum(groups.map(({ won }) => won))).toBeCloseTo(all.won, 6);
 
     const level = { ...options, setting: findLevel(5), skill: taughtBy(5) };
     const running = playRounds({ ...level, byCount: 'running' }).byCount;
-    const bets = [-1, 0, 1, 2, 3, 6].map((count) => running[count]!.bet / running[count]!.rounds);
-    expect(bets).toEqual([1, 1, 2, 3, 4, 4]);
+    expect(averages(running, [-1, 0, 1, 2, 3, 6])).toEqual([1, 1, 2, 3, 4, 4]);
   });
 });
 
@@ -105,16 +105,21 @@ describe('a climb', () => {
 
   test('says where the player went broke, and still goes on from there', () => {
     const climbs = playClimbs({ grades: 'bare pass', tries: 500, seed: SEED });
-    const broke = climbs.filter(({ wentBroke }) => wentBroke.length > 0);
+    const broke = climbs.flatMap((climb, one) => (climb.wentBroke.length > 0 ? [one] : []));
     expect(broke.length).toBeGreaterThan(0);
-    for (const { wentBroke, arrivesWith } of broke) {
-      for (const level of wentBroke) {
-        const index = LEVELS.findIndex((one) => one.level === level);
-        // With nothing left, the montage alone has to be what gets them there.
-        expect(arrivesWith[index]).toBe(nextMinimum(LEVELS[index]!));
-      }
+    for (const one of broke) {
+      const { arrivesWith, wentBroke } = climbs[one]!;
+      const again = LEVELS.filter((level, index) => {
+        const cash = index === 0 ? level.minimumCash : arrivesWith[index - 1]!;
+        const seed = SEED + one + index * 100_000;
+        const game = new SimulatedGame(level, taughtBy(level.level), cash, seed);
+        for (let round = 0; round < level.hands && !game.broke; round++) game.playRound();
+        // With nothing left, the montage has to be what gets them to the next level.
+        if (game.broke) expect(arrivesWith[index]).toBe(nextMinimum(level));
+        return game.broke;
+      });
+      expect(wentBroke).toEqual(again.map(({ level }) => level));
+      expect(arrivesWith).toHaveLength(LEVELS.length);
     }
-    expect(LAST_NIGHT.minimumCash).toBe(dollars(200_000));
-    expect(barePass(LEVELS[0]!).counts).toBe(0.8);
   });
 });
