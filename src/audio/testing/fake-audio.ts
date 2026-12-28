@@ -59,6 +59,9 @@ export class FakeAudio {
   /** The browser has no audio at all. */
   none = false;
   state: 'suspended' | 'running' = 'suspended';
+  /** It takes a moment to come back, until `start` says that it's there. */
+  slowToStart = false;
+  readonly #starting: (() => void)[] = [];
   now = 0;
   readonly #gains: { gain: FakeParam; to: unknown }[] = [];
   readonly #names = new WeakMap<object, string>();
@@ -100,6 +103,12 @@ export class FakeAudio {
     this.#coming.get(file)!();
   }
 
+  /** The browser is ready to play again. */
+  start(): void {
+    this.state = 'running';
+    for (const there of this.#starting.splice(0)) there();
+  }
+
   /** The files that were played so far, in order. */
   get files(): string[] {
     return this.played.map(({ file }) => file);
@@ -126,6 +135,7 @@ export class FakeAudio {
         return audio.now;
       },
       resume: () => {
+        if (audio.slowToStart) return new Promise<void>((there) => audio.#starting.push(there));
         audio.state = 'running';
         return Promise.resolve();
       },

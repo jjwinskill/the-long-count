@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { RECORDINGS, SOUNDS } from './recordings.ts';
-import { BEFORE_A_TUNE, BETWEEN_TUNES, HIDDEN, PATIENCE, SAMPLE, type Sound } from './sound.ts';
+import {
+  BEFORE_A_TUNE,
+  BETWEEN_TUNES,
+  HIDDEN,
+  PATIENCE,
+  SAMPLE,
+  SOON,
+  type Sound,
+} from './sound.ts';
 import { FakeAudio, settled } from './testing/fake-audio.ts';
 
 let audio: FakeAudio;
@@ -130,6 +138,44 @@ describe('a sound at the table', () => {
       audio.played.length = 0;
     }
     expect(heard).toEqual([]);
+  });
+
+  test('that’s due while everything is coming back is still heard, but never late', async () => {
+    await begin();
+    /** Comes back from a pause, with a card that lands right away. */
+    const back = async (wait: number, meanwhile: (stop: () => void) => void = () => {}) => {
+      sound.hold('table', true);
+      await pass(1_000);
+      audio.played.length = 0;
+      audio.slowToStart = true;
+      sound.hold('table', false);
+      meanwhile(sound.play('card lands'));
+      await pass(wait);
+      expect(audio.files).toEqual([]);
+      audio.start();
+      await settled();
+      audio.slowToStart = false;
+      return audio.played.length;
+    };
+    expect(await back(SOON / 3)).toBe(1);
+    expect(await back(SOON * 2)).toBe(0);
+    // It can still be cut short before it's there, and after.
+    expect(await back(SOON / 3, (stop) => stop())).toBe(0);
+    let stop = () => {};
+    expect(await back(SOON / 3, (stopIt) => (stop = stopIt))).toBe(1);
+    stop();
+    expect(audio.on).toEqual([]);
+  });
+
+  test('that’s over is forgotten, even when it’s cut short after that', async () => {
+    await begin();
+    const stop = sound.play('card slides');
+    const [slide] = audio.played;
+    slide!.end();
+    stop();
+    sound.hold('table', true);
+    await pass(1_000);
+    expect(slide!.stopped).toBeNull();
   });
 
   test('that comes many times in one moment is one sound', async () => {
@@ -405,8 +451,21 @@ describe('going quiet', () => {
       sound.sample('table');
       await pass(30);
     }
-    expect(audio.files.length).toBeGreaterThan(0);
-    expect(audio.files.length).toBeLessThan(3);
+    const lastStep = audio.now - 0.03;
+    await pass(1_000);
+    expect(audio.files.length).toBeLessThan(4);
+    // However quick it was, there's one at the volume where it was left.
+    expect(audio.played.at(-1)!.at).toBeGreaterThan(lastStep);
+
+    // Unless the settings are gone by then.
+    audio.played.length = 0;
+    for (const kind of ['table', 'table', null] as const) {
+      sound.sample(kind);
+      await settled();
+    }
+    sound.hold('table', false);
+    await pass(1_000);
+    expect(audio.files.length).toBe(1);
   });
 
   test('unmuting in the settings is enough to hear what’s set there', async () => {

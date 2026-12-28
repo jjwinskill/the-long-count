@@ -255,7 +255,9 @@ test('muting does nothing else, however it’s pressed', async ({ page }) => {
   await press(page, button(page, 'Stand'));
   const typed = page.getByRole('textbox', { name: 'Your answer' });
   await expect(typed).toBeFocused();
-  await page.keyboard.press('q');
+  // Held down, it's still one press, and no letter gets through.
+  for (let again = 0; again < 5; again++) await page.keyboard.down('q');
+  await page.keyboard.up('q');
   await expect(button(page, 'Turn the sound on')).toBeVisible();
   await expect(typed).toHaveValue('0');
 });

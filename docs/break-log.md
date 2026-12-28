@@ -1267,6 +1267,16 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** two breaks, one at a time, in `src/audio/sound.ts`, let `play` go ahead whatever was muted or on hold, then also when the audio wasn't running.
 - **Saw:** a list where none was expected, starting with "while it’s muted" and "after it was muted".
 
+### `src/audio/sound.test.ts` a sound at the table > that’s due while everything is coming back is still heard, but never late
+
+- **Broke:** three breaks, one at a time, in `src/audio/sound.ts`, left out whatever comes before the browser is ready again, then played it however late that is, then ignored that it had been cut short in the meantime.
+- **Saw:** no sound where one was expected, then one where none was expected, twice. The first was a real mistake that a reviewer found: back from another tab, the first card landed without a snap.
+
+### `src/audio/sound.test.ts` a sound at the table > that’s over is forgotten, even when it’s cut short after that
+
+- **Broke:** in `src/audio/sound.ts`, let a sound that's over be told to stop.
+- **Saw:** a stop after 0.03 seconds, where none was expected. In a long game without a pause they would have piled up.
+
 ### `src/audio/sound.test.ts` a sound at the table > that comes many times in one moment is one sound
 
 - **Broke:** in `src/audio/sound.ts`, let `play` start a sound however soon after the last one of its kind.
@@ -1349,8 +1359,8 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 ### `src/audio/sound.test.ts` going quiet > moving a volume gives a few chips and not a hail of them
 
-- **Broke:** in `src/audio/sound.ts`, played a chip for every step of the slider.
-- **Saw:** "expected 5 to be less than 3".
+- **Broke:** three breaks, one at a time, in `src/audio/sound.ts`, played a chip for every step of the slider, then none for the last step of a quick move, then one after the settings had closed.
+- **Saw:** "expected 5 to be less than 4". Then the last chip came at 0.06 seconds, where it should have been after 0.27, when the slider stopped. Then two chips where one was expected. The second was a real mistake that a reviewer found.
 
 ### `src/audio/sound.test.ts` going quiet > unmuting in the settings is enough to hear what’s set there
 
@@ -1499,8 +1509,8 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 ### `e2e/sound.spec.ts` muting does nothing else, however it’s pressed
 
-- **Broke:** two breaks, one at a time. In `src/ui/StorySound.tsx`, let a key that's held down count again and again. Then in `src/ui/game/Game.tsx`, let the count check's box have the letter Q.
-- **Saw:** first it failed in both windows, because ten presses had muted it and unmuted it again. Then it failed on desktop, where Q muted nothing. The phone has no keys for that, so it passed.
+- **Broke:** three breaks, one at a time. In `src/ui/StorySound.tsx`, let a key that's held down count again and again. Then in `src/ui/game/Game.tsx`, let the count check's box have the letter Q, then only for as long as it's held down.
+- **Saw:** first it failed in both windows, because ten presses had muted it and unmuted it again. Then it failed on desktop, where Q muted nothing, and then again, with "qqqq" in the box where "0" was expected. That last one was a real mistake that a reviewer found. The phone has no keys for this, so it passed.
 
 ### `e2e/sound.spec.ts` muting it in one tab mutes it in the other
 

@@ -46,6 +46,8 @@ export const PATIENCE = 6_000;
 const BURST = 0.06;
 /** Chips while a volume is being moved don't come any quicker than this. */
 const CHIPS_APART = 0.25;
+/** Coming back from a pause takes a browser about 30 of these. What's due by then isn't late yet. */
+export const SOON = 100;
 /** As quick as something can stop without a click, in seconds. */
 const AT_ONCE = 0.03;
 /** Everything has faded by then, and the browser can stop working on it. */
@@ -102,6 +104,7 @@ export class Sound {
   #small: Promise<unknown> | null = null;
   #sampling: Kind | null = null;
   #sampled: ReturnType<typeof setTimeout> | undefined;
+  #nextChip: ReturnType<typeof setTimeout> | undefined;
   #sleeping: ReturnType<typeof setTimeout> | undefined;
   #place: PlaceName | null = null;
   #room: On<RoomName> | null = null;
@@ -173,7 +176,7 @@ export class Sound {
   play(name: SoundName, { volume = 1, pan = 0 }: How = {}): () => void {
     const ready = SMALL.filter(({ plays, file }) => plays === name && this.#buffers.has(file));
     if (!this.#isHeard || this.#volumes.table === 0 || ready.length === 0) return nothing;
-    if (this.#context?.state !== 'running') return nothing;
+    if (this.#context?.state !== 'running') return this.#playSoon(name, { volume, pan });
     const at = this.#context.currentTime;
     const last = this.#last.get(name);
     if (last && at - last.at < BURST) return nothing;
@@ -191,6 +194,19 @@ export class Sound {
     return () => voice.stop(0.04);
   }
 
+  /** Everything has just come back, and the browser needs a moment. If it needs longer, it's too late. */
+  #playSoon(name: SoundName, how: How): () => void {
+    const due = Date.now();
+    let cut = false;
+    let stop = (): void => void (cut = true);
+    const play = () => {
+      if (cut || this.#context?.state !== 'running' || Date.now() - due > SOON) return;
+      stop = this.play(name, how);
+    };
+    void this.#context?.resume().then(play, nothing);
+    return () => stop();
+  }
+
   /** Crosses over to another place's room and music. Null, or a black screen, is silence. */
   goTo(place: PlaceName | null): void {
     this.#place = place;
@@ -203,6 +219,7 @@ export class Sound {
    */
   sample(kind: Kind | null): void {
     clearTimeout(this.#sampled);
+    clearTimeout(this.#nextChip);
     if (kind) this.#sampled = setTimeout(() => this.sample(null), SAMPLE);
     this.#sampling = kind;
     this.#settle();
@@ -215,9 +232,14 @@ export class Sound {
     await Promise.all([this.#small, this.#context.resume().catch(nothing)]);
     if (this.#sampling !== kind) return;
     if (kind === 'music' && this.#tune && !this.#tune.voice) void this.#playTune(this.#tune);
-    const last = this.#last.get('chip lands');
-    const enough = !last || this.#context.currentTime - last.at >= CHIPS_APART;
-    if (kind === 'table' && enough) this.play('chip lands');
+    if (kind !== 'table') return;
+    // The last one has to come, however quick the player is: it's how loud they left it.
+    const last = this.#last.get('chip lands')?.at ?? -CHIPS_APART;
+    const wait = last + CHIPS_APART - this.#context.currentTime;
+    const chip = () => void this.play('chip lands');
+    clearTimeout(this.#nextChip);
+    if (wait > 0) this.#nextChip = setTimeout(chip, wait * 1000);
+    else chip();
   }
 
   /**
@@ -406,19 +428,22 @@ export class Sound {
       source.loopStart = LEAD;
       source.loopEnd = Math.min(LEAD + loop, buffer.duration);
     }
+    let over = false;
     source.onended = () => {
+      over = true;
       this.#passing.delete(voice);
       ended?.();
     };
     source.start(at, loop === undefined ? 0 : LEAD + from);
     const voice: Voice = {
       stop: (seconds) => {
+        if (over) return;
         const now = context.currentTime;
         // Nobody can hear it go while everything is quiet, and it mustn't come back to do so.
         const heard = this.#isHeard && context.state === 'running';
-        const over = heard ? seconds : AT_ONCE;
-        ramp(gain.gain, 0, now, over / 4);
-        source.stop(now + over);
+        const left = heard ? seconds : AT_ONCE;
+        ramp(gain.gain, 0, now, left / 4);
+        source.stop(now + left);
         if (heard) this.#passing.add(voice);
       },
     };

@@ -179,8 +179,8 @@ function useKeys(
     const { key, target } = event;
     const enter = key === 'Enter' || key === ' ';
     if (event.repeat) {
-      // Holding a key down must never play a second hand.
-      if (enter) event.preventDefault();
+      // Holding a key down must never play a second hand, or type into an answer.
+      if (enter || key.toUpperCase() === HOTKEYS.mute) event.preventDefault();
       return;
     }
     if (paused || event.ctrlKey || event.metaKey || event.altKey) return;
