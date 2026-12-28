@@ -347,6 +347,11 @@ The first group needs no page: a stand-in plays the events back with the same ti
 - **Broke:** in `src/ui/game/sitting.ts`, always judged plays by the count.
 - **Saw:** a hit that the chart asks for was graded wrong.
 
+### `src/ui/game/sitting.test.ts` a bet is judged by whole decks or by half decks, whichever the level goes by
+
+- **Broke:** in `src/ui/game/sitting.ts`, always judged by half decks. The orchestrator's check found that nothing noticed.
+- **Saw:** at level 6, $50 was wrong, where it was expected to be right.
+
 ### `src/ui/game/sitting.test.ts` an aid > on request is there from the moment it is asked for until the next move, and is noted once
 
 - **Broke:** in `src/ui/game/sitting.ts`, didn't put aids away after a move.
@@ -361,6 +366,11 @@ The first group needs no page: a stand-in plays the events back with the same ti
 
 - **Broke:** in `src/ui/game/sitting.ts`, advised by a count of 0.
 - **Saw:** $25, where $100 was expected.
+
+### `src/ui/game/sitting.test.ts` an aid > says when insurance is worth it, by the count of every card so far
+
+- **Broke:** in `src/ui/game/sitting.ts`, advised by a count of 0. The orchestrator's check found that nothing noticed.
+- **Saw:** no insurance advised at a true count of 6, where it was expected.
 
 ### `src/ui/game/sitting.test.ts` an aid > for plays keeps quiet about ordinary hands while only the count-based ones are taught
 
@@ -402,6 +412,11 @@ The first group needs no page: a stand-in plays the events back with the same ti
 - **Broke:** in `src/ui/game/sitting.ts`, started all over when checks were turned back on.
 - **Saw:** a replay from 0, where one from −2 was expected.
 
+### `src/ui/game/sitting.test.ts` every aid on the screen is said too when there is something to decide, and no other is
+
+- **Broke:** in `src/ui/game/sitting.ts`, read out the running count as the true count.
+- **Saw:** "Running count −2. True count −2.", where −1 was expected.
+
 ### `src/ui/game/sitting.test.ts` at the slowest pace every card is said by itself, while the table waits for the next tap
 
 - **Broke:** in `src/ui/game/sitting.ts`, said nothing while the table waits.
@@ -416,6 +431,11 @@ The first group needs no page: a stand-in plays the events back with the same ti
 
 - **Broke:** in `src/ui/game/sitting.ts`, filled the seats from the right.
 - **Saw:** someone in the first seat, where the second was expected.
+
+### `src/ui/game/sitting.test.ts` the other players > never take insurance, whatever the player beside them does
+
+- **Broke:** in `src/ui/game/sitting.ts`, had them take it. The orchestrator's check found that nothing noticed.
+- **Saw:** $12.50 and $25 on insurance beside the player, where nothing was expected.
 
 ### `src/ui/game/spoken.test.ts` what a screen reader says > is every card in the order it lands, and never what is face down
 
@@ -531,6 +551,11 @@ Five times faster than for a player, except where a test moves the clock itself.
 - **Broke:** in `src/ui/game/controls.tsx`, showed a button for an aid that's gone.
 - **Saw:** failed in both windows: four aids on the screen, where none was expected.
 
+### `e2e/play.spec.ts` the settings take effect at once, and nothing moves while they are open
+
+- **Broke:** three breaks, one at a time, in `src/ui/game/Game.tsx`. Ignored the pace that was chosen. Then ignored the count checks that were chosen. Then kept dealing while the settings were open. The orchestrator's check found that nothing noticed any of them.
+- **Saw:** failed in both windows each time. No cards after the bet, where 19 was expected. Then no count check. Then cards that had landed behind the settings.
+
 ### `e2e/play.spec.ts` what each card counts is really drawn on it
 
 - **Broke:** in `src/table/nodes.ts`, never drew the values.
@@ -573,8 +598,8 @@ Five times faster than for a player, except where a test moves the clock itself.
 
 ### `e2e/play.spec.ts` an answer can be flicked or typed, and typing nonsense is not an answer
 
-- **Broke:** three breaks, one at a time. In `src/ui/game/NumberStrip.tsx`, ignored that the strip had moved. Then in `src/ui/game/CountCheck.tsx`, took nonsense for a 0, and took Enter for an answer before anything had been typed. That last one is how it was at first, and a reviewer noticed it.
-- **Saw:** on the phone, the answer was still 0 after the strip had moved. On desktop, no word about it both times, because the check was over.
+- **Broke:** four breaks, one at a time. In `src/ui/game/NumberStrip.tsx`, ignored that the strip had moved, and had the button for one lower go up. Then in `src/ui/game/CountCheck.tsx`, took nonsense for a 0, and took Enter for an answer before anything had been typed. That last one is how it was at first, and a reviewer noticed it.
+- **Saw:** on the phone, the answer was still 0 after the strip had moved, and then −1 where −3 was expected. On desktop, no word about it both times, because the check was over.
 
 ### `e2e/play.spec.ts` decks left are answered in half decks, with the tray in sight
 

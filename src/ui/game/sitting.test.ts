@@ -459,6 +459,33 @@ describe('what goes on the report card', () => {
   });
 });
 
+test('a bet is judged by whole decks or by half decks, whichever the level goes by', () => {
+  // Three hands that come to 0, one to −1 and one to +3. That's a count of 2 with 82 cards left.
+  // Read as one deck it's a true count of 2, which is worth raising for. As one and a half it isn't.
+  const shoe = `${'9 8 8 9 '.repeat(3)} 7 10 7 7 5 6 6 5 10`;
+  const raised = (level: number, chips: number) => {
+    const { sitting, notes, bet, settle } = dealt(shoe, { judging: judgingAt(level) });
+    for (let hand = 0; hand < 5; hand++) {
+      bet();
+      sitting.play('stand');
+      settle();
+    }
+    expect(sitting.view.aids.running).toBe(2);
+    for (let chip = 0; chip < chips; chip++) sitting.addChip(dollars(25));
+    sitting.deal();
+    const { grade } = notes.at(-1) as Extract<Note, { type: 'bet' }>;
+    return [grade.answer / 100, grade.right];
+  };
+  expect([raised(6, 2), raised(6, 1)]).toEqual([
+    [50, true],
+    [25, true],
+  ]);
+  expect([raised(8, 2), raised(8, 1)]).toEqual([
+    [50, false],
+    [25, true],
+  ]);
+});
+
 describe('an aid', () => {
   test('on request is there from the moment it is asked for until the next move, and is noted once', () => {
     const { sitting, notes, bet } = dealt('10 10 2 7 3 5 9', { aids: aids('on request') });
@@ -513,6 +540,30 @@ describe('an aid', () => {
     sitting.play('stand');
     settle();
     expect(sitting.view.aids).toMatchObject({ running: 7, trueCount: 3, bet: dollars(100) });
+  });
+
+  test('says when insurance is worth it, by the count of every card so far', () => {
+    // Nothing but low cards in the first hand: the player draws to 18, and so does the dealer.
+    const low = '2 3 2 4 2 2 3 3 4 5 6';
+    const { sitting, notes, bet, settle } = dealt(`${low} 10 A 9 7`);
+    bet();
+    for (let card = 0; card < 5; card++) {
+      sitting.play('hit');
+      settle();
+    }
+    sitting.play('stand');
+    expect(settle().aids.running).toBe(11);
+    // 11 less the ten and the ace is 9, and with a deck and a half left that's a true count of 6.
+    expect(bet()).toMatchObject({
+      step: 'insurance',
+      aids: { trueCount: 6, insurance: { best: true, eitherIsRight: false } },
+    });
+    expect(sitting.view.says.words).toContain('Advice: insure.');
+    sitting.insure(true);
+    expect(notes.at(-1)).toMatchObject({ type: 'insurance', grade: { right: true } });
+    // In a new shoe it never is.
+    const { aids } = dealt('10 A 9 7').bet();
+    expect(aids.insurance).toEqual({ best: false, eitherIsRight: false });
   });
 
   test('for plays keeps quiet about ordinary hands while only the count-based ones are taught', () => {
@@ -664,6 +715,40 @@ describe('a count check', () => {
   });
 });
 
+test('every aid on the screen is said too when there is something to decide, and no other is', () => {
+  const says = (table: ReturnType<typeof dealt>) => table.sitting.view.says.words;
+  const table = dealt('10 A 9 7');
+  expect(says(table)).toBe(
+    'The dealer shuffles. The count starts again. Place your bet. ' +
+      'Running count 0. True count 0. Advice: bet $25.',
+  );
+  table.bet();
+  expect(says(table)).toContain(
+    'You have 19. Insurance? Running count −2. True count −1. Advice: no insurance.',
+  );
+  table.sitting.insure(false);
+  table.settle();
+  expect(says(table)).toBe(
+    'You have 19. Your turn. Running count −2. True count −1. Advice: stand.',
+  );
+
+  // Both plays where both are right, and nothing but the chart where that's all there is to it.
+  const either = dealt('6 2 6 7');
+  either.bet();
+  expect(says(either)).toContain('Advice: hit or split.');
+  const ordinary = dealt('10 10 9 7', { playsBy: 'count-based plays' });
+  ordinary.bet();
+  expect(says(ordinary)).toContain('Advice: go by the chart.');
+
+  const alone = dealt('10 10 6 10 K', { aids: aids('on request'), cash: dollars(25) });
+  expect(says(alone)).toMatch(/Place your bet\.$/);
+  alone.bet();
+  expect(says(alone)).toMatch(/You have 16\. Your turn\.$/);
+  alone.sitting.play('hit');
+  alone.settle();
+  expect(says(alone)).toBe('You are out of chips.');
+});
+
 test('at the slowest pace every card is said by itself, while the table waits for the next tap', () => {
   const stage = new StandIn('tap');
   const shoe = stackedShoe(2, ranksIn('9 10 6 9 7'));
@@ -724,5 +809,20 @@ describe('the other players', () => {
       event.type === 'played' ? [[event.seat, event.play]] : [],
     );
     expect(plays).toEqual([[1, 'hit']]);
+  });
+
+  test('never take insurance, whatever the player beside them does', () => {
+    const { sitting, events, settle, bet } = dealt('10 9 7 A 6 5 9 7', { others: 2 });
+    expect(bet().step).toBe('insurance');
+    sitting.insure(true);
+    settle();
+    const answers = events.flatMap((event) =>
+      event.type === 'insurance-answered' ? [[event.seat, event.insurance / 100]] : [],
+    );
+    expect(answers).toEqual([
+      [1, 0],
+      [2, 12.5],
+      [3, 0],
+    ]);
   });
 });

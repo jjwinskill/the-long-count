@@ -421,6 +421,31 @@ test('each aid can be always on, on request or gone, on its own', async ({ page 
   await expect(plates).toHaveCount(0);
 });
 
+test('the settings take effect at once, and nothing moves while they are open', async ({
+  page,
+}) => {
+  await sitDown(page, '?others=0&pace=tap&checks=never&seed=78&shoe=10 10 9 7');
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  await expect(cards(page).last()).toContainText('bet $25');
+  await press(page, button(page, 'Settings'));
+  const choose = (group: string, choice: string) =>
+    page.getByRole('radiogroup', { name: group }).getByLabel(choice, { exact: true }).check();
+  await choose('Dealing speed', 'Casino');
+  await choose('Count checks', 'Every hand');
+  // At this speed all four cards would be out by now. But the player can't see the table.
+  const before = await page.locator('.table-words').innerText();
+  await page.waitForTimeout(1500);
+  expect(await page.locator('.table-words').innerText()).toBe(before);
+
+  // Without a single tap, the cards now come by themselves.
+  await press(page, button(page, 'Done'));
+  await expect(cards(page).last()).toContainText('19, to play');
+  // And there's a check after the hand, where there wasn't going to be one.
+  await press(page, button(page, 'Stand'));
+  await expect(question(page)).toHaveText('What’s the running count?');
+});
+
 test('what each card counts is really drawn on it', async ({ page }) => {
   const picture = async (aids: string) => {
     await sitDown(page, `?others=0&pace=full&checks=never&aids=${aids}&shoe=10 10 6 7`);
@@ -727,8 +752,12 @@ test('an answer can be flicked or typed, and typing nonsense is not an answer', 
       return { inTheMiddle: under?.textContent, answer: row.getAttribute('aria-valuetext') };
     });
     expect(now.inTheMiddle).toBe(now.answer);
-    // The last bit is easier with a tap.
+    // The last bit is easier with a tap on a number, or on the buttons beside them.
     await strip.getByText('−2', { exact: true }).tap();
+    await button(page, 'Lower').tap();
+    await expect(strip).toHaveAttribute('aria-valuenow', '-3');
+    await button(page, 'Higher').tap();
+    await expect(strip).toHaveAttribute('aria-valuenow', '-2');
     await button(page, 'That’s it: −2').tap();
   } else {
     // One Enter too many, meant for the last card, isn't an answer of 0.
