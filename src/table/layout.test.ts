@@ -9,7 +9,7 @@ import {
   placeDealer,
   placeSeat,
   RANK_CORNER,
-  ROOMY_HANDS,
+  SHOE_BOX,
   type HandSize,
   type Layout,
 } from './layout.ts';
@@ -58,7 +58,8 @@ function everything(layout: Layout, { dealer, seats }: Mix): Thing[] {
   house.cards.forEach((box, card) => add('dealer', `card ${card}`, box, true));
   add('dealer', 'total', house.total);
   seats.forEach((counts, seat) => {
-    const piles = counts.length > ROOMY_HANDS ? 2 : 3;
+    // After a split, each hand has one pile. A single hand can have three.
+    const piles = counts.length > 1 ? 1 : 3;
     const sizes = counts.map((cards): HandSize => ({ cards, piles }));
     const { hands, insurance } = placeSeat(layout, seat, sizes);
     hands.forEach((place, hand) => {
@@ -124,12 +125,14 @@ function problems(find: (layout: Layout, mix: Mix) => string[]): string[] {
 
 /** What stands on the table all the time. */
 function furniture({ tray, rack, shoe, cutCard }: Layout): Box[] {
-  const card = { w: shoe.card, h: shoe.card * CARD_HEIGHT };
+  const { at, angle, card } = shoe;
+  const { w, above, below } = SHOE_BOX;
+  const middle = turn({ x: 0, y: ((below - above) / 2) * card }, angle);
   return [
     boxOf(tray),
     boxOf(rack),
-    { ...shoe.at, angle: shoe.angle, ...card },
-    { ...cutCard, ...card },
+    { x: at.x + middle.x, y: at.y + middle.y, w: w * card, h: (above + below) * card, angle },
+    { ...cutCard, w: card, h: card * CARD_HEIGHT },
   ];
 }
 

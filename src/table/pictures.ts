@@ -6,6 +6,7 @@ import { blank, fade, fill, line, type Pen } from './draw/canvas.ts';
 import { drawBack, drawFace } from './draw/card.ts';
 import { CHIP_THICKNESS, drawChip } from './draw/chip.ts';
 import { drawCardShadow, drawChipShadow, drawPool } from './draw/soft.ts';
+import { drawShoeFront } from './draw/shoe.ts';
 import { drawTray } from './draw/tray.ts';
 import { CARD_HEIGHT, type Layout } from './layout.ts';
 
@@ -21,6 +22,8 @@ export interface Pictures {
   cardShadow: Texture;
   chipShadow: Texture;
   pool: Texture;
+  /** The front of the shoe with a card in it, and where that goes. */
+  shoeFront: { texture: Texture; x: number; y: number; width: number; height: number };
   tray: { behind: Texture; before: Texture; edges: Texture; top: Texture };
   destroy(): void;
 }
@@ -45,6 +48,8 @@ export function drawPictures(layout: Layout, decks: Rules['decks'], sharpness: n
     Math.ceil(chipSize * (1 + CHIP_THICKNESS)),
   );
   const tray = drawTray(layout, decks, sharpness);
+  const front = drawShoeFront(layout, sharpness);
+  const shoeFront = { ...front, texture: smooth(front.picture) };
   const byName = new Map(faces.map((card, index) => [nameOf(card), cards[index]!]));
   const singles = {
     cardShadow: smooth(drawCardShadow(14)),
@@ -66,11 +71,16 @@ export function drawPictures(layout: Layout, decks: Rules['decks'], sharpness: n
     cutCard: cards[faces.length + 1]!,
     chip: (chip) => chips[CHIPS.indexOf(chip)]!,
     ...singles,
+    shoeFront,
     tray: trayTextures,
     destroy() {
       for (const texture of [...cards, ...chips]) texture.destroy(false);
       for (const source of sheets) source.destroy();
-      for (const texture of [...Object.values(singles), ...Object.values(trayTextures)]) {
+      for (const texture of [
+        ...Object.values(singles),
+        ...Object.values(trayTextures),
+        shoeFront.texture,
+      ]) {
         texture.destroy(true);
       }
     },

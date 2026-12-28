@@ -35,6 +35,8 @@ export function nodeFor({ type }: Look, kit: Kit): Node {
     case 'deck':
     case 'packet':
       return new DeckNode(kit);
+    case 'next-card':
+      return new NextCardNode(kit);
     case 'cut-card':
       return new CutCardNode(kit);
     case 'light':
@@ -217,7 +219,10 @@ class TrayNode implements Node {
   }
 }
 
-/** Cards lying on each other, seen from above, so only a little of their thickness shows. */
+/**
+ * Cards lying on each other. They're seen from a little in front, like the chips, so more of them
+ * stand higher.
+ */
 class DeckNode implements Node {
   readonly container = new Container();
   readonly #kit: Kit;
@@ -231,7 +236,7 @@ class DeckNode implements Node {
   update(thing: Thing): void {
     const { look, size, angle, alpha } = thing;
     if (look.type !== 'deck' && look.type !== 'packet') return;
-    const layers = 2 + Math.ceil(look.cards / 18);
+    const layers = 1 + Math.ceil(look.cards / CARDS_IN_A_LAYER);
     if (layers !== this.#layers) {
       this.#layers = layers;
       for (const card of this.container.children.slice(1)) card.destroy();
@@ -240,20 +245,43 @@ class DeckNode implements Node {
       }
     }
     const tint = lit(this.#kit, thing);
+    const shaded = lit(this.#kit, { ...thing, dim: 0.25 });
     const { x, y } = castShadow(this.#kit, thing);
+    const tall = layers * LAYER;
     this.container.alpha = alpha;
     this.container.children.forEach((child, index) => {
       child.angle = angle;
       if (index === 0) {
         child.setSize(size * CARD_SHADOW, size * CARD_HEIGHT * CARD_SHADOW);
-        child.position.set(x * 1.6, y * 1.6);
+        child.position.set(x * (1 + tall * 9), y * (1 + tall * 9));
         child.alpha = 0.8;
         return;
       }
       child.setSize(size, size * CARD_HEIGHT);
-      child.position.set(0, -(index - 1) * size * 0.018);
-      child.tint = tint;
+      child.position.set(0, -(index - 1) * size * LAYER);
+      // Every other one a little darker, so that the edges look like many cards and not one block.
+      child.tint = index % 2 === 0 || index === layers ? tint : shaded;
     });
+  }
+}
+
+const CARDS_IN_A_LAYER = 6;
+/** How much each layer adds to the height, in card widths. */
+const LAYER = 0.0135;
+
+class NextCardNode implements Node {
+  readonly container = new Container();
+
+  constructor({ layout, pictures }: Kit) {
+    // It's drawn turned already, together with the front of the box it's in.
+    const { texture, x, y, width, height } = pictures.shoeFront;
+    const sprite = new Sprite({ texture, x: x - layout.shoe.at.x, y: y - layout.shoe.at.y });
+    sprite.setSize(width, height);
+    this.container.addChild(sprite);
+  }
+
+  update({ alpha }: Thing): void {
+    this.container.alpha = alpha;
   }
 }
 
@@ -289,14 +317,15 @@ class LightNode implements Node {
   readonly #pool: Sprite;
 
   constructor({ pictures }: Kit) {
+    // Light on green cloth is green. A warmer color here would look like mist over it.
     this.#pool = new Sprite({ texture: pictures.pool, anchor: 0.5, blendMode: 'add' });
     this.container.addChild(this.#pool);
   }
 
   update({ look, size, alpha }: Thing): void {
     if (look.type !== 'light') return;
-    const spread = Math.min(size, look.h) * 0.85;
+    const spread = Math.min(size, look.h) * 1.1;
     this.#pool.setSize(size + spread, look.h + spread);
-    this.#pool.alpha = alpha * 0.6;
+    this.#pool.alpha = alpha * 0.62;
   }
 }

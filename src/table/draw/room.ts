@@ -221,11 +221,6 @@ function drawFelt(pen: Pen, layout: Layout, random: RandomSource, dot: number): 
       dark: 0.17,
     });
     pen.fillRect(0, 0, width, height);
-    // The lamp hangs over the middle, so the rail throws its shadow outward and only a thin dark
-    // line is left where the cloth is tucked under the wood.
-    for (let step = 1; step <= 16; step++) {
-      line(pen, 'rgba(0, 8, 3, 0.055)', rail * 2.6 * (step / 16) ** 1.8, () => trace(pen, edge));
-    }
   });
   const brass = fade(
     pen,
@@ -259,7 +254,7 @@ function drawPrint(
   const pays = rules.blackjackPays === '3-to-2' ? '3 TO 2' : '6 TO 5';
   curved(ink, `BLACKJACK PAYS ${pays}`, layout, print.y, print.size, color, print.size * 0.13);
   const soft = rules.dealerHitsSoft17
-    ? 'Dealer must draw to 16 and hit soft 17'
+    ? 'Dealer must hit soft 17'
     : 'Dealer must draw to 16 and stand on all 17s';
   curved(ink, soft, layout, print.smallY, print.small, color, print.small * 0.05);
   drawInsuranceLine(ink, layout, color);
@@ -289,12 +284,12 @@ function drawPrint(
 function drawInsuranceLine(ink: Pen, layout: Layout, color: string): void {
   const { print, width } = layout;
   const size = print.small * 1.06;
-  const y = print.smallY + print.small * 2.5;
+  const y = print.smallY + print.small * 2.7;
   curved(ink, 'INSURANCE PAYS 2 TO 1', layout, y, size, color, size * 0.3);
-  for (const off of [-size * 1.05, size * 0.75]) {
+  for (const off of [-size * 1.35, size * 1]) {
     line(ink, color, size * 0.075, () => {
       for (let step = 0; step <= 40; step++) {
-        const x = width / 2 + (step / 20 - 1) * print.width * 0.56;
+        const x = width / 2 + (step / 20 - 1) * print.line;
         const at = y + off + sagAt(layout, x);
         if (step === 0) ink.moveTo(x, at);
         else ink.lineTo(x, at);

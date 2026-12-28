@@ -28,7 +28,7 @@ const AT_FULL_SPEED: Readonly<Record<TableEvent['type'], Beat>> = {
   'insurance-answered': { wait: 0, move: 260, rest: 60 },
   'insurance-settled': { wait: 100, move: 300, rest: 60 },
   settled: { wait: 60, move: 320, rest: 60 },
-  'round-over': { wait: 1300, move: 700, rest: 200 },
+  'round-over': { wait: 1300, move: 1150, rest: 150 },
   'bet-placed': { wait: 0, move: 260, rest: 40 },
   'round-started': { wait: 0, move: 0, rest: 200 },
   shuffled: { wait: 200, move: 2400, rest: 200 },

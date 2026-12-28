@@ -11,11 +11,10 @@ export function brightness({ width, height, name }: Layout, x: number, y: number
   return Math.max(0.3, 1 - 0.42 * away * away);
 }
 
-/** The lamp's color at a brightness: warm where it's bright, and duller toward the dark. */
-export function lampColor(bright: number): [red: number, green: number, blue: number] {
-  return [
-    Math.round(255 * Math.min(1, bright * 1.01)),
-    Math.round(255 * bright * 0.985),
-    Math.round(255 * bright * (0.9 + 0.05 * bright)),
-  ];
+/** The lamp's color at a brightness from 0 to 1: warm, and more so toward the dark. */
+export function lampColor(brightness: number): [red: number, green: number, blue: number] {
+  const bright = Math.min(1, Math.max(0, brightness));
+  const share = (most: number, less: number) =>
+    Math.round(most * bright * (1 - less * (1 - bright)));
+  return [share(255, 0), share(251, 0.08), share(240, 0.25)];
 }

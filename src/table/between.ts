@@ -32,13 +32,13 @@ export function between(change: Change, part: number, stage: Stage): Thing[] {
 function moved({ before, after, event }: Change, part: number, stage: Stage): Thing[] {
   const things: Thing[] = [];
   const leaving = [...before.values()].filter(({ key }) => !after.has(key));
-  const cardsLeaving = leaving.filter(({ look }) => look.type === 'card').length;
-  let cardsGone = 0;
+  const sweep = sweeping(leaving, part);
   for (const thing of leaving) {
-    // The dealer sweeps the cards up one after another, not all at once.
-    const own = thing.look.type === 'card' ? share(part, cardsGone++, cardsLeaving) : part;
-    const gone = leave(thing, own, event, stage);
-    if (gone) things.push(gone);
+    const gone =
+      thing.look.type === 'card'
+        ? sweepUp(thing, sweep.hands.get(thing.hand)!, event, stage)
+        : leave(thing, part, event, stage);
+    things.push(gone);
   }
   for (const thing of after.values()) {
     const old = before.get(thing.key);
@@ -46,10 +46,14 @@ function moved({ before, after, event }: Change, part: number, stage: Stage): Th
       things.push(enter(thing, part, stage));
       continue;
     }
-    things.push(move(old, thing, part, event));
+    things.push(
+      thing.look.type === 'tray' && old.look.type === 'tray'
+        ? { ...thing, look: fillTray(old.look.cards, thing.look.cards, event, part, sweep.done) }
+        : move(old, thing, part, event),
+    );
     if (thing.look.type === 'chips' && old.look.type === 'chips') {
       const more = thing.look.amount - old.look.amount;
-      if (more > 0) things.push(addChips(thing, more, part, stage));
+      if (more > 0) things.push(addChips(thing, more, part, event, stage));
     }
   }
   if (event.type === 'burned') things.push(burnCard(part, stage));
@@ -57,25 +61,75 @@ function moved({ before, after, event }: Change, part: number, stage: Stage): Th
   return things;
 }
 
+/** One hand on its way to the discard tray. */
+interface Sweep {
+  /** How far along this hand is, from 0 to 1. */
+  part: number;
+  /** Where its cards are squared up into a packet. */
+  packet: Point & { angle: number };
+}
+
+/** The dealer clears the players' hands one after another, and then the dealer's own. */
+function sweeping(leaving: readonly Thing[], part: number) {
+  const byHand = Map.groupBy(
+    leaving.filter(({ look }) => look.type === 'card'),
+    ({ hand }) => hand,
+  );
+  const dealer = byHand.get('dealer');
+  if (dealer && byHand.delete('dealer')) byHand.set('dealer', dealer);
+  const hands = new Map<string, Sweep>();
+  let done = 0;
+  for (const [hand, cards] of byHand) {
+    const own = share(part, hands.size, byHand.size);
+    const { angle } = cards[0]!;
+    const packet = {
+      x: middle(cards.map(({ x }) => x)),
+      y: middle(cards.map(({ y }) => y)),
+      angle,
+    };
+    hands.set(hand, { part: own, packet });
+    if (own > 0.97) done += cards.length;
+  }
+  return { hands, done };
+}
+
+function sweepUp(thing: Thing, sweep: Sweep, event: TableEvent, stage: Stage): Thing {
+  const { part, packet } = sweep;
+  const tray = topOfTray(stage, event.type === 'round-over' ? event.discards : 0);
+  const squared = approach(thing, { ...packet, size: thing.size }, easing(part / 0.35));
+  return {
+    ...thing,
+    ...approach(squared, { ...tray, angle: 0 }, easing((part - 0.22) / 0.78)),
+    dim: thing.dim * (1 - easing(part / 0.4)),
+    faceUp: thing.faceUp * (1 - easing((part - 0.05) / 0.4)),
+    lift: arc(part) * 0.22,
+    alpha: part > 0.97 ? 0 : 1,
+    z: 600 + thing.z,
+  };
+}
+
+/** How many cards are in the tray: each hand counts from the moment it gets there. */
+function fillTray(from: number, to: number, event: TableEvent, part: number, swept: number): Look {
+  if (event.type === 'shuffled') return { type: 'tray', cards: to };
+  if (event.type === 'round-over') return { type: 'tray', cards: Math.min(to, from + swept) };
+  return { type: 'tray', cards: part > 0.96 ? to : from };
+}
+
 function move(old: Thing, thing: Thing, part: number, event: TableEvent): Thing {
   const at = slowing(part);
   const turning = old.faceUp !== thing.faceUp;
   const changed = old.look !== thing.look && part >= changesAt(event);
-  let look: Look = turning || changed ? thing.look : old.look;
-  if (old.look.type === 'tray' && thing.look.type === 'tray') {
-    const cards = mix(old.look.cards, thing.look.cards, easing((part - 0.35) / 0.6));
-    look = { type: 'tray', cards: event.type === 'shuffled' ? 0 : cards };
-  }
+  const look = turning || changed ? thing.look : old.look;
   const peeking = event.type === 'dealer-checked' && old.look.type === 'card' && !old.look.card;
-  const lift = turning ? arc(part) * 0.7 : peeking ? arc(part) * 0.5 : 0;
-  const inHand = event.type === 'shuffled' && thing.look.type === 'deck' && part < 0.97;
+  const lift = turning ? arc(part) * 0.7 : peeking ? arc(part) * 0.3 : 0;
+  const inHand = event.type === 'shuffled' && thing.key === 'deck' && part < 0.97;
   return {
     ...thing,
     look,
     alpha: inHand ? 0 : thing.alpha,
     x: mix(old.x, thing.x, at),
-    y: mix(old.y, thing.y, at) - (peeking ? arc(part) * thing.size * 0.1 : 0),
-    angle: mix(old.angle, thing.angle, at) - (peeking ? arc(part) * 5 : 0),
+    y: mix(old.y, thing.y, at) - (peeking ? arc(part) * thing.size * 0.05 : 0),
+    angle: mix(old.angle, thing.angle, at) - (peeking ? arc(part) * 2 : 0),
     size: mix(old.size, thing.size, at),
     dim: mix(old.dim, thing.dim, at),
     faceUp: mix(old.faceUp, thing.faceUp, easing(part)),
@@ -108,59 +162,60 @@ function enter(thing: Thing, part: number, stage: Stage): Thing {
     case 'cut-card':
       return slide(thing, { ...shoe.at, angle: shoe.angle }, slowing(part));
     case 'chips': {
-      const from = thing.key.startsWith('won') ? middleOf(rack) : thing.edge!;
-      return { ...slide(thing, from, slowing(part)), lift: arc(part) * 0.6, z: 700 };
+      const { edge } = thing.owner!;
+      const at = thing.key.startsWith('won')
+        ? around(middleOf(rack), thing, thing, slowing(part))
+        : slide(thing, edge, slowing(part));
+      return { ...thing, ...at, alpha: easing(part / 0.2), lift: arc(part) * 0.6, z: 700 };
     }
     case 'deck':
+    case 'next-card':
       return { ...thing, alpha: part < 0.97 ? 0 : 1 };
     default:
       return { ...thing, alpha: easing((part - 0.5) / 0.5) };
   }
 }
 
-function leave(thing: Thing, part: number, event: TableEvent, stage: Stage): Thing | null {
-  const { layout } = stage;
-  switch (thing.look.type) {
-    case 'card': {
-      const at = easing(part);
-      const to = topOfTray(stage, event.type === 'round-over' ? event.discards : 0);
-      return {
-        ...thing,
-        x: mix(thing.x, to.x, at),
-        y: mix(thing.y, to.y, at),
-        angle: mix(thing.angle, 0, at),
-        size: mix(thing.size, to.size, at),
-        dim: mix(thing.dim, 0, at),
-        faceUp: thing.faceUp * (1 - easing((part - 0.1) / 0.5)),
-        lift: arc(part) * 0.8,
-        alpha: part > 0.96 ? 0 : 1,
-        z: 600 + thing.z,
-      };
-    }
-    case 'chips': {
-      const lost =
-        (event.type === 'settled' || event.type === 'insurance-settled') && event.net < 0;
-      const to = lost ? middleOf(layout.rack) : thing.edge!;
-      return {
-        ...thing,
-        x: mix(thing.x, to.x, easing(part)),
-        y: mix(thing.y, to.y, easing(part)),
-        lift: arc(part) * 0.5,
-        alpha: 1 - easing((part - 0.75) / 0.25),
-        z: 700,
-      };
-    }
-    default:
-      return { ...thing, alpha: 1 - easing(part / 0.35) };
-  }
+function leave(thing: Thing, part: number, event: TableEvent, { layout }: Stage): Thing {
+  if (thing.look.type !== 'chips') return { ...thing, alpha: 1 - easing(part / 0.35) };
+  const lost = (event.type === 'settled' || event.type === 'insurance-settled') && event.net < 0;
+  const at = easing(part);
+  const { edge } = thing.owner!;
+  return {
+    ...thing,
+    ...(lost
+      ? around(middleOf(layout.rack), thing, thing, 1 - at)
+      : { x: mix(thing.x, edge.x, at), y: mix(thing.y, edge.y, at) }),
+    lift: arc(part) * 0.5,
+    alpha: 1 - easing((part - 0.7) / 0.3),
+    z: 700,
+  };
 }
 
-/** More chips for a pile that's already there. */
-function addChips(pile: Thing, amount: number, part: number, stage: Stage): Thing {
+/** More chips for a pile that's already there, from the dealer or from its owner. */
+function addChips(
+  pile: Thing,
+  amount: number,
+  part: number,
+  event: TableEvent,
+  stage: Stage,
+): Thing {
   const { height } = pile.look as Extract<Look, { type: 'chips' }>;
-  const more: Thing = { ...pile, key: `${pile.key}-more`, look: { type: 'chips', amount, height } };
+  const look: Look = { type: 'chips', amount, height };
+  const key = event.type === 'settled' ? `won-${pile.key}` : `${pile.key}-more`;
   // The pile itself takes over halfway, just as these arrive.
-  return { ...enter(more, Math.min(1, part * 2), stage), alpha: part < 0.5 ? 1 : 0 };
+  const more = enter({ ...pile, key, look }, Math.min(1, part * 2), stage);
+  return { ...more, alpha: part < 0.5 ? more.alpha : 0 };
+}
+
+/** Partway from the dealer's chips to a pile, past the seat instead of over its cards. */
+function around(from: Point, to: Point, { owner }: Thing, at: number): Point {
+  const { way } = owner!;
+  const bend = { x: way.x * 2 - (from.x + to.x) / 2, y: way.y * 2 - (from.y + to.y) / 2 };
+  return {
+    x: mix(mix(from.x, bend.x, at), mix(bend.x, to.x, at), at),
+    y: mix(mix(from.y, bend.y, at), mix(bend.y, to.y, at), at),
+  };
 }
 
 function burnCard(part: number, stage: Stage): Thing {
@@ -187,17 +242,18 @@ function shuffling(before: Scene, part: number, stage: Stage): Thing[] {
   const { layout } = stage;
   const { shoe, dealer } = layout;
   const from = topOfTray(stage, 0);
-  const cards = 26 * stage.decks;
-  const packet = (key: string, at: Point & { angle: number; size: number }, z: number): Thing => ({
+  const half = 26 * stage.decks;
+  const whole = half * 2;
+  const packet = (key: string, cards: number, at: Placed, z: number): Thing => ({
     ...blank(key, { type: 'packet', cards }, z),
     ...at,
   });
   if ([...before.keys()].some((key) => key.startsWith('card-'))) {
     const at = easing(part);
-    return [packet('packet-0', approach({ ...from, angle: 0 }, shoeEnd(shoe), at), 800)];
+    return [packet('packet-0', whole, approach({ ...from, angle: 0 }, shoeEnd(shoe), at), 800)];
   }
 
-  const middle = {
+  const spot = {
     x: dealer.space.x + dealer.space.w / 2,
     y: dealer.space.y + dealer.card * 0.8,
     angle: 0,
@@ -219,10 +275,11 @@ function shuffling(before: Scene, part: number, stage: Stage): Thing[] {
     [-1, 1].map((side) =>
       packet(
         `packet-${side}`,
+        half,
         {
-          ...middle,
-          x: middle.x + side * apart * middle.size * 0.62,
-          y: middle.y + ripple * side * 1.5,
+          ...spot,
+          x: spot.x + side * apart * spot.size * 0.62,
+          y: spot.y + ripple * side * 1.5,
           angle: side * apart * 7,
         },
         800 + side,
@@ -230,7 +287,7 @@ function shuffling(before: Scene, part: number, stage: Stage): Thing[] {
     );
   if (part < bringing) {
     const at = easing(part / bringing);
-    return [notice, packet('packet-0', approach({ ...from, angle: 0 }, middle, at), 800)];
+    return [notice, packet('packet-0', whole, approach({ ...from, angle: 0 }, spot, at), 800)];
   }
   if (part < mixing) {
     const riffles = 2;
@@ -241,7 +298,7 @@ function shuffling(before: Scene, part: number, stage: Stage): Thing[] {
     return [notice, ...halves(apart, ripple)];
   }
   const at = easing((part - mixing) / (putting - mixing));
-  return [notice, packet('packet-0', approach(middle, shoeEnd(shoe), at), 800)];
+  return [notice, packet('packet-0', whole, approach(spot, shoeEnd(shoe), at), 800)];
 }
 
 function noticeSize({ text }: Layout): { w: number; h: number } {
@@ -288,8 +345,9 @@ function isStill(old: Thing, thing: Thing): boolean {
 }
 
 function blank(key: string, look: Look, z: number): Thing {
-  const still = { x: 0, y: 0, angle: 0, size: 0, alpha: 1, dim: 0, lift: 0, faceUp: 0, edge: null };
-  return { key, look, z, ...still };
+  const still = { x: 0, y: 0, angle: 0, size: 0, alpha: 1, dim: 0, lift: 0, faceUp: 0 };
+  const nobody = { hand: '', owner: null };
+  return { key, look, z, ...still, ...nobody };
 }
 
 function slide(thing: Thing, from: Point & { angle?: number }, at: number): Thing {
@@ -323,9 +381,13 @@ function middleOf({ x, y, w, h }: { x: number; y: number; w: number; h: number }
 
 /** One of `count` that start one after another and finish together with the rest. */
 function share(part: number, index: number, count: number): number {
-  const each = 0.55;
+  const each = 0.42;
   const start = count > 1 ? (index / (count - 1)) * (1 - each) : 0;
   return clamp((part - start) / each);
+}
+
+function middle(places: readonly number[]): number {
+  return places.reduce((sum, place) => sum + place, 0) / places.length;
 }
 
 function mix(from: number, to: number, at: number): number {

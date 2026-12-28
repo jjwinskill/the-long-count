@@ -2,7 +2,7 @@ import type { Card } from '../engine/card.ts';
 import type { Cents } from '../engine/money.ts';
 import type { Rules } from '../engine/rules.ts';
 import { corners, type Box, type Point } from './geometry.ts';
-import { placeDealer, placeSeat, ROOMY_HANDS, type Layout } from './layout.ts';
+import { placeDealer, placeSeat, type Layout } from './layout.ts';
 import type { Shown, ShownHand } from './shown.ts';
 import { betText, dealerText, handText } from './words.ts';
 
@@ -17,6 +17,8 @@ export type Look =
   | { type: 'tray'; cards: number }
   /** One or two decks, face down where they're dealt from. */
   | { type: 'deck'; cards: number }
+  /** The next card, at the mouth of the box that more decks are dealt from. */
+  | { type: 'next-card' }
   | { type: 'cut-card' }
   /** Part of the shoe in the dealer's hands, while it's being shuffled. */
   | { type: 'packet'; cards: number }
@@ -36,19 +38,22 @@ export interface Thing {
   /** A higher one lies on top. */
   z: number;
   alpha: number;
-  /** From 0 to 1, for a hand that's out of the round. */
+  /** Above 0 for a hand that's out of the round, and below 0 with more light on it. */
   dim: number;
   /** How far it's off the table, from 0 to 1. */
   lift: number;
   /** For a card: 0 is face down, 1 is face up, and it's on its edge halfway. */
   faceUp: number;
-  /** For chips: where their owner sits. */
-  edge: Point | null;
+  /** For cards: whose hand they're in. The dealer clears one hand after another. */
+  hand: string;
+  /** For chips: where their owner sits, and the way from there to the dealer. */
+  owner: { edge: Point; way: Point } | null;
 }
 
 export type Scene = ReadonlyMap<string, Thing>;
 
-const DIMMED = 0.35;
+const DIMMED = 0.3;
+const LIT = -0.3;
 
 /** Four decks are too many to hold, so they're dealt from a box. */
 export function inABox(decks: Rules['decks']): boolean {
@@ -59,58 +64,59 @@ export function inABox(decks: Rules['decks']): boolean {
 export function sceneOf(shown: Shown, layout: Layout, decks: Rules['decks']): Scene {
   const scene = new Map<string, Thing>();
   const add = (key: string, look: Look, at: Point & Partial<Thing>, size: number, z: number) => {
-    const { x, y, angle = 0, dim = 0, edge = null } = at;
+    const { x, y, angle = 0, dim = 0, hand = '', owner = null } = at;
     const faceUp = look.type === 'card' && look.card ? 1 : 0;
-    scene.set(key, { key, look, x, y, angle, size, z, alpha: 1, dim, lift: 0, faceUp, edge });
+    const still = { alpha: 1, lift: 0, faceUp };
+    scene.set(key, { key, look, x, y, angle, size, z, dim, hand, owner, ...still });
   };
   const label = (key: string, text: string, tone: Tone, { w, h, ...at }: Box) => {
     if (text) add(key, { type: 'label', text, tone, w, h }, at, w, 500);
   };
 
   add('tray', { type: 'tray', cards: shown.discards }, layout.tray, layout.tray.w, 0);
-  if (!inABox(decks) && shown.cardsLeft > 0) {
+  if (shown.cardsLeft > 0) {
     const { at, angle, card } = layout.shoe;
-    add('deck', { type: 'deck', cards: shown.cardsLeft }, { ...at, angle }, card, 1);
+    const look: Look = inABox(decks)
+      ? { type: 'next-card' }
+      : { type: 'deck', cards: shown.cardsLeft };
+    add('deck', look, { ...at, angle }, card, 1);
   }
   if (shown.cutCardOut) {
     add('cut-card', { type: 'cut-card' }, layout.cutCard, layout.shoe.card, 1);
   }
 
   const house = placeDealer(layout, shown.dealer.length);
-  shown.dealer.forEach(({ key, card }, index) => {
-    add(
-      `card-${key}`,
-      { type: 'card', card },
-      house.cards[index]!,
-      house.cards[index]!.w,
-      100 + index,
-    );
+  shown.dealer.forEach(({ key, card }, order) => {
+    const box = house.cards[order]!;
+    const at = { ...box, hand: 'dealer' };
+    add(`card-${key}`, { type: 'card', card }, at, box.w, 100 + order);
   });
   label('total-dealer', dealerText(shown.dealer), 'total', house.total);
 
   shown.seats.forEach((seat, index) => {
     if (!seat) return;
     const { hands } = seat;
-    const roomy = hands.length <= ROOMY_HANDS;
+    const roomy = hands.length === 1;
     const piles = hands.map((hand) => pilesFor(hand, roomy));
     const sizes = hands.map(({ cards }, hand) => ({
       cards: Math.max(1, cards.length),
       piles: piles[hand]!.length,
     }));
     const place = placeSeat(layout, index, sizes);
-    const { edge } = place;
+    const owner = { edge: place.edge, way: place.way };
 
     hands.forEach((hand, at) => {
       const { cards, total, money, chip, pileHeight, piles: spots } = place.hands[at]!;
       const out = hand.result === 'bust' || hand.result === 'lose';
-      const dim = out ? DIMMED : 0;
       const itsTurn = shown.turn?.seat === index && shown.turn.hand === at;
+      const dim = out ? DIMMED : itsTurn ? LIT : 0;
       hand.cards.forEach(({ key, card }, order) => {
         const box = cards[order]!;
-        add(`card-${key}`, { type: 'card', card }, { ...box, dim }, box.w, 100 + order);
+        const spot = { ...box, dim, hand: String(hand.key) };
+        add(`card-${key}`, { type: 'card', card }, spot, box.w, 100 + order);
       });
       piles[at]!.forEach(({ name, amount }, pile) => {
-        const spot = { ...spots[pile]!, edge };
+        const spot = { ...spots[pile]!, owner };
         add(
           `${name}-${hand.key}`,
           { type: 'chips', amount, height: pileHeight },
@@ -129,8 +135,8 @@ export function sceneOf(shown: Shown, layout: Layout, decks: Rules['decks']): Sc
 
     if (seat.insurance > 0) {
       const { chips, chip, money } = place.insurance;
-      const look: Look = { type: 'chips', amount: seat.insurance, height: chip * 1.35 };
-      add(`insurance-${index}`, look, { ...chips, edge }, chip, 50);
+      const look: Look = { type: 'chips', amount: seat.insurance, height: chip * 1.3 };
+      add(`insurance-${index}`, look, { ...chips, owner }, chip, 50);
       const text = betText({ ...hands[0]!, bet: seat.insurance, result: null });
       label(`insured-${index}`, `Insurance ${text}`, 'money', money);
     }
@@ -138,17 +144,16 @@ export function sceneOf(shown: Shown, layout: Layout, decks: Rules['decks']): Sc
   return scene;
 }
 
-/** The bet, what was added to it, and what it won. A lost bet has gone to the dealer. */
+/**
+ * The bet, what was added to it, and what it won. A lost bet has gone to the dealer. After a split
+ * there's no room beside a bet, so everything goes on top of it.
+ */
 function pilesFor(hand: ShownHand, roomy: boolean): { name: string; amount: Cents }[] {
   const { bet, doubled, result, net } = hand;
   if (result === 'bust' || result === 'lose') return [];
-  const piles =
-    doubled && roomy
-      ? [
-          { name: 'bet', amount: bet / 2 },
-          { name: 'added', amount: bet / 2 },
-        ]
-      : [{ name: 'bet', amount: bet }];
+  if (!roomy) return [{ name: 'bet', amount: bet + net }];
+  const piles = [{ name: 'bet', amount: doubled ? bet / 2 : bet }];
+  if (doubled) piles.push({ name: 'added', amount: bet / 2 });
   if (net > 0) piles.push({ name: 'won', amount: net });
   return piles;
 }

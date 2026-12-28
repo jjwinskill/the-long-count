@@ -18,10 +18,10 @@ const STYLES: ReadonlyMap<number, Style> = new Map([
   [dollars(25), style('#1f7a4b', '#f3ead6', '25')],
   [dollars(100), style('#26242a', '#e6dcc4', '100')],
   [dollars(500), style('#6b3a8e', '#f0dca2', '500')],
-  [dollars(1_000), style('#d8962c', '#5b2410', '1K', '#3a1606')],
-  [dollars(5_000), style('#8a4a2b', '#8fc7d8', '5K')],
-  [dollars(25_000), style('#1f6f86', '#f2c14e', '25K')],
-  [dollars(100_000), style('#e4c56a', '#7d1720', '100K', '#4a0d12')],
+  [dollars(1_000), style('#d8962c', '#5b2410', '1000', '#3a1606')],
+  [dollars(5_000), style('#8a4a2b', '#8fc7d8', '5000')],
+  [dollars(25_000), style('#1f6f86', '#f2c14e', '25000')],
+  [dollars(100_000), style('#e4c56a', '#7d1720', '100000', '#4a0d12')],
 ]);
 
 function style(body: string, spots: string, text: string, ink = '#fff6e0'): Style {
@@ -103,7 +103,7 @@ export function drawChip(pen: Pen, chip: Chip, size: number): void {
     pen.fillStyle = look.ink;
     pen.textAlign = 'center';
     pen.textBaseline = 'middle';
-    const tall = size * [0, 0.5, 0.44, 0.35, 0.29][look.text.length]!;
+    const tall = size * [0, 0.5, 0.44, 0.35, 0.28, 0.23, 0.19][look.text.length]!;
     pen.font = font(LABELS, tall);
     pen.fillText(look.text, x, y + tall * 0.04);
   });

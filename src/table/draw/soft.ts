@@ -34,14 +34,14 @@ export function drawChipShadow(): HTMLCanvasElement {
   return picture;
 }
 
-/** A pool of warm light, laid over the felt behind the hand that has to decide. */
+/** A pool of light, laid over the felt behind the hand that has to decide. */
 export function drawPool(): HTMLCanvasElement {
   const size = 160;
   const { picture, pen } = blank(size, size);
   pen.fillStyle = glow(pen, size / 2, size / 2, size / 2, [
-    [0, 'rgba(255, 226, 150, 0.75)'],
-    [0.5, 'rgba(255, 214, 130, 0.36)'],
-    [1, 'rgba(255, 200, 110, 0)'],
+    [0, 'rgba(96, 150, 96, 0.8)'],
+    [0.5, 'rgba(80, 130, 82, 0.42)'],
+    [1, 'rgba(60, 100, 64, 0)'],
   ]);
   pen.fillRect(0, 0, size, size);
   return picture;

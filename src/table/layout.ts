@@ -13,7 +13,10 @@ export const RANK_CORNER = { x: 0.04, y: 0.04, w: 0.39, h: 0.37 };
 const NEXT_CARD = 0.469;
 const NEXT_ROW = 0.44;
 /** With room to spare, rows are this far apart, so that the suit under each rank shows too. */
-const ROOMY_ROW = 0.67;
+const ROOMY_ROW = 0.66;
+
+/** How big the box for four and six decks is, in card widths. Its front is at the shoe's place. */
+export const SHOE_BOX = { w: 1.4, above: 1.6, below: 0.62 };
 
 export interface SeatPlace {
   /** The middle of the space this seat has to itself, turned to face the dealer. */
@@ -21,8 +24,9 @@ export interface SeatPlace {
   /** The widest a card gets with one hand, and after a split. */
   card: number;
   splitCard: number;
-  /** The widest a chip gets. */
+  /** How wide a chip is with one hand, and after a split. */
   chip: number;
+  splitChip: number;
 }
 
 /** Everything about one of the two layouts. All in its own pixels, scaled to fit the window. */
@@ -45,8 +49,19 @@ export interface Layout {
   /** The dealer's chips. */
   rack: Area;
   text: { total: number; money: number; gap: number };
-  /** What the felt says: the size of its letters, and how far down the middle of each line is. */
-  print: { size: number; y: number; small: number; smallY: number; width: number; sag: number };
+  /**
+   * What the felt says: the size of its letters, how far down the middle of each line is, how much
+   * the lines hang down toward the middle, and how far the insurance line reaches to each side.
+   */
+  print: {
+    size: number;
+    y: number;
+    small: number;
+    smallY: number;
+    width: number;
+    sag: number;
+    line: number;
+  };
   /**
    * Kept free for the controls, which are built on top of the table. No card, chip or number is
    * ever under one of these, whatever has been dealt.
@@ -57,19 +72,25 @@ export interface Layout {
 }
 
 const PHONE_SEATS: readonly SeatPlace[] = [
-  seat({ x: 701, y: 109.5, w: 123, h: 197, angle: -9 }, 45, 32, 21),
-  seat({ x: 586.5, y: 220, w: 123, h: 205, angle: -5 }, 45, 32, 21),
-  seat({ x: 422, y: 235, w: 188, h: 251, angle: 0 }, 62, 45, 26),
+  seat({ x: 701, y: 108.8, w: 123, h: 197, angle: -9 }, 45, 32, 24, 18),
+  seat({ x: 586.5, y: 220, w: 123, h: 205, angle: -5 }, 45, 32, 24, 18),
+  seat({ x: 422, y: 235, w: 188, h: 251, angle: 0 }, 62, 45, 32, 24),
 ];
 
 const DESKTOP_SEATS: readonly SeatPlace[] = [
-  seat({ x: 1196, y: 250, w: 202, h: 296, angle: -14 }, 82, 55, 38),
-  seat({ x: 1015, y: 463, w: 207, h: 346, angle: -7 }, 82, 55, 38),
-  seat({ x: 720, y: 460, w: 340, h: 508, angle: 0 }, 112, 82, 46),
+  seat({ x: 1196, y: 250, w: 202, h: 296, angle: -14 }, 82, 55, 46, 32),
+  seat({ x: 1015, y: 463, w: 207, h: 346, angle: -7 }, 82, 55, 46, 32),
+  seat({ x: 720, y: 460, w: 340, h: 508, angle: 0 }, 112, 82, 58, 44),
 ];
 
-function seat(space: Box, card: number, splitCard: number, chip: number): SeatPlace {
-  return { space, card, splitCard, chip };
+function seat(
+  space: Box,
+  card: number,
+  splitCard: number,
+  chip: number,
+  splitChip: number,
+): SeatPlace {
+  return { space, card, splitCard, chip, splitChip };
 }
 
 /** The other side of the table is the same, seen in a mirror. */
@@ -91,11 +112,11 @@ export const PHONE: Layout = {
   seats: bothSides(844, PHONE_SEATS),
   dealer: { space: { x: 334, y: 18.5, w: 176, h: 84 }, card: 50 },
   tray: { x: 227, y: 2, w: 78, h: 104 },
-  shoe: { at: { x: 598, y: 31 }, card: 42, angle: 16 },
-  cutCard: { x: 540, y: 42, angle: 7 },
+  shoe: { at: { x: 590, y: 31 }, card: 42, angle: 6 },
+  cutCard: { x: 534, y: 44, angle: 4 },
   rack: { x: 330, y: -8, w: 184, h: 20 },
   text: { total: 12, money: 11.5, gap: 2.4 },
-  print: { size: 13, y: 129, small: 8.5, smallY: 148, width: 330, sag: 15 },
+  print: { size: 13, y: 129, small: 8.5, smallY: 148, width: 330, sag: 15, line: 226 },
   keptFree: {
     plays: [
       { x: 666, y: 300, w: 178, h: 90 },
@@ -121,12 +142,12 @@ export const DESKTOP: Layout = {
   rail: 44,
   seats: bothSides(1440, DESKTOP_SEATS),
   dealer: { space: { x: 566, y: 49, w: 308, h: 150 }, card: 90 },
-  tray: { x: 378, y: 10, w: 124, h: 204 },
-  shoe: { at: { x: 1010, y: 76 }, card: 76, angle: 16 },
-  cutCard: { x: 921, y: 98, angle: 7 },
+  tray: { x: 382, y: 10, w: 124, h: 204 },
+  shoe: { at: { x: 1018, y: 74 }, card: 76, angle: 6 },
+  cutCard: { x: 916, y: 100, angle: 4 },
   rack: { x: 555, y: -10, w: 330, h: 46 },
   text: { total: 17, money: 16, gap: 5 },
-  print: { size: 25, y: 254, small: 15.5, smallY: 292, width: 640, sag: 32 },
+  print: { size: 25, y: 254, small: 15.5, smallY: 292, width: 640, sag: 32, line: 352 },
   keptFree: {
     plays: [{ x: 956, y: 790, w: 484, h: 110 }],
     levers: [{ x: 0, y: 790, w: 484, h: 110 }],
@@ -205,12 +226,11 @@ export interface SeatHands {
   insurance: { chips: Point; chip: number; money: Box };
   /** The printed circle, where the first bet goes. */
   circle: Point;
-  /** Where this player's own chips come from and go to: over the rail. */
+  /** Where this player's own chips come from and go to: just inside the rail. */
   edge: Point;
+  /** Beside this seat, where the dealer's arm would come past, so that chips don't cross cards. */
+  way: Point;
 }
-
-/** With more hands than this at a seat, what was added to a bet goes on the same pile. */
-export const ROOMY_HANDS = 2;
 
 /** Places everything at a seat. */
 export function placeSeat(layout: Layout, index: number, sizes: readonly HandSize[]): SeatHands {
@@ -219,21 +239,23 @@ export function placeSeat(layout: Layout, index: number, sizes: readonly HandSiz
   const { text } = layout;
   const gap = place.splitCard * 0.06;
   const column = (space.w + gap) / Math.max(1, sizes.length);
-  const mostPiles = sizes.length > ROOMY_HANDS ? 2 : 3;
-  const chip = Math.min(place.chip, (column - gap) / mostPiles / 1.06);
-  const pileHeight = place.chip * 1.3;
+  const split = sizes.length > 1;
+  const chip = split ? Math.min(place.splitChip, column - gap) : place.chip;
+  // After a split, each hand has one pile, and what it wins goes on top.
+  const pileHeight = chip * 1.28;
 
   // From the bottom up: what the bet is, the chips, the total, and then the cards.
   const moneyY = space.h / 2 - text.money * 0.65;
-  const chipsY = moneyY - text.money * 0.65 - text.gap - place.chip / 2;
   // Piles stand straight up even where the seat is turned, so they need a little more room.
-  const tilt = Math.abs(Math.sin((space.angle * Math.PI) / 180)) * chip * 1.5;
-  const pileTop = chipsY + place.chip / 2 - pileHeight - tilt;
+  const slant = Math.abs(Math.sin((space.angle * Math.PI) / 180));
+  const chipsY =
+    moneyY - text.money * 0.65 - text.gap - place.chip * (0.5 + slant * (split ? 0 : 1));
+  const pileTop = chipsY + place.chip / 2 - pileHeight - slant * chip * 1.5;
   const totalY = pileTop - text.gap - text.total * 0.7;
   const cardsBottom = totalY - text.total * 0.7 - text.gap;
-  const cardsHeight = cardsBottom + space.h / 2;
+  const cardsHeight = cardsBottom + space.h / 2 - text.gap * 0.6;
 
-  const roomy = sizes.length > 1 ? place.splitCard : place.card;
+  const roomy = sizes.length > 2 ? place.splitCard : place.card;
   const cardWidth = Math.min(
     ...sizes.map(({ cards }) => biggestCard(cards, column - gap, cardsHeight, roomy)),
   );
@@ -264,13 +286,14 @@ export function placeSeat(layout: Layout, index: number, sizes: readonly HandSiz
       money: at(middle, moneyY, moneyWidth, text.money * 1.3),
       chip,
       pileHeight,
-      piles: Array.from({ length: piles }, (_, pile) =>
-        at(middle + (pile - (piles - 1) / 2) * chip * 1.06, chipsY + (place.chip - chip) / 2, 0, 0),
-      ),
+      // The bet stays where it is. What's added to it and what it wins go to either side.
+      piles: [0, 1, -1]
+        .slice(0, piles)
+        .map((side) => at(middle + side * chip * 1.06, chipsY + (place.chip - chip) / 2, 0, 0)),
     };
   });
 
-  const insuranceChip = place.chip * 0.75;
+  const insuranceChip = place.chip * 0.7;
   const insuranceWidth = Math.min(text.money * 7.4, space.w - insuranceChip - text.gap * 4);
   const insuranceY = cardsBottom - cardWidth * CARD_HEIGHT - text.gap * 2 - insuranceChip / 2;
   return {
@@ -281,7 +304,8 @@ export function placeSeat(layout: Layout, index: number, sizes: readonly HandSiz
       money: at(insuranceChip / 2 + text.gap * 2, insuranceY, insuranceWidth, text.money * 1.3),
     },
     circle: at(0, chipsY, 0, 0),
-    edge: at(0, space.h / 2 + layout.rail * 2.5, 0, 0),
+    edge: at(0, space.h / 2 + layout.rail * 0.8, 0, 0),
+    way: at((index < 2 ? -1 : 1) * (space.w / 2 + text.gap), 0, 0, 0),
   };
 }
 
@@ -327,12 +351,12 @@ function biggestCard(count: number, width: number, height: number, most: number)
 /** The middle of each card, from the middle of the bottom edge of the hand. */
 function fanOut(count: number, across: number, card: number, gap: number): Point[] {
   const rows = Math.ceil(count / across);
-  const widest = Math.min(count, across);
   const height = card * CARD_HEIGHT;
   return Array.from({ length: count }, (_, index) => {
     const row = Math.floor(index / across);
+    const inThisRow = Math.min(across, count - row * across);
     return {
-      x: ((index % across) - (widest - 1) / 2) * card * NEXT_CARD,
+      x: ((index % across) - (inThisRow - 1) / 2) * card * NEXT_CARD,
       y: -height / 2 - (rows - 1 - row) * card * gap,
     };
   });
