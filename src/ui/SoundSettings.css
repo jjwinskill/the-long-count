@@ -50,6 +50,15 @@
   border-radius: 6px;
 }
 
+.sound-settings a {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  color: #f2d48a;
+}
+
 /* The slider is tall enough for a thumb, and its ring would reach into the name above it. */
 .sound-volume input:focus-visible {
   outline-offset: -9px;

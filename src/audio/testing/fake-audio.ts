@@ -56,6 +56,8 @@ export class FakeAudio {
   readonly slow = new Set<string>();
   readonly #coming = new Map<string, () => void>();
   opened = 0;
+  /** The browser has no audio at all. */
+  none = false;
   state: 'suspended' | 'running' = 'suspended';
   now = 0;
   readonly #gains: { gain: FakeParam; to: unknown }[] = [];
@@ -67,6 +69,7 @@ export class FakeAudio {
     return new Sound({
       openContext: () => {
         this.opened += 1;
+        if (this.none) throw new DOMException('No audio device', 'NotSupportedError');
         return this.#context() as unknown as AudioContext;
       },
       fetchFile: (file) => {

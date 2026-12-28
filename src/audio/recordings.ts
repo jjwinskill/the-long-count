@@ -52,10 +52,10 @@ export const RECORDINGS: readonly Recording[] = [
 
   // The tunes. A place with more than one plays them in turn.
   { file: 'music-kitchen', tune: 'double bass' },
-  { file: 'music-club', tune: 'piano' },
-  { file: 'music-reno', tune: 'quintet' },
-  { file: 'music-strip', tune: 'late quintet' },
-  { file: 'music-calloways', tune: 'last number' },
+  { file: 'music-club', tune: 'swing piano' },
+  { file: 'music-reno', tune: 'slow piano' },
+  { file: 'music-strip', tune: 'late piano' },
+  { file: 'music-calloways', tune: 'last piano' },
 ];
 
 /** When each sound at the table is heard, for the list at `?sounds`, and how loud it is. */
@@ -84,10 +84,10 @@ export type RoomName = keyof typeof ROOMS;
 
 export const TUNES = {
   'double bass': { when: 'The title, Earl’s kitchen, and the drive out of town', volume: 0.14 },
-  piano: { when: 'The club in Hot Springs', volume: 0.12 },
-  quintet: { when: 'The casino in Reno', volume: 0.115 },
-  'late quintet': { when: 'The Las Vegas Strip', volume: 0.115 },
-  'last number': { when: 'Calloway’s casino', volume: 0.13 },
+  'swing piano': { when: 'The club in Hot Springs', volume: 0.12 },
+  'slow piano': { when: 'The casino in Reno', volume: 0.115 },
+  'late piano': { when: 'The Las Vegas Strip', volume: 0.115 },
+  'last piano': { when: 'Calloway’s casino', volume: 0.13 },
 } as const satisfies Record<string, { when: string; volume: number }>;
 export type TuneName = keyof typeof TUNES;
 
@@ -98,12 +98,12 @@ export type TuneName = keyof typeof TUNES;
 export const PLACES = {
   kitchen: { room: 'kitchen', tune: 'double bass' },
   kitchenInApril: { room: 'kitchen', tune: 'double bass' },
-  club: { room: 'club', tune: 'piano' },
+  club: { room: 'club', tune: 'swing piano' },
   alley: { room: 'street', tune: null },
-  reno: { room: 'reno', tune: 'quintet' },
-  strip: { room: 'street', tune: 'late quintet' },
-  stripCasino: { room: 'casino', tune: 'late quintet' },
-  calloways: { room: 'calloways', tune: 'last number' },
+  reno: { room: 'reno', tune: 'slow piano' },
+  strip: { room: 'street', tune: 'late piano' },
+  stripCasino: { room: 'casino', tune: 'late piano' },
+  calloways: { room: 'calloways', tune: 'last piano' },
   road: { room: 'road', tune: 'double bass' },
   // A black screen is silent, so that whatever happens there is left to the imagination.
   dark: { room: null, tune: null },

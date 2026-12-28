@@ -83,6 +83,8 @@ export class Sound {
   readonly #last = new Map<SoundName, string>();
   #volumes: Volumes;
   #context: AudioContext | null = null;
+  /** This browser has no audio to give. */
+  #hasNone = false;
   #main: GainNode | null = null;
   #gains: Record<Kind, GainNode> | null = null;
   /** The player has tapped or pressed something. */
@@ -199,7 +201,8 @@ export class Sound {
     ended: () => void = nothing,
   ): Promise<(() => void) | null> {
     this.#open();
-    void this.#context!.resume().catch(nothing);
+    if (!this.#context) return null;
+    void this.#context.resume().catch(nothing);
     const buffer = await this.#buffer(recording.file);
     if (!buffer) return null;
     const kind = kindOf(recording);
@@ -254,7 +257,15 @@ export class Sound {
       this.#loadSmall();
       return;
     }
-    const context = this.#options.openContext();
+    if (this.#hasNone) return;
+    let context: AudioContext;
+    try {
+      context = this.#options.openContext();
+    } catch {
+      // A browser without any audio, or a computer with none to offer. Asking again won't help.
+      this.#hasNone = true;
+      return;
+    }
     this.#context = context;
     this.#main = context.createGain();
     this.#main.connect(context.destination);

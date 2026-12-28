@@ -205,6 +205,11 @@ test('the volumes are set by keyboard or finger, and remembered', async ({ page 
   await room.focus();
   await page.keyboard.press('ArrowRight');
   await expect(room).toHaveAttribute('aria-valuetext', '8 of 10');
+  // The licenses want people to be able to find out who made it all.
+  await expect(page.getByRole('link', { name: 'Who made these sounds' })).toHaveAttribute(
+    'href',
+    '?sounds',
+  );
   await screenshot(page, info, 'sound-settings');
   await page.getByRole('checkbox', { name: 'Mute everything' }).check();
   await press(page, button(page, 'Done'));

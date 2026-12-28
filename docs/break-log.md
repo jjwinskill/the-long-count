@@ -1252,6 +1252,11 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** in `src/audio/sound.ts`, fetched everything even when muted, by dropping `&& !this.#volumes.muted` from `#settle`.
 - **Saw:** the 34 small files where none were expected.
 
+### `src/audio/sound.test.ts` a browser with no audio at all is silent, and isn’t asked again
+
+- **Broke:** in `src/audio/sound.ts`, opened the audio without allowing for a refusal.
+- **Saw:** "NotSupportedError: No audio device", on the first tap.
+
 ### `src/audio/sound.test.ts` a sound at the table > is never the same recording twice in a row, or quite the same speed
 
 - **Broke:** in `src/audio/sound.ts`, picked from all the recordings, and not only from the others.
@@ -1449,8 +1454,8 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 ### `e2e/sound.spec.ts` the volumes are set by keyboard or finger, and remembered
 
-- **Broke:** in `src/ui/SoundSettings.tsx`, let every slider set the table's volume.
-- **Saw:** failed in both windows: the music still said "7 of 10" where "Off" was expected.
+- **Broke:** two breaks, one at a time, in `src/ui/SoundSettings.tsx`. Let every slider set the table's volume, then sent the link for the credits somewhere else.
+- **Saw:** failed in both windows each time. First the music still said "7 of 10" where "Off" was expected. Then the link led to "?", where "?sounds" was expected.
 
 ### `e2e/sound.spec.ts` a browser that keeps nothing still plays, and still mutes
 

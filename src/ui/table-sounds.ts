@@ -28,20 +28,21 @@ export function playTable(
   let inTheAir: (() => void)[] = [];
 
   const moment = () => {
-    const [last] = landed.flatMap(landing).slice(-1);
-    if (landed.length > 0) {
+    const [leaving, here] = [started, landed];
+    started = [];
+    landed = [];
+    const [last] = here.flatMap(landing).slice(-1);
+    if (here.length > 0) {
       for (const stop of inTheAir) stop();
       inTheAir = [];
     }
     if (last) sound.play(last.sound, last);
     // Something that has landed already was never seen to move.
-    const moving = started.filter((event) => !landed.includes(event)).slice(-1);
+    const moving = leaving.filter((event) => !here.includes(event)).slice(-1);
     for (const event of moving) {
       const sounds = setOff(event, screen.pace);
       inTheAir.push(...sounds.map((one) => sound.play(one.sound, one)));
     }
-    started = [];
-    landed = [];
   };
   const soon = () => {
     // Everything that happens before the browser gets around to this is the same moment.

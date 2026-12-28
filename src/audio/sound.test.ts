@@ -79,6 +79,19 @@ describe('before and after the first tap', () => {
   });
 });
 
+test('a browser with no audio at all is silent, and isn’t asked again', async () => {
+  audio.none = true;
+  await begin();
+  sound.goTo('reno');
+  sound.wake();
+  sound.sample('table');
+  sound.play('card lands');
+  await pass(BEFORE_A_TUNE);
+  expect(await sound.listenTo(RECORDINGS[0]!)).toBeNull();
+  expect(audio.opened).toBe(1);
+  expect(audio.files).toEqual([]);
+});
+
 describe('a sound at the table', () => {
   test('is never the same recording twice in a row, or quite the same speed', async () => {
     await begin();
