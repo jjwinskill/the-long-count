@@ -103,10 +103,12 @@ async function press(page: Page, target: Locator): Promise<void> {
   else await target.click();
 }
 
-/** The first tap. The small sounds are all there once the room is heard, because it waits for them. */
-async function wakeUp(page: Page, target = button(page, /^Add \$25/)): Promise<void> {
-  await press(page, target);
+/** The first tap, on a chip. The small sounds are all there once the room is heard, because it waits for them. */
+async function wakeUp(page: Page): Promise<void> {
+  await press(page, button(page, /^Add \$25/));
   await expect.poll(() => heard(page)).toContainEqual(expect.stringMatching(/^room/));
+  // The chip from this very tap may still be in the air.
+  await expect(page.getByRole('list', { name: 'On the table' })).toContainText('$25');
 }
 
 /** One player who stands on 19, and a dealer who turns over 16, draws a ten and busts. */

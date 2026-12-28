@@ -62,9 +62,16 @@
   }
 }
 
-.around-phone .menu,
 .around-phone .chips {
   justify-content: end;
+}
+
+.around-phone .menu {
+  align-items: end;
+}
+
+.around-phone .menu > * {
+  width: 100%;
 }
 
 /* On a phone the plays are in two places, so the ring goes around each. */
