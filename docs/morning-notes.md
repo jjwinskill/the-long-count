@@ -8,7 +8,9 @@ For the owner, 2026-12-28. The orchestrator writes this. Current state is the st
 
 **What to look for:** whether it feels like a real table, whether you can read every card on your phone, and whether the discard tray (the glass box on the left) looks like something you could judge by eye. Nobody has tried it on a real phone or in Safari yet.
 
-**Waiting on you:** "Carry on with the build." starts sessions 6 (controls) and 9 (story scenes) side by side. While you're connected through Remote Control, the app only starts a session in answer to a message from you.
+**Building now:** sessions 6 (controls and count checks, so you can play) and 9 (story scenes and the characters), side by side.
+
+**Waiting on you:** nothing to keep these two going. While you're connected through Remote Control, the app only starts a session in answer to a message from you, so the ones after them will need another "Carry on with the build."
 
 **Two things to decide**, whenever you like. Nothing waits for them before session 8:
 

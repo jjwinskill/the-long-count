@@ -17,11 +17,11 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 4 | Simulator and the game's numbers | 3 | done | [#6](https://github.com/jjwinskill/the-long-count/pull/6) |
 | | **Phase 1: prototype** | | | |
 | 5 | The table | 2 | done | [#5](https://github.com/jjwinskill/the-long-count/pull/5) |
-| 6 | Controls and count checks | 3, 5 | waiting | |
+| 6 | Controls and count checks | 3, 5 | building | |
 | 7 | Heat | 4, 6 | waiting | |
 | | **Phase 2: Hot Springs and Free Play** | | | |
 | 8 | Levels, money and saving | 4, 6 | waiting | |
-| 9 | Story scenes and art kit | 1 | waiting | |
+| 9 | Story scenes and art kit | 1 | building | |
 | 10 | Levels 1 and 2 | 8, 9 | waiting | |
 | 11 | Levels 3 to 5 | 10 | waiting | |
 | 12 | Free Play and settings | 7, 8 | waiting | |
