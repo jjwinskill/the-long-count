@@ -716,6 +716,8 @@ test('decks left are answered in half decks, with the tray in sight', async ({ p
   // 99 cards are two decks. There are no cards to go through, so the way on is there at once.
   const verdict = 'It’s 2, and you said 1½. The tray holds hardly any cards yet.';
   await expectVerdict(page, verdict);
+  // On a phone it comes where the last tap was, so one without a pause wouldn't count.
+  await page.waitForTimeout(300);
   await press(page, button(page, 'Next hand'));
   await expect(button(page, /^Same bet/)).toBeVisible();
 });

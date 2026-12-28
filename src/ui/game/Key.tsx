@@ -68,9 +68,8 @@ export function Key(props: KeyProps) {
       onClick={(event) => {
         // Holding a button only explains it. The click comes right after letting go.
         if (performance.now() - held.current < HOLD) return;
-        if (careful && isStray(event)) return;
         if (off) tell(whyNot || null);
-        else onPress();
+        else if (!careful || !isStray(event)) onPress();
       }}
       onPointerDown={({ pointerType }) => {
         held.current = -Infinity;
