@@ -24,6 +24,7 @@ The second line downloads the browser the browser tests use, and is needed once.
 | `npm run prove` | Breaks the core code that changed since `main`, and fails if a test caught nothing |
 | `npm run prove:all` | The same for all core code. Run it at the end of each phase |
 | `npm run format` | Fixes the formatting |
+| `npm run simulate` | Lists the simulator's studies. Add a name, such as `npm run simulate last-night`, to run one |
 | `node e2e/smoothness.ts` | Measures how smoothly the table deals, in a real Chrome window. Needs Google Chrome, and takes about a minute |
 
 The same three run on every pull request. Each merge to `main` runs `check` again and updates [the test version](https://jjwinskill.github.io/the-long-count/).
@@ -120,6 +121,37 @@ const check = gradeTrueCount(answer, now, cardsLeft(table), 0);
 **Saving in the middle of a hand:** the table is ahead of the screen, so a count that follows the screen is behind the table. Save the events that haven't been shown yet along with both, or save a second count that has followed all of them. A count that missed events can't be put right.
 
 **Without events**, as in the simulator, add `hiLoValue` for each card from `table.shoe` as it leaves. Leave out the burn card, and the face-down card until it's turned over. If the shoe is shuffled in the middle of a round, start again from the cards on the table.
+
+## Using the simulator
+
+It plays the real engine with the real chart, count, bets and grades, millions of hands a second. What it has found is in [simulation-results.md](research/simulation-results.md).
+
+```ts
+// Someone at level 6 who never divides, 60 hands, with the game's own grades.
+const level = findLevel(6);
+const skill: Skill = { ...taughtBy(6), divides: 'never' };
+const { watch, grades } = gradeAll(6);
+const game = new SimulatedGame(level, skill, level.minimumCash, seed);
+for (let hand = 0; hand < level.hands && !game.broke; hand++) game.playRound(watch);
+```
+
+| To | Use |
+|---|---|
+| Set how good a player is, one skill at a time | `Skill` in `player.ts`: which plays, which bets, how many cards it misses, and how it divides. `PERFECT` has them all, and `taughtBy(level)` has what's been taught by then |
+| Bet some other way | Any `BetTable`. `FLAT`, `always(8)` and `waitFor(3, 8)` make the common ones |
+| Seat other players | `others`, from 0 to 4. The player is always in the middle |
+| Look on as a hand is played | The `watch` you hand to `playRound`. It's called just before each bet, play and insurance answer, while `game.running` is the right count and `game.thinks` is the player's |
+| Follow events, for heat | Set `game.events` to a list |
+| Ask a new question | A file in `studies/` and a line in `studies.ts`, with a seed number no other study has. `Bench` spreads the work over the processor cores |
+| Put new results on the page | Add the study's two markers to the page, then run it with `--write` |
+
+- **The same seed always gives the same game**, on any computer and any number of cores. Two players with one seed are dealt the same shoes in the same order.
+- **Fix the seeds before the first run**, and never change them because a number looks wrong. If you run a study again with others, report both.
+- **After a change that moves the numbers**, such as a new bet table, run the studies it touches with `--write`. Then write the small version down again, which `npm run check` compares:
+
+```bash
+node tools/simulator/cli.ts all --small > tools/simulator/small-results.md
+```
 
 ## Using the table on the screen
 

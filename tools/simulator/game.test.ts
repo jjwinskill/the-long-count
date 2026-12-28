@@ -1,0 +1,325 @@
+import { describe, expect, test } from 'vitest';
+import { betForCount, TRUE_COUNT_BETS } from '../../src/counting/bets.ts';
+import { follow, newCount } from '../../src/counting/count.ts';
+import { trueCount } from '../../src/counting/true-count.ts';
+import { gradePlay } from '../../src/counting/grade.ts';
+import { decksOf } from '../../src/engine/card.ts';
+import { dollars } from '../../src/engine/money.ts';
+import { HOT_SPRINGS, LAS_VEGAS, RENO } from '../../src/engine/rules.ts';
+import { seededRandom } from '../../src/engine/shuffle.ts';
+import { ENDLESS, isBroke, PLAYER, SimulatedGame, shuffleTop, type Watch } from './game.ts';
+import { gradeAll, gradesOf } from './grades.ts';
+import { findLevel } from './levels.ts';
+import { always, FLAT, PERFECT, taughtBy, waitFor, type Skill } from './player.ts';
+import type { BetTable } from '../../src/counting/bets.ts';
+import type { TableEvent } from '../../src/engine/events.ts';
+
+const SEED = 1964;
+
+describe('a simulated player', () => {
+  test('knows the same count as the game does, even when the shoe runs out in mid-round', () => {
+    // One deck dealt to the last card at a full table, so it often runs out.
+    const rules = { ...HOT_SPRINGS, dealtBeforeShuffle: 1 };
+    const setting = { rules, smallestBet: dollars(5), others: 4 };
+    const game = new SimulatedGame(setting, PERFECT, ENDLESS, SEED);
+    game.events = [];
+    const count = newCount();
+    let ranOut = 0;
+    let checked = 0;
+    let wrong = 0;
+    const check = () => {
+      for (const event of game.events!.splice(0)) {
+        if (event.type === 'shuffled' && event.faceUp.length > 0) ranOut += 1;
+        follow(count, event);
+      }
+      checked += 1;
+      const cardsLeft = game.table.shoe.length - game.table.next;
+      if (game.running !== count.running || game.thinks !== count.running) wrong += 1;
+      if (cardsLeft !== count.cardsLeft) wrong += 1;
+    };
+    for (let round = 0; round < 3_000; round++) {
+      game.playRound({ bet: check, insurance: check, play: check });
+    }
+    expect(wrong).toBe(0);
+    expect(checked).toBeGreaterThan(5_000);
+    expect(ranOut).toBeGreaterThan(300);
+  });
+
+  test('who does everything right is graded right every time, at every level', () => {
+    for (const level of [3, 4, 5, 6, 7, 8, 9]) {
+      const { runningCounts, trueCounts, bets, plays, insurance } = report(level, {});
+      const all = [runningCounts, trueCounts, bets, plays, insurance];
+      expect([level, ...all.map(({ asked, right }) => asked - right)]).toEqual([
+        level,
+        ...all.map(() => 0),
+      ]);
+      expect(Math.min(plays.asked, runningCounts.asked, insurance.asked)).toBeGreaterThan(60);
+      expect(bets.asked).toBe(level < 5 ? 0 : 3_000);
+      expect(trueCounts.asked > 0).toBe(level >= 6);
+    }
+  });
+
+  test('who lacks one skill loses marks for that one and no other', () => {
+    const lost = (level: number, missing: Partial<Skill>) => {
+      const lines = Object.entries(report(level, missing));
+      return lines.flatMap(([name, { asked, right }]) => (right < asked ? [name] : []));
+    };
+    expect(lost(9, { bets: FLAT })).toEqual(['bets']);
+    expect(lost(9, { plays: 'chart' })).toEqual(['plays', 'insurance']);
+    // Everything that needs a true count.
+    expect(lost(9, { divides: 'never' })).toEqual(['trueCounts', 'bets', 'plays', 'insurance']);
+    expect(lost(9, { misses: 0.02 })).toEqual([
+      'runningCounts',
+      'trueCounts',
+      'bets',
+      'plays',
+      'insurance',
+    ]);
+    // At level 5 it's the running count that's bet by, so not dividing costs nothing.
+    expect(lost(5, { divides: 'never' })).toEqual([]);
+  });
+
+  test('misses as many cards as it was told to', () => {
+    // Each card has the same chance of being missed, so on average that share of the count is gone.
+    const kept = [0, 0.1, 0.5, 1].map((misses) => {
+      const setting = { rules: LAS_VEGAS, smallestBet: dollars(5), others: 2 };
+      const game = new SimulatedGame(setting, { ...PERFECT, misses }, ENDLESS, SEED);
+      let thinks = 0;
+      let running = 0;
+      const bet: Watch['bet'] = () => {
+        thinks += game.thinks * Math.sign(game.running);
+        running += Math.abs(game.running);
+      };
+      for (let round = 0; round < 5_000; round++) game.playRound({ bet });
+      return thinks / running;
+    });
+    expect(kept[0]).toBe(1);
+    expect(kept[1]).toBeCloseTo(0.9, 1);
+    expect(kept[2]).toBeCloseTo(0.5, 1);
+    expect(kept[3]).toBe(0);
+  });
+
+  test('meets the same shoes as any other player with the same seed', () => {
+    const shoes = (skill: Partial<Skill>, seed = SEED) => {
+      const setting = { rules: RENO, smallestBet: dollars(5), others: 1 };
+      const game = new SimulatedGame(setting, { ...PERFECT, ...skill }, ENDLESS, seed);
+      const seen: string[] = [];
+      while (seen.length < 20) {
+        game.getReady();
+        const before = game.shuffles;
+        seen.push(game.table.shoe.map(({ rank, suit }) => rank + suit).join(' '));
+        while (game.shuffles === before && game.table.waitingFor === 'bets') game.playRound();
+      }
+      return seen;
+    };
+    const perfect = shoes({});
+    expect(new Set(perfect).size).toBe(20);
+    expect(shoes({ plays: 'chart', bets: FLAT, misses: 0.1 })).toEqual(perfect);
+    expect(shoes({}, SEED + 1)).not.toEqual(perfect);
+  });
+});
+
+describe('count checks', () => {
+  test('come before the shuffle, and a wrong answer is put right by the replay', () => {
+    for (const number of [3, 4, 5, 9]) {
+      const level = findLevel(number);
+      const skill = { ...taughtBy(number), misses: 0.05 };
+      const game = new SimulatedGame(level, skill, ENDLESS, SEED);
+      const { watch, grades } = gradeAll(number);
+      const asked = () => grades.runningCounts.asked + grades.trueCounts.asked;
+      const seen = { hands: 0, shuffles: 0, askedThen: 0, notZero: 0, wrongAfter: 0 };
+      const roundOver: Watch['roundOver'] = () => {
+        const before = asked();
+        const running = game.running;
+        watch.roundOver!(game);
+        seen.hands += 1;
+        if (asked() > before && game.thinks !== running) seen.wrongAfter += 1;
+        if (game.table.waitingFor !== 'shuffle') return;
+        seen.shuffles += 1;
+        seen.askedThen += asked() - before;
+        if (running !== 0) seen.notZero += 1;
+      };
+      for (let round = 0; round < 1_000; round++) game.playRound({ ...watch, roundOver });
+      expect(seen.wrongAfter).toBe(0);
+      expect(grades.runningCounts.right).toBeLessThan(grades.runningCounts.asked);
+      expect(seen.notZero).toBeGreaterThan(seen.shuffles / 2);
+      // At level 3 they come after every hand anyway.
+      expect(seen.askedThen).toBe(seen.shuffles);
+      const others = Math.floor(1_000 / level.countCheckEvery);
+      expect(asked()).toBeGreaterThanOrEqual(others);
+      expect(asked()).toBeLessThanOrEqual(others + seen.shuffles);
+    }
+  });
+});
+
+describe('what a level has taught', () => {
+  test('is betting by the count from level 5, and playing by it from level 8', () => {
+    const bets = [3, 4, 5, 6, 7, 8, 9].map((level) => {
+      const { bets, plays } = taughtBy(level);
+      return [bets.by, bets.steps.map((step) => step.bets).join(' '), plays];
+    });
+    expect(bets).toEqual([
+      ['true', '1', 'chart'],
+      ['true', '1', 'chart'],
+      ['running', '1 2 3 4', 'chart'],
+      ['true', '1 2 4 8', 'chart'],
+      ['true', '1 2 4 8', 'chart'],
+      ['true', '1 2 4 8', 'chart and count'],
+      ['true', '1 2 4 8', 'chart and count'],
+    ]);
+  });
+
+  test('ways of betting that the game never teaches do what they are called', () => {
+    const at = (bets: BetTable) => [-20, 1, 2, 3, 30].map((count) => betForCount(bets, count, 100));
+    expect([FLAT, always(8), waitFor(3, 20)].map(at)).toEqual([
+      [100, 100, 100, 100, 100],
+      [800, 800, 800, 800, 800],
+      [100, 100, 100, 2_000, 2_000],
+    ]);
+  });
+
+  test('a player who cannot make the smallest bet is broke, and one who just can is not', () => {
+    const smallestBet = dollars(5);
+    const cash = [0, dollars(4.5), dollars(5) - 1, dollars(5), dollars(5) + 50];
+    expect(cash.map((one) => isBroke(one, { smallestBet }))).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+});
+
+describe('a true count check', () => {
+  test('lets one off through until level 7, and nothing off from level 8', () => {
+    const shareLetThrough = (number: number, off: number) => {
+      const level = findLevel(number);
+      const { watch, grades } = gradeAll(number);
+      const game = new SimulatedGame(level, taughtBy(number), ENDLESS, SEED);
+      const roundOver: Watch['roundOver'] = ({ table, running }) => {
+        const inShoe = table.shoe.length - table.next;
+        // Someone with the right running count whose true count is off by this much.
+        const answer = trueCount(running, inShoe) + off;
+        watch.roundOver!({ table, running, thinks: running, thinksTrue: answer } as SimulatedGame);
+      };
+      for (let round = 0; round < 3_000; round++) game.playRound({ roundOver });
+      expect(grades.trueCounts.asked).toBeGreaterThan(20);
+      return grades.trueCounts.right / grades.trueCounts.asked;
+    };
+    expect([6, 7, 8, 9].map((level) => shareLetThrough(level, 0))).toEqual([1, 1, 1, 1]);
+    expect([6, 7].map((level) => shareLetThrough(level, -1))).toEqual([1, 1]);
+    // It's still right where another reading of the discard tray is fair, but that's rare.
+    expect(Math.max(...[8, 9].map((level) => shareLetThrough(level, -1)))).toBeLessThan(0.3);
+  });
+});
+
+describe('a report card', () => {
+  test('is judged by itself, not by the average of them all', () => {
+    const outOf = (asked: number, right: number) => ({ asked, right });
+    const card = (counts: number) => ({
+      runningCounts: outOf(100, counts),
+      trueCounts: outOf(0, 0),
+      bets: outOf(100, 100),
+      plays: outOf(100, 100),
+      insurance: outOf(0, 0),
+    });
+    // 95% on average, which is level 8's line, but only two of them are on or over it.
+    expect(gradesOf(8, [card(100), card(100), card(85)])).toEqual({
+      shares: { counts: 0.95, bets: 1, plays: 1 },
+      passed: 2,
+    });
+  });
+
+  test('with nothing asked has nothing wrong', () => {
+    const none = { right: 0, asked: 0 };
+    const empty = {
+      runningCounts: none,
+      trueCounts: none,
+      bets: none,
+      plays: none,
+      insurance: none,
+    };
+    expect(gradesOf(9, [empty]).passed).toBe(1);
+  });
+
+  test('passes on its line and not below it, with insurance among the plays', () => {
+    const card = (counts: number, bets: number, plays: number, insurance: number) => {
+      const outOf = (asked: number, right: number) => ({ asked, right });
+      return gradesOf(8, [
+        {
+          runningCounts: outOf(90, Math.min(90, counts)),
+          trueCounts: outOf(10, Math.max(0, counts - 90)),
+          bets: outOf(100, bets),
+          plays: outOf(90, plays),
+          insurance: outOf(10, insurance),
+        },
+      ]);
+    };
+    // Level 8 needs 95%, 95% and 98%.
+    expect(card(95, 95, 90, 8)).toEqual({
+      shares: { counts: 0.95, bets: 0.95, plays: 0.98 },
+      passed: 1,
+    });
+    const below = [card(94, 95, 90, 8), card(95, 94, 90, 8), card(95, 95, 90, 7)];
+    expect(below.map(({ passed }) => passed)).toEqual([0, 0, 0]);
+  });
+});
+
+describe('the other players', () => {
+  test('play the chart for the smallest bet, and never insure', () => {
+    const setting = { rules: LAS_VEGAS, smallestBet: dollars(5), others: 4 };
+    const game = new SimulatedGame(setting, PERFECT, ENDLESS, SEED);
+    const events: TableEvent[] = [];
+    game.events = events;
+    const plays: boolean[] = [];
+    const otherPlay: Watch['otherPlay'] = ({ table }, play) => {
+      plays.push(gradePlay(table, play, null).right && table.turn!.seat !== PLAYER);
+    };
+    for (let round = 0; round < 500; round++) game.playRound({ otherPlay });
+    const theirs = events.filter((event) => 'seat' in event && event.seat !== PLAYER);
+    const bets = theirs.flatMap((event) => (event.type === 'bet-placed' ? [event.bet] : []));
+    const insured = theirs.flatMap((event) =>
+      event.type === 'insurance-answered' ? [event.insurance] : [],
+    );
+    expect(bets).toEqual(Array(4 * 500).fill(dollars(5)));
+    expect(new Set(insured)).toEqual(new Set([0]));
+    expect(plays.length).toBeGreaterThan(2_000);
+    expect(plays).not.toContain(false);
+    // The player beside them raises, so they aren't just copying.
+    const ours = events.flatMap((event) =>
+      event.type === 'bet-placed' && event.seat === PLAYER ? [event.bet] : [],
+    );
+    expect(new Set(ours).size).toBe(TRUE_COUNT_BETS.steps.length);
+  });
+});
+
+describe('a quick shuffle', () => {
+  test('gives every card the same chance of every place that can be dealt', () => {
+    // Two decks, so that there are cards below the ones that are shuffled into place.
+    const cards = decksOf(2).map((card) => ({ ...card }));
+    const numbered = new Map(cards.map((card, index) => [card, index]));
+    const random = seededRandom(SEED);
+    const shuffles = 30_000;
+    const times = Array.from({ length: 3 }, () => Array<number>(104).fill(0));
+    for (let one = 0; one < shuffles; one++) {
+      shuffleTop(cards, random);
+      [0, 25, 51].forEach((place, row) => {
+        times[row]![numbered.get(cards[place]!)!]! += 1;
+      });
+    }
+    const usual = shuffles / 104;
+    // Five standard deviations either way.
+    const off = times.flat().map((count) => Math.abs(count - usual) / Math.sqrt(usual));
+    expect(Math.max(...off)).toBeLessThan(5);
+  });
+});
+
+/** The game's own grades for many hands at one level. */
+function report(number: number, change: Partial<Skill>) {
+  const level = findLevel(number);
+  const { watch, grades } = gradeAll(number);
+  const game = new SimulatedGame(level, { ...taughtBy(number), ...change }, ENDLESS, SEED);
+  for (let round = 0; round < 3_000; round++) game.playRound(watch);
+  return grades;
+}
