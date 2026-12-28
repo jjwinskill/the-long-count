@@ -1,8 +1,8 @@
 import { LAS_VEGAS, RENO, type Rules } from '../../../src/engine/rules.ts';
 import { dollars } from '../../../src/engine/money.ts';
 import { FLAT, PERFECT } from '../player.ts';
-import { measure, WON_PER_BET } from '../statistics.ts';
-import { number, show, showGain, table, type Study } from '../study.ts';
+import { measure, WON_PER_BET, type Measured } from '../statistics.ts';
+import { number, show, showGain, table, type Bench, type Study } from '../study.ts';
 
 type Soft17 = 'hits' | 'stands';
 interface Game {
@@ -31,7 +31,7 @@ function game(
 }
 
 /** The three towns' games, two decks as most casinos play them, and Free Play's six decks. */
-const MAIN: Game[] = [
+export const MAIN: Game[] = [
   game(1, 'hits', true, 0.04, 1_000),
   game(2, 'hits', true, 0.39, 400),
   { rules: RENO, published: 0.75, rounds: 400 },
@@ -67,13 +67,7 @@ function compare(name: string, seed: number, games: Game[]): Study {
     run: async (bench) => {
       const rows = [];
       for (const { rules, published, rounds } of games) {
-        const chunks = await bench.rounds({
-          setting: { rules, smallestBet: dollars(1), others: 0, freshShuffle: true },
-          skill: { ...PERFECT, plays: 'chart', chart: 'published', bets: FLAT },
-          rounds: bench.many(rounds * 1e6, 100_000),
-        });
-        const player = measure(chunks, WON_PER_BET);
-        const house = { value: -100 * player.value, margin: 100 * player.margin };
+        const house = await measureEdge(bench, rules, bench.many(rounds * 1e6, 100_000));
         const off = { value: house.value - published, margin: house.margin };
         rows.push([
           describe(rules),
@@ -90,6 +84,17 @@ function compare(name: string, seed: number, games: Game[]): Study {
       );
     },
   };
+}
+
+/** The house's edge in percent, over hands that each start from a full shuffle. */
+export async function measureEdge(bench: Bench, rules: Rules, rounds: number): Promise<Measured> {
+  const chunks = await bench.rounds({
+    setting: { rules, smallestBet: dollars(1), others: 0, freshShuffle: true },
+    skill: { ...PERFECT, plays: 'chart', chart: 'published', bets: FLAT },
+    rounds,
+  });
+  const { value, margin } = measure(chunks, WON_PER_BET);
+  return { value: -100 * value, margin: 100 * margin };
 }
 
 function verdict(off: number, margin: number): string {

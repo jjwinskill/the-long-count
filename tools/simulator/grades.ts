@@ -26,7 +26,8 @@ export interface Grades {
 
 /**
  * Grades every answer a simulated player gives, with the game's own grading, as a level would. The
- * running count is asked for before every bet, which is more often than the game asks.
+ * running count is asked for before every bet, which is more often than the game asks. Bets aren't
+ * graded before level 5.
  */
 export function gradeAll(level: number): { watch: Watch; grades: Grades } {
   const none = (): Tally => ({ right: 0, asked: 0 });
@@ -41,6 +42,7 @@ export function gradeAll(level: number): { watch: Watch; grades: Grades } {
   const watch: Watch = {
     bet: ({ table, running, thinks }, bet) => {
       add(grades.counts, gradeRunningCount(thinks, running));
+      if (level < 5) return;
       add(grades.bets, gradeBet(table, PLAYER, bet, { running, marks }, betTable));
     },
     insurance: ({ table, running }, take) => {

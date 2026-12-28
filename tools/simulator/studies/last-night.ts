@@ -30,7 +30,7 @@ async function play(
     cash: startsWith,
     goal,
     mostRounds: NO_END,
-    tries: bench.many(100_000, 400),
+    tries: bench.many(100_000, 100),
   });
   const part = (is: (rounds: number) => boolean) => share(rounds.filter(is).length, rounds.length);
   return [
@@ -92,7 +92,7 @@ export const openingMontage: Study = {
         cash: LAST_NIGHT.minimumCash,
         goal: LAST_NIGHT.startsWith,
         mostRounds: bench.many(1e7, 1_000),
-        tries: bench.many(4_000, 40),
+        tries: bench.many(4_000, 20),
       });
       const made = rounds.filter((_, one) => cash[one]! >= LAST_NIGHT.startsWith);
       rows.push([

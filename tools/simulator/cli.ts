@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { Crew, USUAL_WORKERS } from './crew.ts';
 import { putInto } from './results-page.ts';
-import { runStudy, STUDIES } from './studies.ts';
+import { printed, runStudy, STUDIES } from './studies.ts';
 
 const PAGE = 'docs/research/simulation-results.md';
 
@@ -40,7 +40,7 @@ if (chosen.length === 0 || unknown.length > 0) {
     for (const study of chosen) {
       const start = performance.now();
       const result = await runStudy(study, crew, options.small ? 'small' : 'full');
-      console.log(`## ${study.name}\n\n${result}\n`);
+      console.log(printed(study, result));
       console.error(`(${((performance.now() - start) / 1000).toFixed(0)} seconds)\n`);
       if (options.write)
         writeFileSync(PAGE, putInto(readFileSync(PAGE, 'utf8'), study.name, result));

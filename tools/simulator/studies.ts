@@ -28,3 +28,8 @@ export const STUDIES: readonly Study[] = [
 export function runStudy(study: Study, crew: Crew, size: Size): Promise<string> {
   return study.run(new Bench(crew, study.seed, size));
 }
+
+/** What the command prints for one study. */
+export function printed({ name }: Study, result: string): string {
+  return `## ${name}\n\n${result}\n`;
+}

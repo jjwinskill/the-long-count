@@ -13,7 +13,7 @@ import {
   type Skill,
 } from './player.ts';
 import type { Chart } from '../../src/counting/chart.ts';
-import type { Play } from '../../src/engine/events.ts';
+import type { Play, TableEvent } from '../../src/engine/events.ts';
 import type { Cents } from '../../src/engine/money.ts';
 import type { Rules } from '../../src/engine/rules.ts';
 
@@ -39,6 +39,8 @@ export interface Watch {
   bet?: (game: SimulatedGame, bet: Cents) => void;
   insurance?: (game: SimulatedGame, take: boolean) => void;
   play?: (game: SimulatedGame, play: Play) => void;
+  /** The same for a play by any of the other players. `table.turn` says whose it is. */
+  otherPlay?: (game: SimulatedGame, play: Play) => void;
 }
 
 /**
@@ -58,6 +60,8 @@ export class SimulatedGame {
   thinks = 0;
   /** Shuffles before a round. The shuffle that finishes a round isn't one. */
   shuffles = 0;
+  /** Give it a list to have everything that happens added to it. That takes about twice as long. */
+  events: TableEvent[] | undefined;
 
   readonly #cards: RandomSource;
   readonly #slips: RandomSource;
@@ -75,9 +79,9 @@ export class SimulatedGame {
     this.#slips = seededRandom(2 * seed + 1);
     this.#chart = chartFor(skill, this.table);
     this.#deck = setting.freshShuffle ? decksOf(setting.rules.decks) : null;
-    act(this.table, { type: 'sit', seat: PLAYER, cash });
+    this.#do({ type: 'sit', seat: PLAYER, cash });
     for (const seat of OTHER_SEATS.slice(0, setting.others)) {
-      act(this.table, { type: 'sit', seat, cash: ENDLESS });
+      this.#do({ type: 'sit', seat, cash: ENDLESS });
     }
     this.seat = this.table.seats[PLAYER]!;
   }
@@ -94,12 +98,12 @@ export class SimulatedGame {
 
   /** Shuffles if it's time to. `playRound` does it too, so this is for looking before the bet. */
   getReady(): void {
-    if (this.#deck) act(this.table, { type: 'call-shuffle' });
+    if (this.#deck) this.#do({ type: 'call-shuffle' });
     if (this.table.waitingFor !== 'shuffle') return;
     const shoe = this.#deck
       ? shuffleTop(this.#deck, this.#cards)
       : shuffle(cardsToShuffle(this.table), this.#cards);
-    act(this.table, { type: 'shuffle', shoe });
+    this.#do({ type: 'shuffle', shoe });
     this.shuffles += 1;
     this.running = 0;
     this.thinks = 0;
@@ -121,7 +125,7 @@ export class SimulatedGame {
     while (table.step !== 'bets') {
       this.#count();
       if (table.waitingFor === 'shuffle') this.#shuffleInMidRound();
-      else if (table.turn!.seat !== PLAYER) this.#playForOther(table.turn!.seat);
+      else if (table.turn!.seat !== PLAYER) this.#playForOther(table.turn!.seat, watch);
       else if (table.waitingFor === 'insurance') {
         const take = chooseInsurance(skill, table, this.thinks);
         watch?.insurance?.(this, take);
@@ -136,14 +140,19 @@ export class SimulatedGame {
     return bet;
   }
 
-  #playForOther(seat: number): void {
-    if (this.table.waitingFor === 'insurance') this.#do({ type: 'insure', seat, take: false });
-    else this.#do({ type: bestPlay(this.table, null), seat });
+  #playForOther(seat: number, watch?: Watch): void {
+    if (this.table.waitingFor === 'insurance') {
+      this.#do({ type: 'insure', seat, take: false });
+      return;
+    }
+    const play = bestPlay(this.table, null);
+    watch?.otherPlay?.(this, play);
+    this.#do({ type: play, seat });
   }
 
   /** A simulated player who breaks a rule is a mistake in the simulator, so it stops. */
   #do(action: Parameters<typeof act>[1]): void {
-    const refusal = act(this.table, action);
+    const refusal = act(this.table, action, this.events);
     if (refusal) throw new Error(`The table refused "${action.type}": ${refusal}`);
   }
 
