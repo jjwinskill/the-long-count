@@ -25,7 +25,6 @@ import {
 } from './tasks.ts';
 
 const A_MINUTE = 60_000;
-const SLOW = { timeout: 30_000 };
 const PAGE = 'docs/research/simulation-results.md';
 const run = promisify(execFile);
 
@@ -88,31 +87,27 @@ describe('the small version of every study', () => {
 });
 
 describe('the full version of every study', () => {
-  test(
-    'stays with its own seeds, and has a place on the page with the same headings',
-    SLOW,
-    async () => {
-      const page = readFileSync(PAGE, 'utf8');
-      for (const study of STUDIES) {
-        const crew = new OneOfEach();
-        const result = await runStudy(study, crew, 'full');
-        const own = study.seed * SEEDS_EACH;
-        for (const { first, last } of crew.seeds) {
-          expect([study.name, first >= own, last < own + SEEDS_EACH]).toEqual([
-            study.name,
-            true,
-            true,
-          ]);
-        }
-        const there = page
-          .split(`<!-- ${study.name} -->`)[1]!
-          .split(`<!-- end of ${study.name} -->`)[0]!;
-        expect([study.name, ...headings(there)]).toEqual([study.name, ...headings(result)]);
+  test('stays with its own seeds, and has a place on the page with the same headings', async () => {
+    const page = readFileSync(PAGE, 'utf8');
+    for (const study of STUDIES) {
+      const crew = new OneOfEach();
+      const result = await runStudy(study, crew, 'full');
+      const own = study.seed * SEEDS_EACH;
+      for (const { first, last } of crew.seeds) {
+        expect([study.name, first >= own, last < own + SEEDS_EACH]).toEqual([
+          study.name,
+          true,
+          true,
+        ]);
       }
-    },
-  );
+      const there = page
+        .split(`<!-- ${study.name} -->`)[1]!
+        .split(`<!-- end of ${study.name} -->`)[0]!;
+      expect([study.name, ...headings(there)]).toEqual([study.name, ...headings(result)]);
+    }
+  });
 
-  test('plays at least 100 million hands for each house edge', SLOW, async () => {
+  test('plays at least 100 million hands for each house edge', async () => {
     const crew = new OneOfEach();
     const result = await runStudy(houseEdge, crew, 'full');
     const said = result
@@ -126,7 +121,7 @@ describe('the full version of every study', () => {
 });
 
 describe('the tables', () => {
-  test('compare in the direction that they say', SLOW, async () => {
+  test('compare in the direction that they say', async () => {
     const crew = new Crew();
     const section = await runStudy(betTables, crew, 'small');
     await crew.close();
@@ -282,7 +277,7 @@ describe('the page of results', () => {
       expect(() => putInto(broken, 'one', 'new')).toThrow('no place for one');
   });
 
-  test('gets every study from one command, but never a small run', SLOW, async () => {
+  test('gets every study from one command, but never a small run', async () => {
     const folder = mkdtempSync(path.join(tmpdir(), 'simulator-'));
     const copy = path.join(folder, 'page.md');
     writeFileSync(copy, readFileSync(PAGE));
