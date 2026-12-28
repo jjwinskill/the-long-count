@@ -14,6 +14,11 @@ export function moneyText(amount: Cents): string {
   return `${amount < 0 ? '−' : ''}$${text}`;
 }
 
+/** A count with its sign, and a proper minus: +3, 0, −2. */
+export function signed(count: number): string {
+  return count > 0 ? `+${count}` : count < 0 ? `−${-count}` : '0';
+}
+
 const RESULTS: Readonly<Record<Result, string>> = {
   blackjack: 'Blackjack',
   win: 'Win',

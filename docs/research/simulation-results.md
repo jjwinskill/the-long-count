@@ -378,8 +378,8 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 | The smallest bet always | 70.6 ± 0.5% | 0.2 ± 0.0% | 969 | 386 to 2,015 | 1,454 | 1 in 40,000 | 88.6 ± 0.3% |
 | 8 at every count | 69.3 ± 0.5% | 0 in 40,000 | 20 | 9 to 39 | 28 | 64.5 ± 0.5% | 0.1 ± 0.0% |
 | Four steps, but the chart alone | 75.1 ± 0.4% | 39.7 ± 0.5% | 163 | 69 to 336 | 245 | 8.7 ± 0.3% | 42.6 ± 0.5% |
-| Four steps, but misses 1 card in 100 | 75.9 ± 0.4% | 4.0 ± 0.2% | 159 | 69 to 332 | 242 | 8.8 ± 0.3% | 42.1 ± 0.5% |
-| Four steps, but never divides | 73.9 ± 0.4% | 0.3 ± 0.1% | 72 | 32 to 145 | 107 | 23.7 ± 0.4% | 15.2 ± 0.4% |
+| Four steps, but misses 1 card in 100 | 76.0 ± 0.4% | 2.7 ± 0.2% | 160 | 69 to 332 | 243 | 8.7 ± 0.3% | 42.3 ± 0.5% |
+| Four steps, but never divides | 73.9 ± 0.4% | 0.4 ± 0.1% | 72 | 32 to 145 | 107 | 23.7 ± 0.4% | 15.2 ± 0.4% |
 
 **Four steps, with other numbers of players at the table**
 
@@ -408,33 +408,33 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 
 <!-- missing-skills -->
 
-| Player | Level | Running counts right | True counts right | Bets right | Plays right, insurance included | Passes |
-| --- | --- | --- | --- | --- | --- | --- |
-| Everything right | 3 | 100.0% |  |  | 100.0% | 20,000 in 20,000 |
-| Everything right | 4 | 100.0% |  |  | 100.0% | 20,000 in 20,000 |
-| Everything right | 5 | 100.0% |  | 100.0% | 100.0% | 20,000 in 20,000 |
-| Everything right | 6 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
-| Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
-| Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
-| Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
-| Misses 1 card in 100 | 3 | 93.9% |  |  | 100.0% | 19,992 in 20,000 |
-| Misses 1 card in 100 | 4 | 92.0% |  |  | 100.0% | 79.1 ± 0.6% |
-| Misses 1 card in 100 | 5 | 88.6% |  | 99.6% | 100.0% | 39.4 ± 0.7% |
-| Misses 1 card in 100 | 6 | 82.9% | 99.4% | 99.7% | 100.0% | 16.7 ± 0.5% |
-| Misses 1 card in 100 | 7 | 78.0% | 99.0% | 99.5% | 100.0% | 8.7 ± 0.4% |
-| Misses 1 card in 100 | 8 | 76.4% | 84.7% | 99.4% | 99.9% | 3.0 ± 0.2% |
-| Misses 1 card in 100 | 9 | 64.4% | 87.7% | 99.4% | 99.9% | 1.0 ± 0.1% |
-| Never raises the bet | 5 | 100.0% |  | 73.1% | 100.0% | 7.5 ± 0.4% |
-| Never raises the bet | 6 | 100.0% | 100.0% | 80.4% | 100.0% | 34.0 ± 0.7% |
-| Never raises the bet | 7 | 100.0% | 100.0% | 81.2% | 100.0% | 36.1 ± 0.7% |
-| Never raises the bet | 8 | 100.0% | 100.0% | 80.0% | 100.0% | 1.5 ± 0.2% |
-| Never raises the bet | 9 | 100.0% | 100.0% | 82.5% | 100.0% | 8.8 ± 0.4% |
-| Never divides | 6 | 100.0% | 0.0% | 98.4% | 100.0% | 97.0 ± 0.2% |
-| Never divides | 7 | 100.0% | 0.0% | 98.1% | 100.0% | 99.2 ± 0.1% |
-| Never divides | 8 | 100.0% | 0.0% | 96.5% | 99.7% | 1 in 20,000 |
-| Never divides | 9 | 100.0% | 0.0% | 86.6% | 98.7% | 0 in 20,000 |
-| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 97.7% | 42.8 ± 0.7% |
-| Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 97.9% | 48.9 ± 0.7% |
+| Player | Level | Running counts right | True counts right | Decks left right | Bets right | Plays right, insurance included | Passes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Everything right | 3 | 100.0% |  |  |  | 100.0% | 20,000 in 20,000 |
+| Everything right | 4 | 100.0% |  |  |  | 100.0% | 20,000 in 20,000 |
+| Everything right | 5 | 100.0% |  |  | 100.0% | 100.0% | 20,000 in 20,000 |
+| Everything right | 6 | 100.0% | 100.0% |  | 100.0% | 100.0% | 20,000 in 20,000 |
+| Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
+| Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
+| Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
+| Misses 1 card in 100 | 3 | 93.9% |  |  |  | 100.0% | 19,992 in 20,000 |
+| Misses 1 card in 100 | 4 | 92.0% |  |  |  | 100.0% | 79.1 ± 0.6% |
+| Misses 1 card in 100 | 5 | 88.6% |  |  | 99.6% | 100.0% | 39.4 ± 0.7% |
+| Misses 1 card in 100 | 6 | 83.1% | 99.4% |  | 99.6% | 100.0% | 21.5 ± 0.6% |
+| Misses 1 card in 100 | 7 | 74.9% | 98.9% | 100.0% | 99.3% | 100.0% | 11.3 ± 0.4% |
+| Misses 1 card in 100 | 8 | 74.6% | 80.8% | 100.0% | 99.2% | 99.9% | 3.2 ± 0.2% |
+| Misses 1 card in 100 | 9 | 58.7% | 87.1% | 100.0% | 99.1% | 99.9% | 0.3 ± 0.1% |
+| Never raises the bet | 5 | 100.0% |  |  | 73.1% | 100.0% | 7.5 ± 0.4% |
+| Never raises the bet | 6 | 100.0% | 100.0% |  | 80.4% | 100.0% | 34.0 ± 0.7% |
+| Never raises the bet | 7 | 100.0% | 100.0% | 100.0% | 81.2% | 100.0% | 36.1 ± 0.7% |
+| Never raises the bet | 8 | 100.0% | 100.0% | 100.0% | 80.0% | 100.0% | 1.5 ± 0.2% |
+| Never raises the bet | 9 | 100.0% | 100.0% | 100.0% | 82.5% | 100.0% | 8.8 ± 0.4% |
+| Never divides | 6 | 100.0% | 0.0% |  | 98.4% | 100.0% | 54.9 ± 0.7% |
+| Never divides | 7 | 100.0% | 0.0% | 100.0% | 98.1% | 100.0% | 54.6 ± 0.7% |
+| Never divides | 8 | 100.0% | 0.0% | 100.0% | 96.5% | 99.7% | 1 in 20,000 |
+| Never divides | 9 | 100.0% | 0.0% | 100.0% | 86.6% | 98.7% | 0 in 20,000 |
+| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.7% | 42.8 ± 0.7% |
+| Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.9% | 48.9 ± 0.7% |
 
 <!-- end of missing-skills -->
 
@@ -444,6 +444,33 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 - **Counting has to be close to perfect.** Missing one card in 100 passes level 4 four times in five, level 6 one time in six, and level 9 one time in a hundred.
 
 Session 8 has a box for the first and the third. Session 6's box makes sure that a player who never divides gets the true counts wrong, but that alone won't stop them from passing.
+
+## Asking for the true count
+
+`npm run simulate true-counts -- --write`
+
+<!-- true-counts -->
+
+| Player | Level | True counts asked for, in a visit | Visits without any | Of those, right | Passes | Passes, if half the true counts have to be right |
+| --- | --- | --- | --- | --- | --- | --- |
+| Everything right | 6 | 2.6 | 5.6 ± 0.3% | 100.0% | 20,000 in 20,000 | 94.4 ± 0.3% |
+| Everything right | 7 | 2.4 | 6.7 ± 0.4% | 100.0% | 20,000 in 20,000 | 93.3 ± 0.4% |
+| Everything right | 8 | 9.2 | 1 in 20,000 | 100.0% | 20,000 in 20,000 | 19,999 in 20,000 |
+| Everything right | 9 | 7.7 | 0 in 20,000 | 100.0% | 20,000 in 20,000 | 20,000 in 20,000 |
+| Gives the running count | 6 | 2.6 | 5.6 ± 0.3% | 0.0% | 55.9 ± 0.7% | 0 in 20,000 |
+| Gives the running count | 7 | 2.4 | 6.7 ± 0.4% | 0.0% | 55.0 ± 0.7% | 0 in 20,000 |
+| Gives the running count | 8 | 9.2 | 1 in 20,000 | 0.0% | 3 in 20,000 | 0 in 20,000 |
+| Gives the running count | 9 | 7.7 | 0 in 20,000 | 0.0% | 0 in 20,000 | 0 in 20,000 |
+| Gives the running count, and misses 1 card in 100 | 6 | 2.6 | 5.6 ± 0.3% | 5.0% | 2.9 ± 0.2% | 0.2 ± 0.1% |
+| Gives the running count, and misses 1 card in 100 | 7 | 2.4 | 6.7 ± 0.4% | 5.9% | 1.7 ± 0.2% | 0.1 ± 0.0% |
+| Gives the running count, and misses 1 card in 100 | 8 | 9.2 | 1 in 20,000 | 4.1% | 0 in 20,000 | 0 in 20,000 |
+| Gives the running count, and misses 1 card in 100 | 9 | 7.7 | 0 in 20,000 | 4.7% | 0 in 20,000 | 0 in 20,000 |
+| Misses 1 card in 100 | 6 | 2.6 | 5.6 ± 0.3% | 99.4% | 21.6 ± 0.6% | 20.6 ± 0.6% |
+| Misses 1 card in 100 | 7 | 2.4 | 6.7 ± 0.4% | 98.8% | 11.6 ± 0.5% | 10.9 ± 0.4% |
+| Misses 1 card in 100 | 8 | 9.2 | 1 in 20,000 | 80.8% | 3.3 ± 0.3% | 3.3 ± 0.3% |
+| Misses 1 card in 100 | 9 | 7.7 | 0 in 20,000 | 87.2% | 0.5 ± 0.1% | 0.5 ± 0.1% |
+
+<!-- end of true-counts -->
 
 ## How it was done
 

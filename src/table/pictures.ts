@@ -7,8 +7,9 @@ import { drawBack, drawFace } from './draw/card.ts';
 import { CHIP_THICKNESS, drawChip } from './draw/chip.ts';
 import { drawCardShadow, drawChipShadow, drawPool } from './draw/soft.ts';
 import { drawShoeFront } from './draw/shoe.ts';
+import { drawTag } from './draw/tag.ts';
 import { drawTray } from './draw/tray.ts';
-import { CARD_HEIGHT, type Layout } from './layout.ts';
+import { CARD_HEIGHT, TAGS, type Layout, type TagPlace } from './layout.ts';
 
 /** Every picture that can be on the table, drawn once for one window size. */
 export interface Pictures {
@@ -19,6 +20,8 @@ export interface Pictures {
   back: Texture;
   cutCard: Texture;
   chip(chip: Chip): Texture;
+  /** What a card counts, to go on the card. */
+  tag(value: -1 | 0 | 1, place: TagPlace): Texture;
   cardShadow: Texture;
   chipShadow: Texture;
   pool: Texture;
@@ -47,6 +50,15 @@ export function drawPictures(layout: Layout, decks: Rules['decks'], sharpness: n
     chipSize,
     Math.ceil(chipSize * (1 + CHIP_THICKNESS)),
   );
+  const tags = new Map(
+    (Object.keys(TAGS) as TagPlace[]).flatMap((place) =>
+      ([-1, 0, 1] as const).map((value) => {
+        const { w, h } = TAGS[place];
+        const picture = drawTag(value, w * cardSize, h * cardSize);
+        return [`${place} ${value}`, smooth(picture)] as const;
+      }),
+    ),
+  );
   const tray = drawTray(layout, decks, sharpness);
   const front = drawShoeFront(layout, sharpness);
   const shoeFront = { ...front, texture: smooth(front.picture) };
@@ -70,6 +82,7 @@ export function drawPictures(layout: Layout, decks: Rules['decks'], sharpness: n
     back: cards[faces.length]!,
     cutCard: cards[faces.length + 1]!,
     chip: (chip) => chips[CHIPS.indexOf(chip)]!,
+    tag: (value, place) => tags.get(`${place} ${value}`)!,
     ...singles,
     shoeFront,
     tray: trayTextures,
@@ -79,6 +92,7 @@ export function drawPictures(layout: Layout, decks: Rules['decks'], sharpness: n
       for (const texture of [
         ...Object.values(singles),
         ...Object.values(trayTextures),
+        ...tags.values(),
         shoeFront.texture,
       ]) {
         texture.destroy(true);

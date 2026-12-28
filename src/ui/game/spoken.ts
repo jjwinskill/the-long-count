@@ -1,0 +1,126 @@
+import { isSoft, total } from '../../engine/hand.ts';
+import type { Card, Rank } from '../../engine/card.ts';
+import type { Result, TableEvent } from '../../engine/events.ts';
+import type { Shown, ShownCard } from '../../table/shown.ts';
+import { moneyText } from '../../table/words.ts';
+
+/**
+ * Puts what happens at the table into words, for a screen reader. It hears each event once it's
+ * on the screen and never before, and everything is said once. Suits are left out, because they
+ * don't matter and a card can land every 0.6 seconds.
+ */
+export class Announcer {
+  readonly #player: number;
+  #parts: string[] = [];
+
+  /** `player` is the seat that's called "you". */
+  constructor(player: number) {
+    this.#player = player;
+  }
+
+  /** `shown` is what's on the screen now that this has happened. */
+  hear(event: TableEvent, shown: Shown): void {
+    const said = this.#wordsFor(event, shown);
+    if (said) this.#parts.push(said);
+  }
+
+  add(said: string): void {
+    this.#parts.push(said);
+  }
+
+  /** Everything since last time. */
+  take(): string {
+    const said = this.#parts.join(' ');
+    this.#parts = [];
+    return said;
+  }
+
+  #wordsFor(event: TableEvent, shown: Shown): string | null {
+    switch (event.type) {
+      case 'card-dealt':
+        return `${this.#who(event, shown)}: ${rankWord(event.card.rank)}.`;
+      case 'dealer-dealt':
+        return `Dealer: ${rankWord(event.card.rank)}.`;
+      case 'dealer-dealt-face-down':
+        return 'Dealer: a face-down card.';
+      case 'dealer-turned-over':
+        return `The dealer turns over ${article(event.card.rank)} ${rankWord(event.card.rank)}.`;
+      case 'played':
+        if (event.play !== 'double' && event.play !== 'split') return null;
+        return `${this.#who(event, shown)}: ${event.play}.`;
+      case 'bet-placed':
+        if (event.seat !== this.#player) return null;
+        return event.bet > 0 ? `Bet: ${moneyText(event.bet)}.` : 'No bet.';
+      case 'insurance-settled':
+        if (event.seat !== this.#player) return null;
+        return `${youWon(event.net)} on insurance.`;
+      case 'settled': {
+        if (event.seat !== this.#player) return null;
+        const { hands } = shown.seats[event.seat]!;
+        const cards = hands[event.hand]!.cards;
+        const which = hands.length > 1 ? `Hand ${event.hand + 1}: ` : '';
+        return which + howItCameOut(event.result, event.net, cards, shown.dealer);
+      }
+      case 'cut-card-out':
+        return 'The cut card is out, so this is the last hand before the shuffle.';
+      case 'shuffled':
+        return event.faceUp.length > 0
+          ? 'The shoe is empty. The dealer shuffles the used cards, and the count starts again from the cards on the table.'
+          : 'The dealer shuffles. The count starts again.';
+      default:
+        return null;
+    }
+  }
+
+  #who({ seat, hand }: { seat: number; hand: number }, shown: Shown): string {
+    const who = seat === this.#player ? 'You' : `Seat ${seat + 1}`;
+    return (shown.seats[seat]?.hands.length ?? 1) > 1 ? `${who}, hand ${hand + 1}` : who;
+  }
+}
+
+/** What the player has to decide on: "You have 16." */
+export function yourHand(shown: Shown): string {
+  const { seat, hand } = shown.turn!;
+  const { hands } = shown.seats[seat]!;
+  const cards = faces(hands[hand]!.cards);
+  const which = hands.length > 1 ? `Hand ${hand + 1} of ${hands.length}: ` : 'You have ';
+  return `${which}${isSoft(cards) ? 'soft ' : ''}${total(cards)}.`;
+}
+
+function howItCameOut(
+  result: Result,
+  net: number,
+  cards: readonly ShownCard[],
+  dealer: readonly ShownCard[],
+): string {
+  const [yours, theirs] = [total(faces(cards)), total(faces(dealer))];
+  switch (result) {
+    case 'blackjack':
+      return `Blackjack! ${youWon(net)}.`;
+    case 'bust':
+      return `Bust with ${yours}. ${youWon(net)}.`;
+    case 'push':
+      return `Push, ${yours} each. Your bet comes back.`;
+    case 'win':
+    case 'lose':
+      if (theirs > 21) return `The dealer busts with ${theirs}. ${youWon(net)}.`;
+      return `${youWon(net)}, ${yours} against ${theirs}.`;
+  }
+}
+
+function youWon(net: number): string {
+  return `You ${net > 0 ? 'win' : 'lose'} ${moneyText(Math.abs(net))}`;
+}
+
+function faces(cards: readonly ShownCard[]): Card[] {
+  return cards.flatMap(({ card }) => card ?? []);
+}
+
+function rankWord(rank: Rank): string {
+  const words: Partial<Record<Rank, string>> = { J: 'jack', Q: 'queen', K: 'king', A: 'ace' };
+  return words[rank] ?? rank;
+}
+
+function article(rank: Rank): string {
+  return rank === 'A' || rank === '8' ? 'an' : 'a';
+}

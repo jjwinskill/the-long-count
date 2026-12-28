@@ -9,6 +9,16 @@ export const CARD_HEIGHT = 1.4;
  */
 export const RANK_CORNER = { x: 0.04, y: 0.04, w: 0.39, h: 0.37 };
 
+/**
+ * Where a card's value goes when that aid is on, in card widths. It's under the suit, or on top of
+ * the suit where another row of cards covers the rest.
+ */
+export const TAGS = {
+  below: { x: 0.025, y: 0.7, w: 0.42, h: 0.31 },
+  onSuit: { x: 0.045, y: 0.44, w: 0.38, h: 0.215 },
+} as const;
+export type TagPlace = keyof typeof TAGS;
+
 /** How far the next card of a hand lies from the last one, in card widths. Clear of its rank. */
 const NEXT_CARD = 0.469;
 const NEXT_ROW = 0.44;
@@ -66,10 +76,11 @@ export interface Layout {
    * Kept free for the controls, which are built on top of the table. No card, chip or number is
    * ever under one of these, whatever has been dealt.
    */
-  keptFree: Readonly<
-    Record<'plays' | 'levers' | 'aids' | 'cash' | 'notes' | 'menu', readonly Area[]>
-  >;
+  keptFree: Readonly<Record<KeptFree, readonly Area[]>>;
 }
+
+/** What the free parts of the table are for. `advice` and `cash` are beside the plays. */
+export type KeptFree = 'plays' | 'levers' | 'aids' | 'advice' | 'cash' | 'notes' | 'menu';
 
 const PHONE_SEATS: readonly SeatPlace[] = [
   seat({ x: 701, y: 108.8, w: 123, h: 197, angle: -9 }, 45, 32, 24, 18),
@@ -123,13 +134,14 @@ export const PHONE: Layout = {
       { x: 778, y: 168, w: 66, h: 132 },
     ],
     levers: [
-      { x: 0, y: 168, w: 66, h: 222 },
+      { x: 0, y: 178, w: 66, h: 212 },
       { x: 66, y: 318, w: 74, h: 72 },
     ],
-    aids: [{ x: 2, y: 6, w: 64, h: 156 }],
-    cash: [{ x: 524, y: 334, w: 92, h: 32 }],
+    aids: [{ x: 0, y: 2, w: 66, h: 172 }],
+    advice: [{ x: 778, y: 62, w: 66, h: 102 }],
+    cash: [{ x: 524, y: 332, w: 138, h: 56 }],
     notes: [],
-    menu: [{ x: 794, y: 4, w: 46, h: 46 }],
+    menu: [{ x: 786, y: 2, w: 58, h: 56 }],
   },
 };
 
@@ -151,7 +163,8 @@ export const DESKTOP: Layout = {
   keptFree: {
     plays: [{ x: 956, y: 790, w: 484, h: 110 }],
     levers: [{ x: 0, y: 790, w: 484, h: 110 }],
-    aids: [{ x: 500, y: 796, w: 440, h: 96 }],
+    aids: [{ x: 500, y: 796, w: 324, h: 96 }],
+    advice: [{ x: 832, y: 796, w: 116, h: 96 }],
     cash: [{ x: 24, y: 664, w: 210, h: 116 }],
     notes: [{ x: 1206, y: 664, w: 210, h: 116 }],
     menu: [{ x: 1380, y: 12, w: 48, h: 48 }],
@@ -209,6 +222,8 @@ export interface HandSize {
 export interface HandPlace {
   /** In the order they were dealt. A later card lies on top of an earlier one. */
   cards: Box[];
+  /** Where each card's value can go, or null where the next row leaves no room for it. */
+  tags: (TagPlace | null)[];
   /** Under the cards: what they add up to, and then how the hand came out. */
   total: Box;
   /** The bottom chip of each pile. */
@@ -278,10 +293,13 @@ export function placeSeat(layout: Layout, index: number, sizes: readonly HandSiz
 
   const hands = sizes.map(({ cards, piles }, hand): HandPlace => {
     const middle = (hand - (sizes.length - 1) / 2) * column;
+    const lastRow = Math.floor((cards - 1) / across) * across;
+    const covered = row >= TAGS.onSuit.y + TAGS.onSuit.h ? 'onSuit' : null;
     return {
       cards: fanOut(cards, across, cardWidth, row).map(({ x, y }, card) =>
         at(middle + x, cardsBottom + y, cardWidth, cardWidth * CARD_HEIGHT, lean(card)),
       ),
+      tags: Array.from({ length: cards }, (_, card) => (card >= lastRow ? 'below' : covered)),
       total: at(middle, totalY, totalWidth, text.total * 1.4),
       money: at(middle, moneyY, moneyWidth, text.money * 1.3),
       chip,

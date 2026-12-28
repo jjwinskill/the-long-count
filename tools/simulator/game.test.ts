@@ -10,7 +10,8 @@ import { seededRandom } from '../../src/engine/shuffle.ts';
 import { ENDLESS, isBroke, PLAYER, SimulatedGame, shuffleTop, type Watch } from './game.ts';
 import { gradeAll, gradesOf } from './grades.ts';
 import { findLevel } from './levels.ts';
-import { always, FLAT, PERFECT, taughtBy, waitFor, type Skill } from './player.ts';
+import { always, decksLeftFor, FLAT, PERFECT, taughtBy, waitFor, type Skill } from './player.ts';
+import { checksAt } from '../../src/progress/count-check.ts';
 import type { BetTable } from '../../src/counting/bets.ts';
 import type { TableEvent } from '../../src/engine/events.ts';
 
@@ -47,8 +48,9 @@ describe('a simulated player', () => {
 
   test('who does everything right is graded right every time, at every level', () => {
     for (const level of [3, 4, 5, 6, 7, 8, 9]) {
-      const { runningCounts, trueCounts, bets, plays, insurance } = report(level, {});
-      const all = [runningCounts, trueCounts, bets, plays, insurance];
+      const grades = report(level, {});
+      const { runningCounts, trueCounts, decksLeft, bets, plays, insurance } = grades;
+      const all = Object.values(grades);
       expect([level, ...all.map(({ asked, right }) => asked - right)]).toEqual([
         level,
         ...all.map(() => 0),
@@ -56,6 +58,7 @@ describe('a simulated player', () => {
       expect(Math.min(plays.asked, runningCounts.asked, insurance.asked)).toBeGreaterThan(60);
       expect(bets.asked).toBe(level < 5 ? 0 : 3_000);
       expect(trueCounts.asked > 0).toBe(level >= 6);
+      expect(decksLeft.asked > 0).toBe(level >= 7);
     }
   });
 
@@ -125,15 +128,21 @@ describe('count checks', () => {
       const level = findLevel(number);
       const skill = { ...taughtBy(number), misses: 0.05 };
       const game = new SimulatedGame(level, skill, ENDLESS, SEED);
-      const { watch, grades } = gradeAll(number);
-      const asked = () => grades.runningCounts.asked + grades.trueCounts.asked;
-      const seen = { hands: 0, shuffles: 0, askedThen: 0, notZero: 0, wrongAfter: 0 };
+      const { watch, grades } = gradeAll(number, seededRandom(SEED));
+      const { runningCounts, trueCounts, decksLeft } = grades;
+      const asked = () => runningCounts.asked + trueCounts.asked + decksLeft.asked;
+      const seen = { hands: 0, shuffles: 0, askedThen: 0, notZero: 0, wrongAfter: 0, decks: 0 };
       const roundOver: Watch['roundOver'] = () => {
         const before = asked();
         const running = game.running;
         watch.roundOver!(game);
         seen.hands += 1;
-        if (asked() > before && game.thinks !== running) seen.wrongAfter += 1;
+        const decksBefore = seen.decks;
+        seen.decks = decksLeft.asked;
+        // Only the decks left can be asked for without the count being put right.
+        if (asked() > before && seen.decks === decksBefore && game.thinks !== running) {
+          seen.wrongAfter += 1;
+        }
         if (game.table.waitingFor !== 'shuffle') return;
         seen.shuffles += 1;
         seen.askedThen += asked() - before;
@@ -141,15 +150,25 @@ describe('count checks', () => {
       };
       for (let round = 0; round < 1_000; round++) game.playRound({ ...watch, roundOver });
       expect(seen.wrongAfter).toBe(0);
-      expect(grades.runningCounts.right).toBeLessThan(grades.runningCounts.asked);
+      expect(runningCounts.right).toBeLessThan(runningCounts.asked);
       expect(seen.notZero).toBeGreaterThan(seen.shuffles / 2);
       // At level 3 they come after every hand anyway.
       expect(seen.askedThen).toBe(seen.shuffles);
-      const others = Math.floor(1_000 / level.countCheckEvery);
-      expect(asked()).toBeGreaterThanOrEqual(others);
-      expect(asked()).toBeLessThanOrEqual(others + seen.shuffles);
+      // One in five at level 9 is an average, so it gets some room.
+      const others = 1_000 / checksAt(number)!.every;
+      expect(asked()).toBeGreaterThanOrEqual(others * 0.9);
+      expect(asked()).toBeLessThanOrEqual(others * 1.1 + seen.shuffles);
     }
   });
+});
+
+test('decks left are judged by the marks a player goes by, and never less than the lowest', () => {
+  const judged = (divides: Skill['divides']) =>
+    [104, 77, 60, 20].map((inShoe) => decksLeftFor({ divides }, inShoe));
+  expect(judged('by half decks')).toEqual([2, 1.5, 1, 0.5]);
+  expect(judged('by whole decks')).toEqual([2, 1, 1, 1]);
+  // Someone who doesn't know what they're for can still judge them.
+  expect(judged('never')).toEqual([2, 1.5, 1, 0.5]);
 });
 
 describe('what a level has taught', () => {
@@ -195,13 +214,14 @@ describe('a true count check', () => {
   test('lets one off through until level 7, and nothing off from level 8', () => {
     const shareLetThrough = (number: number, off: number) => {
       const level = findLevel(number);
-      const { watch, grades } = gradeAll(number);
+      const { watch, grades } = gradeAll(number, seededRandom(SEED));
       const game = new SimulatedGame(level, taughtBy(number), ENDLESS, SEED);
       const roundOver: Watch['roundOver'] = ({ table, running }) => {
         const inShoe = table.shoe.length - table.next;
         // Someone with the right running count whose true count is off by this much.
         const answer = trueCount(running, inShoe) + off;
-        watch.roundOver!({ table, running, thinks: running, thinksTrue: answer } as SimulatedGame);
+        const thinks = { thinks: running, thinksTrue: answer, thinksDecks: 1 };
+        watch.roundOver!({ table, running, ...thinks } as SimulatedGame);
       };
       for (let round = 0; round < 3_000; round++) game.playRound({ roundOver });
       expect(grades.trueCounts.asked).toBeGreaterThan(20);
@@ -220,6 +240,7 @@ describe('a report card', () => {
     const card = (counts: number) => ({
       runningCounts: outOf(100, counts),
       trueCounts: outOf(0, 0),
+      decksLeft: outOf(0, 0),
       bets: outOf(100, 100),
       plays: outOf(100, 100),
       insurance: outOf(0, 0),
@@ -236,6 +257,7 @@ describe('a report card', () => {
     const empty = {
       runningCounts: none,
       trueCounts: none,
+      decksLeft: none,
       bets: none,
       plays: none,
       insurance: none,
@@ -248,8 +270,9 @@ describe('a report card', () => {
       const outOf = (asked: number, right: number) => ({ asked, right });
       return gradesOf(8, [
         {
-          runningCounts: outOf(90, Math.min(90, counts)),
-          trueCounts: outOf(10, Math.max(0, counts - 90)),
+          runningCounts: outOf(80, Math.min(80, counts)),
+          trueCounts: outOf(10, Math.min(10, counts - 80)),
+          decksLeft: outOf(10, counts - 90),
           bets: outOf(100, bets),
           plays: outOf(90, plays),
           insurance: outOf(10, insurance),
@@ -318,7 +341,7 @@ describe('a quick shuffle', () => {
 /** The game's own grades for many hands at one level. */
 function report(number: number, change: Partial<Skill>) {
   const level = findLevel(number);
-  const { watch, grades } = gradeAll(number);
+  const { watch, grades } = gradeAll(number, seededRandom(SEED));
   const game = new SimulatedGame(level, { ...taughtBy(number), ...change }, ENDLESS, SEED);
   for (let round = 0; round < 3_000; round++) game.playRound(watch);
   return grades;

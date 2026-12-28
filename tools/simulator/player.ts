@@ -7,7 +7,7 @@ import {
 } from '../../src/counting/bets.ts';
 import { exactChart, TAUGHT_CHART, type Chart } from '../../src/counting/chart.ts';
 import { bestPlay, shouldInsure } from '../../src/counting/strategy.ts';
-import { trueCount } from '../../src/counting/true-count.ts';
+import { decksLeft, trueCount } from '../../src/counting/true-count.ts';
 import type { Play } from '../../src/engine/events.ts';
 import type { Cents } from '../../src/engine/money.ts';
 import type { Seat, Table } from '../../src/engine/table.ts';
@@ -84,7 +84,16 @@ export function trueCountFor(
 ): number {
   if (divides === 'by half decks') return trueCount(running, inShoe);
   if (divides === 'never') return running;
-  return Math.floor(running / Math.max(1, Math.round(inShoe / DECK)));
+  return Math.floor(running / wholeDecks(inShoe));
+}
+
+/** How many decks this player says are left. Someone who never divides can still judge them. */
+export function decksLeftFor({ divides }: Pick<Skill, 'divides'>, inShoe: number): number {
+  return divides === 'by whole decks' ? wholeDecks(inShoe) : decksLeft(inShoe);
+}
+
+function wholeDecks(inShoe: number): number {
+  return Math.max(1, Math.round(inShoe / DECK));
 }
 
 export function chartFor({ chart }: Skill, table: Table): Chart {

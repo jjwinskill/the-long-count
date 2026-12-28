@@ -1,30 +1,31 @@
 import { ChosenTable } from './ChosenTable.tsx';
-import { Demo } from './demo/Demo.tsx';
-import { situationFrom, type Situation } from './situation.ts';
+import { Game } from './game/Game.tsx';
+import { gameFrom } from './game/playing.ts';
+import { situationFrom } from './situation.ts';
 import './App.css';
 
-const { search } = window.location;
-const chosen = readSituation();
+const opened = read(window.location.search);
 
-/** The table, with the name of the game in the corner, until there's a game around it. */
+/** A table to play at, with the name of the game in the corner until there's a game around it. */
 export function App() {
   return (
     <main className="app">
-      {chosen instanceof Error ? (
-        <p className="app-problem">{chosen.message}</p>
-      ) : chosen ? (
-        <ChosenTable situation={chosen} />
+      {opened instanceof Error ? (
+        <p className="app-problem">{opened.message}</p>
+      ) : 'events' in opened ? (
+        <ChosenTable situation={opened} />
       ) : (
-        <Demo search={search} />
+        <Game game={opened} />
       )}
       <h1>The Long Count</h1>
     </main>
   );
 }
 
-function readSituation(): Situation | Error | null {
+/** What the address asks for: chosen cards to look at, or a table to play at. */
+function read(search: string) {
   try {
-    return situationFrom(search);
+    return situationFrom(search) ?? gameFrom(search, Math.random);
   } catch (error) {
     return error instanceof Error ? error : new Error(String(error));
   }

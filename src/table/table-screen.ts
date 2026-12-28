@@ -58,6 +58,8 @@ export class TableScreen {
   #pictures: Pictures | null = null;
   #placement: Placement = { layout: layoutFor(1, 1), scale: 1, x: 0, y: 0 };
   #reduceMotion: boolean | null;
+  #cardValues = false;
+  #paused = false;
   /** The window everything was last drawn for. */
   #size = '';
   #frame = 0;
@@ -162,8 +164,9 @@ export class TableScreen {
     this.#wake();
   }
 
-  /** At the slowest pace, deals the next card. */
+  /** At the slowest pace, deals the next card. At any pace, a card in the air lands at once. */
   tap(): void {
+    if (this.#paused) return;
     this.#playback.tap();
     this.#wake();
   }
@@ -182,6 +185,19 @@ export class TableScreen {
   /** Null goes back to the computer's own setting. */
   setReduceMotion(reduce: boolean | null): void {
     this.#reduceMotion = reduce;
+    this.#wake();
+  }
+
+  /** Writes on every card what it counts. */
+  setCardValues(show: boolean): void {
+    if (show === this.#cardValues) return;
+    this.#cardValues = show;
+    this.#redo();
+  }
+
+  /** Holds everything where it is, for when the player can't see the table. */
+  setPaused(paused: boolean): void {
+    this.#paused = paused;
     this.#wake();
   }
 
@@ -222,7 +238,17 @@ export class TableScreen {
   }
 
   #sceneOf(shown: Shown): Scene {
-    return sceneOf(shown, this.#placement.layout, this.#rules.decks);
+    return sceneOf(shown, this.#placement.layout, this.#rules.decks, this.#cardValues);
+  }
+
+  /** Lays everything out again. Whatever is moving carries on from the same moment. */
+  #redo(): void {
+    this.#scene = this.#sceneOf(this.#shown);
+    if (this.#change) {
+      const before = this.#sceneOf(this.#shownBefore);
+      this.#change = { ...this.#change, before, after: this.#scene };
+    }
+    this.#wake();
   }
 
   /** Draws everything again for the size the window has now. */
@@ -249,13 +275,7 @@ export class TableScreen {
     this.#things.position.set(x, y);
     this.#things.scale.set(scale);
 
-    // Whatever is moving carries on from the same moment, in its new place.
-    this.#scene = this.#sceneOf(this.#shown);
-    if (this.#change) {
-      const before = this.#sceneOf(this.#shownBefore);
-      this.#change = { ...this.#change, before, after: this.#scene };
-    }
-    this.#wake();
+    this.#redo();
     for (const listener of this.#placed) listener(this.#placement);
   }
 
@@ -277,9 +297,9 @@ export class TableScreen {
     this.#last = now;
     // Asked for first, so that a listener that throws can't stop the table.
     this.#frame = requestAnimationFrame((next) => this.#tick(next));
-    this.#playback.advance(passed);
+    if (!this.#paused) this.#playback.advance(passed);
     this.#draw();
-    if (this.#playback.isIdle || this.#playback.isWaitingForTap) {
+    if (this.#paused || this.#playback.isIdle || this.#playback.isWaitingForTap) {
       cancelAnimationFrame(this.#frame);
       this.#frame = 0;
     }
