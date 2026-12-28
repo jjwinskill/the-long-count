@@ -14,7 +14,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 1 | Project skeleton and test proof | | done | [#1](https://github.com/jjwinskill/the-long-count/pull/1) |
 | 2 | Blackjack engine | 1 | done | [#3](https://github.com/jjwinskill/the-long-count/pull/3) |
 | 3 | Counting, strategy and grading | 2 | done | [#4](https://github.com/jjwinskill/the-long-count/pull/4) |
-| 4 | Simulator and the game's numbers | 3 | checking | [#6](https://github.com/jjwinskill/the-long-count/pull/6) |
+| 4 | Simulator and the game's numbers | 3 | done | [#6](https://github.com/jjwinskill/the-long-count/pull/6) |
 | | **Phase 1: prototype** | | | |
 | 5 | The table | 2 | done | [#5](https://github.com/jjwinskill/the-long-count/pull/5) |
 | 6 | Controls and count checks | 3, 5 | waiting | |
@@ -156,13 +156,13 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - `docs/research/simulation-results.md`, and updates to every **(start)** number it settles
 
 **Checklist**
-- [ ] House edge from a fresh shuffle is within 0.03 percentage points of the published figures in `counting-math.md`, for 1, 2, 4 and 6 decks, over at least 100 million hands each
-- [ ] Reno's edge is measured, and is within 0.03 percentage points of the 0.75% that session 3 found published
-- [ ] The level 5 and level 6 bet tables beat flat betting, by a stated amount
-- [ ] The four-step table is compared with at least two alternatives at four decks, and the better one is adopted
-- [ ] A montage pays at least the next minimum for a bare pass, and clearly more for top grades
-- [ ] A player who bets right reaches the last night's money in at least two of three tries, at a typical length of 30 to 200 hands. If not, the amounts are changed until they do
-- [ ] A small version runs in the pipeline in under a minute and gives identical results every time
+- [x] House edge from a fresh shuffle is within 0.03 percentage points of the published figures in `counting-math.md`, for 1, 2, 4 and 6 decks, over at least 100 million hands each
+- [x] Reno's edge is measured, and is within 0.03 percentage points of the 0.75% that session 3 found published
+- [x] The level 5 and level 6 bet tables beat flat betting, by a stated amount
+- [x] The four-step table is compared with at least two alternatives at four decks, and the better one is adopted
+- [x] A montage pays at least the next minimum for a bare pass, and clearly more for top grades
+- [x] A player who bets right reaches the last night's money in at least two of three tries, at a typical length of 30 to 200 hands. If not, the amounts are changed until they do
+- [x] A small version runs in the pipeline in under a minute and gives identical results every time
 
 ## Phase 1: prototype
 

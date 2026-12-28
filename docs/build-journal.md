@@ -34,3 +34,13 @@ Merged 2026-12-28, first try. [Pull request 5](https://github.com/jjwinskill/the
 - **There now:** a table that looks real, dealing and playing by itself at [the test version](https://jjwinskill.github.io/the-long-count/). It's made for a phone held sideways, with positions of its own on a desktop. Everything on it is drawn in code.
 - **Checked by the orchestrator:** every command, twice, with the same results. The hardest case, five hands with one split to four, fits at both sizes and on a smaller phone too. A round was followed moment by moment, with and without reduce motion. All 46 of the session's breaks were caught again, and so were seven new ones. It held 120 frames a second, even with the processor slowed down four times.
 - **Worth knowing:** the discard tray and the shoe changed sides from the mockup, because that's where they are at a real table. Nobody has tried it in Safari or on a real phone yet.
+
+## Session 4: simulator and the game's numbers
+
+Merged 2026-12-28, after bringing in session 5. [Pull request 6](https://github.com/jjwinskill/the-long-count/pull/6).
+
+- **There now:** a simulator that plays the real game, millions of hands a second, with a player whose skills can be switched on and off. What it found is in [simulation-results.md](research/simulation-results.md). Nothing on the page changed.
+- **What it settled:** the house's edge matches the published one for all 17 sets of rules. Both bet tables beat flat bets. A pass always pays enough for the next level. Someone who plays right wins the last night about three times in four.
+- **Checked by the orchestrator:** every command, twice, before and after session 5 came in. A second simulator, written separately and with other seeds, agreed on the last night and both bet tables. Five of the published studies were run again and came out identical. Of 22 new breaks, all were caught.
+- **Sent back once**, for more time and not for a mistake: several copies of the tests at once on a busy computer hit the 5-second limit. Every unit test now has 30.
+- **Worth knowing:** never dividing passes levels 6 and 7 almost every time, so session 8's box now covers that too. Level 9 allows no wrong counts at all in practice, which is a question for the owner in [morning-notes.md](morning-notes.md).

@@ -4,6 +4,15 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after sessions 4 and 5, 2026-12-28
+
+| Call | Why |
+|---|---|
+| Nobody passes level 6 or 7 without dividing, either. It joins never raising the bet and playing the chart alone in session 8's checklist | Every true count can be wrong and the player still passes about 98% of the time, because those questions are rare |
+| A card is counted when it lands on the screen, never when it leaves the shoe | The game knows every card before the player sees it. A count that moves early gives the card away |
+| Session 9, the story scenes, may run beside 6, 7 or 8 | It has a folder of its own, and it saves a night. It shows its work at a separate address until the levels join it to the table |
+| How thick a deck looks in the tray gets a source before session 16 teaches players to judge it | It comes from general knowledge for now |
+
 ## Session 5: the table, 2026-12-28
 
 **How the table looks**
