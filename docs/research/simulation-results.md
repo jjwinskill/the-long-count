@@ -245,13 +245,13 @@ One visit to each level with its minimum cash, played with what's been taught by
 
 | Level | Enters with | Hands | Leaves the table with: a bad night, a middling one, a good one | Leaves ahead | Goes broke | Goes broke betting 8 at every count |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3 | $200 | 40 | $140, $200, $260 | 48 ± 0% | 0 in 100,000 | 49.40 ± 0.32% |
-| 4 | $500 | 40 | $440, $500, $560 | 48 ± 0% | 0 in 100,000 | 8.34 ± 0.17% |
-| 5 | $1,000 | 40 | $893, $1,003, $1,113 | 50 ± 0% | 0 in 100,000 | 0.04 ± 0.01% |
-| 6 | $2,000 | 60 | $988, $2,013, $3,038 | 50 ± 0% | 0.28 ± 0.03% | 25.63 ± 0.28% |
-| 7 | $5,000 | 60 | $3,963, $5,000, $6,063 | 50 ± 0% | 0 in 100,000 | 0.31 ± 0.03% |
-| 8 | $10,000 | 60 | $9,000, $10,013, $11,038 | 51 ± 0% | 0 in 100,000 | 0 in 100,000 |
-| 9 | $20,000 | 60 | $18,200, $20,025, $21,950 | 51 ± 0% | 0 in 100,000 | 0 in 100,000 |
+| 3 | $200 | 40 | $140, $200, $260 | 48.2 ± 0.3% | 0 in 100,000 | 49.40 ± 0.32% |
+| 4 | $500 | 40 | $440, $500, $560 | 48.2 ± 0.3% | 0 in 100,000 | 8.34 ± 0.17% |
+| 5 | $1,000 | 40 | $893, $1,003, $1,113 | 50.4 ± 0.3% | 0 in 100,000 | 0.04 ± 0.01% |
+| 6 | $2,000 | 60 | $988, $2,013, $3,038 | 50.1 ± 0.3% | 0.28 ± 0.03% | 25.63 ± 0.28% |
+| 7 | $5,000 | 60 | $3,963, $5,000, $6,063 | 49.8 ± 0.3% | 0 in 100,000 | 0.31 ± 0.03% |
+| 8 | $10,000 | 60 | $9,000, $10,013, $11,038 | 50.6 ± 0.3% | 0 in 100,000 | 0 in 100,000 |
+| 9 | $20,000 | 60 | $18,200, $20,025, $21,950 | 50.8 ± 0.3% | 0 in 100,000 | 0 in 100,000 |
 
 <!-- end of levels -->
 
@@ -289,22 +289,22 @@ The whole way from level 3 to Calloway's, 20,000 times each, with real luck at e
 
 | Report card | Arrives at level | Has to have | Least | Middle | A lucky one | Has enough |
 | --- | --- | --- | --- | --- | --- | --- |
-| A bare pass every time | 4 | $500 | $500 | $500 | $560 | 100 ± 0% |
-| A bare pass every time | 5 | $1,000 | $1,000 | $1,013 | $1,088 | 100 ± 0% |
-| A bare pass every time | 6 | $2,000 | $2,000 | $2,025 | $2,150 | 100 ± 0% |
-| A bare pass every time | 7 | $5,000 | $5,000 | $5,050 | $6,093 | 100 ± 0% |
-| A bare pass every time | 8 | $10,000 | $10,000 | $10,258 | $11,575 | 100 ± 0% |
-| A bare pass every time | 9 | $20,000 | $20,000 | $20,413 | $21,938 | 100 ± 0% |
-| A bare pass every time | 10, Calloway’s | $200,000 | $200,000 | $200,613 | $202,875 | 100 ± 0% |
+| A bare pass every time | 4 | $500 | $500 | $500 | $560 | 20,000 in 20,000 |
+| A bare pass every time | 5 | $1,000 | $1,000 | $1,013 | $1,088 | 20,000 in 20,000 |
+| A bare pass every time | 6 | $2,000 | $2,000 | $2,025 | $2,150 | 20,000 in 20,000 |
+| A bare pass every time | 7 | $5,000 | $5,000 | $5,050 | $6,093 | 20,000 in 20,000 |
+| A bare pass every time | 8 | $10,000 | $10,000 | $10,258 | $11,575 | 20,000 in 20,000 |
+| A bare pass every time | 9 | $20,000 | $20,000 | $20,413 | $21,938 | 20,000 in 20,000 |
+| A bare pass every time | 10, Calloway’s | $200,000 | $200,000 | $200,613 | $202,875 | 20,000 in 20,000 |
 | A bare pass every time | Went broke on the way |  |  |  |  | 0.2 ± 0.1% |
-| Top grades every time | 4 | $500 | $670 | $800 | $860 | 100 ± 0% |
-| Top grades every time | 5 | $1,000 | $1,613 | $1,800 | $1,885 | 100 ± 0% |
-| Top grades every time | 6 | $2,000 | $3,443 | $3,800 | $3,943 | 100 ± 0% |
-| Top grades every time | 7 | $5,000 | $6,885 | $9,810 | $10,858 | 100 ± 0% |
-| Top grades every time | 8 | $10,000 | $15,910 | $19,823 | $21,313 | 100 ± 0% |
-| Top grades every time | 9 | $20,000 | $34,735 | $39,848 | $41,648 | 100 ± 0% |
-| Top grades every time | 10, Calloway’s | $200,000 | $393,178 | $399,915 | $402,460 | 100 ± 0% |
-| Top grades every time | Went broke on the way |  |  |  |  | 0.0 ± 0.0% |
+| Top grades every time | 4 | $500 | $670 | $800 | $860 | 20,000 in 20,000 |
+| Top grades every time | 5 | $1,000 | $1,613 | $1,800 | $1,885 | 20,000 in 20,000 |
+| Top grades every time | 6 | $2,000 | $3,443 | $3,800 | $3,943 | 20,000 in 20,000 |
+| Top grades every time | 7 | $5,000 | $6,885 | $9,810 | $10,858 | 20,000 in 20,000 |
+| Top grades every time | 8 | $10,000 | $15,910 | $19,823 | $21,313 | 20,000 in 20,000 |
+| Top grades every time | 9 | $20,000 | $34,735 | $39,848 | $41,648 | 20,000 in 20,000 |
+| Top grades every time | 10, Calloway’s | $200,000 | $393,178 | $399,915 | $402,460 | 20,000 in 20,000 |
+| Top grades every time | Went broke on the way |  |  |  |  | 0 in 20,000 |
 
 <!-- end of climb -->
 
@@ -380,33 +380,33 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 
 <!-- missing-skills -->
 
-| Player | Level | Counts right | Bets right | Plays right | Passes |
-| --- | --- | --- | --- | --- | --- |
-| Everything right | 3 | 100.0% | Not graded | 100.0% | 100.0 ± 0.0% |
-| Everything right | 4 | 100.0% | Not graded | 100.0% | 100.0 ± 0.0% |
-| Everything right | 5 | 100.0% | 100.0% | 100.0% | 100.0 ± 0.0% |
-| Everything right | 6 | 100.0% | 100.0% | 100.0% | 100.0 ± 0.0% |
-| Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0 ± 0.0% |
-| Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0 ± 0.0% |
-| Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0 ± 0.0% |
-| Misses 1 card in 100 | 3 | 91.8% | Not graded | 100.0% | 96.2 ± 0.3% |
-| Misses 1 card in 100 | 4 | 92.5% | Not graded | 100.0% | 78.4 ± 0.6% |
-| Misses 1 card in 100 | 5 | 92.5% | 99.0% | 100.0% | 78.4 ± 0.6% |
-| Misses 1 card in 100 | 6 | 81.7% | 99.0% | 100.0% | 22.4 ± 0.6% |
-| Misses 1 card in 100 | 7 | 82.3% | 99.0% | 100.0% | 21.1 ± 0.6% |
-| Misses 1 card in 100 | 8 | 82.3% | 98.9% | 99.9% | 6.1 ± 0.3% |
-| Misses 1 card in 100 | 9 | 65.9% | 98.5% | 99.9% | 0.9 ± 0.1% |
-| Never raises the bet | 5 | 100.0% | 73.1% | 100.0% | 7.5 ± 0.4% |
-| Never raises the bet | 6 | 100.0% | 80.4% | 100.0% | 34.0 ± 0.7% |
-| Never raises the bet | 7 | 100.0% | 81.2% | 100.0% | 36.1 ± 0.7% |
-| Never raises the bet | 8 | 100.0% | 80.0% | 100.0% | 1.5 ± 0.2% |
-| Never raises the bet | 9 | 100.0% | 82.5% | 100.0% | 8.8 ± 0.4% |
-| Never divides | 6 | 100.0% | 98.4% | 100.0% | 100.0 ± 0.0% |
-| Never divides | 7 | 100.0% | 98.1% | 100.0% | 100.0 ± 0.0% |
-| Never divides | 8 | 100.0% | 96.5% | 99.8% | 84.2 ± 0.5% |
-| Never divides | 9 | 100.0% | 86.6% | 99.4% | 7.0 ± 0.4% |
-| Plays the chart alone | 8 | 100.0% | 100.0% | 98.2% | 57.4 ± 0.7% |
-| Plays the chart alone | 9 | 100.0% | 100.0% | 98.3% | 61.3 ± 0.7% |
+| Player | Level | Running counts right | True counts right | Bets right | Plays right, insurance included | Passes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Everything right | 3 | 100.0% |  |  | 100.0% | 20,000 in 20,000 |
+| Everything right | 4 | 100.0% |  |  | 100.0% | 20,000 in 20,000 |
+| Everything right | 5 | 100.0% |  | 100.0% | 100.0% | 20,000 in 20,000 |
+| Everything right | 6 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
+| Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
+| Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
+| Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 20,000 in 20,000 |
+| Misses 1 card in 100 | 3 | 93.9% |  |  | 100.0% | 100.0 ± 0.0% |
+| Misses 1 card in 100 | 4 | 92.0% |  |  | 100.0% | 79.1 ± 0.6% |
+| Misses 1 card in 100 | 5 | 88.6% |  | 99.6% | 100.0% | 39.4 ± 0.7% |
+| Misses 1 card in 100 | 6 | 82.9% | 99.4% | 99.7% | 100.0% | 16.7 ± 0.5% |
+| Misses 1 card in 100 | 7 | 78.0% | 99.0% | 99.5% | 100.0% | 8.7 ± 0.4% |
+| Misses 1 card in 100 | 8 | 76.4% | 84.7% | 99.4% | 99.9% | 3.0 ± 0.2% |
+| Misses 1 card in 100 | 9 | 64.4% | 87.7% | 99.4% | 99.9% | 1.0 ± 0.1% |
+| Never raises the bet | 5 | 100.0% |  | 73.1% | 100.0% | 7.5 ± 0.4% |
+| Never raises the bet | 6 | 100.0% | 100.0% | 80.4% | 100.0% | 34.0 ± 0.7% |
+| Never raises the bet | 7 | 100.0% | 100.0% | 81.2% | 100.0% | 36.1 ± 0.7% |
+| Never raises the bet | 8 | 100.0% | 100.0% | 80.0% | 100.0% | 1.5 ± 0.2% |
+| Never raises the bet | 9 | 100.0% | 100.0% | 82.5% | 100.0% | 8.8 ± 0.4% |
+| Never divides | 6 | 100.0% | 0.0% | 98.4% | 100.0% | 97.0 ± 0.2% |
+| Never divides | 7 | 100.0% | 0.0% | 98.1% | 100.0% | 99.2 ± 0.1% |
+| Never divides | 8 | 100.0% | 0.0% | 96.5% | 99.7% | 0.0 ± 0.0% |
+| Never divides | 9 | 100.0% | 0.0% | 86.6% | 98.7% | 0 in 20,000 |
+| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 97.7% | 42.8 ± 0.7% |
+| Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 97.9% | 48.9 ± 0.7% |
 
 <!-- end of missing-skills -->
 

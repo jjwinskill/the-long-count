@@ -181,7 +181,7 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 ### `tools/simulator/game.test.ts` a simulated player > who lacks one skill loses marks for that one and no other
 
 - **Broke:** two breaks, one at a time, in `tools/simulator/player.ts`. Made a player who never divides divide after all. Then made a player with the chart alone use the count for plays.
-- **Saw:** each time an empty list of lost marks, where "bets, plays, insurance" and then "plays, insurance" were expected.
+- **Saw:** each time an empty list of lost marks, where "trueCounts, bets, plays, insurance" and then "plays, insurance" were expected.
 
 ### `tools/simulator/game.test.ts` a simulated player > misses as many cards as it was told to
 
@@ -192,6 +192,16 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 
 - **Broke:** in `tools/simulator/game.ts`, took mistakes from the same source of chance as the cards (`this.#slips = this.#cards`).
 - **Saw:** the list of 20 shoes was different for a player who misses cards.
+
+### `tools/simulator/game.test.ts` count checks > come before the shuffle, and a wrong answer is put right by the replay
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/grades.ts`. Never asked just before a shuffle. Then let the player carry on from the wrong count.
+- **Saw:** at level 5, 168 checks before 334 shuffles. Then 456 times a wrong count after a check, where 0 was expected.
+
+### `tools/simulator/game.test.ts` a report card > passes on its line and not below it, with insurance among the plays
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/grades.ts`. Left insurance out of the plays. Then didn't look at the counts.
+- **Saw:** first, 100% of plays right instead of 98%. Then a pass with 94% of counts right, where 95% is needed.
 
 ### `tools/simulator/game.test.ts` the other players > play the chart for the smallest bet, and never insure
 
@@ -206,22 +216,27 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 ### `tools/simulator/statistics.test.ts` a margin of error > holds the truth about 19 times in 20
 
 - **Broke:** in `tools/simulator/statistics.ts`, made the margin one standard error instead of two.
-- **Saw:** the truth was inside it 694 times in 1,000, where at least 930 was expected.
+- **Saw:** the truth was inside it 694 times in 1,000, where at least 922 was expected.
 
 ### `tools/simulator/statistics.test.ts` a margin of error > is right for a difference too, and far smaller when both had the same luck
 
 - **Broke:** in `tools/simulator/statistics.ts`, added the two runs' luck together instead of taking one from the other.
-- **Saw:** the margin held the truth all 1,000 times, which is far too wide. Fewer than 970 was expected.
+- **Saw:** the margin held the truth all 1,000 times, which is far too wide. At most 978 was expected.
 
 ### `tools/simulator/statistics.test.ts` a margin of error > is right for a share of tries
 
 - **Broke:** in `tools/simulator/statistics.ts`, left out `(1 - value)`.
-- **Saw:** the margin held the truth 999 times in 1,000, where fewer than 970 was expected.
+- **Saw:** the margin held the truth 999 times in 1,000, where at most 978 was expected.
+
+### `tools/simulator/statistics.test.ts` how many times as much > is right 19 times in 20 when both runs had the same luck
+
+- **Broke:** in `tools/simulator/statistics.ts`, took the second run's luck away once, instead of as many times as the first rate is higher.
+- **Saw:** the margin held the truth 565 times in 1,000, where at least 922 was expected.
 
 ### `tools/simulator/statistics.test.ts` how much more often something happened > counts only the tries that came out differently, both in the difference and the margin
 
 - **Broke:** two breaks, one at a time, in `tools/simulator/statistics.ts`. Made the margin of a difference one standard error instead of two. Then forgot to take the second player away.
-- **Saw:** the margin held the truth 588 times in 1,000, then never, where at least 920 was expected.
+- **Saw:** the margin held the truth 588 times in 1,000, then never, where at least 922 was expected.
 
 ### `tools/simulator/statistics.test.ts` summing up > the usual swing is the standard deviation of one round
 
@@ -312,6 +327,21 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 
 - **Broke:** in `tools/simulator/player.ts`, turned the answer about insurance around.
 - **Saw:** one game was 0.30 points away from its published edge, where less than 0.25 was expected.
+
+### `tools/simulator/studies.test.ts` hands until skill beats luck > is when the average win has caught up with the usual swing
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/studies/bet-tables.ts`. Left out the square in the number of hands. Then left it out in the comparison.
+- **Saw:** 0.1 thousand hands, where 10.0 was expected. Then 50% fewer hands, where 75% fewer was expected.
+
+### `tools/simulator/studies.test.ts` hands until skill beats luck > never comes for someone who loses on average
+
+- **Broke:** in `tools/simulator/studies/bet-tables.ts`, removed the line that says "Never".
+- **Saw:** 10 thousand hands for a player who loses.
+
+### `tools/simulator/studies.test.ts` how often something happened > has a margin, except when it never or always did
+
+- **Broke:** in `tools/simulator/study.ts`, only made an exception for never.
+- **Saw:** "100.0 ± 0.0%", where "4,000 in 4,000" was expected.
 
 ### `tools/simulator/studies.test.ts` the page of results > gets a study's tables in that study's place, and nothing else changes
 

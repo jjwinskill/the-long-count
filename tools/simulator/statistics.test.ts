@@ -14,6 +14,14 @@ import type { Sums } from './tasks.ts';
 
 const SEED = 1964;
 
+/**
+ * Out of 1,000 runs that's 950, and by chance alone nearly always from 922 to 978, which is four
+ * standard deviations either way.
+ */
+function aboutNineteenInTwenty(held: number): boolean {
+  return held >= 922 && held <= 978;
+}
+
 /** One round at a time that wins or loses 1. `chance` is how often it wins. */
 function coins(random: () => number, chance: number, rounds: number): Sums {
   const sums = { rounds: 0, bet: 0, won: 0, squared: 0 };
@@ -37,8 +45,7 @@ describe('a margin of error', () => {
       const { value, margin } = measure(chunks, WON_PER_ROUND);
       if (Math.abs(value - truth) <= margin) held += 1;
     }
-    expect(held).toBeGreaterThan(930);
-    expect(held).toBeLessThan(970);
+    expect(held).toSatisfy(aboutNineteenInTwenty);
   });
 
   test('is right for a difference too, and far smaller when both had the same luck', () => {
@@ -55,8 +62,7 @@ describe('a margin of error', () => {
       if (Math.abs(value) <= margin) held += 1;
       if (margin < measure(shared, WON_PER_ROUND).margin / 2) smaller += 1;
     }
-    expect(held).toBeGreaterThan(930);
-    expect(held).toBeLessThan(970);
+    expect(held).toSatisfy(aboutNineteenInTwenty);
     expect(smaller).toBeGreaterThan(990);
   });
 
@@ -69,8 +75,7 @@ describe('a margin of error', () => {
       const { value, margin } = share(times, 400);
       if (Math.abs(value - 0.7) <= margin) held += 1;
     }
-    expect(held).toBeGreaterThan(930);
-    expect(held).toBeLessThan(970);
+    expect(held).toSatisfy(aboutNineteenInTwenty);
   });
 });
 
@@ -80,15 +85,14 @@ describe('how many times as much', () => {
     const other = seededRandom(SEED + 1);
     let held = 0;
     for (let run = 0; run < 1_000; run++) {
-      const shared = Array.from({ length: 50 }, () => coins(luck, 0.8, 200));
-      const alone = Array.from({ length: 50 }, () => coins(other, 0.65, 200));
-      // Wins 0.6 a round, and then 0.3 on top.
+      const shared = Array.from({ length: 50 }, () => coins(luck, 0.6, 200));
+      const alone = Array.from({ length: 50 }, () => coins(other, 0.7, 200));
+      // Wins 0.2 a round, and then 0.4 on top.
       const both = shared.map((sums, chunk) => ({ ...sums, won: sums.won + alone[chunk]!.won }));
       const { value, margin } = ratio(both, shared, WON_PER_ROUND);
-      if (Math.abs(value - 1.5) <= margin) held += 1;
+      if (Math.abs(value - 3) <= margin) held += 1;
     }
-    expect(held).toBeGreaterThan(930);
-    expect(held).toBeLessThan(970);
+    expect(held).toSatisfy(aboutNineteenInTwenty);
   });
 });
 
@@ -105,8 +109,7 @@ describe('how much more often something happened', () => {
       if (Math.abs(value - 0.025) <= margin) held += 1;
       if (margin < share(400, 800).margin / 2) smaller += 1;
     }
-    expect(held).toBeGreaterThan(920);
-    expect(held).toBeLessThan(970);
+    expect(held).toSatisfy(aboutNineteenInTwenty);
     expect(smaller).toBe(1_000);
   });
 });
