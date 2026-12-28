@@ -16,6 +16,10 @@ export default defineConfig({
   // A test that passes on the second try has a problem worth seeing.
   retries: 0,
   reporter: 'list',
+  // The pipeline's computers draw without a graphics chip, and some are three times slower than
+  // others. That mustn't turn a test red, so there's plenty of time for everything.
+  timeout: 120_000,
+  expect: { timeout: 25_000 },
   use: { baseURL: address, browserName: 'chromium', screenshot: 'only-on-failure' },
   projects: [
     {

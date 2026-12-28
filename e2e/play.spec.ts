@@ -2,6 +2,10 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { DESKTOP, fit, PHONE } from '../src/table/layout.ts';
 import { screenshot } from './screenshot.ts';
 
+// These tests are about what happens and not how sharp it looks. The pipeline draws without a
+// graphics chip, and three dots for every pixel would take it so long that the page falls behind.
+test.use({ deviceScaleFactor: 1 });
+
 /** How many times faster the clock on the page goes in these tests. Everything on it still happens. */
 const FASTER = 5;
 
@@ -23,7 +27,7 @@ async function sitDown(page: Page, address: string, faster = FASTER): Promise<st
     }).observe(document, { childList: true, subtree: true });
   });
   await page.goto(address);
-  await expect(button(page, 'Deal')).toBeVisible({ timeout: 25_000 });
+  await expect(button(page, 'Deal')).toBeVisible();
   return problems;
 }
 
@@ -47,11 +51,17 @@ async function pass(page: Page, milliseconds: number): Promise<void> {
   }
 }
 
+/** From here on, time only passes on the page when the test says so. */
+async function holdTheClock(page: Page): Promise<void> {
+  // It has to be a moment that hasn't come yet, however long the page takes to hear about it.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 20_000);
+}
+
 /** Waits until this is what came of the last count check. */
 async function expectVerdict(page: Page, verdict: string): Promise<void> {
   const last = () =>
     page.evaluate(() => (window as unknown as { verdicts: string[] }).verdicts.at(-1));
-  await expect.poll(last, { timeout: 10_000 }).toBe(verdict);
+  await expect.poll(last).toBe(verdict);
 }
 
 const isPhone = (page: Page) => page.viewportSize()!.height < 520;
@@ -65,8 +75,8 @@ const question = (page: Page) => page.getByRole('heading', { level: 2 });
 
 /** A finger on the middle of a button, or the mouse where there's no touch screen. */
 async function press(page: Page, target: Locator): Promise<void> {
-  await expect(target).toBeVisible({ timeout: 25_000 });
-  await expect(target).not.toHaveAttribute('aria-disabled', 'true', { timeout: 25_000 });
+  await expect(target).toBeVisible();
+  await expect(target).not.toHaveAttribute('aria-disabled', 'true');
   if (isPhone(page)) await target.tap();
   else await target.click();
 }
@@ -113,28 +123,27 @@ interface Hands {
 
 async function playWholeShoe(page: Page, hands: Hands): Promise<void> {
   const cash = page.locator('.cash');
-  const settled = { timeout: 25_000 };
   await expect(cash).toHaveText('Cash $2,000');
 
   await hands.bet();
   await hands.play('Stand');
-  await expect(question(page)).toHaveText('What’s the running count?', settled);
+  await expect(question(page)).toHaveText('What’s the running count?');
   await expect(cash).toBeHidden();
   await hands.answer(-2);
   await expectVerdict(page, 'Right. It’s −2.');
 
   await hands.bet();
   await hands.play('Hit');
-  await expect(cards(page).last()).toContainText('11, to play', settled);
+  await expect(cards(page).last()).toContainText('11, to play');
   await hands.play('Hit');
-  await expect(cards(page).last()).toContainText('20, to play', settled);
+  await expect(cards(page).last()).toContainText('20, to play');
   await hands.play('Stand');
   // A wrong answer this time. The cards that come back are the ones since the last right one.
-  await expect(question(page)).toBeVisible(settled);
+  await expect(question(page)).toBeVisible();
   await hands.answer(3);
   await expectVerdict(page, 'It’s 0, and you said +3.');
   const again = page.getByRole('list', { name: 'The cards again' }).getByRole('listitem');
-  await expect(again).toHaveCount(7, settled);
+  await expect(again).toHaveCount(7);
   const back = await again.evaluateAll((items) =>
     items.map((item) => [...item.children].map(({ textContent }) => textContent).join(' ')),
   );
@@ -151,37 +160,36 @@ async function playWholeShoe(page: Page, hands: Hands): Promise<void> {
 
   await hands.bet();
   await hands.play('Double');
-  await expect(question(page)).toBeVisible(settled);
+  await expect(question(page)).toBeVisible();
   await hands.answer(1);
   await expectVerdict(page, 'Right. It’s +1.');
 
   await hands.bet();
   await hands.play('No insurance');
   await hands.play('Split');
-  await expect(cards(page).nth(1)).toContainText('11, to play', settled);
+  await expect(cards(page).nth(1)).toContainText('11, to play');
   await hands.play('Hit');
-  await expect(cards(page).nth(2)).toContainText('10, to play', settled);
+  await expect(cards(page).nth(2)).toContainText('10, to play');
   await hands.play('Hit');
-  await expect(cards(page).nth(2)).toContainText('19, to play', settled);
+  await expect(cards(page).nth(2)).toContainText('19, to play');
   await hands.play('Stand');
   // Half a deck is left, so 3 is a true count of 6.
-  await expect(question(page)).toHaveText('What’s the true count?', settled);
+  await expect(question(page)).toHaveText('What’s the true count?');
   await hands.answer(6);
   await expectVerdict(page, 'Right. It’s +6.');
 
   await hands.bet();
   await hands.play('Stand');
   // Before the shuffle, and so about the shoe that's gone.
-  await expect(question(page)).toBeVisible(settled);
+  await expect(question(page)).toBeVisible();
   await hands.answer(4);
   await expectVerdict(page, 'Right. It’s +4.');
   // Five hands: +25, +25, +50, then +25 and −25, and +25.
-  await expect(cash).toHaveText('Cash $2,125', settled);
+  await expect(cash).toHaveText('Cash $2,125');
   await expect(running(page)).toHaveText('0');
 }
 
 test('a whole shoe can be played with only the controls of this window', async ({ page }) => {
-  test.setTimeout(90_000);
   const problems = await sitDown(page, WHOLE_SHOE);
   if (isPhone(page)) {
     let bets = 0;
@@ -212,7 +220,7 @@ test('a whole shoe can be played with only the controls of this window', async (
       },
       play: async (name) => {
         const target = button(page, name);
-        await expect(target).toHaveAttribute('aria-disabled', 'false', { timeout: 25_000 });
+        await expect(target).toHaveAttribute('aria-disabled', 'false');
         plays += 1;
         if (plays !== 2) return key(keys[name]);
         // Once without the letters, for someone who goes from button to button.
@@ -301,10 +309,10 @@ test('buttons are big enough for a thumb, and stay off the cards', async ({ page
   await look('before a bet');
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
-  await expect(button(page, 'No insurance')).toBeVisible({ timeout: 25_000 });
+  await expect(button(page, 'No insurance')).toBeVisible();
   await look('with insurance');
   await press(page, button(page, 'No insurance'));
-  await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false', { timeout: 25_000 });
+  await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false');
   await look('with a hand to play');
   expect(wrong).toEqual([]);
 });
@@ -317,9 +325,9 @@ test('a count check hides every aid, starts at 0, and stays off the discard tray
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   await press(page, button(page, 'Hit'));
-  await expect(page.locator('.plate-play-advice')).toContainText('Hit', { timeout: 25_000 });
+  await expect(page.locator('.plate-play-advice')).toContainText('Hit');
   await press(page, button(page, 'Stand'));
-  await expect(question(page)).toBeVisible({ timeout: 25_000 });
+  await expect(question(page)).toBeVisible();
   await expect(cards(page)).toHaveCount(0);
   await expect(page.locator('.plate')).toHaveCount(0);
   await expect(page.locator('.key-ask')).toHaveCount(0);
@@ -340,7 +348,7 @@ test('a count check hides every aid, starts at 0, and stays off the discard tray
   // Afterward they're all back.
   if (isPhone(page)) await tapAnswer(page, 3);
   else await page.keyboard.type('3\n');
-  await expect(running(page)).toHaveText('+7', { timeout: 25_000 });
+  await expect(running(page)).toHaveText('+7');
   await expect(trueCount(page)).toHaveText('+3');
   await expect(page.locator('.plate-bet-advice')).toContainText('$100');
 });
@@ -353,7 +361,7 @@ test('a card is counted when it lands, and not while it is in the air', async ({
     await press(page, page.getByRole('button', { name: /^Add \$25/ }));
     await press(page, button(page, 'Deal'));
     await pass(page, 1000);
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    await holdTheClock(page);
     const next = button(page, 'Next');
     // The five, the six, the king, and then the card that's face down.
     for (const [before, after] of [
@@ -397,9 +405,7 @@ test('each aid can be always on, on request or gone, on its own', async ({ page 
       // The only one that needs a hand to be about.
       await press(page, page.getByRole('button', { name: /^Add \$25/ }));
       await press(page, button(page, 'Deal'));
-      await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false', {
-        timeout: 25_000,
-      });
+      await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false');
     }
     await expect(plates).toHaveCount(0);
     await set(aid, 'Always');
@@ -420,9 +426,7 @@ test('what each card counts is really drawn on it', async ({ page }) => {
     await sitDown(page, `?others=0&pace=full&checks=never&aids=${aids}&shoe=10 10 6 7`);
     await press(page, page.getByRole('button', { name: /^Add \$25/ }));
     await press(page, button(page, 'Deal'));
-    await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false', {
-      timeout: 25_000,
-    });
+    await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false');
     // Only the table itself. The aids beside it change too, and that's not what this is about.
     await page.addStyleTag({ content: '.around { visibility: hidden }' });
     await page.waitForTimeout(300);
@@ -464,7 +468,6 @@ test('a tap on a button does not reach the table under it', async ({ page }) => 
 });
 
 test('quick taps that were meant for another button are not taken for a play', async ({ page }) => {
-  test.setTimeout(60_000);
   await page.clock.install();
   // Not in the middle, because that could be between two of the buttons that come next.
   const spotOn = async (where: Locator) => {
@@ -485,8 +488,7 @@ test('quick taps that were meant for another button are not taken for a play', a
     await sitDown(page, address, 1);
     await press(page, page.getByRole('button', { name: /^Add \$25/ }));
     await pass(page, 1000);
-    // From here on, time only passes when this test says so.
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    await holdTheClock(page);
   };
   const doublable = async () => {
     await expect(button(page, 'Double')).toHaveAttribute('aria-disabled', 'false');
@@ -523,7 +525,7 @@ test('someone who keeps pressing Hit gets a card every time it can be had', asyn
     if ((await hit.getAttribute('aria-disabled')) === 'false') break;
     await pass(page, 200);
   }
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  await holdTheClock(page);
   const { x, y, width, height } = (await hit.boundingBox())!;
   for (let presses = 0; presses < 7; presses++) {
     await page.mouse.click(x + width / 2, y + height / 2);
@@ -537,11 +539,10 @@ test('someone who keeps pressing Hit gets a card every time it can be had', asyn
 test('a second quick tap or a stray Enter does not answer a check or skip what comes of it', async ({
   page,
 }) => {
-  test.setTimeout(60_000);
   await page.clock.install();
   await sitDown(page, `?others=0&pace=tap&${FOR_THE_COUNT}&shoe=10 10 9 7`, 1);
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  await holdTheClock(page);
   await press(page, button(page, 'Deal'));
   const nextUntil = async (there: Locator, next: () => Promise<void>) => {
     for (let more = 0; more < 12; more++) {
@@ -597,7 +598,7 @@ test('Tab goes to every button, and all the way around', async ({ page }) => {
   };
   const press = async (name: string | RegExp) => {
     const target = page.getByRole('button', { name });
-    await expect(target).toHaveAttribute('aria-disabled', 'false', { timeout: 25_000 });
+    await expect(target).toHaveAttribute('aria-disabled', 'false');
     for (let tab = 0; tab < 30; tab++) {
       if (await target.evaluate((one) => one === document.activeElement)) break;
       await page.keyboard.press('Tab');
@@ -609,15 +610,13 @@ test('Tab goes to every button, and all the way around', async ({ page }) => {
   await press(/^Add \$25/);
   await press(/^Deal/);
   // And so a whole hand can be played with Tab and Enter alone.
-  await expect(button(page, 'No insurance')).toHaveAttribute('aria-disabled', 'false', {
-    timeout: 25_000,
-  });
+  await expect(button(page, 'No insurance')).toHaveAttribute('aria-disabled', 'false');
   await around();
   await press('No insurance');
-  await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false', { timeout: 25_000 });
+  await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false');
   await around();
   await press('Stand');
-  await expect(button(page, /^Same bet/)).toBeVisible({ timeout: 25_000 });
+  await expect(button(page, /^Same bet/)).toBeVisible();
 });
 
 test('holding a phone upright asks to turn it, and the hand waits', async ({ page }, info) => {
@@ -625,7 +624,7 @@ test('holding a phone upright asks to turn it, and the hand waits', async ({ pag
   const sideways = page.viewportSize()!;
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
-  await expect(cards(page)).toHaveCount(3, { timeout: 25_000 });
+  await expect(cards(page)).toHaveCount(3);
   await page.setViewportSize({ width: 390, height: 844 });
   const prompt = page.getByText('Turn your phone sideways');
   await expect(prompt).toBeVisible();
@@ -638,8 +637,8 @@ test('holding a phone upright asks to turn it, and the hand waits', async ({ pag
 
   await page.setViewportSize(sideways);
   await expect(prompt).toBeHidden();
-  await expect(cards(page).nth(2)).toContainText('8 of ', { timeout: 25_000 });
-  await expect(cards(page).nth(2)).toContainText('18, to play', { timeout: 25_000 });
+  await expect(cards(page).nth(2)).toContainText('8 of ');
+  await expect(cards(page).nth(2)).toContainText('18, to play');
   await press(page, button(page, 'Stand'));
 });
 
@@ -649,7 +648,7 @@ test('a button explains itself when it is held or pointed at, and says why it is
   await sitDown(page, '?others=0&pace=full&checks=never&shoe=10 10 6 7');
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
-  await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false', { timeout: 25_000 });
+  await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false');
   const note = page.locator('.note');
   const ask = async (name: string) => {
     if (!isPhone(page)) return button(page, name).hover();
@@ -690,21 +689,24 @@ test('an answer can be flicked or typed, and typing nonsense is not an answer', 
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   await press(page, button(page, 'Stand'));
-  await expect(question(page)).toBeVisible({ timeout: 25_000 });
+  await expect(question(page)).toBeVisible();
   if (isPhone(page)) {
     const strip = page.getByRole('slider');
     const { x, y, width, height } = (await strip.boundingBox())!;
     const finger = await page.context().newCDPSession(page);
-    // A finger can only touch what's been drawn, and that takes a slow computer a while.
-    await page.screenshot();
-    await finger.send('Input.synthesizeScrollGesture', {
-      x: x + width / 2,
-      y: y + height / 2,
-      xDistance: 130,
-      yDistance: 0,
-      speed: 600,
-      gestureSourceType: 'touch',
-    });
+    // A slow computer can miss the finger altogether. A player would flick again, and so does this.
+    for (let flicks = 0; flicks < 5; flicks++) {
+      await finger.send('Input.synthesizeScrollGesture', {
+        x: x + width / 2,
+        y: y + height / 2,
+        xDistance: 130,
+        yDistance: 0,
+        speed: 600,
+        gestureSourceType: 'touch',
+      });
+      await page.waitForTimeout(1000);
+      if ((await strip.getAttribute('aria-valuenow')) !== '0') break;
+    }
     // Two numbers to the right is the one in the middle now, exactly.
     await expect(strip).toHaveAttribute('aria-valuenow', '-2');
     await button(page, 'That’s it: −2').tap();
@@ -730,7 +732,7 @@ test('decks left are answered in half decks, with the tray in sight', async ({ p
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   await press(page, button(page, 'Stand'));
-  await expect(question(page)).toHaveText('How many decks are left?', { timeout: 25_000 });
+  await expect(question(page)).toHaveText('How many decks are left?');
   if (isPhone(page)) {
     const strip = page.getByRole('slider');
     for (const half of ['½', '1', '1½']) await strip.getByText(half, { exact: true }).tap();
@@ -765,7 +767,7 @@ test('everything is read out once, and only after it can be seen', async ({ page
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   await press(page, button(page, 'Stand'));
-  await expect(button(page, /^Same bet/)).toBeVisible({ timeout: 25_000 });
+  await expect(button(page, /^Same bet/)).toBeVisible();
   const heard = await page.evaluate(() => (window as unknown as { heard: string[] }).heard);
   // Each thing when it happens: the cards and the choice, how it came out, and what's next.
   expect(heard).toHaveLength(3);
