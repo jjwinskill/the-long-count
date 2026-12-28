@@ -4,6 +4,14 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after session 3, 2026-12-28
+
+| Call | Why |
+|---|---|
+| The true count is asked for only when dividing by the decks left changes the answer | In Reno about one deck is usually left, so the running count is nearly the true count. Asked at random, a player who never divides is right about 97% of the time |
+| Levels 6 to 9 ask for something on top of the owner's pass marks: bets that were raised at good counts, and count-based plays that were made. Session 8 works out what | Most counts are bad ones, so a player who never raises is right about 81% of the time, and the mark is 85%. In a short level, luck is enough to pass |
+| Sessions 4 and 5 run at the same time | Neither needs the other, and they work in different folders |
+
 ## Session 3: counting, strategy and grading, 2026-12-27
 
 **Judging the count**

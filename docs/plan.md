@@ -13,10 +13,10 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | | **Phase 0: foundation** | | | |
 | 1 | Project skeleton and test proof | | done | [#1](https://github.com/jjwinskill/the-long-count/pull/1) |
 | 2 | Blackjack engine | 1 | done | [#3](https://github.com/jjwinskill/the-long-count/pull/3) |
-| 3 | Counting, strategy and grading | 2 | checking | [#4](https://github.com/jjwinskill/the-long-count/pull/4) |
-| 4 | Simulator and the game's numbers | 3 | waiting | |
+| 3 | Counting, strategy and grading | 2 | done | [#4](https://github.com/jjwinskill/the-long-count/pull/4) |
+| 4 | Simulator and the game's numbers | 3 | building | |
 | | **Phase 1: prototype** | | | |
-| 5 | The table | 2 | waiting | |
+| 5 | The table | 2 | building | |
 | 6 | Controls and count checks | 3, 5 | waiting | |
 | 7 | Heat | 4, 6 | waiting | |
 | | **Phase 2: Hot Springs and Free Play** | | | |
@@ -138,26 +138,26 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - Replay data for a wrong count check
 
 **Checklist**
-- [ ] The full chart matches the published one, cell by cell, with its source noted
-- [ ] Every disagreement between charts listed in `counting-math.md` accepts either answer
-- [ ] Each count-based play flips at exactly its number, tested one below, at, and one above
-- [ ] The face-down card isn't counted until it's turned over
-- [ ] Negative counts round down properly, with examples
-- [ ] Bets grade as in `game-design.md`, including a very large bet at a good count
-- [ ] A whole deck counts to 0
+- [x] The full chart matches the published one, cell by cell, with its source noted
+- [x] Every disagreement between charts listed in `counting-math.md` accepts either answer
+- [x] Each count-based play flips at exactly its number, tested one below, at, and one above
+- [x] The face-down card isn't counted until it's turned over
+- [x] Negative counts round down properly, with examples
+- [x] Bets grade as in `game-design.md`, including a very large bet at a good count
+- [x] A whole deck counts to 0
 
 ### Session 4: Simulator and the game's numbers
 
 **Goal:** every number a player relies on has been checked by playing it out.
 
 **Build**
-- A simulator that runs the real engine across all processor cores, with fixed seeds
+- A simulator that runs the real engine across all processor cores, with fixed seeds. How good its player is can be set, skill by skill, because sessions 7 and 8 try out players who are missing one
 - Runs for house edge, both bet tables, each town, the money climb, the montage and the last night
 - `docs/research/simulation-results.md`, and updates to every **(start)** number it settles
 
 **Checklist**
 - [ ] House edge from a fresh shuffle is within 0.03 percentage points of the published figures in `counting-math.md`, for 1, 2, 4 and 6 decks, over at least 100 million hands each
-- [ ] Reno's edge is measured, since its rules have no published figure in our research
+- [ ] Reno's edge is measured, and is within 0.03 percentage points of the 0.75% that session 3 found published
 - [ ] The level 5 and level 6 bet tables beat flat betting, by a stated amount
 - [ ] The four-step table is compared with at least two alternatives at four decks, and the better one is adopted
 - [ ] A montage pays at least the next minimum for a bare pass, and clearly more for top grades
@@ -198,6 +198,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] Phone buttons are at least 44 pixels, and none sits over a card
 - [ ] A count check hides every aid and starts at 0
 - [ ] A wrong count replays the right cards in the right order
+- [ ] The true count is asked for when dividing changes the answer. In simulated runs of levels 6 and 7, a player who gives the running count instead gets fewer than half of those checks right
 - [ ] Holding the phone upright asks the player to turn it
 - [ ] Each aid can be always on, on request or gone, on its own
 
@@ -226,10 +227,11 @@ Every session, on top of its own list. These boxes stay empty here, because each
 **Build**
 - Level flow: lesson, table, report card, montage, next level
 - Passing, failing and bringing an aid back; minimum cash; restarting; going broke and Earl's stakes
-- Saving in the browser, with a version number so later updates don't lose progress. Core code can't reach the browser's storage, so it's handed somewhere to save. A saved table doesn't know which cards the player has seen, so the count and the cards since the shuffle are saved with it
+- Saving in the browser, with a version number so later updates don't lose progress. Core code can't reach the browser's storage, so it's handed somewhere to save. A saved table doesn't know which cards the player has seen, so the count and the cards since the shuffle are saved with it. So is anything that has happened at the table but hasn't been shown yet
 
 **Checklist**
 - [ ] Each pass mark is tested just below and just at the line
+- [ ] Nobody passes without the level's skill. Over 1,000 simulated tries, a player who never raises the bet passes level 6 or 7 less than 1 time in 20, and so does one who plays the chart alone in level 8 or 9. A player who does everything right always passes. The owner's pass marks stay as they are, and something can be asked for on top
 - [ ] Failing one grade brings back only the aid tied to it
 - [ ] Going broke in any level always leads back to a playable state
 - [ ] Closing the tab mid-hand and coming back loses nothing that was earned, and can't be used to undo a loss

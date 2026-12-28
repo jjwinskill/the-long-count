@@ -18,3 +18,11 @@ Merged 2026-12-27, after one round of fixes. [Pull request 3](https://github.com
 - **Checked by the orchestrator:** every command, with the same results as the session's and the pipeline's. An independent referee agreed with the engine over about 150,000 rounds, and the house's edge over 450 million hands is within about one margin of error of the published figures.
 - **Sent back once:** a test about split hands couldn't tell two of the hands apart, refused doubles in Reno were never really tried, and lint let the clock and a renamed `Math` into the core. Each was fixed, then broken on purpose and caught.
 - **Worth knowing:** the engine plays about 1.4 million hands a second on one core. Proving all of it takes 2.5 minutes here and 8 to 11 on GitHub.
+
+## Session 3: counting, strategy and grading
+
+Merged 2026-12-28, first try. [Pull request 4](https://github.com/jjwinskill/the-long-count/pull/4).
+
+- **There now:** the game knows the right count, bet and play at any moment, and grades the player's. An answer that could fairly be right is never marked wrong. Nothing on the page has changed yet.
+- **Checked by the orchestrator:** every command, with the same results as the session's and the pipeline's. The chart was worked out again from the odds alone, assuming endless decks: 319 of 320 cells match, and the last one is a close call that depends on the number of decks. In 900,000 rounds at full tables the count was never wrong. Of 20 new breaks, 19 were caught, and the other can't happen in a real game.
+- **Worth knowing:** two skills could be skipped and still pass, so sessions 6 and 8 each have a new box. A player who never divides is right about 97% of the time in Reno, and one who never raises the bet about 81%.
