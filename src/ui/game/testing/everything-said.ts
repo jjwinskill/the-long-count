@@ -19,6 +19,8 @@ export function everythingSaid(): { boss: Boss; text: string }[] {
       [null, ...(Object.keys(HAPPENED_WORDS) as Happened[])].flatMap((happened) =>
         (['closer', 'back', null] as const)
           .filter((moved) => moved !== 'closer' || !NEVER_BRINGS_THEM_CLOSER.includes(happened))
+          // A shuffle is news by itself.
+          .filter((moved) => moved === null || happened !== 'shuffle')
           // Nobody comes back to the last stage: after it, it's over.
           .filter((moved) => moved !== 'back' || stage !== 'on the phone')
           .flatMap((moved) =>

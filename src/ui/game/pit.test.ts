@@ -211,7 +211,7 @@ describe('the pit boss', () => {
     const next = dealt(WINS, { heat: true, remembered: table.sitting.remembered });
     expect(next.sitting.view.heat).toMatchObject({
       stage: 'closer',
-      words: 'Gus remembers you. Gus is walking this way.',
+      words: '“Welcome back.” Gus is walking this way.',
     });
   });
 });

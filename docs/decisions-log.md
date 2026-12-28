@@ -40,7 +40,7 @@ Every number comes from [simulation-results.md](research/simulation-results.md#h
 | Drinks and hands sat out wear off with repeating too, not only tips | With one lever that never wears out, nobody would ever be thrown out |
 | All four only work between hands | It's one more thing to look at while deciding on a play |
 | Each one gets the pit boss off the phone the first time | Whatever a player tries has to help |
-| Walking away takes half of the heat to the next table, and so does being thrown out: "Gus remembers you." A table without a hand played there changes nothing | Without that, walking away after every shuffle would be free, and being thrown out cheaper than walking |
+| Walking away takes half of the heat to the next table, and so does being thrown out: "Welcome back." A table without a hand played there changes nothing | Without that, walking away after every shuffle would be free, and being thrown out cheaper than walking |
 | A hand sat out holds up a phone call, and the last warning names only what still helps | Levers wear off. Nobody should be told to do something that doesn't work |
 | A drink brings a stranger who says two things in each of the next four hands, mostly numbers. They have nothing to do with the count | The design wants chatter as the price. Numbers are what makes it one |
 | A tip that would leave less than a bet isn't possible | It would end the visit by itself |

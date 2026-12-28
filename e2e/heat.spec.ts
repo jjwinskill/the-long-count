@@ -144,7 +144,7 @@ test('somebody who does nothing about the phone is thrown out with their cash, a
   await expect(end).toHaveCount(0);
   await expect(cash(page)).toHaveText('Cash $2,050');
   // They're remembered, and there's a table to play at.
-  await expect(words(page)).toHaveText(/^Gus remembers you\./);
+  await expect(words(page)).toHaveText(/^“Welcome back\.”/);
   await use(page, /^Add \$25/, '1');
   await use(page, /^Deal/, 'Enter');
   await expect(cards(page)).not.toHaveCount(0);
