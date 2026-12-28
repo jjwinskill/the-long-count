@@ -93,7 +93,7 @@ describe('over a long run', () => {
       let table = openTable(rules, dollars(5));
       return steps.map(({ action }) => {
         const events: TableEvent[] = [];
-        act(table, action, (event) => events.push(event));
+        act(table, action, events);
         table = between(table);
         return events;
       });

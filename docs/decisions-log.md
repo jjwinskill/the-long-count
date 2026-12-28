@@ -11,17 +11,17 @@ The documents don't settle these. Each is what's usual at an American table, and
 | Call | Why |
 |---|---|
 | The dealer's first card is face up and the second is face down. With an ace or a ten showing, the dealer checks for blackjack before anyone plays | The usual American way. Nobody loses a doubled or split bet to a blackjack |
-| One card is burned after every shuffle, and the player never finds out what it was | Our research describes it for the period |
+| One card is burned after every full shuffle, without being shown. Shuffling the discard tray in the middle of a round burns none | Our research describes burning for the period |
 | Any two cards worth ten can be split, such as a king and a 10 | The usual rule. The chart never does it, but the player may |
 | A hand that reaches 21 is finished without asking | No sensible choice is left, and it keeps the pace up |
 | After a split, the first hand gets its second card and is played out before the other hand gets one | How a dealer does it, and it sets the order the cards are counted in |
 | A bust hand loses at once and a blackjack is paid on its turn, before the dealer plays | As at a real table |
 | Insurance costs exactly half the bet. "Even money" isn't a separate question | Insuring a blackjack comes to the same thing when blackjack pays 3 to 2 |
-| A double is for exactly the first bet, not less | One less thing to explain, and doubling for less is never the better play |
+| A double is for exactly the first bet, not less | One less thing to explain. It only matters to a player who's short of cash |
 | Bets are whole dollars | Every payout then comes out to an exact cent, 6 to 5 included |
 | The cut card sits after 55% of one deck, which is 29 cards. Six decks use 75%, like four | "A bit over half" needed a number, and six decks had none. Session 4 can change both |
 | When the cut card comes out, the round is finished and then the dealer shuffles | The usual rule |
-| If one deck runs out in the middle of a round, the dealer shuffles the discard tray to finish it. The count then starts from the cards still on the table | As at a real table. With five players it happens roughly once in 100,000 rounds, by a quick simulation |
+| If one deck runs out in the middle of a round, the dealer shuffles the discard tray to finish it. The count then starts from the cards still on the table | As at a real table. With five players it happens about once in 50,000 rounds, by a quick simulation |
 | Players sit down and leave between rounds only | Keeps a round simple. Nothing planned needs more |
 
 ## Orchestrator, after session 1, 2026-12-27

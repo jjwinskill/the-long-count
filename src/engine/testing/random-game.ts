@@ -34,16 +34,18 @@ export function playAtRandom(
   const table = openTable(rules, dollars(5));
   const random = seededRandom(seed);
   let rounds = 0;
-  let lastRoundOver = 0;
+  let shuffles = 0;
   for (let tried = 0; tried < actions; tried++) {
     const action = somethingToDo(table, (limit) => Math.floor(random() * limit), random);
     const events: TableEvent[] = [];
-    if (act(table, action, (event) => events.push(event))) continue;
+    if (act(table, action, events)) continue;
     if (events.at(-1)?.type === 'round-over') {
       rounds += 1;
-      lastRoundOver = tried;
+      shuffles = 0;
     }
-    const stuck = tried - lastRoundOver > 500 ? 'no round ends any more' : null;
+    if (action.type === 'shuffle') shuffles += 1;
+    // A dealer who never stops drawing would otherwise fill the table with cards until time runs out.
+    const stuck = shuffles > 20 ? 'the round never ends' : null;
     const problem = check({ table, action, events }) ?? stuck;
     if (problem) return { rounds, problem: `${problem}, after "${action.type}"` };
   }

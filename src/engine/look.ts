@@ -8,6 +8,8 @@ export interface TableView extends Pick<
 > {
   /** How many cards are left in the shoe. */
   cardsLeft: number;
+  /** How many of those come before the cut card. 0 once it's out. */
+  cardsBeforeCut: number;
   seats: (Seat | null)[];
   dealer: {
     cards: Card[];
@@ -28,6 +30,7 @@ export function look(table: Table): TableView {
     discards,
     shuffleDue,
     cardsLeft: table.shoe.length - table.next,
+    cardsBeforeCut: Math.max(0, table.cutAt - table.next),
     seats: table.seats.map((seat) => seat && { ...seat, hands: seat.hands.map(copyHand) }),
     dealer: { cards: [...dealer.cards], faceDown: dealer.faceDown !== null },
   };

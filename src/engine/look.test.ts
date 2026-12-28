@@ -15,6 +15,7 @@ describe('what the players can see', () => {
       waitingFor: 'play',
       turn: { seat: 0, hand: 0 },
       cardsLeft: 208 - 6,
+      cardsBeforeCut: 156 - 6,
       discards: 1,
       shuffleDue: false,
       seats: [
@@ -83,6 +84,15 @@ describe('what the players can see', () => {
       seats: [{ cash: dollars(1010), hands: [], insurance: null }, null, null, null, null],
       dealer: { cards: [], faceDown: false },
     });
+  });
+
+  test('the cut card gets closer as cards are dealt, until it is out', () => {
+    const before = (dealtBeforeShuffle: number) => {
+      const rules = { ...HOT_SPRINGS, dealtBeforeShuffle };
+      return look(new Game(rules, { hands: ['10 9'], dealer: '10 7' }).table).cardsBeforeCut;
+    };
+    // The burn card and the first four are gone.
+    expect([before(29 / 52), before(6 / 52), before(3 / 52)]).toEqual([24, 1, 0]);
   });
 
   test('a view is a picture, and stays as it was while the table plays on', () => {

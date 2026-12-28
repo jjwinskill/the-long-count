@@ -5,7 +5,7 @@
  */
 export interface Rules {
   readonly decks: 1 | 2 | 4 | 6;
-  /** How far into the shoe the cut card goes, from 0 to 1. */
+  /** How far into the shoe the cut card goes, from 0 (shuffle after every round) to 1. */
   readonly dealtBeforeShuffle: number;
   readonly dealerHitsSoft17: boolean;
   readonly doubleOn: 'any-two-cards' | '10-or-11';

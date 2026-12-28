@@ -51,5 +51,3 @@ export type TableEvent =
   | { type: 'settled'; seat: number; hand: number; result: Result; net: Cents; cash: Cents }
   /** The cards go to the discard tray, which now holds this many. */
   | { type: 'round-over'; discards: number };
-
-export type Watch = (event: TableEvent) => void;

@@ -59,7 +59,7 @@ export class Game {
 
   /** Does something the rules may refuse, and says why they did. */
   try(action: Action): Refusal | null {
-    return act(this.table, action, (event) => this.events.push(event));
+    return act(this.table, action, this.events);
   }
 
   /** Plays for whoever's turn it is, as in `play('split', 'stand', 'stand')`. */

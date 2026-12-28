@@ -55,18 +55,19 @@ One function, `act`, does everything at the table. It plays on until somebody ha
 
 ```ts
 const table = openTable(HOT_SPRINGS, dollars(5));
-act(table, { type: 'shuffle', shoe: shuffle(cardsToShuffle(table), random) }, watch);
-act(table, { type: 'sit', seat: 2, cash: dollars(200) }, watch);
-act(table, { type: 'bet', seat: 2, bet: dollars(5) }, watch);
-act(table, { type: 'deal' }, watch);
+const events: TableEvent[] = [];
+act(table, { type: 'shuffle', shoe: shuffle(cardsToShuffle(table), random) }, events);
+act(table, { type: 'sit', seat: 2, cash: dollars(200) }, events);
+act(table, { type: 'bet', seat: 2, bet: dollars(5) }, events);
+act(table, { type: 'deal' }, events);
 ```
 
 | To | Use |
 |---|---|
 | Know whether a button should work, and why not | `whyNot(table, action)`, which changes nothing |
-| Draw, count or replay | The events passed to `watch`, described in `events.ts`. An event with a `card` shows a new card, and no other event does |
+| Draw, count or replay | The list of events, described in `events.ts`. An event with a `card` shows a new card, and no other event does |
 | Show the table from scratch, as after loading | `look(table)`, which leaves out the face-down card and the shoe |
-| Save and load | `JSON.stringify(table)` and `JSON.parse`, between two actions |
+| Save and load | `JSON.stringify(table)` and `JSON.parse`. Save the count with it, because the table doesn't know what's been seen |
 | Shuffle | `cardsToShuffle(table)` whenever `waitingFor` is `'shuffle'`, in the middle of a round too |
 | Start a count | The `faceUp` cards of the last `shuffled` event, then every `card` after it |
 | Shuffle early | The `call-shuffle` action. The table then waits for a shuffle after the round |

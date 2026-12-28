@@ -342,6 +342,15 @@ describe('the shoe', () => {
     ]);
   });
 
+  test('a cut card at the very front means a shuffle after every round', () => {
+    const game = new Game({ ...HOT_SPRINGS, dealtBeforeShuffle: 0 }, twoRounds).play('stand');
+    expect(game.table.waitingFor).toBe('shuffle');
+    game.do({ type: 'shuffle', shoe: stackedShoe(1, ['2', '10', '10', '9', '7']) });
+    again(game).do({ type: 'deal' }).play('stand');
+    expect(game.all('cut-card-out')).toHaveLength(2);
+    expect(game.table.waitingFor).toBe('shuffle');
+  });
+
   test('a shuffle asked for during a round comes right after it', () => {
     const game = new Game(HOT_SPRINGS, twoRounds).do({ type: 'call-shuffle' });
     expect(game.events.at(-1)).toEqual({ type: 'shuffle-called' });
@@ -547,16 +556,16 @@ describe('events', () => {
     ]);
   });
 
-  test('the rules are the same when nobody is watching', () => {
+  test('the rules are the same when nobody asks for the events', () => {
     const rules = { ...HOT_SPRINGS, dealtBeforeShuffle: 1 };
-    const unwatched = openTable(rules, dollars(5));
-    let watched: Table | undefined;
+    const silent = openTable(rules, dollars(5));
+    let other: Table | undefined;
     const { rounds } = playAtRandom({ rules, seed: 1927, actions: 1_500 }, ({ table, action }) => {
-      act(unwatched, action);
-      watched = table;
+      act(silent, action);
+      other = table;
     });
     expect(rounds).toBeGreaterThan(50);
-    expect(unwatched).toEqual(watched);
+    expect(silent).toEqual(other);
   });
 });
 

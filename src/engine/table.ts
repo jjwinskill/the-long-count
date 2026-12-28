@@ -45,7 +45,7 @@ export interface Table {
   shoe: readonly Card[];
   /** Where the next card is in the shoe. */
   next: number;
-  /** Where the cut card is in the shoe, or 0 when there isn't one. */
+  /** How many cards came before the cut card. 0 once it's out. */
   cutAt: number;
   /** How many cards are in the discard tray, the burn card included. */
   discards: number;
