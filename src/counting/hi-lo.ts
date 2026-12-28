@@ -1,7 +1,7 @@
 /** A card's rank, as printed on the card. */
 export type Rank = '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K' | 'A';
 
-const LOW: readonly Rank[] = ['2', '3', '4', '5', '6'];
+const LOW: readonly Rank[] = ['2', '3', '4', '5'];
 const MIDDLE: readonly Rank[] = ['7', '8', '9'];
 
 /** What one card adds to the count in Hi-Lo. Source: docs/research/counting-math.md. */
