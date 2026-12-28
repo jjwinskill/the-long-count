@@ -12,6 +12,15 @@ describe('what the player has set', () => {
     expect(audio.sound().volumes).toEqual({ muted: true, table: 7, room: 0, music: 3 });
   });
 
+  test('follows a change made somewhere else, such as another tab', () => {
+    const audio = new FakeAudio();
+    const [here, there] = [audio.sound(), audio.sound()];
+    there.set({ muted: true });
+    here.readAgain();
+    here.set({ music: 3 });
+    expect(audio.sound().volumes).toEqual({ ...USUAL_VOLUMES, muted: true, music: 3 });
+  });
+
   test('is as usual wherever what was kept makes no sense', () => {
     const read = (kept: string) => readVolumes({ getItem: () => kept, setItem: () => {} });
     for (const kept of ['', '{', 'null', '7', '[]', '"loud"']) {

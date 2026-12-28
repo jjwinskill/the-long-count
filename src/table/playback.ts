@@ -4,6 +4,8 @@ import type { TableEvent } from '../engine/events.ts';
 export interface Listener {
   /** The event starts to move: a card leaves the shoe, chips are picked up. */
   started?(event: TableEvent): void;
+  /** It has got this far, from 0 to 1. Heard with every step while something moves. */
+  moved?(event: TableEvent, part: number): void;
   /** The event is now on the screen: the card has landed face up. This is when to count it. */
   shown?(event: TableEvent): void;
   /** Everything that has happened at the table is on the screen. */
@@ -83,6 +85,9 @@ export class Playback {
       const needed = (1 - this.#part) * length;
       if (left < needed) {
         this.#part += left / length;
+        if (this.#phase === 'move') {
+          for (const listener of [...this.#listeners]) listener.moved?.(this.#now!, this.#part);
+        }
         return;
       }
       left -= needed;

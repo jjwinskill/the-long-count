@@ -1,5 +1,5 @@
 import { HIDDEN, Sound } from './sound.ts';
-import type { Keeper } from './volumes.ts';
+import { KEPT_AS, type Keeper } from './volumes.ts';
 
 /** The game's sound, in this browser. There's one, and it's still silent: the first tap wakes it. */
 export function openSound(keeper: Keeper | null = storage()): Sound {
@@ -22,6 +22,10 @@ export function openSound(keeper: Keeper | null = storage()): Sound {
   for (const gesture of ['pointerup', 'click', 'keydown']) {
     window.addEventListener(gesture, wake, { capture: true });
   }
+  // The game is open in another tab too, and was muted there.
+  window.addEventListener('storage', ({ key }) => {
+    if (key === KEPT_AS) sound.readAgain();
+  });
   const hidden = () => sound.hold(HIDDEN, document.hidden);
   document.addEventListener('visibilitychange', hidden);
   hidden();

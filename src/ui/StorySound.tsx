@@ -24,6 +24,10 @@ export function StorySound({ place }: { place: string | null }) {
       onClick={toggleMute}
       // A click leaves the keyboard where it was, so that the space bar still turns the page.
       onMouseDown={(event) => event.preventDefault()}
+      // Holding a key down is one press.
+      onKeyDown={(event) => {
+        if (event.repeat) event.preventDefault();
+      }}
     >
       <SoundIcon muted={muted} />
     </button>

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { Kind } from '../audio/recordings.ts';
 import { LOUDEST } from '../audio/volumes.ts';
 import { sound, toggleMute, useVolumes } from './sound.ts';
@@ -12,8 +13,18 @@ const NAMES: Readonly<Record<Kind, string>> = {
 /** Mute and the three volumes. It needs nothing around it, so it fits on any settings screen. */
 export function SoundSettings() {
   const volumes = useVolumes();
+  // Whatever is behind the settings may be on hold for another reason, so nothing lingers.
+  useEffect(() => () => sound.sample(null), []);
   return (
-    <fieldset className="sound-settings">
+    <fieldset
+      className="sound-settings"
+      onKeyDown={(event) => {
+        // In a form, Enter on any of these would press its button, and close the settings.
+        if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
+          event.preventDefault();
+        }
+      }}
+    >
       <legend>Sound</legend>
       <label className="sound-mute">
         <input type="checkbox" checked={volumes.muted} onChange={toggleMute} />

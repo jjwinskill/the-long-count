@@ -25,8 +25,6 @@ export interface SoundOptions {
 }
 
 export interface How {
-  /** Later than now, in thousandths of a second. It waits too while everything is on hold. */
-  after?: number;
   /** A share of how loud it usually is. */
   volume?: number;
   /** From −1, on the left, to 1. */
@@ -42,6 +40,14 @@ export const BEFORE_A_TUNE = 3_000;
 export const BETWEEN_TUNES = 50_000;
 /** How long the settings let one kind of sound be heard after its volume changes. */
 export const SAMPLE = 2_500;
+/** The rooms wait this long for the small sounds. A file can also never come. */
+export const PATIENCE = 6_000;
+/** The same sound twice within this is a burst, and not two sounds. In seconds. */
+const BURST = 0.06;
+/** Chips while a volume is being moved don't come any quicker than this. */
+const CHIPS_APART = 0.25;
+/** As quick as something can stop without a click, in seconds. */
+const AT_ONCE = 0.03;
 /** Everything has faded by then, and the browser can stop working on it. */
 const FADED = 250;
 
@@ -49,7 +55,7 @@ const KINDS: readonly Kind[] = ['table', 'room', 'music'];
 const SMALL = RECORDINGS.filter((recording) => 'plays' in recording);
 
 interface Voice {
-  /** Fades out over so many seconds, or stops before it has started. */
+  /** Fades out over so many seconds. */
   stop(seconds: number): void;
 }
 
@@ -79,8 +85,10 @@ export class Sound {
   readonly #holds = new Set<string>();
   readonly #bytes = new Map<string, Promise<ArrayBuffer | null>>();
   readonly #buffers = new Map<string, AudioBuffer>();
-  /** Which recording each sound used last, so that it's another one next time. */
-  readonly #last = new Map<SoundName, string>();
+  /** Which recording each sound used last, so that it's another one next time, and when. */
+  readonly #last = new Map<SoundName, { file: string; at: number }>();
+  /** What's nearly over: a card, a chip, or a room that's being left. None of it outlives a pause. */
+  readonly #passing = new Set<Voice>();
   #volumes: Volumes;
   #context: AudioContext | null = null;
   /** This browser has no audio to give. */
@@ -118,9 +126,22 @@ export class Sound {
 
   /** Changes some of the volumes, or mutes everything, at once and for next time. */
   set(change: Partial<Volumes>): void {
-    this.#volumes = { ...this.#volumes, ...change };
-    keepVolumes(this.#options.keeper, this.#volumes);
+    const next = { ...this.#volumes, ...change };
+    keepVolumes(this.#options.keeper, next);
+    this.#take(next);
+  }
+
+  /** Somebody else has changed what's remembered, such as the same game in another tab. */
+  readAgain(): void {
+    this.#take(readVolumes(this.#options.keeper));
+  }
+
+  #take(volumes: Volumes): void {
+    const unmuted = this.#volumes.muted && !volumes.muted;
+    this.#volumes = volumes;
     this.#settle();
+    // Nothing was fetched for the places that went by in the meantime.
+    if (unmuted) void this.#arrive();
     for (const listener of [...this.#listeners]) listener();
   }
 
@@ -149,21 +170,24 @@ export class Sound {
   }
 
   /** Plays one of a sound's recordings. Returns a function that cuts it short. */
-  play(name: SoundName, { after = 0, volume = 1, pan = 0 }: How = {}): () => void {
+  play(name: SoundName, { volume = 1, pan = 0 }: How = {}): () => void {
     const ready = SMALL.filter(({ plays, file }) => plays === name && this.#buffers.has(file));
     if (!this.#isHeard || this.#volumes.table === 0 || ready.length === 0) return nothing;
     if (this.#context?.state !== 'running') return nothing;
-    const others = ready.filter(({ file }) => file !== this.#last.get(name));
+    const at = this.#context.currentTime;
+    const last = this.#last.get(name);
+    if (last && at - last.at < BURST) return nothing;
+    const others = ready.filter(({ file }) => file !== last?.file);
     const { file } = pick(others.length > 0 ? others : ready, this.#options.random);
-    this.#last.set(name, file);
+    this.#last.set(name, { file, at });
     const { random } = this.#options;
     const voice = this.#start(this.#buffers.get(file)!, 'table', {
       // A touch faster or slower, and louder or softer, so that no two are quite the same.
       rate: 0.96 + random() * 0.08,
       volume: SOUNDS[name].volume * volume * (0.85 + random() * 0.15),
-      after: after / 1000,
       pan,
     });
+    this.#passing.add(voice);
     return () => voice.stop(0.04);
   }
 
@@ -173,21 +197,27 @@ export class Sound {
     void this.#arrive();
   }
 
-  /** Lets one kind be heard for a moment while everything is on hold, for setting its volume. */
-  sample(kind: Kind): void {
-    if (this.#volumes.muted || this.#holds.has(HIDDEN) || !this.#context) return;
+  /**
+   * Lets one kind be heard for a moment while everything is on hold, for setting its volume. Null
+   * ends that at once.
+   */
+  sample(kind: Kind | null): void {
     clearTimeout(this.#sampled);
-    this.#sampled = setTimeout(() => {
-      this.#sampling = null;
-      this.#settle();
-    }, SAMPLE);
+    if (kind) this.#sampled = setTimeout(() => this.sample(null), SAMPLE);
     this.#sampling = kind;
     this.#settle();
+    if (kind) void this.#giveASample(kind);
+  }
+
+  /** There may be nothing of this kind on right now, so it gets something. */
+  async #giveASample(kind: Kind): Promise<void> {
+    if (!this.#isHeard || !this.#context) return;
+    await Promise.all([this.#small, this.#context.resume().catch(nothing)]);
+    if (this.#sampling !== kind) return;
     if (kind === 'music' && this.#tune && !this.#tune.voice) void this.#playTune(this.#tune);
-    if (kind === 'table') {
-      const play = () => this.play('chip lands');
-      this.#context.resume().then(play, nothing);
-    }
+    const last = this.#last.get('chip lands');
+    const enough = !last || this.#context.currentTime - last.at >= CHIPS_APART;
+    if (kind === 'table' && enough) this.play('chip lands');
   }
 
   /**
@@ -230,7 +260,7 @@ export class Sound {
     // Somebody who has muted the game doesn't have to download any of it.
     if (this.#asked && !this.#volumes.muted) {
       for (const { file } of SMALL) void this.#fetch(file);
-      if (this.#woken && heard) this.#open();
+      if (this.#woken && !this.#holds.has(HIDDEN)) this.#open();
     }
     const context = this.#context;
     if (!context) return;
@@ -247,6 +277,8 @@ export class Sound {
       void context.resume().catch(nothing);
       if (this.#tune?.due) this.#tuneAfter(BEFORE_A_TUNE);
     } else {
+      for (const voice of [...this.#passing]) voice.stop(AT_ONCE);
+      this.#passing.clear();
       // Stopped and not only silent, so that a tune carries on from the same note.
       this.#sleeping = setTimeout(() => void context.suspend().catch(nothing), FADED);
     }
@@ -281,7 +313,8 @@ export class Sound {
 
   #loadSmall(): void {
     if (!this.#asked || this.#small) return;
-    this.#small = Promise.all(SMALL.map(({ file }) => this.#buffer(file)));
+    const all = Promise.all(SMALL.map(({ file }) => this.#buffer(file)));
+    this.#small = Promise.race([all, new Promise((late) => setTimeout(late, PATIENCE))]);
     void this.#small.then(() => this.#arrive());
   }
 
@@ -290,16 +323,19 @@ export class Sound {
     if (!this.#small) return;
     await this.#small;
     const { room, tune } = this.#place ? PLACES[this.#place] : SILENCE;
+    // Somebody who has muted it doesn't download the places they go through.
+    const { muted } = this.#volumes;
     if (tune !== (this.#tune?.name ?? null)) {
       clearTimeout(this.#resting);
       this.#tune?.voice?.stop(CROSSING);
-      this.#tune = tune && { name: tune, voice: null, turn: 0, due: false };
+      this.#tune = tune && !muted ? { name: tune, voice: null, turn: 0, due: false } : null;
+      if (this.#tune) this.#tuneAfter(BEFORE_A_TUNE);
     }
     if (room !== (this.#room?.name ?? null)) {
       this.#room?.voice?.stop(CROSSING);
-      const next: On<RoomName> | null = room && { name: room, voice: null };
+      const next: On<RoomName> | null = room && !muted ? { name: room, voice: null } : null;
       this.#room = next;
-      const recording = RECORDINGS.find((one) => 'room' in one && one.room === room);
+      const recording = RECORDINGS.find((one) => 'room' in one && one.room === next?.name);
       const buffer = recording && (await this.#buffer(recording.file));
       // By now it may be somewhere else again.
       if (next && buffer && this.#room === next && 'loop' in recording) {
@@ -307,7 +343,6 @@ export class Sound {
         next.voice = this.#start(buffer, 'room', { volume, loop: recording.loop, fade: CROSSING });
       }
     }
-    if (this.#tune && !this.#tune.voice) this.#tuneAfter(BEFORE_A_TUNE);
   }
 
   #tuneAfter(wait: number): void {
@@ -341,7 +376,6 @@ export class Sound {
     sound: {
       volume: number;
       rate?: number;
-      after?: number;
       pan?: number;
       loop?: number | undefined;
       from?: number;
@@ -350,14 +384,14 @@ export class Sound {
     },
     ended?: () => void,
   ): Voice {
-    const { volume, rate = 1, after = 0, pan = 0, loop, from = 0, fade = 0 } = sound;
+    const { volume, rate = 1, pan = 0, loop, from = 0, fade = 0 } = sound;
     const context = this.#context!;
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = rate;
     const gain = context.createGain();
-    const at = context.currentTime + after;
-    gain.gain.setValueAtTime(fade > 0 ? 0 : volume, context.currentTime);
+    const at = context.currentTime;
+    gain.gain.setValueAtTime(fade > 0 ? 0 : volume, at);
     // It can be cut short halfway up, and then it goes down from there.
     if (fade > 0) gain.gain.setTargetAtTime(volume, at, fade / 3);
     source.connect(gain);
@@ -372,17 +406,23 @@ export class Sound {
       source.loopStart = LEAD;
       source.loopEnd = Math.min(LEAD + loop, buffer.duration);
     }
-    if (ended) source.onended = ended;
+    source.onended = () => {
+      this.#passing.delete(voice);
+      ended?.();
+    };
     source.start(at, loop === undefined ? 0 : LEAD + from);
-    return {
+    const voice: Voice = {
       stop: (seconds) => {
         const now = context.currentTime;
         // Nobody can hear it go while everything is quiet, and it mustn't come back to do so.
-        const over = context.state === 'running' ? seconds : 0;
+        const heard = this.#isHeard && context.state === 'running';
+        const over = heard ? seconds : AT_ONCE;
         ramp(gain.gain, 0, now, over / 4);
         source.stop(now + over);
+        if (heard) this.#passing.add(voice);
       },
     };
+    return voice;
   }
 
   async #buffer(file: string): Promise<AudioBuffer | null> {

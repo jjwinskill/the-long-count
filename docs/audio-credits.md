@@ -57,10 +57,10 @@ A recording of music has two owners: whoever made it, and whoever wrote the tune
 | Recording | Title | Author | License | Changes |
 |---|---|---|---|---|
 | `music-kitchen` | [Improv for Renaud](https://archive.org/details/MiguelLeiriaPereiraImprovforRenaud) | Miguel Leiria Pereira, double bass | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) | 62 seconds from the middle, faded in and out and made to sound further away |
-| `music-club` | [Blue Swing](https://archive.org/details/BlueSwing) | Larry Heyl, also known as Hairy Larry of HairyLarryLand, piano | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | All of it, made to sound further away |
-| `music-reno` | [Monday](https://archive.org/details/jamendo-176634) | Viktor Séthy, piano | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | The first 61 seconds, made to sound further away |
-| `music-strip` | [Friday](https://archive.org/details/jamendo-176634) | Viktor Séthy, piano | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | The first 91 seconds, made to sound further away |
-| `music-calloways` | [Wednesday](https://archive.org/details/jamendo-176634) | Viktor Séthy, piano | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | The last 70 seconds, made to sound further away |
+| `music-club` | [Blue Swing](https://archive.org/details/BlueSwing) | Larry Heyl, also known as Hairy Larry, piano | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | All of it, with a short fade at the end, made to sound further away |
+| `music-reno` | [Monday](https://archive.org/details/jamendo-176634) | Viktor Séthy, piano | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | The first 61 seconds, with a short fade at the end, made to sound further away |
+| `music-strip` | [Friday](https://archive.org/details/jamendo-176634) | Viktor Séthy, piano | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | The first 91 seconds, with a short fade at the end, made to sound further away |
+| `music-calloways` | [Wednesday](https://archive.org/details/jamendo-176634) | Viktor Séthy, piano | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | The last 70 seconds, with a short fade at the end, made to sound further away |
 
 **Why each tune is free too:**
 

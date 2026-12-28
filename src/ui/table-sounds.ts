@@ -1,11 +1,12 @@
 import type { How, Sound } from '../audio/sound.ts';
 import type { SoundName } from '../audio/recordings.ts';
 import type { TableEvent } from '../engine/events.ts';
-import { beatFor, type Pace } from '../table/pace.ts';
 import type { Listener } from '../table/playback.ts';
 
 /** The table's own player is in the middle. Everybody else's chips are further away. */
 const PLAYER = 2;
+/** How far the shuffle has got when the two halves start to fall together, in `between.ts`. */
+const RIFFLES = [0.276, 0.596];
 /** Seat 0 is on the right. A phone's two speakers are close together, so it's never far. */
 const TO_THE_SIDE = 0.22;
 
@@ -20,12 +21,13 @@ interface Heard extends How {
  * Whatever happens in one moment, as after skipping ahead, makes one sound and not ten.
  */
 export function playTable(
-  screen: { listen(listener: Listener): () => void; readonly pace: Pace },
+  screen: { listen(listener: Listener): () => void },
   sound: Pick<Sound, 'play'>,
 ): () => void {
   let started: TableEvent[] = [];
   let landed: TableEvent[] = [];
   let inTheAir: (() => void)[] = [];
+  let riffled = 0;
 
   const moment = () => {
     const [leaving, here] = [started, landed];
@@ -40,8 +42,7 @@ export function playTable(
     // Something that has landed already was never seen to move.
     const moving = leaving.filter((event) => !here.includes(event)).slice(-1);
     for (const event of moving) {
-      const sounds = setOff(event, screen.pace);
-      inTheAir.push(...sounds.map((one) => sound.play(one.sound, one)));
+      inTheAir.push(...setOff(event).map((one) => sound.play(one.sound, one)));
     }
   };
   const soon = () => {
@@ -51,7 +52,15 @@ export function playTable(
   return screen.listen({
     started: (event) => {
       started.push(event);
+      riffled = 0;
       soon();
+    },
+    // The riffles go by the picture, which can stop, or change its speed, at any moment.
+    moved: (event, part) => {
+      if (event.type !== 'shuffled' || event.faceUp.length > 0) return;
+      const due = RIFFLES.filter((from) => part >= from).length;
+      if (due > riffled) inTheAir.push(sound.play('riffle'));
+      riffled = due;
     },
     shown: (event) => {
       landed.push(event);
@@ -61,7 +70,7 @@ export function playTable(
 }
 
 /** What's heard when something starts to move. */
-export function setOff(event: TableEvent, pace: Pace): Heard[] {
+export function setOff(event: TableEvent): Heard[] {
   switch (event.type) {
     case 'card-dealt':
       return [{ sound: 'card slides', ...from(event.seat) }];
@@ -74,13 +83,9 @@ export function setOff(event: TableEvent, pace: Pace): Heard[] {
       return [{ sound: 'card turns' }];
     case 'round-over':
       return [{ sound: 'cards gathered' }];
-    case 'shuffled': {
-      // In the middle of a round the cards go straight back into the shoe.
-      if (event.faceUp.length > 0) return [{ sound: 'card slides' }];
-      // The two halves start to fall together at these points of the shuffle in `between.ts`.
-      const { move } = beatFor(event, pace);
-      return [0.276, 0.596].map((part) => ({ sound: 'riffle', after: part * move }));
-    }
+    case 'shuffled':
+      // In the middle of a round the cards go straight back into the shoe, without the riffles.
+      return event.faceUp.length > 0 ? [{ sound: 'card slides' }] : [];
     default:
       return [];
   }

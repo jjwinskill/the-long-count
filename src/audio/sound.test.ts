@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { RECORDINGS, SOUNDS } from './recordings.ts';
-import { BEFORE_A_TUNE, BETWEEN_TUNES, HIDDEN, SAMPLE, type Sound } from './sound.ts';
+import { BEFORE_A_TUNE, BETWEEN_TUNES, HIDDEN, PATIENCE, SAMPLE, type Sound } from './sound.ts';
 import { FakeAudio, settled } from './testing/fake-audio.ts';
 
 let audio: FakeAudio;
@@ -95,7 +95,10 @@ test('a browser with no audio at all is silent, and isn’t asked again', async 
 describe('a sound at the table', () => {
   test('is never the same recording twice in a row, or quite the same speed', async () => {
     await begin();
-    for (let turn = 0; turn < 40; turn++) sound.play('card lands');
+    for (let turn = 0; turn < 40; turn++) {
+      sound.play('card lands');
+      audio.now += 0.6;
+    }
     expect(new Set(audio.files).size).toBeGreaterThan(3);
     const twice = audio.played.filter(({ file }, at) => file === audio.played[at - 1]?.file);
     expect(twice).toEqual([]);
@@ -129,15 +132,31 @@ describe('a sound at the table', () => {
     expect(heard).toEqual([]);
   });
 
-  test('can wait for its moment, and be cut short before that', async () => {
+  test('that comes many times in one moment is one sound', async () => {
     await begin();
-    audio.now = 5;
-    sound.play('riffle', { after: 700 });
-    const stop = sound.play('riffle', { after: 1_500 });
-    expect(audio.played.map(({ at }) => at)).toEqual([5.7, 6.5]);
-    stop();
-    expect(audio.played[0]!.stopped).toBeNull();
-    expect(audio.played[1]!.stopped).toBeLessThan(6.5);
+    // A page that was frozen gets ten taps at once, and the sound's own clock knows it.
+    for (let tap = 0; tap < 10; tap++) sound.play('chip lands');
+    expect(audio.files).toHaveLength(1);
+    // A quick hand is no burst.
+    audio.now += 0.1;
+    sound.play('chip lands');
+    expect(audio.files).toHaveLength(2);
+  });
+
+  test('that’s cut off by a pause doesn’t finish after it', async () => {
+    const quiet: [() => void, () => void][] = [
+      [() => sound.set({ muted: true }), () => sound.set({ muted: false })],
+      [() => sound.hold('table', true), () => sound.hold('table', false)],
+    ];
+    await begin();
+    for (const [on, off] of quiet) {
+      sound.play('chips spill');
+      await pass(100);
+      on();
+      expect(audio.played.at(-1)!.stopped).toBeCloseTo(audio.now, 1);
+      off();
+      await pass(1_000);
+    }
   });
 
   test('that’s cut short the moment it starts doesn’t get loud first', async () => {
@@ -159,8 +178,23 @@ describe('a sound at the table', () => {
     await pass(BEFORE_A_TUNE);
     sound.play('card lands');
     sound.play('chip lands');
+    audio.now += 1;
     sound.play('chip lands');
     expect(audio.files).toEqual(['chip-lands-3', 'chip-lands-3']);
+  });
+
+  test('that never comes holds up nothing but itself', async () => {
+    audio.slow.add('deck-down-3').add('room-reno');
+    sound.goTo('reno');
+    await begin();
+    expect(audio.files).toEqual([]);
+    await pass(PATIENCE);
+    sound.play('card lands');
+    await pass(BEFORE_A_TUNE);
+    expect(audio.files.map((file) => file.replace(/-\d$/, ''))).toEqual([
+      'card-lands',
+      'music-reno',
+    ]);
   });
 });
 
@@ -186,15 +220,61 @@ describe('a place', () => {
   });
 
   test('that’s left while nothing can be heard doesn’t come back to say goodbye', async () => {
+    // Left right after muting, long after it, and just before it.
+    for (const [before, after] of [
+      [-1, 0],
+      [-1, 1_000],
+      [500, -1],
+    ] as const) {
+      audio = new FakeAudio();
+      sound = audio.sound();
+      await begin();
+      sound.goTo('kitchen');
+      await pass(BEFORE_A_TUNE);
+      if (before >= 0) {
+        sound.goTo('dark');
+        await pass(before);
+      }
+      sound.set({ muted: true });
+      const muted = audio.now;
+      if (after >= 0) {
+        await pass(after);
+        sound.goTo('dark');
+        await settled();
+      }
+      const until = audio.played.map(
+        ({ stopped }) => (stopped ?? Infinity) - Math.max(muted, audio.now),
+      );
+      expect(audio.files).toEqual(['room-kitchen', 'music-kitchen']);
+      expect(Math.max(...until), `${before}, ${after}`).toBeLessThan(0.05);
+    }
+  });
+
+  test('that somebody goes through while it’s muted isn’t downloaded, and the last one is there after', async () => {
     await begin();
     sound.goTo('kitchen');
     await pass(BEFORE_A_TUNE);
     sound.set({ muted: true });
-    await pass(1_000);
+    const before = [...audio.fetched];
+    sound.goTo('club');
     sound.goTo('reno');
-    await settled();
-    const [kitchen, music] = audio.played;
-    expect([kitchen!.stopped, music!.stopped]).toEqual([audio.now, audio.now]);
+    await pass(BEFORE_A_TUNE);
+    expect(audio.fetched).toEqual(before);
+    sound.set({ muted: false });
+    await pass(BEFORE_A_TUNE);
+    expect(audio.on).toEqual(['room-reno', 'music-reno']);
+  });
+
+  test('that hasn’t changed leaves the band its rest', async () => {
+    await begin();
+    sound.goTo('kitchen');
+    await pass(BEFORE_A_TUNE);
+    audio.played[1]!.end();
+    await pass(1_000);
+    sound.goTo('kitchenInApril');
+    sound.wake();
+    await pass(BETWEEN_TUNES / 2);
+    expect(audio.files).toEqual(['room-kitchen', 'music-kitchen']);
   });
 
   test('that’s left before its room has loaded is never heard', async () => {
@@ -302,6 +382,42 @@ describe('going quiet', () => {
     }
     expect(audio.played).toHaveLength(3);
     expect(audio.state).toBe('suspended');
+  });
+
+  test('a sample ends when the settings close, whatever else is on hold', async () => {
+    await begin();
+    sound.goTo('reno');
+    await pass(BEFORE_A_TUNE);
+    sound.hold('table', true);
+    sound.sample('room');
+    await settled();
+    expect(audio.played[0]!.volume()).toBeGreaterThan(0);
+    // They were closed by turning the phone upright, so the table is still on hold.
+    sound.sample(null);
+    expect(audio.played[0]!.volume()).toBe(0);
+  });
+
+  test('moving a volume gives a few chips and not a hail of them', async () => {
+    await begin();
+    sound.hold('table', true);
+    for (let step = 0; step < 10; step++) {
+      sound.set({ table: step });
+      sound.sample('table');
+      await pass(30);
+    }
+    expect(audio.files.length).toBeGreaterThan(0);
+    expect(audio.files.length).toBeLessThan(3);
+  });
+
+  test('unmuting in the settings is enough to hear what’s set there', async () => {
+    sound.set({ muted: true });
+    await begin();
+    sound.hold('table', true);
+    sound.set({ muted: false });
+    sound.sample('table');
+    await settled();
+    expect(audio.files).toHaveLength(1);
+    expect(audio.played[0]!.volume()).toBeGreaterThan(0);
   });
 
   test('each kind has a volume of its own', async () => {

@@ -185,13 +185,18 @@ function useKeys(
     }
     if (paused || event.ctrlKey || event.metaKey || event.altKey) return;
     const on = target instanceof Element ? target : null;
-    if (on?.closest('input')) return;
     const letter = key.toUpperCase();
+    // Also while typing an answer, which is never a letter.
+    if (letter === HOTKEYS.mute) {
+      event.preventDefault();
+      toggleMute();
+      return;
+    }
+    if (on?.closest('input')) return;
     if (letter === HOTKEYS.menu) {
       to.menu();
       return;
     }
-    if (letter === HOTKEYS.mute) toggleMute();
     if (view.step === 'check') return;
     for (const aid of view.canAskFor) {
       if (letter === HOTKEYS[aid]) sitting.askFor(aid);

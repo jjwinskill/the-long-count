@@ -22,16 +22,13 @@ function listenTo(events: readonly TableEvent[], pace: Pace = 'full') {
   const playback = new Playback(pace);
   const heard: Heard[] = [];
   let now = 0;
-  playTable(
-    { listen: (listener) => playback.listen(listener), pace },
-    {
-      play: (sound, how) => {
-        const one: Heard = { sound, at: now, how };
-        heard.push(one);
-        return () => (one.cut = now);
-      },
+  playTable(playback, {
+    play: (sound, how) => {
+      const one: Heard = { sound, at: now, how };
+      heard.push(one);
+      return () => (one.cut = now);
     },
-  );
+  });
   const landed: [type: TableEvent['type'], at: number][] = [];
   playback.listen({ shown: ({ type }) => landed.push([type, now]) });
   playback.add(events);
@@ -97,23 +94,41 @@ describe('the table’s sounds', () => {
     expect(snap).toMatchObject({ sound: 'card lands', at: 100 });
   });
 
-  test('a shuffle has two riffles, while the cards fall together at any pace', async () => {
+  test('a shuffle has two riffles, and they go by the picture', async () => {
     const shuffled: TableEvent = { type: 'shuffled', cards: 104, cutAfter: 60, faceUp: [] };
-    for (const pace of PACES) {
+    /** How far the picture was at each riffle, when this happens halfway to the first one. */
+    const riffles = async (pace: Pace, during: (playback: Playback) => void = () => {}) => {
       const table = listenTo([shuffled], pace);
-      await table.pass(12_000);
+      const at: number[] = [];
+      let done = false;
+      for (let turn = 0; turn < 1_500; turn++) {
+        const before = table.heard.length;
+        await table.pass(10);
+        const part = table.playback.moving?.part ?? 1;
+        if (part > 0.14 && part < 1 && !done) {
+          during(table.playback);
+          done = true;
+        }
+        if (table.heard.length > before) at.push(part);
+      }
       expect(table.heard.map(({ sound }) => sound)).toEqual(['riffle', 'riffle', 'deck down']);
-      const [first, second, down] = table.heard.map(({ at, how }) => at + (how?.after ?? 0));
-      const share = (at: number) => (at - table.heard[0]!.at) / (down! - table.heard[0]!.at);
-      expect(share(first!)).toBeCloseTo(0.28, 1);
-      expect(share(second!)).toBeCloseTo(0.6, 1);
+      return at.slice(0, 2);
+    };
+    const all = [
+      ...(await Promise.all(PACES.map((pace) => riffles(pace)))),
+      await riffles('slow', (playback) => (playback.pace = 'full')),
+      await riffles('full', (playback) => (playback.pace = 'slow')),
+    ];
+    for (const [first, second] of all) {
+      expect(first).toBeCloseTo(0.28, 1);
+      expect(second).toBeCloseTo(0.6, 1);
     }
   });
 
   test('chips are heard when they land, and not when none move', () => {
     const bet = { seat: 2, cash: 0 };
     const sounds = (event: TableEvent) => [
-      ...setOff(event, 'full').map(({ sound }) => sound),
+      ...setOff(event).map(({ sound }) => sound),
       '|',
       ...landing(event).map(({ sound }) => sound),
     ];
@@ -140,7 +155,7 @@ describe('sound gives nothing away', () => {
     for (const event of events) {
       const kinds = cards.map((card) => {
         const other = { ...event, card };
-        return JSON.stringify([setOff(other, 'full'), landing(other)]);
+        return JSON.stringify([setOff(other), landing(other)]);
       });
       expect(new Set(kinds).size, event.type).toBe(1);
     }
@@ -149,14 +164,13 @@ describe('sound gives nothing away', () => {
   test('a card that’s face down sounds like any other', () => {
     const down: TableEvent = { type: 'dealer-dealt-face-down' };
     const up: TableEvent = { type: 'dealer-dealt', card: { rank: 'A', suit: '♠' } };
-    expect([setOff(down, 'full'), landing(down)]).toEqual([setOff(up, 'full'), landing(up)]);
+    expect([setOff(down), landing(down)]).toEqual([setOff(up), landing(up)]);
   });
 
   test('looking for blackjack is silent, and winning sounds like losing', () => {
-    expect([
-      ...setOff({ type: 'dealer-checked' }, 'full'),
-      ...landing({ type: 'dealer-checked' }),
-    ]).toEqual([]);
+    expect([...setOff({ type: 'dealer-checked' }), ...landing({ type: 'dealer-checked' })]).toEqual(
+      [],
+    );
     const settled = { type: 'settled', seat: 2, hand: 0, cash: 0 } as const;
     const kinds = [
       landing({ ...settled, result: 'blackjack', net: 3750 }),

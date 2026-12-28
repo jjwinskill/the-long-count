@@ -205,6 +205,9 @@ test('the volumes are set by keyboard or finger, and remembered', async ({ page 
   await room.focus();
   await page.keyboard.press('ArrowRight');
   await expect(room).toHaveAttribute('aria-valuetext', '8 of 10');
+  // In a form, this would close it.
+  await page.keyboard.press('Enter');
+  await expect(room).toBeVisible();
   // The licenses want people to be able to find out who made it all.
   await expect(page.getByRole('link', { name: 'Who made these sounds' })).toHaveAttribute(
     'href',
@@ -221,6 +224,57 @@ test('the volumes are set by keyboard or finger, and remembered', async ({ page 
   await expect(room).toHaveAttribute('aria-valuetext', '8 of 10');
   await expect(page.getByRole('slider', { name: 'Cards and chips' })).toHaveValue('7');
   await expect(page.getByRole('checkbox', { name: 'Mute everything' })).toBeChecked();
+});
+
+test('muting does nothing else, however it’s pressed', async ({ page }) => {
+  await open(page, '?scene=opening&at=2.1&motion=reduced');
+  const at = () => new URL(page.url()).searchParams.get('at');
+  await button(page, 'Mute the sound').focus();
+  // Holding a key down is one press, and it turns no page.
+  await page.keyboard.down('Enter');
+  for (let again = 0; again < 9; again++) await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(button(page, 'Turn the sound on')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(button(page, 'Mute the sound')).toBeVisible();
+  expect(at()).toBe('2.1');
+
+  if (isPhone(page)) return;
+  // On a desktop it's a letter, and the only one that an answer to a count check takes.
+  await page.goto(A_HAND.replace('never', 'every-hand'));
+  await press(page, button(page, /^Add \$25/));
+  await press(page, button(page, 'Deal'));
+  await press(page, button(page, 'Stand'));
+  const typed = page.getByRole('textbox', { name: 'Your answer' });
+  await expect(typed).toBeFocused();
+  await page.keyboard.press('q');
+  await expect(button(page, 'Turn the sound on')).toBeVisible();
+  await expect(typed).toHaveValue('0');
+});
+
+test('muting it in one tab mutes it in the other', async ({ page, context }) => {
+  await open(page, A_HAND);
+  await wakeUp(page);
+  const other = await context.newPage();
+  await other.goto(A_HAND);
+  await press(other, button(other, 'Mute the sound'));
+  await expect(button(page, 'Turn the sound on')).toBeAttached();
+  await expect.poll(() => audio(page)).toBe('suspended');
+});
+
+test('a browser with no audio at all still plays', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  await page.addInitScript(() => Object.assign(window, { AudioContext: undefined }));
+  await page.goto(A_HAND);
+  await press(page, button(page, /^Add \$25/));
+  await press(page, button(page, 'Settings'));
+  await page.getByRole('slider', { name: 'Music' }).press('Home');
+  await press(page, button(page, 'Done'));
+  await press(page, button(page, 'Deal'));
+  await press(page, button(page, 'Stand'));
+  await expect(page.locator('.cash')).toHaveText('Cash $2,025');
+  expect(problems).toEqual([]);
 });
 
 test('a browser that keeps nothing still plays, and still mutes', async ({ page }) => {
