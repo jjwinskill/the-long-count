@@ -574,7 +574,7 @@ Five times faster than for a player, except where a test moves the clock itself.
 ### `e2e/play.spec.ts` an answer can be flicked or typed, and typing nonsense is not an answer
 
 - **Broke:** three breaks, one at a time. In `src/ui/game/NumberStrip.tsx`, ignored that the strip had moved. Then in `src/ui/game/CountCheck.tsx`, took nonsense for a 0, and took Enter for an answer before anything had been typed. That last one is how it was at first, and a reviewer noticed it.
-- **Saw:** on the phone, 0 where −2 was expected. On desktop, no word about it both times, because the check was over.
+- **Saw:** on the phone, the answer was still 0 after the strip had moved. On desktop, no word about it both times, because the check was over.
 
 ### `e2e/play.spec.ts` decks left are answered in half decks, with the tray in sight
 
