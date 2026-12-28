@@ -14,8 +14,10 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | The other players' cards lean toward the dealer, the other way from the mockup | Someone at the end of a table faces the dealer, so the top of their cards does too |
 | Ranks are very big, in two corners, with fewer decorations between them | Casinos deal "jumbo index" cards for the same reason. Every rank can be read on a phone, even with a hand split to four |
 | Cards of a split hand lie in a column, each lower than the last, and a hand that isn't split lies in a row | It's what lets four hands of several cards fit on a phone. Real dealers split sideways and lay the cards at a slant |
-| Every hand shows its total, and so does the dealer once the face-down card is turned over. A soft hand shows both, such as 7/17 | It isn't one of the five aids. Adding up isn't what the game teaches, and other computer blackjack does the same. Easy to make an aid if the owner disagrees |
-| Every bet is written out beside its chips. Once a hand is settled, that becomes what it won or lost | Chips can't be counted reliably at phone size |
+| Every hand shows its total, and so does the dealer once the face-down card is turned over. A soft hand shows both, such as 7/17, until its player stands | It isn't one of the five aids. Adding up isn't what the game teaches, and other computer blackjack does the same. Easy to make an aid if the owner disagrees |
+| Every bet is written out beside its chips, and a doubled one as `2 × $260`. Once a hand is settled, that becomes what it won or lost | Chips can't be counted reliably at phone size |
+| A bet never moves once it's down. What's added to it and what it wins go to either side, or on top after a split | That's how it's done at a real table, and it keeps clear whose chips are whose |
+| Busted hands stay on the table, darker, until the round is over. A real dealer takes them away at once | The cards still have to be counted, and a learner needs time for that |
 | Four and six decks come out of a box. One and two lie on the felt where the dealer picks them up | One and two decks are dealt by hand. A box for one deck would look wrong |
 | The felt says the table's own rules: what blackjack pays, and what the dealer does with a soft 17 | As on real felt, and a small help on arriving in a town |
 | Chips are white for $1, red for $5, green for $25, black for $100, purple for $500, then gold, brown, blue and yellow up to $100,000. Silver coins make up part of a dollar | The usual American colors as far as they go. The last casino needs bigger ones |
@@ -26,14 +28,15 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Call | Why |
 |---|---|
 | A deck is 0.245 times as high as a card is wide, at every number of decks, so the pile looks as it would in a casino | A real deck is about 15.5 millimeters thick and a card 63 wide. This comes from measuring cards, not from our research, so check it before a lesson says it |
-| The tray for six decks is drawn from a little farther away, so everything in it is smaller | A full pile has to fit, and the shape stays true. One deck is about 16 pixels high on a phone with one, two or four decks, and 11 with six |
+| The tray for six decks is drawn from a little farther away, so everything in it is smaller | A full pile has to fit, and the shape stays true. One deck is about 16 pixels high on a phone with one, two or four decks, and 12 with six |
+| The cards in the tray are drawn wider than the dealer's cards | The tray is tipped toward the players, so it's closer. At the same width, half a deck would be only 6 pixels on a phone |
 | No marks for each deck on the tray | Real trays have none, and judging it is the skill. The lesson in session 16 can add some for a while |
 
 **How it moves**
 
 | Call | Why |
 |---|---|
-| Cards and chips move one at a time | It's how a dealer deals, and it keeps the count and the screen together |
+| Cards and chips move one at a time, except when the table is cleared: then it's one hand after another | It's how a dealer deals, and it keeps the count and the screen together |
 | Full speed is a card every 0.6 seconds, and the others take 1.35, 1.8 and 2.6 times as long. Only the pauses get much longer | The design only fixes full speed. Cards that crawl look odd |
 | At the slowest pace, each card, the first bet that's settled and clearing the table wait for a tap. Bets and chips don't | One tap for every chip would be tiring |
 | Results stay for 1.3 seconds at full speed before the cards are cleared | Any less, and nobody can see who won |

@@ -69,6 +69,8 @@ async function measure(browser: Browser, size: (typeof SIZES)[number], slower: n
     landed.observe(list, { childList: true, subtree: true, characterData: true });
     const frames: number[] = [];
     const work: number[] = [];
+    // The sums held up a frame, which isn't the table's doing. Give it a moment to pass.
+    await new Promise((resolve) => setTimeout(resolve, 300));
     const end = performance.now() + seconds * 1000;
     let last = await new Promise<number>(requestAnimationFrame);
     while (last < end) {

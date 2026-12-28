@@ -209,7 +209,7 @@ export interface HandSize {
 export interface HandPlace {
   /** In the order they were dealt. A later card lies on top of an earlier one. */
   cards: Box[];
-  /** Beside or under the cards: what they add up to, and then how the hand came out. */
+  /** Under the cards: what they add up to, and then how the hand came out. */
   total: Box;
   /** The bottom chip of each pile. */
   piles: Point[];

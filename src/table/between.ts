@@ -1,9 +1,9 @@
 import type { TableEvent } from '../engine/events.ts';
+import type { Rules } from '../engine/rules.ts';
 import type { Point } from './geometry.ts';
 import type { Layout } from './layout.ts';
 import type { Look, Scene, Thing } from './scene.ts';
 import { placePile, TOP_CARD } from './tray.ts';
-import type { Rules } from '../engine/rules.ts';
 
 export interface Change {
   before: Scene;
@@ -71,12 +71,16 @@ interface Sweep {
 
 /** The dealer clears the players' hands one after another, and then the dealer's own. */
 function sweeping(leaving: readonly Thing[], part: number) {
-  const byHand = Map.groupBy(
-    leaving.filter(({ look }) => look.type === 'card'),
-    ({ hand }) => hand,
-  );
+  const byHand = new Map<string, Thing[]>();
+  for (const thing of leaving) {
+    if (thing.look.type !== 'card') continue;
+    byHand.set(thing.hand, [...(byHand.get(thing.hand) ?? []), thing]);
+  }
   const dealer = byHand.get('dealer');
-  if (dealer && byHand.delete('dealer')) byHand.set('dealer', dealer);
+  if (dealer) {
+    byHand.delete('dealer');
+    byHand.set('dealer', dealer);
+  }
   const hands = new Map<string, Sweep>();
   let done = 0;
   for (const [hand, cards] of byHand) {

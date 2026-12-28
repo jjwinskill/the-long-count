@@ -103,6 +103,46 @@ describe('from one moment to the next', () => {
     expect(problems.slice(0, 5)).toEqual([]);
   });
 
+  test('a bet stays where it was put when it is doubled, paid or pushed', () => {
+    const moved: string[] = [];
+    let checked = 0;
+    for (const layout of [PHONE, DESKTOP]) {
+      for (const { before, after, event } of changes(layout)) {
+        if (event.type !== 'settled' && !(event.type === 'played' && event.play === 'double'))
+          continue;
+        for (const [key, { x, y }] of before) {
+          const later = after.get(key);
+          if (!key.startsWith('bet-') || !later) continue;
+          checked += 1;
+          if (x !== later.x || y !== later.y) moved.push(`${key} moved at "${event.type}"`);
+        }
+      }
+    }
+    expect(moved.slice(0, 5)).toEqual([]);
+    expect(checked).toBeGreaterThan(500);
+  });
+
+  test('the discard tray fills up hand by hand, and ends with every card that was cleared', () => {
+    const rounds = changes(PHONE).filter(({ event }) => event.type === 'round-over');
+    const stage = { layout: PHONE, decks: 4, reduceMotion: false } as const;
+    const cardsAt = (change: Change, part: number) => {
+      const { look } = between(change, part, stage).find(({ key }) => key === 'tray')!;
+      return look.type === 'tray' ? look.cards : NaN;
+    };
+    const problems: string[] = [];
+    for (const change of rounds) {
+      const counts = Array.from({ length: 41 }, (_, step) => cardsAt(change, step / 40));
+      const cleared = [...change.before.values()].filter(({ look }) => look.type === 'card').length;
+      if (counts.at(-1)! - counts[0]! !== cleared) problems.push(`ended at ${counts.join(' ')}`);
+      if (counts.some((count, at) => count < (counts[at - 1] ?? 0))) problems.push('it shrank');
+      // The first hand takes a while to get there, and they don't all arrive at once.
+      if (counts[10] !== counts[0]) problems.push(`filled too soon: ${counts.join(' ')}`);
+      if (new Set(counts).size < 3) problems.push(`filled in one go: ${counts.join(' ')}`);
+    }
+    expect(problems.slice(0, 3)).toEqual([]);
+    expect(rounds.length).toBeGreaterThan(50);
+  });
+
   test('a card comes out of the shoe face down and lands face up', () => {
     const dealt = changes(PHONE).find(({ event }) => event.type === 'card-dealt')!;
     const [key] = [...dealt.after.keys()].filter((name) => !dealt.before.has(name));

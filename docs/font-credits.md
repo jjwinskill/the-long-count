@@ -1,6 +1,6 @@
 # Typeface credits
 
-Both typefaces are served by the game itself, so nothing is fetched from anywhere else. Both are under the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/), which allows sharing and commercial use, and each file carries its own copyright and license.
+Both typefaces are served by the game itself, so nothing is fetched from anywhere else. Both are under the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/), which allows sharing and commercial use. The full text of both licenses goes out with the game, in `font-licenses.txt`.
 
 | Typeface | Where it's used | Authors | Source |
 |---|---|---|---|

@@ -47,7 +47,7 @@ The first group needs no browser. Each break was made in a copy of the project, 
 ### `src/table/layout.test.ts` any mix of hands, in both layouts > nothing overlaps, except the cards of one hand
 
 - **Broke:** in `src/table/layout.ts`, moved the second seat on the phone 13.5 pixels to the right, from `x: 586.5` to `x: 600`.
-- **Saw:** a list of clashes where none was expected, starting with "total of seat 0, hand 0 is on card 0 of seat 1, hand 3", with the mix of hands that showed it.
+- **Saw:** a list of clashes where none was expected, starting with "card 4 of seat 0, hand 0 is on card 0 of seat 1, hand 3", with the mix of hands that showed it.
 
 ### `src/table/layout.test.ts` any mix of hands, in both layouts > no card covers the rank of another
 
@@ -56,13 +56,13 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 ### `src/table/layout.test.ts` any mix of hands, in both layouts > the suits of the player's own cards show too, with up to five cards in each hand
 
-- **Broke:** in `src/table/layout.ts`, always laid rows as close together as they go, by changing `ROOMY_ROW` from 0.67 to 0.44.
+- **Broke:** in `src/table/layout.ts`, always laid rows as close together as they go, by changing `ROOMY_ROW` from 0.66 to 0.44.
 - **Saw:** "card 1 of seat 2, hand 0 covers the suit of card 0 of seat 2, hand 0".
 
 ### `src/table/layout.test.ts` any mix of hands, in both layouts > every rank is big enough to read
 
 - **Broke:** in `src/table/layout.ts`, made the other players' cards smaller after a split on the phone, from 32 wide to 24.
-- **Saw:** "the rank of card 0 of seat 0, hand 0 is 8.9 high", where at least 10 was expected.
+- **Saw:** "the rank of card 0 of seat 0, hand 0 is 7.5 high", where at least 10 was expected.
 
 ### `src/table/layout.test.ts` any mix of hands, in both layouts > everything is on the felt, and nothing is where the controls go
 
@@ -71,7 +71,7 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 ### `src/table/layout.test.ts` any mix of hands, in both layouts > the tray, the chips, the shoe and the cut card are clear of each other
 
-- **Broke:** in `src/table/layout.ts`, moved the cut card on the phone from `x: 540` to `x: 560`.
+- **Broke:** in `src/table/layout.ts`, moved the cut card on the phone from `x: 534` to `x: 560`.
 - **Saw:** the place of the cut card in a list of clashes, where an empty list was expected.
 
 ### `src/table/playback.test.ts` playing events back > every event is shown once and in order, however often the speed changes or is skipped
@@ -132,12 +132,22 @@ The first group needs no browser. Each break was made in a copy of the project, 
 ### `src/table/between.test.ts` from one moment to the next > with reduce motion, what is new fades in and what is gone fades out
 
 - **Broke:** in `src/table/between.ts`, drew new things at once instead of fading them in.
-- **Saw:** "bet-1 doesn't fade in".
+- **Saw:** "deck doesn't fade in", then the same for bets and cards.
 
 ### `src/table/between.test.ts` from one moment to the next > nothing jumps: everything starts where it was and lands exactly where it belongs
 
 - **Broke:** in `src/table/between.ts`, put things that were already on the table straight at their new place across.
 - **Saw:** "card-3 jumps at "dealer-dealt"".
+
+### `src/table/between.test.ts` from one moment to the next > a bet stays where it was put when it is doubled, paid or pushed
+
+- **Broke:** in `src/table/layout.ts`, centered the piles of chips as a group, so that the bet slid aside when another pile came. This is how it was at first, and a reviewer noticed it.
+- **Saw:** "bet-1 moved at "played"".
+
+### `src/table/between.test.ts` from one moment to the next > the discard tray fills up hand by hand, and ends with every card that was cleared
+
+- **Broke:** in `src/table/between.ts`, counted every card as soon as the dealer began to clear the table.
+- **Saw:** "filled too soon: 1 8 8 8", with 8 all the way to the end.
 
 ### `src/table/between.test.ts` from one moment to the next > a card comes out of the shoe face down and lands face up
 
@@ -241,7 +251,7 @@ The first group needs no browser. Each break was made in a copy of the project, 
 ### `e2e/table.spec.ts` reduce motion follows the computer, and a card then fades in without flying
 
 - **Broke:** in `src/table/table-screen.ts`, ignored the computer's own setting.
-- **Saw:** failed in both windows: 201 dots changed between the shoe and the hand on the phone and 1,096 on desktop, where 0 was expected.
+- **Saw:** failed in both windows: hundreds of dots changed between the shoe and the hand, 724 on the phone, where 0 was expected.
 
 ### `e2e/table.spec.ts` turning or resizing the window draws the layout that fits
 

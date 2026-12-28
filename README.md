@@ -6,11 +6,11 @@ It's 1964. A retired dealer with a grudge teaches you to count at his kitchen ta
 
 ![An early mockup of the table, on a phone and on a desktop](docs/design/table-mockup.png)
 
-*An early mockup. The game isn't built yet.*
+*An early mockup. The real table is further along: [watch it play by itself](https://jjwinskill.github.io/the-long-count/).*
 
 ## Status
 
-**Building is under way, and there's nothing to play yet.** The [implementation plan](docs/plan.md) has a status table that's updated as each piece is done.
+**Building is under way, and there's nothing to play yet.** The table is there, dealing by itself at the [test version](https://jjwinskill.github.io/the-long-count/). The [implementation plan](docs/plan.md) has a status table that's updated as each piece is done.
 
 ## What it will do
 
@@ -39,4 +39,4 @@ There's no real money in this game. Counting cards gives a small edge over a ver
 
 ## License
 
-[MIT](LICENSE). Audio recordings, once added, will keep their own licenses and be credited.
+[MIT](LICENSE). The two typefaces keep their own open license, and are credited in [font-credits.md](docs/font-credits.md). Audio recordings, once added, will keep their own licenses and be credited.
