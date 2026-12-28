@@ -221,17 +221,7 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** in `src/ui/situation.ts`, dealt a 10 and a 6 when nothing was asked for.
 - **Saw:** a whole situation where nothing was expected.
 
-### `src/ui/demo/players.test.ts` the table that plays itself never gets stuck, with all five seats playing
-
-- **Broke:** in `src/ui/demo/players.ts`, never let anybody buy more chips.
-- **Saw:** a long list of "bet: not-enough-cash", where no action was expected to be refused.
-
 ## The table in a browser
-
-### `e2e/table.spec.ts` the table deals and plays by itself
-
-- **Broke:** in `src/ui/demo/Demo.tsx`, removed the first `playOn()`.
-- **Saw:** failed in both windows: nothing on the table after 20 seconds, where "Dealer:" was expected.
 
 ### `e2e/table.spec.ts` five hands with the player split to four are all on the table
 

@@ -1,0 +1,622 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { DESKTOP, fit, PHONE } from '../src/table/layout.ts';
+import { screenshot } from './screenshot.ts';
+
+/** How many times faster the clock on the page goes in these tests. Everything on it still happens. */
+const FASTER = 5;
+
+/** Opens a table to play at, and collects anything that goes wrong on the page. */
+async function sitDown(page: Page, address: string, faster = FASTER): Promise<string[]> {
+  if (faster > 1) await page.addInitScript(hurry, faster);
+  const problems: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
+  page.on('pageerror', (error) => problems.push(error.message));
+  // A right answer is only there for a moment, so everything that's said about one is kept.
+  await page.addInitScript(() => {
+    const verdicts: string[] = [];
+    Object.assign(window, { verdicts });
+    new MutationObserver(() => {
+      const said = document.querySelector('.verdict')?.textContent;
+      if (said && said !== verdicts.at(-1)) verdicts.push(said);
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto(address);
+  await expect(button(page, 'Deal')).toBeVisible({ timeout: 25_000 });
+  return problems;
+}
+
+/** Runs in the page before anything else does. */
+function hurry(faster: number): void {
+  const frame = window.requestAnimationFrame.bind(window);
+  const wait = window.setTimeout.bind(window);
+  window.requestAnimationFrame = (draw) => frame((time) => draw(time * faster));
+  Object.assign(window, {
+    setTimeout: (then: () => void, time = 0) => wait(then, time / faster),
+  });
+}
+
+/** Waits until this is what came of the last count check. */
+async function expectVerdict(page: Page, verdict: string): Promise<void> {
+  const last = () =>
+    page.evaluate(() => (window as unknown as { verdicts: string[] }).verdicts.at(-1));
+  await expect.poll(last, { timeout: 10_000 }).toBe(verdict);
+}
+
+const isPhone = (page: Page) => page.viewportSize()!.height < 520;
+const button = (page: Page, name: string | RegExp) =>
+  page.getByRole('button', { name, exact: typeof name === 'string' });
+const onTheTable = (page: Page) => page.getByRole('list', { name: 'On the table' });
+const cards = (page: Page) => onTheTable(page).getByRole('listitem');
+const running = (page: Page) => page.locator('.plate-running-count b');
+const trueCount = (page: Page) => page.locator('.plate-true-count b');
+const question = (page: Page) => page.getByRole('heading', { level: 2 });
+
+/** A finger on the middle of a button, or the mouse where there's no touch screen. */
+async function press(page: Page, target: Locator): Promise<void> {
+  await expect(target).toBeVisible({ timeout: 25_000 });
+  await expect(target).not.toHaveAttribute('aria-disabled', 'true', { timeout: 25_000 });
+  if (isPhone(page)) await target.tap();
+  else await target.click();
+}
+
+/** Moves the strip of numbers to an answer by tapping the ones that can be seen. */
+async function tapAnswer(page: Page, answer: number): Promise<void> {
+  const strip = page.getByRole('slider');
+  await expect(strip).toHaveAttribute('aria-valuenow', '0');
+  let at = 0;
+  while (at !== answer) {
+    at += Math.max(-3, Math.min(3, answer - at));
+    const text = at > 0 ? `+${at}` : at < 0 ? `−${-at}` : '0';
+    await strip.getByText(text, { exact: true }).tap();
+    await expect(strip).toHaveAttribute('aria-valuenow', String(at));
+  }
+  await page.getByRole('button', { name: /^That’s it/ }).tap();
+}
+
+/**
+ * One deck, dealt to a player alone, up to the shuffle: every play there is, every way a hand can
+ * end, and a check after each hand. The count is worked out by hand.
+ */
+const SHOE = [
+  '10 7 9 10', // 19 stands and beats 17. The count is −2.
+  '2 Q 6 7 3 9', // 8, then 11, then 20, which beats 17. The count is 0.
+  '6 6 5 J K 8', // 11 doubles to 21, and the dealer busts with 24. The count is +1.
+  '8 A 8 5 3 10 2 9 4', // No insurance. 8 3 10 beats the dealer's 20, and 8 2 9 loses. +3.
+  'J 9 Q 7 2', // 20 beats 18, and the cut card comes out. +2.
+].join(' ');
+/** Chance picks the kind of question. With this seed, none of the first six is for the decks left. */
+const FOR_THE_COUNT = 'checks=every-hand&seed=18';
+const WHOLE_SHOE = `?town=hot-springs&others=0&pace=full&${FOR_THE_COUNT}&shoe=${SHOE}`;
+
+/** What each round needs, whoever's hands are doing it. */
+interface Hands {
+  bet(): Promise<void>;
+  play(name: 'Hit' | 'Stand' | 'Double' | 'Split' | 'No insurance'): Promise<void>;
+  answer(count: number): Promise<void>;
+  goOn(): Promise<void>;
+}
+
+async function playWholeShoe(page: Page, hands: Hands): Promise<void> {
+  const cash = page.locator('.cash');
+  const settled = { timeout: 25_000 };
+  await expect(cash).toHaveText('Cash $2,000');
+
+  await hands.bet();
+  await hands.play('Stand');
+  await expect(question(page)).toHaveText('What’s the running count?', settled);
+  await expect(cash).toBeHidden();
+  await hands.answer(-2);
+  await expectVerdict(page, 'Right. It’s −2.');
+
+  await hands.bet();
+  await hands.play('Hit');
+  await expect(cards(page).last()).toContainText('11, to play', settled);
+  await hands.play('Hit');
+  await expect(cards(page).last()).toContainText('20, to play', settled);
+  await hands.play('Stand');
+  // A wrong answer this time. The cards that come back are the ones since the last right one.
+  await expect(question(page)).toBeVisible(settled);
+  await hands.answer(3);
+  await expectVerdict(page, 'It’s 0, and you said +3.');
+  const again = page.getByRole('list', { name: 'The cards again' }).getByRole('listitem');
+  await expect(again).toHaveCount(7, settled);
+  const back = await again.evaluateAll((items) =>
+    items.map((item) => [...item.children].map(({ textContent }) => textContent).join(' ')),
+  );
+  expect(back.map((line) => line.replace(/[♠♥♦♣]/, ''))).toEqual([
+    'From −2',
+    '2 +1 −1',
+    'Q −1 −2',
+    '6 +1 −1',
+    '3 +1 0',
+    '9 0 0',
+    '7 0 0',
+  ]);
+  await hands.goOn();
+
+  await hands.bet();
+  await hands.play('Double');
+  await expect(question(page)).toBeVisible(settled);
+  await hands.answer(1);
+  await expectVerdict(page, 'Right. It’s +1.');
+
+  await hands.bet();
+  await hands.play('No insurance');
+  await hands.play('Split');
+  await expect(cards(page).nth(1)).toContainText('11, to play', settled);
+  await hands.play('Hit');
+  await expect(cards(page).nth(2)).toContainText('10, to play', settled);
+  await hands.play('Hit');
+  await expect(cards(page).nth(2)).toContainText('19, to play', settled);
+  await hands.play('Stand');
+  // Half a deck is left, so 3 is a true count of 6.
+  await expect(question(page)).toHaveText('What’s the true count?', settled);
+  await hands.answer(6);
+  await expectVerdict(page, 'Right. It’s +6.');
+
+  await hands.bet();
+  await hands.play('Stand');
+  // Before the shuffle, and so about the shoe that's gone.
+  await expect(question(page)).toBeVisible(settled);
+  await hands.answer(4);
+  await expectVerdict(page, 'Right. It’s +4.');
+  // Five hands: +25, +25, +50, then +25 and −25, and +25.
+  await expect(cash).toHaveText('Cash $2,125', settled);
+  await expect(running(page)).toHaveText('0');
+}
+
+test('a whole shoe can be played with only the controls of this window', async ({ page }) => {
+  test.setTimeout(90_000);
+  const problems = await sitDown(page, WHOLE_SHOE);
+  if (isPhone(page)) {
+    let bets = 0;
+    await playWholeShoe(page, {
+      bet: async () => {
+        // The first bet is a chip, and after that it's the same one again.
+        await press(page, bets === 0 ? button(page, 'Add $25') : button(page, /^Same bet/));
+        bets += 1;
+        await press(page, button(page, 'Deal'));
+      },
+      play: (name) => press(page, button(page, name)),
+      answer: (count) => tapAnswer(page, count),
+      goOn: () => press(page, button(page, 'Next hand')),
+    });
+  } else {
+    // From here on nothing but the keyboard, and it always shows where it is.
+    const keys = { Hit: 'h', Stand: 's', Double: 'd', Split: 'p', 'No insurance': 'n' };
+    const key = async (name: string) => {
+      await page.keyboard.press(name);
+      expect(await focusRing(page)).toBe('shown');
+    };
+    let plays = 0;
+    await playWholeShoe(page, {
+      bet: async () => {
+        await expect(page.getByRole('button', { name: /^Add \$25/ })).toBeVisible();
+        await key('1');
+        await key('Enter');
+      },
+      play: async (name) => {
+        const target = button(page, name);
+        await expect(target).toHaveAttribute('aria-disabled', 'false', { timeout: 25_000 });
+        plays += 1;
+        if (plays !== 2) return key(keys[name]);
+        // Once without the letters, for someone who goes from button to button.
+        await key('Tab');
+        await expect(target).toBeFocused();
+        await key('Enter');
+      },
+      answer: async (count) => {
+        await expect(page.getByRole('textbox', { name: 'Your answer' })).toHaveValue('0');
+        for (const letter of String(count)) await key(letter);
+        await key('Enter');
+      },
+      goOn: () => key('Enter'),
+    });
+  }
+  expect(problems).toEqual([]);
+});
+
+/** Whether something has the focus, can be seen, and has a ring around it. */
+async function focusRing(page: Page): Promise<string> {
+  return page.evaluate(async () => {
+    // What had the focus may just have gone, so the page gets a moment to move it.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const at = document.activeElement;
+    if (!at || at === document.body) return 'nothing has the focus';
+    if (!at.matches(':focus-visible')) return `no ring on ${at.className}`;
+    const { width, height } = at.getBoundingClientRect();
+    if (width === 0 || height === 0) return `${at.className} can't be seen`;
+    const { outlineStyle, outlineWidth } = getComputedStyle(at);
+    return outlineStyle === 'solid' && parseFloat(outlineWidth) >= 2 ? 'shown' : 'no outline';
+  });
+}
+
+test('buttons are big enough for a thumb, and stay off the cards', async ({ page }) => {
+  const windows = isPhone(page)
+    ? [
+        { width: 844, height: 390 },
+        { width: 667, height: 375 },
+      ]
+    : [
+        { width: 1440, height: 900 },
+        { width: 1024, height: 768 },
+      ];
+  const layout = isPhone(page) ? PHONE : DESKTOP;
+  const wrong: string[] = [];
+  /** Everything on the table is clear of these parts: src/table/layout.test.ts tries a thousand mixes. */
+  const look = async (when: string) => {
+    for (const window of windows) {
+      await page.setViewportSize(window);
+      const { scale, x } = fit(layout, window);
+      const canvas = page.locator('canvas').first();
+      await expect(canvas).toHaveCSS('width', `${window.width}px`);
+      await page.waitForTimeout(200);
+      const free = Object.values(layout.keptFree).flat();
+      const boxes = await page.getByRole('button').evaluateAll((all) =>
+        all.map((one) => {
+          const { left, top, right, bottom } = one.getBoundingClientRect();
+          return { name: one.textContent, left, top, right, bottom };
+        }),
+      );
+      expect(boxes.length).toBeGreaterThan(3);
+      for (const { name, left, top, right, bottom } of boxes) {
+        const where = `${name} ${when}, at ${window.width} by ${window.height}`;
+        const [width, height] = [right - left, bottom - top];
+        if (width < 44 || height < 44) wrong.push(`${where} is ${width} by ${height}`);
+        if (right > window.width || bottom > window.height) wrong.push(`${where} is cut off`);
+        const inOne = free.some((area) => {
+          const edge = 0.6;
+          const below = area.y + area.h >= layout.height ? Infinity : (area.y + area.h) * scale;
+          return (
+            left >= x + area.x * scale - edge &&
+            right <= x + (area.x + area.w) * scale + edge &&
+            top >= area.y * scale - edge &&
+            bottom <= below + edge
+          );
+        });
+        if (!inOne) wrong.push(`${where} is over the table`);
+      }
+    }
+    await page.setViewportSize(windows[0]!);
+  };
+  // Everything on request, so that every aid is a button too.
+  await sitDown(page, '?others=4&pace=full&aids=o,o,o,o,o&shoe=9 8 8 9 9 A 8 7 8 9 7 6');
+  await look('before a bet');
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  await expect(button(page, 'No insurance')).toBeVisible({ timeout: 25_000 });
+  await look('with insurance');
+  await press(page, button(page, 'No insurance'));
+  await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false', { timeout: 25_000 });
+  await look('with a hand to play');
+  expect(wrong).toEqual([]);
+});
+
+test('a count check hides every aid, starts at 0, and stays off the discard tray', async ({
+  page,
+}, info) => {
+  await sitDown(page, `?others=0&pace=full&${FOR_THE_COUNT}&aids=a,a,a,a,a&shoe=5 6 4 6 2 3 3`);
+  await expect(running(page)).toHaveText('0');
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  await press(page, button(page, 'Hit'));
+  await expect(page.locator('.plate-play-advice')).toContainText('Hit', { timeout: 25_000 });
+  await press(page, button(page, 'Stand'));
+  await expect(question(page)).toBeVisible({ timeout: 25_000 });
+  await expect(cards(page)).toHaveCount(0);
+  await expect(page.locator('.plate')).toHaveCount(0);
+  await expect(page.locator('.key-ask')).toHaveCount(0);
+  // Seven low cards: a count of 7, and a true count of 3. Neither is anywhere on the page, except
+  // among all the other numbers to choose from.
+  const text = await page.locator('body').innerText();
+  const strip = isPhone(page) ? await page.getByRole('slider').innerText() : '';
+  expect(text.replace(strip, '')).not.toMatch(/\+[37]\b|advice|\$100|same bet/i);
+  await screenshot(page, info, 'count-check');
+
+  const answer = page.getByRole(isPhone(page) ? 'slider' : 'textbox', { name: 'Your answer' });
+  if (isPhone(page)) await expect(answer).toHaveAttribute('aria-valuenow', '0');
+  else await expect(answer).toHaveValue('0');
+  const panel = (await page.getByRole('region').boundingBox())!;
+  const { tray } = isPhone(page) ? PHONE : DESKTOP;
+  expect(panel.y).toBeGreaterThan(tray.y + tray.h);
+
+  // Afterward they're all back.
+  if (isPhone(page)) await tapAnswer(page, 3);
+  else await page.keyboard.type('3\n');
+  await expect(running(page)).toHaveText('+7', { timeout: 25_000 });
+  await expect(trueCount(page)).toHaveText('+3');
+  await expect(page.locator('.plate-bet-advice')).toContainText('$100');
+});
+
+test('a card is counted when it lands, and not while it is in the air', async ({ page }) => {
+  // The page gets a clock that this test moves by hand, so that a slow computer can't miss it.
+  await page.clock.install();
+  for (const motion of ['full', 'reduced']) {
+    await sitDown(page, `?others=0&pace=tap&motion=${motion}&aids=a,a,a,a,a&shoe=5 6 K A`, 1);
+    await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+    await press(page, button(page, 'Deal'));
+    await page.clock.runFor(1000);
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    const next = button(page, 'Next card');
+    // The five, the six, the king, and then the card that's face down.
+    for (const [before, after] of [
+      ['0', '+1'],
+      ['+1', '+2'],
+      ['+2', '+1'],
+      ['+1', '+1'],
+    ] as const) {
+      const words = await onTheTable(page).innerText();
+      await press(page, next);
+      await page.clock.runFor(330);
+      await expect(running(page)).toHaveText(before);
+      expect(await onTheTable(page).innerText()).toBe(words);
+      await page.clock.runFor(300);
+      await expect(running(page)).toHaveText(after);
+      expect(await onTheTable(page).innerText()).not.toBe(words);
+    }
+    // Nothing says that the face-down card is an ace.
+    await expect(page.locator('body')).not.toContainText(/\bace\b/);
+    await page.clock.resume();
+  }
+});
+
+test('each aid can be always on, on request or gone, on its own', async ({ page }) => {
+  await sitDown(page, '?others=0&pace=full&checks=never&aids=g,g,g,g,g&shoe=10 10 6 7');
+  const set = async (aid: string, setting: 'Always' | 'Ask' | 'Off') => {
+    await press(page, button(page, 'Settings'));
+    await page.getByRole('radiogroup', { name: aid }).getByLabel(setting).check();
+    await press(page, button(page, 'Done'));
+  };
+  const plates = page.locator('.plate, .key-ask');
+  const says: [aid: string, text: RegExp][] = [
+    ['Card values', /2–6 \+1/],
+    ['Running count', /0/],
+    ['True count', /0/],
+    ['Bet advice', /\$25/],
+    ['Play advice', /Hit/],
+  ];
+  for (const [aid, text] of says) {
+    if (aid === 'Play advice') {
+      // The only one that needs a hand to be about.
+      await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+      await press(page, button(page, 'Deal'));
+      await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false', {
+        timeout: 25_000,
+      });
+    }
+    await expect(plates).toHaveCount(0);
+    await set(aid, 'Always');
+    await expect(plates).toHaveCount(1);
+    await expect(plates).toHaveText(text);
+    await set(aid, 'Ask');
+    await expect(plates).toHaveCount(1);
+    await expect(plates).not.toHaveText(text);
+    await press(page, page.getByRole('button', { name: `Show ${aid.toLowerCase()}` }));
+    await expect(plates).toHaveText(text);
+    await set(aid, 'Off');
+  }
+  await expect(plates).toHaveCount(0);
+});
+
+test('what each card counts is really drawn on it', async ({ page }) => {
+  const picture = async (aids: string) => {
+    await sitDown(page, `?others=0&pace=full&checks=never&aids=${aids}&shoe=10 10 6 7`);
+    await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+    await press(page, button(page, 'Deal'));
+    await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false', {
+      timeout: 25_000,
+    });
+    await page.waitForTimeout(300);
+    return page.locator('.table-picture canvas').screenshot();
+  };
+  const [without, again, withValues] = [
+    await picture('g,g,g,g,g'),
+    await picture('g,g,g,g,g'),
+    await picture('a,g,g,g,g'),
+  ];
+  expect(without.equals(again)).toBe(true);
+  expect(without.equals(withValues)).toBe(false);
+  await expect(cards(page).first()).toContainText('10 of hearts (−1), a face-down card');
+});
+
+test('a tap on a button does not reach the table under it', async ({ page }) => {
+  await page.clock.install();
+  await sitDown(page, '?others=0&pace=tap&aids=a,a,o,o,o&shoe=5 6 K A', 1);
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  await page.clock.runFor(1500);
+  // The table waits for a tap now. A tap on an aid isn't one.
+  await press(page, page.getByRole('button', { name: 'Show true count' }));
+  await page.clock.runFor(1500);
+  await expect(running(page)).toHaveText('0');
+  await expect(trueCount(page)).toHaveText('0');
+  // One on the button for it is, once.
+  await press(page, button(page, 'Next card'));
+  await page.clock.runFor(1500);
+  await expect(running(page)).toHaveText('+1');
+  // And so is one on the table itself.
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.click(width / 2, height * 0.45);
+  await page.clock.runFor(1500);
+  await expect(running(page)).toHaveText('+2');
+});
+
+test('the tap that brings the last card is not taken for a play', async ({ page }) => {
+  await page.clock.install();
+  await sitDown(page, '?others=0&pace=tap&shoe=5 6 K A 9', 1);
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  await page.clock.runFor(1500);
+  const next = (await button(page, 'Next card').boundingBox())!;
+  const tap = () => page.mouse.click(next.x + next.width / 2, next.y + next.height / 2);
+  // A tap to start each card and another to land it, as fast as a finger goes, and some more.
+  for (let taps = 0; taps < 11; taps++) {
+    await tap();
+    await page.clock.runFor(30);
+  }
+  await expect(cards(page).last()).toContainText('15, to play');
+  await page.clock.runFor(1500);
+  await expect(button(page, 'Hit')).toBeVisible();
+  await expect(cards(page).last()).toContainText('5 of ');
+  await expect(cards(page).last()).toContainText('15, to play');
+});
+
+test('holding a phone upright asks to turn it, and the hand waits', async ({ page }, info) => {
+  await sitDown(page, '?others=2&pace=full&checks=never&shoe=9 8 7 6 5 10 9 8 7');
+  const sideways = page.viewportSize()!;
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  await expect(cards(page)).toHaveCount(3, { timeout: 25_000 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const prompt = page.getByText('Turn your phone sideways');
+  await expect(prompt).toBeVisible();
+  await screenshot(page, info, 'upright');
+  // Nothing is dealt that can't be seen, and no key plays a hand that can't be seen.
+  const before = await page.locator('.table-words').innerText();
+  await page.keyboard.press('s');
+  await page.waitForTimeout(700);
+  expect(await page.locator('.table-words').innerText()).toBe(before);
+
+  await page.setViewportSize(sideways);
+  await expect(prompt).toBeHidden();
+  await expect(cards(page).nth(2)).toContainText('8 of ', { timeout: 25_000 });
+  await expect(cards(page).nth(2)).toContainText('18, to play', { timeout: 25_000 });
+  await press(page, button(page, 'Stand'));
+});
+
+test('a button explains itself when it is held or pointed at, and says why it is off', async ({
+  page,
+}) => {
+  await sitDown(page, '?others=0&pace=full&checks=never&shoe=10 10 6 7');
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false', { timeout: 25_000 });
+  const note = page.locator('.note');
+  const ask = async (name: string) => {
+    if (!isPhone(page)) return button(page, name).hover();
+    const { x, y, width, height } = (await button(page, name).boundingBox())!;
+    const finger = await page.context().newCDPSession(page);
+    const at = [{ x: x + width / 2, y: y + height / 2 }];
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at });
+    await expect(note).not.toBeEmpty();
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  if (isPhone(page)) {
+    // It's gone again once the finger is, so it has to be read while it's there.
+    const seen = page.waitForFunction(
+      () => document.querySelector('.note')?.textContent === 'Take one more card.',
+    );
+    await ask('Hit');
+    await seen;
+  } else {
+    await ask('Hit');
+    await expect(note).toHaveText('Take one more card.');
+  }
+  // It was only explained, and not played.
+  await page.waitForTimeout(500);
+  await expect(cards(page).last()).toContainText('16, to play');
+  // Reno doubles on 10 or 11 only.
+  const double = button(page, 'Double');
+  await expect(double).toHaveAttribute('aria-disabled', 'true');
+  if (isPhone(page)) await double.tap({ force: true });
+  else await double.click({ force: true });
+  await expect(note).toHaveText('Here you can only double on 10 or 11.');
+  await expect(cards(page).last()).toContainText('16, to play');
+});
+
+test('an answer can be flicked or typed, and typing nonsense is not an answer', async ({
+  page,
+}) => {
+  await sitDown(page, `?others=0&pace=full&${FOR_THE_COUNT}&shoe=10 10 9 7`);
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  await press(page, button(page, 'Stand'));
+  await expect(question(page)).toBeVisible({ timeout: 25_000 });
+  if (isPhone(page)) {
+    const strip = page.getByRole('slider');
+    const { x, y, width, height } = (await strip.boundingBox())!;
+    const finger = await page.context().newCDPSession(page);
+    await finger.send('Input.synthesizeScrollGesture', {
+      x: x + width / 2,
+      y: y + height / 2,
+      xDistance: 130,
+      yDistance: 0,
+      speed: 600,
+      gestureSourceType: 'touch',
+    });
+    // Two numbers to the right is the one in the middle now, exactly.
+    await expect(strip).toHaveAttribute('aria-valuenow', '-2');
+    await button(page, 'That’s it: −2').tap();
+  } else {
+    await page.keyboard.type('two');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.problem')).toBeVisible();
+    await expect(question(page)).toBeVisible();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('-2');
+    await page.keyboard.press('Enter');
+  }
+  await expectVerdict(page, 'Right. It’s −2.');
+});
+
+test('decks left are answered in half decks, with the tray in sight', async ({ page }, info) => {
+  await sitDown(page, '?others=0&pace=full&checks=every-hand&seed=5&shoe=10 10 9 7');
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  await press(page, button(page, 'Stand'));
+  await expect(question(page)).toHaveText('How many decks are left?', { timeout: 25_000 });
+  if (isPhone(page)) {
+    const strip = page.getByRole('slider');
+    for (const half of ['½', '1', '1½']) await strip.getByText(half, { exact: true }).tap();
+    await expect(strip).toHaveAttribute('aria-valuenow', '1.5');
+    await screenshot(page, info, 'decks-left');
+    await button(page, 'That’s it: 1½').tap();
+  } else {
+    await page.keyboard.type('1.5');
+    await screenshot(page, info, 'decks-left');
+    await page.keyboard.press('Enter');
+  }
+  // 99 cards are two decks. There are no cards to go through, so the way on is there at once.
+  const verdict = 'It’s 2, and you said 1½. The tray holds hardly any cards yet.';
+  await expectVerdict(page, verdict);
+  await press(page, button(page, 'Next hand'));
+  await expect(button(page, /^Same bet/)).toBeVisible();
+});
+
+test('everything is read out once, and only after it can be seen', async ({ page }) => {
+  await sitDown(page, '?others=1&pace=full&checks=never&aids=g,a,g,g,g&shoe=5 K 9 6 8 7 10');
+  const says = page.locator('.says');
+  await says.evaluate((region) => {
+    const heard: string[] = [];
+    Object.assign(window, { heard });
+    new MutationObserver(() => heard.push(region.textContent)).observe(region, {
+      childList: true,
+      subtree: true,
+    });
+  });
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  await press(page, button(page, 'Stand'));
+  await expect(button(page, /^Same bet/)).toBeVisible({ timeout: 25_000 });
+  const heard = await page.evaluate(() => (window as unknown as { heard: string[] }).heard);
+  expect(heard).toHaveLength(2);
+  expect(heard[0]).toMatch(
+    /^Bet: \$25\. Seat 2: 5\. You: king\. Dealer: 9\. Seat 2: 6\. You: 8\. Dealer: a face-down card\./,
+  );
+  // Nothing else on the page speaks up by itself.
+  await expect(onTheTable(page)).not.toHaveAttribute('aria-live');
+  await expect(page.locator('[role=status], [role=alert], [aria-live]')).toHaveCount(1);
+});
+
+test('a player who has lost everything can take more chips and play on', async ({ page }) => {
+  await sitDown(page, '?others=0&pace=full&checks=never&cash=25&shoe=10 10 6 10 K');
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  await press(page, button(page, 'Hit'));
+  await press(page, button(page, /Take \$25/));
+  await expect(page.locator('.cash')).toHaveText('Cash $25');
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await expect(button(page, 'Deal')).toHaveAttribute('aria-disabled', 'false');
+});

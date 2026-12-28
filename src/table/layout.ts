@@ -15,9 +15,11 @@ export const RANK_CORNER = { x: 0.04, y: 0.04, w: 0.39, h: 0.37 };
  */
 export const TAGS = {
   below: { x: 0.025, y: 0.7, w: 0.42, h: 0.31 },
-  onSuit: { x: 0.045, y: 0.44, w: 0.38, h: 0.215 },
+  onSuit: { x: 0.045, y: 0.42, w: 0.38, h: 0.2 },
 } as const;
 export type TagPlace = keyof typeof TAGS;
+/** Cards lie a little crooked, so the next row has to leave a bit more than a value needs. */
+const VALUES_ROW = TAGS.onSuit.y + TAGS.onSuit.h + 0.015;
 
 /** How far the next card of a hand lies from the last one, in card widths. Clear of its rank. */
 const NEXT_CARD = 0.469;
@@ -137,11 +139,11 @@ export const PHONE: Layout = {
       { x: 0, y: 178, w: 66, h: 212 },
       { x: 66, y: 318, w: 74, h: 72 },
     ],
-    aids: [{ x: 0, y: 2, w: 66, h: 172 }],
+    aids: [{ x: 0, y: 0, w: 66, h: 177 }],
     advice: [{ x: 778, y: 62, w: 66, h: 102 }],
     cash: [{ x: 524, y: 332, w: 138, h: 56 }],
     notes: [],
-    menu: [{ x: 786, y: 2, w: 58, h: 56 }],
+    menu: [{ x: 785, y: 0, w: 59, h: 59 }],
   },
 };
 
@@ -167,7 +169,7 @@ export const DESKTOP: Layout = {
     advice: [{ x: 832, y: 796, w: 116, h: 96 }],
     cash: [{ x: 24, y: 664, w: 210, h: 116 }],
     notes: [{ x: 1206, y: 664, w: 210, h: 116 }],
-    menu: [{ x: 1380, y: 12, w: 48, h: 48 }],
+    menu: [{ x: 1364, y: 8, w: 68, h: 68 }],
   },
 };
 
@@ -272,7 +274,9 @@ export function placeSeat(layout: Layout, index: number, sizes: readonly HandSiz
 
   const roomy = sizes.length > 2 ? place.splitCard : place.card;
   const cardWidth = Math.min(
-    ...sizes.map(({ cards }) => biggestCard(cards, column - gap, cardsHeight, roomy)),
+    ...sizes.map(({ cards }) =>
+      biggestCard(cards, column - gap, cardsHeight, roomy, split ? NEXT_ROW : VALUES_ROW),
+    ),
   );
 
   // The same number across and the same rows for every hand here, so that they line up.
@@ -294,7 +298,7 @@ export function placeSeat(layout: Layout, index: number, sizes: readonly HandSiz
   const hands = sizes.map(({ cards, piles }, hand): HandPlace => {
     const middle = (hand - (sizes.length - 1) / 2) * column;
     const lastRow = Math.floor((cards - 1) / across) * across;
-    const covered = row >= TAGS.onSuit.y + TAGS.onSuit.h ? 'onSuit' : null;
+    const covered = row >= VALUES_ROW - 0.001 ? 'onSuit' : null;
     return {
       cards: fanOut(cards, across, cardWidth, row).map(({ x, y }, card) =>
         at(middle + x, cardsBottom + y, cardWidth, cardWidth * CARD_HEIGHT, lean(card)),
@@ -351,14 +355,20 @@ export function placeDealer({ dealer, text }: Layout, count: number) {
 }
 
 /** The biggest cards that fit so many into a space, in as few rows as that sensibly takes. */
-function biggestCard(count: number, width: number, height: number, most: number): number {
+function biggestCard(
+  count: number,
+  width: number,
+  height: number,
+  most: number,
+  nextRow: number,
+): number {
   const sizes = Array.from({ length: Math.max(1, count) }, (_, index) => {
     const rows = index + 1;
     const across = Math.ceil(count / rows);
     return Math.min(
       most,
       width / (1 + Math.max(0, across - 1) * NEXT_CARD),
-      height / (CARD_HEIGHT + (rows - 1) * NEXT_ROW),
+      height / (CARD_HEIGHT + (rows - 1) * nextRow),
     );
   });
   // One row is easier to read than two, so a second one has to be worth it.

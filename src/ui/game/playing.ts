@@ -55,9 +55,11 @@ export function gameFrom(search: string, chance: () => number): Game {
   const decks = ([1, 2, 4, 6] as const).find((one) => String(one) === asked.get('decks'));
   const rules = decks ? { ...town, decks, dealtBeforeShuffle: DEALT_BEFORE_SHUFFLE[decks] } : town;
   const level = wholeNumber(asked.get('level'), 8);
-  const seed = wholeNumber(asked.get('seed'), Math.floor(chance() * 2 ** 31));
-  const cards = seededRandom(2 * seed);
   const chosen = ranksIn(asked.get('shoe'));
+  // With chosen cards nothing is left to chance, so that tests and pictures are always the same.
+  const usual = chosen.length > 0 ? 1 : Math.floor(chance() * 2 ** 31);
+  const seed = wholeNumber(asked.get('seed'), usual);
+  const cards = seededRandom(2 * seed);
   let shoes = 0;
   const checks =
     (Object.keys(CHECK_CHOICES) as CheckChoice[]).find(

@@ -237,8 +237,18 @@ function useKeys(
  */
 function useFocus(group: RefObject<HTMLDivElement | null>, { step }: View, paused: boolean) {
   const started = useRef(false);
+  const find = useEffectEvent(() => {
+    if (!started.current || paused || document.activeElement !== document.body) return;
+    const all = group.current;
+    const one = step === 'play' || step === 'insurance' ? null : all?.querySelector('.key-gold');
+    (one instanceof HTMLElement ? one : all)?.focus({ preventScroll: true });
+  });
   useEffect(() => {
-    const start = () => (started.current = true);
+    // Not before the player has touched anything, because then nobody asked for it.
+    const start = ({ type, key }: { type: string; key?: string }) => {
+      started.current = true;
+      if (type === 'keydown' && key !== 'Tab') find();
+    };
     window.addEventListener('pointerdown', start);
     window.addEventListener('keydown', start);
     return () => {
@@ -246,10 +256,5 @@ function useFocus(group: RefObject<HTMLDivElement | null>, { step }: View, pause
       window.removeEventListener('keydown', start);
     };
   }, []);
-  useEffect(() => {
-    if (!started.current || paused || document.activeElement !== document.body) return;
-    const all = group.current;
-    const one = step === 'play' || step === 'insurance' ? null : all?.querySelector('.key-gold');
-    (one instanceof HTMLElement ? one : all)?.focus({ preventScroll: true });
-  }, [group, step, paused]);
+  useEffect(() => find(), [step, paused]);
 }

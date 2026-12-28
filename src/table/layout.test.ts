@@ -10,6 +10,7 @@ import {
   placeSeat,
   RANK_CORNER,
   SHOE_BOX,
+  TAGS,
   type HandSize,
   type Layout,
 } from './layout.ts';
@@ -177,6 +178,32 @@ describe('any mix of hands, in both layouts', () => {
           .map((later) => `${later.name} covers the suit of ${one.name}`),
       );
     });
+    expect(found).toEqual([]);
+  });
+
+  test("a card's value has room of its own on the card, wherever it's shown", () => {
+    const found = problems((layout, mix) =>
+      mix.seats.flatMap((counts, seat) => {
+        const sizes = counts.map((cards): HandSize => ({ cards, piles: 1 }));
+        return placeSeat(layout, seat, sizes).hands.flatMap(({ cards, tags }, hand) => {
+          const where = `seat ${seat}, hand ${hand}`;
+          const clashes = tags.flatMap((tag, card) => {
+            const own = cards[card]!;
+            const box = tag && partOf(own, TAGS[tag]);
+            if (!box) return [];
+            const covered = cards.slice(card + 1).some((later) => overlap(box, later));
+            const onRank = cards.some((other) => overlap(box, rankOf(other)));
+            return covered || onRank ? [`the value of card ${card} of ${where} is in the way`] : [];
+          });
+          // The newest card always has one. So does every other, in a hand of up to seven cards,
+          // and after a split in the player's own hands of up to five.
+          const enough = counts.length === 1 ? 7 : seat === 2 ? 5 : 0;
+          const missing =
+            tags.at(-1) === null || (Math.max(...counts) <= enough && tags.includes(null));
+          return missing ? [...clashes, `a value is missing in ${where}`] : clashes;
+        });
+      }),
+    );
     expect(found).toEqual([]);
   });
 
