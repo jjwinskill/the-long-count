@@ -431,7 +431,7 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 <!-- end of missing-skills -->
 
 - **Never raising the bet** still passes levels 6 and 7 one time in three.
-- **Never dividing** nearly always passes levels 6 and 7, even though every true count is wrong. They come up too rarely there to matter among the other checks. From level 8 it never passes.
+- **Never dividing** nearly always passes levels 6 and 7, even though every true count is wrong. They come up too rarely there to matter among the other checks. From level 8 it passed once in 20,000 tries, and at level 9 never.
 - **The chart alone** passes levels 8 and 9 nearly half the time.
 - **Counting has to be close to perfect.** Missing one card in 100 passes level 4 four times in five, level 6 one time in six, and level 9 one time in a hundred.
 
