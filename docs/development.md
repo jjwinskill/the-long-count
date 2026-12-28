@@ -209,6 +209,102 @@ For example, the hardest case for the layout: `?town=las-vegas&hands=4s Ah,Qh 7c
 
 **Without `hands`**, the page plays by itself until session 6 adds controls. That takes `pace`, `decks` and a `seed`. It's all in `src/ui/demo/`: delete the folder and its two lines in `App.tsx`.
 
+## Writing a scene
+
+A scene is a file in `src/story/scenes/`. Its name is the scene's name, and there's no list to add it to. It's plain data, in the shape of `SceneScript` in `src/story/script.ts`, so the editor offers every person, pose and place.
+
+```ts
+import type { SceneScript } from '../script.ts';
+
+export default {
+  title: 'A word from the house',
+  panels: [
+    {
+      place: 'reno',
+      shot: 'medium',
+      people: [
+        { who: 'gus', pose: 'stand', at: 34 },
+        { who: 'lorraine', pose: 'sit', at: 68, enters: 'right' },
+      ],
+      steps: [
+        { say: 'It’s four in the morning. It has been for hours.' },
+        { who: 'gus', say: 'She with you, {name}?', about: 'lorraine' },
+        {
+          replies: [
+            { say: 'Never seen her before.', about: 'lorraine', then: [{ who: 'lorraine', say: 'Charming.' }] },
+            { say: 'She counts for two.', about: 'lorraine', then: [{ who: 'gus', say: 'I’ll pretend I’m deaf.' }] },
+          ],
+        },
+        { who: 'gus', say: 'Finish your drinks.', doing: { gus: 'phone' } },
+      ],
+    },
+  ],
+} satisfies SceneScript;
+```
+
+Then look at it in both window sizes, at `?scene=` and the file's name, and run `npm run check`.
+
+| To | Write |
+|---|---|
+| Start a new picture | Another panel. A new `shot` of the same place is a new panel too |
+| Put somebody in it | `who`, `pose`, and `at` from 0 (left) to 100 (right). They face the middle unless `facing` says otherwise. 30 to 70 is safe in every shot, and people need about 25 between them |
+| Come closer | `shot: 'medium'` or `'close'`, and `on` for whom it looks at |
+| Move the picture | `move`: `closer` if left out, or `left`, `right`, `still`. `enters` walks somebody in |
+| Have somebody do something for one line | `doing` on that line. They go back to their pose after it, so a reply can't change the picture for good |
+| Have the narrator say it | `say` alone. `voice: 'The radio'` is for anybody who isn't in the cast |
+| Use the player's name | `{name}`, anywhere in a line or a reply |
+| Let the player answer | `replies`, two or three of them, each with one to four lines in `then` |
+| Leave out the crowd | `empty: true` |
+| Show nothing at all | `place: 'dark'` |
+| Say what a picture shows, for people who can't see it | Nothing. It's written from the place and the poses. `shows` replaces it when that isn't enough |
+
+- **Lines are short:** 120 letters at most, counting the name as 20, and 48 for a reply. One idea to a line. If it needs a comma and a dash, it's two lines.
+- **A reply can't lead anywhere.** There's nowhere to write it. What follows is the same whatever is picked, so write the next line to make sense after every answer.
+- **The player has no gender**, and a line that gives them one fails `npm run check`. Every "she", "man", "sir" and so on counts, unless the line says who it's about: `about: 'lorraine'`, `'someone'` for anybody else, or `'nobody'` for "Man, that's cold." Words said to somebody's face need `to` instead: "Yes, sir," with `to: 'calloway'`. "Mr. Pruitt" and "Miss Voss" are fine as they are. The words are in `src/story/player-words.ts`: add to them when one gets through.
+- **Never show the player**, or draw anything that could be them: no hand, no shadow, nobody with their back to us. In the kitchen, their chair is empty.
+- **Anybody who sits needs a table**, and gets one: the picture puts a blackjack table in front of them wherever there isn't one.
+- **The browser tests** open every picture of every scene, and fail if the words or a button cover a face.
+
+### Playing a scene
+
+```tsx
+<ScenePlayer
+  scene={SCENES.get('opening')!}
+  name={name} // as tidyName leaves it
+  from={kept} // a bookmark, or nothing for the beginning
+  onMove={(bookmark) => {}} // every new line: keep this
+  onDone={() => {}} // played or skipped, and it doesn't say which
+  reduceMotion={null} // true, false, or null for the computer's own setting
+/>
+```
+
+- **A bookmark is plain data.** Save it with `JSON.stringify`, and hand back whatever you find: a damaged one starts from as near as it can.
+- **The name** comes from `<NameScreen onName={…} />`, already tidied. To show it anywhere else, use `<PlayerName>`, which keeps it from turning the words around it backward. Leave room for 20 of the widest letters.
+- **`<Title>`** takes `carryOn` when there's a game to go back to, and more buttons as its children.
+- **The story never imports the table**, and the other way around. `src/main.tsx` joins them, and fetches each only when it's needed.
+
+### Looking at the story
+
+| Address | What it shows |
+|---|---|
+| `?scene` | A list of everything below |
+| `?scene=title`, `?scene=name` | The title screen, and the name. With `&name=Sam`, the title offers to carry on |
+| `?scene=opening` | A scene. The address follows along, so it opens again at the same line |
+| `&at=2.3` | From the second picture's third step. `&at=2.4.1.1` is the first line after its first reply |
+| `&name=Sam` | The player's name. Casey if left out |
+| `&motion=reduced`, `&motion=full` | Instead of the computer's own setting |
+| `?scene=outlines`, `?scene=people`, `?scene=places` | The art kit |
+| `?scene=place-reno` | One place, filling the window, with everything moving |
+
+### Drawing somebody new
+
+People are in `src/story/art/people/`, crowds in `crowd.ts` and places in `places/`. Everything is a list of points, joined by smooth lines: `shape('0,0 40,-20 80,0*')`, where a star makes a sharp corner. `limb` makes an arm or a leg from its joints, and `sliver` makes a fold or a highlight.
+
+- **A person six feet tall is 1,000 high**, with the floor at 0 and up negative. A table is 410. Everybody faces right.
+- **Leave shapes black.** The rim of light is added by itself, on the side the place's light comes from. Add `sliver`s where cloth folds, and `paper` only for shirts, cards and cuffs.
+- **A new person, pose or place** goes in the `index.ts` beside it, with a few words for people who can't see it. The types, the checks and the lists pick it up from there.
+- **Check the outline.** Show it all black, with nothing but its description, to somebody who hasn't seen it. That test has already caught a hat that looked like a beak, and noses that made two people into ugly caricatures.
+
 ## Screenshots in a pull request
 
 `screenshot()` in `e2e/screenshot.ts` saves what the player sees to `reports/screenshots/`, for both windows. To show them in a pull request without keeping them in the repository:
