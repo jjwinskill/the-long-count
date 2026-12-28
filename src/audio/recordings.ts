@@ -46,16 +46,16 @@ export const RECORDINGS: readonly Recording[] = [
   { file: 'room-club', room: 'club', loop: 17 },
   { file: 'room-street', room: 'street', loop: 22 },
   { file: 'room-reno', room: 'reno', loop: 23 },
-  { file: 'room-casino', room: 'casino', loop: 23 },
+  { file: 'room-casino', room: 'casino', loop: 15 },
   { file: 'room-calloways', room: 'calloways', loop: 18 },
   { file: 'room-road', room: 'road', loop: 13 },
 
   // The tunes. A place with more than one plays them in turn.
-  { file: 'music-kitchen', tune: 'guitar and bass' },
-  { file: 'music-club', tune: 'busy guitar and bass' },
-  { file: 'music-reno', tune: 'medium trio' },
-  { file: 'music-strip', tune: 'late trio' },
-  { file: 'music-calloways', tune: 'ballad' },
+  { file: 'music-kitchen', tune: 'double bass' },
+  { file: 'music-club', tune: 'piano' },
+  { file: 'music-reno', tune: 'quintet' },
+  { file: 'music-strip', tune: 'late quintet' },
+  { file: 'music-calloways', tune: 'last number' },
 ];
 
 /** When each sound at the table is heard, for the list at `?sounds`, and how loud it is. */
@@ -75,19 +75,19 @@ export const ROOMS = {
   kitchen: { when: 'Earl’s kitchen', volume: 0.18 },
   club: { when: 'The club in Hot Springs', volume: 0.16 },
   street: { when: 'Behind the club, and out on the Strip', volume: 0.14 },
-  reno: { when: 'The casino in Reno', volume: 0.18 },
-  casino: { when: 'At a table on the Las Vegas Strip', volume: 0.16 },
+  reno: { when: 'The casino in Reno', volume: 0.16 },
+  casino: { when: 'At a table on the Las Vegas Strip', volume: 0.15 },
   calloways: { when: 'Calloway’s casino', volume: 0.14 },
   road: { when: 'The drive out of town', volume: 0.17 },
 } as const satisfies Record<string, { when: string; volume: number }>;
 export type RoomName = keyof typeof ROOMS;
 
 export const TUNES = {
-  'guitar and bass': { when: 'The title, Earl’s kitchen, and the drive out of town', volume: 0.14 },
-  'busy guitar and bass': { when: 'The club in Hot Springs', volume: 0.12 },
-  'medium trio': { when: 'The casino in Reno', volume: 0.13 },
-  'late trio': { when: 'The Las Vegas Strip', volume: 0.13 },
-  ballad: { when: 'Calloway’s casino', volume: 0.13 },
+  'double bass': { when: 'The title, Earl’s kitchen, and the drive out of town', volume: 0.14 },
+  piano: { when: 'The club in Hot Springs', volume: 0.12 },
+  quintet: { when: 'The casino in Reno', volume: 0.115 },
+  'late quintet': { when: 'The Las Vegas Strip', volume: 0.115 },
+  'last number': { when: 'Calloway’s casino', volume: 0.13 },
 } as const satisfies Record<string, { when: string; volume: number }>;
 export type TuneName = keyof typeof TUNES;
 
@@ -96,15 +96,15 @@ export type TuneName = keyof typeof TUNES;
  * table on the Strip added, because the picture of the Strip is the street.
  */
 export const PLACES = {
-  kitchen: { room: 'kitchen', tune: 'guitar and bass' },
-  kitchenInApril: { room: 'kitchen', tune: 'guitar and bass' },
-  club: { room: 'club', tune: 'busy guitar and bass' },
+  kitchen: { room: 'kitchen', tune: 'double bass' },
+  kitchenInApril: { room: 'kitchen', tune: 'double bass' },
+  club: { room: 'club', tune: 'piano' },
   alley: { room: 'street', tune: null },
-  reno: { room: 'reno', tune: 'medium trio' },
-  strip: { room: 'street', tune: 'late trio' },
-  stripCasino: { room: 'casino', tune: 'late trio' },
-  calloways: { room: 'calloways', tune: 'ballad' },
-  road: { room: 'road', tune: 'guitar and bass' },
+  reno: { room: 'reno', tune: 'quintet' },
+  strip: { room: 'street', tune: 'late quintet' },
+  stripCasino: { room: 'casino', tune: 'late quintet' },
+  calloways: { room: 'calloways', tune: 'last number' },
+  road: { room: 'road', tune: 'double bass' },
   // A black screen is silent, so that whatever happens there is left to the imagination.
   dark: { room: null, tune: null },
 } as const satisfies Record<string, { room: RoomName | null; tune: TuneName | null }>;

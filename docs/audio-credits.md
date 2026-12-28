@@ -7,7 +7,7 @@ Everything the game plays is a real recording that somebody made and gave away. 
 | License | What it asks | In short |
 |---|---|---|
 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Nothing | The author gave up every right they could. We thank them anyway |
-| [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Name the author, link to the license, and say what was changed | Anybody can use, change and sell it, as long as this page or one like it goes along |
+| [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Name the author, link to the license, and say what was changed | Anybody can use, change and sell it, as long as this page or one like it goes along |
 
 Nothing here forbids changes or commercial use, and nothing asks us to share our own work on the same terms.
 
@@ -15,10 +15,10 @@ Nothing here forbids changes or commercial use, and nothing asks us to share our
 
 - **Recording** is the file in `public/sounds/`, and the name on the page at `?sounds`. A few were made from two recordings, so they have two rows.
 - **Title** links to the page where the license was read.
-- **License** is what that page says. Every one was opened and read on December 28, 2026.
+- **License** is what the author chose, as that page has it. Every one was opened and read on December 28, 2026.
 - **Changes** is what was done to it. On top of that, every file was made into one channel, brought to the same level as the others, saved as an MP3, and stripped of any notes inside.
 
-Many came from [Freesound](https://freesound.org), through three collections that its own university published: [FSD50K](https://zenodo.org/records/4060432), [BSD35k](https://zenodo.org/records/19187100) and [BSD10k](https://zenodo.org/records/17250001). Their metadata files name the author and the license of every sound. Freesound's own pages turn automated visitors away, so those weren't opened. To see one, put its number after `https://freesound.org/s/`.
+Many came from [Freesound](https://freesound.org), through two collections that its own university published: [FSD50K](https://zenodo.org/records/4060432) and [BSD35k](https://zenodo.org/records/19187100). Each sound in them keeps the license its author gave it. That's not on the page itself, but in a file it offers: `dev_clips_info_FSD50K.json` and `eval_clips_info_FSD50K.json` inside `FSD50K.metadata.zip`, and `BSD35k-CS_metadata.csv` inside `metadata.zip`. Freesound's own pages turn automated visitors away, so those weren't opened. To see one, put its number after `https://freesound.org/s/`.
 
 ## Cards and chips
 
@@ -37,45 +37,44 @@ Many came from [Freesound](https://freesound.org), through three collections tha
 
 Each goes around without a seam: its end was laid over its beginning. Where there are people, the recording was also laid over itself once or twice, so that nobody can be made out.
 
-The four by Craig Smith are old Hollywood sound effects from 35 mm film. They're part of the Sunset Editorial library, which was given to the University of Southern California's film school in 1990. He saved it and put it out under CC0. The [Internet Archive's copy](https://archive.org/details/sound-effect-libraries-red-gold-sunset-editorial) of the library says CC0 as well.
-
 | Recording | Title | Author | License | Changes |
 |---|---|---|---|---|
 | `room-kitchen` | [Retro Fridge](https://zenodo.org/records/4060432), Freesound 433998 | Snake16547 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 20 seconds, with the highest sounds taken away |
 | `room-kitchen` | [Clock](https://zenodo.org/records/4060432), Freesound 426221 | derjuli | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 20 ticks, very softly under the fridge, and slowed by a five-hundredth so that they fit |
 | `room-club` | [Indoor adult murmur, medium group](https://zenodo.org/records/4060432), Freesound 260122 | SpliceSound | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 17 seconds, softened and laid over itself twice |
-| `room-club` | [Glass Tinkle](https://zenodo.org/records/19187100), Freesound 817154 | Craig Smith and the USC sound effects library | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 17 seconds, softly under the murmur |
-| `room-street` | [Background Traffic](https://zenodo.org/records/19187100), Freesound 817135 | Craig Smith and the USC sound effects library | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 22 seconds, softened |
-| `room-reno` | [Slot Machines & Walla](https://zenodo.org/records/19187100), Freesound 817153 | Craig Smith and the USC sound effects library | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 23 seconds, laid over itself once |
-| `room-casino` | [Casino Walla](https://zenodo.org/records/19187100), Freesound 817148 | Craig Smith and the USC sound effects library | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 23 seconds, laid over itself twice |
+| `room-club` | [Ice Cubes Drop Glass 04 and Ice Cubes Glass Shake 01](https://zenodo.org/records/4060432), Freesound 380273 and 380285 | Glitchedtones | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Once each, softly under the murmur |
+| `room-street` | [AMBSubn-Summer_Neighborhood at Night, crickets, trains, passing traffic](https://zenodo.org/records/19187100), Freesound 808534 | treytatum3 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 22 seconds, softened |
+| `room-reno` | [crowd sm conf rm jumbled conversations 2](https://zenodo.org/records/4060432), Freesound 69307 | cognito perceptu | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 23 seconds, softened and laid over itself twice |
+| `room-reno` | [Slot Machine, Antique: barrels spinning, and lever pulls](https://zenodo.org/records/19187100), Freesound 808160 and 808161 | Nicholas Judy, as designerschoice | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Four spins and six pulls, softened and spread out behind the crowd |
+| `room-casino` | [restaurant](https://zenodo.org/records/4060432), Freesound 174229 | cognito perceptu | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 15 seconds, softened and laid over itself twice |
 | `room-calloways` | [Indoor adult murmur, large group](https://zenodo.org/records/4060432), Freesound 260123 | SpliceSound | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 18 seconds, softened and laid over itself twice |
 | `room-road` | [auto truck van ride int driving high speed highway engine purr](https://zenodo.org/records/4060432), Freesound 404975 | kyles | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 13 seconds, softened |
 
 ## Music
 
-A recording of music has two owners: whoever played it, and whoever wrote the tune. Here they're always the same people, and the license covers both.
+A recording of music has two owners: whoever made it, and whoever wrote the tune. Each of these was put online by the person who did both.
 
 | Recording | Title | Author | License | Changes |
 |---|---|---|---|---|
-| `music-kitchen` | [Amor Sem Medo](https://archive.org/details/TeppeWatanabe_MLPT.Watanabe_MLP-AmorSemMedo_T.Watanabe_) | Teppe Watanabe, guitar, and Miguel Leiria Pereira, double bass | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) | The first 71 seconds, faded out and made to sound further away |
-| `music-club` | [Alfama](https://archive.org/details/TeppeWatanabe_MLPT.Watanabe_MLP-Alfama_T.Watanabe_) | Teppe Watanabe, guitar, and Miguel Leiria Pereira, double bass | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) | 69 seconds from the middle, faded in and out and made to sound further away |
-| `music-reno` | [Not Again](https://archive.org/details/jamendo-153097) | Andrew Taranto Trio | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | All of it, made to sound further away |
-| `music-strip` | [Gnome Ale](https://archive.org/details/jamendo-153097) | Andrew Taranto Trio | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | All of it, made to sound further away |
-| `music-calloways` | [Balada a la Esllingtraytonhorn](https://archive.org/details/jamendo-109284) | Leandro Perpiñán Quartet | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | The first 77 seconds, faded out and made to sound further away |
+| `music-kitchen` | [Improv for Renaud](https://archive.org/details/MiguelLeiriaPereiraImprovforRenaud) | Miguel Leiria Pereira, double bass | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) | 62 seconds from the middle, faded in and out and made to sound further away |
+| `music-club` | [Blue Swing](https://archive.org/details/BlueSwing) | Larry Heyl, piano | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | All of it, made to sound further away |
+| `music-reno` | [Cloud 99](https://archive.org/details/checking-for-traps) | Larry Heyl, played by NJHB: Cody Daughertee, trumpet, Al Clevenger, vibes, Sam Long, guitar, Gabe Waters, bass, and Larry Heyl, piano | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | The first 80 seconds of the music, faded out and made to sound further away |
+| `music-strip` | [Checking For Traps](https://archive.org/details/checking-for-traps) | Larry Heyl, played by NJHB, as above | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | The first 76 seconds of the music, faded out and made to sound further away |
+| `music-calloways` | [Checking For Traps](https://archive.org/details/checking-for-traps), the ending | Larry Heyl, played by NJHB, as above | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | The last 76 seconds before the applause, faded in and made to sound further away |
 
 **Why each tune is free too:**
 
-- **Amor Sem Medo and Alfama** are by Teppe Watanabe, who plays them. The bassist put them on the Internet Archive himself, and writes the composer in brackets after every title: "(T.Watanabe)" here, and "(Carlos Paredes)" after a tune by somebody else.
-- **Not Again and Gnome Ale** name Andrew Taranto as composer inside the files. The album's `License.txt` gives both CC BY 3.0. Its third track, a tune by Herbie Hancock, has another license there, and isn't used.
-- **Balada a la Esllingtraytonhorn** names Leandro Perpiñán as composer inside the file, as does the rest of his album. The title is a play on Ellington and Strayhorn, whose style it's in. It isn't one of their tunes.
-
-All three albums were put out by the musicians themselves, on Jamendo or the Internet Archive.
+- **Improv for Renaud** was made up on the spot. Its author says so on the page: an improvisation "using my bass and a Boss loop station", and "a real time duet with myself". A concert by another bassist inspired it, and no tune of his is named.
+- **Blue Swing** is by the man who plays it and put it online. He calls it "this new song I just wrote".
+- **Cloud 99 and Checking For Traps** come from a concert that he led, recorded and put online himself. The page says "songs by Larry Heyl licensed CC BY 4.0". Much of it is improvised by the five of them.
 
 ## Left out, and why
 
 | What | Why |
 |---|---|
-| A jazz pianist's album on the Internet Archive | The page says CC BY 3.0, and the files say noncommercial |
-| Recordings of cafés and bars | Pictures of the sound looked as if music might be playing in some of them, and that has owners too |
-| Well-known sound effect collections marked as public domain | They're for sale elsewhere, and whoever put them up didn't own them |
+| Old Hollywood sound effects, for casinos and a street | They're marked CC0. But the university that saved the film was given the film, and nothing says that it was given the rights |
+| Three jazz albums on the Internet Archive | They're marked CC BY, but it wasn't clear that whoever chose the license also wrote the tunes, or could speak for whoever did |
+| A jazz pianist's album there | The page says CC BY 3.0, and the files say noncommercial |
+| Recordings of cafés, bars and a modern casino | Pictures of the sound looked as if music or electronic tunes might be playing, and those have owners too |
+| Well-known sound effect collections marked as public domain | They're for sale elsewhere, and nothing says that whoever put them up owned them |
 | Freesound, OpenGameArt, Kenney and BigSoundBank themselves | They ask automated visitors to stay away, or want an account |

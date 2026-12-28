@@ -13,10 +13,11 @@ Nobody has heard any of this yet. It was chosen by its description and measured,
 | Call | Why |
 |---|---|
 | **Cards:** a swipe out of a dealer's shoe when one leaves, a drop onto other cards when it lands, a flick when the face-down card turns, two riffles for a shuffle. **Chips:** one clay chip onto another for a bet, a handful for a payout. Each has three to six recordings, and never the same one twice in a row | Real cards and chips, and never a machine repeating itself |
-| **Earl's kitchen** is an old fridge and a faint clock. **The club** is a few people murmuring over glasses. **Reno** is a crowd around mechanical slot machines, from old Hollywood film. **A table on the Strip** is a big casino crowd, from the same place. **Calloway's** is a large, hushed room. Behind the club and out on the Strip there's distant traffic, and the drive out of town is a car | Each says where we are, and Reno's machines have wheels and not beeps |
-| **The jazz** is guitar and double bass in the kitchen and the club, a guitar trio in Reno and on the Strip, and a saxophone ballad at Calloway's | They were the sparsest that could be found. All are by the people who play them, so the tunes are free as well |
+| **Earl's kitchen** is an old fridge and a faint clock. **The club** is a few people murmuring, and ice in a glass. **Reno** is a crowd, with the wheels and levers of an antique slot machine behind it. **A table on the Strip** is eighty people in a big room. **Calloway's** is a large, hushed room. Behind the club and out on the Strip it's a summer night in Alabama with distant traffic, and the drive out of town is a car | Each says where we are, and Reno's machines have wheels and not beeps |
+| **The jazz** is one double bass in the kitchen and one piano in the club. From Reno on it's a quintet with trumpet and vibes and no drums, and Calloway's gets the quiet end of a number | They're sparse, and each was put online by the person who wrote it and plays on it. The pianist is from Arkansas, too |
+| Old Hollywood recordings of casinos were replaced after a review, and so were three albums of jazz | They're marked as free, but nothing showed that whoever said so owned them. If it's unclear, it's left out |
 | A tune plays once, then the band rests for 50 seconds. The first one waits three seconds | Music that never stops is hard to count by |
-| Rooms and music are made to sound further away. At the usual volumes a card landing is 8 to 16 decibels louder than both together, and one sliding 9 to 11 | When in doubt, less |
+| Rooms and music are made to sound further away. At the usual volumes a card landing is 8 to 15 decibels louder than both together, and one sliding 8 to 11 | When in doubt, less |
 | A black picture in a scene is silent | It's where the beating happens. The quiet says more |
 | The title and the drive out of town have the kitchen's tune | It ends where it began |
 
@@ -26,7 +27,7 @@ Nobody has heard any of this yet. It was chosen by its description and measured,
 |---|---|
 | The dealer looking for blackjack is silent, winning sounds like losing, and a count check has no sound at all | Sound gives nothing away, and never says it first |
 | Buttons don't click | Only what's on the table makes a noise |
-| No modern café or bar | Music might be playing in the background, and that has owners |
+| No modern café, bar or casino | Music might be playing in the background, and that has owners |
 
 **How it's set**
 
@@ -36,7 +37,7 @@ Nobody has heard any of this yet. It was chosen by its description and measured,
 | To make room for it on a phone, the advice plate and the Double and Split buttons got a bit less high. They're still 57 pixels at the usual size, and 44 on the smallest phones | There was no other free corner. A split hand reaches into the one beside the settings |
 | Opening the settings quiets everything, and moving a volume lets that one be heard for a moment | Otherwise nobody could hear what they're setting |
 | Volumes go from 0 to 10 and start at 7. They and mute are remembered apart from the saved game | There's room to go up, and starting over doesn't bring the sound back |
-| Somebody who has muted the game doesn't download any of the sound | It's 4 MB that they don't want |
+| Somebody who has muted the game doesn't download any of the sound | It's 3.7 MB that they don't want |
 | ShareAlike licenses aren't allowed by the check | They'd ask something of the whole game. That takes a decision first |
 | Sites that ask automated visitors to stay away were left alone, even where the sounds were free. That's Freesound, OpenGameArt, Kenney and BigSoundBank. Freesound's sounds came from collections that its own university gives to everybody | It's their site |
 
