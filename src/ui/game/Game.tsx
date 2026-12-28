@@ -45,7 +45,7 @@ export function Game({ game }: { game: Setup }) {
 
   return (
     <>
-      <div className="game" inert={upright}>
+      <div className={`game ${reduceMotion ? 'game-still' : ''}`} inert={upright}>
         <Table
           rules={options.rules}
           pace={chosen.pace}
