@@ -16,7 +16,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 3 | Counting, strategy and grading | 2 | done | [#4](https://github.com/jjwinskill/the-long-count/pull/4) |
 | 4 | Simulator and the game's numbers | 3 | checking | [#6](https://github.com/jjwinskill/the-long-count/pull/6) |
 | | **Phase 1: prototype** | | | |
-| 5 | The table | 2 | checking | [#5](https://github.com/jjwinskill/the-long-count/pull/5) |
+| 5 | The table | 2 | done | [#5](https://github.com/jjwinskill/the-long-count/pull/5) |
 | 6 | Controls and count checks | 3, 5 | waiting | |
 | 7 | Heat | 4, 6 | waiting | |
 | | **Phase 2: Hot Springs and Free Play** | | | |
@@ -35,7 +35,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 18 | The Finale | 17 | waiting | |
 | 19 | Full release | 18 | waiting | |
 
-**Side by side:** sessions 4 and 5 may run at the same time, and so may 12 and 13. They touch different folders. Everything else runs one at a time.
+**Side by side:** sessions 4 and 5 may run at the same time, and so may 12 and 13. They touch different folders. Session 9 may run beside 6, 7 or 8, as long as it keeps to `src/story/` and shows its work at an address of its own. Everything else runs one at a time.
 
 **No planned stops:** the orchestrator runs from session 1 to session 19, and only a stop rule or a limit in [orchestrator.md](orchestrator.md) pauses it.
 
@@ -176,12 +176,12 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - Dealing speeds from tap-to-continue to full casino speed
 
 **Checklist**
-- [ ] Five hands, including a player who has split to four, fit without overlap on an 844 by 390 phone window
-- [ ] Every card's rank can be read at that size
-- [ ] The discard tray visibly grows, and its height matches the cards played
-- [ ] Holds 60 frames a second at full speed on this computer, with the measurement in the report
-- [ ] Reduce motion replaces movement with simple fades
-- [ ] No pixel art, and no image files that weren't made for this game
+- [x] Five hands, including a player who has split to four, fit without overlap on an 844 by 390 phone window
+- [x] Every card's rank can be read at that size
+- [x] The discard tray visibly grows, and its height matches the cards played
+- [x] Holds 60 frames a second at full speed on this computer, with the measurement in the report
+- [x] Reduce motion replaces movement with simple fades
+- [x] No pixel art, and no image files that weren't made for this game
 
 ### Session 6: Controls and count checks
 
@@ -190,6 +190,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 **Build**
 - Phone and desktop layouts as in `game-design.md`
 - Chip betting, all plays, card values, running count, true count, bet advice and play advice
+- The table that plays by itself goes away, because now there's a player
 - Count checks with the replay
 
 **Checklist**
@@ -198,6 +199,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] Phone buttons are at least 44 pixels, and none sits over a card
 - [ ] A count check hides every aid and starts at 0
 - [ ] A wrong count replays the right cards in the right order
+- [ ] A card is counted when it lands on the screen and never before, at every dealing speed, after skipping ahead and with reduce motion
 - [ ] The true count is asked for when dividing changes the answer. In simulated runs of levels 6 and 7, a player who gives the running count instead gets fewer than half of those checks right
 - [ ] Holding the phone upright asks the player to turn it
 - [ ] Each aid can be always on, on request or gone, on its own
@@ -209,6 +211,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 **Build**
 - Suspicion, the pit boss's four stages, four levers, early shuffles, being thrown out, and the off switch
 - Sitting out a hand is only offered while someone else has a bet, because nobody deals to an empty table
+- The simulator plays with heat. `tools/` may then import `heat` too, so the folder table and the lint rule change with it
 
 **Checklist**
 - [ ] Following the bet table one step at a time for a typical session doesn't get the player thrown out, shown by simulation
@@ -228,10 +231,11 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - Level flow: lesson, table, report card, montage, next level
 - Passing, failing and bringing an aid back; minimum cash; restarting; going broke and Earl's stakes
 - Saving in the browser, with a version number so later updates don't lose progress. Core code can't reach the browser's storage, so it's handed somewhere to save. A saved table doesn't know which cards the player has seen, so the count and the cards since the shuffle are saved with it. So is anything that has happened at the table but hasn't been shown yet
+- The simulator uses these levels and this montage, and its own copies of them are deleted
 
 **Checklist**
 - [ ] Each pass mark is tested just below and just at the line
-- [ ] Nobody passes without the level's skill. Over 1,000 simulated tries, a player who never raises the bet passes level 6 or 7 less than 1 time in 20, and so does one who plays the chart alone in level 8 or 9. A player who does everything right always passes. The owner's pass marks stay as they are, and something can be asked for on top
+- [ ] Nobody passes without the level's skill. Over 1,000 simulated tries, a player who never raises the bet passes level 6 or 7 less than 1 time in 20. So does one who never divides in level 6 or 7, and one who plays the chart alone in level 8 or 9. Before anything is added, the simulator has them at about 35%, 98% and 45%. A player who does everything right always passes. The owner's pass marks stay as they are, and something can be asked for on top
 - [ ] Failing one grade brings back only the aid tied to it
 - [ ] Going broke in any level always leads back to a playable state
 - [ ] Closing the tab mid-hand and coming back loses nothing that was earned, and can't be used to undo a loss
@@ -245,7 +249,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 **Build**
 - A scene player: panels, simple animation, text, a few replies, tap or key to advance, skip
 - An art kit drawn in code: Earl, Lorraine, Calloway, three pit bosses, crowds, and backgrounds for each place
-- Title screen and the name input
+- Title screen and the name input. It shows before the table has loaded, so it loads its own typefaces and doesn't wait for PixiJS
 
 **Checklist**
 - [ ] Every character can be recognized by silhouette alone, shown side by side in the report
@@ -326,6 +330,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] The first screen is ready in under 3 seconds on a simulated mid-range phone
 - [ ] The site builds this repository at a pinned commit and serves it at `/skill/the-long-count/`, following the site's own instructions for Mahjitos
 - [ ] The live page still tells search engines not to list it, and the game isn't named in any robots.txt
+- [ ] The typefaces' license is on the live page beside the game, as it asks
 - [ ] `docs/morning-notes.md` tells the owner what to play and what to judge, starting with heat
 
 ## Phase 3: Reno
@@ -349,6 +354,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 
 **Checklist**
 - [ ] The tray lesson accepts whole decks, then half decks, and never anything finer
+- [ ] How thick a deck looks in the tray traces to a source in `docs/research/`, before a lesson teaches players to judge it
 - [ ] The heat lesson introduces each lever by using it
 - [ ] Each of the five plays gets a hand where the count changes the answer
 - [ ] With heat off, both levels still work and the ejection still happens
