@@ -295,6 +295,7 @@ Everything that can be heard is one of the recordings in `public/sounds/`. `RECO
 | To | Use |
 |---|---|
 | Give a new event a sound | `setOff` in `table-sounds.ts` for when it starts to move, `landing` for when it lands |
+| Play something halfway through a movement, as the riffles do | `moved` in the listener that `playTable` gives to the table. It's told how far the picture is at every step. Never use a timer: it goes wrong after a pause, or when the player changes the dealing speed |
 | Say where we are | `usePlace('reno')`. Its room and music cross over from the last place, and carry on where they're the same. A table gets its place from `place` in `playing.ts` |
 | Quiet everything for a while | `useHold('why', on)`. A paused `<Table>` already does |
 | Let the player set it | `<SoundSettings />`, which needs nothing around it, and `<MuteKey>` at the table |
@@ -302,7 +303,7 @@ Everything that can be heard is one of the recordings in `public/sounds/`. `RECO
 
 - **A sound may never tell the player anything.** It's the same for every card, for a win and a loss, and for a right and a wrong answer. `table-sounds.test.ts` checks the first two.
 - **It's never the only sign of something.** Many people play with the sound off.
-- **Nothing is ever played late.** What can't be heard at its moment is left out.
+- **Nothing is ever played late, or in a heap.** What can't be heard at its moment is left out, and ten of the same at one moment are one.
 - **Browser tests hear it** by watching the browser's own audio, in `e2e/sound.spec.ts`. They check what was asked to play, and when. Nobody has to listen.
 
 ## Writing a scene

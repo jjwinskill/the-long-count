@@ -36,7 +36,7 @@ Nobody has heard any of this yet. It was chosen by its description and measured,
 | Mute is under the settings button, in the top right corner of the table, and Q on a keyboard. In a scene it's in the top left | It has to be one tap away. M was taken |
 | To make room for it on a phone, the advice plate and the Double and Split buttons got a bit less high. They're still 57 pixels at the usual size, and 44 on the smallest phones | There was no other free corner. A split hand reaches into the one beside the settings |
 | Opening the settings quiets everything, and moving a volume lets that one be heard for a moment | Otherwise nobody could hear what they're setting |
-| Volumes go from 0 to 10 and start at 7. They and mute are remembered apart from the saved game | There's room to go up, and starting over doesn't bring the sound back |
+| Volumes go from 0 to 10 and start at 7. They and mute are remembered apart from the saved game, and hold for every tab the game is open in | There's room to go up, and starting over doesn't bring the sound back |
 | Somebody who has muted the game doesn't download any of the sound | It's 3.6 MB that they don't want |
 | The settings have a link, "Who made these sounds", to the page at `?sounds` | The licenses want the credit where people can find it, and the About page comes later |
 | ShareAlike licenses aren't allowed by the check | They'd ask something of the whole game. That takes a decision first |
