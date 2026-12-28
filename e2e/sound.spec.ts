@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { RECORDINGS } from '../src/audio/recordings.ts';
+import { PATIENCE } from '../src/audio/sound.ts';
 import { screenshot } from './screenshot.ts';
 
 // What's drawn doesn't matter here, so the pipeline may as well draw it quickly.
@@ -9,6 +10,13 @@ test.use({ deviceScaleFactor: 1 });
 interface Ears {
   heard: { file: string; loop: boolean; stopped: boolean }[];
   contexts: AudioContext[];
+}
+
+/** A recording that the page asked for, and when. */
+interface Asked {
+  file: string;
+  at: number;
+  tableIsUp: boolean;
 }
 
 /**
@@ -297,21 +305,32 @@ test('a browser that keeps nothing still plays, and still mutes', async ({ page 
 test('the table is up before any recording is asked for, and doesn’t wait for one', async ({
   page,
 }) => {
-  const asked: { file: string; tableIsUp: boolean }[] = [];
   // None of them ever comes.
-  await page.route('**/sounds/*', async (route) => {
-    const file = route.request().url().split('/').at(-1)!;
-    asked.push({ file, tableIsUp: await page.locator('canvas').first().isVisible() });
+  await page.route('**/sounds/*', () => {});
+  // By the page's own clock, so that a slow computer makes no difference.
+  await page.addInitScript(() => {
+    const asked: Asked[] = [];
+    Object.assign(window, { asked });
+    const get = window.fetch.bind(window);
+    window.fetch = (what, how) => {
+      const file = typeof what === 'string' && what.split('/sounds/')[1];
+      const tableIsUp = document.querySelector('canvas') !== null;
+      if (file) asked.push({ file, at: performance.now(), tableIsUp });
+      return get(what, how);
+    };
   });
   await open(page, A_HAND);
   await press(page, button(page, /^Add \$25/));
   await press(page, button(page, 'Deal'));
   await press(page, button(page, 'Stand'));
   await expect(page.locator('.cash')).toHaveText('Cash $2,025');
+  const asked: Asked[] = await page.evaluate('window.asked');
   expect(asked.length).toBeGreaterThan(0);
   expect(asked.filter(({ tableIsUp }) => !tableIsUp)).toEqual([]);
-  // The rooms and the music are bigger, and wait for the small ones.
-  expect(asked.filter(({ file }) => /^(room|music)/.test(file))).toEqual([]);
+  // The rooms and the music are bigger. They wait for the small ones until it's clear that those
+  // aren't coming, which may be by now.
+  const early = ({ at }: Asked) => at - asked[0]!.at < PATIENCE - 100;
+  expect(asked.filter((one) => /^(room|music)/.test(one.file) && early(one))).toEqual([]);
 });
 
 test('with no recordings at all, the game carries on in silence', async ({ page }) => {

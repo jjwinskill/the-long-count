@@ -1519,8 +1519,8 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 ### `e2e/sound.spec.ts` the table is up before any recording is asked for, and doesn’t wait for one
 
-- **Broke:** in `src/ui/sound.ts`, loaded the sound as soon as it was made.
-- **Saw:** failed in both windows: "card-slides-1.mp3" and the others were asked for with `tableIsUp: false`.
+- **Broke:** two breaks, one at a time. In `src/ui/sound.ts`, loaded the sound as soon as it was made. Then in `src/audio/sound.ts`, stopped the room from waiting for the small sounds.
+- **Saw:** failed in both windows each time. First "card-slides-1.mp3" and the others were asked for with `tableIsUp: false`. Then "room-club.mp3" was asked for right away, with the small sounds still on their way. This test once failed by itself on a busy computer, because it expected no room at all, and after six seconds there may be one. It now goes by the page's own clock, and passes when it's held up for eight seconds.
 
 ### `e2e/sound.spec.ts` with no recordings at all, the game carries on in silence
 
