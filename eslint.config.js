@@ -18,6 +18,11 @@ const noRandomNumbers = {
 const coreSyntax = [
   { selector: "MemberExpression[property.name='random']", message: noRandomNumbers.message },
   {
+    selector: ":not(MemberExpression[computed=false]) > Identifier[name='Math']",
+    message:
+      'Core code may only use Math as Math.<name>, so that random numbers have no other name.',
+  },
+  {
     selector: "MetaProperty[meta.name='import']",
     message: 'Core code runs without a browser or a bundler, so it has no import.meta.',
   },
@@ -41,6 +46,12 @@ const testSyntax = [
 const notInTheLanguage = Object.keys({ ...globals.browser, ...globals.node }).filter(
   (name) => !(name in globals.builtin),
 );
+
+// Parts of the language that would let the same shoe and actions give another game.
+const notRepeatable = [
+  { name: 'Date', message: 'Core code has no clock. Have the caller pass in the time.' },
+  { name: 'globalThis', message: 'Core code uses a global by its own name, so lint can check it.' },
+];
 
 export default defineConfig(
   globalIgnores(['dist', 'reports', 'coverage', '.stryker-tmp', '.claude', 'docs']),
@@ -75,10 +86,13 @@ export default defineConfig(
       'no-restricted-globals': [
         'error',
         {
-          globals: notInTheLanguage.map((name) => ({
-            name,
-            message: 'Core code runs without a browser. Have the caller pass in what you need.',
-          })),
+          globals: [
+            ...notRepeatable,
+            ...notInTheLanguage.map((name) => ({
+              name,
+              message: 'Core code runs without a browser. Have the caller pass in what you need.',
+            })),
+          ],
           checkGlobalObject: true,
         },
       ],

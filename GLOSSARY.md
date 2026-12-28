@@ -24,6 +24,45 @@ _Avoid_: optimal play, the book
 The average share of each bet a side expects to win over the long run.
 _Avoid_: odds, advantage
 
+## The table
+
+**Shoe**:
+The shuffled cards still to be dealt, however many decks there are and whether or not they sit in a box.
+_Avoid_: pack, stack
+
+**Seat**:
+One of the five places at the table. It can be empty, and it can change hands between rounds.
+_Avoid_: spot, box, position
+
+**Round**:
+Everything from the first card dealt to the cards being cleared away.
+_Avoid_: deal, "hand" when everyone at the table is meant
+
+**Hand**:
+The cards one player holds against the dealer. A split turns one hand into two.
+
+**Face-down card**:
+The dealer's second card, which nobody can count until it's turned over.
+_Avoid_: hole card
+
+**Burn card**:
+The first card after a shuffle, put in the discard tray without being shown.
+
+**Cut card**:
+The marker in the shoe. Once it comes out, the round is finished and then the cards are shuffled.
+_Avoid_: shuffle card, marker
+
+**Discard tray**:
+Where used cards go. Its height is how a player judges the decks left.
+_Avoid_: discard pile, rack
+
+**Soft hand**:
+A hand with an ace that counts as 11, so one more card can't bust it. Any other hand is hard.
+
+**Push**:
+A tie with the dealer. The bet comes back.
+_Avoid_: tie, draw
+
 ## The game
 
 **Story**:

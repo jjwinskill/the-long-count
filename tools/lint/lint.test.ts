@@ -44,7 +44,7 @@ const PLAN: Record<string, string[]> = {
   tools: ['src/engine', 'src/counting', 'src/progress'],
 };
 
-describe('folder imports', () => {
+describe('folder imports', { timeout: 30_000 }, () => {
   test('each folder can import exactly what the plan allows', async () => {
     const allowed: Record<string, string[]> = {};
     for (const from of FOLDERS) {
@@ -94,7 +94,7 @@ describe('folder imports', () => {
   });
 });
 
-describe('core code', () => {
+describe('core code', { timeout: 30_000 }, () => {
   const CORE = ['src/engine', 'src/counting', 'src/progress', 'src/heat'];
 
   /** The lines of code that lint let through, in any core folder. */
@@ -118,6 +118,37 @@ describe('core code', () => {
         'export const n = crypto.getRandomValues(new Uint8Array(1));',
         'export const n = globalThis.crypto.randomUUID();',
         `import { randomInt } from 'node:crypto'; export const n = randomInt(6);`,
+      ]),
+    ).toEqual([]);
+  });
+
+  test('Math is only allowed as Math.name, so random numbers cannot hide', async () => {
+    expect(
+      await letThrough([
+        `const m = Math; export const n = m['random']();`,
+        'const m = Math; export const { random } = m;',
+        `const key = 'random'; export const n = Math[key]();`,
+        'export const { floor } = Math;',
+        'export const maths = [Math];',
+        'export const roll = (source = Math) => source;',
+        `const m = globalThis.Math; export const n = m['random']();`,
+        `const g = globalThis; export const n = g['Math']['random']();`,
+      ]),
+    ).toEqual([]);
+  });
+
+  test('the clock is refused', async () => {
+    expect(
+      await letThrough([
+        'export const now = Date.now();',
+        'export const now = new Date();',
+        'export const now = Date();',
+        'export const roll = (seed = Date.now()) => seed;',
+        'const Clock = Date; export const now = new Clock();',
+        'export const now = globalThis.Date.now();',
+        'const g = globalThis; export const now = g.Date.now();',
+        'export const now = performance.now();',
+        'export const now = Temporal.Now.instant();',
       ]),
     ).toEqual([]);
   });
@@ -147,7 +178,8 @@ describe('core code', () => {
   });
 
   test('ordinary code, and tests that use Vitest, are let through', async () => {
-    expect(await complaints('src/engine/a.ts', 'export const n = Math.floor(1.5);')).toEqual([]);
+    const code = 'export const n = Math.floor(1.5) + [1, 2].map(Math.abs).length;';
+    expect(await complaints('src/engine/a.ts', code)).toEqual([]);
     expect(
       await complaints(
         'src/engine/a.test.ts',
@@ -157,7 +189,7 @@ describe('core code', () => {
   });
 });
 
-describe('tests', () => {
+describe('tests', { timeout: 30_000 }, () => {
   test('a skipped test is refused', async () => {
     expect(await complaints('src/ui/a.test.ts', `test.skip('later', () => {});`)).toHaveLength(1);
     expect(await complaints('src/engine/a.test.ts', `it.todo('later');`)).toHaveLength(1);

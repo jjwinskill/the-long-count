@@ -33,7 +33,7 @@ The same three run on every pull request. Each merge to `main` runs `check` agai
 
 The folder table is in [plan.md](plan.md), and `tools/folders.ts` is the copy that lint enforces. Change both together. Files directly in `src/` start the app and join the folders together, so they can import from any of them.
 
-**In the core** (`engine`, `counting`, `progress`, `heat`), lint also refuses browser code, random numbers, timers and packages. Have the caller pass in what's needed: a shoe, or somewhere to save.
+**In the core** (`engine`, `counting`, `progress`, `heat`), lint also refuses browser code, random numbers, the clock, timers and packages. Have the caller pass in what's needed: a shoe, the time, or somewhere to save. `Math` can only be written as `Math.<name>`, and `globalThis` not at all, so that nothing refused can come in under another name.
 
 **End imports with `.ts`**, as in `import { deal } from './deal.ts'`. The tools run directly in Node, which needs it.
 
@@ -45,6 +45,34 @@ The folder table is in [plan.md](plan.md), and `tools/folders.ts` is the copy th
 - **No checks inside shared setup** such as `beforeEach`. Lint refuses them, because they make empty tests look useful.
 - **Core tests** are proved by `npm run prove`. The reasons are in ADRs (architecture decision records) [0003](adr/0003-a-test-counts-only-after-it-has-failed.md) and [0004](adr/0004-a-crash-is-not-a-catch.md).
 - **Every other test** needs an entry in the [break log](break-log.md), or `npm run check` fails and names it.
+- **Every core test needs a fixed name.** The proof can't match up tests made with `test.each` or in a loop. Put the cases in a list inside one test.
+- **Give loops in tests a limit.** Broken code may never reach the end of a round, and a test that hangs gets no credit.
+
+## Using the engine
+
+One function, `act`, does everything at the table. It plays on until somebody has to decide something, then `table.waitingFor` says what it needs. Reasons are in [ADR (architecture decision record) 0005](adr/0005-the-table-is-plain-data-and-events-are-optional.md).
+
+```ts
+const table = openTable(HOT_SPRINGS, dollars(5));
+const events: TableEvent[] = [];
+act(table, { type: 'shuffle', shoe: shuffle(cardsToShuffle(table), random) }, events);
+act(table, { type: 'sit', seat: 2, cash: dollars(200) }, events);
+act(table, { type: 'bet', seat: 2, bet: dollars(5) }, events);
+act(table, { type: 'deal' }, events);
+```
+
+| To | Use |
+|---|---|
+| Know whether a button should work, and why not | `whyNot(table, action)`, which changes nothing |
+| Draw, count or replay | The list of events, described in `events.ts`. An event with a `card` shows a new card, and no other event does |
+| Show the table from scratch, as after loading | `look(table)`, which leaves out the face-down card and the shoe |
+| Save and load | `JSON.stringify(table)` and `JSON.parse`. Save the count with it, because the table doesn't know what's been seen |
+| Shuffle | `cardsToShuffle(table)` whenever `waitingFor` is `'shuffle'`, in the middle of a round too |
+| Start a count | The `faceUp` cards of the last `shuffled` event, then every `card` after it |
+| Shuffle early | The `call-shuffle` action. The table then waits for a shuffle after the round |
+| Write a test with chosen cards | `Game` in `src/engine/testing/game.ts` |
+
+Seat 0 acts first, and it's on the right as the players see the table. Money is in whole cents: `dollars(7.5)` is 750.
 
 ## Screenshots in a pull request
 

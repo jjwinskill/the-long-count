@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { hiLoValue, runningCount, type Rank } from './hi-lo.ts';
-
-const SUIT: Rank[] = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+import { decksOf } from '../engine/card.ts';
+import { hiLoValue, runningCount } from './hi-lo.ts';
 
 describe('Hi-Lo card values', () => {
   test('2 to 6 are worth +1', () => {
@@ -31,6 +30,6 @@ describe('running count', () => {
   });
 
   test('ends at 0 after a whole deck', () => {
-    expect(runningCount([...SUIT, ...SUIT, ...SUIT, ...SUIT])).toBe(0);
+    expect(runningCount(decksOf(1).map(({ rank }) => rank))).toBe(0);
   });
 });
