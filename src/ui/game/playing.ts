@@ -34,12 +34,6 @@ export interface Game {
   place: PlaceName;
 }
 
-/** Where a table with each town's rules is, until the levels say so themselves. */
-const PLACES_IN_TOWN: Readonly<Record<string, PlaceName>> = {
-  'hot-springs': 'club',
-  'las-vegas': 'stripCasino',
-};
-
 const TOWNS: Readonly<Record<string, Rules>> = {
   'hot-springs': HOT_SPRINGS,
   reno: RENO,
@@ -143,3 +137,9 @@ function wholeNumber(text: string | null, otherwise: number): number {
   const number = Number(text);
   return text !== null && Number.isInteger(number) && number >= 0 ? number : otherwise;
 }
+
+/** Where a table with each town's rules is, until the levels say so themselves. */
+const PLACES_IN_TOWN: Readonly<Record<string, PlaceName>> = {
+  'hot-springs': 'club',
+  'las-vegas': 'stripCasino',
+};

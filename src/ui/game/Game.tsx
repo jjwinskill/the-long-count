@@ -15,7 +15,6 @@ import { HOTKEYS, type ControlsProps } from './controls.tsx';
 import { CountCheck } from './CountCheck.tsx';
 import { DesktopControls } from './DesktopControls.tsx';
 import { Key } from './Key.tsx';
-import { MuteKey } from './MuteKey.tsx';
 import { PhoneControls } from './PhoneControls.tsx';
 import { CHECK_CHOICES, type Game as Setup } from './playing.ts';
 import { Settings, type Chosen } from './Settings.tsx';
@@ -24,6 +23,7 @@ import { Spot } from './Spot.tsx';
 import { watchTaps } from './taps.ts';
 import { TurnPhone, useUpright } from './TurnPhone.tsx';
 import { chipsToBetWith, whyNotText } from './wording.ts';
+import { MuteKey } from './MuteKey.tsx';
 import './Game.css';
 
 /** A table with everything a player needs around it. */

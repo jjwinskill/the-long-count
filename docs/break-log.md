@@ -1355,7 +1355,7 @@ The first group needs no browser. Each break was made in a copy of the project, 
 ### `src/audio/recordings.test.ts` the list of recordings > is a few megabytes in all, with small sounds that are really small
 
 - **Broke:** in `src/audio/recordings.ts`, gave a landing card the music from Reno.
-- **Saw:** "expected 850520 to be less than 500000".
+- **Saw:** "expected 725995 to be less than 500000".
 
 ### `src/main.test.ts` every place in a scene has a line for what’s heard there, even if that’s nothing
 

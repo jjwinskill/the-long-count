@@ -39,13 +39,13 @@ export const HOTKEYS = {
   decline: 'N',
   clear: 'Backspace',
   deal: 'Enter',
+  mute: 'Q',
   'card values': 'V',
   'running count': 'C',
   'true count': 'X',
   'bet advice': 'A',
   'play advice': 'A',
   menu: 'M',
-  mute: 'Q',
 } as const;
 
 export function PlayKey({ play, ...props }: { play: Play } & ControlsProps) {
