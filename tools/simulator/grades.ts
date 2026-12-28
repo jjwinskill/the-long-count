@@ -90,10 +90,11 @@ export function gradesOf(
 ): { shares: Shares; passed: number } {
   const { passMarks } = findLevel(number);
   const sharesOf = (some: readonly Grades[]): Shares => ({
-    counts: shareRight(some.flatMap((card) => [card.runningCounts, card.trueCounts]))!,
+    // On a short night nothing may have been asked. Then nothing was wrong either.
+    counts: shareRight(some.flatMap((card) => [card.runningCounts, card.trueCounts])) ?? 1,
     bets: shareRight(some.map((card) => card.bets)),
     // Insurance is one of the plays that depend on the count.
-    plays: shareRight(some.flatMap((card) => [card.plays, card.insurance]))!,
+    plays: shareRight(some.flatMap((card) => [card.plays, card.insurance])) ?? 1,
   });
   const passes = ({ counts, bets, plays }: Shares) =>
     counts >= passMarks.counts &&

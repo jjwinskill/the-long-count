@@ -2,9 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { dollars } from '../../src/engine/money.ts';
 import { HOT_SPRINGS, LAS_VEGAS } from '../../src/engine/rules.ts';
 import { ENDLESS, PLAYER, SimulatedGame } from './game.ts';
-import { findLevel, LEVELS, nextMinimum } from './levels.ts';
+import { findLevel, LAST_NIGHT, LEVELS, nextMinimum } from './levels.ts';
 import { cashAfterMontage, topGrades } from './montage.ts';
-import { PERFECT, taughtBy } from './player.ts';
+import { always, PERFECT, taughtBy } from './player.ts';
 import { sum } from './statistics.ts';
 import { playClimbs, playRounds, playTries } from './tasks.ts';
 import type { TableEvent } from '../../src/engine/events.ts';
@@ -84,6 +84,28 @@ describe('many tries', () => {
     });
     expect(again.filter(({ ranOn }) => ranOn)).toEqual([]);
     expect(again.map((one) => one.cash)).toEqual(cash);
+  });
+});
+
+describe('a graded try', () => {
+  test('plays the same game, and passes on its grades alone', () => {
+    const night = {
+      setting: LAST_NIGHT,
+      cash: LAST_NIGHT.startsWith,
+      goal: LAST_NIGHT.goal,
+      mostRounds: 10_000,
+      tries: 100,
+      seed: SEED,
+    };
+    const graded = playTries({ ...night, skill: PERFECT, gradedAs: 9 });
+    expect(graded).toEqual({
+      ...playTries({ ...night, skill: PERFECT }),
+      passed: Array(100).fill(true),
+    });
+    // Someone who bets big at every count often gets the money, and doesn't pass.
+    const reckless = playTries({ ...night, skill: { ...PERFECT, bets: always(8) }, gradedAs: 9 });
+    expect(reckless.cash.filter((cash) => cash >= night.goal).length).toBeGreaterThan(50);
+    expect(reckless.passed.filter(Boolean).length).toBeLessThan(5);
   });
 });
 

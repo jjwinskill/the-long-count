@@ -231,6 +231,18 @@ describe('a report card', () => {
     });
   });
 
+  test('with nothing asked has nothing wrong', () => {
+    const none = { right: 0, asked: 0 };
+    const empty = {
+      runningCounts: none,
+      trueCounts: none,
+      bets: none,
+      plays: none,
+      insurance: none,
+    };
+    expect(gradesOf(9, [empty]).passed).toBe(1);
+  });
+
   test('passes on its line and not below it, with insurance among the plays', () => {
     const card = (counts: number, bets: number, plays: number, insurance: number) => {
       const outOf = (asked: number, right: number) => ({ asked, right });

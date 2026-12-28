@@ -12,6 +12,7 @@ const NO_END = 100_000;
 const HEADINGS = [
   'Player',
   'Reaches the money',
+  'And passes the grades',
   'Hands, the middle try',
   'Hands, half of all tries',
   'Hands, average',
@@ -25,18 +26,21 @@ async function play(
   others: number = LAST_NIGHT.others,
 ): Promise<string[]> {
   const { rules, smallestBet, startsWith, goal } = LAST_NIGHT;
-  const { cash, rounds } = await bench.tries({
+  const { cash, rounds, passed } = await bench.tries({
     setting: { rules, smallestBet, others },
     skill,
     cash: startsWith,
     goal,
     mostRounds: NO_END,
+    // The Finale has the same pass marks as level 9.
+    gradedAs: 9,
     tries: bench.many(40_000, 100),
   });
   allEnded(cash, smallestBet, goal);
   const part = (is: (rounds: number) => boolean) => chance(rounds.filter(is).length, rounds.length);
   return [
     chance(cash.filter((end) => end >= goal).length, cash.length),
+    chance(cash.filter((end, one) => end >= goal && passed[one]).length, cash.length),
     number(quantile(rounds, 0.5)),
     `${number(quantile(rounds, 0.25))} to ${number(quantile(rounds, 0.75))}`,
     number(mean(rounds)),

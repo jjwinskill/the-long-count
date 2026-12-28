@@ -85,10 +85,16 @@ export const CANDIDATES: { name: string; bets: BetTable; toLearn: string }[] = [
     bets: byTrueCount([2, 2], [3, 4], [4, 8], [5, 16]),
     toLearn: '3: start at +2, double each time, stop at 16',
   },
+  {
+    // Added after the first run, because a reviewer asked for it.
+    name: 'Gentler climb: 2, 4, 6, 8, 10 from +2',
+    bets: byTrueCount([2, 2], [3, 4], [4, 6], [5, 8], [6, 10]),
+    toLearn: '3: start at +2, add 2 each time, stop at 10',
+  },
 ];
 
 /**
- * The four steps against five others, at four decks and a full table, as in levels 9 and 10.
+ * The four steps against six others, at four decks and a full table, as in levels 9 and 10.
  *
  * How the winner is picked was settled before the first run. The owner's four steps stay, unless
  * another table does all three of these: it needs at least 10% fewer hands until skill beats luck,
@@ -162,22 +168,27 @@ export const betTablesElsewhere: Study = {
       { name: 'Two decks, as in level 6', setting: findLevel(6), level: 6 },
     ];
     const sections = [];
+    const mostRounds = bench.many(10_000, 200);
     for (const { name, setting, level } of places) {
       const rows = [];
       let ours;
+      let oursBroke;
+      const cash = bench.many(setting.minimumCash, setting.minimumCash / 4);
       for (const { name, bets } of CANDIDATES) {
-        const chunks = await bench.rounds({
-          setting,
-          skill: { ...taughtBy(level), bets },
-          rounds: bench.many(40e6, 10_000),
-        });
+        const skill = { ...taughtBy(level), bets };
+        const chunks = await bench.rounds({ setting, skill, rounds: bench.many(40e6, 10_000) });
         ours ??= chunks;
+        const weeks = { setting, skill, cash, mostRounds, tries: bench.many(4_000, 50) };
+        const broke = (await bench.tries(weeks)).cash.map((end) => isBroke(end, setting));
+        oursBroke ??= broke;
         rows.push([
           name,
           show(measure(chunks, WON_PER_ROUND), 2, 100),
           chunks === ours ? '' : showGain(difference(chunks, ours, WON_PER_ROUND), 2, 100),
           untilAhead(chunks),
           untilAheadAgainst(chunks, ours),
+          chance(broke.filter(Boolean).length, broke.length),
+          chunks === ours ? '' : showGain(shareDifference(broke, oursBroke), 1, 100),
         ]);
       }
       const headings = [
@@ -185,6 +196,8 @@ export const betTablesElsewhere: Study = {
         'Wins per 100 hands',
         'Against four steps',
         'Thousand hands until skill beats luck',
+        'Against four steps',
+        `Goes broke in ${number(mostRounds)} hands, starting with ${money(cash)}`,
         'Against four steps',
       ];
       sections.push(`**${name}**\n\n${table(headings, rows)}`);

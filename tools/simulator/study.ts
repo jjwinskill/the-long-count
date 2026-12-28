@@ -71,6 +71,7 @@ export class Bench {
     return {
       cash: parts.flatMap(({ cash }) => cash),
       rounds: parts.flatMap(({ rounds }) => rounds),
+      passed: parts.flatMap(({ passed }) => passed),
     };
   }
 

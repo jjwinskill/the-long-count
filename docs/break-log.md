@@ -223,6 +223,11 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 - **Broke:** in `tools/simulator/grades.ts`, judged every report card by the average of all of them.
 - **Saw:** 3 passes, where 2 was expected.
 
+### `tools/simulator/game.test.ts` a report card > with nothing asked has nothing wrong
+
+- **Broke:** in `tools/simulator/grades.ts`, took no counts asked for no counts right.
+- **Saw:** 0 passes, where 1 was expected.
+
 ### `tools/simulator/game.test.ts` a report card > passes on its line and not below it, with insurance among the plays
 
 - **Broke:** two breaks, one at a time, in `tools/simulator/grades.ts`. Left insurance out of the plays. Then didn't look at the counts.
@@ -302,6 +307,11 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 
 - **Broke:** in `tools/simulator/tasks.ts`, kept playing with exactly the goal in hand (`<= goal`).
 - **Saw:** two tries that ran on.
+
+### `tools/simulator/tasks.test.ts` a graded try > plays the same game, and passes on its grades alone
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/tasks.ts`. Didn't show the round to whoever grades it. Then let the money pass for good grades.
+- **Saw:** each time, a player who bets big at every count passed far more than 5 nights in 100.
 
 ### `tools/simulator/tasks.test.ts` a climb > carries the money from each table, through its montage, to the next table
 

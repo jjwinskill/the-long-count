@@ -1,6 +1,6 @@
 import { trueCount } from '../../src/counting/true-count.ts';
 import { ENDLESS, SimulatedGame, type Setting, type Watch } from './game.ts';
-import { gradeAll, type Grades } from './grades.ts';
+import { gradeAll, gradesOf, type Grades } from './grades.ts';
 import { findLevel, LEVELS } from './levels.ts';
 import { barePass, cashAfterMontage, topGrades } from './montage.ts';
 import { taughtBy, type Skill } from './player.ts';
@@ -87,6 +87,8 @@ export interface TriesOptions {
   goal?: Cents;
   /** Stops after this many rounds. */
   mostRounds: number;
+  /** Also grades every answer as this level would, however few there are. */
+  gradedAs?: number;
   tries: number;
   seed: number;
 }
@@ -95,6 +97,8 @@ export interface TriesOptions {
 export interface Tries {
   cash: Cents[];
   rounds: number[];
+  /** Whether the grades passed. Empty when they weren't asked for. */
+  passed: boolean[];
 }
 
 /**
@@ -102,15 +106,17 @@ export interface Tries {
  * can't make the smallest bet, or has played long enough.
  */
 export function playTries(options: TriesOptions): Tries {
-  const { setting, skill, cash, goal = Infinity, mostRounds, tries, seed } = options;
-  const ends: Tries = { cash: [], rounds: [] };
+  const { setting, skill, cash, goal = Infinity, mostRounds, gradedAs, tries, seed } = options;
+  const ends: Tries = { cash: [], rounds: [], passed: [] };
   for (let one = 0; one < tries; one++) {
     const game = new SimulatedGame(setting, skill, cash, seed + one);
+    const card = gradedAs === undefined ? null : gradeAll(gradedAs);
     let rounds = 0;
     while (rounds < mostRounds && !game.broke && game.seat.cash < goal) {
-      game.playRound();
+      game.playRound(card?.watch);
       rounds += 1;
     }
+    if (card) ends.passed.push(gradesOf(gradedAs!, [card.grades]).passed === 1);
     ends.cash.push(game.seat.cash);
     ends.rounds.push(rounds);
   }
