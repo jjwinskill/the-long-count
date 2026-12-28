@@ -218,6 +218,11 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 - **Broke:** in `tools/simulator/statistics.ts`, left out `(1 - value)`.
 - **Saw:** the margin held the truth 999 times in 1,000, where fewer than 970 was expected.
 
+### `tools/simulator/statistics.test.ts` how much more often something happened > counts only the tries that came out differently, both in the difference and the margin
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/statistics.ts`. Made the margin of a difference one standard error instead of two. Then forgot to take the second player away.
+- **Saw:** the margin held the truth 588 times in 1,000, then never, where at least 920 was expected.
+
 ### `tools/simulator/statistics.test.ts` summing up > the usual swing is the standard deviation of one round
 
 - **Broke:** in `tools/simulator/statistics.ts`, didn't take the average away.
