@@ -45,7 +45,6 @@ The folder table is in [plan.md](plan.md), and `tools/folders.ts` is the copy th
 - **No checks inside shared setup** such as `beforeEach`. Lint refuses them, because they make empty tests look useful.
 - **Core tests** are proved by `npm run prove`. The reasons are in ADRs (architecture decision records) [0003](adr/0003-a-test-counts-only-after-it-has-failed.md) and [0004](adr/0004-a-crash-is-not-a-catch.md).
 - **Every other test** needs an entry in the [break log](break-log.md), or `npm run check` fails and names it.
-
 - **Every core test needs a fixed name.** The proof can't match up tests made with `test.each` or in a loop. Put the cases in a list inside one test.
 - **Give loops in tests a limit.** Broken code may never reach the end of a round, and a test that hangs gets no credit.
 
