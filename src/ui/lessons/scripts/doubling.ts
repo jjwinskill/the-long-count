@@ -16,11 +16,12 @@ export default {
     },
     {
       part: 'show',
-      say: 'When your two cards make 10 or 11, double if I’m showing less. My ace is 11.',
+      say: 'With 10 or 11 on two cards, double if I’m showing less. A 10 just hits against my ace.',
       source: 'when-to-double-and-when-to-split',
       teaches: [
         { hands: 'hard 11', against: '2-10', play: 'double' },
         { hands: 'hard 10', against: '2-9', play: 'double' },
+        { hands: 'hard 10', against: '11', play: 'hit' },
       ],
     },
     {

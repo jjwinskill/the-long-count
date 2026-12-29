@@ -13,7 +13,8 @@ Every claim in a lesson points to [section 10 of counting-math.md](research/coun
 | Call | Why |
 |---|---|
 | Twelve hands, one answer to each, and it takes about a minute. The player can say "Teach me" instead | A beginner shouldn't have to guess twelve times to get to the first lesson |
-| Ten right of twelve pass, if no more than one of the six about hitting and standing is wrong | Hitting and standing is most of the game. At first ten right was enough, and somebody who never hits a 12 to 16 got eleven. That's a common habit, and they'd have failed level 2 ninety-nine times in a hundred |
+| Ten right of twelve pass, if no more than one of the six about hitting and standing is wrong | Hitting and standing is most of the game. At first ten right was enough, and somebody who never hits a 12 to 16 got eleven. They'd have failed level 2 ninety-nine times in a hundred. A second reviewer then found somebody who only won't hit against a ten, so two of the six are against a ten |
+| **Let through:** two habits at once, such as taking insurance and never hitting a 16. Of 650 such pairs that were tried, 5 passed and then failed level 2 more often than not | Four of the five take insurance, and there's one hand about that |
 | **How often it lets somebody through:** whoever guesses passes 1 time in 2,700. Somebody who only knows "hit below 17" gets six right, always. Whoever knows the chart and slips on 1 hand in 20 passes 96 times in 100, and on 1 in 10, 84 times | The last two are about as hard as level 2 is for the same people |
 | Every hand has the same answer in all the published charts, also in those for Europe, where the dealer takes the second card later | At first two hands didn't, and somebody who knew that chart well got nine |
 | Nothing is said about an answer until the end, and Earl's remarks are the same for a right and a wrong one | Otherwise it's a lesson, and a bad start for whoever gets the first one wrong |
@@ -27,8 +28,8 @@ Every claim in a lesson points to [section 10 of counting-math.md](research/coun
 |---|---|
 | Five short ones for level 1 (hit or stand, doubling, aces, splitting, insurance) and two for level 2 (low and high, the count) | One idea at a time. Aces got one of their own, because "soft" was the first thing that readers stumbled over |
 | Under 45 seconds each, and 3 minutes for a level, for somebody who reads 200 words a minute | That's slow, on purpose. Two sentences at the most, and 14 words in each, are checked for every text |
-| They teach fewer rules than the chart has. Where charts disagree, or it depends on doubling after a split, the lesson says nothing | Somebody who does exactly what the lessons say, and nothing else, gets 98.8% of the plays right. The level asks for 90% |
-| 10 and 11 are one rule: double when the dealer shows less | The two ranges in the chart were the first thing that a reader forgot |
+| They teach fewer rules than the chart has. Where charts disagree, or it depends on doubling after a split, the lesson says nothing. Some rarer hands are left out only to keep it short | Somebody who does exactly what the lessons say, and nothing else, gets more than 98% of the plays right. The level asks for 90% |
+| 10 and 11 are one rule: double when the dealer shows less. A 10 just hits against an ace, and 11 against an ace isn't mentioned | The two ranges in the chart were the first thing that a reader forgot. 11 against an ace depends on the town |
 | A wrong answer costs nothing, says why, and leaves the hand there to try again | It's a lesson |
 | One hand is played right and lost | "Do that a thousand times, and you're way ahead" is what the whole game is about, and no reader had seen that a right play can lose |
 | Insurance is "never", and "If that ever changes, I'll tell you" | Level 8 does |

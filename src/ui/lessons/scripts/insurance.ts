@@ -6,7 +6,7 @@ export default {
     {
       part: 'why',
       deal: { hand: '10 9', dealer: 'A 7' },
-      say: 'I’ve got an ace. Care to insure that 19 against a blackjack?',
+      say: 'I’ve got an ace. Care to insure that 19?',
       ask: 'play',
       right: 'no insurance',
       wrong: 'Sounds safe, doesn’t it? That’s how they sell it.',

@@ -1,6 +1,7 @@
 import { exactChart, TAUGHT_CHART, type Chart } from '../../counting/chart.ts';
 import { LAS_VEGAS } from '../../engine/rules.ts';
 import type { Play } from '../../engine/events.ts';
+import { PLAYS } from '../game/sitting.ts';
 import { AND_THE_OTHER } from './lesson.ts';
 import { PARTS, type LessonScript, type Rule, type StepScript } from './script.ts';
 
@@ -89,12 +90,22 @@ function problemsInStep(step: StepScript, sources: ReadonlySet<string>): string[
 
 /**
  * What a sentence says to do against some of the dealer's cards has to be in `teaches`, because only
- * that is held against the charts. And "only" says something about all the others as well.
+ * that is held against the charts. And "only" says something about all the others as well. It doesn't
+ * understand anything else, such as "if I'm showing a 7", so write it with "against".
  */
 function unprovenIn(sentence: string, rules: readonly Rule[]): string[] {
   const said = cardsAgainst(sentence);
-  if (said.length === 0) return [];
-  const about = rules.filter(({ against }) => String(range(against)) === String(said));
+  const plays = PLAYS.filter((play) => new RegExp(`\\b${play}s?\\b`, 'i').test(sentence));
+  if (said.length === 0) {
+    return /\bagainst\b/i.test(sentence) && plays.length > 0
+      ? [`"${sentence}": against what? Write the cards as in "a 4, 5 or 6" or "a 2 through 6".`]
+      : [];
+  }
+  const about = rules.filter(
+    ({ against, play }) =>
+      String(range(against)) === String(said) &&
+      (plays.length === 0 || plays.some((one) => play === one || play === `not ${one}`)),
+  );
   if (about.length === 0) return [`"${sentence}" isn’t in "teaches", so nobody checks it.`];
   if (!/\bonly\b/i.test(sentence)) return [];
   const isCovered = (dealer: number) =>
@@ -108,7 +119,16 @@ function unprovenIn(sentence: string, rules: readonly Rule[]): string[] {
     : [];
 }
 
-const NAMED: Readonly<Record<string, number>> = { ten: 10, tens: 10, ace: 11, aces: 11 };
+const NAMED: Readonly<Record<string, number>> = {
+  ...Object.fromEntries(
+    ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'ace'].flatMap(
+      (name, at) => [name, `${name}s`].map((word) => [word, at + 2]),
+    ),
+  ),
+  jack: 10,
+  queen: 10,
+  king: 10,
+};
 const BETWEEN = new Set(['a', 'an', 'my', 'or', 'and', 'through', 'higher']);
 
 /** The dealer's cards that a sentence is about, as in "against a 3 through 6" or "my 7 or higher". */

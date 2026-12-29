@@ -293,13 +293,18 @@ describe('the check on lessons', () => {
         'Care to insure that 19 against a blackjack?',
         'Two hands of yours against one sorry 5 of mine.',
         'Stand on 13 or more.',
+        'Hit 16 against a seven or a king.',
       ].map(cardsAgainst),
-    ).toEqual([[3, 4, 5, 6], [4, 5, 6], [7, 8, 9, 10, 11], [9, 10], [5, 6], [], [], []]);
+    ).toEqual([[3, 4, 5, 6], [4, 5, 6], [7, 8, 9, 10, 11], [9, 10], [5, 6], [], [], [], [7, 10]]);
     const nine: Rule = { hands: 'hard 9', against: '3-6', play: 'double' };
     const says = (say: string, ...teaches: Rule[]) =>
       problems(why, { ...show, source: 'a-source', say, teaches }, tries);
     expect(says('Double 9 against a 3 through 6.', nine)).toEqual([]);
     expect(says('Double 9 against a 2 through 6.', nine).join()).toContain('nobody checks it');
+    // The right cards with the wrong play, and cards that nobody can make out.
+    expect(says('Hit 9 against a 3 through 6.', nine).join()).toContain('nobody checks it');
+    expect(says('Double 9 against anything.', nine).join()).toContain('against what?');
+    expect(says('Insure it against a blackjack.', nine)).toEqual([]);
     // Charts disagree about a 2, so there's no rule for it, and "only" can't be said.
     const higher: Rule = { hands: 'hard 9', against: '7-11', play: 'hit' };
     expect(says('Double 9 only against a 3 through 6.', nine, higher)).toEqual([

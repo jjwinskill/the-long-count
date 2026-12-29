@@ -466,9 +466,11 @@ From the same chart:
 | 2s, 3s, 6s, 7s and 9s | Split against 4, 5 and 6 |
 
 - **Published:** the [Wizard of Odds](https://wizardofodds.com/games/blackjack/strategy/4-decks/) sums up his chart the same way for aces, 8s, tens and 5s.
-- **In a lesson the first two are one rule:** with a 10 or 11, double when the dealer shows less. The dealer's ace is 11 there, so with 11 against it they don't.
+- **In a lesson the first two are one rule:** with a 10 or 11, double when the dealer shows less. Then it says that a 10 just hits against an ace. It says nothing about 11 against an ace, because that depends on the town: double in Hot Springs and Reno, and either in Las Vegas.
 - **"Do that a thousand times, and you're way ahead"** is about doubling 9 against a 5, which the player has just lost. Our simulation, one deck, H17, 400,000 hands each: doubling wins 0.41 bets a hand on average, and hitting 0.25. It wins 57% of the hands. After a thousand of them that's 414 bets ahead, give or take 120.
-- **Left out on purpose:** 11 against an ace, 9 against a 2, the other soft doubles, small pairs against 2, 3 and 7, and 4s altogether. Either the charts disagree there, or it depends on doubling after a split. The other hands in the table of [section 3](#3-one-chart-or-several) aren't named either: 8 against 5 and 6, 3-3 and 7-7 against an 8, and 9-9 against an ace. "Hit until you've got 17" does include 7-7 against a 10, where one deck's chart stands. The game takes either answer.
+- **Left out because charts disagree, or it depends on doubling after a split:** 11 against an ace, 9 against a 2, most small pairs against a 2, 3, 7 or 8, 4s altogether, and 9-9 against an ace. 8 against 5 and 6 too, from the table in [section 3](#3-one-chart-or-several).
+- **Left out only to keep it short,** although all the charts agree: splitting 2s and 3s against a 7, 6s against a 3, 7s against 2, 3 and 7, and 9s against 2, 3, 8 and 9, and doubling soft 15 to 18 against a 4, and soft 17 and 18 against a 3. The play advice has all of them.
+- "Hit until you've got 17" includes 7-7 against a 10, where one deck's chart stands. The game takes either answer.
 - **Not everywhere:** Reno only allows doubling on 10 or 11. The rule card there has to say that 9s and hands with an ace aren't doubled any more.
 - **Is that enough?** Our simulation: 300,000 hands at one deck by a player who does exactly what the lessons say and nothing else. 98.8% of the plays were right. Level 1 asks for 90%.
 

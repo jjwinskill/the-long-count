@@ -62,7 +62,7 @@ export const HANDS: readonly TestHand[] = [
   {
     subject: 'hit-or-stand',
     hand: '10 4',
-    dealer: '8 8',
+    dealer: '10 7',
     right: 'hit',
     say: 'Look at the cards, not at me.',
   },
@@ -70,7 +70,7 @@ export const HANDS: readonly TestHand[] = [
   { subject: 'hit-or-stand', hand: '10 2', dealer: '3 J', right: 'hit', say: 'All right. Next.' },
   { subject: 'doubling', hand: '5 4', dealer: '4 10', right: 'double', say: 'Coffee’s cold.' },
   { subject: 'hit-or-stand', hand: '9 7', dealer: '5 10', right: 'stand', say: 'Two more.' },
-  { subject: 'hit-or-stand', hand: '10 5', dealer: '9 Q', right: 'hit', say: 'Almost done.' },
+  { subject: 'hit-or-stand', hand: '10 5', dealer: 'K 8', right: 'hit', say: 'Almost done.' },
   { subject: 'aces', hand: 'A 4', dealer: '5 10', right: 'double', say: 'Last one.' },
 ];
 

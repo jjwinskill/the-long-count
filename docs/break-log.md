@@ -22,12 +22,12 @@ Proof that each test outside the core can fail. Core tests are proved by `npm ru
 
 ### `e2e/page.spec.ts` the page opens with the name of the game and no errors
 
-- **Broke:** two breaks, one at a time. In `src/ui/App.tsx`, emptied the `<h1>`. Then in `src/main.tsx`, added `console.error('oops')`.
+- **Broke:** two breaks, one at a time. In `src/story/Title.tsx`, hid the `<h1>`. Then in `src/main.tsx`, added `console.error('oops')`.
 - **Saw:** failed in both windows each time. First "element(s) not found" for the heading "The Long Count", then a list of errors holding "oops" where an empty list was expected.
 
 ### `e2e/page.spec.ts` the page fits its window without scrolling
 
-- **Broke:** in `src/ui/App.css`, changed `height: 100dvh` to `120dvh`.
+- **Broke:** in `src/story/story.css`, made the title a fifth higher than the window.
 - **Saw:** failed in both windows: only 0.83 of the page was in view, where all of it was expected.
 
 ### `e2e/page.spec.ts` the page asks search engines not to list it
@@ -2634,3 +2634,327 @@ This one is new. The first test only compared a count below −9 with one just a
 
 - **Broke:** two breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Put the title into the club. Then gave a scene no place.
 - **Saw:** first, the club was heard on the title. Then nothing was heard in the scene.
+
+## Levels 1 and 2, and the lessons
+
+The breaks are made one at a time, each in a copy of the project.
+
+### `src/every-word.test.ts` every word outside the scenes > leaves open whether the player is a man or a woman
+
+- **Broke:** three breaks, one at a time. In a lesson, had Earl say “son”. Then in `src/ui/levels/words.ts`, called the player a man. Then on the button that skips a lesson, wrote “sir”.
+- **Saw:** each time a list with the file, the text and the word, where an empty list was expected: “son” is said to somebody, “man” and “his” would give the player a gender, and “sir” is said to somebody.
+
+### `src/every-word.test.ts` every word outside the scenes > is read in every folder that has words in it, and each exception is still there
+
+- **Broke:** two breaks, one at a time. In `pit-words.ts`, reworded a line that has an exception. Then in the test itself, left out the files that end in .ts.
+- **Saw:** first, the line that isn’t there any more. Then 0 pieces of text in `src/table`, where more than 50 were expected.
+
+### `src/every-word.test.ts` every word outside the scenes > is found wherever it can be written
+
+- **Broke:** two breaks, one at a time. In the test itself, didn’t read the words between tags. Then in the test itself, missed the beginning of a text with something filled in.
+- **Saw:** first, “eight” and “nine” were missing. Then “two” was missing.
+
+### `tools/prove/prove.test.ts` a proof in parts > breaks everything once, and gives the verdict of the whole proof
+
+- **Broke:** two breaks, one at a time. In `tools/prove/scope.ts`, gave all of the work to the first part. Then in `cli.ts`, only looked at the first part when putting them together.
+- **Saw:** first, one half broke nothing. Then “grows with the cards” was named as well, a test that’s fine.
+
+### `tools/prove/prove.test.ts` a proof in parts > passes when every test catches something in one of the parts
+
+- **Broke:** in `tools/prove/cli.ts`, only added up the last part.
+- **Saw:** “caught 0: adds the cards”, and no “PROVED”.
+
+### `tools/prove/prove.test.ts` a proof in parts > looks deeper too, once the parts are together
+
+- **Broke:** in `tools/prove/cli.ts`, didn’t look deeper once the parts were together.
+- **Saw:** “This test caught no break: "adds the cards"”, where “Also breaking: src/engine/hand.ts” was expected.
+
+### `tools/prove/prove.test.ts` a proof in parts > fails without all of its parts, and when one was made for other code
+
+- **Broke:** three breaks, one at a time. In `tools/prove/parts.ts`, was happy with no parts at all. Then didn’t mind that one was missing. Then didn’t notice that the code had changed.
+- **Saw:** first, no word about parts that aren’t there. Then none about part 1. Then a verdict, where “Part 2 was made for other code” was expected.
+
+### `tools/prove/prove.test.ts` work is dealt out evenly, and every file goes to exactly one part
+
+- **Broke:** three breaks, one at a time. In `tools/prove/scope.ts`, dealt out the lightest files first. Then left out a file that weighs nothing. Then dealt files of one weight in the order they came in.
+- **Saw:** first, one part had 8 more to do than another, where 2 is the most. Then five files instead of six. Then the same files were dealt another way when they came in another order.
+
+### `tools/simulator/game.test.ts` a deck with one card gone > never deals that one, and leaves the others to chance
+
+- **Broke:** two breaks, one at a time. In `tools/simulator/game.ts`, left the card where it was. Then took the first card of that kind instead of always the same one, which leaves too few of them near the top.
+- **Saw:** first, a 9 was burned, and not the 5. Then too many of the other cards came first.
+
+### `src/ui/levels/playthrough.test.ts` what comes before a level > goes on part by part, with the lessons that aren’t needed kept for later
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/playthrough.ts`, forgot what’s known at the next part. Then stayed at the same part.
+- **Saw:** first, nothing was known any more. Then part 0, where part 1 was expected.
+
+### `src/ui/levels/playthrough.test.ts` what comes before a level > is all over at once for somebody who knows what the level teaches
+
+- **Broke:** in `src/ui/levels/playthrough.ts`, skipped the level without saving it.
+- **Saw:** level 1, after opening the page again.
+
+### `src/ui/lessons/lesson.test.ts` coming back in the middle of a lesson > finds the same words, buttons and cards at every step of every lesson
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/lesson.ts`, came back to a hand that hadn’t been played to its end. Then came back with another card for the dealer than the one that was picked.
+- **Saw:** first, in the second step of the lesson about aces, the dealer’s second card was still face down. Then in the second step of the one about low and high cards, the dealer had a 7 and not the king.
+
+### `src/ui/lessons/lesson.test.ts` coming back in the middle of a lesson > starts over with a bookmark that makes no sense
+
+- **Broke:** in `src/ui/lessons/lesson.ts`, let a bookmark through that’s one past the end.
+- **Saw:** the lesson crashed: there was nothing to say in a step that isn’t there.
+
+### `src/ui/lessons/lesson.test.ts` nothing can be pressed before the cards have landed, and nothing twice
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/lesson.ts`, took an answer while cards were still on their way. Then went on before the hand was over.
+- **Saw:** first, the question was gone, with an answer taken. Then step 2, where step 1 was expected.
+
+### `src/ui/lessons/lesson.test.ts` somebody who can’t wait sees the rest of the cards at once
+
+- **Broke:** in `src/ui/lessons/lesson.ts`, made a tap on the table do nothing.
+- **Saw:** the buttons were still waiting for the cards.
+
+### `src/ui/lessons/lesson.test.ts` a wrong play costs nothing: it says why, that button is off, and the hand is still there
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/lesson.ts`, played whatever was pressed. Then said how it ends before the cards did.
+- **Saw:** first, a hit was played, where “Not that.” was expected. Then “There you go.” was there with the dealer’s card still face down.
+
+### `src/ui/lessons/lesson.test.ts` insurance has buttons of its own, and taking it is wrong
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/lesson.ts`, offered hit and stand instead. Then took either answer.
+- **Saw:** first, the wrong buttons. Then “Next”, where a button that has been tried was expected.
+
+### `src/ui/lessons/lesson.test.ts` picks that all have to be tried go on from the same hand, in any order
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/lesson.ts`, didn’t deal the hand again for the second one. Then went on after the first one.
+- **Saw:** first, nothing came after the second pick. Then only the way on was there, and not the other pick.
+
+### `src/ui/lessons/lesson.test.ts` one right pick: the others say why not, and only the right one goes on
+
+- **Broke:** in `src/ui/lessons/lesson.ts`, took any pick for the right one.
+- **Saw:** a check mark at the wrong pick.
+
+### `src/ui/lessons/lesson.test.ts` calling cards asks about each one that can be seen, and waits for the right answer
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/lesson.ts`, called a middle card a high one. Then in `lesson-table.ts`, passed over the face-down card when it was turned over.
+- **Saw:** first, “It’s high.” about an 8. Then the hand was over before the last card was asked about.
+
+### `src/ui/lessons/lesson.test.ts` card values are on the table only in the steps that ask for them
+
+- **Broke:** in `src/ui/lessons/lesson.ts`, showed the card values in every step.
+- **Saw:** they were there in all six steps, where only the second has them.
+
+### `src/ui/lessons/lesson.test.ts` it says where it is, and who’s talking
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/lesson.ts`, had Lorraine teach whatever says nothing about who does. Then never told the page how far the player is.
+- **Saw:** first, Lorraine, where Earl was expected. Then no bookmark had been kept.
+
+### `src/ui/lessons/lessons.test.ts` every lesson > has a why, a show and a try, no more than two short sentences at a time, and a source
+
+- **Broke:** three breaks, one at a time. In the lesson about doubling, said that a 9 is doubled “only” against a 3 through 6, which isn’t so in every chart. Then in the lesson about aces, let Earl say three sentences at once. Then in `counting-math.md`, renamed the section about insurance.
+- **Saw:** first, a line naming the sentence: it says “only”, and nothing is known about the other cards. Then “has 3 sentences. Two is the most.”. Then “There’s no heading in counting-math.md”, for all three steps.
+
+### `src/ui/lessons/lessons.test.ts` every lesson > takes less than 45 seconds, with something to answer within 10
+
+- **Broke:** in `src/table/pace.ts`, had every card take three seconds longer.
+- **Saw:** six lessons on the list of those that take too long.
+
+### `src/ui/lessons/lessons.test.ts` every lesson > is part of two to three minutes at its level, and none is left out
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/parts.ts`, left out the lesson about aces. Then had it twice.
+- **Saw:** first, a lesson that no level has. Then three and a half minutes.
+
+### `src/ui/lessons/lessons.test.ts` every lesson > asks for a play that’s the only right one in all three towns, and refuses the others
+
+- **Broke:** two breaks, one at a time. In the lesson about aces, asked for a double against a 3, where it’s a hit. Then in the one about doubling, used a hand that the charts disagree on.
+- **Saw:** first, a hit was right, and not the double. Then two right answers.
+
+### `src/ui/lessons/lessons.test.ts` whoever does only what the lessons say plays well enough for level 1
+
+- **Broke:** in the first lesson, forgot to say when to stand.
+- **Saw:** 87% of plays right, where more than 97% was expected.
+
+### `src/ui/lessons/lessons.test.ts` the check on lessons > has nothing to say about a good one, and names what’s wrong with any other
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/problems.ts`, didn’t mind the order of the parts. Then nor a part that’s missing.
+- **Saw:** first, no problem, where one was expected. Then the same for the missing part.
+
+### `src/ui/lessons/lessons.test.ts` the check on lessons > counts the sentences in everything that’s said, and the words in each
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/problems.ts`, didn’t read what’s said after a wrong play. Then let one word more through.
+- **Saw:** first, one of the six lessons with a sentence too many got through. Then so did a sentence of 15 words.
+
+### `src/ui/lessons/lessons.test.ts` the check on lessons > wants a source that’s there for anything with a number in it
+
+- **Broke:** in `src/ui/lessons/problems.ts`, only looked for numbers in what’s said first.
+- **Saw:** a number without a source got through.
+
+### `src/ui/lessons/lessons.test.ts` the check on lessons > holds every rule against every chart, for one deck to six
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/problems.ts`, left out the charts for a dealer who stands on soft 17. Then took doubling after a split for granted.
+- **Saw:** first, 11 against an ace passed for a double everywhere. Then so did splitting 2s against a 3.
+
+### `src/ui/lessons/lessons.test.ts` the check on lessons > reads what’s said, and wants a rule for whatever is done against some cards
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/problems.ts`, didn’t understand “or higher”. Then didn’t mind an “only”.
+- **Saw:** first, 7, where 7 to an ace was expected. Then no problem with a sentence that says “only”.
+
+### `src/ui/lessons/lessons.test.ts` the check on lessons > wants one right pick, room for each, and cards to come only for a hand that holds
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/problems.ts`, let two right picks through. Then let a name through that doesn’t fit.
+- **Saw:** first, no problem, where one was expected. Then the same for the long name.
+
+### `src/ui/lessons/skip-test.test.ts` the hands > each have one right answer, in every chart there is and in all three towns
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/skip-test.ts`, asked about 11 against an ace, where charts disagree. Then had the wrong answer down as the right one.
+- **Saw:** first, a list of charts that say to hit. Then the same for a 12 against a 3, in every chart.
+
+### `src/ui/lessons/skip-test.test.ts` the hands > cover hitting and standing, doubling, splitting and insurance
+
+- **Broke:** in `src/ui/lessons/skip-test.ts`, put a pair with the doubles.
+- **Saw:** one pair where two were expected.
+
+### `src/ui/lessons/skip-test.test.ts` who passes > hardly anybody who guesses, and nobody who only knows to hit below 17
+
+- **Broke:** in `src/ui/lessons/skip-test.ts`, passed anybody with eight right.
+- **Saw:** 1 in 56 passed by guessing, where less than 1 in 2,000 was expected.
+
+### `src/ui/lessons/skip-test.test.ts` who passes > nobody with a habit that would fail them at level 2, however well they know the rest
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/skip-test.ts`, asked for ten right and nothing else, as it was at first. Then let nobody slip once on when to hit.
+- **Saw:** first, somebody who never hits a 15 or 16 passed. Then nobody passed who had slipped once.
+
+### `src/ui/lessons/skip-test.test.ts` who passes > everybody who knows the chart for some other game that’s played a lot
+
+- **Broke:** in `src/ui/lessons/skip-test.ts`, asked about splitting against a ten, as it did at first.
+- **Saw:** the hand with the ten, on a list that should have been empty.
+
+### `src/ui/lessons/skip-test.test.ts` who passes > nearly everybody who knows the chart, even if they slip now and then
+
+- **Broke:** in `src/ui/lessons/skip-test.ts`, asked for eleven right.
+- **Saw:** 88 in 100 passed, where more than 94 were expected.
+
+### `src/ui/lessons/skip-test.test.ts` who passes > ten right of twelve, and not nine
+
+- **Broke:** in `src/ui/lessons/skip-test.ts`, asked for more than the pass mark.
+- **Saw:** ten right wasn’t enough.
+
+### `src/ui/lessons/skip-test.test.ts` at the end it says how many were right, and kindly what to work on
+
+- **Broke:** in `src/ui/lessons/skip-test.ts`, named what went well as what to work on.
+- **Saw:** the wrong subjects in five of seven texts.
+
+### `src/ui/lessons/skip-test.test.ts` every hand belongs to a lesson that teaches exactly that
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/skip-test.ts`, sent somebody who gets ace-4 wrong to the lesson that doesn’t have it. Then renamed a lesson without its line in the score.
+- **Saw:** first, the lesson about doubling says nothing on ace-4. Then “Aces” in the score, where the lesson is called “Soft hands”.
+
+### `src/ui/lessons/skip-test.test.ts` taking it > all twelve right goes to level 2, and too few to the lessons
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/skip-test.ts`, sent whoever passed to the lessons too. Then forgot which lessons aren’t needed.
+- **Saw:** first, “to the lessons”, where “to level 2” was expected. Then all the lessons, where two weren’t needed.
+
+### `src/ui/lessons/skip-test.test.ts` taking it > somebody who would rather be taught doesn’t have to guess first
+
+- **Broke:** in `src/ui/lessons/skip-test.ts`, tested everybody.
+- **Saw:** nobody got to the lessons.
+
+### `src/ui/lessons/skip-test.test.ts` taking it > nothing on the way says whether an answer was right
+
+- **Broke:** in `src/ui/lessons/skip-test.ts`, showed a check mark after a right answer.
+- **Saw:** a check mark in the middle of the test.
+
+### `src/ui/lessons/skip-test.test.ts` taking it > an answer counts once, and only when the cards have landed
+
+- **Broke:** in `src/ui/lessons/skip-test.ts`, took answers before the cards had landed.
+- **Saw:** an answer was kept, where none was expected.
+
+### `src/ui/lessons/skip-test.test.ts` taking it > closing the page in the middle goes on with the same hand, and no answer comes back
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/skip-test.ts`, began again every time the page was opened. Then let a bookmark through with more answers than hands.
+- **Saw:** first, the first hand, where the fourth was expected. Then the test crashed.
+
+### `e2e/lessons.spec.ts` the plain address is the game, and the table to try things at has one of its own
+
+- **Broke:** two breaks, one at a time. In `src/main.tsx`, opened the table for an address with a town in it. Then had no address for the table at all.
+- **Saw:** first, failed in both windows: no “Pull up a chair”. Then no “Deal” at `?table`.
+
+### `e2e/lessons.spec.ts` a new player hears their own name, and goes from the scene to the test and the lessons
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, had Earl call everybody “You”. Then didn’t keep how far the lesson was.
+- **Saw:** first, failed in both windows: it read on to the replies, and “Quillon” never came. Then the first step of the lesson, where the second was expected.
+
+### `e2e/lessons.spec.ts` passing the test goes to level 2, and failing it says what to work on
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, gave whoever passed the lessons anyway. Then gave whoever failed every lesson, also the ones they don’t need.
+- **Saw:** first, failed in both windows: no scene from before level 2. Then “Hit or stand”, where “Doubling” was expected.
+
+### `e2e/lessons.spec.ts` every lesson can be done to its end by thumb, or with the keyboard alone
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, forgot the keys for the plays. Then left out Double on the phone.
+- **Saw:** first, failed on desktop only: the lesson about aces stayed at its first question. Then failed in the phone window only: there was no button to double with.
+
+### `e2e/lessons.spec.ts` there’s something to answer within 10 seconds of a lesson opening
+
+- **Broke:** in `src/ui/lessons/TeachingTable.tsx`, had every card wait for a tap.
+- **Saw:** failed in both windows: no button could be pressed.
+
+### `e2e/lessons.spec.ts` in every step of every lesson the words fit, and nothing is on top of the cards
+
+- **Broke:** three breaks, one at a time. In `src/ui/lessons/Teaching.css`, let three buttons run out of the window on the narrowest phone, as they did at first. Then made the cards on the buttons too high for a desktop, as they were at first. Then made the words so wide that they covered a card.
+- **Saw:** first, “+1 is outside the window”, 568 wide, and only there. Then “A five is outside the window” on desktop. Then “the words are on top of something” in the phone window.
+
+### `e2e/lessons.spec.ts` a wrong answer says why, costs nothing, and the right one is still there
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/Teaching.css`, took away the sign in front of a wrong answer. Then left the button on that had been tried.
+- **Saw:** first, failed in both windows: no “✕”. Then the button could be pressed again.
+
+### `e2e/lessons.spec.ts` another try at a level has its lessons again, to skip, and not its scene or its test
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, showed the scene and the test again. Then had no way to skip a lesson.
+- **Saw:** first, failed in both windows: the scene, where “Hit or stand” was expected. Then there was no way past the first lesson.
+
+### `e2e/lessons.spec.ts` a lesson holds still while the phone is upright, and goes on from there
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, listened to the keyboard behind the cover. Then didn’t ask anybody to turn their phone.
+- **Saw:** first, failed in both windows: the lesson had answered. Then nobody was asked to turn the phone.
+
+### `e2e/lessons.spec.ts` with reduce motion on, and with the sound off, a lesson is the same lesson
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, let a click move the keyboard to the mute button, as it did at first. Then left everything moving around the table.
+- **Saw:** first, failed on desktop only: Enter had switched the sound off, and the lesson was where it was. Then the table wasn’t still.
+
+### `e2e/lessons.spec.ts` holding a key down never goes past something that hasn’t been read
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, went on for as long as the key was held. Then let the first press count twice, as it did at first.
+- **Saw:** first, failed on desktop: two steps further than where it should be. Then the same, after a single press.
+
+### `e2e/lessons.spec.ts` the kitchen looks like a kitchen, and a casino like a casino
+
+- **Broke:** two breaks, one at a time. In `src/table/table-look.ts`, gave the kitchen a casino’s table. Then played for chips on the oilcloth.
+- **Saw:** first, failed in both windows: the cloth was green. Then the bet was as red as a chip.
+
+### `e2e/lessons.spec.ts` a lesson that can’t be fetched says so, and is there again once it can be
+
+- **Broke:** in `src/ui/levels/LevelsPage.tsx`, let the failure through.
+- **Saw:** failed in both windows: an empty page, where “The table didn’t load” was expected.
+
+### `e2e/lessons.spec.ts` level 1 can be passed at the table, and leads on from there
+
+- **Broke:** two breaks, one at a time. In `src/progress/levels.ts`, asked for 99% of plays. Then played it again although it was passed.
+- **Saw:** first, failed in both windows: “Not this time”. Then the lessons again, where the scene before level 2 was expected.
+
+### `e2e/lessons.spec.ts` level 1 can be failed at the table, and leads on from there
+
+- **Broke:** two breaks, one at a time. In `src/progress/levels.ts`, asked for 10% of plays. Then had no lessons before another try.
+- **Saw:** first, failed in both windows: “You passed”. Then the page before the level, where “Hit or stand” was expected.
+
+### `e2e/lessons.spec.ts` level 2 can be passed at the table, and leads on from there
+
+- **Broke:** in `src/progress/levels.ts`, asked for 99% of counts.
+- **Saw:** failed in both windows: “Not this time”.
+
+### `e2e/lessons.spec.ts` level 2 can be failed at the table, and leads on from there
+
+- **Broke:** in `src/progress/levels.ts`, asked for 10% of counts.
+- **Saw:** failed in both windows: “You passed”.

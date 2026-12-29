@@ -132,7 +132,7 @@ describe('who passes', () => {
   });
 
   test('nobody with a habit that would fail them at level 2, however well they know the rest', () => {
-    // Each of these was right 9 times in 10 or less there, and most never passed.
+    // Played out, each of these passes level 2 about half the time or less, and the first one never.
     const wontHit = except((total, dealer, right) =>
       isStiff(total) && dealer >= 7 && right === 'hit' ? 'stand' : null,
     );
@@ -141,6 +141,10 @@ describe('who passes', () => {
       total >= 15 && dealer >= 7 && right === 'hit' ? 'stand' : null,
     );
     expect([rightIn(wontHit15), isPassed(wontHit15)]).toEqual([10, false]);
+    const wontHitAgainstTen = except((total, dealer, right) =>
+      isStiff(total) && dealer >= 10 && right === 'hit' ? 'stand' : null,
+    );
+    expect([rightIn(wontHitAgainstTen), isPassed(wontHitAgainstTen)]).toEqual([10, false]);
     const wontStand = except((total, _, right) =>
       isStiff(total) && right === 'stand' ? 'hit' : null,
     );
