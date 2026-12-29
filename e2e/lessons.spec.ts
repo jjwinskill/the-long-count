@@ -56,7 +56,7 @@ async function give(page: Page, name: string): Promise<void> {
     return;
   }
   const key = await one.getAttribute('aria-keyshortcuts');
-  await page.keyboard.press(key === '⏎' ? 'Enter' : key!.replace('−', '-').replace('+', 'Shift+='));
+  await page.keyboard.press(key === '⏎' ? 'Enter' : key!.replace('−', '-'));
 }
 
 /** A press right after a page has turned up doesn't count, on purpose. */
