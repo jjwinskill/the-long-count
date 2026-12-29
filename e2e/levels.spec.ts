@@ -463,14 +463,14 @@ test('every page around a level fits, scrolls when it has to, and has a way on t
       // Nothing is cut off at the side, and nothing in the heading is out of sight.
       const cutOff = await page
         .locator('.screen-title, .screen-words, .grades li')
-        .evaluateAll((places) =>
+        .evaluateAll((places: Element[]) =>
           places
             .filter(
               (place) =>
                 place.scrollWidth > place.clientWidth + 1 ||
                 (!place.matches('.screen-words') && place.scrollHeight > place.clientHeight + 1),
             )
-            .map((place) => place.className),
+            .map((place) => place.getAttribute('class')),
         );
       expect([name, size.width, ...cutOff]).toEqual([name, size.width]);
       // As long as there's more, something says so, and it gets there.

@@ -98,6 +98,19 @@ export class Player {
     } while (!isThere());
   }
 
+  /** Opens a game that was saved some other time, as it was written down. */
+  load(text: string): void {
+    this.memory.setItem('the-long-count.game', text);
+    this.reopen();
+  }
+
+  /** Sits back down at the table of a game that was just opened. */
+  sitBack(): View {
+    const page = this.#page;
+    page.sitting ??= page.through.sitAt(page.stage);
+    return page.sitting.view;
+  }
+
   /** Closes the page and opens it again. */
   reopen(): void {
     const found = this.#slot('looks').look();
