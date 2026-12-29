@@ -513,9 +513,13 @@ test('walking away from a level asks for the count first, and only loses the sho
   const has = await cash(page).innerText();
   await press(page, button(page, /^Walk away/));
   await answerZero(page);
-  await goOn(page, /^(Next hand|Show them all)/);
-  if (await button(page, 'Next hand').isVisible()) await goOn(page, 'Next hand');
-  await expect(page.getByRole('region', { name: 'You walk away' })).toBeVisible();
+  // Past the cards of the wrong answer, however many buttons that takes.
+  const on = button(page, /^(Next hand|Show them all)/);
+  await expect(async () => {
+    if (await on.isVisible()) await on.click({ timeout: 500 });
+    const left = page.getByRole('region', { name: 'You walk away' });
+    await expect(left).toBeVisible({ timeout: 200 });
+  }).toPass({ intervals: [200], timeout: 25_000 });
   // It's still over after closing the page.
   await page.reload();
   await expect(page.locator('.leaving')).toContainText(
@@ -1004,7 +1008,8 @@ test('every page around a level fits, scrolls when it has to, and has a way on t
           .toBeGreaterThan(0);
       }
       await expect(async () => {
-        if (await more.isVisible()) await more.click();
+        // Without a limit, a click waits for a button that has just gone.
+        if (await more.isVisible()) await more.click({ timeout: 500 });
         await expect(more).toHaveCount(0, { timeout: 200 });
       }).toPass({ timeout: 25_000 });
       // All that's left then is the empty edge below it.

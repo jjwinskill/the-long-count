@@ -525,7 +525,8 @@ test('each place in a scene brings its own room and music, and the last one goes
       // A new line takes no press for a moment, so press until it does.
       await expect(async () => {
         const replies = page.getByRole('group', { name: 'What do you say?' });
-        if (await replies.isVisible()) await replies.getByRole('button').first().click();
+        if (await replies.isVisible())
+          await replies.getByRole('button').first().click({ timeout: 1_000 });
         else await button(page, /^Next/).click();
         expect(at()).not.toBe(now);
       }).toPass();

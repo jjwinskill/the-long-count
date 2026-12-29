@@ -299,9 +299,10 @@ test('the next table has everything the way the player set it at the last one', 
   /** Taps until this is there. */
   const tapUntil = (what: Locator) =>
     expect(async () => {
-      if (await next.isVisible()) await next.dispatchEvent('click');
+      // It can go away right after it's been seen. Then a click would wait for it, and never end.
+      if (await next.isVisible()) await next.dispatchEvent('click', {}, { timeout: 200 });
       await expect(what).toBeVisible({ timeout: 100 });
-    }).toPass({ timeout: 25_000 });
+    }).toPass({ intervals: [50], timeout: 60_000 });
   await tapUntil(stand);
   await press(page, stand);
   await tapUntil(question);
