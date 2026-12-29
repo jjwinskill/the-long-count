@@ -5,7 +5,7 @@ import { dollars } from '../../engine/money.ts';
 import { HOT_SPRINGS, LAS_VEGAS, RENO } from '../../engine/rules.ts';
 import { seededRandom, shuffle } from '../../engine/shuffle.ts';
 import { ranksIn, stackedShoe } from '../../engine/testing/stacked.ts';
-import { heatAt, STAGES } from '../../heat/heat.ts';
+import { heatAt, LEVERS, STAGES } from '../../heat/heat.ts';
 import type { CheckRules } from '../../progress/count-check.ts';
 import { findLevel } from '../../progress/levels.ts';
 import type { Note } from '../../progress/note.ts';
@@ -758,4 +758,39 @@ test('a new choice for the count checks starts from the next hand, however long 
   bet();
   sitting.play('stand');
   expect(settle().step).toBe('check');
+});
+
+test('a button that’s pressed twice, or when it isn’t its turn, changes nothing', () => {
+  const { sitting, notes, settle } = dealt('', {
+    checks: EVERY_HAND,
+    heat: true,
+    others: 1,
+    cash: dollars(200),
+    shuffle: (cards) => shuffle(cards, seededRandom(7)),
+  });
+  const steps = new Set<string>();
+  const now = () => JSON.stringify([sitting.saved, sitting.view, notes]);
+  for (let move = 0; move < 400; move++) {
+    const { step, bet, lastBet, check } = sitting.view;
+    steps.add(step);
+    const before = now();
+    if (step !== 'bet') {
+      sitting.addChip(dollars(25));
+      sitting.betTheSame();
+      sitting.clearBet();
+      for (const lever of LEVERS) sitting.pull(lever);
+    }
+    if (step !== 'bet' || bet === 0) sitting.deal();
+    if (lastBet === 0) sitting.betTheSame();
+    if (step !== 'insurance') sitting.insure(false);
+    if (step !== 'play') for (const play of ['hit', 'stand'] as const) sitting.play(play);
+    if (!check || check.verdict) sitting.answer(0);
+    if (!check?.verdict) sitting.carryOn();
+    if (step !== 'broke') sitting.buyIn();
+    expect([step, now()]).toEqual([step, before]);
+    anything(sitting, seededRandom(move))?.();
+    // Every other time they press while the cards are still coming.
+    if (move % 2) settle();
+  }
+  expect([...steps].toSorted()).toEqual(['bet', 'broke', 'check', 'insurance', 'play', 'watch']);
 });

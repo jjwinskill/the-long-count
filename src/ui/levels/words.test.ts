@@ -226,15 +226,30 @@ describe('the report card', () => {
       'Apart from standing on 16 against a 10, you got 0 of 2 count-based plays.',
       half,
     ]);
-    const tray = findLevel(7);
-    const without = withSkills(tray, cardWith(tray, { counts: [100, 0], bets: [100, 0] }));
-    without.skills['decks left early'] = { right: 0, asked: 3 };
-    without.skills['decks left late'] = { right: 1, asked: 4 };
-    expect(failedText(without, tray)).toEqual([
-      'Early in the shoe, you judged the decks left right 0 of 3 times.',
-      'Late in the shoe, you judged the decks left right 1 of 4 times.',
+    const plays = {
+      'count-based plays': { right: 1, asked: 3 },
+      'other count-based plays': { right: 0, asked: 2 },
+    };
+    expect(why({}, plays)).toEqual([
+      'Where the count overrules the chart, you got 1 of 3 plays.',
       half,
     ]);
+    const tray = findLevel(7);
+    const decks = (early: number, late: number) => {
+      const card = withSkills(tray, cardWith(tray, { counts: [100, 0], bets: [100, 0] }));
+      card.skills['decks left early'] = { right: early, asked: 3 };
+      card.skills['decks left late'] = { right: late, asked: 4 };
+      return failedText(card, tray);
+    };
+    expect(decks(1, 2)).toEqual([
+      'Early in the shoe, 1 of 3 answers for the decks left were right.',
+      half,
+    ]);
+    expect(decks(2, 1)).toEqual([
+      'Late in the shoe, 1 of 4 answers for the decks left were right.',
+      half,
+    ]);
+    expect(decks(0, 1)).toEqual(['1 of 7 answers for the decks left were right.', half]);
     // A skill that failed says nothing about another grade.
     expect(why({ bets: [80, 20] }, { 'count-based plays': { right: 0, asked: 1 } })).toEqual([
       'Your bets were 80% right. It takes 95%.',

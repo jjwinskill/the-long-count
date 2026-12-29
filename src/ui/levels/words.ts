@@ -204,12 +204,17 @@ export function moneyAfter(
 
 /**
  * What wasn't good enough, in numbers. When a grade failed along with the skill that it's mostly
- * about, only the skill is named: that's what to work on.
+ * about, only the skill is named: that's what to work on. On a small phone there's room for
+ * five lines, so two that are about the same thing become one.
  */
 export function failedText(card: ReportCard, level: AnyLevel): string[] {
   const failed = failedOn(card, level);
   const grades = gradesOf(card, level);
-  const of = (line: SkillLine) => `${card.skills[line].right} of ${card.skills[line].asked}`;
+  const of = (...lines: SkillLine[]) => {
+    const all = (what: 'right' | 'asked') =>
+      lines.reduce((sum, line) => sum + card.skills[line][what], 0);
+    return `${all('right')} of ${all('asked')}`;
+  };
   const grade = (name: GradeName, was: string) =>
     `Your ${was} ${percent(grades[name]!.share)} right. It takes ${percent(level.passMarks[name]!)}.`;
   const lines = failed.flatMap((name) => {
@@ -225,11 +230,18 @@ export function failedText(card: ReportCard, level: AnyLevel): string[] {
       case 'raised bets':
         return [`You raised your bet at ${of(name)} good counts.`];
       case 'decks left early':
-        return [`Early in the shoe, you judged the decks left right ${of(name)} times.`];
-      case 'decks left late':
-        return [`Late in the shoe, you judged the decks left right ${of(name)} times.`];
+        if (failed.includes('decks left late')) return [];
+        return [`Early in the shoe, ${of(name)} answers for the decks left were right.`];
+      case 'decks left late': {
+        if (!failed.includes('decks left early')) {
+          return [`Late in the shoe, ${of(name)} answers for the decks left were right.`];
+        }
+        return [`${of('decks left early', name)} answers for the decks left were right.`];
+      }
       case 'other count-based plays':
-        return [`Apart from standing on 16 against a 10, you got ${of(name)} count-based plays.`];
+        return failed.includes('count-based plays')
+          ? []
+          : [`Apart from standing on 16 against a 10, you got ${of(name)} count-based plays.`];
       case 'count-based plays':
         return [`Where the count overrules the chart, you got ${of(name)} plays.`];
     }

@@ -572,17 +572,18 @@ test('every page around a level fits, scrolls when it has to, and has a way on t
         { width: 1024, height: 768 },
       ];
   const worst: Robot = { neverRaises: true, neverDivides: true, chartAlone: true, always: 40 };
-  const pages: [string, (one: Player) => void][] = [
-    ['report card', (one) => one.playTo('report card')],
-    ['lesson', (one) => one.playTo('lesson')],
-  ];
-  for (const [name, until] of pages) {
-    const player = playedTo(worst, 8, until);
+  const pages = [
+    ['report card', 7],
+    ['report card', 8],
+    ['lesson', 8],
+  ] as const;
+  for (const [name, level] of pages) {
+    const player = playedTo(worst, level, (one) => one.playTo(name));
     await page.addInitScript(({ key, saved }) => localStorage.setItem(key, saved), {
       key: TRIAL,
       saved: player.memory.getItem(GAME)!,
     });
-    await page.goto('?story=8&motion=reduced');
+    await page.goto(`?story=${level}&motion=reduced`);
     await expect(title(page)).toBeVisible();
     // Letters aren't equally wide on every kind of computer, so everything has to fit with some to spare.
     await page.addStyleTag({ content: '.screen * { letter-spacing: 0.02em !important }' });

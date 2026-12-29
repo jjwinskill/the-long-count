@@ -263,6 +263,19 @@ describe('help with an answer', () => {
     expect(all('on request')).toEqual(none);
   });
 
+  test('is written down with insurance, which is part of the play advice', () => {
+    const answered = (setting: 'always' | 'on request', asks = false) => {
+      const table = dealt('10 A 9 7', { aids: aids(setting) });
+      table.bet();
+      if (asks) table.sitting.askFor('play advice');
+      table.sitting.insure(false);
+      return aided(table.notes).at(-1);
+    };
+    expect(answered('always')).toBe('insurance: always there');
+    expect(answered('on request')).toBe('insurance: no');
+    expect(answered('on request', true)).toBe('insurance: asked for');
+  });
+
   test('that was asked for counts for the next move, and for a true count all through the hand', () => {
     const table = dealt(LOW, { aids: aids('on request'), checks });
     // Somebody who can't divide would ask before the hand, and work it out from there.

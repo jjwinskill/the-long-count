@@ -938,10 +938,7 @@ export class Sitting {
     const { level, random } = this.#options;
     let question: Question | null = null;
     if (level && this.#checkRules) {
-      const now = { ...this.#betweenHands, shuffleDue: true };
-      // Whoever is thrown out hasn't been asked after this hand yet.
-      const asks = how === 'thrown out' ? questionAfterHand : questionBeforeLeaving;
-      question = asks(this.#checks, this.#checkRules, now, random);
+      question = questionBeforeLeaving(this.#checks, this.#checkRules, this.#betweenHands, random);
     }
     if (!question) {
       this.#leave(how);

@@ -10,7 +10,7 @@ import type { Note } from '../../progress/note.ts';
 import type { Pace } from '../../table/pace.ts';
 import { Sitting, type SavedSitting, type SittingOptions, type View } from './sitting.ts';
 import { StandIn } from './stand-in.ts';
-import { aids, anything, EVERY_HAND, options } from './testing/sit-down.ts';
+import { aids, anything, dealt, EVERY_HAND, options } from './testing/sit-down.ts';
 
 /** A page with the game on it, as it's kept in the browser: as text. */
 interface Page {
@@ -198,8 +198,9 @@ test('coming back shows what was already seen at once, and only the rest one by 
   again.stage.listen({ shown: (event) => shown.push(event) });
   again.settle();
   expect(shown).toEqual(since.slice(seen));
-  // The picture starts from the table as it was before the hand.
+  // The picture starts from the table as it was before the hand, and gets every card once.
   expect(again.stage.opened!.dealer.cards).toEqual([]);
+  expect(again.stage.given).toEqual(since);
 });
 
 test('a screen reader hears where things stand on coming back, and never the count in a check', () => {
@@ -230,6 +231,31 @@ test('a screen reader hears where things stand on coming back, and never the cou
   }
   expect(page.sitting.view.step).toBe('check');
   expect(says(page).words).toBe('');
+});
+
+test('a screen reader hears it on coming back with no chips, at insurance, and after the end', () => {
+  const says = ({ sitting }: ReturnType<typeof dealt>, change: Partial<SittingOptions> = {}) =>
+    dealt('', { ...change, saved: structuredClone(sitting.saved) }).sitting.view.says.words;
+
+  const broke = dealt('10 J 7 9', { cash: dollars(25) });
+  broke.bet();
+  broke.sitting.play('stand');
+  broke.settle();
+  expect(says(broke)).toMatch(/^You are out of chips\. Running count −[0-9]\./);
+
+  const insurance = dealt('10 A 9 7');
+  insurance.bet();
+  expect(says(insurance)).toMatch(
+    /^Dealer: ace of \w+, a face-down card\. Seat 3: .+\. You have 19\. Insurance\?/,
+  );
+
+  const left = dealt('10 J 9 7', { heat: true });
+  left.bet();
+  left.sitting.play('stand');
+  left.settle();
+  left.sitting.pull('walk away');
+  expect(says(left, { heat: true })).toBe(left.sitting.view.says.words);
+  expect(says(left, { heat: true })).toContain('$2,025');
 });
 
 test('nothing on a page that was left changes the one that was opened after it', () => {

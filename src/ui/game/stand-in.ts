@@ -14,13 +14,17 @@ export class StandIn implements Stage {
 
   /** What the table was last opened with, for a player who has come back. */
   opened: TableView | null = null;
+  /** Everything it has been given to show since then. */
+  given: TableEvent[] = [];
 
   showNow(view: TableView): void {
     this.playback.skip();
     this.opened = view;
+    this.given = [];
   }
 
   play(events: readonly TableEvent[]): void {
+    this.given.push(...events);
     this.playback.add(events);
   }
 
