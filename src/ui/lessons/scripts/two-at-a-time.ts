@@ -17,7 +17,7 @@ export default {
       part: 'show',
       deal: { other: '6 Q', hand: '4 2', dealer: '5 10' },
       cardValues: true,
-      say: 'Count everybody’s cards. The 6 and the queen cancel, and the other three make plus 3.',
+      say: 'New deck, so count everybody’s cards. The 6 and the queen cancel, and the other three make plus 3.',
       source: ['counting-two-cards-at-once', 'the-running-count'],
     },
     {

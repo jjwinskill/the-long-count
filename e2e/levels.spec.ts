@@ -339,7 +339,8 @@ test('every level has a table of its own: how fast, with whom, and for how much'
 }) => {
   const tables = [
     { level: 1, pace: 'tap', others: 0, chip: '1 matchstick', cash: 'Matchsticks 200' },
-    { level: 3, pace: 'slow', others: 1, chip: '$5', cash: 'Cash $200' },
+    // Nobody's watching here, but somebody talks.
+    { level: 3, pace: 'slow', others: 1, chip: '$5', cash: 'Cash $200', boss: /I’m Virgil/ },
     { level: 7, pace: 'medium', others: 3, chip: '$25', cash: 'Cash $5,000', boss: /^Gus/ },
     { level: 9, pace: 'full', others: 4, chip: '$25', cash: 'Cash $20,000', boss: /^Mr\. Pruitt/ },
   ] as const;

@@ -8,7 +8,7 @@
 import { execFile } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { promisify } from 'node:util';
-import { problemsIn, testsIn, type Report } from './join.ts';
+import { problemsIn, runsIn, type Report } from './join.ts';
 
 const run = promisify(execFile);
 const folder = process.argv[2] ?? 'reports/e2e-parts';
@@ -25,12 +25,12 @@ const all = JSON.parse(stdout) as Report;
 const problems = problemsIn(all, parts);
 
 for (const [at, part] of parts.entries()) {
-  console.log(`${files[at]!}: ${testsIn(part).length} tests`);
+  console.log(`${files[at]!}: ${runsIn(part).length} tests`);
 }
 if (problems.length > 0) {
   console.log('Together, the parts are not all of the browser tests, or not all of them passed:');
   for (const problem of problems) console.log(`  ${problem}`);
   process.exitCode = 1;
 } else {
-  console.log(`All ${testsIn(all).length} browser tests ran in ${parts.length} parts, and passed.`);
+  console.log(`All ${runsIn(all).length} browser tests ran in ${parts.length} parts, and passed.`);
 }

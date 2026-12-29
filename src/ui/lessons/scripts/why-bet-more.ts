@@ -42,7 +42,7 @@ export default {
     },
     {
       part: 'try',
-      say: 'Do that with $5 to $20, and 100 hands win about $6. The same bet every time wins nothing.',
+      say: 'With $5 to $20, that wins about $6 per 100 hands on average. The same bet every time about breaks even.',
       source: ['what-a-count-is-worth', 'the-bets-at-level-5'],
     },
   ],

@@ -25,7 +25,7 @@ export interface Report {
 }
 
 /** Every test in a report, once for each window it's for. */
-export function testsIn({ suites }: Report): Ran[] {
+export function runsIn({ suites }: Report): Ran[] {
   const found: Ran[] = [];
   const collect = ({ file, specs, suites = [] }: Suite) => {
     for (const { id, title, tests } of specs) {
@@ -51,9 +51,9 @@ export function problemsIn(all: Report, parts: readonly Report[]): string[] {
   const problems = parts.flatMap(({ errors = [] }, at) =>
     errors.map(({ message = 'no message' }) => `Part ${at + 1} had an error: ${message}`),
   );
-  const listed = testsIn(all);
+  const listed = runsIn(all);
   if (listed.length === 0) problems.push('There are no tests at all.');
-  const ran = parts.flatMap(testsIn);
+  const ran = parts.flatMap(runsIn);
   const times = new Map<string, number>();
   for (const { id, name, status } of ran) {
     times.set(id, (times.get(id) ?? 0) + 1);

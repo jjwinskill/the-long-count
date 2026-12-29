@@ -2555,11 +2555,6 @@ This one is new. The first test only compared a count below −9 with one just a
 - **Broke:** four breaks, one at a time. In `src/ui/game/Game.tsx`, didn't say it. In `Game.css`, moved it down on the phone. In `controls.tsx`, left out what asking costs. Then in `sitting.ts`, said it all through the next hand.
 - **Saw:** first, the sentence was missing. Then it covered "Cash $230" in the phone window. Then the button only said what the aid is. Then it was still there after the deal.
 
-### `e2e/levels.spec.ts` going broke in the middle of a level says so, and Earl’s loan gets it going again
-
-- **Broke:** two breaks, one at a time. In `src/ui/game/Game.tsx`, said it only while the cards were coming. Then in `src/ui/levels/LevelTable.tsx`, made "Play on" do nothing.
-- **Saw:** first, "Earl lends you $1,000" was missing. Then there was no cash.
-
 ### `e2e/levels.spec.ts` a game that’s opened in another tab stops in the first, and can be taken back
 
 - **Broke:** three breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Never looked whether another tab had it. Then made "Play here instead" do nothing. Then showed the club while playing in Reno.

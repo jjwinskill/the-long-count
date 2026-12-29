@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { problemsIn, testsIn, type Ran, type Report } from './join.ts';
+import { problemsIn, runsIn, type Ran, type Report } from './join.ts';
 
 /** A report with these tests in it, each in both windows, as Playwright nests them. */
 function report(ids: readonly string[], status?: Ran['status'], windows = ['phone', 'desktop']) {
@@ -24,7 +24,7 @@ function report(ids: readonly string[], status?: Ran['status'], windows = ['phon
 const all = report(['1', '2', '3']);
 
 test('parts that together ran every test once, and passed, have nothing wrong with them', () => {
-  expect(testsIn(all)).toHaveLength(6);
+  expect(runsIn(all)).toHaveLength(6);
   expect(problemsIn(all, [report(['1', '2'], 'expected'), report(['3'], 'expected')])).toEqual([]);
   // One that's only for the other window is skipped in this one, and that's fine.
   expect(problemsIn(all, [report(['1', '2'], 'expected'), report(['3'], 'skipped')])).toEqual([]);

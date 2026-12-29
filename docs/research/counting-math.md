@@ -504,7 +504,7 @@ Our simulation, with this game's own rules in Hot Springs and the taught chart. 
 
 - **Published:** the rule of thumb is half a percent for each point of the *true* count ([section 2](#2-edge-per-true-count-point)). At one deck a running count of +3 is a true count of 4 to 6, so the two agree.
 - **On average, and not every time.** Even a flawless player is behind after 100 hands almost half the time ([section 9](#9-how-often-a-perfect-counter-loses)).
-- **Over 100 hands of level 5,** the bet table wins 1.26 smallest bets, which is $6.30. The smallest bet every time loses 0.08 of one, which is 40 cents ([against flat bets](simulation-results.md#the-bet-tables-against-flat-bets)). So a lesson may say "about $6", and "nothing".
+- **Over 100 hands of level 5,** the bet table wins 1.26 smallest bets, which is $6.30. The smallest bet every time loses 0.08 of one, which is 40 cents ([against flat bets](simulation-results.md#the-bet-tables-against-flat-bets)). So a lesson may say "about $6", and "about breaks even".
 
 ### The bets at level 5
 

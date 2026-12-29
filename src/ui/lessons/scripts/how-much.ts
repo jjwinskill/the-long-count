@@ -24,7 +24,7 @@ export default {
       say: 'It’s plus 1. Make your bet.',
       ask: 'bet',
       low: 'That’s for a zero. You’re ahead at plus 1, so bet more.',
-      high: 'Easy. That’s for a better count than plus 1.',
+      high: 'Too much. That’s for a better count than plus 1.',
       then: 'Ten. Only raise when the odds are yours.',
       source: 'the-bets-at-level-5',
     },

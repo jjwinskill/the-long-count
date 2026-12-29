@@ -242,12 +242,12 @@ test('a screen reader gets every line, who says it, and what the picture shows',
     - button "Skip scene"
   `);
   await expect(page.locator('[aria-live=polite]', { has: said(page) })).toHaveCount(1);
-  await page.goto('?scene=last-night&at=7.3');
+  await page.goto('?scene=last-night&at=7.4');
   await expect(said(page)).toHaveText(/^The radio: Las Vegas hotels/);
   await page.goto('?scene=last-night&at=5.1');
   await expect(said(page)).toHaveText('Narrator: One.');
   // When somebody moves, so does the description.
-  await page.goto('?scene=last-night&at=3.1');
+  await page.goto('?scene=last-night&at=3.2');
   await expect(page.getByText('Dub Hensley stands with his thumbs')).toBeAttached();
   await page.waitForTimeout(A_MOMENT);
   await page.getByRole('button', { name: 'Next' }).click();

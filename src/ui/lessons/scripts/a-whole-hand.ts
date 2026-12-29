@@ -15,7 +15,7 @@ export default {
     },
     {
       part: 'show',
-      say: 'Play your 12. Add each new card to your number as it lands.',
+      say: 'Play your 12. Add each new card to your minus 2 as it lands.',
       ask: 'play',
       right: 'hit',
       wrong: 'Twelve only wins if I bust. Take a card.',

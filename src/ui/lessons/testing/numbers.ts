@@ -109,6 +109,7 @@ const READINGS: readonly [words: string, check: Check][] = [
     `you had ${SIGNED}`,
     ([, sign, n], { now }) => now.had === count(sign!, n!) && now.had !== now.running,
   ],
+  [`each new card to your ${SIGNED}`, ([, sign, n], { now }) => now.had === count(sign!, n!)],
   [`the ${N} cards you’ve seen since`, ([, n], { now }) => now.since === +n!],
   [`what those ${N} count`, ([, n], { now }) => now.all.length === +n!],
   [
@@ -194,8 +195,8 @@ const READINGS: readonly [words: string, check: Check][] = [
       topBet(said) === dollars(+most!) && said.now.count === count(sign!, n!),
   ],
   [
-    `with \\$${N} to \\$${N}, and ${N} hands win about \\$${N}. The same bet every time wins nothing`,
-    ([, least, most, hands, won], said, { byTheTable, flat }) => {
+    `with \\$${N} to \\$${N}, that wins about \\$${N} per ${N} hands on average. The same bet every time about breaks even`,
+    ([, least, most, won, hands], said, { byTheTable, flat }) => {
       const inDollars = said.level.smallestBet / dollars(1);
       return (
         inDollars === +least! &&

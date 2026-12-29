@@ -160,41 +160,44 @@ describe('the help at the club', () => {
     return Object.fromEntries(now);
   };
 
-  for (const level of ACT) {
-    test(`fades at level ${level} hand by hand, the way the design says`, () => {
-      const player = new Player({}, level, 12);
-      const looked: number[] = [];
-      player.playTo('table');
-      player.sitBack();
-      for (const dealt of [0, 1, 19, 20, 21, 38]) {
-        const isThen = () => player.story.card.dealt === dealt;
-        const isPlaying = () => player.isAt('play') || player.isAt('insurance');
-        if (!isThen() || !player.isAt('bet'))
-          player.playUntil(() => isThen() && player.isAt('bet'));
-        const betting = player.sitBack();
-        player.playUntil(isPlaying);
-        const playing = player.sitBack();
-        const { aids } = betting;
-        const isThere: Record<Aid, boolean> = {
-          'card values': aids.cardValues,
-          'running count': aids.running !== null,
-          'true count': aids.trueCount !== null,
-          'bet advice': aids.bet !== null,
-          'play advice': (playing.aids.play ?? playing.aids.insurance) !== null,
-        };
-        const now = AIDS.map((aid) => {
-          const canAsk = (aid === 'play advice' ? playing : betting).canAskFor.includes(aid);
-          return [aid, isThere[aid] ? 'there' : canAsk ? 'on request' : 'gone'];
-        });
-        // Whoever is dealt a blackjack plays nothing, so it may be a hand or two later.
-        const at = player.story.card.dealt;
-        const wanted = { ...should(level, dealt), 'play advice': should(level, at)['play advice'] };
-        expect([level, dealt, Object.fromEntries(now)]).toEqual([level, dealt, wanted]);
-        looked.push(dealt);
-      }
-      expect(looked).toHaveLength(6);
-    });
-  }
+  /** Looks at the table before a hand and in the middle of it, at all of these hands of a level. */
+  const fades = (level: number) => () => {
+    const player = new Player({}, level, 12);
+    const looked: number[] = [];
+    player.playTo('table');
+    player.sitBack();
+    for (const dealt of [0, 1, 19, 20, 21, 38]) {
+      const isThen = () => player.story.card.dealt === dealt;
+      const isPlaying = () => player.isAt('play') || player.isAt('insurance');
+      if (!isThen() || !player.isAt('bet')) player.playUntil(() => isThen() && player.isAt('bet'));
+      const betting = player.sitBack();
+      player.playUntil(isPlaying);
+      const playing = player.sitBack();
+      const { aids } = betting;
+      const isThere: Record<Aid, boolean> = {
+        'card values': aids.cardValues,
+        'running count': aids.running !== null,
+        'true count': aids.trueCount !== null,
+        'bet advice': aids.bet !== null,
+        'play advice': (playing.aids.play ?? playing.aids.insurance) !== null,
+      };
+      const now = AIDS.map((aid) => {
+        const canAsk = (aid === 'play advice' ? playing : betting).canAskFor.includes(aid);
+        return [aid, isThere[aid] ? 'there' : canAsk ? 'on request' : 'gone'];
+      });
+      // Whoever is dealt a blackjack plays nothing, so it may be a hand or two later.
+      const at = player.story.card.dealt;
+      const wanted = { ...should(level, dealt), 'play advice': should(level, at)['play advice'] };
+      expect([level, dealt, Object.fromEntries(now)]).toEqual([level, dealt, wanted]);
+      looked.push(dealt);
+    }
+    expect(looked).toHaveLength(6);
+  };
+
+  // Each by itself, so that a wrong one at any of the three has a name.
+  test('fades at level 3 hand by hand, the way the design says', fades(3));
+  test('fades at level 4 hand by hand, the way the design says', fades(4));
+  test('fades at level 5 hand by hand, the way the design says', fades(5));
 });
 
 test('Virgil deals at every level of the club and nowhere else, and knows who has been there before', () => {

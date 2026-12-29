@@ -33,6 +33,8 @@ The same three run on every pull request. Each merge to `main` runs `check` agai
 
 `npm run prove` compares with `origin/main`, so run `git fetch` first if it's old. A change to the proof itself makes it prove everything.
 
+**In the pipeline the browser tests run in three parts, side by side,** with Playwright's own `--shard`. A last job, `npm run e2e:join`, puts their reports together and compares them with the list of every test there is. It fails if one failed, if no part ran it, or if a part is missing. If a part comes near its 20 minutes, add a number to `part` under `e2e-part` in `.github/workflows/pull-request.yml`. Nothing else has to change.
+
 **In the pipeline the proof runs in five parts, side by side,** because one computer needs 23 minutes for it. Every file is broken in exactly one part. No part can tell by itself whether a test caught anything, so they only keep their reports. The last job puts those together, looks further for tests that have caught nothing yet, and gives the same verdict as `npm run prove`. It fails if a part is missing, didn't finish, or was made for other code. If a part comes near its 20 minutes, add a number to `part` in `.github/workflows/pull-request.yml`. Nothing else has to change.
 
 ## Where code goes
@@ -232,6 +234,8 @@ At the table, `Sitting` does all of it:
 
 **A kitchen instead of a casino:** a table that's played for matchsticks has an oilcloth, matches and a cigar box, drawn in `draw/kitchen.ts` and `draw/match.ts`. Everything has the same place as on felt. `table-look.ts` decides.
 
+Earl's table can have chips on it too: `inKitchen` of `<Table>`.
+
 **Two layouts:** `PHONE` and `DESKTOP` in `layout.ts` have their own positions and sizes. A window less than 520 pixels high or wide gets the phone's.
 
 ### Opening the page on chosen cards
@@ -324,7 +328,7 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 
 | To | Use |
 |---|---|
-| **Put a scene, a lesson or a rule card before a level** | A line in `PARTS`, in `src/ui/levels/parts.ts`: `{ before: [{ scene: 'opening' }, { lesson: 'doubling' }, { screen: RuleCard }] }`. They come in that order, then the plain page. `after` comes once the level is passed, before the montage. A screen gets a bookmark to keep. **Before another try there are only the lessons,** each with a button to skip it |
+| **Put a scene, a lesson or a rule card before a level** | A line in `PARTS`, in `src/ui/levels/parts.ts`: `{ before: [{ scene: 'opening' }, { lesson: 'doubling' }, { screen: RuleCard }] }`. They come in that order, then the plain page. `partsFor` says what somebody sees now. `after` comes once the level is passed, before the montage. A screen gets a bookmark to keep. **Before another try there are only the lessons,** each with a button to skip it |
 | Let the player skip a whole level | `onSkipLevel`, which every screen gets. It's `skipLevel` in `story.ts` |
 | Try a scene there first | `?story=3&before=opening` |
 | Change what a level asks for | Its line in `levels.ts`, then `npm run simulate missing-skills` |
@@ -332,6 +336,10 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 | Know which aids there are right now | `aidsAt(level, broughtBack, hands)` |
 | Work out the chance of going broke | `chanceOfGoingBroke` in `going-broke.ts`. For a new town, `npm run simulate count-facts` measures what it needs |
 | Say something around a level | `words.ts` in `src/ui/levels/`, which a test checks for words that give the player a gender |
+| **Give a town its rule card** | `{ screen: RuleCard }` in the town's first level. The rules come from `mainRules` in `rules.ts`, which are made from the engine's own and played out by `rules.test.ts`. What's new there is a line in `WHATS_NEW`, and the hand to try is one in `RULE_HANDS`, written like a lesson with `part: null` |
+| Say what the time after a level brought in | `meantimeAfter` in `words.ts` |
+| Change the scene for going broke, or give another place one | `BROKE` in `broke.ts`: one for the first time in a try, and two short ones that take turns. Such a scene has `lends: true`, and its lines can say `{stake}` and `{owed}`. Where the player is in it is kept in `story.at`, which nothing else uses at the table |
+| Have a dealer talk | `TALK` in `src/ui/game/dealer-words.ts`, by level. `dealer-words.test.ts` keeps it off the game: no cards, bets, counts, or whether anything was right |
 | Make another page between two tables | `Screen` in `Screen.tsx`, with the way on in `next` |
 | Test a whole level without a page | `Player` in `testing/robot.ts` plays levels card by card, with any skill missing, and can leave the table or close the page at any moment. `playTo('report card')` gets you there |
 | Open the page at some moment | The same robot, and `openAt` in `e2e/levels.spec.ts` |
@@ -447,6 +455,7 @@ Then look at it in both window sizes, at `?scene=` and the file's name, and run 
 | Have somebody do something for one line | `doing` on that line. They go back to their pose after it, so a reply can't change the picture for good |
 | Have the narrator say it | `say` alone. `voice: 'The radio'` is for anybody who isn't in the cast |
 | Use the player's name | `{name}`, anywhere in a line or a reply |
+| Have Earl lend money | `lends: true` on the scene. Its lines can then say `{stake}`, and `{owed}` for what he's owed with it |
 | Let the player answer | `replies`, two or three of them, each with one to four lines in `then` |
 | Leave out the crowd | `empty: true` |
 | Show nothing at all | `place: 'dark'` |
@@ -550,8 +559,15 @@ Then:
 | Let the player choose the dealer's next card | `holds: true` in `deal`, `plays: ['stand']`, and `next` in each pick |
 | Have every card called as it lands | `ask: 'each card'`. The one that's face down is asked about once it's turned over |
 | Write on every card what it counts | `cardValues: true` |
+| Ask for the running count | `ask: 'count'`, on the strip or typed as at the table. What's right is never written down: it's what the cards come to that have landed since the shuffle. After a wrong answer every card says what it counts |
+| Ask for a bet | `ask: 'bet'`, with chips on a clear table. What's right is what the level's bet table says at the count so far, or at `count` if the step has one. `low` and `high` are for a bet that's too small or too big |
+| Show the bet table | `betTable: true` |
+| Seat somebody beside the player | `other: 'J 9'` in `deal`. They go before the player, and play by the chart with the cards in `next` |
+| Go on with the same deck | `sameDeck: true` in `deal`. The last hand is cleared away, and the count goes on |
+| Shuffle | `shuffles: true`. The count is 0 then |
+| Teach it in Earl's kitchen, whatever the level | `kitchen: 'matchsticks'`, or `kitchen: 'dollars'` for the level's own bets |
 | Have somebody else teach | `who: 'lorraine'` |
-| Ask for something new, such as a number or a bet | Another kind of step: a shape in `script.ts`, what happens in `lesson.ts`, its buttons in `TeachingTable.tsx`, and its texts in `textsIn` in `problems.ts` |
+| Ask for something else that's new | Another kind of step: a shape in `script.ts`, what happens in `lesson.ts`, its buttons in `TeachingTable.tsx`, its texts in `textsIn` in `problems.ts`, and what a good student does in `testing/student.ts` |
 
 **The rules every lesson is held to,** by `lessons.test.ts`:
 
@@ -561,6 +577,15 @@ Then:
 - **A source for every step:** a heading in [counting-math.md](research/counting-math.md), written as a link to it has it. When one isn't enough, a list of them. Null is for a step that says nothing about the game, and it can't have a number in it.
 - **Only what no chart disagrees with.** Write each rule down as data too, in `teaches`. It's held against every published chart, for one deck to six and with both kinds of dealer. A hand that's asked about has to have one right play in all three towns. The words are read as well, wherever they say "against": "Double it against a 3 through 6" needs a rule in `teaches` with the same cards and the same play, and "only" needs rules for all the other cards too. Say it another way, and nobody checks it but you.
 - **Nothing that gives the player a gender,** as for every other text. See below.
+- **Numbers are worked out.** `testing/numbers.ts` reads every number in every text and works it out again: a count, a total or a bust from the cards that are on the table at that moment, what a card counts from the counting code, a rule from `teaches` and the charts, a bet from the bet table, and how often or how much from the tables in `docs/research/`. Then every number is changed by one, and every plus to a minus, and each of those has to be noticed. The pick that's right is worked out too. When it says "nobody can check the 7", either say it the way another text does, or add a line to `READINGS` that reads yours.
+
+**What no test can work out,** so somebody has to read it:
+
+- **Whether the words are clear, or say something wrong without a number in them.** "Cross out the pairs" passed every test, and the first fresh reader took it for two 10s. Have two readers who know blackjack read a new lesson out of context, explain it back and count a few hands, and new ones after every rewrite.
+- **"One" when it isn't a number of cards,** as in "one bad hand", and any other word that only compares: more, most, higher, about even at any count but zero.
+- **Texts in `NOT_WORKED_OUT`** in `lessons.test.ts`. There's one, about a thousand hands, from a simulation in section 10.
+- **Whether a wrong answer's words fit the mistake.** They fit every wrong answer there is, so they can't say what the player did.
+- **That the source says it.** A test makes sure that the heading is there, and not what's under it.
 
 **`?lesson`** lists them all. `&at=3` begins at the third step, `&again` is how it looks on another try, and `?lesson=skip-test` is the test before the first one. Its hands are `HANDS` in `skip-test.ts`.
 
