@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { isCore } from '../folders.ts';
@@ -96,6 +96,33 @@ export function changedOnly(
     ...onTrial.flatMap((file) => imports.direct(file)).filter(isBreakable),
   ]);
   return { onTrial, toBreak: [...toBreak].sort() };
+}
+
+/**
+ * Deals the code to break out to so many parts, for as many computers. Every file is in exactly one
+ * of them. A break takes as long as the tests that notice it, so a file weighs more the bigger it is
+ * and the more test files get to it. The same files are always dealt the same way.
+ */
+export function deal(toBreak: readonly string[], parts: number, weigh: Weigh): string[][] {
+  const dealt = Array.from({ length: parts }, () => ({ files: [] as string[], weight: 0 }));
+  const heaviestFirst = toBreak
+    .map((file) => ({ file, weight: weigh(file) }))
+    .sort((a, b) => b.weight - a.weight || (a.file < b.file ? -1 : 1));
+  for (const { file, weight } of heaviestFirst) {
+    const lightest = dealt.reduce((one, other) => (other.weight < one.weight ? other : one));
+    lightest.files.push(file);
+    lightest.weight += weight;
+  }
+  return dealt.map(({ files }) => files.sort());
+}
+
+export type Weigh = (file: string) => number;
+
+/** About how long it takes to prove a file, beside the others. */
+export function weightsIn(root: string, files: readonly string[], imports: ImportMap): Weigh {
+  const reached = files.filter(isTest).map((file) => new Set(imports.reach(file)));
+  return (file) =>
+    statSync(path.join(root, file)).size * (1 + reached.filter((all) => all.has(file)).length);
 }
 
 /** Everything these tests can reach that hasn't been broken yet. */

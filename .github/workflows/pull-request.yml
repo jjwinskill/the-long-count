@@ -49,10 +49,16 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  prove:
-    name: Prove the tests for changed core code
+  # Several computers share this work, because one alone took 23 minutes.
+  prove-part:
+    name: Break the core code, part ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # If one comes near this, add another part to the list.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -63,4 +69,32 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run prove
+      - run: npm run prove -- --part ${{ matrix.part }}/${{ strategy.job-total }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: proof-part-${{ matrix.part }}
+          path: reports/prove/parts
+          if-no-files-found: error
+          retention-days: 7
+
+  # No part can tell by itself whether a test caught anything. Only this can, with all of them.
+  prove:
+    name: Prove the tests for changed core code
+    needs: prove-part
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: proof-part-*
+          merge-multiple: true
+          path: reports/prove/parts
+      - run: npm run prove -- --join
