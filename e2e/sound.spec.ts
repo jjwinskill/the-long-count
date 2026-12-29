@@ -214,6 +214,33 @@ test('every level has the sound of the room it’s played in, on its page and at
   }
 });
 
+test('the title, the name and the question before starting over have the sound of the kitchen', async ({
+  page,
+}) => {
+  const rooms = async () => new Set((await heard(page)).filter((file) => file.startsWith('room')));
+  await open(page, '?story');
+  await page.waitForTimeout(500);
+  await press(page, button(page, 'Pull up a chair'));
+  await expect.poll(rooms).toEqual(new Set(['room-kitchen']));
+  await page.getByRole('textbox').fill('Sam');
+  await press(page, button(page, 'That’s me'));
+  await expect(button(page, 'Sit down')).toBeVisible();
+  // A scene brings the sound of its own place, and not of the level's.
+  await page.goto('?story=6&before=opening');
+  await expect(page.locator('.scene-line')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.getByRole('main').click({ position: { x: 300, y: 150 } });
+  await expect.poll(rooms).toEqual(new Set(['room-kitchen']));
+  // Now there's a game to ask about.
+  await page.goto('?story');
+  await page.waitForTimeout(500);
+  await press(page, button(page, 'Start over'));
+  await expect(button(page, 'Keep my game')).toBeVisible();
+  await expect.poll(rooms).toEqual(new Set(['room-kitchen']));
+  await page.waitForTimeout(500);
+  expect(await rooms()).toEqual(new Set(['room-kitchen']));
+});
+
 test('mute is one tap away, takes effect at once, and is remembered', async ({ page }, info) => {
   await open(page, A_HAND);
   await wakeUp(page);
