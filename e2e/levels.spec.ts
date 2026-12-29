@@ -416,7 +416,10 @@ test('a report card says which lines leave out the hands with help, and nothing 
     await expect(note).toHaveText(
       `The first 20 hands don’t count for ${names}, because help was on the table.`,
     );
-    const cutOff = await note.evaluate((line) => line.scrollWidth > line.clientWidth);
+    const cutOff = await note.evaluate((line) => {
+      const around = line.closest('.screen-words')!;
+      return around.scrollWidth > around.clientWidth || line.scrollWidth > line.clientWidth;
+    });
     expect([level, broughtBack, cutOff]).toEqual([level, broughtBack, false]);
   }
 });
