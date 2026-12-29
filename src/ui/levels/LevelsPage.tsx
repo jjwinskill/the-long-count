@@ -1,0 +1,418 @@
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { LAST_NIGHT } from '../../progress/levels.ts';
+import { SaveSlot, type Found } from '../../progress/save.ts';
+import { levelOf, newStory } from '../../progress/story.ts';
+import { look, resume } from '../../story/reader.ts';
+import { ScenePlayer } from '../../story/ScenePlayer.tsx';
+import { SCENES } from '../../story/scenes.ts';
+import { NameScreen } from '../../story/NameScreen.tsx';
+import { Title } from '../../story/Title.tsx';
+import { amountText } from '../../table/words.ts';
+import { WayOn } from '../game/CountCheck.tsx';
+import { StorySound } from '../StorySound.tsx';
+import type { Asked } from './address.ts';
+import { BeforeLevel } from './BeforeLevel.tsx';
+import type { LevelTableProps } from './LevelTable.tsx';
+import { Montage } from './Montage.tsx';
+import { PARTS, type Part } from './parts.ts';
+import { cashIn, Playthrough, type Game, type SavedSeat } from './playthrough.ts';
+import { ReportCard } from './ReportCard.tsx';
+import { ABOUT, Screen } from './Screen.tsx';
+import { NOT_SAVED, startOverText } from './words.ts';
+
+// The table is by far the biggest thing to fetch, and nobody needs it before they sit down.
+const LevelTable = lazy(() =>
+  import('./LevelTable.tsx').then(
+    ({ LevelTable }) => ({ default: LevelTable }),
+    () => ({ default: NoTable }),
+  ),
+);
+
+/** The connection was gone just when the table was needed. Everything else is safe. */
+function NoTable({ through, reduceMotion }: Pick<LevelTableProps, 'through' | 'reduceMotion'>) {
+  const { place, level } = levelOf(through.story);
+  return (
+    <Screen
+      place={place}
+      above={`Level ${level}`}
+      title="The table didn’t load"
+      reduceMotion={reduceMotion}
+      next={
+        <WayOn focus about={ABOUT} onClick={() => location.reload()}>
+          Try again
+        </WayOn>
+      }
+    >
+      <p>Check your connection. Your game is right where you left it.</p>
+    </Screen>
+  );
+}
+
+/** For whoever tries out a level: there's nobody to ask for a name. */
+const NOBODY = 'You';
+
+/** A word that no other page has, so that a game knows whose it is. */
+const me = Math.random().toString(36).slice(2);
+
+function storage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** The whole game: the title, then level after level. */
+export function LevelsPage({ asked }: { asked: Asked }) {
+  const [slot] = useState(
+    () => new SaveSlot<Game>(storage(), asked.from === null ? 'game' : 'trial', me),
+  );
+  /** A game that couldn't be saved, for as long as this page is open. It's newer than any that was. */
+  const [unsaved, setUnsaved] = useState<Game | null>(null);
+  const look = (): Found<Game> => (unsaved ? { kind: 'game', game: unsaved } : slot.look());
+  const begin = (name: string) => {
+    // Chance enters here and nowhere else: the seed settles every shoe and every question.
+    const seed = asked.seed ?? Math.floor(Math.random() * 2 ** 31);
+    const story = newStory<SavedSeat>({ name, seed }, asked.from ?? 1);
+    return new Playthrough(slot, story, asked.firstShoe);
+  };
+  const carryOn = () => {
+    const found = look();
+    return found.kind === 'game' ? new Playthrough(slot, found.game, asked.firstShoe) : null;
+  };
+  const [through, setThrough] = useState<Playthrough | null>(() => {
+    if (asked.from === null) return null;
+    // Trying out a level goes on where it was left, unless it's another level this time.
+    const found = slot.look();
+    if (found.kind === 'newer') return null;
+    const same = found.kind === 'game' && found.game.from === asked.from;
+    return same ? carryOn() : begin(NOBODY);
+  });
+  /** Back to the title. Somebody who's trying out a level begins it again. */
+  const leave = () => {
+    setUnsaved(through?.kept === 'not kept' ? structuredClone(through.story) : null);
+    // One from a newer version is never written over without asking.
+    const isThere = slot.look().kind === 'newer';
+    setThrough(asked.from === null || isThere ? null : begin(NOBODY));
+  };
+  const { reduceMotion } = asked;
+
+  if (!through) {
+    return (
+      <Beginning
+        look={look}
+        isAt={(key) => slot.isAt(key)}
+        isSaved={unsaved === null}
+        reduceMotion={reduceMotion}
+        onCarryOn={() => {
+          setUnsaved(null);
+          setThrough(carryOn());
+        }}
+        onName={(name) => {
+          setUnsaved(null);
+          setThrough(begin(name));
+        }}
+      />
+    );
+  }
+  return (
+    <Playing
+      // Another game, or the same one after somebody else has played it, starts everything again.
+      key={through.id}
+      through={through}
+      asked={asked}
+      isAt={(key) => slot.isAt(key)}
+      onTakeBack={() => {
+        const back = carryOn();
+        if (back) setThrough(back);
+        else leave();
+      }}
+      onLeave={leave}
+    />
+  );
+}
+
+/** Calls this whenever another page may have changed what's saved. */
+function useOthers(isAt: (key: string | null) => boolean, changed: () => void) {
+  const heard = useEffectEvent(changed);
+  const isOurs = useEffectEvent(isAt);
+  useEffect(() => {
+    // Another tab has saved, or this one was put aside by the browser and is back.
+    const elsewhere = ({ key }: StorageEvent) => {
+      if (key === null || isOurs(key)) heard();
+    };
+    const back = () => heard();
+    window.addEventListener('storage', elsewhere);
+    window.addEventListener('pageshow', back);
+    document.addEventListener('visibilitychange', back);
+    return () => {
+      window.removeEventListener('storage', elsewhere);
+      window.removeEventListener('pageshow', back);
+      document.removeEventListener('visibilitychange', back);
+    };
+  }, []);
+}
+
+/** Before a game: the title, a last question before an old one is gone, and the name. */
+function Beginning({
+  look,
+  isAt,
+  isSaved,
+  reduceMotion,
+  onCarryOn,
+  onName,
+}: {
+  look: () => Found<Game>;
+  isAt: (key: string | null) => boolean;
+  /** Whether the game that's there would still be there after closing the page. */
+  isSaved: boolean;
+  reduceMotion: boolean | null;
+  onCarryOn: () => void;
+  onName: (name: string) => void;
+}) {
+  const [found, setFound] = useState(look);
+  const [screen, setScreen] = useState<'title' | 'sure' | 'name'>('title');
+  const [typed, setTyped] = useState('');
+  /** The game that the player has agreed to lose. */
+  const agreed = useRef<string | null>(null);
+  // There may be a game now that wasn't there when this page was opened, or a later one.
+  useOthers(isAt, () => setFound(look()));
+
+  /** Nothing is ever written over that the player hasn't been asked about. */
+  const startOver = (next: () => void) => {
+    const now = look();
+    setFound(now);
+    const isThere = now.kind === 'game' || now.kind === 'newer';
+    if (isThere && agreed.current !== JSON.stringify(now)) setScreen('sure');
+    else next();
+  };
+  if (screen === 'name') {
+    return (
+      <>
+        <NameScreen
+          name={typed}
+          reduceMotion={reduceMotion}
+          onName={(name) => {
+            setTyped(name);
+            startOver(() => onName(name));
+          }}
+        />
+        <StorySound place="kitchen" />
+      </>
+    );
+  }
+  if (screen === 'sure') {
+    return (
+      <>
+        <Screen
+          place="kitchen"
+          above="Start over"
+          title="From the very beginning?"
+          reduceMotion={reduceMotion}
+          next={
+            <>
+              <button
+                type="button"
+                className="key"
+                onClick={() => {
+                  agreed.current = JSON.stringify(found);
+                  setScreen('name');
+                }}
+              >
+                Start over
+              </button>
+              <WayOn focus about={ABOUT} onClick={() => setScreen('title')}>
+                Keep my game
+              </WayOn>
+            </>
+          }
+        >
+          <p>
+            {found.kind === 'game'
+              ? startOverText(found.game.level, cashIn(found.game), found.game.owes)
+              : 'There’s a game here that this page can’t read. A new one takes its place.'}
+          </p>
+        </Screen>
+        <StorySound place="kitchen" />
+      </>
+    );
+  }
+  return (
+    <>
+      <Title
+        reduceMotion={reduceMotion}
+        onBegin={() => startOver(() => setScreen('name'))}
+        {...(found.kind === 'game' && {
+          carryOn: {
+            name: found.game.name,
+            onCarryOn: () => {
+              const now = look();
+              setFound(now);
+              if (now.kind === 'game') onCarryOn();
+            },
+          },
+        })}
+      >
+        {!isSaved && (
+          <p className="title-note" role="status">
+            {NOT_SAVED}
+          </p>
+        )}
+        {found.kind === 'damaged' && (
+          <p className="title-note" role="status">
+            Your saved game was damaged and can’t be read. You’ll have to start from the beginning.
+          </p>
+        )}
+        {found.kind === 'newer' && (
+          <p className="title-note" role="status">
+            Your game was saved by a newer version of this page. Reload the page to carry on.
+          </p>
+        )}
+      </Title>
+      <StorySound place="kitchen" />
+    </>
+  );
+}
+
+function Playing({
+  through,
+  asked,
+  isAt,
+  onTakeBack,
+  onLeave,
+}: {
+  through: Playthrough;
+  asked: Asked;
+  isAt: (key: string | null) => boolean;
+  onTakeBack: () => void;
+  /** To the title, or to the beginning for somebody who's only trying out a level. */
+  onLeave: () => void;
+}) {
+  useSyncExternalStore(through.subscribe, through.changes);
+  useOthers(isAt, () => through.look());
+
+  const { story, kept } = through;
+  const { reduceMotion } = asked;
+  const { place } = levelOf(story);
+  const common = { story, reduceMotion, onNext: () => through.goOn() };
+  if (kept === 'taken') {
+    return (
+      <Screen
+        place={place}
+        above="Two tabs"
+        title="You’re playing somewhere else"
+        reduceMotion={reduceMotion}
+        next={
+          <WayOn focus about={ABOUT} onClick={onTakeBack}>
+            Play here instead
+          </WayOn>
+        }
+      >
+        <p>This game is open in another tab or window. It can only be played in one at a time.</p>
+      </Screen>
+    );
+  }
+  if (story.step === 'table') {
+    return (
+      <Suspense fallback={<main className="screen" aria-busy="true" />}>
+        <LevelTable
+          key={`${story.level} ${story.tables}`}
+          through={through}
+          pace={asked.pace}
+          reduceMotion={reduceMotion}
+          leaving={
+            asked.from === null
+              ? { name: 'Leave, and carry on later', loses: null }
+              : {
+                  name: `Begin again at level ${asked.from}`,
+                  loses: 'You lose everything since then.',
+                }
+          }
+          onLeave={onLeave}
+        />
+      </Suspense>
+    );
+  }
+
+  const parts = partsOf(through, asked);
+  const part = parts[story.at.part];
+  if (part) return <OnePart key={story.at.part} part={part} through={through} asked={asked} />;
+  return (
+    <>
+      {story.step === 'lesson' && <BeforeLevel {...common} />}
+      {story.step === 'report card' && <ReportCard {...common} />}
+      {story.step === 'montage' && <Montage {...common} />}
+      {story.step === 'the end for now' && (
+        <Screen
+          place={LAST_NIGHT.place}
+          above="Calloway’s"
+          title="That’s all for now"
+          reduceMotion={reduceMotion}
+          next={
+            <WayOn focus about={ABOUT} onClick={onLeave}>
+              {asked.from === null ? 'Back to the title' : 'From the top'}
+            </WayOn>
+          }
+        >
+          <p>You’ve passed every level there is. The last night isn’t built yet.</p>
+          <p>
+            You have {amountText(story.cash)}
+            {story.owes > 0 && `, and you owe Earl ${amountText(story.owes)}`}.
+          </p>
+        </Screen>
+      )}
+      {kept === 'not kept' && (
+        <p className="not-kept" role="status">
+          {NOT_SAVED}
+        </p>
+      )}
+      <StorySound place={place} />
+    </>
+  );
+}
+
+/** What there is to see at this step before its own page. */
+function partsOf({ story }: Playthrough, asked: Asked): readonly Part[] {
+  const isFirst = story.level === asked.from && story.triesBefore === 0;
+  if (story.step === 'lesson') {
+    const extra: Part[] = asked.before && isFirst ? [{ scene: asked.before }] : [];
+    return [...(PARTS[story.level]?.before ?? []), ...extra];
+  }
+  return story.step === 'montage' ? (PARTS[story.level - 1]?.after ?? []) : [];
+}
+
+function OnePart({ part, through, asked }: { part: Part; through: Playthrough; asked: Asked }) {
+  const { story } = through;
+  const { reduceMotion } = asked;
+  const [from] = useState(story.at.bookmark);
+  const onMove = (bookmark: unknown) => through.setPlace(story.at.part, bookmark);
+  const onDone = () => through.setPlace(story.at.part + 1, null);
+  if ('screen' in part) {
+    const { screen: Part } = part;
+    const { triesBefore } = story;
+    return <Part {...{ bookmark: from, onMove, onDone, triesBefore, reduceMotion }} />;
+  }
+  const scene = SCENES.get(part.scene);
+  if (!scene) throw new Error(`There’s no scene called ${part.scene}.`);
+  return (
+    <>
+      <ScenePlayer
+        scene={scene}
+        name={story.name}
+        reduceMotion={reduceMotion}
+        from={from}
+        onMove={onMove}
+        onDone={onDone}
+      />
+      <StorySound place={look(scene, resume(scene, story.at.bookmark)).panel.place} />
+    </>
+  );
+}

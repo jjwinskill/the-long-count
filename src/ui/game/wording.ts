@@ -2,6 +2,7 @@ import type { Refusal } from '../../engine/why-not.ts';
 import type { Play } from '../../engine/events.ts';
 import type { Cents } from '../../engine/money.ts';
 import type { Rules } from '../../engine/rules.ts';
+import type { Aid } from '../../progress/aids.ts';
 import type { PlayAdvice } from '../../progress/advice.ts';
 import type { Question, Strip, Verdict } from '../../progress/count-check.ts';
 import { signed } from '../../table/words.ts';
@@ -31,6 +32,19 @@ export function whyNotText(refusal: Refusal): string {
     'no-more-splits': 'Four hands is the most.',
   };
   return words[refusal] ?? 'Not right now.';
+}
+
+/** What a request for an aid costs at a level. */
+export const ASKING_COSTS = 'Counts as much as a wrong answer.';
+
+/** An aid that was always there until now, for as long as the next hand hasn't been dealt. */
+export function newsText({ nowOnRequest }: { nowOnRequest: readonly Aid[] }): string | null {
+  if (nowOnRequest.length === 0) return null;
+  const [names, are, them] =
+    nowOnRequest.length > 1
+      ? [nowOnRequest.join(' and '), 'are', 'them']
+      : [nowOnRequest[0], 'is', 'it'];
+  return `The ${names} ${are} hidden now. You can ask for ${them}, and each time counts as a wrong answer.`;
 }
 
 export function questionText(question: Question): string {

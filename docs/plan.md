@@ -57,8 +57,8 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 |---|---|---|
 | `src/engine/` | Blackjack rules, as in [ADR (architecture decision record) 0001](adr/0001-headless-engine-with-a-supplied-shoe.md) | nothing |
 | `src/counting/` | Hi-Lo, true count, chart, count-based plays, bet tables | `engine` |
-| `src/progress/` | Grades, aids, levels, money, montage, saving | `engine`, `counting` |
 | `src/heat/` | Suspicion and levers | `engine`, `counting` |
+| `src/progress/` | Grades, aids, levels, money, montage, saving | `engine`, `counting`, `heat` |
 | `src/table/` | PixiJS table | all of the above |
 | `src/story/` | Scenes, script, art kit | `progress` |
 | `src/audio/` | Playback | nothing |

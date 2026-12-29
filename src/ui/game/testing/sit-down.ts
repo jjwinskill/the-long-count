@@ -6,16 +6,17 @@ import { seededRandom, shuffle, type RandomSource } from '../../../engine/shuffl
 import { ranksIn, stackedShoe } from '../../../engine/testing/stacked.ts';
 import { LEVERS } from '../../../heat/heat.ts';
 import { AIDS, type Aids, type AidSetting } from '../../../progress/aids.ts';
-import { checksAt, judgingAt, type CheckRules } from '../../../progress/count-check.ts';
+import type { CheckRules } from '../../../progress/count-check.ts';
+import { findLevel } from '../../../progress/levels.ts';
 import type { Note } from '../../../progress/note.ts';
 import { Sitting, type SittingOptions } from '../sitting.ts';
 import { StandIn } from '../stand-in.ts';
 
 export const EVERY_HAND: CheckRules = {
-  ...checksAt(9)!,
+  ...findLevel(9).checks!,
   every: 1,
   atRandom: false,
-  decksLeft: false,
+  decksLeft: null,
 };
 
 export function aids(all: AidSetting, some: Partial<Aids> = {}): Aids {
@@ -30,7 +31,7 @@ export function options(change: Partial<SittingOptions> = {}): SittingOptions {
     smallestBet: dollars(25),
     cash: dollars(2_000),
     others: 0,
-    judging: judgingAt(8),
+    judging: findLevel(8).judging,
     betTable: TRUE_COUNT_BETS,
     playsBy: 'chart and count',
     aids: aids('always'),

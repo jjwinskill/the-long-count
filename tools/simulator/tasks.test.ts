@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { dollars } from '../../src/engine/money.ts';
 import { HOT_SPRINGS, LAS_VEGAS } from '../../src/engine/rules.ts';
 import { ENDLESS, PLAYER, SimulatedGame } from './game.ts';
-import { findLevel, LAST_NIGHT, LEVELS, nextMinimum } from './levels.ts';
-import { cashAfterMontage, topGrades } from './montage.ts';
+import { findLevel, LAST_NIGHT, MONEY_LEVELS, nextMinimum } from '../../src/progress/levels.ts';
+import { cashAfterMontage, topGrades } from '../../src/progress/montage.ts';
 import { always, PERFECT, taughtBy } from './player.ts';
 import { sum } from './statistics.ts';
 import { playClimbs, playRounds, playTries } from './tasks.ts';
@@ -97,13 +97,17 @@ describe('a graded try', () => {
       tries: 100,
       seed: SEED,
     };
-    const graded = playTries({ ...night, skill: PERFECT, gradedAs: 9 });
+    const graded = playTries({ ...night, skill: PERFECT, gradedAs: LAST_NIGHT.level });
     expect(graded).toEqual({
       ...playTries({ ...night, skill: PERFECT }),
       passed: Array(100).fill(true),
     });
     // Someone who bets big at every count often gets the money, and doesn't pass.
-    const reckless = playTries({ ...night, skill: { ...PERFECT, bets: always(8) }, gradedAs: 9 });
+    const reckless = playTries({
+      ...night,
+      skill: { ...PERFECT, bets: always(8) },
+      gradedAs: LAST_NIGHT.level,
+    });
     expect(reckless.cash.filter((cash) => cash >= night.goal).length).toBeGreaterThan(50);
     expect(reckless.passed.filter(Boolean).length).toBeLessThan(5);
   });
@@ -114,15 +118,15 @@ describe('a climb', () => {
     const [climb] = playClimbs({ grades: 'top grades', tries: 1, seed: SEED });
     const level3 = findLevel(3);
     const first = new SimulatedGame(level3, taughtBy(3), level3.minimumCash, SEED);
-    for (let round = 0; round < level3.hands; round++) first.playRound();
+    for (let round = 0; round < level3.length.hands; round++) first.playRound();
     const second = cashAfterMontage(level3, topGrades(level3), first.seat.cash);
     expect(climb!.arrivesWith[0]).toBe(second);
 
     const level4 = findLevel(4);
     const next = new SimulatedGame(level4, taughtBy(4), second, SEED + 100_000);
-    for (let round = 0; round < level4.hands; round++) next.playRound();
+    for (let round = 0; round < level4.length.hands; round++) next.playRound();
     expect(climb!.arrivesWith[1]).toBe(cashAfterMontage(level4, topGrades(level4), next.seat.cash));
-    expect(climb!.arrivesWith).toHaveLength(LEVELS.length);
+    expect(climb!.arrivesWith).toHaveLength(MONEY_LEVELS.length);
   });
 
   test('says where the player went broke, and still goes on from there', () => {
@@ -131,17 +135,17 @@ describe('a climb', () => {
     expect(broke.length).toBeGreaterThan(0);
     for (const one of broke) {
       const { arrivesWith, wentBroke } = climbs[one]!;
-      const again = LEVELS.filter((level, index) => {
+      const again = MONEY_LEVELS.filter((level, index) => {
         const cash = index === 0 ? level.minimumCash : arrivesWith[index - 1]!;
         const seed = SEED + one + index * 100_000;
         const game = new SimulatedGame(level, taughtBy(level.level), cash, seed);
-        for (let round = 0; round < level.hands && !game.broke; round++) game.playRound();
+        for (let round = 0; round < level.length.hands && !game.broke; round++) game.playRound();
         // With nothing left, the montage has to be what gets them to the next level.
         if (game.broke) expect(arrivesWith[index]).toBe(nextMinimum(level));
         return game.broke;
       });
       expect(wentBroke).toEqual(again.map(({ level }) => level));
-      expect(arrivesWith).toHaveLength(LEVELS.length);
+      expect(arrivesWith).toHaveLength(MONEY_LEVELS.length);
     }
   });
 });

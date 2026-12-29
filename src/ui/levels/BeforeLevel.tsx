@@ -1,0 +1,37 @@
+import { levelOf, shortOf, type Story } from '../../progress/story.ts';
+import { WayOn } from '../game/CountCheck.tsx';
+import { ABOUT, Lines, Screen } from './Screen.tsx';
+import { helpText, marksText, moneyBefore, placeText } from './words.ts';
+
+/** The last thing before the table: what this level takes, what help there is, and the money. */
+export function BeforeLevel({
+  story,
+  onNext,
+  reduceMotion,
+}: {
+  story: Readonly<Story>;
+  onNext: () => void;
+  reduceMotion: boolean | null;
+}) {
+  const level = levelOf(story);
+  const { triesBefore, broughtBack, cash, owes } = story;
+  const tries = triesBefore > 0 ? `, try ${triesBefore + 1}` : '';
+  return (
+    <Screen
+      place={level.place}
+      above={`Level ${level.level}${tries}`}
+      title={level.skill}
+      sum={<p>{placeText(level)}</p>}
+      reduceMotion={reduceMotion}
+      next={
+        <WayOn focus about={ABOUT} onClick={onNext}>
+          Sit down
+        </WayOn>
+      }
+    >
+      <Lines title="To pass" lines={marksText(level)} />
+      <Lines title="Help at the table" lines={helpText(level, broughtBack)} />
+      <Lines title="Money" lines={moneyBefore(level, cash, shortOf(story), owes)} />
+    </Screen>
+  );
+}

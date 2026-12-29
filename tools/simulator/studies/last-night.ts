@@ -1,6 +1,6 @@
 import { dollars, type Cents } from '../../../src/engine/money.ts';
 import { isBroke } from '../game.ts';
-import { LAST_NIGHT } from '../levels.ts';
+import { LAST_NIGHT } from '../../../src/progress/levels.ts';
 import { always, FLAT, PERFECT, waitFor, type Skill } from '../player.ts';
 import { mean, quantile } from '../statistics.ts';
 import { chance, money, number, table, type Bench, type Study } from '../study.ts';
@@ -32,8 +32,7 @@ async function play(
     cash: startsWith,
     goal,
     mostRounds: NO_END,
-    // The Finale has the same pass marks as level 9.
-    gradedAs: 9,
+    gradedAs: LAST_NIGHT.level,
     tries: bench.many(40_000, 30),
   });
   allEnded(cash, smallestBet, goal);

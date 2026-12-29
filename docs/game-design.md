@@ -27,11 +27,17 @@ It's for anyone who knows how to play blackjack. No knowledge of counting or bas
 
 Full speed is a card about every 0.6 seconds during the deal (start).
 
-**Length:** 15 to 20 minutes per level, about 40 hands early and 60 later (start). A level ends at a shuffle once enough has been graded: at least 10 count checks, 40 plays and, where bets are graded, 30 bets.
+**Length:** 15 to 20 minutes per level, about 40 hands early and 60 later (start). A level ends at a shuffle once enough has been graded: at least 10 count checks, 40 plays and, where bets are graded, 30 bets. From level 5 it also goes on until each of its skill lines has come up, but never for more than 240 hands. That's rarely a wait before level 8. In levels 8 and 9, one try in 10 takes about 110 hands, and one in 20 about 135.
+
+**Another table in the middle of a level:** walking away or being thrown out doesn't end it. The hands, the grades and the cash come along, and so does what the pit boss knows. The count is asked for first, as before a shuffle. **A shoe that the player leaves in the middle only counts for what went wrong in it.** Its hands have to be played again, and so does whatever they got right. The beginning of a shoe is the easy part, so otherwise somebody who loses a long count could pass by playing a hand each at a lot of tables. If enough has been graded by then, that's the end of the level.
 
 ## Aids
 
 Each aid goes from **always** shown, to shown on **request** at a cost to the grade, to **gone**. Failing a level brings back the aid tied to the failed grade for the retry.
+
+- **Asking costs as much as a wrong answer**, in the grade the aid helps with: counts for the first three, bets, or plays.
+- **"Always, then request"** means always for the first 20 hands of a try.
+- **An aid that comes back** is there like that too: always for 20 hands, then on request, until the level is passed. A failed count brings back the running count, a failed line for the true count or the decks left the true count, bets or raising the bet advice, and plays of any kind the play advice.
 
 | Level | Card values | Running count | True count | Bet advice | Play advice |
 |---|---|---|---|---|---|
@@ -50,7 +56,7 @@ This table is a draft built from the agreed three-step rule.
 ## Count checks
 
 - **How often (start):** after every hand in levels 2 to 4; every other hand in level 5; about 1 hand in 3 in level 6, 1 in 4 in levels 7 and 8, and 1 in 5 from level 9. There's always one at the shuffle from level 4 on.
-- **What's asked:** the running count. From level 6, sometimes the true count, and only when dividing by the decks left changes the answer. In levels 6 and 7 that's rare, so it's asked after every hand where it does, on top of the others. From level 7, about one check in three asks for the decks left instead.
+- **What's asked:** the running count. From level 6, sometimes the true count, and only when dividing by the decks left changes the answer. In levels 6 and 7 that's rare, so it's asked after every hand where it does, on top of the others. From level 8, about one check in three asks for the decks left instead. Level 7 teaches that, so there it's asked on top of the others, after half of the hands early or late in the shoe. In between, one deck and one and a half are both right, so the same answer every time would do.
 - **When:** between hands, never in the middle of a decision.
 - **Input:** a number strip to flick or tap on the phone, typed digits on desktop. It always starts at 0 and all aids are hidden while it's open.
 - **Wrong answers:** the cards since the player last had the count right replay one at a time with the count beside each, so they see where it slipped.
@@ -65,10 +71,25 @@ This table is a draft built from the agreed three-step rule.
 | 5 to 7 | 90% | 85% | 95% |
 | 8 to 10 | 95% | 95% | 98% |
 
+- **A count check that doesn't follow a bet,** after sitting out or on walking away, can only cost: a wrong answer counts, and a right one doesn't. Otherwise somebody could sit out a hand at one table after another and collect right answers.
 - **A right count** is exact for the running count. A true count within 1 is right through level 7, and exact by the game's rounding after that (draft).
-- **A right bet** at a bad count is the smallest bet. At a good count it's at least twice the smallest bet, with no upper limit. In level 5, a good count is a running count of +1 or more. From level 6, it's a true count of +2 or more.
+- **A right bet** at a bad count is the smallest bet. At a good count it's at least twice the smallest bet, with no upper limit. In level 5, a good count is a running count of +1 or more. From level 6, it's a true count of +2 or more. With less than twice the smallest bet left, a bet isn't graded: there's nothing to choose.
 - **A right play** follows the chart. From level 8 it follows the five count-based plays where they apply. Where a town's rules or the number of decks change the best play, either answer is right.
-- **The report card** shows the three grades, the hands that went wrong, and the chance of going broke betting that way.
+- **Insurance** is graded as a play.
+- **The report card** shows the three grades, the skill lines, the hands that went wrong, and the chance of going broke betting that way: with the money the player sat down with, over the least number of hands the level has.
+
+**Skill lines** come on top of the three grades, so that nobody passes without what the level teaches:
+
+| Skill line | Levels | What counts |
+|---|---|---|
+| Raising the bet at a good count | From 5 | Bets where only a raise was right |
+| The true count | From 6 | Count checks that ask for it, which is only where dividing matters |
+| The decks left, early in the shoe | 7 | Where one deck would be wrong |
+| The decks left, late in the shoe | 7 | Where one and a half would be wrong |
+| Plays where the count overrules the chart | From 8 | Count-based plays and insurance where the chart is wrong |
+| Count-based plays other than standing on 16 against a 10 | From 8 | The same without that one, and hitting 16 against a 10 below a true count of 0 |
+
+At least one has to have come up, and at least half of them have to be right. One that hasn't come up in 240 hands isn't needed any more. One the player asked for help with counts as not right. While an aid is there that goes away later in the level, its answers don't count either way. By the three grades alone, a player who never divides passes level 6 more than half the time. With these it's never, in 20,000 tries. Guessing sometimes works: about 1 try in 10 at levels 7 to 9. The last two are there because one habit could pass for the skill: saying the same number of decks every time, or always standing on 16. The finale has none.
 
 ## The math the lessons teach
 
@@ -153,8 +174,10 @@ Every lesson follows **why, show, try**, for people with very short attention sp
 - **At the table**, wins and losses are real and stay with the player.
 - **After a pass**, a montage covers weeks of play, and the grades set what it pays. A bare pass, with every grade exactly on its line, earns the step from this level's minimum cash to the next one's. Top grades, all at 100%, earn twice that. In between, it goes by how far each grade is from its pass mark to 100%, averaged over the grades that count at that level.
 - **A pass always reaches the next minimum.** If a bad night at the table leaves the player short of it, the montage makes up the difference.
-- **Going broke** brings a short scene and a small stake from Earl, added to what the player owes him. The player settles up with Earl at the end.
-- **Restarting** a level gives the player its minimum cash.
+- **The player starts with $200 of their own**, which stays in their pocket until level 3.
+- **Going broke** means having less than the smallest bet. It brings a short scene and a small stake from Earl, 40 smallest bets, added to what the player owes him. The level goes on from there. The player settles up with Earl at the end.
+- **Restarting** a level, or trying again after failing it, gives the player its minimum cash. Whatever they were short of is a loan from Earl too, so starting again never undoes a loss. Whoever has more keeps it.
+- **Matchsticks** aren't money. Everyone sits down with 200, a blackjack pays three on two, and a box that runs out is filled up for nothing.
 - **The Finale** opens with a montage that takes the player from $200,000 to $750,000. Everyone sits down with exactly $750,000, and anything they had above $200,000 is added to what they leave with. The last night is played live for the final $250,000. It can be retried freely, and needs the money and passing grades. It ends as soon as the money's there, and is graded on whatever was played, with no minimum (draft).
 - **How to bet on the last night** (draft): Earl tells the player not to stop at 8. At a true count of +5 or higher, bet 16 times the smallest bet. It's advice in a scene, not an aid, and any right bet still counts as right.
 
@@ -177,7 +200,7 @@ How suspicious the casino is. It starts in level 7, and can be turned off in set
 
 - **It never touches the grades**, and it knows nothing about the count. It sees what anybody in the room could: the bets, the chips, the hands sat out, the shuffles.
 - **How it shows:** the pit boss glances over, walks closer, stands at the table, then picks up the phone. They're in a picture of their own beside the table, with a line of words that says the same. There's no number or meter.
-- **What it does:** from the third stage the dealer shuffles early, after half as many cards as usual. On the phone the pit boss needs three hands to say it all, or two the second time. After that the player is thrown out for the session and keeps their cash. When they come back, they're remembered.
+- **What it does:** from the third stage the dealer shuffles early, after half as many cards as usual. On the phone the pit boss needs three hands to say it all, or two the second time. After that the player is thrown out for the session and keeps their cash. When they come back, they're remembered, but half of the times they left in a hurry are forgiven.
 - **They take one step in a hand at the most**, so every stage can be seen, and there's always a moment to do something.
 
 | What raises it | How much |
@@ -261,7 +284,7 @@ These are two layouts over one table. Neither is a resized copy of the other. Ho
 
 ## Always true
 
-- English only. No ads, tracking, accounts, server or real money. Progress saves in the browser.
+- English only. No ads, tracking, accounts, server or real money. Progress saves in the browser, after everything that happens, and the player's name never leaves it.
 - Color is never the only signal, and there's a reduce-motion setting.
 - Works with a keyboard alone on desktop.
 - The About page says what the game is, and where to get help with gambling.

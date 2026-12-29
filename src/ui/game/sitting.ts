@@ -1,11 +1,12 @@
 import { bestBet, mostToBet, type BetTable } from '../../counting/bets.ts';
-import { follow, newCount } from '../../counting/count.ts';
+import { follow, newCount, type Count } from '../../counting/count.ts';
 import { gradeBet, gradeInsurance, gradePlay } from '../../counting/grade.ts';
 import { bestPlay } from '../../counting/strategy.ts';
 import { cardsLeft, trueCount } from '../../counting/true-count.ts';
 import { act } from '../../engine/act.ts';
 import type { Card } from '../../engine/card.ts';
 import type { Play, TableEvent } from '../../engine/events.ts';
+import { look, type TableView } from '../../engine/look.ts';
 import { insuranceCost, type Cents } from '../../engine/money.ts';
 import type { Rules } from '../../engine/rules.ts';
 import type { RandomSource } from '../../engine/shuffle.ts';
@@ -58,6 +59,7 @@ import {
   followChecks,
   newChecks,
   questionAfterHand,
+  questionBeforeLeaving,
   stripFor,
   type BetweenHands,
   type CheckRules,
@@ -67,10 +69,12 @@ import {
   type Strip,
   type Verdict,
 } from '../../progress/count-check.ts';
-import type { Note } from '../../progress/note.ts';
+import type { Money } from '../../progress/levels.ts';
+import { countForBets, type Aided, type Note } from '../../progress/note.ts';
 import type { Listener } from '../../table/playback.ts';
-import { nothingShown, show } from '../../table/shown.ts';
-import { signed } from '../../table/words.ts';
+import { describe } from '../../table/describe.ts';
+import { show, shownFrom, type Shown } from '../../table/shown.ts';
+import { amountText, signed } from '../../table/words.ts';
 import {
   CHATTER,
   endingText,
@@ -82,6 +86,7 @@ import {
   type NotNow,
 } from './pit-words.ts';
 import { Announcer, yourHand } from './spoken.ts';
+import { newsText } from './wording.ts';
 
 /** The player sits in the middle, and the seats beside it fill first. */
 export const PLAYER = 2;
@@ -95,14 +100,28 @@ export const PLAYS = ['hit', 'stand', 'double', 'split'] as const satisfies read
 
 /** Whatever shows the events: the table on the page, or a stand-in for it in a test. */
 export interface Stage {
+  /** A table that's already in progress, with nothing moving. */
+  showNow(view: TableView): void;
   play(events: readonly TableEvent[]): void;
   skip(): void;
   listen(listener: Listener): () => void;
 }
 
+/** What a table has to know about the level that's played at it. */
+export interface InLevel {
+  /** The aids there are for the next hand. Asked before every one, because some go away halfway. */
+  aids: () => Aids;
+  /** Whether enough has been graded. Asked before every shuffle, once the count has been given. */
+  isOver: () => boolean;
+}
+
 export interface SittingOptions {
   rules: Rules;
   smallestBet: Cents;
+  /** What's played for. Dollars if left out. */
+  money?: Money;
+  /** Without one, the player stays for as long as they like, and leaves without a last question. */
+  level?: InLevel;
   /** What the player sits down with, and gets again after losing it all. */
   cash: Cents;
   /** What they bring from the table before this one, instead of that. */
@@ -126,8 +145,70 @@ export interface SittingOptions {
   remembered?: Heat;
   /** Picks what the stranger who comes with a drink says, and nothing else. */
   chatter: RandomSource;
+  /** Hands until the next count check, from the table before this one. */
+  handsToGo?: number | null;
+  /** Carries on with this table, exactly where it was. */
+  saved?: SavedSitting;
   /** Hears everything a report card needs, in order. */
   onNote?: (note: Note) => void;
+  /** The player has seen the dealer shuffle, so the last shoe is over. */
+  onShuffled?: () => void;
+  /** Now is a moment to save: whatever just happened has happened altogether. */
+  onKeep?: (saved: SavedSitting) => void;
+}
+
+/**
+ * Everything about a sitting that can't be worked out again. It's plain data. The table is ahead of
+ * the screen, so what the player has seen is kept as the table was when everything had last been
+ * shown, with all that has happened since and how much of that they've seen.
+ */
+export interface SavedSitting {
+  table: Table;
+  before: TableView;
+  since: TableEvent[];
+  seen: number;
+  count: Count;
+  checks: Checks;
+  help: Help;
+  asked: Aid[];
+  nowOnRequest: readonly Aid[];
+  step: Step;
+  lastBet: Cents;
+  roundFrom: number;
+  handOver: boolean;
+  toldToShuffle: boolean;
+  shufflesEarly: boolean;
+  inHand: boolean;
+  leaving: Ending['how'] | null;
+  check: {
+    question: Question;
+    aided: Aided;
+    extra: boolean;
+    verdict: Verdict | null;
+  } | null;
+  heat: Heat;
+  pit: Pit;
+  chatter: string | null;
+  unsaid: string[];
+  won: Cents;
+  broughtIn: Cents;
+  over: Ending | null;
+}
+
+/**
+ * What the player would have if they got up from here. A bet on a hand that's being played stays on
+ * the table, and one that hasn't been dealt yet comes back.
+ */
+export function cashAt({ over, table }: Pick<SavedSitting, 'over' | 'table'>): Cents {
+  if (over) return over.cash;
+  const { cash, hands } = table.seats[PLAYER]!;
+  return cash + (table.step === 'bets' ? (hands[0]?.bet ?? 0) : 0);
+}
+
+/** What to say about the pit: what just happened, and whether the pit boss moved. */
+interface Pit {
+  happened: Happened | null;
+  moved: 'closer' | 'back' | null;
 }
 
 /** What the player can do right now. With `'watch'`, that's nothing until the cards have landed. */
@@ -157,7 +238,11 @@ export interface View {
     play: PlayAdvice | 'by the chart' | null;
     insurance: InsuranceAdvice | null;
   };
+  /** Which aids there are, whether or not they're showing. */
+  settings: Aids;
   canAskFor: readonly Aid[];
+  /** Aids that were always there until the last hand, and have to be asked for from this one on. */
+  nowOnRequest: readonly Aid[];
   check: { question: Question; strip: Strip; verdict: Verdict | null } | null;
   /** The pit boss, and what the player can do about them. Null when nobody's watching. */
   heat: {
@@ -189,14 +274,17 @@ export class Sitting {
   readonly #options: SittingOptions;
   readonly #stage: Stage;
   readonly #table: Table;
-  readonly #announcer = new Announcer(PLAYER);
+  readonly #announcer: Announcer;
   readonly #listeners = new Set<() => void>();
   /** These three follow what's shown, and so they're behind the table while cards are moving. */
-  readonly #count = newCount();
-  readonly #shown = nothingShown();
-  #checks: Checks;
+  readonly #count: Count;
+  readonly #shown: Shown;
+  readonly #checks: Checks;
   #checkRules: CheckRules | null;
   readonly #help: Help;
+  /** What was asked for since the last hand was over, whether or not it's still there. */
+  #asked: Aid[] = [];
+  #nowOnRequest: readonly Aid[] = [];
   #step: Step = 'watch';
   #lastBet: Cents = 0;
   /** How many cards had been counted when this round started. */
@@ -209,14 +297,14 @@ export class Sitting {
   #shufflesEarly = false;
   /** A hand has been bet on, or sat out, and isn't over yet. */
   #inHand = false;
-  #check: { question: Question; strip: Strip; now: BetweenHands; verdict: Verdict | null } | null =
-    null;
+  /** The player is leaving, as soon as they've given the count. */
+  #leaving: Ending['how'] | null = null;
+  #check: SavedSitting['check'] = null;
   #says = { number: 0, words: '' };
   /** Kept while nobody's watching, so that switching it off and on again is no way to cool down. */
   readonly #heat: Heat;
   #watched: boolean;
-  /** What to say about the pit: what just happened, and whether the pit boss moved. */
-  #pit: { happened: Happened | null; moved: 'closer' | 'back' | null };
+  #pit: Pit;
   #chatter: string | null = null;
   /** What a screen reader hears from the pit, as long as it may not have been said yet. */
   #fromThePit: string[] = [];
@@ -227,25 +315,75 @@ export class Sitting {
   /** What they sat down with, and anything they took after losing it. */
   #broughtIn: Cents;
   #over: Ending | null = null;
+  /** The table when everything had last been shown, what has happened since, and how much of it is seen. */
+  #before: TableView;
+  #since: TableEvent[] = [];
+  #seen = 0;
+  /** How many changes are being made at the moment, one inside the other. */
+  #changing = 0;
   #view: View;
 
   constructor(options: SittingOptions, stage: Stage) {
-    const { rules, smallestBet, brings, cash, others, aids, checks, random } = options;
+    const { rules, smallestBet, brings, cash, aids, checks, random, saved, handsToGo } = options;
     this.#options = options;
     this.#stage = stage;
-    this.#table = openTable(rules, smallestBet);
-    this.#help = newHelp(aids);
-    this.#checkRules = checks;
-    this.#checks = checks ? newChecks(checks, random) : { handsToGo: 1, settled: 0 };
-    this.#broughtIn = brings ?? cash;
+    this.#announcer = new Announcer(PLAYER, options.money);
     this.#watched = options.heat;
+    this.#checkRules = checks;
+    if (saved) {
+      // A copy, because everything in it is going to change.
+      const kept = structuredClone(saved);
+      this.#table = kept.table;
+      this.#before = kept.before;
+      this.#since = kept.since;
+      this.#seen = kept.seen;
+      this.#shown = shownFrom(kept.before);
+      for (const event of kept.since.slice(0, kept.seen)) show(this.#shown, event);
+      this.#count = kept.count;
+      this.#checks = kept.checks;
+      this.#help = kept.help;
+      this.#asked = kept.asked;
+      this.#nowOnRequest = kept.nowOnRequest;
+      this.#step = kept.step;
+      this.#lastBet = kept.lastBet;
+      this.#roundFrom = kept.roundFrom;
+      this.#handOver = kept.handOver;
+      this.#toldToShuffle = kept.toldToShuffle;
+      this.#shufflesEarly = kept.shufflesEarly;
+      this.#inHand = kept.inHand;
+      this.#leaving = kept.leaving;
+      this.#check = kept.check;
+      this.#heat = kept.heat;
+      this.#pit = kept.pit;
+      this.#chatter = kept.chatter;
+      this.#unsaid = kept.unsaid;
+      this.#won = kept.won;
+      this.#broughtIn = kept.broughtIn;
+      this.#over = kept.over;
+      this.#view = this.#look();
+      this.#comeBack();
+      return;
+    }
+    this.#table = openTable(rules, smallestBet);
+    this.#before = look(this.#table);
+    this.#shown = shownFrom(this.#before);
+    this.#count = newCount();
+    this.#help = newHelp(aids);
+    this.#checks = checks ? newChecks(checks, random) : { handsToGo: 1, settled: 0, askedAt: 0 };
+    if (handsToGo) this.#checks.handsToGo = handsToGo;
+    this.#broughtIn = brings ?? cash;
     // A copy, because the last table still has the other one.
     this.#heat = { ...(options.remembered ?? newHeat()) };
     this.#pit = { happened: this.#heat.reason, moved: this.#heat.reason && 'closer' };
     this.#view = this.#look();
-    stage.listen({
-      shown: (event) => this.#landed(event),
-      caughtUp: () => this.#caughtUp(),
+    this.#listen();
+    this.#atOnce(() => this.#sitDown());
+  }
+
+  #listen(): void {
+    this.#stage.listen({
+      shown: (event) => this.#atOnce(() => this.#landed(event)),
+      caughtUp: () => this.#atOnce(() => this.#caughtUp()),
       // How the hand came out is said before the cards are gone, and before the count is asked for.
       started: ({ type }) => {
         if (type !== 'round-over') return;
@@ -258,7 +396,10 @@ export class Sitting {
         this.#publish();
       },
     });
+  }
 
+  #sitDown(): void {
+    const { smallestBet, others } = this.#options;
     if (this.#watched && stageOf(this.#heat) !== 'elsewhere') this.#hearFromThePit(this.#pitText());
     const events: TableEvent[] = [];
     this.#act({ type: 'sit', seat: PLAYER, cash: this.#broughtIn }, events);
@@ -266,9 +407,113 @@ export class Sitting {
       this.#act({ type: 'sit', seat, cash: smallestBet * OTHERS_CASH }, events);
     }
     this.#shuffle(events);
-    stage.play(events);
+    this.#show(events);
     // The player walks up to a table that's ready.
-    stage.skip();
+    this.#stage.skip();
+  }
+
+  /** Shows the table as the player left it, and carries on with whatever they haven't seen. */
+  #comeBack(): void {
+    this.#stage.showNow(this.#before);
+    this.#stage.play(this.#since.slice(0, this.#seen));
+    this.#stage.skip();
+    // Only now, because all of that has been counted already.
+    this.#listen();
+    this.#stage.play(this.#since.slice(this.#seen));
+    this.#say(...this.#whereThingsStand());
+    if (this.#seen === this.#since.length && this.#step === 'watch') {
+      this.#atOnce(() => this.#caughtUp());
+    } else this.#publish();
+  }
+
+  /** For somebody who comes back and can't see it. */
+  #whereThingsStand(): string[] {
+    const aids = AIDS.map((aid) => this.#aidInWords(aid));
+    // Whatever landed since they were last told is on the table, or it's been cleared away.
+    const cards = this.#shown.dealer.length > 0;
+    const onTheTable = cards ? describe(this.#shown).map((line) => `${line}.`) : [];
+    switch (this.#step) {
+      case 'bet':
+        return ['Place your bet.', ...aids];
+      case 'broke':
+        return ['You are out of chips.', ...aids];
+      case 'insurance':
+        return [...onTheTable, yourHand(this.#shown), 'Insurance?', ...aids];
+      case 'play':
+        return [...onTheTable, yourHand(this.#shown), 'Your turn.', ...aids];
+      case 'over':
+        return endingText(this.#options.boss, this.#over!, this.#options.money);
+      case 'watch':
+        return onTheTable;
+      case 'check':
+        return [];
+    }
+  }
+
+  /** Everything that's needed to carry on later from exactly here. */
+  get saved(): SavedSitting {
+    return {
+      table: this.#table,
+      before: this.#before,
+      since: this.#since,
+      seen: this.#seen,
+      count: this.#count,
+      checks: this.#checks,
+      help: this.#help,
+      asked: this.#asked,
+      nowOnRequest: this.#nowOnRequest,
+      step: this.#step,
+      lastBet: this.#lastBet,
+      roundFrom: this.#roundFrom,
+      handOver: this.#handOver,
+      toldToShuffle: this.#toldToShuffle,
+      shufflesEarly: this.#shufflesEarly,
+      inHand: this.#inHand,
+      leaving: this.#leaving,
+      check: this.#check,
+      heat: this.#heat,
+      pit: this.#pit,
+      chatter: this.#chatter,
+      unsaid: this.#unsaid,
+      won: this.#won,
+      broughtIn: this.#broughtIn,
+      over: this.#over,
+    };
+  }
+
+  /** What the player would have if they got up right now. */
+  get cashInHand(): Cents {
+    return cashAt(this.saved);
+  }
+
+  /** Whether the player left before the shoe was over. */
+  get midShoe(): boolean {
+    return this.#over !== null && this.#over.how !== 'done' && !this.#table.shuffleDue;
+  }
+
+  /** How many more hands until the count is asked for, for the next table. */
+  get handsToGo(): number {
+    return this.#checks.handsToGo;
+  }
+
+  /**
+   * One change after another that belong together. Halfway through them the table, the count and
+   * the report card don't fit each other, so nothing is saved until they do.
+   */
+  #atOnce(change: () => void): void {
+    this.#changing += 1;
+    try {
+      change();
+    } finally {
+      this.#changing -= 1;
+    }
+    if (this.#changing === 0) this.#options.onKeep?.(this.saved);
+  }
+
+  /** Has the screen show what just happened, and remembers it until it has. */
+  #show(events: readonly TableEvent[]): void {
+    this.#since.push(...events);
+    this.#stage.play(events);
   }
 
   get view(): View {
@@ -292,23 +537,31 @@ export class Sitting {
   addChip(chip: Cents): void {
     if (this.#step !== 'bet') return;
     const wish = Math.max(this.#table.smallestBet, this.#bet + chip);
-    this.#placeBet(Math.min(wish, this.#most));
+    this.#atOnce(() => this.#placeBet(Math.min(wish, this.#most)));
   }
 
   betTheSame(): void {
-    if (this.#lastBet > 0) this.#placeBet(Math.min(this.#lastBet, this.#most));
+    if (this.#lastBet === 0) return;
+    this.#atOnce(() => this.#placeBet(Math.min(this.#lastBet, this.#most)));
   }
 
   clearBet(): void {
-    this.#placeBet(0);
+    this.#atOnce(() => this.#placeBet(0));
   }
 
   deal(): void {
+    if (this.#step !== 'bet' || this.#bet === 0) return;
+    this.#atOnce(() => this.#deal());
+  }
+
+  #deal(): void {
     const bet = this.#bet;
-    if (this.#step !== 'bet' || bet === 0) return;
     const { judging, betTable } = this.#options;
     const now = { running: this.#count.running, marks: judging.marks };
-    this.#note({ type: 'bet', grade: gradeBet(this.#table, PLAYER, bet, now, betTable) });
+    const grade = gradeBet(this.#table, PLAYER, bet, now, betTable);
+    const count = countForBets(this.#table, now.running, betTable);
+    const canRaise = this.#most >= 2 * this.smallestBet;
+    this.#note({ type: 'bet', grade, count, canRaise, aided: this.#aided('bet advice') });
     this.#noticeBet(bet);
     this.#lastBet = bet;
     // Only chips can still be on their way here.
@@ -320,59 +573,83 @@ export class Sitting {
     const action: Action = { type: 'insure', seat: PLAYER, take };
     if (this.#step !== 'insurance' || whyNot(this.#table, action)) return;
     const grade = gradeInsurance(this.#table, take, this.#countForPlays());
-    this.#note({ type: 'insurance', grade });
-    this.#move(action);
+    this.#atOnce(() => {
+      this.#note({ type: 'insurance', grade, aided: this.#aided('play advice') });
+      this.#move(action);
+    });
   }
 
   play(play: Play): void {
     const action: Action = { type: play, seat: PLAYER };
     if (this.#step !== 'play' || whyNot(this.#table, action)) return;
-    this.#note({ type: 'play', grade: gradePlay(this.#table, play, this.#countForPlays()) });
-    this.#move(action);
+    const grade = gradePlay(this.#table, play, this.#countForPlays());
+    this.#atOnce(() => {
+      this.#note({ type: 'play', grade, aided: this.#aided('play advice') });
+      this.#move(action);
+    });
   }
 
   /** Shows an aid until the player's next move. */
   askFor(aid: Aid): void {
     if (!this.#view.canAskFor.includes(aid) || !askFor(this.#help, aid, this.#checking)) return;
-    this.#note({ type: 'aid-asked-for', aid });
-    this.#view = this.#look();
-    this.#say(this.#aidInWords(aid));
-    this.#publish();
+    this.#atOnce(() => {
+      this.#asked.push(aid);
+      this.#note({ type: 'aid-asked-for', aid });
+      this.#view = this.#look();
+      this.#say(this.#aidInWords(aid));
+      this.#publish();
+    });
   }
 
   /** The player's answer to a count check. */
   answer(answer: number): void {
     const check = this.#check;
     if (!check || check.verdict) return;
-    check.verdict = answerCheck(this.#checks, check.question, answer, check.now);
-    const { question, grade } = check.verdict;
-    this.#note({ type: 'count-check', question, grade });
-    this.#publish();
+    this.#atOnce(() => {
+      check.verdict = answerCheck(this.#checks, check.question, answer, this.#betweenHands);
+      const { question, grade, rightAnswers } = check.verdict;
+      const { aided, extra } = check;
+      this.#note({ type: 'count-check', question, grade, rightAnswers, extra, aided });
+      this.#publish();
+    });
   }
 
   /** The player has seen how a count check came out. */
   carryOn(): void {
     if (!this.#check?.verdict) return;
-    this.#check = null;
-    this.#nextHand();
+    const leaving = this.#leaving;
+    this.#atOnce(() => {
+      this.#check = null;
+      this.#leaving = null;
+      if (leaving) this.#leave(leaving);
+      else this.#nextHand();
+    });
   }
 
   /** More chips, for a player who has none left. */
   buyIn(): void {
     if (this.#step !== 'broke') return;
-    this.#pay(this.#options.cash);
-    this.#broughtIn += this.#options.cash;
-    this.#step = 'bet';
-    this.#publish();
+    const { cash } = this.#options;
+    this.#atOnce(() => {
+      this.#note({ type: 'bought-in', cash });
+      this.#pay(cash);
+      this.#broughtIn += cash;
+      this.#step = 'bet';
+      this.#publish();
+    });
   }
 
   /** Does something about the pit boss. */
   pull(lever: Lever): void {
     if (this.#view.heat?.levers[lever] !== null) return;
+    this.#atOnce(() => this.#pull(lever));
+  }
+
+  #pull(lever: Lever): void {
     const heat = this.#heat;
     switch (lever) {
       case 'walk away':
-        this.#leave('walked');
+        this.#getUp('walked');
         return;
       case 'sit out':
         this.#placeBet(0);
@@ -400,13 +677,15 @@ export class Sitting {
 
   /** Takes effect at once. */
   setHeat(watched: boolean): void {
-    this.#watched = watched;
-    // How suspicious they are stays, but what they saw last is over.
-    this.#pit = { happened: null, moved: null };
-    this.#chatter = null;
-    if (!watched) this.#announcer.forget(this.#fromThePit);
-    this.#fromThePit = [];
-    this.#publish();
+    this.#atOnce(() => {
+      this.#watched = watched;
+      // How suspicious they are stays, but what they saw last is over.
+      this.#pit = { happened: null, moved: null };
+      this.#chatter = null;
+      if (!watched) this.#announcer.forget(this.#fromThePit);
+      this.#fromThePit = [];
+      this.#publish();
+    });
   }
 
   setAids(aids: Aids): void {
@@ -436,7 +715,7 @@ export class Sitting {
   #pay(change: Cents): void {
     const events: TableEvent[] = [];
     this.#act({ type: 'change-cash', seat: PLAYER, change }, events);
-    this.#stage.play(events);
+    this.#show(events);
     this.#stage.skip();
   }
 
@@ -521,7 +800,7 @@ export class Sitting {
     const won = cash - this.#broughtIn;
     this.#over = { how, cash, won, reason, hurry: hurry(this.#heat) };
     this.#step = 'over';
-    this.#say(...endingText(this.#options.boss, this.#over));
+    this.#say(...endingText(this.#options.boss, this.#over, this.#options.money));
     this.#publish();
   }
 
@@ -531,7 +810,7 @@ export class Sitting {
     this.#stage.skip();
     const events: TableEvent[] = [];
     this.#act({ type: 'bet', seat: PLAYER, bet }, events);
-    this.#stage.play(events);
+    this.#show(events);
     this.#publish();
   }
 
@@ -548,7 +827,7 @@ export class Sitting {
         this.#act({ type: 'insure', seat: table.turn!.seat, take: false }, events);
       } else this.#act({ type: bestPlay(table, null), seat: table.turn!.seat }, events);
     }
-    this.#stage.play(events);
+    this.#show(events);
     this.#publish();
   }
 
@@ -558,6 +837,12 @@ export class Sitting {
 
   /** One more thing is on the screen now. Everything that's counted, shown or said starts here. */
   #landed(event: TableEvent): void {
+    this.#seen += 1;
+    if (this.#seen === this.#since.length) {
+      this.#before = look(this.#table);
+      this.#since = [];
+      this.#seen = 0;
+    }
     show(this.#shown, event);
     follow(this.#count, this.#inOrder(event));
     followChecks(this.#checks, event);
@@ -568,6 +853,7 @@ export class Sitting {
     if (event.type === 'shuffled') {
       if (!this.#shufflesEarly) noticeShuffle(this.#heat);
       this.#shufflesEarly = false;
+      this.#options.onShuffled?.();
     }
     this.#talk(event);
     if (event.type === 'round-over') this.#handOver = true;
@@ -622,7 +908,7 @@ export class Sitting {
     this.#chatter = null;
     this.#react(null, () => noticeHand(heat, this.#won / this.smallestBet));
     if (heat.out) {
-      this.#leave('thrown out');
+      this.#getUp('thrown out');
       return true;
     }
     if (!shufflesEarly(heat, this.#table)) return false;
@@ -631,7 +917,7 @@ export class Sitting {
     this.#hearFromThePit(shuffleText(this.#options.boss));
     const events: TableEvent[] = [];
     this.#act({ type: 'call-shuffle' }, events);
-    this.#stage.play(events);
+    this.#show(events);
     // Everything goes on once that's on the screen.
     this.#toldToShuffle = true;
     this.#shufflesEarly = true;
@@ -640,21 +926,46 @@ export class Sitting {
   }
 
   #afterHand(): void {
-    const { judging, random, rules } = this.#options;
-    const now: BetweenHands = {
+    const { random } = this.#options;
+    const now = this.#betweenHands;
+    const question =
+      this.#checkRules && questionAfterHand(this.#checks, this.#checkRules, now, random);
+    if (question) this.#ask(question);
+    else this.#nextHand();
+  }
+
+  get #betweenHands(): BetweenHands {
+    return {
       count: this.#count,
       cards: cardsLeft(this.#table),
       shuffleDue: this.#table.shuffleDue,
-      judging,
+      judging: this.#options.judging,
     };
-    const question =
-      this.#checkRules && questionAfterHand(this.#checks, this.#checkRules, now, random);
+  }
+
+  /**
+   * The player leaves this table, or has to. In a level they give the count first, as they would
+   * before a shuffle, so that nobody gets out of it by leaving.
+   */
+  #getUp(how: Ending['how']): void {
+    const { level, random } = this.#options;
+    let question: Question | null = null;
+    if (level && this.#checkRules) {
+      question = questionBeforeLeaving(this.#checks, this.#checkRules, this.#betweenHands, random);
+    }
     if (!question) {
-      this.#nextHand();
+      this.#leave(how);
       return;
     }
+    this.#leaving = how;
+    this.#ask(question);
+  }
+
+  #ask(question: Question): void {
+    const aided = question === 'decks left' ? 'no' : this.#aided(question, this.#asked);
+    const extra = this.#leaving === 'walked' || this.#heat.resting;
     putAway(this.#help);
-    this.#check = { question, strip: stripFor(question, rules.decks), now, verdict: null };
+    this.#check = { question, aided, extra, verdict: null };
     this.#step = 'check';
     // The last thing that was said has to go: it has the last cards in it, and maybe the count.
     this.#says = { number: this.#says.number + 1, words: '' };
@@ -667,9 +978,13 @@ export class Sitting {
       this.#openBets();
       return;
     }
+    if (this.#options.level?.isOver()) {
+      this.#leave('done');
+      return;
+    }
     const events: TableEvent[] = [];
     this.#shuffle(events);
-    this.#stage.play(events);
+    this.#show(events);
     this.#publish();
   }
 
@@ -677,6 +992,8 @@ export class Sitting {
     const table = this.#table;
     const { smallestBet } = table;
     const events: TableEvent[] = [];
+    this.#asked = [];
+    this.#changeAids();
     for (const seat of OTHER_SEATS) {
       const other = table.seats[seat];
       if (!other) continue;
@@ -685,14 +1002,39 @@ export class Sitting {
       }
       this.#act({ type: 'bet', seat, bet: smallestBet * OTHERS_BET[seat]! }, events);
     }
-    this.#step = this.#most < smallestBet ? 'broke' : 'bet';
+    const broke = this.#most < smallestBet;
+    // Nobody has to borrow for a level that's long enough already.
+    if (broke && this.#options.level?.isOver()) {
+      this.#show(events);
+      this.#getUp('done');
+      return;
+    }
+    this.#step = broke ? 'broke' : 'bet';
     this.#view = this.#look();
     this.#say(
+      newsText(this.#view) ?? '',
       this.#step === 'broke' ? 'You are out of chips.' : 'Place your bet.',
       ...AIDS.map((aid) => this.#aidInWords(aid)),
     );
-    if (events.length > 0) this.#stage.play(events);
+    if (events.length > 0) this.#show(events);
     this.#publish();
+  }
+
+  /** In a level, an aid can go from always there to on request between two hands. */
+  #changeAids(): void {
+    const { level } = this.#options;
+    if (!level) return;
+    const [before, now] = [this.#help.aids, level.aids()];
+    this.#help.aids = now;
+    this.#nowOnRequest = AIDS.filter(
+      (aid) => before[aid] === 'always' && now[aid] === 'on request',
+    );
+  }
+
+  /** Whether an aid is on the table while the player answers what it's about. */
+  #aided(aid: Aid, asked: readonly Aid[] = this.#help.asked): Aided {
+    if (this.#help.aids[aid] === 'always') return 'always there';
+    return asked.includes(aid) ? 'asked for' : 'no';
   }
 
   #shuffle(events: TableEvent[]): void {
@@ -733,7 +1075,7 @@ export class Sitting {
       case 'true count':
         return aids.trueCount === null ? '' : `True count ${signed(aids.trueCount)}.`;
       case 'bet advice':
-        return aids.bet === null ? '' : `Advice: bet $${aids.bet / 100}.`;
+        return aids.bet === null ? '' : `Advice: bet ${amountText(aids.bet, this.#options.money)}.`;
       case 'play advice':
         if (aids.insurance) return `Advice: ${aids.insurance.best ? 'insure' : 'no insurance'}.`;
         if (aids.play === 'by the chart') return 'Advice: go by the chart.';
@@ -831,12 +1173,14 @@ export class Sitting {
             : null,
         insurance: advice && insuring ? adviseOnInsurance(table, running, playsBy, judging) : null,
       },
+      settings: this.#help.aids,
       canAskFor: AIDS.filter(
         (aid) => (inPlay[aid] ?? true) && canAskFor(this.#help, aid, this.#checking),
       ),
+      nowOnRequest: betting ? this.#nowOnRequest : [],
       check: this.#check && {
         question: this.#check.question,
-        strip: this.#check.strip,
+        strip: stripFor(this.#check.question, table.rules.decks),
         verdict: this.#check.verdict,
       },
       heat: this.#watched && step !== 'over' ? this.#pitView() : null,

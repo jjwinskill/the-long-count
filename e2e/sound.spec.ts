@@ -111,12 +111,22 @@ async function press(page: Page, target: Locator): Promise<void> {
   else await target.click();
 }
 
+/** Presses a button that has just turned up. A press right away doesn't count, on purpose. */
+async function pressSoon(page: Page, name: string): Promise<void> {
+  await expect(button(page, name)).toBeVisible();
+  await page.waitForTimeout(500);
+  await press(page, button(page, name));
+}
+
 /** The first tap, on a chip. The small sounds are all there once the room is heard, because it waits for them. */
 async function wakeUp(page: Page): Promise<void> {
   await press(page, button(page, /^Add \$25/));
   await expect.poll(() => heard(page)).toContainEqual(expect.stringMatching(/^room/));
   // The chip from this very tap may still be in the air.
   await expect(page.getByRole('list', { name: 'On the table' })).toContainText('$25');
+  // Two of the same sound at nearly the same moment are heard as one, and a test is quicker than a
+  // player.
+  await page.waitForTimeout(200);
 }
 
 /** One player who stands on 19, and a dealer who turns over 16, draws a ten and busts. */
@@ -170,7 +180,9 @@ test('a card slides and then snaps, chips land, and the dealer sweeps up', async
 test('a tip is a chip like any other, and the next table brings its sound along', async ({
   page,
 }) => {
-  await open(page, A_HAND);
+  // The chosen cards are only for the first table. At the next one a blackjack would end the hand
+  // right away, and that sounds different.
+  await open(page, `${A_HAND}&seed=1`);
   await wakeUp(page);
   const before = (await atTheTable(page)).length;
   const since = async () => (await atTheTable(page)).slice(before);
@@ -192,6 +204,52 @@ test('a tip is a chip like any other, and the next table brings its sound along'
   // It's the same room, so that has just gone on.
   expect((await heard(page)).filter((file) => file.startsWith('room'))).toEqual(['room-club']);
   expect(await audio(page)).toBe('running');
+});
+
+test('every level has the sound of the room it’s played in, on its page and at its table', async ({
+  page,
+}) => {
+  const rooms = { 1: 'room-kitchen', 3: 'room-club', 6: 'room-reno', 9: 'room-casino' };
+  for (const [level, room] of Object.entries(rooms)) {
+    await open(page, `?story=${level}&seed=1`);
+    // The first tap is on the way to the table, so its page has the sound first.
+    await pressSoon(page, 'Sit down');
+    await expect(button(page, 'Deal')).toBeVisible();
+    await press(page, page.getByRole('button', { name: /^Add / }).first());
+    await expect.poll(() => heard(page)).toContain(room);
+    await page.waitForTimeout(300);
+    const all = (await heard(page)).filter((file) => file.startsWith('room'));
+    expect([level, ...new Set(all)]).toEqual([level, room]);
+  }
+});
+
+test('the title, the name and the question before starting over have the sound of the kitchen', async ({
+  page,
+}) => {
+  const rooms = async () => new Set((await heard(page)).filter((file) => file.startsWith('room')));
+  await open(page, '?story');
+  await expect(button(page, 'Pull up a chair')).toBeVisible();
+  await page.waitForTimeout(500);
+  // The first tap is on the title itself, so it's the title that begins the sound.
+  await page.getByRole('main').click({ position: { x: 300, y: 60 } });
+  await expect.poll(rooms).toEqual(new Set(['room-kitchen']));
+  await press(page, button(page, 'Pull up a chair'));
+  await page.getByRole('textbox').fill('Sam');
+  await press(page, button(page, 'That’s me'));
+  await expect(button(page, 'Sit down')).toBeVisible();
+  // A scene brings the sound of its own place, and not of the level's.
+  await page.goto('?story=6&before=opening');
+  await expect(page.locator('.scene-line')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.getByRole('main').click({ position: { x: 300, y: 150 } });
+  await expect.poll(rooms).toEqual(new Set(['room-kitchen']));
+  // Now there's a game to ask about.
+  await page.goto('?story');
+  await pressSoon(page, 'Start over');
+  await expect(button(page, 'Keep my game')).toBeVisible();
+  await expect.poll(rooms).toEqual(new Set(['room-kitchen']));
+  await page.waitForTimeout(500);
+  expect(await rooms()).toEqual(new Set(['room-kitchen']));
 });
 
 test('mute is one tap away, takes effect at once, and is remembered', async ({ page }, info) => {
@@ -467,7 +525,8 @@ test('each place in a scene brings its own room and music, and the last one goes
       // A new line takes no press for a moment, so press until it does.
       await expect(async () => {
         const replies = page.getByRole('group', { name: 'What do you say?' });
-        if (await replies.isVisible()) await replies.getByRole('button').first().click();
+        if (await replies.isVisible())
+          await replies.getByRole('button').first().click({ timeout: 1_000 });
         else await button(page, /^Next/).click();
         expect(at()).not.toBe(now);
       }).toPass();

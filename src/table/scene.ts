@@ -1,6 +1,7 @@
 import type { Card } from '../engine/card.ts';
 import type { Cents } from '../engine/money.ts';
 import type { Rules } from '../engine/rules.ts';
+import type { Money } from '../progress/levels.ts';
 import { corners, type Box, type Point } from './geometry.ts';
 import { placeDealer, placeSeat, type Layout, type TagPlace } from './layout.ts';
 import type { Shown, ShownCard, ShownHand } from './shown.ts';
@@ -67,6 +68,7 @@ export function sceneOf(
   layout: Layout,
   decks: Rules['decks'],
   cardValues = false,
+  playedFor: Money = 'dollars',
 ): Scene {
   const scene = new Map<string, Thing>();
   const add = (key: string, look: Look, at: Point & Partial<Thing>, size: number, z: number) => {
@@ -142,7 +144,7 @@ export function sceneOf(
         );
       });
       label(`total-${hand.key}`, handText(hand), toneOf(hand, itsTurn), total);
-      label(`money-${hand.key}`, betText(hand, roomy), 'money', money);
+      label(`money-${hand.key}`, betText(hand, roomy, playedFor), 'money', money);
       if (itsTurn && cards.length > 0) {
         const { middle, w, h, angle } = around(cards);
         add('light', { type: 'light', h }, { ...middle, angle }, w, 10);
@@ -153,7 +155,8 @@ export function sceneOf(
       const { chips, chip, money } = place.insurance;
       const look: Look = { type: 'chips', amount: seat.insurance, height: chip * 1.3 };
       add(`insurance-${index}`, look, { ...chips, owner }, chip, 50);
-      const text = betText({ ...hands[0]!, bet: seat.insurance, result: null });
+      const line = { ...hands[0]!, bet: seat.insurance, result: null };
+      const text = betText(line, false, playedFor);
       label(`insured-${index}`, `Insurance ${text}`, 'money', money);
     }
   });

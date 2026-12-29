@@ -22,6 +22,14 @@
   }
 }
 
+/* On a phone, the question about the name starts in that corner. */
+@media (max-width: 519px), (max-height: 519px) {
+  .naming ~ .story-mute {
+    right: max(14px, env(safe-area-inset-right));
+    left: auto;
+  }
+}
+
 .story-mute:hover {
   border-color: #f0bd62;
 }

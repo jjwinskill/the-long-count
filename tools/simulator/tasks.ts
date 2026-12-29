@@ -1,18 +1,29 @@
 import { trueCount } from '../../src/counting/true-count.ts';
 import { ENDLESS, SimulatedGame, type Setting, type Watch } from './game.ts';
-import { gradeAll, gradesOf, type Grades } from './grades.ts';
-import { findLevel, LEVELS } from './levels.ts';
-import { barePass, cashAfterMontage, topGrades } from './montage.ts';
-import { taughtBy, type Skill } from './player.ts';
+import { gradeAll, levelNumbered } from './grades.ts';
+import { FLAT, taughtBy, type Skill } from './player.ts';
 import { playVisits } from './visit.ts';
 import { seededRandom, type RandomSource } from '../../src/engine/shuffle.ts';
+import { findLevel, MONEY_LEVELS } from '../../src/progress/levels.ts';
+import { barePass, cashAfterMontage, topGrades } from '../../src/progress/montage.ts';
+import { chanceOfGoingBroke } from '../../src/progress/going-broke.ts';
+import { countForBets } from '../../src/progress/note.ts';
+import { isLongEnough, isPassed, type ReportCard } from '../../src/progress/report-card.ts';
 import type { Cents } from '../../src/engine/money.ts';
 
 /**
  * The pieces of work that get spread over the processor cores. Each gives the same answer whenever
  * and wherever it's run, because everything it depends on is in its options.
  */
-export const TASKS = { playRounds, playTries, playGraded, playClimbs, playVisits };
+export const TASKS = {
+  playRounds,
+  playTries,
+  playGraded,
+  playClimbs,
+  playVisits,
+  playMoves,
+  sayChances,
+};
 
 export type TaskName = keyof typeof TASKS;
 export type Options<Name extends TaskName> = Parameters<(typeof TASKS)[Name]>[0];
@@ -80,6 +91,51 @@ function add(sums: Sums, bet: number, won: number): void {
   sums.squared += won * won;
 }
 
+/** The counts that the report card tells apart. */
+export const COUNTS = ['0 or lower', '+1', '+2', '+3', '+4', '+5', '+6 or higher'];
+
+export interface MovesOptions {
+  level: number;
+  rounds: number;
+  seed: number;
+}
+
+/** Each is a number of hands, in the order of `COUNTS`, except `won`, which is in smallest bets. */
+export interface Moves {
+  hands: number[];
+  won: number[];
+  /** By what one bet came to, in halves of it. */
+  results: Record<number, number>;
+  /** From each count, how often the next hand was dealt from each. */
+  next: number[][];
+}
+
+/** The same small bet over and over, to see what each count is worth and where it goes from there. */
+export function playMoves({ level: number, rounds, seed }: MovesOptions): Moves {
+  const level = findLevel(number);
+  const game = new SimulatedGame(level, { ...taughtBy(number), bets: FLAT }, ENDLESS, seed);
+  const none = () => COUNTS.map(() => 0);
+  const moves: Moves = { hands: none(), won: none(), results: {}, next: COUNTS.map(none) };
+  let last: number | null = null;
+  let now = 0;
+  const watch: Watch = {
+    bet: ({ table, running }) => {
+      now = Math.max(0, Math.min(COUNTS.length - 1, countForBets(table, running, level.betTable)));
+    },
+  };
+  for (let round = 0; round < rounds; round++) {
+    const before = game.seat.cash;
+    game.playRound(watch);
+    const won = (game.seat.cash - before) / level.smallestBet;
+    moves.hands[now]! += 1;
+    moves.won[now]! += won;
+    moves.results[2 * won] = (moves.results[2 * won] ?? 0) + 1;
+    if (last !== null) moves.next[last]![now]! += 1;
+    last = now;
+  }
+  return moves;
+}
+
 export interface TriesOptions {
   setting: Setting;
   skill: Skill;
@@ -112,13 +168,14 @@ export function playTries(options: TriesOptions): Tries {
   const ends: Tries = { cash: [], rounds: [], passed: [] };
   for (let one = 0; one < tries; one++) {
     const game = new SimulatedGame(setting, skill, cash, seed + one);
-    const card = gradedAs === undefined ? null : gradeAll(gradedAs, moments(seed + one));
+    const level = gradedAs === undefined ? null : levelNumbered(gradedAs);
+    const graded = level && gradeAll(level, moments(seed + one));
     let rounds = 0;
     while (rounds < mostRounds && !game.broke && game.seat.cash < goal) {
-      game.playRound(card?.watch);
+      game.playRound(graded?.watch);
       rounds += 1;
     }
-    if (card) ends.passed.push(gradesOf(gradedAs!, [card.grades]).passed === 1);
+    if (graded) ends.passed.push(isPassed(graded.card, level));
     ends.cash.push(game.seat.cash);
     ends.rounds.push(rounds);
   }
@@ -137,15 +194,25 @@ export interface GradedOptions {
   seed: number;
 }
 
-/** The report card of each try at a level, in order. */
-export function playGraded({ level: number, skill, tries, seed }: GradedOptions): Grades[] {
+/** The report card of each try at a level, in order. Each lasts as long as the level does. */
+export function playGraded({ level: number, skill, tries, seed }: GradedOptions): ReportCard[] {
   const level = findLevel(number);
   return Array.from({ length: tries }, (_, one) => {
     const game = new SimulatedGame(level, skill, ENDLESS, seed + one);
-    const { watch, grades } = gradeAll(number, moments(seed + one));
-    for (let round = 0; round < level.hands; round++) game.playRound(watch);
-    return grades;
+    const { watch, card } = gradeAll(level, moments(seed + one));
+    do game.playRound(watch);
+    while (game.table.waitingFor !== 'shuffle' || !isLongEnough(card, level));
+    // Nobody here goes through what was wrong, and it would take most of the memory.
+    return { ...card, wrong: [] };
   });
+}
+
+/** The chance of going broke that each of those report cards gives, with the minimum cash. */
+export function sayChances(options: GradedOptions): number[] {
+  const level = findLevel(options.level);
+  return playGraded(options).map(({ staked }) =>
+    chanceOfGoingBroke(level, staked, level.minimumCash),
+  );
 }
 
 export interface ClimbsOptions {
@@ -170,11 +237,11 @@ export function playClimbs({ grades, tries, seed }: ClimbsOptions): Climb[] {
   const shares = grades === 'bare pass' ? barePass : topGrades;
   return Array.from({ length: tries }, (_, one) => {
     const climb: Climb = { arrivesWith: [], wentBroke: [] };
-    let cash = LEVELS[0]!.minimumCash;
-    LEVELS.forEach((level, index) => {
+    let cash = MONEY_LEVELS[0]!.minimumCash;
+    MONEY_LEVELS.forEach((level, index) => {
       const ownSeed = seed + one + index * MOST_CLIMBS;
       const game = new SimulatedGame(level, taughtBy(level.level), cash, ownSeed);
-      for (let round = 0; round < level.hands && !game.broke; round++) game.playRound();
+      for (let round = 0; round < level.length.hands && !game.broke; round++) game.playRound();
       if (game.broke) climb.wentBroke.push(level.level);
       cash = cashAfterMontage(level, shares(level), game.seat.cash);
       climb.arrivesWith.push(cash);

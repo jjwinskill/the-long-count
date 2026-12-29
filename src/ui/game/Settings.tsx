@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AID_SETTINGS, AIDS, type Aid } from '../../progress/aids.ts';
 import { PACES, type Pace } from '../../table/pace.ts';
 import { SoundSettings } from '../SoundSettings.tsx';
@@ -33,7 +33,7 @@ const CHECK_NAMES: Readonly<Record<CheckChoice, string>> = {
   'now and then': 'Surprise',
 };
 
-/** The pace, each aid and the count checks, until the levels and Free Play set them. */
+/** The pace, each aid and the count checks, at the table to try things at. */
 export function Settings({
   chosen,
   onChange,
@@ -42,6 +42,71 @@ export function Settings({
   chosen: Chosen;
   onChange: (chosen: Chosen) => void;
   onClose: () => void;
+}) {
+  return (
+    <SettingsDialog title="At this table" onClose={onClose}>
+      <div className="settings-aids">
+        {AIDS.map((aid) => (
+          <Choice
+            key={aid}
+            name={AID_NAMES[aid]}
+            choices={AID_SETTINGS}
+            names={SETTING_NAMES}
+            value={chosen.aids[aid]}
+            onChange={(setting) =>
+              onChange({ ...chosen, aids: { ...chosen.aids, [aid]: setting } })
+            }
+          />
+        ))}
+      </div>
+      <div className="settings-table">
+        <Choice
+          name="Dealing speed"
+          choices={PACES}
+          names={PACE_NAMES}
+          value={chosen.pace}
+          onChange={(pace) => onChange({ ...chosen, pace })}
+        />
+        <Choice
+          name="Count checks"
+          choices={Object.keys(CHECK_CHOICES) as CheckChoice[]}
+          names={CHECK_NAMES}
+          value={chosen.checks}
+          onChange={(checks) => onChange({ ...chosen, checks })}
+        />
+        <WatchingChoice watching={chosen.heat} onChange={(heat) => onChange({ ...chosen, heat })} />
+      </div>
+    </SettingsDialog>
+  );
+}
+
+export function WatchingChoice({
+  watching,
+  onChange,
+}: {
+  watching: boolean;
+  onChange: (watching: boolean) => void;
+}) {
+  return (
+    <Choice
+      name="Pit boss"
+      choices={HEAT_CHOICES}
+      names={HEAT_NAMES}
+      value={watching ? 'on' : 'off'}
+      onChange={(choice) => onChange(choice === 'on')}
+    />
+  );
+}
+
+/** What's behind the settings button: whatever this table has to set, and then the sound. */
+export function SettingsDialog({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const sound = useRef<HTMLDivElement>(null);
@@ -76,48 +141,12 @@ export function Settings({
     >
       <form method="dialog">
         <header>
-          <h2 id="settings-title">At this table</h2>
+          <h2 id="settings-title">{title}</h2>
           <button type="submit" className="key key-gold">
             Done
           </button>
         </header>
-        <div className="settings-aids">
-          {AIDS.map((aid) => (
-            <Choice
-              key={aid}
-              name={AID_NAMES[aid]}
-              choices={AID_SETTINGS}
-              names={SETTING_NAMES}
-              value={chosen.aids[aid]}
-              onChange={(setting) =>
-                onChange({ ...chosen, aids: { ...chosen.aids, [aid]: setting } })
-              }
-            />
-          ))}
-        </div>
-        <div className="settings-table">
-          <Choice
-            name="Dealing speed"
-            choices={PACES}
-            names={PACE_NAMES}
-            value={chosen.pace}
-            onChange={(pace) => onChange({ ...chosen, pace })}
-          />
-          <Choice
-            name="Count checks"
-            choices={Object.keys(CHECK_CHOICES) as CheckChoice[]}
-            names={CHECK_NAMES}
-            value={chosen.checks}
-            onChange={(checks) => onChange({ ...chosen, checks })}
-          />
-          <Choice
-            name="Pit boss"
-            choices={HEAT_CHOICES}
-            names={HEAT_NAMES}
-            value={chosen.heat ? 'on' : 'off'}
-            onChange={(heat) => onChange({ ...chosen, heat: heat === 'on' })}
-          />
-        </div>
+        {children}
         <div className="settings-sound" ref={sound}>
           <SoundSettings />
           <div ref={end} />

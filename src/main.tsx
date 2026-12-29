@@ -17,13 +17,20 @@ const StorySound = lazy(() =>
 
 const show = (screen: ReactNode) => page.render(<StrictMode>{screen}</StrictMode>);
 
-// The story, the table and the list of sounds are fetched separately, each only when its address is
-// asked for. The story is the smaller one by far, and never waits for the others.
+// The story's scenes, the game with its levels, the table and the list of sounds are fetched
+// separately, each only when its address is asked for. The scenes are the smallest by far, and never wait
+// for the others.
 try {
   const asked = new URLSearchParams(location.search);
   if (asked.has('scene')) {
     const { StoryPage } = await import('./story/StoryPage.tsx');
     show(<Story Page={StoryPage} />);
+  } else if (asked.has('story')) {
+    const [{ LevelsPage }, { readAsked }] = await Promise.all([
+      import('./ui/levels/LevelsPage.tsx'),
+      import('./ui/levels/address.ts'),
+    ]);
+    show(<LevelsPage asked={readAsked(location.search)} />);
   } else if (asked.has('sounds')) {
     const { SoundsPage } = await import('./ui/SoundsPage.tsx');
     show(<SoundsPage />);

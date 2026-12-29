@@ -1,6 +1,6 @@
 import { isBroke } from '../game.ts';
-import { LEVELS, nextMinimum } from '../levels.ts';
-import { barePass, montagePays, topGrades } from '../montage.ts';
+import { MONEY_LEVELS, nextMinimum } from '../../../src/progress/levels.ts';
+import { barePass, montagePays, topGrades } from '../../../src/progress/montage.ts';
 import { always, taughtBy, type Skill } from '../player.ts';
 import { measure, quantile, WON_PER_ROUND } from '../statistics.ts';
 import { chance, money, number, table, type Study } from '../study.ts';
@@ -12,13 +12,13 @@ export const levels: Study = {
   seed: 10,
   run: async (bench) => {
     const rows = [];
-    for (const level of LEVELS) {
+    for (const level of MONEY_LEVELS) {
       const visit = async (skill: Skill) => {
         const { cash } = await bench.tries({
           setting: level,
           skill,
           cash: level.minimumCash,
-          mostRounds: level.hands,
+          mostRounds: level.length.hands,
           tries: bench.many(100_000, 200),
         });
         const broke = cash.filter((end) => isBroke(end, level)).length;
@@ -30,7 +30,7 @@ export const levels: Study = {
       rows.push([
         number(level.level),
         money(level.minimumCash),
-        number(level.hands),
+        number(level.length.hands),
         [0.05, 0.5, 0.95].map((part) => money(quantile(taught.cash, part))).join(', '),
         chance(ahead, taught.cash.length),
         taught.broke,
@@ -58,7 +58,7 @@ export const montages: Study = {
   seed: 11,
   run: async (bench) => {
     const rows = [];
-    for (const level of LEVELS) {
+    for (const level of MONEY_LEVELS) {
       const bare = montagePays(level, barePass(level));
       const top = montagePays(level, topGrades(level));
       // The skills it takes to earn anything at all: from level 5 on, betting with the count.
@@ -105,7 +105,7 @@ export const climb: Study = {
     ];
     for (const [grades, name] of ways) {
       const climbs = await bench.climbs({ grades, tries: bench.many(20_000, 100) });
-      LEVELS.forEach((level, index) => {
+      MONEY_LEVELS.forEach((level, index) => {
         const cash = climbs.map(({ arrivesWith }) => arrivesWith[index]!);
         const least = nextMinimum(level);
         const next = level.level + 1;

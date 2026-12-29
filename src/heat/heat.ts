@@ -302,14 +302,18 @@ export function hurry({ hands, sinceShuffle }: Heat): 'after a shuffle' | 'soon'
 /**
  * The player gets up from this table, and this is what the next one starts with. Pit bosses talk to
  * each other, so some of it comes along, and somebody who never stays for long is talked about
- * most. The same goes for a player who's been thrown out: next time they're remembered.
+ * most. The same goes for a player who's been thrown out: next time they're remembered. But that
+ * wasn't their idea, so it doesn't count as leaving in a hurry, and half of those are settled by it.
+ * Otherwise somebody who has left a few tables early would be thrown out of every one after that.
  */
 export function leaveTable(heat: Heat): Heat {
   // Sitting down and getting up again changes nothing.
   if (heat.hands === 0) return { ...heat };
   const next = newHeat();
   next.suspicion = Math.floor(heat.suspicion * REMEMBERED);
-  next.hurried = hurry(heat) ? heat.hurried + 1 : Math.max(0, heat.hurried - HURRIED.madeUpFor);
+  if (heat.out) next.hurried = Math.floor(heat.hurried / 2);
+  else if (hurry(heat)) next.hurried = heat.hurried + 1;
+  else next.hurried = Math.max(0, heat.hurried - HURRIED.madeUpFor);
   if (next.hurried > 1) {
     const more = (next.hurried - 1) * HURRIED.eachTime;
     next.suspicion = Math.min(HURRIED.most, next.suspicion + more);

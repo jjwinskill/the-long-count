@@ -1,5 +1,6 @@
 import { hiLoValue } from '../counting/hi-lo.ts';
 import type { Card, Suit } from '../engine/card.ts';
+import type { Money } from '../progress/levels.ts';
 import type { Shown, ShownCard } from './shown.ts';
 import { betText, dealerText, handText, signed } from './words.ts';
 
@@ -15,7 +16,7 @@ const SUIT_WORDS: Readonly<Record<Suit, string>> = {
  * picture, so this is how a screen reader, or a test, gets to know what's on it.
  * With `cardValues`, it says what each card counts too, as the picture then does.
  */
-export function describe(shown: Shown, cardValues = false): string[] {
+export function describe(shown: Shown, cardValues = false, money: Money = 'dollars'): string[] {
   const lines: string[] = [];
   const cardsText = (cards: readonly ShownCard[]) =>
     cards
@@ -33,7 +34,7 @@ export function describe(shown: Shown, cardValues = false): string[] {
       const theirs = shown.turn?.seat === index && shown.turn.hand === place;
       const turn = theirs ? (shown.insuring ? 'insurance?' : 'to play') : '';
       const total = [handText(hand), turn].filter(Boolean).join(', ');
-      lines.push(sentence(who, cardsText(hand.cards), total, `bet ${betText(hand)}`));
+      lines.push(sentence(who, cardsText(hand.cards), total, `bet ${betText(hand, false, money)}`));
     });
   });
   return lines;

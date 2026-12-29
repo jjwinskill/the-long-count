@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { STAGES } from '../../src/heat/heat.ts';
 import type { TableEvent } from '../../src/engine/events.ts';
 import { ENDLESS, PLAYER, SimulatedGame } from './game.ts';
-import { findLevel } from './levels.ts';
+import { findLevel } from '../../src/progress/levels.ts';
 import { taughtBy } from './player.ts';
 import { whenThrownOut } from './studies/heat.ts';
 import {

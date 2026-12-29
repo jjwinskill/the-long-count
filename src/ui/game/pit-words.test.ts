@@ -143,4 +143,9 @@ test('the end says what the player leaves with, and what to do better, but only 
   expect(out[2]).toContain('Doubling them and no more is just as right');
   expect(out).toHaveLength(3);
   expect(end({ how: 'thrown out', reason: null })).toHaveLength(2);
+  // At the end of a level nobody has done anything wrong, whatever the pit boss saw.
+  expect(end({ how: 'done', hurry: 'after a shuffle' })).toEqual([
+    'That’s enough for tonight.',
+    'You have $2,350, up $350.',
+  ]);
 });

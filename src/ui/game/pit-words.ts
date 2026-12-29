@@ -1,6 +1,7 @@
-import { moneyText } from '../../table/words.ts';
+import { amountText, moneyText } from '../../table/words.ts';
 import type { Cents } from '../../engine/money.ts';
 import type { Lever, Reason, Stage } from '../../heat/heat.ts';
+import type { Money } from '../../progress/levels.ts';
 
 /**
  * Everything that's said about the pit boss, and everything they and the others say. None of it
@@ -269,6 +270,8 @@ export const GAVE_YOU_AWAY: Readonly<Record<Reason, string>> = {
 };
 
 const WALKED = 'You pick up your chips and walk. Nobody stops you.';
+/** Only at a level, once enough has been graded. */
+const DONE = 'That’s enough for tonight.';
 /** Said the first time, so that nobody has to find out the hard way. */
 const LEFT_IN_A_HURRY = {
   'after a shuffle': 'You left right after the shuffle. Do that every time, and people talk.',
@@ -277,7 +280,7 @@ const LEFT_IN_A_HURRY = {
 
 /** The end of a sitting. The player always keeps their cash. */
 export interface Ending {
-  how: 'walked' | 'thrown out';
+  how: 'walked' | 'thrown out' | 'done';
   cash: Cents;
   /** Against what they sat down with, or below 0 for a loss. Tips count. */
   won: Cents;
@@ -287,18 +290,27 @@ export interface Ending {
   hurry: 'after a shuffle' | 'soon' | null;
 }
 
+export const ENDING_TITLES: Readonly<Record<Ending['how'], string>> = {
+  walked: 'You walk away',
+  'thrown out': 'You’re out',
+  done: 'That’s the night',
+};
+
 /** How it ended, what the player leaves with, and what to know for next time if there's anything. */
-export function endingText(boss: Boss, ending: Ending): string[] {
+export function endingText(boss: Boss, ending: Ending, money: Money = 'dollars'): string[] {
   const { how, cash, won, reason, hurry } = ending;
-  const cards = won === 0 ? '' : `, ${won > 0 ? 'up' : 'down'} ${moneyText(Math.abs(won))}`;
-  const lines = [
-    how === 'walked' ? WALKED : THROWN_OUT_WORDS[boss],
-    how === 'walked'
-      ? `You have ${moneyText(cash)}${cards}.`
-      : `You keep all of your cash: ${moneyText(cash)}${cards}.`,
-  ];
-  if (how === 'thrown out') {
-    if (reason) lines.push(GAVE_YOU_AWAY[reason]);
-  } else if (hurry) lines.push(LEFT_IN_A_HURRY[hurry]);
-  return lines;
+  const cards = won === 0 ? '' : `, ${won > 0 ? 'up' : 'down'} ${moneyText(Math.abs(won), money)}`;
+  const has = `${amountText(cash, money)}${cards}.`;
+  switch (how) {
+    case 'thrown out': {
+      const lines = [THROWN_OUT_WORDS[boss], `You keep all of your cash: ${has}`];
+      return reason ? [...lines, GAVE_YOU_AWAY[reason]] : lines;
+    }
+    case 'walked': {
+      const lines = [WALKED, `You have ${has}`];
+      return hurry ? [...lines, LEFT_IN_A_HURRY[hurry]] : lines;
+    }
+    case 'done':
+      return [DONE, `You have ${has}`];
+  }
 }
