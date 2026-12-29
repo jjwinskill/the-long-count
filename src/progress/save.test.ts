@@ -202,6 +202,18 @@ describe('storage that doesn’t work', () => {
     expect(later.isTaken).toBe(true);
   });
 
+  test('that’s full goes on after somebody else had the game and has left, whoever they were', () => {
+    const memory = new Memory();
+    slot(memory, 'tab1').take(GAME);
+    const now = slot({ getItem: (key) => memory.getItem(key), setItem: refuse }, 'tab2');
+    now.take(GAME);
+    slot(memory, 'tab3').take(GAME);
+    expect(now.isTaken).toBe(true);
+    // The player comes back to this page and carries on here.
+    now.take(GAME);
+    expect([now.isTaken, now.keep(GAME)]).toEqual([false, 'not kept']);
+  });
+
   test('keeps the last game that did fit when it’s full', () => {
     const memory = new Memory();
     slot(memory).take(GAME);

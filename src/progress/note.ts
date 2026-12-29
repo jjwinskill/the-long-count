@@ -24,13 +24,17 @@ export type Note =
   | { type: 'bet'; grade: BetGrade; count: number; canRaise: boolean; aided: Aided }
   | { type: 'insurance'; grade: InsuranceGrade; aided: Aided }
   | { type: 'play'; grade: PlayGrade; aided: Aided }
-  /** `extra` is one that doesn't come after a hand they've bet on: after sitting out, or on leaving. */
+  /**
+   * `extra` is one that doesn't come after a hand they've bet on: after sitting out, or on leaving.
+   * `shown` is what they could read off the table until the question came, without asking.
+   */
   | {
       type: 'count-check';
       question: Question;
       grade: Grade<number>;
       rightAnswers: readonly number[];
       extra: boolean;
+      shown: readonly Aid[];
       aided: Aided;
     }
   | { type: 'aid-asked-for'; aid: Aid }

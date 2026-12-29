@@ -71,7 +71,9 @@ describe('when the count is asked for', () => {
     expect(quiet(5)).toEqual([1, 2, 3, 4, 5, 6].flatMap(() => [false, true]));
 
     const averages = [6, 7, 8, 9, 10].map((level) => {
-      const asked = askedOver(30_000, checksAt(level)!, between(1, 52, { level }));
+      // Level 7 asks for the decks left on top of these, but not with a deck and a quarter to go.
+      const inShoe = level === 7 ? 65 : 52;
+      const asked = askedOver(30_000, checksAt(level)!, between(1, inShoe, { level }));
       const at = asked.flatMap((one, hand) => (one ? [hand] : []));
       const gaps = at.slice(1).map((hand, index) => hand - at[index]!);
       return {
@@ -180,16 +182,26 @@ describe('what is asked', () => {
     expect(shareOfDecks(6, 1, 104)).toBe(0);
   });
 
-  test('is the decks left at level 7 only where one and the same answer won’t do', () => {
-    // Only 2, or 1½ and 2, and then only 1, or ½ and 1.
+  test('is the decks left at level 7 after every other hand, where the same answer won’t do', () => {
+    const after = (inShoe: number, { running = 0, shuffleDue = false } = {}) => {
+      const now = between(running, inShoe, { level: 7, shuffleDue });
+      const { nothing, ...asked } = tally(askedOver(24_000, checksAt(7)!, now));
+      return { decks: asked.decks / 24_000, others: (asked.running + asked.true) / 24_000 };
+    };
+    // Only 2, or 1½ and 2, and then only 1, or ½ and 1. It's on top of the others: the count is
+    // still asked for after a quarter of the hands that are left.
     for (const inShoe of [104, 85, 58, 45]) {
-      expect([inShoe, shareOfDecks(7, 0, inShoe)]).toEqual([inShoe, expect.closeTo(3 / 4, 1)]);
+      const { decks, others } = after(inShoe);
+      expect(decks).toBeCloseTo(1 / 2, 1);
+      expect(others).toBeCloseTo(1 / 8, 1);
     }
     // Between those one deck is right, and so is one and a half.
-    expect([72, 65].map((inShoe) => shareOfDecks(7, 0, inShoe))).toEqual([0, 0]);
+    for (const inShoe of [72, 65]) {
+      expect(after(inShoe)).toEqual({ decks: 0, others: expect.closeTo(1 / 4, 1) });
+    }
     // Where dividing matters, that always comes first.
-    expect(shareOfDecks(7, 8, 104)).toBe(0);
-    expect(shareOfDecks(7, 0, 104, true)).toBe(0);
+    expect(after(104, { running: 8 })).toEqual({ decks: 0, others: 1 });
+    expect(after(104, { shuffleDue: true })).toEqual({ decks: 0, others: 1 });
   });
 });
 

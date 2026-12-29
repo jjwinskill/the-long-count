@@ -426,28 +426,33 @@ From level 5 on, the three grades aren't enough. The report card also has a line
 | Misses 1 card in 100 | 4 | 92.1% |  |  |  | 100.0% | 76.8 ± 0.6% | 76.8 ± 0.6% |
 | Misses 1 card in 100 | 5 | 88.5% |  |  | 99.6% | 100.0% | 36.6 ± 0.7% | 36.6 ± 0.7% |
 | Misses 1 card in 100 | 6 | 83.1% | 99.4% |  | 99.6% | 100.0% | 21.2 ± 0.6% | 21.2 ± 0.6% |
-| Misses 1 card in 100 | 7 | 73.6% | 98.9% | 100.0% | 99.3% | 100.0% | 8.8 ± 0.4% | 8.8 ± 0.4% |
+| Misses 1 card in 100 | 7 | 75.4% | 98.9% | 100.0% | 99.3% | 100.0% | 23.1 ± 0.6% | 23.0 ± 0.6% |
 | Misses 1 card in 100 | 8 | 74.8% | 78.6% | 100.0% | 99.2% | 99.9% | 1.7 ± 0.2% | 1.7 ± 0.2% |
 | Misses 1 card in 100 | 9 | 61.1% | 87.1% | 100.0% | 99.0% | 99.9% | 0.3 ± 0.1% | 0.3 ± 0.1% |
 | Never raises the bet | 5 | 100.0% |  |  | 72.6% | 100.0% | 5.3 ± 0.3% | 0 in 20,000 |
 | Never raises the bet | 6 | 100.0% | 100.0% |  | 80.1% | 100.0% | 28.4 ± 0.6% | 0 in 20,000 |
-| Never raises the bet | 7 | 100.0% | 100.0% | 100.0% | 80.9% | 100.0% | 29.3 ± 0.6% | 0 in 20,000 |
+| Never raises the bet | 7 | 100.0% | 100.0% | 100.0% | 80.9% | 100.0% | 30.2 ± 0.6% | 0 in 20,000 |
 | Never raises the bet | 8 | 100.0% | 100.0% | 100.0% | 79.6% | 100.0% | 0.5 ± 0.1% | 0 in 20,000 |
-| Never raises the bet | 9 | 100.0% | 100.0% | 100.0% | 82.2% | 100.0% | 3.9 ± 0.3% | 0 in 20,000 |
+| Never raises the bet | 9 | 100.0% | 100.0% | 100.0% | 82.2% | 100.0% | 4.0 ± 0.3% | 0 in 20,000 |
 | Never divides | 6 | 100.0% | 0.0% |  | 98.4% | 100.0% | 61.1 ± 0.7% | 0 in 20,000 |
-| Never divides | 7 | 100.0% | 0.0% | 100.0% | 98.1% | 100.0% | 57.1 ± 0.7% | 0 in 20,000 |
+| Never divides | 7 | 100.0% | 0.0% | 100.0% | 98.1% | 100.0% | 80.8 ± 0.6% | 0 in 20,000 |
 | Never divides | 8 | 100.0% | 0.0% | 100.0% | 96.6% | 99.7% | 2.9 ± 0.2% | 0 in 20,000 |
 | Never divides | 9 | 100.0% | 0.0% | 100.0% | 86.7% | 98.7% | 0.1 ± 0.0% | 0 in 20,000 |
-| Takes every shoe for one deck | 7 | 100.0% | 0.0% | 65.2% | 98.1% | 100.0% | 12.2 ± 0.5% | 0 in 20,000 |
+| Takes every shoe for one deck | 7 | 100.0% | 0.0% | 65.1% | 98.1% | 100.0% | 1.5 ± 0.2% | 0 in 20,000 |
 | Takes every shoe for one deck | 8 | 100.0% | 0.0% | 55.1% | 96.6% | 99.7% | 0.3 ± 0.1% | 0 in 20,000 |
 | Takes every shoe for one deck | 9 | 100.0% | 0.0% | 13.4% | 86.7% | 98.7% | 0 in 20,000 | 0 in 20,000 |
-| Never looks at the tray, and divides by one and a half | 7 | 100.0% | 100.0% | 65.2% | 98.2% | 100.0% | 78.8 ± 0.6% | 0 in 20,000 |
+| Never looks at the tray, and divides by one and a half | 7 | 100.0% | 100.0% | 65.1% | 98.2% | 100.0% | 28.4 ± 0.6% | 0 in 20,000 |
 | Never looks at the tray, and divides by one and a half | 8 | 100.0% | 28.2% | 55.1% | 98.2% | 99.7% | 1.7 ± 0.2% | 1.2 ± 0.2% |
 | Never looks at the tray, and divides by one and a half | 9 | 100.0% | 33.7% | 13.4% | 92.0% | 99.4% | 0.1 ± 0.0% | 0.1 ± 0.0% |
-| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.6% | 39.7 ± 0.7% | 0 in 20,000 |
-| Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.8% | 47.7 ± 0.7% | 0 in 20,000 |
-| The same, but always stands on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.7% | 38.9 ± 0.7% | 0 in 20,000 |
-| The same, but always stands on 16 against a 10 | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.8% | 47.0 ± 0.7% | 0 in 20,000 |
+| The same, but guesses when asked how many decks are left | 7 | 100.0% | 100.0% | 50.2% | 98.2% | 100.0% | 8.3 ± 0.4% | 7.4 ± 0.4% |
+| The same, but guesses when asked how many decks are left | 8 | 100.0% | 28.2% | 60.7% | 98.2% | 99.7% | 2.2 ± 0.2% | 1.6 ± 0.2% |
+| The same, but guesses when asked how many decks are left | 9 | 100.0% | 33.7% | 20.7% | 92.0% | 99.4% | 0.1 ± 0.0% | 0.1 ± 0.0% |
+| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.6% | 39.7 ± 0.7% | 0.1 ± 0.0% |
+| Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.8% | 47.7 ± 0.7% | 0.1 ± 0.1% |
+| The same, but always stands on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.7% | 38.9 ± 0.7% | 0.1 ± 0.0% |
+| The same, but always stands on 16 against a 10 | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.8% | 47.0 ± 0.7% | 0.1 ± 0.0% |
+| The same, but guesses on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.6% | 38.2 ± 0.7% | 8.7 ± 0.4% |
+| The same, but guesses on 16 against a 10 | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.8% | 45.4 ± 0.7% | 13.0 ± 0.5% |
 
 **How many hands a level takes, for somebody who gets everything right**
 
@@ -457,9 +462,9 @@ From level 5 on, the three grades aren't enough. The report card also has a line
 | 4 | 40 | 42 | 42 | 42 | 42 | 45 |
 | 5 | 40 | 42 | 42 | 42 | 42 | 45 |
 | 6 | 60 | 64 | 66 | 67 | 104 | 239 |
-| 7 | 60 | 63 | 91 | 112 | 164 | 341 |
-| 8 | 60 | 64 | 111 | 134 | 187 | 412 |
-| 9 | 60 | 69 | 110 | 136 | 196 | 416 |
+| 7 | 60 | 63 | 65 | 73 | 109 | 231 |
+| 8 | 60 | 64 | 111 | 134 | 187 | 245 |
+| 9 | 60 | 69 | 110 | 136 | 196 | 249 |
 
 <!-- end of missing-skills -->
 

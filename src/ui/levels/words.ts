@@ -16,6 +16,8 @@ import {
   failedOn,
   gradesOf,
   HELPED_HANDS,
+  requestsFor,
+  waitsFor,
   type GradeOnCard,
   type ReportCard,
 } from '../../progress/report-card.ts';
@@ -92,13 +94,27 @@ export function marksText(level: Level): string[] {
 }
 
 /** How far along a level is, for somebody who's in the middle of it. */
-export function progressText({ hands, skills }: ReportCard, level: Level): string {
-  const { length, skillLines } = level;
-  if (hands < length.hands)
+export function progressText(card: ReportCard, level: Level): string {
+  const { hands } = card;
+  const { length } = level;
+  if (hands < length.hands) {
     return `Hand ${hands} of at least ${length.hands}. It ends at a shuffle.`;
-  const waiting = skillLines.filter((line) => skills[line].asked === 0);
+  }
+  const waiting = waitsFor(card, level).map((what) => {
+    switch (what) {
+      case 'hands':
+      case 'plays':
+        return `${length[what]} ${what}`;
+      case 'checks':
+        return `${length.checks} count checks`;
+      case 'bets':
+        return `${length.bets} bets that you had enough to raise`;
+      default:
+        return skillText(what, level).toLowerCase();
+    }
+  });
   return waiting.length > 0
-    ? `Hand ${hands}. It goes on until this has come up: ${waiting.map((line) => skillText(line, level).toLowerCase()).join('; ')}.`
+    ? `Hand ${hands}. It goes on until there’s been enough of this: ${waiting.join('; ')}.`
     : `Hand ${hands}. It ends at the next shuffle.`;
 }
 
@@ -203,9 +219,10 @@ export function moneyAfter(
 }
 
 /**
- * What wasn't good enough, in numbers. When a grade failed along with the skill that it's mostly
- * about, only the skill is named: that's what to work on. On a small phone there's room for
- * five lines, so two that are about the same thing become one.
+ * What wasn't good enough. When a grade would have been, if only the skill that it's mostly about
+ * had been right, then only the skill is named: that's what to work on. On a small phone there's
+ * room for five lines, so two that are about the same thing become one, and so do several grades.
+ * The numbers are beside them on the card.
  */
 export function failedText(card: ReportCard, level: AnyLevel): string[] {
   const failed = failedOn(card, level);
@@ -215,16 +232,30 @@ export function failedText(card: ReportCard, level: AnyLevel): string[] {
       lines.reduce((sum, line) => sum + card.skills[line][what], 0);
     return `${all('right')} of ${all('asked')}`;
   };
-  const grade = (name: GradeName, was: string) =>
-    `Your ${was} ${percent(grades[name]!.share)} right. It takes ${percent(level.passMarks[name]!)}.`;
+  const missed = (line: SkillLine) =>
+    failed.includes(line) ? card.skills[line].asked - card.skills[line].right : 0;
+  const explained: Record<GradeName, number> = {
+    counts: 0,
+    bets: missed('raised bets'),
+    plays: Math.max(missed('count-based plays'), missed('other count-based plays')),
+  };
+  const short = GRADES.filter((name) => {
+    if (!failed.includes(name)) return false;
+    const { right, asked } = grades[name]!;
+    return explained[name] === 0 || (right + explained[name]) / asked < level.passMarks[name]!;
+  });
   const lines = failed.flatMap((name) => {
     switch (name) {
       case 'counts':
-        return [grade(name, 'count was')];
       case 'bets':
-        return failed.includes('raised bets') ? [] : [grade(name, 'bets were')];
-      case 'plays':
-        return failed.includes('count-based plays') ? [] : [grade(name, 'plays were')];
+      case 'plays': {
+        if (name !== short[0]) return [];
+        const names = listed(short.map((one) => GRADE_NAMES[one].toLowerCase()));
+        if (short.length > 1) return [`Your ${names} weren’t good enough.`];
+        const was = name === 'counts' ? 'was' : 'were';
+        const [share, mark] = [grades[name]!.share, level.passMarks[name]!].map(percent);
+        return [`Your ${names} ${was} ${share} right. It takes ${mark}.`];
+      }
       case 'true counts':
         return [`Where you have to divide, you got ${of(name)} true counts.`];
       case 'raised bets':
@@ -258,6 +289,9 @@ const ALL_ALONG: Readonly<Record<Aid, string>> = {
   'play advice': 'The play advice is on the table the whole time.',
 };
 
+/** Under the lines for a level's own skill, when some of the help went away in the middle of it. */
+export const NOT_COUNTED = `The first ${HELPED_HANDS} hands don’t count here, because help was on the table.`;
+
 /** What help there is on the next try with what failed. */
 export function backText(level: AnyLevel, back: readonly Aid[]): string[] {
   const comes = back.filter((aid) => level.aids[aid] !== 'always');
@@ -270,10 +304,10 @@ export function backText(level: AnyLevel, back: readonly Aid[]): string[] {
 }
 
 /** What was asked for, which costs as much as getting it wrong. */
-export function askedText({ requests }: ReportCard): string[] {
+export function askedText(card: ReportCard): string[] {
   const about = { counts: 'the count', bets: 'a bet', plays: 'a play' };
   return GRADES.flatMap((grade) => {
-    const times = requests[grade];
+    const times = requestsFor(card, grade);
     if (times === 0) return [];
     const often = times === 1 ? 'once. That counts' : `${times} times. Each one counts`;
     return [`You asked for help with ${about[grade]} ${often} as a wrong answer.`];
@@ -319,6 +353,8 @@ export function wrongText({ note }: ReportCard['wrong'][number], level: AnyLevel
       const did = `You ${PAST[answer]} ${hand} against ${shows}. Right: ${right}`;
       if (!countPlay) return `${did}.`;
       const from = signed(countPlay.from);
+      // How many decks are left can be read two ways, and the count is on either side then.
+      if (rightPlays.length > 1) return `${did}, because the true count was close to ${from}.`;
       return rightPlays.includes('stand')
         ? `${did}, because the true count was ${from} or more.`
         : `${did}, because the true count was below ${from}.`;

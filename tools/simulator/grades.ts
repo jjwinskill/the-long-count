@@ -97,6 +97,7 @@ export function gradeAll(
         grade,
         rightAnswers,
         extra: false,
+        shown: [],
         aided: question === 'decks left' ? 'no' : aided(question),
       });
       if (again) game.thinks = running;

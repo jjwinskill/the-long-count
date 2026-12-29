@@ -453,12 +453,21 @@ describe('leaving a table', () => {
     while (!heat.out) quietHand(heat);
     const next = leaveTable(heat);
     expect([stageOf(next), next.reason, next.out]).toEqual(['closer', 'known', false]);
-    // Not even for somebody who has been in a hurry before. Walking would have come to the same.
-    const again = leaveTable({ ...heat, hurried: 2, sinceShuffle: 0 });
-    expect([again.suspicion, again.reason]).toEqual([
-      leaveTable({ ...heat, out: false, hurried: 2, sinceShuffle: 0 }).suspicion,
-      'known',
-    ]);
+  });
+
+  test('is never the last word: after enough of being thrown out, somebody who stays can stay', () => {
+    // They've left eight tables early, so the next pit boss is on the phone from the start.
+    let heat: Heat = { ...newHeat(), hurried: 8, suspicion: 90 };
+    const stays: number[] = [];
+    for (let table = 0; table < 5; table++) {
+      while (!heat.out && heat.hands < 60) quietHand(heat);
+      stays.push(heat.hands);
+      // It wasn't their idea to leave, however soon it was.
+      expect(leaveTable(heat).hurried).toBeLessThan(Math.max(1, heat.hurried));
+      heat = leaveTable(heat);
+    }
+    expect(stays[0]).toBeLessThan(10);
+    expect(stays.slice(2)).toEqual([60, 60, 60]);
   });
 });
 

@@ -17,9 +17,12 @@ import type { Seat, Table } from '../../src/engine/table.ts';
  * and see what that alone changes.
  */
 export interface Skill {
-  /** The chart alone, or the five count-based plays as well. Insurance is one of those. */
-  /** `'always stands on 16'` is the chart, but for standing on 16 against a 10 whatever the count is. */
-  plays: 'chart' | 'chart and count' | 'always stands on 16';
+  /**
+   * The chart alone, or the five count-based plays as well. Insurance is one of those. The other two
+   * are the chart, but for 16 against a 10: standing there whatever the count is, or as good as
+   * tossing a coin.
+   */
+  plays: 'chart' | 'chart and count' | 'always stands on 16' | 'guesses on 16';
   /** The one chart the game teaches, or the published one for exactly the game being played. */
   chart: 'taught' | 'published';
   /** How it bets: any bet table, including the ones below that aren't in the game. */
@@ -29,9 +32,16 @@ export interface Skill {
   /**
    * How it turns a running count into a true count. The game reads half decks. A player who never
    * divides uses the running count as if it were the true one. Whoever takes every shoe for one deck
-   * does the same, and also says so when asked how many are left.
+   * does the same, and also says so when asked how many are left. `'by a guess'` divides by one and
+   * a half, and says that or one deck, as good as tossing a coin.
    */
-  divides: 'by half decks' | 'by whole decks' | 'by one deck' | 'by one and a half' | 'never';
+  divides:
+    | 'by half decks'
+    | 'by whole decks'
+    | 'by one deck'
+    | 'by one and a half'
+    | 'by a guess'
+    | 'never';
 }
 
 /** Everything the game teaches, without a single mistake. */
@@ -86,15 +96,21 @@ export function trueCountFor(
 ): number {
   if (divides === 'by half decks') return trueCount(running, inShoe);
   if (divides === 'never' || divides === 'by one deck') return running;
-  if (divides === 'by one and a half') return Math.floor(running / 1.5);
+  if (divides === 'by one and a half' || divides === 'by a guess') return Math.floor(running / 1.5);
   return Math.floor(running / wholeDecks(inShoe));
 }
 
 /** How many decks this player says are left. Someone who never divides can still judge them. */
 export function decksLeftFor({ divides }: Pick<Skill, 'divides'>, inShoe: number): number {
+  if (divides === 'by a guess') return heads(inShoe) ? 1 : 1.5;
   // Whoever never looks at the tray says what's right most of the time.
   if (divides === 'by one deck' || divides === 'by one and a half') return 1;
   return divides === 'by whole decks' ? wholeDecks(inShoe) : decksLeft(inShoe);
+}
+
+/** As good as a coin, without another source of chance: whether an even number of cards is left. */
+function heads(inShoe: number): boolean {
+  return inShoe % 2 === 0;
 }
 
 function wholeDecks(inShoe: number): number {
@@ -118,7 +134,12 @@ export function chooseInsurance(skill: Skill, table: Table, running: number): bo
 }
 
 export function choosePlay(skill: Skill, table: Table, chart: Chart, running: number): Play {
-  if (skill.plays === 'always stands on 16' && countPlayNow(table)?.total === 16) return 'stand';
+  if (countPlayNow(table)?.total === 16) {
+    if (skill.plays === 'always stands on 16') return 'stand';
+    if (skill.plays === 'guesses on 16') {
+      return heads(table.shoe.length - table.next) ? 'stand' : 'hit';
+    }
+  }
   return bestPlay(table, countForPlays(skill, table, running), chart);
 }
 

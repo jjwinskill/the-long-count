@@ -99,7 +99,9 @@ export function LevelsPage({ asked }: { asked: Asked }) {
   /** Back to the title. Somebody who's trying out a level begins it again. */
   const leave = () => {
     setUnsaved(through?.kept === 'not kept' ? structuredClone(through.story) : null);
-    setThrough(asked.from === null ? null : begin(NOBODY));
+    // One from a newer version is never written over without asking.
+    const isThere = slot.look().kind === 'newer';
+    setThrough(asked.from === null || isThere ? null : begin(NOBODY));
   };
   const { reduceMotion } = asked;
 
@@ -108,6 +110,7 @@ export function LevelsPage({ asked }: { asked: Asked }) {
       <Beginning
         look={look}
         isAt={(key) => slot.isAt(key)}
+        isSaved={unsaved === null}
         reduceMotion={reduceMotion}
         onCarryOn={() => {
           setUnsaved(null);
@@ -162,12 +165,15 @@ function useOthers(isAt: (key: string | null) => boolean, changed: () => void) {
 function Beginning({
   look,
   isAt,
+  isSaved,
   reduceMotion,
   onCarryOn,
   onName,
 }: {
   look: () => Found<Game>;
   isAt: (key: string | null) => boolean;
+  /** Whether the game that's there would still be there after closing the page. */
+  isSaved: boolean;
   reduceMotion: boolean | null;
   onCarryOn: () => void;
   onName: (name: string) => void;
@@ -255,6 +261,11 @@ function Beginning({
           },
         })}
       >
+        {!isSaved && (
+          <p className="title-note" role="status">
+            {NOT_SAVED}
+          </p>
+        )}
         {found.kind === 'damaged' && (
           <p className="title-note" role="status">
             Your saved game was damaged and can’t be read. You’ll have to start from the beginning.

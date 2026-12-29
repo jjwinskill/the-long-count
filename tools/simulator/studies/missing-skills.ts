@@ -23,12 +23,18 @@ export const missingSkills: Study = {
         () => ({ divides: 'by one and a half' }),
         7,
       ],
+      [
+        'The same, but guesses when asked how many decks are left',
+        () => ({ divides: 'by a guess' }),
+        7,
+      ],
       ['Plays the chart alone', () => ({ plays: 'chart' }), 8],
       [
         'The same, but always stands on 16 against a 10',
         () => ({ plays: 'always stands on 16' }),
         8,
       ],
+      ['The same, but guesses on 16 against a 10', () => ({ plays: 'guesses on 16' }), 8],
     ];
     const rows = [];
     const lengths = [];

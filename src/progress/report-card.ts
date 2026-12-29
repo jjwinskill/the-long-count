@@ -7,6 +7,7 @@ import {
   SKILL_LINES,
   type AnyLevel,
   type GradeName,
+  type Length,
   type Level,
   type SkillLine,
 } from './levels.ts';
@@ -28,8 +29,8 @@ export interface ReportCard {
   bets: Tally;
   plays: Tally;
   insurance: Tally;
-  /** How often an aid was asked for, by the grade it costs. */
-  requests: Record<GradeName, number>;
+  /** How often each aid was asked for. */
+  requests: Record<Aid, number>;
   skills: Record<SkillLine, Tally>;
   /** What was bet at each count, for the chance of going broke. In smallest bets. */
   staked: { count: number; bet: number }[];
@@ -49,7 +50,7 @@ export function newReportCard(): ReportCard {
     bets: none(),
     plays: none(),
     insurance: none(),
-    requests: { counts: 0, bets: 0, plays: 0 },
+    requests: Object.fromEntries(AIDS.map((aid) => [aid, 0])) as ReportCard['requests'],
     skills: Object.fromEntries(SKILL_LINES.map((line) => [line, none()])) as ReportCard['skills'],
     staked: [],
     wrong: [],
@@ -87,20 +88,13 @@ const AID_FOR: Readonly<Record<GradeName | SkillLine, Aid>> = {
   'other count-based plays': 'play advice',
 };
 
-/** What would answer a count check, if it were on the table. */
-const AID_FOR_QUESTION = {
-  'running count': 'running count',
-  'true count': 'true count',
-  'decks left': null,
-} as const;
-
 /** Writes down one more thing the player did. */
 export function addNote(card: ReportCard, level: AnyLevel, note: Note): void {
   switch (note.type) {
     case 'bought-in':
       return;
     case 'aid-asked-for':
-      card.requests[GRADE_OF[note.aid]] += 1;
+      card.requests[note.aid] += 1;
       return;
     case 'bet':
       card.hands += 1;
@@ -116,14 +110,12 @@ export function addNote(card: ReportCard, level: AnyLevel, note: Note): void {
     case 'play':
       add(card.plays, note.grade.right);
       break;
-    case 'count-check': {
-      const aid = AID_FOR_QUESTION[note.question];
-      // While the answer is on the table for a while, only the hands that are played bring a check.
+    case 'count-check':
+      // While a count is on the table for a while, only the hands that are played bring a check.
       // Otherwise somebody could go from table to table, and collect as many as they like.
-      if (note.extra && aid && isHereForAWhile(note, level, aid)) return;
+      if (note.extra && note.shown.some((aid) => level.aids[aid] !== 'always')) return;
       add(card[TALLIES[note.question]], note.grade.right);
       break;
-    }
   }
   if (!note.grade.right) card.wrong.push({ hand: card.hands, note });
 
@@ -196,7 +188,7 @@ export function gradesOf(
   const grade = (name: GradeName, tallies: Tally[], letThrough = 0): GradeOnCard | null => {
     const mark = passMarks[name];
     if (mark === null) return null;
-    const requests = card.requests[name];
+    const requests = requestsFor(card, name);
     const right = tallies.reduce((sum, tally) => sum + tally.right, 0);
     const asked = tallies.reduce((sum, tally) => sum + tally.asked, requests);
     const share = asked === 0 ? 1 : right / asked;
@@ -210,9 +202,23 @@ export function gradesOf(
   };
 }
 
+/** How often the player asked for help that this grade pays for. */
+export function requestsFor({ requests }: ReportCard, grade: GradeName): number {
+  const aids = AIDS.filter((aid) => GRADE_OF[aid] === grade);
+  return aids.reduce((sum, aid) => sum + requests[aid], 0);
+}
+
+/**
+ * After this many hands a level doesn't wait any more for a skill that hasn't come up. Hardly
+ * anybody ever gets there. But with a pit boss at the table all night, there may never be a hand
+ * late in the shoe, and nobody should be stuck for that.
+ */
+export const LONGEST_WAIT = 240;
+
 /** The level's own skill: at least one, and at least half of them. */
-export function isShown({ right, asked }: Tally): boolean {
-  return asked > 0 && right >= asked / 2;
+export function isShown({ skills, hands }: ReportCard, line: SkillLine): boolean {
+  const { right, asked } = skills[line];
+  return asked === 0 ? hands >= LONGEST_WAIT : right >= asked / 2;
 }
 
 /** The grades and skill lines that aren't good enough. None at all is a pass. */
@@ -220,7 +226,7 @@ export function failedOn(card: ReportCard, level: AnyLevel): (GradeName | SkillL
   const grades = gradesOf(card, level);
   return [
     ...GRADES.filter((name) => grades[name]?.passed === false),
-    ...level.skillLines.filter((line) => !isShown(card.skills[line])),
+    ...level.skillLines.filter((line) => !isShown(card, line)),
   ];
 }
 
@@ -229,20 +235,28 @@ export function isPassed(card: ReportCard, level: AnyLevel): boolean {
 }
 
 /**
- * Whether enough has been graded for the level to end at the next shuffle. It goes on until the
- * player has had a chance to show the level's own skill, so that nobody passes or fails for want of
- * one.
+ * What there hasn't been enough of yet for the level to end. It goes on until the player has had a
+ * chance to show the level's own skill, so that nobody passes or fails for want of one.
  */
-export function isLongEnough(card: ReportCard, level: Level): boolean {
+export function waitsFor(card: ReportCard, level: Level): (keyof Length | SkillLine)[] {
   const { length, passMarks, skillLines } = level;
-  const checks = card.runningCounts.asked + card.trueCounts.asked + card.decksLeft.asked;
-  return (
-    card.hands >= length.hands &&
-    (passMarks.counts === null || checks >= length.checks) &&
-    (passMarks.bets === null || card.bets.asked >= length.bets) &&
-    card.plays.asked + card.insurance.asked >= length.plays &&
-    skillLines.every((line) => card.skills[line].asked > 0)
-  );
+  const enough: Record<keyof Length, boolean> = {
+    hands: card.hands >= length.hands,
+    checks:
+      passMarks.counts === null ||
+      card.runningCounts.asked + card.trueCounts.asked + card.decksLeft.asked >= length.checks,
+    bets: passMarks.bets === null || card.bets.asked >= length.bets,
+    plays: card.plays.asked + card.insurance.asked >= length.plays,
+  };
+  return [
+    ...(['hands', 'checks', 'bets', 'plays'] as const).filter((what) => !enough[what]),
+    ...skillLines.filter((line) => card.skills[line].asked === 0 && card.hands < LONGEST_WAIT),
+  ];
+}
+
+/** Whether the level can end at the next shuffle. */
+export function isLongEnough(card: ReportCard, level: Level): boolean {
+  return waitsFor(card, level).length === 0;
 }
 
 /**
@@ -250,7 +264,8 @@ export function isLongEnough(card: ReportCard, level: Level): boolean {
  * the player had enough of those right. Then it's what they did with it that went wrong.
  */
 export function aidsToBringBack(card: ReportCard, level: AnyLevel): Aid[] {
-  const running = { ...card, trueCounts: NONE, decksLeft: NONE };
+  const requests = { ...card.requests, 'true count': 0 };
+  const running = { ...card, trueCounts: NONE, decksLeft: NONE, requests };
   const canCount = gradesOf(running, level).counts?.passed;
   const wanted = failedOn(card, level).map((name) =>
     name === 'counts' && canCount ? 'true count' : AID_FOR[name],

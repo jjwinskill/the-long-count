@@ -2,7 +2,13 @@ import { describe, expect, test } from 'vitest';
 import { dollars } from '../../engine/money.ts';
 import { AIDS, type Aid } from '../../progress/aids.ts';
 import { findLevel, LAST_NIGHT, LEVELS, type SkillLine } from '../../progress/levels.ts';
-import { addNote, gradesOf, newReportCard, type Tally } from '../../progress/report-card.ts';
+import {
+  addNote,
+  gradesOf,
+  newReportCard,
+  type ReportCard,
+  type Tally,
+} from '../../progress/report-card.ts';
 import type { Note } from '../../progress/note.ts';
 import {
   bet,
@@ -27,6 +33,7 @@ import {
   marksText,
   moneyAfter,
   moneyBefore,
+  NOT_COUNTED,
   percent,
   placeText,
   progressText,
@@ -139,14 +146,22 @@ test('starting over says what would be lost, and what the player owes only if th
 describe('in the middle of a level', () => {
   test('it says how far along it is, and what it’s waiting for when it takes longer', () => {
     const level = findLevel(8);
-    const card = withSkills(level, newReportCard());
+    const card = withSkills(
+      level,
+      cardWith(level, { counts: [10, 0], bets: [30, 0], plays: [40, 0] }),
+    );
     const after = (hands: number) => progressText({ ...card, hands }, level);
     expect(after(59)).toBe('Hand 59 of at least 60. It ends at a shuffle.');
     expect(after(60)).toBe('Hand 60. It ends at the next shuffle.');
     card.skills['count-based plays'] = { right: 0, asked: 0 };
     expect(after(59)).toBe('Hand 59 of at least 60. It ends at a shuffle.');
     expect(after(71)).toBe(
-      'Hand 71. It goes on until this has come up: plays where the count overrules the chart.',
+      'Hand 71. It goes on until there’s been enough of this: plays where the count overrules the chart.',
+    );
+    // Somebody who hasn't got enough to raise could go on for hours, and should know why.
+    card.bets.asked = 29;
+    expect(after(71)).toBe(
+      'Hand 71. It goes on until there’s been enough of this: 30 bets that you had enough to raise; plays where the count overrules the chart.',
     );
   });
 
@@ -203,17 +218,29 @@ describe('the report card', () => {
       return failedText(card, level);
     };
     expect(why({})).toEqual([]);
+    expect(why({ counts: [90, 10] })).toEqual(['Your count was 90% right. It takes 95%.']);
+    expect(why({ plays: [97, 3] })).toEqual(['Your plays were 97% right. It takes 98%.']);
+    // The numbers are right beside it, so several of them don't have to be said one by one.
     expect(why({ counts: [90, 10], bets: [80, 20], plays: [97, 3] })).toEqual([
-      'Your count was 90% right. It takes 95%.',
-      'Your bets were 80% right. It takes 95%.',
-      'Your plays were 97% right. It takes 98%.',
+      'Your count, bets and plays weren’t good enough.',
     ]);
     const half = 'It takes at least half.';
-    expect(why({ bets: [80, 20] }, { 'raised bets': { right: 0, asked: 9 } })).toEqual([
-      'You raised your bet at 0 of 9 good counts.',
+    // Of 100 bets 20 were wrong. With those 15 right it would have been enough, and with 14 not.
+    expect(why({ bets: [80, 20] }, { 'raised bets': { right: 0, asked: 15 } })).toEqual([
+      'You raised your bet at 0 of 15 good counts.',
+      half,
+    ]);
+    expect(why({ bets: [80, 20] }, { 'raised bets': { right: 0, asked: 14 } })).toEqual([
+      'Your bets were 80% right. It takes 95%.',
+      'You raised your bet at 0 of 14 good counts.',
       half,
     ]);
     expect(why({ plays: [97, 3] }, { 'count-based plays': { right: 1, asked: 3 } })).toEqual([
+      'Where the count overrules the chart, you got 1 of 3 plays.',
+      half,
+    ]);
+    expect(why({ plays: [90, 10] }, { 'count-based plays': { right: 1, asked: 3 } })).toEqual([
+      'Your plays were 90% right. It takes 98%.',
       'Where the count overrules the chart, you got 1 of 3 plays.',
       half,
     ]);
@@ -281,10 +308,14 @@ describe('the report card', () => {
   });
 
   test('says how often help was asked for, because that’s a wrong answer each time', () => {
-    const asked = (counts: number, bets: number, plays: number) =>
-      askedText({ ...newReportCard(), requests: { counts, bets, plays } });
-    expect(asked(0, 0, 0)).toEqual([]);
-    expect(asked(1, 17, 2)).toEqual([
+    const asked = (...times: number[]) => {
+      const requests = Object.fromEntries(AIDS.map((aid, index) => [aid, times[index]!]));
+      return askedText({ ...newReportCard(), requests: requests as ReportCard['requests'] });
+    };
+    expect(asked(0, 0, 0, 0, 0)).toEqual([]);
+    // The card values, the running count and the true count all help with the count.
+    expect(asked(1, 2, 3, 0, 0)[0]).toContain('with the count 6 times.');
+    expect(asked(0, 0, 1, 17, 2)).toEqual([
       'You asked for help with the count once. That counts as a wrong answer.',
       'You asked for help with a bet 17 times. Each one counts as a wrong answer.',
       'You asked for help with a play 2 times. Each one counts as a wrong answer.',
@@ -370,6 +401,17 @@ describe('what went wrong', () => {
     ]);
   });
 
+  test('is said with both plays that were right, where the count is on either side of the line', () => {
+    // With 65 cards left, 5 is a true count of 4 by a deck and a quarter, and of 3 by one and a half.
+    const FIFTEEN = { hand: '10 5', dealer: '10', inShoe: 65 };
+    const level = findLevel(8);
+    const note = play(level, 'stand', FIFTEEN, 5);
+    if (note.type === 'play') Object.assign(note.grade, { right: false, answer: 'double' });
+    expect(wrong(8, note)).toEqual([
+      'You doubled 15 against a 10. Right: hit or stand, because the true count was close to +4.',
+    ]);
+  });
+
   test('is said with both plays that were right, where two charts disagree', () => {
     const six = findLevel(6);
     const sixes = { hand: '6 6', dealer: '2' };
@@ -393,7 +435,8 @@ describe('what went wrong', () => {
 
 test('nothing that’s said around a level gives the player a gender', () => {
   const all: Aid[] = ['running count', 'true count', 'bet advice', 'play advice'];
-  const card = { ...newReportCard(), requests: { counts: 1, bets: 2, plays: 3 } };
+  const card = newReportCard();
+  for (const aid of all) card.requests[aid] = 1;
   const said = [
     ...LEVELS.flatMap(marksText),
     ...[...LEVELS, LAST_NIGHT].flatMap((level) => [
@@ -409,6 +452,7 @@ test('nothing that’s said around a level gives the player a gender', () => {
     ]),
     ...askedText(card),
     GOES_ON,
+    NOT_COUNTED,
   ];
   const earl = (text: string) => (genderedWords(text).length > 0 ? 'earl' : undefined);
   expect(said.flatMap((text) => playerProblems(text, earl(text)))).toEqual([]);

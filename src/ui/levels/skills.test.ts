@@ -41,6 +41,20 @@ describe('somebody who gets everything right', () => {
   );
 });
 
+test(
+  'nobody who plays right is stuck, even after making every pit boss suspicious',
+  PATIENCE,
+  () => {
+    const hands = [21, 22, 23, 24, 25].map((seed) => {
+      const player = play({ leavesEarly: 7 }, 7, seed);
+      expect([seed, failedOn(player.story.card, findLevel(7))]).toEqual([seed, []]);
+      return player.story.card.hands;
+    });
+    // As long as anybody else's.
+    expect(Math.max(...hands)).toBeLessThan(120);
+  },
+);
+
 describe('somebody who’s missing the level’s skill', () => {
   test('never passes, whatever they do about the pit boss', PATIENCE, () => {
     const walks = { pulls: { often: 0.2 } };

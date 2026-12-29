@@ -95,7 +95,7 @@ export class SaveSlot<Game> {
       this.#leftover = null;
       return 'kept';
     } catch {
-      this.#leftover ??= this.#owner;
+      this.#leftover = this.#owner;
       return 'not kept';
     }
   }

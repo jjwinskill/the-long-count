@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { Player, type Robot } from '../src/ui/levels/testing/robot.ts';
+import { SaveSlot, UPGRADES } from '../src/progress/save.ts';
+import { Memory, Player, type Robot } from '../src/ui/levels/testing/robot.ts';
 import { button, cards, isPhone, press, watchForProblems, hurry } from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
 
@@ -471,8 +472,30 @@ test('a browser that’s full plays on, says so at the table, and isn’t taken 
   // Leaving for the title doesn't lose it, as long as the page stays open.
   await press(page, button(page, 'Settings'));
   await press(page, button(page, 'Leave, and carry on later'));
+  await expect(page.locator('.title-note')).toContainText('This browser isn’t saving your game.');
   await press(page, button(page, 'Carry on, Sam'));
   await expect(cash(page)).toHaveText('Cash $1,975');
+});
+
+test('a game from a newer version isn’t written over by one that was open all along', async ({
+  page,
+}) => {
+  await open(page, '?story=6');
+  await expect(title(page)).toHaveText('The true count');
+  const memory = new Memory();
+  new SaveSlot(memory, 'trial', 'later', [...UPGRADES, (game) => game]).take({ level: 7 });
+  const newer = memory.getItem(TRIAL)!;
+  await page.evaluate(
+    ({ key, newer }) => {
+      localStorage.setItem(key, newer);
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+    },
+    { key: TRIAL, newer },
+  );
+  await expect(title(page)).toHaveText('You’re playing somewhere else');
+  await goOn(page, 'Play here instead');
+  await expect(page.getByText('Your game was saved by a newer version')).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), TRIAL)).toBe(newer);
 });
 
 test('a table that can’t be fetched says so, and nothing is lost', async ({ page, context }) => {
@@ -615,6 +638,12 @@ test('every page around a level fits, scrolls when it has to, and has a way on t
       const last = words(page).locator('section').last();
       if (await last.evaluate((end) => end.getBoundingClientRect().bottom > innerHeight)) {
         await expect(more).toBeVisible();
+        // It isn't only the button that gets there.
+        await words(page).hover();
+        await page.mouse.wheel(0, 40);
+        await expect
+          .poll(() => words(page).evaluate((place) => place.scrollTop), { timeout: 3_000 })
+          .toBeGreaterThan(0);
       }
       await expect(async () => {
         if (await more.isVisible()) await more.click();

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { dollars, type Cents } from '../engine/money.ts';
 import { AIDS, type Aid, type AidSetting } from './aids.ts';
+import type { Question } from './count-check.ts';
 import { findLevel, LAST_NIGHT, LEVELS, type Level, type SkillLine } from './levels.ts';
 import type { Note } from './note.ts';
 import {
@@ -13,6 +14,7 @@ import {
   isPassed,
   newReportCard,
   playsByAt,
+  waitsFor,
   type Tally,
 } from './report-card.ts';
 import {
@@ -364,24 +366,29 @@ describe('a count check that doesn’t come after a hand the player bet on', () 
     const { runningCounts, trueCounts, decksLeft, wrong } = cardAfter(findLevel(number), [note]);
     return [runningCounts, trueCounts, decksLeft].map((tally) => tally.asked).concat(wrong.length);
   };
-  const extra = { extra: true };
+  const extra = (question: Question, right: boolean, ...shown: Aid[]) =>
+    check(right, question, 'no', { extra: true, shown });
 
-  test('isn’t graded while the answer is only there for a while, so nobody can collect them', () => {
-    for (const right of [true, false]) {
-      expect(asked(4, check(right, 'running count', 'always there', extra))).toEqual([0, 0, 0, 0]);
-      expect(asked(7, check(right, 'true count', 'always there', extra))).toEqual([0, 0, 0, 0]);
+  test('isn’t graded while a count is only there for a while, so nobody can collect them', () => {
+    // With the running count there, they'd be right about the others by what they can do anyway.
+    for (const question of ['running count', 'true count', 'decks left'] as const) {
+      for (const right of [true, false]) {
+        expect(asked(8, extra(question, right, 'running count'))).toEqual([0, 0, 0, 0]);
+        expect(asked(7, extra(question, right, 'true count'))).toEqual([0, 0, 0, 0]);
+      }
     }
-    // One after a hand is.
-    expect(asked(4, check(true, 'running count', 'always there'))).toEqual([1, 0, 0, 0]);
+    // At level 6 the true count is always there, but the running count only after a failed try.
+    expect(asked(6, extra('running count', true, 'running count', 'true count'))[0]).toBe(0);
+    // One after a hand is graded all the same.
+    const after = check(true, 'running count', 'always there', { shown: ['running count'] });
+    expect(asked(8, after)).toEqual([1, 0, 0, 0]);
   });
 
-  test('is graded like any other when the answer isn’t there, was asked for, or is there all level', () => {
-    expect(asked(4, check(false, 'running count', 'no', extra))).toEqual([1, 0, 0, 1]);
-    expect(asked(4, check(true, 'running count', 'asked for', extra))).toEqual([1, 0, 0, 0]);
-    expect(asked(2, check(true, 'running count', 'always there', extra))).toEqual([1, 0, 0, 0]);
-    expect(asked(6, check(true, 'true count', 'always there', extra))).toEqual([0, 1, 0, 0]);
-    // No aid says how many decks are left.
-    expect(asked(8, check(false, 'decks left', 'no', extra))).toEqual([0, 0, 1, 1]);
+  test('is graded like any other when no count is there, or one that’s there all level', () => {
+    expect(asked(8, extra('running count', false))).toEqual([1, 0, 0, 1]);
+    expect(asked(8, extra('decks left', false))).toEqual([0, 0, 1, 1]);
+    expect(asked(2, extra('running count', true, 'running count'))).toEqual([1, 0, 0, 0]);
+    expect(asked(6, extra('true count', true, 'true count'))).toEqual([0, 1, 0, 0]);
   });
 });
 
@@ -451,6 +458,49 @@ describe('a level', () => {
     );
   });
 
+  test('says what it’s waiting for, by its name', () => {
+    const level = findLevel(8);
+    expect(waitsFor(newReportCard(), level)).toEqual([
+      'hands',
+      'checks',
+      'bets',
+      'plays',
+      ...level.skillLines,
+    ]);
+    const card = enough(level);
+    card.bets.asked = 29;
+    card.skills['raised bets'].asked = 0;
+    expect(waitsFor(card, level)).toEqual(['bets', 'raised bets']);
+  });
+
+  test('doesn’t wait for a skill for more than 240 hands, and then nobody fails for want of it', () => {
+    const level = findLevel(7);
+    const after = (hands: number, late: Tally) => {
+      const card = enough(level);
+      Object.assign(card, {
+        hands,
+        plays: { right: 40, asked: 40 },
+        bets: { right: 30, asked: 30 },
+      });
+      card.runningCounts = { right: 10, asked: 10 };
+      card.skills['decks left late'] = late;
+      return [isLongEnough(card, level), isPassed(card, level)];
+    };
+    const [never, wrong] = [
+      { right: 0, asked: 0 },
+      { right: 0, asked: 1 },
+    ];
+    expect(after(239, never)).toEqual([false, false]);
+    expect(after(240, never)).toEqual([true, true]);
+    // Having it wrong is something else.
+    expect(after(240, wrong)).toEqual([true, false]);
+    // Everything else is still waited for, because that's up to the player.
+    const card = enough(level);
+    card.hands = 1_000;
+    card.bets.asked = 29;
+    expect(isLongEnough(card, level)).toBe(false);
+  });
+
   test('counts every kind of check, and insurance as a play', () => {
     const level = findLevel(8);
     const card = enough(level);
@@ -502,6 +552,15 @@ describe('an aid that comes back', () => {
     expect(back(half, all, all)).toEqual(['running count']);
     expect(back(all, half, none)).toEqual(['true count']);
     expect(back(all, none, half)).toEqual(['true count']);
+    // Asking for the true count says nothing about the running count, and asking for that one does.
+    const asks = (aid: Aid) => {
+      const card = withSkills(level, newReportCard());
+      card.runningCounts = { ...all };
+      card.requests[aid] = 5;
+      return aidsToBringBack(card, level);
+    };
+    expect(asks('true count')).toEqual(['true count']);
+    expect(asks('running count')).toEqual(['running count']);
     // Exactly enough of the running counts is enough, and one less isn't.
     expect(back({ right: 9, asked: 10 }, half, none)).toEqual(['true count']);
     expect(back({ right: 8, asked: 10 }, half, none)).toEqual(['running count']);

@@ -47,6 +47,8 @@ export interface Robot {
    * running count is on the table by itself.
    */
   pulls?: { often: number; levers?: readonly Lever[]; whileHelped?: boolean };
+  /** Gets up from this many tables after three hands each, and stays at every one after that. */
+  leavesEarly?: number;
   /** How often they close the page, after any move. */
   leaves?: number;
 }
@@ -202,6 +204,12 @@ export class Player {
       }
       case 'bet': {
         const { often = 0, levers = LEVERS, whileHelped = false } = this.#robot.pulls ?? {};
+        const { leavesEarly = 0 } = this.#robot;
+        const { hands } = sitting.saved.heat;
+        if (this.story.tables < leavesEarly && hands >= 3 && view.heat) {
+          sitting.pull('walk away');
+          return;
+        }
         const now = !whileHelped || view.aids.running !== null;
         if (now && view.bet === 0 && this.#random() < often) {
           const can = levers.filter((lever) => view.heat?.levers[lever] === null);

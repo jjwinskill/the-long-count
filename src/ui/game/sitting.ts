@@ -178,7 +178,13 @@ export interface SavedSitting {
   shufflesEarly: boolean;
   inHand: boolean;
   leaving: Ending['how'] | null;
-  check: { question: Question; aided: Aided; extra: boolean; verdict: Verdict | null } | null;
+  check: {
+    question: Question;
+    aided: Aided;
+    extra: boolean;
+    shown: Aid[];
+    verdict: Verdict | null;
+  } | null;
   heat: Heat;
   pit: Pit;
   chatter: string | null;
@@ -596,8 +602,8 @@ export class Sitting {
     this.#atOnce(() => {
       check.verdict = answerCheck(this.#checks, check.question, answer, this.#betweenHands);
       const { question, grade, rightAnswers } = check.verdict;
-      const { aided, extra } = check;
-      this.#note({ type: 'count-check', question, grade, rightAnswers, extra, aided });
+      const { aided, extra, shown } = check;
+      this.#note({ type: 'count-check', question, grade, rightAnswers, extra, shown, aided });
       this.#publish();
     });
   }
@@ -951,8 +957,10 @@ export class Sitting {
   #ask(question: Question): void {
     const aided = question === 'decks left' ? 'no' : this.#aided(question, this.#asked);
     const extra = this.#leaving === 'walked' || this.#heat.resting;
+    const counts = ['running count', 'true count'] as const;
+    const shown = counts.filter((aid) => this.#help.aids[aid] === 'always');
     putAway(this.#help);
-    this.#check = { question, aided, extra, verdict: null };
+    this.#check = { question, aided, extra, shown, verdict: null };
     this.#step = 'check';
     // The last thing that was said has to go: it has the last cards in it, and maybe the count.
     this.#says = { number: this.#says.number + 1, words: '' };

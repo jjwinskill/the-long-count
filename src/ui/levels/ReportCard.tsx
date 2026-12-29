@@ -1,7 +1,9 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { chanceOfGoingBroke } from '../../progress/going-broke.ts';
+import { AIDS } from '../../progress/aids.ts';
 import { GRADES } from '../../progress/levels.ts';
 import {
+  aidsAt,
   aidsToBringBack,
   gradesOf,
   isPassed,
@@ -20,6 +22,7 @@ import {
   FIRST_FEW,
   GRADE_NAMES,
   moneyAfter,
+  NOT_COUNTED,
   percent,
   skillText,
   tallyText,
@@ -77,9 +80,13 @@ export function ReportCard({
   );
 }
 
-function Grades({ story: { card, level: number } }: { story: Readonly<Story> }) {
-  const level = levelOf({ level: number });
+function Grades({ story }: { story: Readonly<Story> }) {
+  const { card, broughtBack } = story;
+  const level = levelOf(story);
   const grades = gradesOf(card, level);
+  // Nobody should have to wonder why a line has fewer than they remember.
+  const before = aidsAt(level, broughtBack, 0);
+  const hadHelp = AIDS.some((aid) => before[aid] === 'always' && level.aids[aid] !== 'always');
   return (
     <>
       <ul className="grades" aria-label="Your grades">
@@ -102,15 +109,16 @@ function Grades({ story: { card, level: number } }: { story: Readonly<Story> }) 
           <ul className="skill-lines">
             {level.skillLines.map((line) => {
               const { right, asked } = card.skills[line];
-              const enough = isShown(card.skills[line]);
+              const enough = isShown(card, line);
               return (
                 <li key={line} className={enough ? 'enough' : 'short'}>
                   <Enough enough={enough} />
-                  {skillText(line, level)}: {`${right} of ${asked}`}
+                  {skillText(line, level)}: {asked === 0 ? 'never came up' : `${right} of ${asked}`}
                 </li>
               );
             })}
           </ul>
+          {hadHelp && <p className="fine-print">{NOT_COUNTED}</p>}
         </section>
       )}
     </>

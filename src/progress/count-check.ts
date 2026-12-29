@@ -37,8 +37,9 @@ export interface CheckRules {
    */
   trueCount: 'every chance' | 'in turn' | null;
   /**
-   * Some of the checks ask for the decks left instead. With `'early or late'` that's only where the
-   * same answer every time won't do, because at two decks one is right most of the time.
+   * With `'any time'` some of the checks ask for the decks left instead. `'early or late'` asks for
+   * them on top of the others, and only where the same answer every time won't do: at two decks, one
+   * is right most of the time.
    */
   decksLeft: 'any time' | 'early or late' | null;
 }
@@ -83,8 +84,8 @@ export interface BetweenHands {
 
 /** Of the checks that could ask for the decks left, this many do. */
 const SHARE_OF_DECKS_LEFT = 1 / 3;
-/** Where it's only asked early or late in the shoe, it's more of those, for as many altogether. */
-const SHARE_EARLY_OR_LATE = 3 / 4;
+/** And of the hands early or late in the shoe, this many. Any fewer, and guessing would often do. */
+const SHARE_EARLY_OR_LATE = 1 / 2;
 
 /**
  * Where dividing changes the answer, this many ask for the true count, and the others for the
@@ -110,18 +111,18 @@ export function questionAfterHand(
   if (itsTime) checks.handsToGo = gap(rules, random);
   const due = itsTime || (rules.beforeShuffle && now.shuffleDue);
   const everyChance = rules.trueCount === 'every chance' && dividing(now);
-  if (!due && !everyChance) return null;
-  if (!everyChance && !now.shuffleDue && asksForDecks(rules, now, random)) return 'decks left';
-  return askForTheCount(checks, rules, now, random);
+  if (!everyChance && !now.shuffleDue && asksForDecks(rules, due, now, random)) return 'decks left';
+  return due || everyChance ? askForTheCount(checks, rules, now, random) : null;
 }
 
 function asksForDecks(
   { decksLeft }: CheckRules,
+  due: boolean,
   { cards, judging }: BetweenHands,
   random: RandomSource,
 ): boolean {
   if (decksLeft === null) return false;
-  if (decksLeft === 'any time') return random() < SHARE_OF_DECKS_LEFT;
+  if (decksLeft === 'any time') return due && random() < SHARE_OF_DECKS_LEFT;
   return partOfShoe(fairReadings(cards, judging.marks)) !== null && random() < SHARE_EARLY_OR_LATE;
 }
 
