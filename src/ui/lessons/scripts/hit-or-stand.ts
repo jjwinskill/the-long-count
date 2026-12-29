@@ -9,7 +9,7 @@ export default {
       say: 'You’ve got 16, and I’ve got a 6. What do you do?',
       ask: 'play',
       right: 'stand',
-      wrong: 'Careful. Anything over a 5 sinks you.',
+      wrong: 'Careful. Draw anything over a 5 and you’re done.',
       then: 'You did nothing, and I busted. Get used to it.',
       source: 'the-rules-the-lessons-teach',
       teaches: [{ hands: 'hard 16', against: '6', play: 'stand' }],
@@ -27,7 +27,7 @@ export default {
       ask: 'play',
       right: 'hit',
       wrong: 'I won’t bust often with that. Take a card.',
-      then: 'Against a 7 or better, hit until you’ve got 17. Then stop.',
+      then: 'Against a 7 or higher, aces too, hit until you’ve got 17. Then stop.',
       source: 'the-rules-the-lessons-teach',
       teaches: [
         { hands: 'hard 12-16', against: '7-11', play: 'hit' },
@@ -41,7 +41,7 @@ export default {
       ask: 'play',
       right: 'hit',
       wrong: 'That’s a 3 I’m showing. Look again.',
-      then: 'Right. Only a ten could hurt you.',
+      then: 'Right. Only a ten could bust you.',
       source: 'the-rules-the-lessons-teach',
       teaches: [
         { hands: 'hard 12', against: '4-6', play: 'stand' },

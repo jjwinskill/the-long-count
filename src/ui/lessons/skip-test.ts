@@ -4,6 +4,7 @@ import { PLAYS, type Stage } from '../game/sitting.ts';
 import { whyNotText } from '../game/wording.ts';
 import { listed } from '../levels/listed.ts';
 import { LessonTable } from './lesson-table.ts';
+import { LESSONS } from './lessons.ts';
 import type { Deal } from './script.ts';
 import type { Keys, Score, Teaching, TeachingView } from './teaching.ts';
 
@@ -15,16 +16,21 @@ import type { Keys, Score, Teaching, TeachingView } from './teaching.ts';
 
 export type Answer = Play | 'insure' | 'no insurance';
 
-/** What the test tells apart, and what the lessons after it are about. */
+/**
+ * The lessons that the test is about, by their names, and what each is called in the middle of a
+ * sentence. Whoever gets all of a lesson's hands right doesn't need it.
+ */
 export const SUBJECTS = {
-  'hit or stand': 'Hit or stand',
-  doubling: 'Doubling',
-  splitting: 'Splitting',
-  insurance: 'Insurance',
+  'hit-or-stand': 'when to hit',
+  doubling: 'doubling',
+  aces: 'aces',
+  splitting: 'splitting',
+  insurance: 'insurance',
 } as const;
 export type Subject = keyof typeof SUBJECTS;
 
 export interface TestHand extends Pick<Deal, 'hand' | 'dealer'> {
+  /** The lesson that teaches it. */
   subject: Subject;
   right: Answer;
   /** What's said while it's on the table. It's the same whatever has been answered so far. */
@@ -37,7 +43,7 @@ export interface TestHand extends Pick<Deal, 'hand' | 'dealer'> {
  */
 export const HANDS: readonly TestHand[] = [
   {
-    subject: 'hit or stand',
+    subject: 'hit-or-stand',
     hand: '10 3',
     dealer: '2 9',
     right: 'stand',
@@ -45,7 +51,7 @@ export const HANDS: readonly TestHand[] = [
   },
   { subject: 'doubling', hand: '6 5', dealer: '10 7', right: 'double', say: 'Mm-hm. Next.' },
   { subject: 'splitting', hand: '8 8', dealer: '10 6', right: 'split', say: 'And this one?' },
-  { subject: 'hit or stand', hand: '10 6', dealer: '10 5', right: 'hit', say: 'Take your time.' },
+  { subject: 'hit-or-stand', hand: '10 6', dealer: '10 5', right: 'hit', say: 'Take your time.' },
   {
     subject: 'insurance',
     hand: '10 9',
@@ -61,11 +67,11 @@ export const HANDS: readonly TestHand[] = [
     say: 'Look at the cards, not at me.',
   },
   { subject: 'splitting', hand: '10 K', dealer: '6 9', right: 'stand', say: 'Halfway there.' },
-  { subject: 'hit or stand', hand: '10 2', dealer: '3 J', right: 'hit', say: 'All right. Next.' },
+  { subject: 'hit-or-stand', hand: '10 2', dealer: '3 J', right: 'hit', say: 'All right. Next.' },
   { subject: 'doubling', hand: '5 4', dealer: '4 10', right: 'double', say: 'Coffee’s cold.' },
-  { subject: 'hit or stand', hand: 'A 7', dealer: '9 10', right: 'hit', say: 'Two more.' },
+  { subject: 'aces', hand: 'A 7', dealer: '9 10', right: 'hit', say: 'Two more.' },
   { subject: 'splitting', hand: '9 9', dealer: '7 J', right: 'stand', say: 'Almost done.' },
-  { subject: 'doubling', hand: 'A 4', dealer: '5 10', right: 'double', say: 'Last one.' },
+  { subject: 'aces', hand: 'A 4', dealer: '5 10', right: 'double', say: 'Last one.' },
 ];
 
 /** A little under the nine in ten that the level itself asks for, because twelve hands are few. */
@@ -85,8 +91,13 @@ export function scoresOf(answers: readonly Answer[]): (Score & { subject: Subjec
       (hand) => hand.subject === subject,
     );
     const right = hands.filter(({ answer, right }) => answer === right).length;
-    return { subject, name: SUBJECTS[subject], right, of: hands.length };
+    return { subject, name: LESSONS.get(subject)!.title, right, of: hands.length };
   });
+}
+
+/** The lessons that somebody with these answers can do without. */
+export function knownBy(answers: readonly Answer[]): Subject[] {
+  return scoresOf(answers).flatMap(({ subject, right, of }) => (right === of ? [subject] : []));
 }
 
 /** What Earl makes of it, in two sentences. */
@@ -95,19 +106,11 @@ export function verdictOn(answers: readonly Answer[]): string {
   const count = `${right} out of ${HANDS.length}.`;
   if (right === HANDS.length) return `${count} You’ve done this before.`;
   if (isPassed(answers)) return `${count} That’ll do, so let’s get to the good part.`;
-  const missed = scoresOf(answers).filter((score) => score.right < score.of);
-  if (missed.length === Object.keys(SUBJECTS).length) {
-    return `${count} Good, there’s nothing to unlearn.`;
-  }
-  return `${count} We’ll work on ${listed(missed.map(({ subject }) => IN_A_SENTENCE[subject]))}.`;
+  const known = knownBy(answers);
+  if (known.length === 0) return `${count} Good, there’s nothing to unlearn.`;
+  const missed = (Object.keys(SUBJECTS) as Subject[]).filter((subject) => !known.includes(subject));
+  return `${count} We’ll work on ${listed(missed.map((subject) => SUBJECTS[subject]))}.`;
 }
-
-const IN_A_SENTENCE: Readonly<Record<Subject, string>> = {
-  'hit or stand': 'when to hit',
-  doubling: 'doubling',
-  splitting: 'splitting',
-  insurance: 'insurance',
-};
 
 export const OFFER = `Know the chart? ${inWords(HANDS.length)} hands, and we can skip my speech.`;
 
@@ -120,8 +123,8 @@ export interface SkipTestOptions {
   /** What `onMove` was last given, or anything else for the beginning. */
   from: unknown;
   onMove: (answers: readonly Answer[]) => void;
-  /** On to the lessons, because they weren't good enough or didn't want to be tested. */
-  onDone: () => void;
+  /** On to the lessons, all but the ones they've shown that they don't need. */
+  onDone: (known: readonly string[]) => void;
   onPass: () => void;
 }
 
@@ -164,7 +167,7 @@ export class SkipTest implements Teaching {
   pick(index: number): void {
     if (this.#begun) return;
     if (index !== 0) {
-      this.#options.onDone();
+      this.#options.onDone([]);
       return;
     }
     this.#begun = true;
@@ -183,7 +186,7 @@ export class SkipTest implements Teaching {
   next(): void {
     if (!this.#begun || this.#hand) return;
     if (isPassed(this.#answers)) this.#options.onPass();
-    else this.#options.onDone();
+    else this.#options.onDone(knownBy(this.#answers));
   }
 
   call(): void {}

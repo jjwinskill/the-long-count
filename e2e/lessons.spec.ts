@@ -171,6 +171,7 @@ async function answerAll(page: Page, answers: readonly Answer[]): Promise<void> 
 test('passing the test goes to level 2, and failing it says what to work on', async ({
   page,
 }, info) => {
+  test.slow();
   const problems = await open(page, '?story=1&motion=reduced');
   await press(page, button(page, /^Skip/));
   // Everything right but the doubles, which is what a lot of people get wrong.
@@ -178,16 +179,33 @@ test('passing the test goes to level 2, and failing it says what to work on', as
     page,
     HANDS.map(({ right }) => (right === 'double' ? 'hit' : right)),
   );
-  await expect(words(page)).toHaveText('9 out of 12. We’ll work on doubling.');
+  await expect(words(page)).toHaveText('9 out of 12. We’ll work on doubling and aces.');
   await expect(page.locator('.lesson-score li')).toHaveText([
-    'Hit or stand 4 of 4',
-    'Doubling 1 of 4',
+    'Hit or stand 3 of 3',
+    'Doubling 1 of 3',
+    'Aces 1 of 2',
     'Splitting 3 of 3',
     'Insurance 1 of 1',
   ]);
   await screenshot(page, info, 'skip-test-failed');
+  // It fits on every phone, with all of its lines.
+  for (const size of isPhone(page) ? [...PHONES].reverse() : DESKTOPS.toReversed()) {
+    await page.setViewportSize(size);
+    const isCutOff = () =>
+      page.locator('.lesson-words').evaluate((panel) => {
+        const { bottom } = panel.getBoundingClientRect();
+        return panel.scrollHeight > panel.clientHeight + 1 || bottom > innerHeight;
+      });
+    await expect.poll(isCutOff, { timeout: 5_000 }).toBe(false);
+  }
   await give(page, 'Show me');
-  await expect(title(page)).toHaveText('Hit or stand');
+  // Only the two lessons that it takes, and then the table.
+  for (const name of ['doubling', 'aces']) {
+    const { title: called, steps } = LESSONS.get(name)!;
+    await expect(title(page)).toHaveText(called);
+    for (const [at, step] of steps.entries()) await through(page, step, at === steps.length - 1);
+  }
+  await expect(page.locator('.screen-title')).toContainText('Level 1');
 
   await page.evaluate(() => localStorage.clear());
   await page.goto('?story=1&motion=reduced');

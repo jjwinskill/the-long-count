@@ -9,8 +9,8 @@ export default {
       say: 'Two 8s make 16, and you know how I feel about 16.',
       ask: 'play',
       right: 'split',
-      wrong: 'You’re stuck with 16 that way. Make two hands of it.',
-      then: 'One bad hand, two good ones. Always split 8s, and aces too.',
+      wrong: 'That way you’re stuck with 16. Make two hands of it.',
+      then: 'One bad hand turned into two good ones. Always split 8s and aces.',
       source: 'when-to-double-and-when-to-split',
       teaches: [
         { hands: 'pair 8', against: '2-11', play: 'split' },
@@ -19,7 +19,7 @@ export default {
     },
     {
       part: 'show',
-      say: 'Tens are 20 already, and 5s make 10. Never split either one.',
+      say: 'Never split tens, because you’ve got 20. Never split 5s, because 10 is for doubling.',
       source: 'when-to-double-and-when-to-split',
       teaches: [
         { hands: 'pair 10', against: '2-11', play: 'not split' },
@@ -33,7 +33,7 @@ export default {
       ask: 'play',
       right: 'stand',
       wrong: 'That’s how people lose with a 20. Leave it be.',
-      then: 'Good. You don’t fix what isn’t broken.',
+      then: 'Twenty’s plenty.',
       source: 'when-to-double-and-when-to-split',
       teaches: [{ hands: 'pair 10', against: '6', play: 'stand' }],
     },
@@ -44,7 +44,7 @@ export default {
       ask: 'play',
       right: 'split',
       wrong: 'I’m showing a 5. Get more matchsticks out here.',
-      then: 'My bad card, and two of your hands against it.',
+      then: 'Two hands of yours against one sorry 5 of mine.',
       source: 'when-to-double-and-when-to-split',
       teaches: [
         { hands: 'pair 2-3', against: '4-6', play: 'split' },

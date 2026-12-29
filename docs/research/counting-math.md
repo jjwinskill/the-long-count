@@ -466,6 +466,8 @@ From the same chart:
 | 2s, 3s, 6s, 7s and 9s | Split against 4, 5 and 6 |
 
 - **Published:** always split aces and 8s, never split 5s and 10s ([Wizard of Odds](https://wizardofodds.com/games/blackjack/strategy/4-decks/)).
+- **In a lesson the first two are one rule:** with a 10 or 11, double when it's more than the dealer shows. An ace is 11 there, so 11 against an ace isn't more.
+- **"Do that a thousand times, and you're way ahead"** is about doubling 9 against a 5, which the player has just lost. Our simulation, one deck, H17, 400,000 hands each: doubling wins 0.41 bets a hand on average, and hitting 0.25. It wins 57% of the hands. After a thousand of them that's 414 bets ahead, give or take 120.
 - **Left out on purpose:** 11 against an ace, 9 against a 2, the other soft doubles, small pairs against 2, 3 and 7, and 4s altogether. Either the charts disagree there, or it depends on doubling after a split.
 - **Is that enough?** Our simulation: 300,000 hands at one deck by a player who does exactly what the lessons say and nothing else. 98.8% of the plays were right. Level 1 asks for 90%.
 

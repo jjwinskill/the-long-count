@@ -6,8 +6,10 @@ import { findLevel } from '../../progress/levels.ts';
 import { ranksIn } from '../game/playing.ts';
 import { PLAYS } from '../game/sitting.ts';
 import { StandIn } from '../game/stand-in.ts';
+import { PARTS } from '../levels/parts.ts';
 import { LessonTable } from './lesson-table.ts';
-import { notSo, sentencesIn } from './problems.ts';
+import { LESSONS } from './lessons.ts';
+import { notSo, range, sentencesIn } from './problems.ts';
 import {
   HANDS,
   isPassed,
@@ -37,7 +39,8 @@ function takeTest(from: unknown = null) {
     level: { rules, smallestBet },
     from,
     onMove: (answers) => kept.push(answers),
-    onDone: () => heard.push('to the lessons'),
+    onDone: (known) =>
+      heard.push(['to the lessons', known.join(', ')].filter(Boolean).join(' but ')),
     onPass: () => heard.push('to level 2'),
   });
   const answer = (answer: Answer) => {
@@ -77,8 +80,9 @@ describe('the hands', () => {
 
   test('cover hitting and standing, doubling, splitting and insurance', () => {
     expect(scoresOf(RIGHT)).toEqual([
-      { subject: 'hit or stand', name: 'Hit or stand', right: 4, of: 4 },
-      { subject: 'doubling', name: 'Doubling', right: 4, of: 4 },
+      { subject: 'hit-or-stand', name: 'Hit or stand', right: 3, of: 3 },
+      { subject: 'doubling', name: 'Doubling', right: 3, of: 3 },
+      { subject: 'aces', name: 'Aces', right: 2, of: 2 },
       { subject: 'splitting', name: 'Splitting', right: 3, of: 3 },
       { subject: 'insurance', name: 'Insurance', right: 1, of: 1 },
     ]);
@@ -135,33 +139,67 @@ describe('who passes', () => {
   });
 });
 
+const places = (...subjects: string[]) =>
+  HANDS.flatMap((hand, at) => (subjects.includes(hand.subject) ? [at] : []));
+
 test('at the end it says how many were right, and kindly what to work on', () => {
-  const places = (subject: string) =>
-    HANDS.flatMap((hand, at) => (hand.subject === subject ? [at] : []));
   expect([
     verdictOn(RIGHT),
     verdictOn(wrongAt(3)),
     verdictOn(wrongAt(...places('doubling'))),
-    verdictOn(wrongAt(...places('hit or stand'), ...places('splitting'))),
-    verdictOn(wrongAt(...places('hit or stand'), ...places('insurance'), 1)),
+    verdictOn(wrongAt(...places('hit-or-stand', 'splitting'))),
+    verdictOn(wrongAt(...places('hit-or-stand', 'insurance'), 1)),
     verdictOn(RIGHT.map(other)),
   ]).toEqual([
     '12 out of 12. You’ve done this before.',
     '11 out of 12. That’ll do, so let’s get to the good part.',
-    '8 out of 12. We’ll work on doubling.',
-    '5 out of 12. We’ll work on when to hit and splitting.',
-    '6 out of 12. We’ll work on when to hit, doubling and insurance.',
+    '9 out of 12. We’ll work on doubling.',
+    '6 out of 12. We’ll work on when to hit and splitting.',
+    '7 out of 12. We’ll work on when to hit, doubling and insurance.',
     '0 out of 12. Good, there’s nothing to unlearn.',
   ]);
   const said = [OFFER, ...HANDS.map(({ say }) => say)];
   expect(said.filter((text) => sentencesIn(text).length > 2)).toEqual([]);
 });
 
+test('every hand belongs to a lesson that teaches exactly that', () => {
+  const taughtAtLevel1 = PARTS[1]!.before!.flatMap((part) =>
+    'lesson' in part ? [part.lesson] : [],
+  );
+  expect(scoresOf([]).map(({ subject }) => subject)).toEqual(taughtAtLevel1);
+  for (const { subject, hand, dealer, right } of HANDS) {
+    if (right === 'no insurance') continue;
+    const [one, two] = ranksIn(hand).map((rank) => points({ rank, suit: '♠' }));
+    const against = points({ rank: ranksIn(dealer)[0]!, suit: '♠' });
+    const names = [`${one === 11 ? 'soft' : 'hard'} ${one! + two!}`];
+    if (one === two) names.push(`pair ${one}`);
+    const says = LESSONS.get(subject)!.steps.flatMap(({ teaches = [] }) =>
+      teaches.filter((rule) => {
+        const [kind, totals] = rule.hands.split(' ');
+        return (
+          names.some((name) => {
+            const [ofKind, total] = name.split(' ');
+            return ofKind === kind && range(totals!).includes(Number(total));
+          }) && range(rule.against).includes(against)
+        );
+      }),
+    );
+    // A pair of nines is only split against a 4, 5 or 6, so against anything else it's 18.
+    if (hand !== '9 9')
+      expect(
+        says.map(({ play }) => play),
+        hand,
+      ).toContain(right);
+  }
+});
+
 describe('taking it', () => {
   test('all twelve right goes to level 2, and too few to the lessons', () => {
     for (const [answers, where, button] of [
       [wrongAt(1, 2), 'to level 2', 'On to level 2'],
-      [wrongAt(1, 2, 3), 'to the lessons', 'Show me'],
+      // One double and all but one of the others.
+      [wrongAt(1, 2, 3), 'to the lessons but aces, insurance', 'Show me'],
+      [RIGHT.map(other), 'to the lessons', 'Show me'],
     ] as const) {
       const { taking, heard, kept, answer } = takeTest();
       taking.pick(0);

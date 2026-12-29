@@ -17,9 +17,14 @@ export function LessonPage({ lesson, ...props }: PartProps & { lesson: string })
       level={levelOf({ level })}
       reduceMotion={reduceMotion}
       onOpen={(screen) =>
-        new Lesson(script, screen, { level: levelOf({ level }), from, onMove, onDone })
+        new Lesson(script, screen, {
+          level: levelOf({ level }),
+          from,
+          onMove,
+          onDone: () => onDone(),
+        })
       }
-      onSkip={triesBefore > 0 ? onDone : null}
+      onSkip={triesBefore > 0 ? () => onDone() : null}
     />
   );
 }

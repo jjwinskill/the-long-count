@@ -34,6 +34,8 @@ export interface Story<Seat = unknown> {
   step: Step;
   /** How far the player is in what this step shows: which part of it, and where in that part. */
   at: { part: number; bookmark: unknown };
+  /** Lessons before this level that the player has shown they can do without, by name. */
+  known: string[];
   /** The player's money. While they sit at a table it's there, and this is what they brought. */
   cash: Cents;
   /** The same for matchsticks, which aren't money. */
@@ -77,6 +79,7 @@ export function newStory<Seat>(
     level,
     step: 'lesson',
     at: { part: 0, bookmark: null },
+    known: [],
     cash: Math.max(OWN_CASH, findLevel(level).minimumCash),
     matchsticks: MATCHSTICKS,
     owes: 0,
@@ -182,6 +185,8 @@ export function startLevelOver(story: Story, left: Left): void {
 }
 
 function tryAgain(story: Story): void {
+  // Whoever has failed may need every one of them after all.
+  story.known = [];
   story.triesBefore += 1;
   goTo(story, 'lesson');
 }
@@ -252,6 +257,7 @@ export function skipLevel(story: Story): void {
 function moveUp(story: Story): void {
   const { rules } = levelOf(story);
   story.level += 1;
+  story.known = [];
   story.triesBefore = 0;
   story.broughtBack = [];
   // Another town has another pit boss, who hasn't heard of anybody yet.

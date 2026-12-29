@@ -103,6 +103,14 @@ export class Playthrough {
     this.#change(goOn);
   }
 
+  /** On to the next part of what this step shows, without the lessons that the player knows. */
+  finishPart(part: number, known: readonly string[] = []): void {
+    this.#change((story) => {
+      story.at = { part: part + 1, bookmark: null };
+      if (known.length > 0) story.known = [...known];
+    });
+  }
+
   /** The player knows what this level teaches, and goes on to the next one. */
   skipLevel(): void {
     this.#change(skipLevel);

@@ -480,3 +480,39 @@ test('the first shoe can be another one, for trying a level out, and only that o
   expect(shoe()).not.toEqual(['2', '3', '4']);
   expect(asked).toEqual([104]);
 });
+
+describe('what comes before a level', () => {
+  /** What somebody would find who opened the page now. */
+  const kept = (player: Player) => {
+    player.reopen();
+    const { level, step, at, known } = player.story;
+    return { level, step, at, known };
+  };
+
+  test('goes on part by part, with the lessons that aren’t needed kept for later', () => {
+    const player = new Player({}, 1, 5);
+    player.through.setPlace(0, { panel: 2 });
+    expect(kept(player)).toMatchObject({ at: { part: 0, bookmark: { panel: 2 } }, known: [] });
+    player.through.finishPart(0);
+    expect(kept(player)).toMatchObject({ at: { part: 1, bookmark: null }, known: [] });
+    player.through.finishPart(1, ['aces', 'insurance']);
+    expect(kept(player)).toMatchObject({ at: { part: 2 }, known: ['aces', 'insurance'] });
+    // The lessons after that don't know anything about it, and take nothing back.
+    player.through.finishPart(2);
+    expect(kept(player)).toMatchObject({ at: { part: 3 }, known: ['aces', 'insurance'] });
+  });
+
+  test('is all over at once for somebody who knows what the level teaches', () => {
+    const player = new Player({}, 1, 5);
+    player.through.setPlace(1, ['stand']);
+    player.through.skipLevel();
+    expect(kept(player)).toEqual({
+      level: 2,
+      step: 'lesson',
+      at: { part: 0, bookmark: null },
+      known: [],
+    });
+    player.playTo('report card');
+    expect(player.story.level).toBe(2);
+  });
+});

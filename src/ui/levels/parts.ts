@@ -16,7 +16,8 @@ export interface PartProps {
   bookmark: unknown;
   /** Keeps how far the player is, so that they can close the page and carry on from there. */
   onMove: (bookmark: unknown) => void;
-  onDone: () => void;
+  /** `known` are the lessons after this that the player can do without. All of them come if it's left out. */
+  onDone: (known?: readonly string[]) => void;
   /** The player knows what this level teaches, so they go on to the next one right away. */
   onSkipLevel: () => void;
   /** How often the level has been tried before. A lesson can be skipped the second time. */

@@ -6,15 +6,15 @@ export default {
     {
       part: 'why',
       deal: { hand: '5 K', dealer: '8 9' },
-      say: 'You keep one number, and good news sends it up. What does your 5 do?',
+      say: 'Start at zero, and let good news send it up. Your 5 is gone, so which way?',
       ask: 'pick',
       picks: [
         {
           name: 'Up 1',
           right: true,
-          say: 'Up 1. When the number’s high, the good cards are still in there.',
+          say: 'Up 1. High means there are tens left, and that’s when you’ll bet.',
         },
-        { name: 'Down 1', say: 'It’s gone, so it can’t save me. That’s good news.' },
+        { name: 'Down 1', say: 'No, up. A low card that’s gone is good news.' },
       ],
       source: 'why-low-cards-leaving-helps',
     },
@@ -27,33 +27,33 @@ export default {
     {
       part: 'show',
       cardValues: true,
-      say: 'A 7, 8 or 9 is zero. They hardly matter.',
+      say: 'A 7, 8 or 9 is zero. Neither of us misses them.',
       source: 'what-each-cards-leaving-is-worth',
     },
     {
       part: 'try',
       deal: { hand: '3 10', dealer: '6 9', next: '4', plays: ['stand'] },
-      say: 'Call each card as it lands.',
+      say: 'Your turn. What does each card count?',
       ask: 'each card',
       wrong: {
         plus: 'That’s a low card, and it’s gone. Good for you.',
         zero: 'That’s a middle card. It doesn’t count.',
         minus: 'You wanted that one in the deck. So it’s bad news.',
       },
-      then: 'My 9 was face down at first. A card only counts once you’ve seen it.',
+      then: 'My 9 was face down. You can’t count it till you see it.',
       source: 'what-each-cards-leaving-is-worth',
     },
     {
       part: 'try',
       cardValues: true,
-      say: 'Now add that hand up. What do you get?',
+      say: 'Now add up what they count. Where’s your number?',
       ask: 'pick',
       picks: [
-        { name: '+1', say: 'There are three low cards and only one ten. Count again.' },
+        { name: '+1', say: 'Three low cards, one ten. Try again.' },
         {
           name: '+2',
           right: true,
-          say: 'That’s the running count. After every hand, I’ll ask you for it.',
+          say: 'That’s the running count, and it runs until I shuffle. I’ll ask you for it.',
         },
         { name: '+3', say: 'Don’t forget the ten. That one’s minus 1.' },
       ],

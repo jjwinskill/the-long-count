@@ -377,8 +377,9 @@ function partsOf({ story }: Playthrough, asked: Asked): readonly Part[] {
   if (story.step === 'lesson') {
     const all = asked.straight ? [] : (PARTS[story.level]?.before ?? []);
     if (!isFirstTry) return all.filter((part) => 'lesson' in part);
+    const needed = all.filter((part) => !('lesson' in part && story.known.includes(part.lesson)));
     const isAsked = asked.before && story.level === asked.from;
-    return isAsked ? [...all, { scene: asked.before! }] : all;
+    return isAsked ? [...needed, { scene: asked.before! }] : needed;
   }
   return story.step === 'montage' ? (PARTS[story.level - 1]?.after ?? []) : [];
 }
@@ -395,7 +396,7 @@ function OnePart({ part, through, asked }: { part: Part; through: Playthrough; a
   const { reduceMotion } = asked;
   const [from] = useState(story.at.bookmark);
   const onMove = (bookmark: unknown) => through.setPlace(story.at.part, bookmark);
-  const onDone = () => through.setPlace(story.at.part + 1, null);
+  const onDone = (known?: readonly string[]) => through.finishPart(story.at.part, known);
   if (!('scene' in part)) {
     const { triesBefore, level } = story;
     const onSkipLevel = () => through.skipLevel();
@@ -421,7 +422,7 @@ function OnePart({ part, through, asked }: { part: Part; through: Playthrough; a
         reduceMotion={reduceMotion}
         from={from}
         onMove={onMove}
-        onDone={onDone}
+        onDone={() => onDone()}
       />
       <StorySound place={look(scene, resume(scene, story.at.bookmark)).panel.place} />
     </>
