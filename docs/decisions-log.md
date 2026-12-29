@@ -27,7 +27,7 @@ The numbers come from [simulation-results.md](research/simulation-results.md#pla
 | The count-based plays have a second line at levels 8 and 9, for all but standing on 16 against a 10 | That one is most of what the count changes. Somebody who always stands there, whatever the count, passed four times in ten |
 | A bet isn't graded when the player has less than two of the smallest | It's right at every count, so tipping down to one bet would have been a way to pass on bets |
 | **Let through:** guessing passes about 1 try in 10: which of two numbers of decks at level 7, or whether to stand on 16 against a 10 at levels 8 and 9. **Worth a look:** "more than half right" on every line would halve that, and is one sign to change in `isShown`. It would also fail 3 to 5 more in 100 good players who slip on one new play in 10 | There are only a few such answers in a level, and at least half is the rule for all of them |
-| **Also let through:** somebody who knows the right play for 16 against a 10 at every count, and no other. Somebody who can say how many decks are left but always divides by the same number, 1 try in 10 at level 8 and 3 in 10 at level 9. And at those levels, somebody who gets up after two hands at every table hardly needs to judge the decks left | The first does go by the count, with the play that matters most. The second has most of the skill. The third takes 40 to 77 tables, and the pit boss notices |
+| **Also let through:** somebody who knows the right play for 16 against a 10 at every count, and no other. Somebody who can say how many decks are left but always divides by the same number, 1 try in 10 at level 8 and 3 in 10 at level 9. | The first does go by the count, with the play that matters most. The second has most of the skill |
 | Insurance is graded as a play | Level 1 teaches it, and it's one of the five plays that depend on the count |
 | A grade is rounded down on the card | 89.6% isn't 90%, and the card shouldn't say it is and then fail |
 
@@ -37,9 +37,8 @@ The numbers come from [simulation-results.md](research/simulation-results.md#pla
 |---|---|
 | Asking costs as much as a wrong answer, in the grade that the aid helps with | One rule, easy to remember. Used now and then it's affordable, and used all the time it fails |
 | On a skill line, an answer that was asked for isn't right. A look at the true count before the hand counts as asking too | Otherwise somebody who can't divide could ask at the right moments and pass level 7 |
-| "Always, then request" is always for 20 hands. An aid that comes back after a failed level is there like that too | Half of an early level. If it came back for good, anybody could pass by failing once and then doing what it says |
+| "Always, then request" is always for 20 hands, whether they counted or not. An aid that comes back after a failed level is there like that too | Half of an early level. If it came back for good, anybody could pass by failing once and then doing what it says |
 | While such an aid is still there, answers don't count on the skill lines | They'd only show that the player can read |
-| A count check after sitting out, or on walking away, isn't graded while the running count or the true count is there like that, whatever it asks | A reviewer went from table to table with the count in sight, and collected right answers until a failing grade was a passing one |
 | What came back stays until the level is passed, even if the next try fails on something else | Losing it again would send people back and forth between two grades |
 | Play advice that comes back in level 8 or 9 is for every hand, not only for the new plays | Somebody who fails on plays may be getting the chart wrong |
 
@@ -48,10 +47,13 @@ The numbers come from [simulation-results.md](research/simulation-results.md#pla
 | Call | Why |
 |---|---|
 | Walking away and being thrown out both lead to another table. The hands, the grades and the cash come along, and so do the heat and the hands until the next count check | A level is passed on skill, so it doesn't matter at how many tables |
+| **But a shoe that's left in the middle only counts for what went wrong in it.** Its hands and right answers are taken back, whether the player walks or is thrown out | The first cards of a shoe are easy to count. Somebody who loses the count one time in three, once more than 25 cards are out, passed level 7 in 6 tries of 60. By playing one hand each at table after table it was 49 of 60, or all of them by doing it from the start. The button to walk away already says "You lose this shoe" |
+| A count check after a hand that was sat out, or on walking away, can only cost. A wrong answer counts and a right one doesn't | The same player passed level 7 every time by sitting out one hand at each of 60 tables. No hand was played, so the level never ended in the meantime |
+| The price: leaving costs a player who does everything right the hands since the last shuffle, two or three in Reno and about five in Las Vegas. One who leaves every shoe as soon as the count is bad needs about 160 hands instead of 60 | The heat is there to make that a bad idea. They still pass every time |
 | The count is asked for first, as it is before a shuffle. Not if it has just been asked, and not before the first card | Somebody who has lost the count would otherwise get up and start with a new shoe |
 | Being thrown out doesn't count as leaving in a hurry, and settles half of the times the player has. This changes what session 7 decided: leaving and being thrown out aren't worth the same any more | Somebody who had left six tables early was thrown out of every one after that within three hands, for good, however they played. Starting the level over didn't help |
 | If enough has been graded, leaving is the end of the level | Otherwise a player could go from table to table until a failing grade was a passing one |
-| A hand that's sat out counts for nothing: no grade, and the level takes one hand longer | It's the only fair way, and the dealer limits it |
+| A hand that's sat out isn't one of the level's hands, so the level takes one hand longer | It's the only fair way, and the dealer limits it |
 | An early shuffle is like any other: the count is asked for, and the level can end there | The dealer's reasons aren't the player's fault |
 | A level's own dealing speed, aids and count checks can't be changed in the settings. The pit boss can be switched off, and stays off | The speed is part of what level 9 asks for |
 | "Waits between hands" at level 3 and "dealer leads" at level 4 look the same for now | No level deals before the player has bet, so all of them wait there |

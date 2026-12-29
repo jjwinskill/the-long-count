@@ -4,9 +4,10 @@ import { dollars } from '../../engine/money.ts';
 import { seededRandom, type RandomSource } from '../../engine/shuffle.ts';
 import { newHeat, stageOf } from '../../heat/heat.ts';
 import type { Aid } from '../../progress/aids.ts';
-import { LEVELS } from '../../progress/levels.ts';
+import { findLevel, LEVELS } from '../../progress/levels.ts';
 import { SaveSlot } from '../../progress/save.ts';
 import { levelOf, newStory, OWN_CASH, wonAt } from '../../progress/story.ts';
+import { cardWith, withSkills } from '../../progress/testing/notes.ts';
 import { PLAYER, type Sitting } from '../game/sitting.ts';
 import { StandIn } from '../game/stand-in.ts';
 import { aids, anything } from '../game/testing/sit-down.ts';
@@ -115,11 +116,16 @@ describe('a game that’s open on two pages', () => {
 });
 
 describe('the table of a level', () => {
-  /** Sits down at a level, in a game with these changes. */
-  const sitDownAt = (level: number, change: Partial<Game> = {}) => {
+  /** Sits down at a level, in a game with these changes: before the level, and right at its table. */
+  const sitDownAt = (
+    level: number,
+    change: Partial<Game> = {},
+    atTheTable: (story: Game) => void = () => {},
+  ) => {
     const story = { ...newStory({ name: 'Sam', seed: 5 }, level), ...change } as Game;
     const through = new Playthrough(new SaveSlot<Game>(new Memory(), 'game', 'one'), story);
     through.goOn();
+    atTheTable(story);
     const stage = new StandIn();
     return { through, stage, sitting: through.sitAt(stage) };
   };
@@ -182,6 +188,29 @@ describe('the table of a level', () => {
     expect(adviceAt(9, ['play advice'])).toHaveProperty('best');
   });
 
+  test('keeps to the first 20 hands of help, even if some of them don’t count any more', () => {
+    const after = (dealt: number, hands: number) => {
+      const { sitting } = sitDownAt(8, {}, ({ card }) => Object.assign(card, { dealt, hands }));
+      return sitting.view.settings['play advice'];
+    };
+    expect([after(19, 19), after(20, 0)]).toEqual(['always', 'on request']);
+  });
+
+  test('has the bets of its level: by the running count at level 5, and by the true count after it', () => {
+    const adviceAtOne = (level: number) => {
+      const table = sitDownAt(level, unwatched);
+      const { sitting } = table;
+      // Early in the shoe, where a running count of 1 is a true count of 0 or 1.
+      playOn(table, () => {
+        const { count, table: now } = sitting.saved;
+        const early = cardsLeft(now).inShoe > 26 * now.rules.decks;
+        return sitting.view.step === 'bet' && count.running === 1 && early;
+      });
+      return sitting.view.aids.bet! / sitting.smallestBet;
+    };
+    expect([5, 6].map(adviceAtOne)).toEqual([2, 1]);
+  });
+
   test('judges a true count as its level does: one off is fine at level 7, and not at level 8', () => {
     /** The first true count of a game, answered with one too many. */
     const oneOff = (level: number, seed: number) => {
@@ -196,22 +225,48 @@ describe('the table of a level', () => {
       return sitting.view.check!.verdict!.grade.right;
     };
     const seeds = [1, 2, 3, 4, 5, 6, 7, 8];
-    expect(seeds.filter((seed) => oneOff(7, seed))).toEqual(seeds);
+    // It isn't asked for often at level 7.
+    const few = seeds.slice(0, 3);
+    expect(few.filter((seed) => oneOff(7, seed))).toEqual(few);
     // Now and then the tray can be read two ways, and then both are right at level 8 too.
     expect(seeds.filter((seed) => oneOff(8, seed)).length).toBeLessThan(5);
   });
 
-  test('takes the hands until the next count check along, and what is known in the pit', () => {
-    const { sitting } = sitDownAt(8, { handsToGo: 3 });
-    // Only a new try starts with a new number.
-    expect(sitting.handsToGo).not.toBe(null);
-    const player = new Player({}, 8, 21);
-    player.playTo('table');
-    const story = player.story as Game;
-    Object.assign(story, { handsToGo: 3, heat: { ...newHeat(), suspicion: 55 } });
-    const next = player.through.sitAt(new StandIn());
-    expect(next.handsToGo).toBe(3);
-    expect(next.view.heat!.stage).toBe('closer');
+  test('gets the hands until the next count check from the last one, and what is known there', () => {
+    const { through, sitting } = sitDownAt(8, {}, (story) => {
+      Object.assign(story, { heat: { ...newHeat(), suspicion: 55 }, handsToGo: 3 });
+    });
+    expect([sitting.handsToGo, sitting.view.heat!.stage]).toEqual([3, 'closer']);
+    // Whoever walks away takes the number along too.
+    sitting.pull('walk away');
+    through.getUp();
+    expect(through.story.handsToGo).toBe(3);
+  });
+
+  test('is dealt from a shoe that no other table gets, in this game or in another one', () => {
+    const shoes = new Set<string>();
+    const shoeAt = (sitting: Sitting) =>
+      sitting.saved.table.shoe.map(({ rank, suit }) => rank + suit).join('');
+    for (const seed of [5, 6]) {
+      const { through, sitting } = sitDownAt(8, { seed });
+      shoes.add(shoeAt(sitting));
+      for (let table = 0; table < 2; table++) {
+        through.sitAt(new StandIn()).pull('walk away');
+        through.getUp();
+        shoes.add(shoeAt(through.sitAt(new StandIn())));
+      }
+    }
+    expect(shoes.size).toBe(6);
+  });
+
+  test('keeps what the stranger says apart from the cards and the count checks', () => {
+    const table = sitDownAt(8, { heat: { ...newHeat(), suspicion: 55 } });
+    const { sitting, through } = table;
+    sitting.pull('drink');
+    sitting.addChip(1);
+    sitting.deal();
+    playOn(table, () => sitting.view.heat?.chatter !== null);
+    expect(through.story.seat!.drawn.chatter).toBe(1);
   });
 
   test('says matchsticks in the kitchen, and lends as many as everybody starts with', () => {
@@ -259,6 +314,26 @@ describe('the table of a level', () => {
     expect(card.hands).toBe(dealt);
     through.getUp();
     expect([card.hands, card.dealt]).toEqual([dealt - lost, dealt]);
+  });
+
+  test('isn’t the last one if it only seems to be enough with the shoe that’s left', () => {
+    /** Leaves with everything there has to be, this many hands of it from the shoe that isn't over. */
+    const leave = (hands: number) => {
+      const { through, sitting } = sitDownAt(7);
+      const card = withSkills(
+        findLevel(7),
+        cardWith(findLevel(7), { counts: [20, 0], bets: [60, 0], plays: [60, 0] }),
+      );
+      card.shoe = { hands, right: [] };
+      (through.story as Game).card = card;
+      sitting.addChip(1);
+      sitting.pull('walk away');
+      const { isLevelOver } = through.leaving;
+      through.getUp();
+      return [isLevelOver, through.story.step];
+    };
+    expect(leave(0)).toEqual([true, 'report card']);
+    expect(leave(1)).toEqual([false, 'table']);
   });
 });
 

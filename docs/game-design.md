@@ -29,7 +29,7 @@ Full speed is a card about every 0.6 seconds during the deal (start).
 
 **Length:** 15 to 20 minutes per level, about 40 hands early and 60 later (start). A level ends at a shuffle once enough has been graded: at least 10 count checks, 40 plays and, where bets are graded, 30 bets. From level 5 it also goes on until each of its skill lines has come up, but never for more than 240 hands. That's rarely a wait before level 8. In levels 8 and 9, one try in 10 takes about 110 hands, and one in 20 about 135.
 
-**Another table in the middle of a level:** walking away or being thrown out doesn't end it. The hands, the grades and the cash come along, and so does what the pit boss knows. The count is asked for first, as before a shuffle. If enough has been graded by then, that's the end of the level.
+**Another table in the middle of a level:** walking away or being thrown out doesn't end it. The hands, the grades and the cash come along, and so does what the pit boss knows. The count is asked for first, as before a shuffle. **A shoe that the player leaves in the middle only counts for what went wrong in it.** Its hands have to be played again, and so does whatever they got right. The beginning of a shoe is the easy part, so otherwise somebody who loses a long count could pass by playing a hand each at a lot of tables. If enough has been graded by then, that's the end of the level.
 
 ## Aids
 
@@ -71,7 +71,7 @@ This table is a draft built from the agreed three-step rule.
 | 5 to 7 | 90% | 85% | 95% |
 | 8 to 10 | 95% | 95% | 98% |
 
-- **A count check that doesn't follow a bet,** after sitting out or on walking away, isn't graded while a count is on the table for only the first 20 hands. Otherwise somebody could go from table to table and collect right answers.
+- **A count check that doesn't follow a bet,** after sitting out or on walking away, can only cost: a wrong answer counts, and a right one doesn't. Otherwise somebody could sit out a hand at one table after another and collect right answers.
 - **A right count** is exact for the running count. A true count within 1 is right through level 7, and exact by the game's rounding after that (draft).
 - **A right bet** at a bad count is the smallest bet. At a good count it's at least twice the smallest bet, with no upper limit. In level 5, a good count is a running count of +1 or more. From level 6, it's a true count of +2 or more. With less than twice the smallest bet left, a bet isn't graded: there's nothing to choose.
 - **A right play** follows the chart. From level 8 it follows the five count-based plays where they apply. Where a town's rules or the number of decks change the best play, either answer is right.

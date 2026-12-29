@@ -61,7 +61,11 @@ export function Screen({
   };
   return (
     <>
-      <main className={`screen ${reduceMotion ? 'screen-still' : ''}`} inert={upright}>
+      <main
+        className={`screen ${reduceMotion ? 'screen-still' : ''}`}
+        data-place={place}
+        inert={upright}
+      >
         <div className="screen-picture">
           <Picture panel={{ place: PICTURES[place], shot: 'wide', move: 'still' }} />
         </div>

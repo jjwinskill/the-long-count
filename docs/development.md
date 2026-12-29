@@ -312,7 +312,7 @@ A game is one plain object, `Story`, and only the functions in `src/progress/sto
 const story = newStory({ name, seed }); // or a level to begin at
 goOn(story); // from the lesson to the table, from the report card to the montage, and so on
 note(story, what); // whatever the player does at the table
-getUp(story, { cash, heat, handsToGo }); // another table, or the report card if that's enough
+getUp(story, { cash, heat, handsToGo, midShoe }); // another table, or the report card if that's enough
 ```
 
 On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Sitting` and saves both after every change. Why it's built this way is in [ADR (architecture decision record) 0009](adr/0009-a-saved-game-holds-what-comes-next.md).

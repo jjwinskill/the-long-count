@@ -28,7 +28,8 @@ jobs:
   e2e:
     name: Browser tests, phone and desktop
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # They take 7 to 11 minutes, by how fast a computer they get, and every session adds a few.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

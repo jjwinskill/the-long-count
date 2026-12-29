@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { dollars } from '../src/engine/money.ts';
 import { chanceOfGoingBroke } from '../src/progress/going-broke.ts';
+import type { Place } from '../src/progress/levels.ts';
 import { SaveSlot, UPGRADES } from '../src/progress/save.ts';
 import { levelOf } from '../src/progress/story.ts';
 import type { Game } from '../src/ui/levels/playthrough.ts';
@@ -118,7 +119,7 @@ test('every page has this player’s own numbers on it, and not some other ones'
   page,
 }) => {
   /** The same game, but for these. Every amount is another one, so that none can stand in for another. */
-  const opened = async (player: Player, change: Partial<Game>) => {
+  const opened = async (place: Place, player: Player, change: Partial<Game>) => {
     const memory = new Memory();
     const story = Object.assign(structuredClone(player.story) as Game, change);
     new SaveSlot<Game>(memory, 'game', 'test').take(story);
@@ -129,7 +130,8 @@ test('every page has this player’s own numbers on it, and not some other ones'
     );
     await page.goto('?story&motion=reduced');
     await press(page, button(page, 'Carry on, Sam'));
-    await expect(page.locator('.screen')).toBeVisible();
+    await expect(page.locator('.screen')).toHaveAttribute('data-place', place);
+    await expect(page.locator('.screen')).toHaveClass(/screen-still/);
     return story;
   };
   const has = async (...texts: string[]) => {
@@ -137,6 +139,7 @@ test('every page has this player’s own numbers on it, and not some other ones'
   };
 
   await opened(
+    'reno',
     playedTo({}, 7, () => {}),
     { triesBefore: 2, cash: dollars(1_234.5), owes: dollars(800), broughtBack: ['bet advice'] },
   );
@@ -147,7 +150,7 @@ test('every page has this player’s own numbers on it, and not some other ones'
 
   const chartAlone = playedTo({ chartAlone: true }, 8, (one) => one.playTo('report card'));
   const staked = Array.from({ length: 60 }, (_, at) => ({ count: at % 5, bet: 8 }));
-  const lost = await opened(chartAlone, {
+  const lost = await opened('reno', chartAlone, {
     broughtBack: ['bet advice'],
     startedWith: dollars(10_000),
     cash: dollars(1_234.5),
@@ -172,24 +175,38 @@ test('every page has this player’s own numbers on it, and not some other ones'
   );
 
   const good = playedTo({}, 7, (one) => one.playTo('report card'));
-  await opened(good, { startedWith: dollars(5_000), cash: dollars(7_500), lent: 0, owes: 0 });
+  await opened('reno', good, {
+    startedWith: dollars(5_000),
+    cash: dollars(7_500),
+    lent: 0,
+    owes: 0,
+  });
   await has('You passed', 'The weeks after this bring you $10,000.');
   await has('At the table you won $2,500.', 'You have $7,500.');
 
   // In the kitchen it's matchsticks, and nobody goes broke.
   const kitchen = playedTo({}, 1, (one) => one.playTo('report card'));
-  await opened(kitchen, { matchsticks: dollars(230), startedWith: dollars(200), lent: 0 });
+  await opened('kitchen', kitchen, {
+    matchsticks: dollars(230),
+    startedWith: dollars(200),
+    lent: 0,
+  });
   await has('Level 1: Basic strategy', 'On to the next level.', 'you won 30 matchsticks.');
   await expect(page.locator('.screen')).not.toContainText('Chance of going broke');
 
   const weeks = playedTo({}, 6, (one) => one.playTo('montage'));
-  await opened(weeks, { paid: dollars(6_000), cash: dollars(8_500), owes: dollars(300) });
+  await opened('reno', weeks, { paid: dollars(6_000), cash: dollars(8_500), owes: dollars(300) });
   await has('After level 6', '+$6,000', 'You have $8,500. A casino in Reno takes $5,000');
   await expect(button(page, 'On to level 7')).toBeVisible();
-  await opened(weeks, { level: 10, paid: dollars(150_000), cash: dollars(250_000) });
+  await opened('stripCasino', weeks, { level: 10, paid: dollars(150_000), cash: dollars(250_000) });
   await has('After level 9', '+$150,000', 'You have $250,000. Calloway’s casino takes $200,000');
   await expect(button(page, 'Go on')).toBeVisible();
-  await opened(weeks, { level: 10, step: 'the end for now', cash: dollars(250_000), owes: 700_00 });
+  await opened('calloways', weeks, {
+    level: 10,
+    step: 'the end for now',
+    cash: dollars(250_000),
+    owes: 700_00,
+  });
   await has('You have $250,000, and you owe Earl $700.');
 });
 
@@ -219,8 +236,9 @@ test('every level has a table of its own: how fast, with whom, and for how much'
     else await expect(boss).toHaveCount(0);
   }
   // Another speed is only for trying a level out.
-  await page.goto('?story=9&seed=1&pace=slow');
+  await page.goto('?story=9&seed=1&pace=slow&motion=reduced');
   await expect(page.locator('.game')).toHaveAttribute('data-pace', 'slow');
+  await expect(page.locator('.game')).toHaveClass(/game-still/);
 });
 
 test('no two new games are dealt the same cards, unless somebody asks for that', async ({
