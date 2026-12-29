@@ -185,7 +185,7 @@ describe('what is asked', () => {
   test('is the decks left at level 7 after every other hand, where the same answer won’t do', () => {
     const after = (inShoe: number, { running = 0, shuffleDue = false } = {}) => {
       const now = between(running, inShoe, { level: 7, shuffleDue });
-      const { nothing, ...asked } = tally(askedOver(24_000, checksAt(7)!, now));
+      const asked = tally(askedOver(24_000, checksAt(7)!, now));
       return { decks: asked.decks / 24_000, others: (asked.running + asked.true) / 24_000 };
     };
     // Only 2, or 1½ and 2, and then only 1, or ½ and 1. It's on top of the others: the count is
@@ -197,7 +197,9 @@ describe('what is asked', () => {
     }
     // Between those one deck is right, and so is one and a half.
     for (const inShoe of [72, 65]) {
-      expect(after(inShoe)).toEqual({ decks: 0, others: expect.closeTo(1 / 4, 1) });
+      const { decks, others } = after(inShoe);
+      expect(decks).toBe(0);
+      expect(others).toBeCloseTo(1 / 4, 1);
     }
     // Where dividing matters, that always comes first.
     expect(after(104, { running: 8 })).toEqual({ decks: 0, others: 1 });
