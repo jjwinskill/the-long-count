@@ -195,8 +195,8 @@ const READINGS: readonly [words: string, check: Check][] = [
       topBet(said) === dollars(+most!) && said.now.count === count(sign!, n!),
   ],
   [
-    `with \\$${N} to \\$${N}, that wins about \\$${N} per ${N} hands on average. The same bet every time about breaks even`,
-    ([, least, most, won, hands], said, { byTheTable, flat }) => {
+    `bet like that, \\$${N} to \\$${N}, and ${N} hands win about \\$${N} on average. The same bet every time about breaks even`,
+    ([, least, most, hands, won], said, { byTheTable, flat }) => {
       const inDollars = said.level.smallestBet / dollars(1);
       return (
         inDollars === +least! &&

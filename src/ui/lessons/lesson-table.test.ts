@@ -105,15 +105,20 @@ describe('a deck that goes on', () => {
 });
 
 test('the count is only of what has landed', () => {
-  const { table, stage } = open();
+  const { table, stage, land } = open();
+  const [asTheyLeave, asTheyLand]: [number[], number[]] = [[], []];
+  stage.listen({
+    started: (event) => void ('card' in event && asTheyLeave.push(table.running)),
+    shown: (event) => void ('card' in event && asTheyLand.push(table.running)),
+  });
   table.deal({ hand: '5 6', dealer: '4 3' });
   expect(table.running).toBe(0);
-  const seen = new Set<number>();
-  for (let time = 0; time < 200; time++) {
-    stage.playback.advance(20);
-    seen.add(table.running);
-  }
-  expect([...seen]).toEqual([0, 1, 2, 3]);
+  land();
+  // The 3 is face down.
+  expect([asTheyLeave, asTheyLand]).toEqual([
+    [0, 1, 2],
+    [1, 2, 3],
+  ]);
 });
 
 test('a bet can be changed and taken back, and the next hand is played with it', () => {

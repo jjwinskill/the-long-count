@@ -40,7 +40,7 @@ export default {
         { say: 'Jack of clubs. Earl looks at it for longer than it takes to read a jack.' },
         {
           who: 'earl',
-          say: 'I’ve tried that on four people. You’re the first who got to the end.',
+          say: 'I’ve tried that on four beginners. You’re the first who got to the end.',
         },
         { who: 'earl', say: 'All right. Maybe I’m not wasting my coffee.' },
         { who: 'earl', say: 'Tonight you do it at the club. Every card, right up to the shuffle.' },

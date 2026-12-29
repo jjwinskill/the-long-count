@@ -14,7 +14,7 @@ export default {
           say: 'Your last chip goes into the rack. At the bar, Earl puts down his glass.',
           about: 'earl',
         },
-        { who: 'earl', say: 'So now you’ve been broke. It happens to the good ones too.' },
+        { who: 'earl', say: 'Broke. It happens to the good ones too.' },
         {
           replies: [
             {
@@ -23,11 +23,11 @@ export default {
             },
             {
               say: 'What do I do now?',
-              then: [{ who: 'earl', say: 'Same as before. Only now it’s my money.' }],
+              then: [{ who: 'earl', say: 'Same as before. Mind the money, it’s mine.' }],
             },
           ],
         },
-        { who: 'earl', say: 'Here’s {stake}. You owe me {owed} now, and I write things down.' },
+        { who: 'earl', say: 'Here’s {stake}. You owe me {owed} now, and we still haven’t met.' },
         {
           who: 'earl',
           say: 'Go on. Nobody’s dealt a card since you got up, so your count still holds.',

@@ -13,7 +13,7 @@ export const RULE_HANDS: Readonly<Partial<Record<Place, LessonScript>>> = {
       {
         part: null,
         deal: { hand: '10 8', dealer: '6 A', next: '3' },
-        say: 'I’m Virgil. This one’s only for fun: what do you do with your 18?',
+        say: 'This one’s only for fun. What do you do with your 18?',
         ask: 'play',
         right: 'stand',
         wrong: 'With 18? I’d leave that alone.',

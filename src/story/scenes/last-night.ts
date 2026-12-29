@@ -79,7 +79,7 @@ export default {
         { who: 'dub', say: 'Nothing personal. Town’s closing, and I like to leave a place tidy.' },
         {
           who: 'dub',
-          say: 'I hear you’re a counter, {name}. So count.',
+          say: 'You do like to count, {name}. So count.',
           doing: { heavy: 'swing' },
         },
       ],
@@ -101,7 +101,10 @@ export default {
       steps: [
         { say: 'Four days later. You can nearly bend.' },
         { who: 'earl', say: 'They left you every dollar. Dub likes to say it’s an honest house.' },
-        { who: 'earl', say: 'You look like a dropped pie. Hush. Listen to this.' },
+        {
+          who: 'earl',
+          say: 'You’ve looked worse. Day before yesterday. Hush, and listen to this.',
+        },
         {
           voice: 'The radio',
           say: 'Las Vegas hotels say they’ll limit splitting and doubling at blackjack. The trouble, they say, is too many winners.',
@@ -123,7 +126,7 @@ export default {
           say: 'It takes you a moment to place the noise. Earl is laughing.',
           doing: { earl: 'laugh' },
         },
-        { who: 'earl', say: 'Pack a bag, {name}. Reno hasn’t heard the news yet.' },
+        { who: 'earl', say: 'Pack a bag, {name}. Reno isn’t scared yet.' },
         {
           who: 'earl',
           say: 'And hand me that coffee can. The one that doesn’t have coffee in it.',

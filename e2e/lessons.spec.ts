@@ -265,19 +265,19 @@ test('in every step of every lesson the words fit, and nothing is on top of the 
             if (place.right > free.right || place.top < free.top) {
               found.push('the words are on top of something');
             }
+            const isUnder = ({ left, top, right, bottom }: DOMRect) =>
+              left < place.right && right > place.left && top < place.bottom && bottom > place.top;
+            for (const plate of document.querySelectorAll('.around .plate')) {
+              if (isUnder(box(plate))) found.push(`${plate.textContent} is under the words`);
+            }
             for (const key of document.querySelectorAll('.around button')) {
-              const { left, top, right, bottom, width, height } = box(key);
+              const { right, bottom, width, height } = box(key);
               const called = key.getAttribute('aria-label') ?? key.firstChild?.textContent;
               if (width < 44 || height < 44) found.push(`${called} is ${width} by ${height}`);
               if (right > innerWidth + 1 || bottom > innerHeight + 1) {
                 found.push(`${called} is outside the window`);
               }
-              const isUnder =
-                left < place.right &&
-                right > place.left &&
-                top < place.bottom &&
-                bottom > place.top;
-              if (isUnder) found.push(`${called} is under the words`);
+              if (isUnder(box(key))) found.push(`${called} is under the words`);
               if (key.scrollWidth > key.clientWidth + 1) {
                 found.push(`${called} is too long for its button`);
               }

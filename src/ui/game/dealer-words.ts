@@ -38,17 +38,17 @@ const VIRGIL = {
 export const TALK: Readonly<Partial<Record<number, Talk>>> = {
   3: {
     ...VIRGIL,
-    hello: 'Evening. I’m Virgil. I talk. It’s a condition.',
+    hello: 'Comfortable? Good. I talk. It’s a condition.',
     lines: [
       'You been to the baths yet? You come out like a noodle.',
       'That’s a palm tree. In Arkansas. I water it myself.',
       'I had a dog that could open doors. Never closed them.',
-      'My neighbor sells shoes. Nobody should be that happy.',
+      'My neighbor sells shoes and whistles. All day. Shoes!',
       'They let me pick the lamp. Nice lamp, isn’t it?',
       'Somebody left an umbrella here at Christmas. It’s waiting.',
       'The band only knows slow ones. I’ve asked.',
       'My wash is out on the line. I can feel it raining.',
-      'I’ve never seen the ocean. I hear it’s more of the same.',
+      'I’ve never seen the ocean. Is it loud? It looks loud.',
       'Don’t eat the olives. That’s all I’ll say.',
       'I wanted to be a pilot. I don’t like heights, though.',
       'My cousin married a dentist. They smile a lot.',
@@ -60,7 +60,7 @@ export const TALK: Readonly<Partial<Record<number, Talk>>> = {
   },
   4: {
     ...VIRGIL,
-    hello: 'You came back! I saved your seat. Nobody wanted it.',
+    hello: 'There you are! I saved your seat. Nobody wanted it.',
     lines: [
       'There were nine of us at home. I was the seventh. I think.',
       'My bus is the eleven-forty. It’s never been eleven-forty.',
@@ -86,7 +86,7 @@ export const TALK: Readonly<Partial<Record<number, Talk>>> = {
     again: 'One more time, then. Nobody’s turned the lights off yet.',
     lines: [
       'Tomorrow they put sheets on all of this.',
-      'Tomorrow’s Easter. Some egg.',
+      'Tomorrow’s Easter. The kids think I’m on vacation.',
       'What do you do with four hundred ashtrays?',
       'Nine years of nights. What do people do at nine o’clock?',
       'Eleven tables. By Monday it’s eleven picnic tables.',

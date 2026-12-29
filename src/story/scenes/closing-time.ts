@@ -22,7 +22,12 @@ export default {
           replies: [
             {
               say: 'So that’s it?',
-              then: [{ who: 'earl', say: 'For Hot Springs. You and I are just getting started.' }],
+              then: [
+                {
+                  who: 'earl',
+                  say: 'For Hot Springs. There are other towns, and they all have tables.',
+                },
+              ],
             },
             {
               say: 'Should I stay home?',

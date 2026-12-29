@@ -75,6 +75,8 @@ async function giveCount(page: Page, count: number): Promise<void> {
 async function giveBet(page: Page, bet: number): Promise<void> {
   for (let chips = 0; chips < bet; chips += 500) await give(page, 'Add $5');
   await expect(cards(page)).toHaveText(`Seat 3: bet $${bet / 100}`);
+  // The key has to work wherever the focus is, and after a click on the table it's nowhere.
+  if (!isPhone(page)) await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await give(page, 'Bet');
 }
 

@@ -10,6 +10,7 @@ Researched 2026-12-27. Pages were read through a summarizing tool, so check the 
 - Local officials took part or looked away. Off-duty police worked as guards and dealers. (Same excerpt)
 - The Vapors was bombed on January 4, 1963, injuring 12. [Arkansas Democrat-Gazette](https://www.arkansasonline.com/news/2019/mar/17/hot-springs-notorious-casinos-20190317/)
 - The casinos shut after one last night on Saturday, March 28, 1964. Sources differ on whether the governor ordered it or the owners chose to. [Sentinel-Record](https://www.pressreader.com/usa/the-sentinel-record/20180530/281822874476031)
+- March 14, 21 and 28, 1964 were all Saturdays, and Easter was on March 29. That isn’t from a source. It’s worked out from the calendar, for the dates in the scenes and for what the dealer says about Easter.
 - Gambling came and went until 1967, when a new governor ended it. [Encyclopedia of Arkansas](https://encyclopediaofarkansas.net/entries/vapors-3998/)
 
 **Was blackjack played there?** Probably, but the evidence is indirect. The Ringer excerpt describes a woman in 1961 who hoped to deal blackjack at the Vapors. No page seen describes a game in progress, its rules or its number of decks.

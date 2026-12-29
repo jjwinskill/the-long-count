@@ -11,7 +11,7 @@ export default {
       people: [{ who: 'earl', pose: 'out', at: 44, facing: 'right' }],
       steps: [
         { who: 'earl', say: 'Again? My coat’s getting lighter. {stake}, so that’s {owed}.' },
-        { who: 'earl', say: 'Same chair, same count. Shoo.' },
+        { who: 'earl', say: 'Same chair, same count. Sit.' },
       ],
     },
   ],

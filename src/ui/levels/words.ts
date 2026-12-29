@@ -216,7 +216,7 @@ const COFFEE_CAN: Meantime = {
   picture: 'kitchenInApril',
   lines: [
     'You played here for two weeks, and Earl put some of it by every night.',
-    'It never went near the club, so nobody there could get at it.',
+    'Not a word about it until now.',
   ],
   brings: (paid) => `Earl has put something by for you: ${paid}.`,
 };

@@ -10,14 +10,14 @@ export default {
       shot: 'medium',
       people: [{ who: 'earl', pose: 'out', at: 38, facing: 'right', enters: 'left' }],
       steps: [
-        { say: 'Reno takes your last chip and doesn’t say thank you. Earl does it for them.' },
+        { say: 'Reno takes your last chip and doesn’t say thank you.' },
         { who: 'earl', say: 'Thank you. There. Somebody ought to.' },
         {
           replies: [
             {
               say: 'The count was good.',
               then: [
-                { who: 'earl', say: 'Then you lost the right way. It still counts as right.' },
+                { who: 'earl', say: 'Then you lost the right way. I know it feels the same.' },
               ],
             },
             {
@@ -29,7 +29,7 @@ export default {
         { who: 'earl', say: 'Here’s {stake}. That’s {owed} you owe me, all told.' },
         {
           who: 'earl',
-          say: 'They’re holding your chair, and nobody’s dealt a card. Your count’s still good.',
+          say: 'They’re holding your chair, and nobody’s dealt a card. Your count still holds.',
         },
       ],
     },

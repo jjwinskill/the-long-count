@@ -10,7 +10,7 @@ It's 1964. A retired dealer with a grudge teaches you to count at his kitchen ta
 
 ## Status
 
-**Building is under way.** The first two levels, with their lessons, can be played in the [test version](https://jjwinskill.github.io/the-long-count/). The others are there too, still without theirs. The [implementation plan](docs/plan.md) has a status table that's updated as each piece is done.
+**Building is under way.** The first act can be played in the [test version](https://jjwinskill.github.io/the-long-count/): five levels in Hot Springs, with their lessons and scenes, from the kitchen table to the night the casinos shut. The levels after that are there too, still without theirs. The [implementation plan](docs/plan.md) has a status table that's updated as each piece is done.
 
 ## What it will do
 

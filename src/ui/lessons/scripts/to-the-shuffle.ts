@@ -7,7 +7,7 @@ export default {
     {
       part: 'why',
       deal: { hand: '10 9', dealer: '6 5', plays: ['stand'], next: '6' },
-      say: 'Now you count the whole deck. What’s the count so far?',
+      say: 'Tonight you count right up to the shuffle. What’s the count so far?',
       ask: 'count',
       wrong: 'Three low cards, one high one. That’s three up and one down.',
       then: 'Plus 2. Those cards are gone till I shuffle, so keep it.',
@@ -28,7 +28,7 @@ export default {
       say: 'Now I’ve shuffled. What’s the count?',
       ask: 'count',
       wrong: 'Every card is back in the deck. So it’s like the first hand again.',
-      then: 'Zero, so start again. You’ll be asked for the count before each shuffle.',
+      then: 'Zero, so start again. Have your number ready before every shuffle.',
       source: 'the-running-count',
     },
   ],
