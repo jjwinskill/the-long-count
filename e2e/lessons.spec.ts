@@ -389,10 +389,12 @@ test('a lesson holds still while the phone is upright, and goes on from there', 
   if (!isPhone(page)) await page.setViewportSize({ width: 844, height: 390 });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByText('Turn your phone sideways')).toBeVisible();
-  await page.keyboard.press('+');
+  // A wrong answer, which would be answered at once.
+  await page.keyboard.press('-');
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(page.getByText('Turn your phone sideways')).toHaveCount(0);
-  // The first card is still the one that's asked about.
+  // Nothing has been answered, and the first card is still the one that's asked about.
+  await expect(words(page)).toHaveText(LESSONS.get('card-values')!.steps[3]!.say);
   await expect(cards(page).filter({ hasText: /^Dealer/ })).toHaveCount(0);
   await button(page, '+1').click();
   await expect(cards(page).filter({ hasText: /^Dealer/ })).toHaveCount(1);

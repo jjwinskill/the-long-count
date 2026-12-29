@@ -31,7 +31,7 @@ const other = (right: Answer): Answer =>
   right === 'no insurance' ? 'insure' : right === 'hit' ? 'stand' : 'hit';
 
 /** Somebody at the test, with whatever it tells the page around it. */
-function takeTest(from: unknown = null) {
+function begin(from: unknown = null) {
   const stage = new StandIn('full');
   const heard: string[] = [];
   const kept: (readonly Answer[])[] = [];
@@ -252,7 +252,7 @@ describe('taking it', () => {
       [wrongAt(1, 2, 3), 'to the lessons but aces, insurance', 'Show me'],
       [RIGHT.map(other), 'to the lessons', 'Show me'],
     ] as const) {
-      const { taking, heard, kept, answer } = takeTest();
+      const { taking, heard, kept, answer } = begin();
       taking.pick(0);
       answers.forEach(answer);
       expect(kept.at(-1)).toEqual(answers);
@@ -269,7 +269,7 @@ describe('taking it', () => {
   });
 
   test('somebody who would rather be taught doesn’t have to guess first', () => {
-    const { taking, heard, kept } = takeTest();
+    const { taking, heard, kept } = begin();
     expect(taking.view).toMatchObject({ words: OFFER, ready: true, of: 0 });
     // Nothing else does anything yet.
     taking.next();
@@ -280,7 +280,7 @@ describe('taking it', () => {
   });
 
   test('nothing on the way says whether an answer was right', () => {
-    const [good, bad] = [takeTest(), takeTest()];
+    const [good, bad] = [begin(), begin()];
     good.taking.pick(0);
     bad.taking.pick(0);
     for (const [at, right] of RIGHT.entries()) {
@@ -299,7 +299,7 @@ describe('taking it', () => {
   });
 
   test('an answer counts once, and only when the cards have landed', () => {
-    const { taking, stage, kept } = takeTest();
+    const { taking, stage, kept } = begin();
     taking.pick(0);
     taking.play('stand');
     expect(kept).toEqual([]);
@@ -316,15 +316,15 @@ describe('taking it', () => {
   });
 
   test('closing the page in the middle goes on with the same hand, and no answer comes back', () => {
-    const { taking, stage, answer } = takeTest(['hit', 'double', 'hit']);
+    const { taking, stage, answer } = begin(['hit', 'double', 'hit']);
     stage.playback.advance(10_000);
     expect(taking.view).toMatchObject({ at: 3, words: HANDS[3]!.say });
     RIGHT.slice(3).forEach(answer);
     expect(taking.view.words).toBe(verdictOn(wrongAt(0)));
     // At the end too.
-    expect(takeTest(RIGHT).taking.view.words).toBe(verdictOn(RIGHT));
+    expect(begin(RIGHT).taking.view.words).toBe(verdictOn(RIGHT));
     for (const nonsense of ['hit', { answers: [] }, ['run'], [...RIGHT, 'hit'], 3]) {
-      expect(takeTest(nonsense).taking.view.words).toBe(OFFER);
+      expect(begin(nonsense).taking.view.words).toBe(OFFER);
     }
   });
 });
