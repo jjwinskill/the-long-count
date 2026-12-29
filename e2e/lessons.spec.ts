@@ -458,18 +458,22 @@ test('with reduce motion on, no card flies across a lesson’s table', async ({ 
   // On the way from the deck to the player's cards.
   const middle = isPhone(page) ? { x: 500, y: 128 } : { x: 862, y: 282 };
   const clip = { x: middle.x - 14, y: middle.y - 14, width: 28, height: 28 };
-  // Four times as slow, so that a busy computer sees every card on its way too.
-  await page.addInitScript(hurry, 1 / 4);
+  /** How many different pictures there are of that place, from the first card until the last. */
   const looks = async (motion: string) => {
     await page.goto(`?lesson=hit-or-stand&motion=${motion}`);
-    await expect(cards(page)).not.toHaveCount(0);
+    await expect(cards(page)).not.toHaveCount(0, { timeout: 60_000 });
     const seen = new Set<string>();
     while ((await ready(page).count()) === 0) {
       seen.add((await page.screenshot({ clip })).toString('base64'));
+      if (motion === 'full' && seen.size > 1) break;
     }
     return seen.size;
   };
+  await page.addInitScript(hurry, 1 / 4);
   expect(await looks('reduced')).toBe(1);
+  // Slower again, because a picture can take a slow computer longer than a card is on its way. It
+  // happened in the pipeline.
+  await page.addInitScript(hurry, 1 / 6);
   expect(await looks('full')).toBeGreaterThan(1);
 });
 
