@@ -439,6 +439,24 @@ describe('a shoe that the player walks out on', () => {
     });
   });
 
+  test('has the number of the hand beside each mistake, counted on through every table', () => {
+    const card = newReportCard();
+    const [good, bad] = [play(level, 'stand', EASY), play(level, 'hit', EASY)];
+    const hand = (note: Note) => add(card, [bet(level, 2, 5), note]);
+    hand(good);
+    hand(bad);
+    walkOut(card);
+    hand(good);
+    finishShoe(card);
+    hand(bad);
+    walkOut(card);
+    // Two hands at this table, after four of which only one counts.
+    hand(good);
+    hand(bad);
+    expect(card.wrong.map(({ hand }) => hand)).toEqual([2, 4, 6]);
+    expect([card.dealt, card.hands]).toEqual([6, 3]);
+  });
+
   test('is only ever the last one, however often the player leaves', () => {
     const card = newReportCard();
     add(card, some);

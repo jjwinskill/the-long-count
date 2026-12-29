@@ -1,6 +1,7 @@
 import {
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -119,7 +120,13 @@ function Around({
   const [menu] = layout.keptFree.menu;
   const pressing = { teaching, view, tell: setNote, letters: !phone };
   return (
-    <div className={`around around-${layout.name}`} style={{ fontSize: 16 * scale }}>
+    <div
+      className={`around around-${layout.name}`}
+      style={{ fontSize: 16 * scale }}
+      // A click leaves the keyboard where it was. Otherwise Enter would mute the sound again and not
+      // go on, after somebody has clicked there.
+      onMouseDown={(event) => event.preventDefault()}
+    >
       <Spot placement={placement} area={WORDS[layout.name]} look="lesson">
         <section className="lesson-words" aria-labelledby="lesson-title">
           <header>
@@ -310,7 +317,14 @@ function Keys({
           tell={tell}
           onPress={() => teaching.pick(index)}
         >
-          {card ? <CardPicture rank={card} /> : name}
+          {card ? (
+            <>
+              <CardPicture rank={card} />
+              <span className="card-name">{name}</span>
+            </>
+          ) : (
+            name
+          )}
         </Key>
       ));
     case 'value':
@@ -360,7 +374,11 @@ function useKeys(
     switch (keys.type) {
       case 'next':
         // A button that has the focus gets this itself.
-        if (enter && !(target as Element).closest('button')) teaching.next();
+        if (enter && !(target as Element).closest('button')) {
+          // Or the browser would press the button that's about to get the focus as well.
+          event.preventDefault();
+          teaching.next();
+        }
         break;
       case 'play':
         for (const play of PLAYS) if (letter === HOTKEYS[play]) teaching.play(play);
@@ -379,7 +397,8 @@ function useKeys(
       }
     }
   });
-  useEffect(() => {
+  // As soon as the buttons are there, so that no key is lost.
+  useLayoutEffect(() => {
     const listener = (event: KeyboardEvent) => press(event);
     window.addEventListener('keydown', listener);
     return () => window.removeEventListener('keydown', listener);

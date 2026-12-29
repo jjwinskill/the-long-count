@@ -145,7 +145,7 @@ export function notSo({ hands, against, play }: Rule): string[] {
 /** `'2-6'` is 2, 3, 4, 5 and 6. */
 export function range(text: string): number[] {
   const [from, to = from] = text.split('-').map(Number) as [number, number?];
-  return Array.from({ length: to! - from + 1 }, (_, step) => from + step);
+  return Array.from({ length: to - from + 1 }, (_, step) => from + step);
 }
 
 /** What a chart says about a hand of two cards. */

@@ -72,7 +72,10 @@ test('every stage can be told from the others by looking, without any color or w
 }, info) => {
   const pictures: string[] = [];
   for (const stage of STAGES) {
-    await sitDown(page, `?table&others=4&checks=never&motion=reduced&seed=3&heat=${inAddress(stage)}`);
+    await sitDown(
+      page,
+      `?table&others=4&checks=never&motion=reduced&seed=3&heat=${inAddress(stage)}`,
+    );
     await expect(picture(page)).toHaveAttribute('data-stage', inAddress(stage));
     await screenshot(page, info, `heat-${inAddress(stage)}`);
     // Only the picture, and not the words beside it.
@@ -131,7 +134,10 @@ test('each lever works with the controls of this window, and shows what it did',
 test('each lever says what it does, and why it can’t be used, to whoever asks', async ({
   page,
 }) => {
-  await sitDown(page, '?table&others=1&pace=full&checks=never&heat=closer&cash=50&shoe=10 10 J J 9 8');
+  await sitDown(
+    page,
+    '?table&others=1&pace=full&checks=never&heat=closer&cash=50&shoe=10 10 J J 9 8',
+  );
   const explained = page.locator(isPhone(page) ? '.note' : '.lever-note');
   /** Points at it, or holds it down on a phone. */
   const ask = async (lever: Lever) => {

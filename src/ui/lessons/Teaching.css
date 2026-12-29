@@ -145,6 +145,12 @@
   font-size: 1.5em;
 }
 
+/* On the narrowest phones three of them need more than their place, and then they grow away from the edge. */
+.around-phone .asks-value,
+.around-phone .asks-pick {
+  justify-content: end;
+}
+
 .key-value {
   font-size: 2em;
 }
@@ -153,16 +159,16 @@
   font-size: 2.2em;
 }
 
-.key-card {
+/* On a phone the card itself is the button. */
+.around-phone .key-card {
   padding: 0;
   border-color: transparent;
   background: none;
   box-shadow: none;
 }
 
-.key-card[aria-disabled='true'] {
-  border-color: transparent;
-  background: none;
+.around-phone .card-name {
+  display: none;
 }
 
 .key-card[aria-disabled='true'] .card-picture {
@@ -174,6 +180,15 @@
   max-height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.7));
+}
+
+.around-desktop .key-card {
+  flex-direction: row;
+  gap: 0.6em;
+}
+
+.around-desktop .card-picture {
+  height: 2.6em;
 }
 
 .key-skip {

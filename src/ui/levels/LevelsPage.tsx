@@ -375,7 +375,7 @@ function Playing({
 function partsOf({ story }: Playthrough, asked: Asked): readonly Part[] {
   const isFirstTry = story.triesBefore === 0;
   if (story.step === 'lesson') {
-    const all = PARTS[story.level]?.before ?? [];
+    const all = asked.straight ? [] : (PARTS[story.level]?.before ?? []);
     if (!isFirstTry) return all.filter((part) => 'lesson' in part);
     const isAsked = asked.before && story.level === asked.from;
     return isAsked ? [...all, { scene: asked.before! }] : all;

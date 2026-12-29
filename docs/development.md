@@ -22,6 +22,7 @@ The second line downloads the browser the browser tests use, and is needed once.
 | `npm run check` | Types, lint, formatting, unit tests, build, the break log, and the credits for the sound, all at once |
 | `npm run e2e` | Browser tests, against the real build, in a phone-sized and a desktop-sized window |
 | `npm run prove` | Breaks the core code that changed since `main`, and fails if a test caught nothing |
+| `npm run prove -- --part 2/5` | Does the second fifth of that work, and gives no verdict. `npm run prove -- --join` puts the parts together and gives it |
 | `npm run prove:all` | The same for all core code. Run it at the end of each phase |
 | `npm run format` | Fixes the formatting |
 | `npm run simulate` | Lists the simulator's studies. Add a name, such as `npm run simulate last-night`, to run one |
@@ -31,6 +32,8 @@ The second line downloads the browser the browser tests use, and is needed once.
 The same three run on every pull request. Each merge to `main` runs `check` again and updates [the test version](https://jjwinskill.github.io/the-long-count/).
 
 `npm run prove` compares with `origin/main`, so run `git fetch` first if it's old. A change to the proof itself makes it prove everything.
+
+**In the pipeline the proof runs in five parts, side by side,** because one computer needs 23 minutes for it. Every file is broken in exactly one part. No part can tell by itself whether a test caught anything, so they only keep their reports. The last job puts those together, looks further for tests that have caught nothing yet, and gives the same verdict as `npm run prove`. It fails if a part is missing, didn't finish, or was made for other code. If a part comes near its 20 minutes, add a number to `part` in `.github/workflows/pull-request.yml`. Nothing else has to change.
 
 ## Where code goes
 
@@ -227,11 +230,13 @@ At the table, `Sitting` does all of it:
 | Place a control | `screen.onPlaced`, which gives the layout, and how it's scaled. `layout.keptFree` lists the areas where no card, chip or number ever goes |
 | Move something on the table | `src/table/layout.ts`, then `layout.test.ts`, which tries a thousand mixes of hands |
 
+**A kitchen instead of a casino:** a table that's played for matchsticks has an oilcloth, matches and a cigar box, drawn in `draw/kitchen.ts` and `draw/match.ts`. Everything has the same place as on felt. `table-look.ts` decides.
+
 **Two layouts:** `PHONE` and `DESKTOP` in `layout.ts` have their own positions and sizes. A window less than 520 pixels high or wide gets the phone's.
 
 ### Opening the page on chosen cards
 
-Add these to the page's address. Nothing in it is random, so a picture of it is always the same.
+Add these to the page's address, beginning with `?hands=`. Nothing in it is random, so a picture of it is always the same.
 
 | Part | What it does | Example |
 |---|---|---|
@@ -286,7 +291,7 @@ sitting.deal();
 
 ### Opening the page at a table of your choice
 
-Without `hands`, the page is a table to play at. The address can set it up:
+`?table` is a table to try things at. The rest of the address can set it up, as in `?table&town=hot-springs`:
 
 | Part | What it does | Example |
 |---|---|---|
@@ -319,7 +324,8 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 
 | To | Use |
 |---|---|
-| **Put a scene, a rule card or a lesson before a level** | A line in `PARTS`, in `src/ui/levels/parts.ts`: `{ before: [{ scene: 'opening' }, { screen: CardValues }] }`. They come in that order, then the plain page. `after` comes once the level is passed, before the montage. A screen gets a bookmark to keep, and `triesBefore` |
+| **Put a scene, a lesson or a rule card before a level** | A line in `PARTS`, in `src/ui/levels/parts.ts`: `{ before: [{ scene: 'opening' }, { lesson: 'doubling' }, { screen: RuleCard }] }`. They come in that order, then the plain page. `after` comes once the level is passed, before the montage. A screen gets a bookmark to keep. **Before another try there are only the lessons,** each with a button to skip it |
+| Let the player skip a whole level | `onSkipLevel`, which every screen gets. It's `skipLevel` in `story.ts` |
 | Try a scene there first | `?story=3&before=opening` |
 | Change what a level asks for | Its line in `levels.ts`, then `npm run simulate missing-skills` |
 | Read a report card | `gradesOf`, `failedOn`, `isPassed`, and `skills` for the skill lines, all in `report-card.ts` |
@@ -342,7 +348,8 @@ Between two releases nobody has a saved game yet, so then it's enough to run the
 
 | Part | What it does | Example |
 |---|---|---|
-| `story` | The game, from the title on. With a number, it begins at that level, with a saved game of its own | `story=6` |
+| `story` | Begins at that level, with a saved game of its own. Without it, or without a number, it's the game itself, from the title on | `story=6` |
+| `straight` | Leaves out the scenes and lessons before each level | `story=2&straight` |
 | `pace`, `motion` | As above, instead of the level's own | `pace=full` |
 | `seed` | Settles every shoe and every question | `seed=3` |
 | `shoe` | The first cards after the burned one, at the first table | `shoe=10 6 5 A` |
@@ -491,6 +498,77 @@ People are in `src/story/art/people/`, crowds in `crowd.ts` and places in `place
 - **Leave shapes black.** The rim of light is added by itself, on the side the place's light comes from. Add `sliver`s where cloth folds, and `paper` only for shirts, cards and cuffs.
 - **A new person, pose or place** goes in the `index.ts` beside it, with a few words for people who can't see it. The types, the checks and the lists pick it up from there.
 - **Check the outline.** Show it all black, with nothing but its description, to somebody who hasn't seen it. That test has already caught a hat that looked like a beak, and noses that made two people into ugly caricatures.
+
+## Writing a lesson
+
+A lesson is a file in `src/ui/lessons/scripts/`. Its name is the lesson's name, and there's no list to add it to. It's plain data, in the shape of `LessonScript` in `src/ui/lessons/script.ts`. It's taught at a real table, by the engine, with the cards you choose.
+
+```ts
+import type { LessonScript } from '../script.ts';
+
+export default {
+  title: 'Standing pat',
+  steps: [
+    {
+      part: 'why',
+      deal: { hand: '10 6', dealer: '6 10', next: 'K' },
+      say: 'You’ve got 16, and I’ve got a 6. What do you do?',
+      ask: 'play',
+      right: 'stand',
+      wrong: 'Careful. Anything over a 5 sinks you.',
+      then: 'You did nothing, and I busted.',
+      source: 'the-rules-the-lessons-teach',
+      teaches: [{ hands: 'hard 16', against: '6', play: 'stand' }],
+    },
+    { part: 'show', say: 'A 2 through 6 is trouble for me.', source: 'how-often-the-dealer-busts' },
+    {
+      part: 'try',
+      say: 'So which one do you want me to show?',
+      ask: 'pick',
+      picks: [
+        { name: 'A five', card: '5', right: true, say: 'That’s the one.' },
+        { name: 'A nine', card: '9', say: 'I’d like that better than you would.' },
+      ],
+      source: 'how-often-the-dealer-busts',
+    },
+  ],
+} satisfies LessonScript;
+```
+
+Then:
+
+1. Look at it in both window sizes, at `?lesson=` and the file's name.
+2. Put it before its level, in `PARTS` in `src/ui/levels/parts.ts`.
+3. Run `npx vitest run src/ui/lessons`. It says what's wrong with the lesson, and how long it takes.
+
+| To | Write |
+|---|---|
+| Deal a hand | `deal`, with the ranks in the order they're dealt. Without it, whatever is on the table stays there |
+| Only say something | `say`, and nothing to `ask` |
+| Have a hand played | `ask: 'play'`, with the one play that's `right`, or `'no insurance'`. The rest of the hand goes by the chart, with the cards in `next` |
+| Offer two or three answers | `ask: 'pick'`. `card` draws a card on the button. `all: true` has them all tried, and then none is wrong |
+| Let the player choose the dealer's next card | `holds: true` in `deal`, `plays: ['stand']`, and `next` in each pick |
+| Have every card called as it lands | `ask: 'each card'`. The one that's face down is asked about once it's turned over |
+| Write on every card what it counts | `cardValues: true` |
+| Have somebody else teach | `who: 'lorraine'` |
+| Ask for something new, such as a number or a bet | Another kind of step: a shape in `script.ts`, what happens in `lesson.ts`, its buttons in `TeachingTable.tsx`, and its texts in `textsIn` in `problems.ts` |
+
+**The rules every lesson is held to,** by `lessons.test.ts`:
+
+- **Why, then show, then try.** The first step deals a hand and asks something, so that there's something to touch at once.
+- **Two sentences at the most,** in everything that's ever on the screen, and 14 words in a sentence.
+- **Under 45 seconds,** and 3 minutes for all of a level's lessons, for somebody who reads 200 words a minute.
+- **A source for every step:** a heading in [counting-math.md](research/counting-math.md), written as a link to it has it. Null is for a step that says nothing about the game, and it can't have a number in it.
+- **Only what no chart disagrees with.** Write each rule down as data too, in `teaches`. It's held against every published chart, for one deck to six and with both kinds of dealer. A hand that's asked about has to have one right play in all three towns.
+- **Nothing that gives the player a gender,** as for every other text. See below.
+
+**`?lesson`** lists them all. `&at=3` begins at the third step, `&again` is how it looks on another try, and `?lesson=skip-test` is the test before the first one. Its hands are `HANDS` in `skip-test.ts`.
+
+**How it fits together:** `Lesson` runs a script and `SkipTest` runs the test, both without a page. `<TeachingTable>` shows whichever it's given. For something else at a table with somebody talking, such as the hand to try on a rule card, a lesson with two or three steps is the quickest way.
+
+## Words outside the scenes
+
+The player has no gender anywhere. `src/every-word.test.ts` reads every piece of text in the code, in every file but the scenes, which have a check of their own. So a text you add is checked without your doing anything. When it stops on a "he" that's about Earl or a pit boss, add that text to the list at the top of the test, with who it's about.
 
 ## Screenshots in a pull request
 

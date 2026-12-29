@@ -271,7 +271,10 @@ test('buttons are big enough for a thumb, and stay off the cards', async ({ page
 test('a count check hides every aid, starts at 0, and stays off the discard tray', async ({
   page,
 }, info) => {
-  await sitDown(page, `?table&others=0&pace=full&${FOR_THE_COUNT}&aids=a,a,a,a,a&shoe=5 6 4 6 2 3 3`);
+  await sitDown(
+    page,
+    `?table&others=0&pace=full&${FOR_THE_COUNT}&aids=a,a,a,a,a&shoe=5 6 4 6 2 3 3`,
+  );
   await expect(running(page)).toHaveText('0');
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));

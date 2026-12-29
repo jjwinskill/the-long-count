@@ -18,7 +18,8 @@ export default {
       place: 'kitchen',
       people: [{ who: 'earl', pose: 'deal', at: 48, facing: 'right' }],
       steps: [
-        { who: 'earl', say: 'You’re late. Sit. Mind the chair, it bites.' },
+        { who: 'earl', say: 'You’re late.' },
+        { who: 'earl', say: 'Sit. Mind the chair, it bites.' },
         { who: 'earl', say: '{name}. That’s what you’re going with?' },
         {
           replies: [
