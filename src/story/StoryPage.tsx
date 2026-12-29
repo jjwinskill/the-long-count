@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { readAddress, writeAddress, type Address } from './address.ts';
 import { Gallery, OnePlace } from './Gallery.tsx';
 import { nameProblem, tidyName } from './name.ts';
 import { NameScreen } from './NameScreen.tsx';
-import type { Bookmark } from './reader.ts';
+import { look, resume, type Bookmark } from './reader.ts';
 import { ScenePlayer } from './ScenePlayer.tsx';
 import { SCENES } from './scenes.ts';
 import { Title } from './Title.tsx';
@@ -11,8 +11,11 @@ import { Title } from './Title.tsx';
 /** Somebody to talk to when the address doesn't say who. */
 const SOMEBODY = 'Casey';
 
-/** The story by itself, one screen at a time, until the levels join it to the table. */
-export function StoryPage() {
+/**
+ * The story by itself, one screen at a time, until the levels join it to the table. `onPlace` hears
+ * where the picture is, which is what the room and the music go by. Null for the lists.
+ */
+export function StoryPage({ onPlace }: { onPlace?: (place: string | null) => void }) {
   const [address, setAddress] = useState<Address>(() => readAddress(location.search));
   /** Where each scene was left. Session 8 keeps these for good. */
   const [kept, setKept] = useState<Record<string, Bookmark>>({});
@@ -25,6 +28,14 @@ export function StoryPage() {
     window.addEventListener('popstate', back);
     return () => window.removeEventListener('popstate', back);
   }, []);
+
+  const scene = SCENES.get(screen);
+  const from = address.at ? { scene: screen, ...address.at } : kept[screen];
+  const place = scene
+    ? look(scene, resume(scene, kept[screen] ?? from)).panel.place
+    : placeOf(screen);
+  const arrived = useEffectEvent((at: string | null) => onPlace?.(at));
+  useEffect(() => arrived(place), [place]);
 
   const go = (to: string, more: Partial<Address> = {}) => {
     const search = new URLSearchParams(writeAddress(location.search, to, null));
@@ -54,7 +65,6 @@ export function StoryPage() {
       />
     );
   }
-  const scene = SCENES.get(screen);
   if (scene) {
     return (
       <ScenePlayer
@@ -62,7 +72,7 @@ export function StoryPage() {
         scene={scene}
         name={name}
         reduceMotion={reduceMotion}
-        from={address.at ? { scene: screen, ...address.at } : kept[screen]}
+        from={from}
         onMove={(bookmark) => {
           setKept((all) => ({ ...all, [screen]: bookmark }));
           // The address follows along, so that it opens again at the same line.
@@ -80,4 +90,10 @@ export function StoryPage() {
     return <OnePlace place={screen.slice('place-'.length)} reduceMotion={reduceMotion} />;
   }
   return <Gallery screen={screen} name={name} kept={kept} go={go} />;
+}
+
+/** Where the screens are that have no scene. The title is Earl's kitchen, before anybody comes in. */
+function placeOf(screen: string): string | null {
+  if (screen === 'title' || screen === 'name') return 'kitchen';
+  return screen.startsWith('place-') ? screen.slice('place-'.length) : null;
 }

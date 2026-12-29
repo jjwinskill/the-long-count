@@ -61,3 +61,11 @@ Merged 2026-12-28, after two short rounds. [Pull request 8](https://github.com/j
 - **Checked by the orchestrator:** every command, twice, with the same results. A referee written separately played about five million hands, switching aids, speed and checks in the middle of them. The count, what was asked, every judgment, every replay and all the advice agreed. All 88 of the session's breaks were caught again. Two studies were run again and came out identical.
 - **Sent back twice**, and never for a mistake in the game. First for seven of the orchestrator's breaks that no test noticed, such as insurance advice that ignores the count. Then for one of session 9's tests, which sometimes read the page before it was there.
 - **Worth knowing:** asking for the true count more often brings a player who never divides from 98% down to 55% at levels 6 and 7. Session 8 has to do the rest. A hand with two other players takes about 25 seconds at medium speed.
+
+## Session 13: sound
+
+Merged 2026-12-28, first try. [Pull request 9](https://github.com/jjwinskill/the-long-count/pull/9).
+
+- **There now:** cards, chips, a room for each place and sparse jazz, from 46 real recordings that are credited and free to use. Mute is one tap away, and the settings have three volumes. [A page plays each one by itself](https://jjwinskill.github.io/the-long-count/?sounds).
+- **Checked by the orchestrator:** every command, twice, with the same results, and the browser tests once more on a page that starts late. The license of all 35 Freesound recordings was looked up again in the collections' own files, and those of the three music pages on the pages themselves. All match. Every file was measured: none is silent, none is distorted, and each room's end runs into its beginning. Nothing runs before the first tap, and somebody who has muted it downloads nothing. All 83 of the session's breaks were caught again. Of 19 new ones, 16 were caught.
+- **Worth knowing:** nobody has listened to it. The orchestrator can't, so that's for the owner. One sentence in the credits named two pages where only one says it, and was corrected. The breaks that weren't caught are small: which side of the table a sound comes from, which room Reno gets, and a key that shouldn't count as a first tap. The first two went to the next sessions that touch them.

@@ -1233,6 +1233,335 @@ Each break was made in a copy of the project, one at a time.
 - **Broke:** two breaks, one at a time, in `tools/simulator/cli.ts`. Refused to write full runs instead of small ones. Then read the page only once, at the start.
 - **Saw:** first, a small run was written onto the real page of the copy. Then only the last of two studies was on the page.
 
+## The sound
+
+The first group needs no browser. Each break was made in a copy of the project, one at a time.
+
+### `src/audio/sound.test.ts` before and after the first tap > nothing is opened and nothing plays until the player taps something
+
+- **Broke:** in `src/audio/sound.ts`, opened the audio without waiting for a tap, by dropping `this.#woken &&` from `#settle`.
+- **Saw:** "expected 1 to be +0": the browser's audio was opened once before the tap.
+
+### `src/audio/sound.test.ts` before and after the first tap > nothing is fetched before the first screen is up, and then the small sounds come first
+
+- **Broke:** two breaks, one at a time, in `src/audio/sound.ts`, dropped `this.#asked &&` from `#settle`, then stopped the room from waiting for the small sounds in `#loadSmall` and `#arrive`.
+- **Saw:** first the 34 small files where none were expected. Then "room-reno" in the list while one small file was still on its way. At first the second break wasn't caught, because the stand-in for the browser had every file at once. It can now be told that one is slow.
+
+### `src/audio/sound.test.ts` before and after the first tap > somebody who has muted the game downloads none of it, until they want to hear it
+
+- **Broke:** in `src/audio/sound.ts`, fetched everything even when muted, by dropping `&& !this.#volumes.muted` from `#settle`.
+- **Saw:** the 34 small files where none were expected.
+
+### `src/audio/sound.test.ts` a browser with no audio at all is silent, and isn’t asked again
+
+- **Broke:** in `src/audio/sound.ts`, opened the audio without allowing for a refusal.
+- **Saw:** "NotSupportedError: No audio device", on the first tap.
+
+### `src/audio/sound.test.ts` a sound at the table > is never the same recording twice in a row, or quite the same speed
+
+- **Broke:** in `src/audio/sound.ts`, picked from all the recordings, and not only from the others.
+- **Saw:** "card-lands-4" and three more that came right after themselves. It wasn't caught at first, because chance in the test went around in a circle that never picked one twice.
+
+### `src/audio/sound.test.ts` a sound at the table > that can’t play right now is left out, and never comes later
+
+- **Broke:** two breaks, one at a time, in `src/audio/sound.ts`, let `play` go ahead whatever was muted or on hold, then also when the audio wasn't running.
+- **Saw:** a list where none was expected, starting with "while it’s muted" and "after it was muted".
+
+### `src/audio/sound.test.ts` a sound at the table > that’s due while everything is coming back is still heard, but never late
+
+- **Broke:** three breaks, one at a time, in `src/audio/sound.ts`, left out whatever comes before the browser is ready again, then played it however late that is, then ignored that it had been cut short in the meantime.
+- **Saw:** no sound where one was expected, then one where none was expected, twice. The first was a real mistake that a reviewer found: back from another tab, the first card landed without a snap.
+
+### `src/audio/sound.test.ts` a sound at the table > that’s over is forgotten, even when it’s cut short after that
+
+- **Broke:** in `src/audio/sound.ts`, let a sound that's over be told to stop.
+- **Saw:** a stop after 0.03 seconds, where none was expected. In a long game without a pause they would have piled up.
+
+### `src/audio/sound.test.ts` a sound at the table > that comes many times in one moment is one sound
+
+- **Broke:** in `src/audio/sound.ts`, let `play` start a sound however soon after the last one of its kind.
+- **Saw:** 10 sounds where one was expected. A page that had been stuck for a moment used to play all of them at once.
+
+### `src/audio/sound.test.ts` a sound at the table > that’s cut off by a pause doesn’t finish after it
+
+- **Broke:** in `src/audio/sound.ts`, didn't cut what was still playing when everything goes quiet.
+- **Saw:** the chips had no end, where 0.1 seconds was expected. It wasn't caught at first, because the test asked only whether they could still be heard at the very end, when they were over anyway.
+
+### `src/audio/sound.test.ts` a sound at the table > that never comes holds up nothing but itself
+
+- **Broke:** in `src/audio/sound.ts`, waited for every small sound for as long as it takes.
+- **Saw:** no "music-reno" after "card-lands": one stuck file kept the music away for good.
+
+### `src/audio/sound.test.ts` a sound at the table > that’s cut short the moment it starts doesn’t get loud first
+
+- **Broke:** in `src/audio/sound.ts`, forgot what was set at this very moment, by changing `now + 0.001` in `ramp` to `now`.
+- **Saw:** "expected 1 to be less than or equal to 0.35". It was a real mistake, found by reading and then measured in Chromium: the sound began at full volume.
+
+### `src/audio/sound.test.ts` a sound at the table > that didn’t load is silence, and the others still play
+
+- **Broke:** in `src/audio/sound.ts`, let `play` pick a recording that isn't there.
+- **Saw:** three times "undefined" where "chip-lands-3" was expected twice.
+
+### `src/audio/sound.test.ts` a place > gives way to the next one, and carries on where it’s the same
+
+- **Broke:** in `src/audio/sound.ts`, left the old room on when another came.
+- **Saw:** "room-kitchen" was still on beside "room-club".
+
+### `src/audio/sound.test.ts` a place > that’s left while nothing can be heard doesn’t come back to say goodbye
+
+- **Broke:** two breaks, one at a time, in `src/audio/sound.ts`, let a room take its usual time to go, whether or not it can be heard, then forgot about the ones that were on their way out when it went quiet.
+- **Saw:** "expected 2.5 to be less than 0.05" each time: the old room had two and a half seconds left, and unmuting would have brought them back.
+
+### `src/audio/sound.test.ts` a place > that somebody goes through while it’s muted isn’t downloaded, and the last one is there after
+
+- **Broke:** in `src/audio/sound.ts`, fetched a place's room even when muted.
+- **Saw:** "room-reno" in the list of downloads, where only the 34 small files and the room from before were expected.
+
+### `src/audio/sound.test.ts` a place > that hasn’t changed leaves the band its rest
+
+- **Broke:** in `src/audio/sound.ts`, let every message about the place set off the music, even when it's the same place.
+- **Saw:** a second "music-kitchen" right after the first.
+
+### `src/audio/sound.test.ts` a place > that’s left before its room has loaded is never heard
+
+- **Broke:** in `src/audio/sound.ts`, dropped the check that we're still in the same place once a room has loaded.
+- **Saw:** "room-club" after "room-reno". It wasn't caught until the test had a slow file.
+
+### `src/audio/sound.test.ts` a place > has a room that goes around where the list says
+
+- **Broke:** in `src/audio/sound.ts`, ended the loop a tenth of a second early, at `loop` where it says `LEAD + loop`.
+- **Saw:** "expected 22.9 to be close to 23".
+
+### `src/audio/sound.test.ts` a place > has music that comes, goes, and leaves a long rest before it comes again
+
+- **Broke:** in `src/audio/sound.ts`, let the next tune follow after three seconds.
+- **Saw:** two tunes where one was expected.
+
+### `src/audio/sound.test.ts` a place > starts no music while everything is on hold
+
+- **Broke:** in `src/audio/sound.ts`, played the next tune without asking whether it could be heard.
+- **Saw:** "music-reno" where only the room was expected.
+
+### `src/audio/sound.test.ts` going quiet > stops everything where it is, and carries on from there
+
+- **Broke:** in `src/audio/sound.ts`, only turned it down, without stopping it.
+- **Saw:** "expected 'running' to be 'suspended'".
+
+### `src/audio/sound.test.ts` going quiet > a new volume can be heard behind the settings for a moment, and only that kind
+
+- **Broke:** two breaks, one at a time, in `src/audio/sound.ts`, let every kind be heard, then let a sample play for somebody who has muted it or is in another tab.
+- **Saw:** first a volume of 0.056 for a kind that should have been at 0, then four sounds where three were expected. The second was a real mistake that this test found.
+
+### `src/audio/sound.test.ts` going quiet > a sample ends when the settings close, whatever else is on hold
+
+- **Broke:** in `src/audio/sound.ts`, ignored the message that the settings have closed.
+- **Saw:** a volume of 0.078 where 0 was expected.
+
+### `src/audio/sound.test.ts` going quiet > moving a volume gives a few chips and not a hail of them
+
+- **Broke:** three breaks, one at a time, in `src/audio/sound.ts`, played a chip for every step of the slider, then none for the last step of a quick move, then one after the settings had closed.
+- **Saw:** "expected 5 to be less than 4". Then the last chip came at 0.06 seconds, where it should have been after 0.27, when the slider stopped. Then two chips where one was expected. The second was a real mistake that a reviewer found.
+
+### `src/audio/sound.test.ts` going quiet > unmuting in the settings is enough to hear what’s set there
+
+- **Broke:** in `src/audio/sound.ts`, played the sample without waiting for the small sounds.
+- **Saw:** no chip where one was expected. It wasn't caught at first, because the stand-in for the browser had every file at once. In the test they now take a moment, as they do for a player.
+
+### `src/audio/sound.test.ts` going quiet > each kind has a volume of its own
+
+- **Broke:** in `src/audio/sound.ts`, gave every kind the table's volume.
+- **Saw:** 0.056 for a kind that was turned off, where 0 was expected.
+
+### `src/audio/volumes.test.ts` what the player has set > is there again next time
+
+- **Broke:** in `src/audio/sound.ts`, dropped `keepVolumes` from `set`.
+- **Saw:** the usual volumes, not muted, where the ones that were set were expected.
+
+### `src/audio/volumes.test.ts` what the player has set > follows a change made somewhere else, such as another tab
+
+- **Broke:** in `src/audio/sound.ts`, let `readAgain` do nothing.
+- **Saw:** `muted: false` where `muted: true` was expected.
+
+### `src/audio/volumes.test.ts` what the player has set > is as usual wherever what was kept makes no sense
+
+- **Broke:** in `src/audio/volumes.ts`, took any number for a volume.
+- **Saw:** 11 for the table and −1 for the room, where 7 was expected.
+
+### `src/audio/volumes.test.ts` what the player has set > can be changed where the browser keeps nothing
+
+- **Broke:** in `src/audio/volumes.ts`, let `keepVolumes` fail when storage does.
+- **Saw:** "QuotaExceededError: The quota has been exceeded."
+
+### `src/audio/volumes.test.ts` what the player has set > is kept apart from the game itself
+
+- **Broke:** in `src/audio/volumes.ts`, kept the volumes as `the-long-count`.
+- **Saw:** one name in storage where two were expected: the saved game was overwritten.
+
+### `src/audio/recordings.test.ts` the list of recordings > has nothing on it that isn’t there, and nothing twice
+
+- **Broke:** in `src/audio/recordings.ts`, wrote `riffle-5` for `riffle-4`.
+- **Saw:** "riffle-5" where nothing was expected.
+
+### `src/audio/recordings.test.ts` the list of recordings > has no room that goes around for longer than it lasts
+
+- **Broke:** in `src/audio/recordings.ts`, let Reno go around after 25 seconds and not 23.
+- **Saw:** "room-reno has -1.46 s over".
+
+### `src/audio/recordings.test.ts` the list of recordings > is a few megabytes in all, with small sounds that are really small
+
+- **Broke:** in `src/audio/recordings.ts`, gave a landing card the music from Reno.
+- **Saw:** "expected 593606 to be less than 500000".
+
+### `src/main.test.ts` every place in a scene has a line for what’s heard there, even if that’s nothing
+
+- **Broke:** in `src/audio/recordings.ts`, removed the line for the alley.
+- **Saw:** "alley" where nothing was expected.
+
+### `src/ui/table-sounds.test.ts` the table’s sounds > a card slides when it leaves the shoe, and snaps when it lands
+
+- **Broke:** in `src/ui/table-sounds.ts`, left out the snap of the face-down card.
+- **Saw:** seven sounds where eight were expected.
+
+### `src/ui/table-sounds.test.ts` the table’s sounds > skipping ahead makes one sound, and not one for every card
+
+- **Broke:** in `src/ui/table-sounds.ts`, played every event right away.
+- **Saw:** 40 sounds where one was expected.
+
+### `src/ui/table-sounds.test.ts` the table’s sounds > a card that’s made to land early stops sliding
+
+- **Broke:** in `src/ui/table-sounds.ts`, didn't stop what was in the air.
+- **Saw:** a slide that was never cut, where "cut: 100" was expected.
+
+### `src/ui/table-sounds.test.ts` the table’s sounds > a shuffle has two riffles, and they go by the picture
+
+- **Broke:** two breaks, one at a time, in `src/ui/table-sounds.ts`, left the riffles out, then played them too early in the picture.
+- **Saw:** first only "deck down" where two riffles were expected before it. Then "expected 0.15 to be close to 0.28", which is how far the picture was.
+
+### `src/ui/table-sounds.test.ts` the table’s sounds > chips are heard when they land, and not when none move
+
+- **Broke:** in `src/ui/table-sounds.ts`, paid out chips for a push.
+- **Saw:** "chips spill" where nothing was expected.
+
+### `src/ui/table-sounds.test.ts` sound gives nothing away > it’s the same for every card, whoever gets it
+
+- **Broke:** in `src/ui/table-sounds.ts`, made an ace land a little louder.
+- **Saw:** "card-dealt: expected 2 to be 1": two kinds of landing.
+
+### `src/ui/table-sounds.test.ts` sound gives nothing away > a card that’s face down sounds like any other
+
+- **Broke:** in `src/ui/table-sounds.ts`, left out the snap of the face-down card.
+- **Saw:** no "card lands" where there was one for the other card.
+
+### `src/ui/table-sounds.test.ts` sound gives nothing away > looking for blackjack is silent, and winning sounds like losing
+
+- **Broke:** in `src/ui/table-sounds.ts`, gave a loss another sound than a win.
+- **Saw:** "expected 2 to be 1": two kinds of result.
+
+### `tools/sound-credits/credits.test.ts` the credits for the recordings > are read from the tables on the page
+
+- **Broke:** in `tools/sound-credits/credits.ts`, left the last one out of a run of recordings.
+- **Saw:** no "card-3" where it was expected.
+
+### `tools/sound-credits/credits.test.ts` the credits for the recordings > have to cover every recording, and nothing that isn’t there
+
+- **Broke:** in `tools/sound-credits/credits.ts`, let a recording go without a credit.
+- **Saw:** nothing where "chip-2 has no credit." was expected.
+
+### `tools/sound-credits/credits.test.ts` the credits for the recordings > have to say who, where from, on what terms, and what was changed
+
+- **Broke:** in `tools/sound-credits/credits.ts`, didn't ask for an author.
+- **Saw:** "author: expected [] to have a length of 1".
+
+### `tools/sound-credits/credits.test.ts` the credits for the recordings > can’t have a license that forbids changing or selling the game
+
+- **Broke:** in `tools/sound-credits/credits.ts`, let any license that begins with `by` through.
+- **Saw:** "by-nc/3.0", "by-nd/4.0" and three more where none were expected.
+
+### `tools/sound-credits/credits.test.ts` a plain MP3 > has nothing in it but sound
+
+- **Broke:** in `tools/sound-credits/mp3.ts`, turned the check for sound around.
+- **Saw:** "expected true to be false".
+
+### `tools/sound-credits/credits.test.ts` a plain MP3 > is told from one with a name or a title inside
+
+- **Broke:** in `tools/sound-credits/mp3.ts`, didn't look at the end of the file.
+- **Saw:** "expected false to be true".
+
+### `e2e/sound.spec.ts` nothing is opened, heard or complained about before the first tap
+
+- **Broke:** in `src/audio/open.ts`, woke the sound as soon as it was made.
+- **Saw:** failed in both windows: 36 files were fetched before the tap, where only the 34 small ones were expected. The room and the music had come up.
+
+### `e2e/sound.spec.ts` a card slides and then snaps, chips land, and the dealer sweeps up
+
+- **Broke:** in `src/ui/Table.tsx`, removed `playTable`.
+- **Saw:** failed in both windows: no "chip-lands" where one was expected.
+
+### `e2e/sound.spec.ts` mute is one tap away, takes effect at once, and is remembered
+
+- **Broke:** two breaks, one at a time, in `src/audio/sound.ts`, didn't remember it, then didn't stop for it.
+- **Saw:** failed in both windows each time. First a room, chips and cards were heard after opening the page again. Then the audio was "running" where "suspended" was expected.
+
+### `e2e/sound.spec.ts` the volumes are set by keyboard or finger, and remembered
+
+- **Broke:** three breaks, one at a time, in `src/ui/SoundSettings.tsx`. Let every slider set the table's volume, sent the link for the credits somewhere else, then let Enter through to the form.
+- **Saw:** failed in both windows each time. First the music still said "7 of 10" where "Off" was expected. Then the link led to "?", where "?sounds" was expected. Then the settings were gone after Enter.
+
+### `e2e/sound.spec.ts` muting does nothing else, however it’s pressed
+
+- **Broke:** three breaks, one at a time. In `src/ui/StorySound.tsx`, let a key that's held down count again and again. Then in `src/ui/game/Game.tsx`, let the count check's box have the letter Q, then only for as long as it's held down.
+- **Saw:** first it failed in both windows, because ten presses had muted it and unmuted it again. Then it failed on desktop, where Q muted nothing, and then again, with "qqqq" in the box where "0" was expected. That last one was a real mistake that a reviewer found. The phone has no keys for this, so it passed.
+
+### `e2e/sound.spec.ts` muting it in one tab mutes it in the other
+
+- **Broke:** in `src/audio/open.ts`, didn't listen for what another tab has set.
+- **Saw:** failed in both windows: the first tab never offered to turn the sound on. The first attempt at this break stopped the build, which proves nothing, so it was made again.
+
+### `e2e/sound.spec.ts` a browser with no audio at all still plays
+
+- **Broke:** in `src/audio/sound.ts`, opened the audio without allowing for a refusal.
+- **Saw:** failed in both windows: the settings never opened, so there was no volume to set.
+
+### `e2e/sound.spec.ts` a browser that keeps nothing still plays, and still mutes
+
+- **Broke:** in `src/audio/open.ts`, asked for the storage without allowing for a refusal.
+- **Saw:** failed in both windows: the game never opened, so there was no chip to press.
+
+### `e2e/sound.spec.ts` the table is up before any recording is asked for, and doesn’t wait for one
+
+- **Broke:** two breaks, one at a time. In `src/ui/sound.ts`, loaded the sound as soon as it was made. Then in `src/audio/sound.ts`, stopped the room from waiting for the small sounds.
+- **Saw:** failed in both windows each time. First "card-slides-1.mp3" and the others were asked for with `tableIsUp: false`. Then "room-club.mp3" was asked for right away, with the small sounds still on their way. This test once failed by itself on a busy computer, because it expected no room at all, and after six seconds there may be one. It now goes by the page's own clock, and passes when it's held up for eight seconds.
+
+### `e2e/sound.spec.ts` with no recordings at all, the game carries on in silence
+
+- **Broke:** in `src/audio/sound.ts`, didn't allow for a file that can't be had.
+- **Saw:** failed in both windows: "Failed to fetch" 34 times where no problem was expected.
+
+### `e2e/sound.spec.ts` the settings, an upright phone and another tab all quiet it, until they’re gone
+
+- **Broke:** two breaks, one at a time. In `src/ui/Table.tsx`, removed `useHold`. Then in `src/audio/open.ts`, ignored that the tab was hidden.
+- **Saw:** failed in both windows each time: the audio was "running" where "suspended" was expected.
+
+### `e2e/sound.spec.ts` a count check is silent, whether the answer is right or wrong
+
+- **Broke:** in `src/ui/game/CountCheck.tsx`, played a chip when an answer is typed.
+- **Saw:** failed on desktop: "chip-lands" where nothing new was expected. The phone has no typed answers, so it passed.
+
+### `e2e/sound.spec.ts` each place in a scene brings its own room and music, and the last one goes
+
+- **Broke:** two breaks, one at a time. In `src/main.tsx`, said that every picture is the kitchen. Then in `src/audio/sound.ts`, left the old room on.
+- **Saw:** failed in both windows each time. First "room-kitchen" where "room-street" was expected. Then the street was still on in the black picture.
+
+### `e2e/sound.spec.ts` the list plays every recording by itself, with its credit beside it
+
+- **Broke:** two breaks, one at a time. In `src/ui/SoundsPage.tsx`, forgot how to stop what's playing. Then in `docs/audio-credits.md`, misspelled `room-road`.
+- **Saw:** failed in both windows each time. First nothing stopped. Then "element(s) not found" for the license beside `room-road`.
+
+### `e2e/sound.spec.ts` the credits go out with the game, beside the recordings
+
+- **Broke:** in `tools/sound-credits/plugin.ts`, sent the credits out as `credits.md`.
+- **Saw:** failed in both windows: expected 200, received 404.
+
 ## This log's own check
 
 ### `tools/break-log/break-log.test.ts` the break log > names the tests that have no entry

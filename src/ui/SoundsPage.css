@@ -1,0 +1,105 @@
+.sounds {
+  box-sizing: border-box;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px max(18px, env(safe-area-inset-right)) 60px max(18px, env(safe-area-inset-left));
+  color: #f6ecd3;
+  font:
+    18px/1.4 'Barlow Condensed',
+    system-ui,
+    sans-serif;
+}
+
+.sounds h1,
+.sounds h2 {
+  color: #f2d48a;
+  font-family: 'Besley', Georgia, serif;
+  line-height: 1.15;
+}
+
+.sounds h2 {
+  margin: 28px 0 4px;
+}
+
+.sounds a {
+  color: #f2d48a;
+}
+
+.sounds fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sounds label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.sounds input {
+  width: 20px;
+  height: 20px;
+  accent-color: #f2d48a;
+}
+
+.sounds ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sounds li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-top: 1px solid rgb(232 205 140 / 0.25);
+}
+
+.sounds li p {
+  margin: 0;
+}
+
+.sounds button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid #99793f;
+  border-radius: 9px;
+  background: #2d1d12;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sounds li[data-playing] button {
+  border-color: #fff3cf;
+}
+
+.sounds .sounds-credit {
+  flex-basis: 100%;
+  color: #cbbf9f;
+  font-size: 16px;
+}
+
+.sounds-missing:empty {
+  display: none;
+}
+
+.sounds-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sounds :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}

@@ -1,3 +1,4 @@
+import type { PlaceName } from '../../audio/recordings.ts';
 import { RUNNING_COUNT_BETS, TRUE_COUNT_BETS } from '../../counting/bets.ts';
 import { dollars } from '../../engine/money.ts';
 import { DEALT_BEFORE_SHUFFLE, HOT_SPRINGS, LAS_VEGAS, RENO } from '../../engine/rules.ts';
@@ -31,6 +32,8 @@ export interface Game {
   pace: Pace;
   checks: CheckChoice;
   reduceMotion: boolean | null;
+  /** Which room and music it has. */
+  place: PlaceName;
 }
 
 const TOWNS: Readonly<Record<string, { rules: Rules; boss: Boss }>> = {
@@ -97,6 +100,7 @@ export function gameFrom(search: string, chance: () => number): Game {
     pace: PACES.find((known) => known === asked.get('pace')) ?? 'medium',
     checks,
     reduceMotion: motion === null ? null : motion === 'reduced',
+    place: PLACES_IN_TOWN[asked.get('town') ?? ''] ?? 'reno',
   };
 }
 
@@ -149,3 +153,9 @@ function wholeNumber(text: string | null, otherwise: number): number {
   const number = Number(text);
   return text !== null && Number.isInteger(number) && number >= 0 ? number : otherwise;
 }
+
+/** Where a table with each town's rules is, until the levels say so themselves. */
+const PLACES_IN_TOWN: Readonly<Record<string, PlaceName>> = {
+  'hot-springs': 'club',
+  'las-vegas': 'stripCasino',
+};

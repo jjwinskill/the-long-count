@@ -19,7 +19,7 @@ The second line downloads the browser the browser tests use, and is needed once.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Serves the game while you work on it |
-| `npm run check` | Types, lint, formatting, unit tests, build, and the break log, all at once |
+| `npm run check` | Types, lint, formatting, unit tests, build, the break log, and the credits for the sound, all at once |
 | `npm run e2e` | Browser tests, against the real build, in a phone-sized and a desktop-sized window |
 | `npm run prove` | Breaks the core code that changed since `main`, and fails if a test caught nothing |
 | `npm run prove:all` | The same for all core code. Run it at the end of each phase |
@@ -297,6 +297,52 @@ Without `hands`, the page is a table to play at. The address can set it up:
 | `heat` | `off`, or where the pit boss starts: `glancing`, `closer`, `at-the-table` or `on-the-phone`. On if left out, except below level 7 | `heat=closer` |
 
 With a `shoe` or a `seed` the same moves always give the same game. Cards are dealt from the first seat, on the right: with nobody else there, the player's first card, the dealer's, the player's second, and the one that's face down.
+
+## Using the sound
+
+Everything that can be heard is one of the recordings in `public/sounds/`. `RECORDINGS` in `src/audio/recordings.ts` lists them, one to a line, with what each is for. Open the page at `?sounds` to hear every one by itself, with its credit, and a button that plays only the join of a room.
+
+### Taking a sound out, or swapping it
+
+| To | Do this |
+|---|---|
+| Take one out | Delete its line in `RECORDINGS`. The others for the same moment take over, and with none left it's silent. Nothing else has to change. The file and its credit can go too, together |
+| Swap one | Put the new file in `public/sounds/`, change the name on its line, and write its credit |
+| Give a moment one more to choose from | Add a line with the same `plays` |
+| Make one louder or softer | The `volume` beside its name, in `SOUNDS`, `ROOMS` or `TUNES` in the same file |
+| Give a new place its sound | A line in `PLACES` there, with the name that scenes use for the picture. `npm run check` names any place without one |
+
+### Finding a recording and making it fit
+
+1. **Read its license yourself**, on its own page. It has to be CC0 or CC BY. For music, both the recording and the tune have to be free. Nothing synthesized, no famous performer, no voice that can be understood.
+2. **Download it to an empty folder outside the repository**, and never run anything that comes with it.
+3. **Cut it and convert it.** This keeps 0.3 seconds from 1.2 seconds in, fades the end, and strips everything that isn't sound:
+
+   ```bash
+   ffmpeg -ss 1.2 -t 0.3 -i in.wav -af "afade=t=out:st=0.27:d=0.03,volume=6dB" -ac 1 -b:a 96k -map_metadata -1 -write_xing 0 -id3v2_version 0 public/sounds/chip-lands-6.mp3
+   ```
+
+4. **Bring it to the level of the others**, by changing `volume` in that command: the loudest hundredth of a second at −15 dB for a small sound, −23 LUFS (loudness units below full scale) for a room, and −20 for music. `ffmpeg -i in.mp3 -af ebur128 -f null -` measures the last two. Rooms and music are saved at 56k.
+5. **For a room**, the end has to run into the beginning, and the file needs a quarter of a second more of that at both ends. `loop` on its line is how many seconds go around.
+6. **Write its credit** in [audio-credits.md](audio-credits.md). `npm run check` fails without one, or if the license isn't one of those.
+
+### Playing it
+
+`sound` in `src/ui/sound.ts` is the one player that the whole game shares. `src/audio/` knows nothing about cards or scenes, and `src/ui/table-sounds.ts` says which event makes which sound.
+
+| To | Use |
+|---|---|
+| Give a new event a sound | `setOff` in `table-sounds.ts` for when it starts to move, `landing` for when it lands |
+| Play something halfway through a movement, as the riffles do | `moved` in the listener that `playTable` gives to the table. It's told how far the picture is at every step. Never use a timer: it goes wrong after a pause, or when the player changes the dealing speed |
+| Say where we are | `usePlace('reno')`. Its room and music cross over from the last place, and carry on where they're the same. A table gets its place from `place` in `playing.ts` |
+| Quiet everything for a while | `useHold('why', on)`. A paused `<Table>` already does |
+| Let the player set it | `<SoundSettings />`, which needs nothing around it, and `<MuteKey>` at the table |
+| Play something else | `sound.play('chip lands')`, which says nothing if it can't be heard right now |
+
+- **A sound may never tell the player anything.** It's the same for every card, for a win and a loss, and for a right and a wrong answer. `table-sounds.test.ts` checks the first two.
+- **It's never the only sign of something.** Many people play with the sound off.
+- **Nothing is ever played late, or in a heap.** What can't be heard at its moment is left out, and ten of the same at one moment are one.
+- **Browser tests hear it** by watching the browser's own audio, in `e2e/sound.spec.ts`. They check what was asked to play, and when. Nobody has to listen.
 
 ## Writing a scene
 

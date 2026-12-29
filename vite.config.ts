@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { soundCredits } from './tools/sound-credits/plugin.ts';
 
 // Where the site is served from. GitHub Pages uses the default. Another host sets
 // BASE_PATH when it builds, for example BASE_PATH=/skill/the-long-count/
@@ -12,5 +13,5 @@ export default defineConfig({
   base,
   // Missing files answer "not found", as they do on GitHub Pages, instead of the game's page.
   appType: 'mpa',
-  plugins: [react()],
+  plugins: [react(), soundCredits()],
 });

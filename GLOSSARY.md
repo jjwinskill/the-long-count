@@ -192,6 +192,24 @@ The last level, at four decks, and the only one won by beating the house for mon
 Blackjack with no lessons and no Story, on 1, 2, 4 or 6 decks.
 _Avoid_: sandbox, endless mode, practice mode
 
+## Sound
+
+**Recording**:
+One file with something real in it, made by somebody who's named in the credits. A moment such as a card landing has several, so that it never sounds the same twice.
+_Avoid_: sample, effect, asset
+
+**Room**:
+The noise of a place while nothing in particular happens: a fridge, a crowd, slot machines across the floor. It goes around without a seam.
+_Avoid_: ambience, atmosphere, walla
+
+**Tune**:
+What the band plays in a place, once through, before a long rest.
+_Avoid_: track, soundtrack
+
+**Join**:
+Where the end of a room runs into its beginning.
+_Avoid_: seam, loop point
+
 ## The story's scenes
 
 **Scene**:
