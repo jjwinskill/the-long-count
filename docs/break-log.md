@@ -1175,8 +1175,8 @@ Each break was made in a copy of the project, one at a time.
 
 ### `tools/simulator/studies.test.ts` the full version of every study > stays with its own seeds, and has a place on the page with the same headings
 
-- **Broke:** four breaks, one at a time. In `tools/simulator/studies/climb.ts`, played 200,000 climbs. In `bet-tables.ts`, stopped at 1,000 hands in a full run. In `tools/simulator/study.ts`, put the studies' seeds only 100 apart. On the page of results, removed the end marker of `towns`.
-- **Saw:** 200,000 climbs, where 100,000 is the most that keeps the levels' seeds apart. A heading that said "in 1,000 hands", where the page says 10,000. Seeds outside the first study's own. Then the headings of every later study under `towns`.
+- **Broke:** five breaks, one at a time. In `tools/simulator/studies/climb.ts`, played 200,000 climbs. In `bet-tables.ts`, stopped at 1,000 hands in a full run. In `tools/simulator/study.ts`, put the studies' seeds only 100 apart. On the page of results, removed the end marker of `towns`. In `heat.ts`, played 1,010,000 visits.
+- **Saw:** 200,000 climbs, where 100,000 is the most that keeps the levels' seeds apart. A heading that said "in 1,000 hands", where the page says 10,000. Seeds outside the first study's own. Then the headings of every later study under `towns`. Then "expected [ 'heat', true, false ]", because the last visits would have had the next study's seeds.
 
 ### `tools/simulator/studies.test.ts` the full version of every study > plays at least 100 million hands for each house edge
 
