@@ -367,14 +367,10 @@ test('every button says what it does, or why it can’t be pressed, and nothing 
   await expect(page.locator('.teacher')).toHaveAttribute('data-who', 'earl');
   // He leans back with his coffee, and sits up once it's the player's turn.
   expect(await page.locator('.teacher svg').innerHTML()).not.toBe(waiting);
-  // And he's in the middle of his picture, looking at the table.
-  const isThere = await page.locator('.teacher svg').evaluate((svg) => {
-    const picture = svg.getBoundingClientRect();
-    const drawn = svg.querySelector('g')!.getBoundingClientRect();
-    const middle = picture.left + picture.width / 2;
-    return drawn.left < middle && drawn.right > middle;
-  });
-  expect(isThere).toBe(true);
+  // And he looks at the table: the green shade of his cap is on that side of his face.
+  const shade = (await page.locator('.teacher path[opacity="0.78"]').first().boundingBox())!;
+  const picture = (await page.locator('.teacher').boundingBox())!;
+  expect(shade.x + shade.width / 2).toBeGreaterThan(picture.x + picture.width / 2);
 
   // The bet is two matchsticks, and nobody says dollars.
   await expect(cards(page).filter({ hasText: /^Seat 3/ })).toHaveText(/; bet 2$/);
