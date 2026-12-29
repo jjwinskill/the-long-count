@@ -196,6 +196,24 @@ test('a tip is a chip like any other, and the next table brings its sound along'
   expect(await audio(page)).toBe('running');
 });
 
+test('every level has the sound of the room it’s played in, on its page and at its table', async ({
+  page,
+}) => {
+  const rooms = { 1: 'room-kitchen', 3: 'room-club', 6: 'room-reno', 9: 'room-casino' };
+  for (const [level, room] of Object.entries(rooms)) {
+    await open(page, `?story=${level}&seed=1`);
+    // The first tap is on the way to the table, so its page has the sound first.
+    await page.waitForTimeout(500);
+    await press(page, button(page, 'Sit down'));
+    await expect(button(page, 'Deal')).toBeVisible();
+    await press(page, page.getByRole('button', { name: /^Add / }).first());
+    await expect.poll(() => heard(page)).toContain(room);
+    await page.waitForTimeout(300);
+    const all = (await heard(page)).filter((file) => file.startsWith('room'));
+    expect([level, ...new Set(all)]).toEqual([level, room]);
+  }
+});
+
 test('mute is one tap away, takes effect at once, and is remembered', async ({ page }, info) => {
   await open(page, A_HAND);
   await wakeUp(page);

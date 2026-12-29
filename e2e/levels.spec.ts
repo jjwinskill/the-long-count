@@ -1,6 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { dollars } from '../src/engine/money.ts';
+import { chanceOfGoingBroke } from '../src/progress/going-broke.ts';
 import { SaveSlot, UPGRADES } from '../src/progress/save.ts';
+import { levelOf } from '../src/progress/story.ts';
+import type { Game } from '../src/ui/levels/playthrough.ts';
 import { Memory, Player, type Robot } from '../src/ui/levels/testing/robot.ts';
+import { brokeChanceText, failedText, wrongText } from '../src/ui/levels/words.ts';
 import { button, cards, isPhone, press, watchForProblems, hurry } from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
 
@@ -26,7 +31,10 @@ async function open(page: Page, address: string): Promise<string[]> {
 
 /** Somebody has played this far already, in the same browser. */
 async function openAt(page: Page, player: Player, address: string): Promise<string[]> {
-  const saved = player.memory.getItem(GAME)!;
+  return openSaved(page, player.memory.getItem(GAME)!, address);
+}
+
+async function openSaved(page: Page, saved: string, address: string): Promise<string[]> {
   await page.addInitScript(
     ({ saved, places }) => {
       // Only the first time. After that the page's own saves count.
@@ -104,6 +112,142 @@ test('a report card with help that was asked for never says that nothing went wr
     /You asked for help with a bet \d+ times\. Each one counts as a wrong answer\./,
   );
   await expect(words(page)).not.toContainText('Nothing at all.');
+});
+
+test('every page has this player’s own numbers on it, and not some other ones', async ({
+  page,
+}) => {
+  /** The same game, but for these. Every amount is another one, so that none can stand in for another. */
+  const opened = async (player: Player, change: Partial<Game>) => {
+    const memory = new Memory();
+    const story = Object.assign(structuredClone(player.story) as Game, change);
+    new SaveSlot<Game>(memory, 'game', 'test').take(story);
+    await page.goto('about:blank');
+    await page.addInitScript(
+      ([key, saved]) => localStorage.setItem(key!, saved!),
+      [GAME, memory.getItem(GAME)!],
+    );
+    await page.goto('?story&motion=reduced');
+    await press(page, button(page, 'Carry on, Sam'));
+    await expect(page.locator('.screen')).toBeVisible();
+    return story;
+  };
+  const has = async (...texts: string[]) => {
+    for (const text of texts) await expect(page.locator('.screen')).toContainText(text);
+  };
+
+  await opened(
+    playedTo({}, 7, () => {}),
+    { triesBefore: 2, cash: dollars(1_234.5), owes: dollars(800), broughtBack: ['bet advice'] },
+  );
+  await has('Level 7, try 3', 'Judging the decks left', 'A casino in Reno. Two decks.');
+  await has('Bets: at least 85% right', 'then only when you ask: bet advice.');
+  await has('You have $1,234.50. You need $5,000 to sit down.');
+  await has('Earl lends you the $3,765.50 that’s missing.', 'You owe Earl $4,565.50.');
+
+  const chartAlone = playedTo({ chartAlone: true }, 8, (one) => one.playTo('report card'));
+  const staked = Array.from({ length: 60 }, (_, at) => ({ count: at % 5, bet: 8 }));
+  const lost = await opened(chartAlone, {
+    broughtBack: ['bet advice'],
+    startedWith: dollars(10_000),
+    cash: dollars(1_234.5),
+    lent: dollars(2_000),
+    owes: dollars(5_500),
+    card: { ...chartAlone.story.card, staked },
+  });
+  await has('Level 8: Plays that change with the count', 'Not this time');
+  await has(
+    ...failedText(lost.card, levelOf(lost)),
+    'don’t count for raising your bet and the plays',
+  );
+  await has('The play advice is there for the first 20 hands.');
+  await has('At the table you lost $10,765.50.', 'Earl lent you $2,000 on the way.');
+  await has('You have $1,234.50.', 'You owe Earl $5,500.');
+  const chance = (cash: number) => brokeChanceText(chanceOfGoingBroke(levelOf(lost), staked, cash));
+  expect(chance(lost.cash)).not.toBe(chance(lost.startedWith));
+  await has(`${chance(lost.startedWith)}, if you sat down here again with $10,000`);
+  const { wrong } = lost.card;
+  await expect(page.locator('.wrong li')).toHaveText(
+    wrong.slice(0, 5).map((one) => `Hand ${one.hand} ${wrongText(one, levelOf(lost))}`),
+  );
+
+  const good = playedTo({}, 7, (one) => one.playTo('report card'));
+  await opened(good, { startedWith: dollars(5_000), cash: dollars(7_500), lent: 0, owes: 0 });
+  await has('You passed', 'The weeks after this bring you $10,000.');
+  await has('At the table you won $2,500.', 'You have $7,500.');
+
+  // In the kitchen it's matchsticks, and nobody goes broke.
+  const kitchen = playedTo({}, 1, (one) => one.playTo('report card'));
+  await opened(kitchen, { matchsticks: dollars(230), startedWith: dollars(200), lent: 0 });
+  await has('Level 1: Basic strategy', 'On to the next level.', 'you won 30 matchsticks.');
+  await expect(page.locator('.screen')).not.toContainText('Chance of going broke');
+
+  const weeks = playedTo({}, 6, (one) => one.playTo('montage'));
+  await opened(weeks, { paid: dollars(6_000), cash: dollars(8_500), owes: dollars(300) });
+  await has('After level 6', '+$6,000', 'You have $8,500. A casino in Reno takes $5,000');
+  await expect(button(page, 'On to level 7')).toBeVisible();
+  await opened(weeks, { level: 10, paid: dollars(150_000), cash: dollars(250_000) });
+  await has('After level 9', '+$150,000', 'You have $250,000. Calloway’s casino takes $200,000');
+  await expect(button(page, 'Go on')).toBeVisible();
+  await opened(weeks, { level: 10, step: 'the end for now', cash: dollars(250_000), owes: 700_00 });
+  await has('You have $250,000, and you owe Earl $700.');
+});
+
+test('every level has a table of its own: how fast, with whom, and for how much', async ({
+  page,
+}) => {
+  const tables = [
+    { level: 1, pace: 'tap', others: 0, chip: '1 matchstick', cash: 'Matchsticks 200' },
+    { level: 3, pace: 'slow', others: 1, chip: '$5', cash: 'Cash $200' },
+    { level: 7, pace: 'medium', others: 3, chip: '$25', cash: 'Cash $5,000', boss: /^Gus/ },
+    { level: 9, pace: 'full', others: 4, chip: '$25', cash: 'Cash $20,000', boss: /^Mr\. Pruitt/ },
+  ] as const;
+  await page.addInitScript(hurry, 5);
+  for (const table of tables) {
+    await page.goto(`?story=${table.level}&seed=1`);
+    await goOn(page, 'Sit down');
+    await expect(cash(page)).toHaveText(table.cash);
+    await expect(page.locator('.game')).toHaveAttribute('data-pace', table.pace);
+    await expect(title(page)).toHaveText(`Level ${table.level}`);
+    await expect(page.getByRole('button', { name: /^Add / }).first()).toHaveAccessibleName(
+      `Add ${table.chip}`,
+    );
+    // The others have put down their bets by now.
+    await expect(cards(page).filter({ hasText: /^Seat \d: bet/ })).toHaveCount(table.others);
+    const boss = page.locator('.pit-words');
+    if ('boss' in table) await expect(boss).toHaveText(table.boss);
+    else await expect(boss).toHaveCount(0);
+  }
+  // Another speed is only for trying a level out.
+  await page.goto('?story=9&seed=1&pace=slow');
+  await expect(page.locator('.game')).toHaveAttribute('data-pace', 'slow');
+});
+
+test('no two new games are dealt the same cards, unless somebody asks for that', async ({
+  page,
+}) => {
+  const seedOf = async (address: string, key: string) => {
+    await page.goto(address);
+    if (key === GAME) {
+      await press(page, button(page, 'Pull up a chair'));
+      await page.getByRole('textbox').fill('Sam');
+      await press(page, button(page, 'That’s me'));
+    }
+    await expect(page.locator('.screen')).toBeVisible();
+    return page.evaluate((key) => {
+      const [, game] = localStorage.getItem(key)!.split('\n');
+      localStorage.clear();
+      return (JSON.parse(game!) as { seed: number }).seed;
+    }, key);
+  };
+  const seeds = [
+    await seedOf('?story', GAME),
+    await seedOf('?story', GAME),
+    await seedOf('?story=6', TRIAL),
+    await seedOf('?story=6', TRIAL),
+  ];
+  expect(new Set(seeds).size).toBe(4);
+  expect(await seedOf('?story=6&seed=12', TRIAL)).toBe(12);
 });
 
 test('a report card has a sign in front of everything it judges, and not only a color', async ({

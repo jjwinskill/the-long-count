@@ -110,7 +110,7 @@ export function Seated({
 
   return (
     <>
-      <div className={`game ${reduceMotion ? 'game-still' : ''}`} inert={upright}>
+      <div className={`game ${reduceMotion ? 'game-still' : ''}`} data-pace={pace} inert={upright}>
         <Table
           rules={options.rules}
           pace={pace}
