@@ -20,9 +20,9 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 6 | Controls and count checks | 3, 5 | done | [#8](https://github.com/jjwinskill/the-long-count/pull/8) |
 | 7 | Heat | 4, 6 | done | [#10](https://github.com/jjwinskill/the-long-count/pull/10) |
 | | **Phase 2: Hot Springs and Free Play** | | | |
-| 8 | Levels, money and saving | 4, 6 | building | |
+| 8 | Levels, money and saving | 4, 6 | done | [#11](https://github.com/jjwinskill/the-long-count/pull/11) |
 | 9 | Story scenes and art kit | 1 | done | [#7](https://github.com/jjwinskill/the-long-count/pull/7) |
-| 10 | Levels 1 and 2 | 8, 9 | waiting | |
+| 10 | Levels 1 and 2 | 8, 9 | building | |
 | 11 | Levels 3 to 5 | 10 | waiting | |
 | 12 | Free Play and settings | 7, 8 | waiting | |
 | 13 | Sound | 5, 9 | done | [#9](https://github.com/jjwinskill/the-long-count/pull/9) |
@@ -240,14 +240,14 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - The simulator uses these levels and this montage, and its own copies of them are deleted
 
 **Checklist**
-- [ ] Each pass mark is tested just below and just at the line
-- [ ] Nobody passes without the level's skill. Over 1,000 simulated tries, a player who never raises the bet passes level 6 or 7 less than 1 time in 20. So does one who never divides in level 6 or 7, and one who plays the chart alone in level 8 or 9. Before anything is added, the simulator has them at about 35%, 55% and 45%. A player who does everything right always passes. The owner's pass marks stay as they are, and something can be asked for on top
-- [ ] Failing one grade brings back only the aid tied to it
-- [ ] Going broke in any level always leads back to a playable state
-- [ ] Closing the tab mid-hand and coming back loses nothing that was earned, and can't be used to undo a loss, to get out of a count check, or to make the pit boss forget
-- [ ] Being thrown out or walking away isn't a way out of a count check, or out of a failing grade
-- [ ] A save from an older version still loads, and a damaged one starts fresh with a clear message
-- [ ] The chance of going broke on the report card matches the simulator
+- [x] Each pass mark is tested just below and just at the line
+- [x] Nobody passes without the level's skill. Over 1,000 simulated tries, a player who never raises the bet passes level 6 or 7 less than 1 time in 20. So does one who never divides in level 6 or 7, and one who plays the chart alone in level 8 or 9. Before anything is added, the simulator has them at about 35%, 55% and 45%. A player who does everything right always passes. The owner's pass marks stay as they are, and something can be asked for on top
+- [x] Failing one grade brings back only the aid tied to it
+- [x] Going broke in any level always leads back to a playable state
+- [x] Closing the tab mid-hand and coming back loses nothing that was earned, and can't be used to undo a loss, to get out of a count check, or to make the pit boss forget
+- [x] Being thrown out or walking away isn't a way out of a count check, or out of a failing grade
+- [x] A save from an older version still loads, and a damaged one starts fresh with a clear message
+- [x] The chance of going broke on the report card matches the simulator
 
 ### Session 9: Story scenes and art kit
 
@@ -274,6 +274,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - The skip test, basic strategy lessons (including splitting, doubling and insurance), the card value lesson, and both levels
 - The opening scene, from the draft that session 9 left in `src/story/scenes/`
 - The plain address opens the title from now on. The table to try things at keeps an address of its own
+- The proof in the pipeline is split into parts that run side by side, because it took 23 of its 30 minutes for session 8
 
 **Checklist**
 - [ ] Every lesson has a why, a show and a try
@@ -282,6 +283,9 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] Each claim in a lesson points to its source in `counting-math.md`
 - [ ] A fresh reader (a subagent told it knows blackjack but not counting) can explain back why low cards are +1, from the lesson alone
 - [ ] A browser test passes and fails each level
+- [ ] The scene before level 1 says the player's own name, and a test notices when it says another
+- [ ] The mistakes on the report card carry the number of the hand they happened in, also after the player has left a table. Today no test would notice if they didn't
+- [ ] Every part of the proof finishes in under 20 minutes in the pipeline, together they still cover everything that `npm run prove` does, and a test that catches nothing still fails it
 - [ ] No word outside the scenes gives the player a gender either: lessons, rule cards, report cards and whatever the dealer says go through the same check as the script, and so does anything added later
 
 ### Session 11: Levels 3 to 5
@@ -309,7 +313,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] A new visitor can be playing within three taps
 - [ ] Every combination of decks, seats and rules starts a game, tested in bulk, including heat with no other players
 - [ ] Choosing 6 to 5 shows what it costs in dollars
-- [ ] Free Play never changes Story progress
+- [ ] Free Play never changes Story progress, and a table that's closed in the middle of a hand is there again afterward, or the page says that it won't be
 - [ ] Heat at one deck says beforehand that following the bet table exactly draws a lot of attention there, or it's made fairer
 
 ### Session 13: Sound
@@ -342,6 +346,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] The credits for the sound are on the live page, as their licenses ask
 - [ ] The browser tests also pass in WebKit, the engine behind Safari on an iPhone, because every earlier session tested in Chromium only
 - [ ] The first screen is ready in under 3 seconds on a simulated mid-range phone
+- [ ] Saved games made by the released version are kept in the tests, because from here on people have progress to lose. Two tabs, coming back with the Back button and a private window were tried in WebKit too
 - [ ] The site builds this repository at a pinned commit and serves it at `/skill/the-long-count/`, following the site's own instructions for Mahjitos
 - [ ] The live page still tells search engines not to list it, and the game isn't named in any robots.txt
 - [ ] The typefaces' license is on the live page beside the game, as it asks
@@ -368,6 +373,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 
 **Checklist**
 - [ ] The tray lesson accepts whole decks, then half decks, and never anything finer
+- [ ] The player is told before level 7 begins that it also asks for the decks left, early and late in the shoe, and that a shoe they leave only counts for what went wrong in it
 - [ ] How thick a deck looks in the tray traces to a source in `docs/research/`, before a lesson teaches players to judge it
 - [ ] The heat lesson introduces each lever by using it, and says that doubling the bet and no more is always safe and still right
 - [ ] Each of the five plays gets a hand where the count changes the answer

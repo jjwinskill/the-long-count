@@ -4,6 +4,15 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after session 8, 2026-12-29
+
+| Call | Why |
+|---|---|
+| The rule for walking away stands as session 8 made it: a shoe that's left in the middle only counts for what went wrong in it | It's stricter than what was asked for, but the gentler rule left a bigger hole than the one it closed. With seven ways of going from table to table tried again separately, none beats staying put |
+| Session 10 splits the proof in the pipeline into parts | It took 23 of 30 minutes. A proof that runs out of time looks like a failed one |
+| Free Play has to say what happens to a table that's closed, one way or the other | The Story now keeps everything, so people will expect it there too |
+| Before level 7, the player is told that the decks left are asked for, and what leaving a table costs | Neither can be guessed, and both can fail a level |
+
 ## Session 8: levels, money and saving, 2026-12-28
 
 The numbers come from [simulation-results.md](research/simulation-results.md#players-who-are-missing-a-skill).
