@@ -220,8 +220,10 @@ test('the title, the name and the question before starting over have the sound o
   const rooms = async () => new Set((await heard(page)).filter((file) => file.startsWith('room')));
   await open(page, '?story');
   await page.waitForTimeout(500);
-  await press(page, button(page, 'Pull up a chair'));
+  // The first tap is on the title itself, so it's the title that begins the sound.
+  await page.getByRole('main').click({ position: { x: 300, y: 60 } });
   await expect.poll(rooms).toEqual(new Set(['room-kitchen']));
+  await press(page, button(page, 'Pull up a chair'));
   await page.getByRole('textbox').fill('Sam');
   await press(page, button(page, 'That’s me'));
   await expect(button(page, 'Sit down')).toBeVisible();
