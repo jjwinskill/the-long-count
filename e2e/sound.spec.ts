@@ -111,6 +111,13 @@ async function press(page: Page, target: Locator): Promise<void> {
   else await target.click();
 }
 
+/** Presses a button that has just turned up. A press right away doesn't count, on purpose. */
+async function pressSoon(page: Page, name: string): Promise<void> {
+  await expect(button(page, name)).toBeVisible();
+  await page.waitForTimeout(500);
+  await press(page, button(page, name));
+}
+
 /** The first tap, on a chip. The small sounds are all there once the room is heard, because it waits for them. */
 async function wakeUp(page: Page): Promise<void> {
   await press(page, button(page, /^Add \$25/));
@@ -203,8 +210,7 @@ test('every level has the sound of the room it’s played in, on its page and at
   for (const [level, room] of Object.entries(rooms)) {
     await open(page, `?story=${level}&seed=1`);
     // The first tap is on the way to the table, so its page has the sound first.
-    await page.waitForTimeout(500);
-    await press(page, button(page, 'Sit down'));
+    await pressSoon(page, 'Sit down');
     await expect(button(page, 'Deal')).toBeVisible();
     await press(page, page.getByRole('button', { name: /^Add / }).first());
     await expect.poll(() => heard(page)).toContain(room);
@@ -219,6 +225,7 @@ test('the title, the name and the question before starting over have the sound o
 }) => {
   const rooms = async () => new Set((await heard(page)).filter((file) => file.startsWith('room')));
   await open(page, '?story');
+  await expect(button(page, 'Pull up a chair')).toBeVisible();
   await page.waitForTimeout(500);
   // The first tap is on the title itself, so it's the title that begins the sound.
   await page.getByRole('main').click({ position: { x: 300, y: 60 } });
@@ -235,8 +242,7 @@ test('the title, the name and the question before starting over have the sound o
   await expect.poll(rooms).toEqual(new Set(['room-kitchen']));
   // Now there's a game to ask about.
   await page.goto('?story');
-  await page.waitForTimeout(500);
-  await press(page, button(page, 'Start over'));
+  await pressSoon(page, 'Start over');
   await expect(button(page, 'Keep my game')).toBeVisible();
   await expect.poll(rooms).toEqual(new Set(['room-kitchen']));
   await page.waitForTimeout(500);
