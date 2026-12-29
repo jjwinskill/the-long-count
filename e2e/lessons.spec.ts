@@ -146,6 +146,8 @@ test('a new player hears their own name, and goes from the scene to the test and
   await expect(title(page)).toHaveText('Hit or stand');
   await expect(button(page, 'Skip this lesson')).toHaveCount(0);
   const [first, second] = LESSONS.get('hit-or-stand')!.steps as [StepScript, StepScript];
+  // At the level's own table, which is for matchsticks. For money it would say $2.
+  await expect(cards(page).filter({ hasText: /^Seat 3/ })).toHaveText(/; bet 2$/);
   await through(page, first);
   await expect(words(page)).toHaveText(second.say);
 
@@ -164,6 +166,7 @@ async function answerAll(page: Page, answers: readonly Answer[]): Promise<void> 
   for (const [at, answer] of answers.entries()) {
     await expect(words(page)).toHaveText(HANDS[at]!.say);
     await expect(page.locator('.lesson-at')).toHaveText(`${at + 1} of 12`);
+    await expect(cards(page).filter({ hasText: /^Seat 3/ })).toHaveText(/; bet 2$/);
     const names = { ...PLAY_NAMES, insure: 'Insure', 'no insurance': 'No insurance' };
     await give(page, names[answer]);
   }
@@ -355,14 +358,23 @@ test('every button says what it does, or why it can’t be pressed, and nothing 
   for (const name of ['Hit', 'Stand', 'Double', 'Split']) {
     await expect(button(page, name)).toHaveAttribute('aria-disabled', 'true');
   }
-  const waiting = await page.locator('.teacher').innerHTML();
+  // The drawing itself, and not only which part of it can be seen.
+  const waiting = await page.locator('.teacher svg').innerHTML();
   // Somebody who can't wait taps the table, and everything's there.
   const { x, y } = isPhone(page) ? { x: 560, y: 180 } : { x: 960, y: 420 };
   await page.locator('canvas').first().click({ position: { x, y } });
   await expect(ready(page)).toHaveCount(3, { timeout: 1_500 });
   await expect(page.locator('.teacher')).toHaveAttribute('data-who', 'earl');
   // He leans back with his coffee, and sits up once it's the player's turn.
-  expect(await page.locator('.teacher').innerHTML()).not.toBe(waiting);
+  expect(await page.locator('.teacher svg').innerHTML()).not.toBe(waiting);
+  // And he's in the middle of his picture, looking at the table.
+  const isThere = await page.locator('.teacher svg').evaluate((svg) => {
+    const picture = svg.getBoundingClientRect();
+    const drawn = svg.querySelector('g')!.getBoundingClientRect();
+    const middle = picture.left + picture.width / 2;
+    return drawn.left < middle && drawn.right > middle;
+  });
+  expect(isThere).toBe(true);
 
   // The bet is two matchsticks, and nobody says dollars.
   await expect(cards(page).filter({ hasText: /^Seat 3/ })).toHaveText(/; bet 2$/);
@@ -660,6 +672,22 @@ test('the kitchen looks like a kitchen, and a casino like a casino', async ({ pa
   // A red chip in the one, and pale wood in the other.
   const [chipRed, chipGreen] = await colorAt(bet, all);
   expect(chipRed - chipGreen).toBeGreaterThan(matches[0] - matches[1] + 20);
+});
+
+test('the table is fetched while the first scene plays, and not before', async ({ page }) => {
+  const fetched: string[] = [];
+  page.on('response', (response) => fetched.push(response.url()));
+  await page.goto('');
+  await expect(button(page, 'Pull up a chair')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const table = () => fetched.filter((address) => /LessonPage.*\.js/.test(address)).length;
+  expect(table()).toBe(0);
+  await press(page, button(page, 'Pull up a chair'));
+  await page.getByRole('textbox').fill('Quillon');
+  await press(page, button(page, 'That’s me'));
+  await expect(page.locator('.scene-line')).toContainText('Hot Springs, Arkansas.');
+  // Nobody has pressed anything yet, so there's time.
+  await expect.poll(table).toBeGreaterThan(0);
 });
 
 test('a lesson that can’t be fetched says so, and is there again once it can be', async ({

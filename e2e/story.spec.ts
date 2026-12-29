@@ -377,6 +377,10 @@ test('the title opens without waiting for the table, or fetching any of it', asy
   );
   await screenshot(page, info, 'title');
   expect(await hasPixi()).toBe(false);
+  // The plain address is how everybody gets there.
+  await page.goto('', { waitUntil: 'networkidle' });
+  await expect(page.getByRole('heading', { name: 'The Long Count' })).toBeVisible();
+  expect(await hasPixi()).toBe(false);
 
   // The same question about the table's own page, to know that the answer means something.
   await page.goto('?hands=10 6&dealer=6 10&still', { waitUntil: 'networkidle' });
