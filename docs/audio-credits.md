@@ -66,7 +66,7 @@ A recording of music has two owners: whoever made it, and whoever wrote the tune
 
 - **Improv for Renaud** was made up on the spot. Its author says so on the page: an improvisation "using my bass and a Boss loop station", and "a real time duet with myself". A concert by another bassist inspired it, and no tune of his is named.
 - **Blue Swing** is by the man who plays it and put it online. He calls it "this new song I just wrote".
-- **Monday, Wednesday and Friday** are from *Blindspot*, an album of seven pieces named after the days of the week. Its page, on [Jamendo](https://www.jamendo.com/album/176634/blindspot) and on the Internet Archive, calls them "piano improvisations by Viktor Séthy". The album's `License.txt` gives every one of them CC BY 3.0, and so do the files themselves.
+- **Monday, Wednesday and Friday** are from *Blindspot*, an album of seven pieces named after the days of the week. Its page on [Jamendo](https://www.jamendo.com/album/176634/blindspot) calls them "piano improvisations by Viktor Séthy". The album's `License.txt`, on the Internet Archive, gives every one of them CC BY 3.0, and so do the files themselves.
 
 ## Left out, and why
 

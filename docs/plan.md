@@ -25,7 +25,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 10 | Levels 1 and 2 | 8, 9 | waiting | |
 | 11 | Levels 3 to 5 | 10 | waiting | |
 | 12 | Free Play and settings | 7, 8 | waiting | |
-| 13 | Sound | 5, 9 | building | |
+| 13 | Sound | 5, 9 | done | [#9](https://github.com/jjwinskill/the-long-count/pull/9) |
 | 14 | First release | 11, 12, 13 | waiting | |
 | | **Phase 3: Reno** | | | |
 | 15 | Reno and level 6 | 14 | waiting | |
@@ -315,12 +315,12 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - Recordings for cards, chips, rooms and sparse jazz for each place, playback, and volume controls
 
 **Checklist**
-- [ ] Every file is in `docs/audio-credits.md` with its source, author, license and a link, and each license page was opened and read
-- [ ] A check fails if an audio file has no credit
-- [ ] No license forbids changes or commercial use. For music that goes for the tune as well as the recording, because each has an owner of its own
-- [ ] Nothing plays before the player's first tap, and mute is remembered
-- [ ] The first screen doesn't wait for music to load
-- [ ] A page plays every sound by itself, so that the owner can listen to each one and judge it
+- [x] Every file is in `docs/audio-credits.md` with its source, author, license and a link, and each license page was opened and read
+- [x] A check fails if an audio file has no credit
+- [x] No license forbids changes or commercial use. For music that goes for the tune as well as the recording, because each has an owner of its own
+- [x] Nothing plays before the player's first tap, and mute is remembered
+- [x] The first screen doesn't wait for music to load
+- [x] A page plays every sound by itself, so that the owner can listen to each one and judge it
 
 ### Session 14: First release
 
