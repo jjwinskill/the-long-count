@@ -19,7 +19,7 @@ What the game's own rules, chart, count and bets come to when they're played out
 | Does a pass always reach the next level's money? | Yes, by rule. Top grades arrive with 1.6 to 2 times what's needed |
 | Does heat punish right play? | No. One step at a time is never even reported. Followed to the letter, the bet table gets a player thrown out of Reno in 2 to 4 visits of 100, and never with a lever now and then |
 | Can anybody pass without a level's skill? | No. Never raising, never dividing and the chart alone passed 0 of 20,000 tries each, and somebody who gets everything right always passes |
-| Is the chance of going broke on the report card right? | Within 2 points of playing it out, on average. A single evening's card can be off by 6 |
+| Is the chance of going broke on the report card right? | Within 2 points of playing it out, on average. A single evening's card is within 6 on 9 evenings of 10 |
 | Can the last night be won? | Yes, about three times in four, but mostly because it starts three quarters of the way there. The grades are what tell a counter from a gambler |
 
 ## House edge

@@ -73,7 +73,7 @@ The numbers come from [simulation-results.md](research/simulation-results.md#pla
 | Call | Why |
 |---|---|
 | It's the chance of having less than the smallest bet before the level's least number of hands is over, with the money the player sat down with, betting as they did | "Going broke in the long run" is certain for anyone who doesn't count, so it says nothing. This can be pictured, and it can be checked |
-| It's worked out, not played out, and it's within 2 points of the simulator on average. A single evening's card can be up to 6 points off | A phone can't play thousands of evenings. "Less than 1%" is all it says when it's rare |
+| It's worked out, not played out, and it's within 2 points of the simulator on average. A single evening's card is within 6 points on 9 evenings of 10 | A phone can't play thousands of evenings. "Less than 1%" is all it says when it's rare |
 | Not there for matchsticks | Nobody goes broke on those |
 
 **Saving**
