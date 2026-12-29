@@ -200,7 +200,7 @@ How suspicious the casino is. It starts in level 7, and can be turned off in set
 
 - **It never touches the grades**, and it knows nothing about the count. It sees what anybody in the room could: the bets, the chips, the hands sat out, the shuffles.
 - **How it shows:** the pit boss glances over, walks closer, stands at the table, then picks up the phone. They're in a picture of their own beside the table, with a line of words that says the same. There's no number or meter.
-- **What it does:** from the third stage the dealer shuffles early, after half as many cards as usual. On the phone the pit boss needs three hands to say it all, or two the second time. After that the player is thrown out for the session and keeps their cash. When they come back, they're remembered.
+- **What it does:** from the third stage the dealer shuffles early, after half as many cards as usual. On the phone the pit boss needs three hands to say it all, or two the second time. After that the player is thrown out for the session and keeps their cash. When they come back, they're remembered, but half of the times they left in a hurry are forgiven.
 - **They take one step in a hand at the most**, so every stage can be seen, and there's always a moment to do something.
 
 | What raises it | How much |

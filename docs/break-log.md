@@ -2135,9 +2135,14 @@ This one is new. The first test only compared a count below −9 with one just a
 - **Broke:** in `src/progress/report-card.ts`, wanted at least two of every skill line, without waiting for a second one.
 - **Saw:** six tries failed, the first at level 6 for true counts and raised bets, where none was expected.
 
+### `src/ui/levels/skills.test.ts` nobody who plays right is stuck, even after making every pit boss suspicious
+
+- **Broke:** in `src/heat/heat.ts`, took being thrown out for one more time of leaving in a hurry.
+- **Saw:** the level took 240 hands, where less than 120 was expected.
+
 ### `src/ui/levels/skills.test.ts` somebody who’s missing the level’s skill > never passes, whatever they do about the pit boss
 
-- **Broke:** three breaks, one at a time, in `src/progress/levels.ts`. Took the skill line away from level 5 and passed it with 60% of the bets right. Then took both lines for the decks left away from level 7. Then the second line for the count-based plays from levels 8 and 9.
+- **Broke:** three breaks, one at a time, in `src/progress/levels.ts`. Took the skill line away from level 5 and passed it with 60% of the bets right. Then never asked for the decks left at level 7, and took both lines about them away. Then the second line for the count-based plays from levels 8 and 9.
 - **Saw:** "never raises" passed level 5, "takes every shoe for one and a half" level 7, and "always stands on 16 against a 10" level 9.
 
 ### `src/ui/levels/skills.test.ts` somebody who’s missing the level’s skill > doesn’t pass with help either, on any try, once the help isn’t always there
@@ -2148,7 +2153,7 @@ This one is new. The first test only compared a count below −9 with one just a
 ### `src/ui/levels/skills.test.ts` somebody who’s missing the level’s skill > can’t collect right counts from table to table while the count is there
 
 - **Broke:** in `src/progress/report-card.ts`, graded those checks like any other.
-- **Saw:** the player passed. They had 446 of 462 counts right.
+- **Saw:** the player passed level 8, where failing on the count was expected.
 
 ### `src/ui/levels/words.test.ts` before a level > it says where, with what and for what
 
@@ -2182,7 +2187,7 @@ This one is new. The first test only compared a count below −9 with one just a
 
 ### `src/ui/levels/words.test.ts` in the middle of a level > it says how far along it is, and what it’s waiting for when it takes longer
 
-- **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Took 60 hands for one too few. Then never said what it was waiting for.
+- **Broke:** two breaks, one at a time. In `src/ui/levels/words.ts`, took 60 hands for one too few. Then in `src/progress/report-card.ts`, stopped waiting after 70 hands.
 - **Saw:** "Hand 60 of at least 60", and then "It ends at the next shuffle", where it was still waiting for a play.
 
 ### `src/ui/levels/words.test.ts` in the middle of a level > going broke says what’s lent and what’s owed then, and matchsticks cost nothing
@@ -2202,8 +2207,8 @@ This one is new. The first test only compared a count below −9 with one just a
 
 ### `src/ui/levels/words.test.ts` the report card > says in numbers what wasn’t enough, and names a skill instead of the grade it’s about
 
-- **Broke:** three breaks, one at a time, in `src/ui/levels/words.ts`. Said it about the grade for bets as well as about raising. Then the same for plays. Then said it twice about the decks left, early and late.
-- **Saw:** a third line each time, where two were expected.
+- **Broke:** three breaks, one at a time, in `src/ui/levels/words.ts`. Said it about the grade for bets as well as about raising. Then never said it about a grade when its skill had failed too. Then said it twice about the decks left, early and late.
+- **Saw:** first, a line too many. Then "Your bets were 80% right" was missing, where raising alone wouldn't have been enough. Then a line too many again.
 
 ### `src/ui/levels/words.test.ts` the report card > says what help comes back, or how to use what never went
 
@@ -2239,6 +2244,11 @@ This one is new. The first test only compared a count below −9 with one just a
 
 - **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Left out "soft". Then gave the reason for the other play.
 - **Saw:** "You hit 19 against an 8", and then "stand, because the true count was below 0".
+
+### `src/ui/levels/words.test.ts` what went wrong > is said with both plays that were right, where the count is on either side of the line
+
+- **Broke:** in `src/ui/levels/words.ts`, gave the reason for only one of them.
+- **Saw:** "hit or stand, because the true count was +4 or more", where "close to +4" was expected.
 
 ### `src/ui/levels/words.test.ts` what went wrong > is said with both plays that were right, where two charts disagree
 
@@ -2374,3 +2384,128 @@ This one is new. The first test only compared a count below −9 with one just a
 
 - **Broke:** in `src/ui/game/sitting.ts`, played on with the saved table itself instead of a copy.
 - **Saw:** a bet on the first page changed what the second one would save. It wasn't noticed at first, because the test only looked at the picture.
+
+### `e2e/levels.spec.ts` a new player gets from the title to the first table, and the name stays in the browser
+
+- **Broke:** three breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, put the name into the address. In `src/ui/levels/playthrough.ts`, never saved anything. Then in `src/ui/game/controls.tsx`, always wrote "Cash".
+- **Saw:** first, an address with "&name=" in it, where the list should have been empty. Then "Carry on" was missing after a reload. Then "Cash 200", where "Matchsticks 200" was expected.
+
+### `e2e/levels.spec.ts` a report card with help that was asked for never says that nothing went wrong
+
+- **Broke:** in `src/ui/levels/ReportCard.tsx`, said so whenever help had been asked for.
+- **Saw:** "Nothing at all." was there.
+
+### `e2e/levels.spec.ts` a report card says that the first hands don’t count, only where they came with help
+
+- **Broke:** in `src/ui/levels/ReportCard.tsx`, said it at all the other levels instead.
+- **Saw:** it was missing at level 8.
+
+### `e2e/levels.spec.ts` the name can be typed with nothing on top of the question
+
+- **Broke:** in `src/ui/StorySound.css`, left the mute button at the top left on a phone.
+- **Saw:** failed in the phone window: the button was on top of the question. Passed on desktop.
+
+### `e2e/levels.spec.ts` the title of the game opens without fetching the table
+
+- **Broke:** in `src/ui/levels/LevelsPage.tsx`, imported the table right away.
+- **Saw:** `LevelTable` and `AbstractRenderer` were fetched, where nothing like them was expected.
+
+### `e2e/levels.spec.ts` a page that’s closed in the middle of a hand opens at the same hand, bet and all
+
+- **Broke:** three breaks, one at a time. In `src/ui/game/sitting.ts`, didn't give the picture the table as it was. In `src/ui/levels/playthrough.ts`, opened a new table. Then in `src/ui/Table.tsx`, didn't describe what was already there.
+- **Saw:** first, 1 chip in the picture where 4 was expected. Then $2,000 instead of $1,900. Then nothing said about anybody's cards.
+
+### `e2e/levels.spec.ts` closing the page is no way out of a count check, or of a wrong answer
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Forgot the question on coming back. Then forgot only the answer.
+- **Saw:** first, no question. Then the question was open again, where "It’s −2, and you said 0." was expected.
+
+### `e2e/levels.spec.ts` walking away from a level asks for the count first, and the next table knows about it
+
+- **Broke:** three breaks, one at a time. In `src/ui/game/sitting.ts`, let the player go without asking. In `src/ui/levels/LevelTable.tsx`, didn't say that the grades come along. Then in `src/progress/story.ts`, started a new report card at every table.
+- **Saw:** first, no question. Then that sentence was missing. Then "Hand 0 of at least 60", where hand 3 was expected.
+
+### `e2e/levels.spec.ts` a passed level shows its grades, pays, and leads to the next one
+
+- **Broke:** three breaks, one at a time. In `LevelTable.tsx` in `src/ui/levels/`, offered another table at the end. In `playthrough.ts`, didn't save after the money was paid. Then in `ReportCard.tsx`, left out the chance of going broke.
+- **Saw:** first, there was no "See how you did". Then the $6,000 were gone after a reload. Then "Less than 1%" was missing.
+
+### `e2e/levels.spec.ts` a failed level says what was wrong, and brings back the help for it and no other
+
+- **Broke:** four breaks, one at a time. In `src/progress/report-card.ts`, brought back the true count for bets. In `ReportCard.tsx` in `src/ui/levels/`, made "Show the other" do nothing. Then took the reason away from the button that goes on. Then in `playthrough.ts`, left the help out at the table.
+- **Saw:** first, the bet advice wasn't promised. Then 5 mistakes were still all there was to see. Then the button had no description. Then there was no bet advice at the table.
+
+### `e2e/levels.spec.ts` an aid that goes away says so, and what asking for it costs
+
+- **Broke:** four breaks, one at a time. In `src/ui/game/Game.tsx`, didn't say it. In `Game.css`, moved it down on the phone. In `controls.tsx`, left out what asking costs. Then in `sitting.ts`, said it all through the next hand.
+- **Saw:** first, the sentence was missing. Then it covered "Cash $230" in the phone window. Then the button only said what the aid is. Then it was still there after the deal.
+
+### `e2e/levels.spec.ts` going broke in the middle of a level says so, and Earl’s loan gets it going again
+
+- **Broke:** two breaks, one at a time. In `src/ui/game/Game.tsx`, said it only while the cards were coming. Then in `src/ui/levels/LevelTable.tsx`, made "Play on" do nothing.
+- **Saw:** first, "Earl lends you $1,000" was missing. Then there was no cash.
+
+### `e2e/levels.spec.ts` a game that’s opened in another tab stops in the first, and can be taken back
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Never looked whether another tab had it. Then made "Play here instead" do nothing.
+- **Saw:** first, the first tab was still at the table. Then it stayed at "You’re playing somewhere else".
+
+### `e2e/levels.spec.ts` a damaged save starts fresh and says so, and the sound stays as it was
+
+- **Broke:** two breaks, one at a time. In `src/progress/save.ts`, took a damaged save for none at all. Then in `src/ui/levels/LevelsPage.tsx`, emptied the storage before a new game.
+- **Saw:** first, nothing said that it was damaged. Then the volumes were gone.
+
+### `e2e/levels.spec.ts` starting over asks first, and keeping the game keeps all of it
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Never asked. Then deleted the old game before there was a new name.
+- **Saw:** first, no question. Then nothing was saved, where Sam's game was expected.
+
+### `e2e/levels.spec.ts` a browser that saves nothing still plays, and says that it doesn’t
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Didn't expect that the browser could refuse. Then didn't say it.
+- **Saw:** first, an empty page. Then the sentence was missing.
+
+### `e2e/levels.spec.ts` an old tab with the title never writes over a game that was begun since
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Didn't look again once the name was typed. Then forgot the name while asking.
+- **Saw:** first, a new game had taken the place of Sam's. Then the name was empty, where "Lee" was expected.
+
+### `e2e/levels.spec.ts` a browser that’s full plays on, says so at the table, and isn’t taken for another tab
+
+- **Broke:** three breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, didn't say it at the table. Then in `LevelsPage.tsx`, forgot the game on leaving. Then didn't say it beside the title.
+- **Saw:** the warning was missing each time, first at the table and then beside the title. Before the title had a warning, forgetting the game gave $2,000 where $1,975 was expected.
+
+### `e2e/levels.spec.ts` a game from a newer version isn’t written over by one that was open all along
+
+- **Broke:** in `src/ui/levels/LevelsPage.tsx`, began the level again without looking at what was there.
+- **Saw:** nothing said that there's a newer game, because it was gone.
+
+### `e2e/levels.spec.ts` a table that can’t be fetched says so, and nothing is lost
+
+- **Broke:** in `src/ui/levels/LevelsPage.tsx`, let the failure through.
+- **Saw:** an empty page, where "The table didn’t load" was expected.
+
+### `e2e/levels.spec.ts` the settings at a level switch off the pit boss for good, and start it over
+
+- **Broke:** three breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, made the switch do nothing, and then "Start this level over" too. Then in `playthrough.ts`, didn't look at the setting.
+- **Saw:** first, the switch didn't move. Then "try 2" was missing. Then the pit boss was back.
+
+### `e2e/levels.spec.ts` leaving a level for the title loses nothing
+
+- **Broke:** in `src/ui/levels/LevelsPage.tsx`, deleted the game on leaving.
+- **Saw:** no "Carry on, Sam".
+
+### `e2e/levels.spec.ts` a scene can come before a level, and goes on at the same line after closing the page
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Didn't keep the bookmark. Then never went past the scene.
+- **Saw:** first, the scene began again. Then it was still there, where the page before level 3 was expected.
+
+### `e2e/levels.spec.ts` every page around a level fits, scrolls when it has to, and has a way on that’s big enough
+
+- **Broke:** four breaks, one at a time. In `src/ui/levels/levels.css`, kept the words from scrolling. Made the title bigger on a phone. In `words.ts`, gave one more reason for a failed level. Then in `Screen.tsx`, never said that there's more below.
+- **Saw:** the first wasn't noticed at first, because the button could still scroll the page. Now the wheel is tried too, and it moved nothing. The next two each cut off the title in the phone window. Then "More below" was missing.
+
+### `e2e/levels.spec.ts` a phone held upright is asked to turn, between the tables too
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/Screen.tsx`. Didn't ask. Then let the page under it be used.
+- **Saw:** first, the sentence was missing. Then a key had taken the player to the table.
