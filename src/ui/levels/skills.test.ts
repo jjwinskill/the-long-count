@@ -58,17 +58,20 @@ test(
 describe('somebody who’s missing the level’s skill', () => {
   test('never passes, whatever they do about the pit boss', PATIENCE, () => {
     const walks = { pulls: { often: 0.2 } };
-    const missing: [string, Robot, number[]][] = [
+    const missing: [string, Robot, number[], seeds?: number[]][] = [
       ['never raises', { neverRaises: true, ...walks }, [5, 6, 7, 8, 9]],
       ['never divides', { neverDivides: true, ...walks }, [6, 7, 8, 9]],
       ['takes every shoe for one deck', { decks: 1, ...walks }, [7]],
       ['takes every shoe for one and a half', { decks: 1.5, ...walks }, [7]],
       ['plays the chart alone', { chartAlone: true, ...walks }, [8, 9]],
-      ['always stands on 16 against a 10', { standsOn16: true, ...walks }, [8, 9]],
+      // With these seeds it would pass for the skill, if there weren't a line for the other plays.
+      ['always stands on 16 against a 10', { standsOn16: true, ...walks }, [8, 9], [4, 2]],
       ['doesn’t count at all', { always: 0, ...walks }, [2, 4, 7]],
     ];
-    const through = missing.flatMap(([name, robot, levels]) =>
-      levels.filter((level) => passed(play(robot, level, 7 * level))).map((level) => [name, level]),
+    const through = missing.flatMap(([name, robot, levels, seeds]) =>
+      levels
+        .filter((level, place) => passed(play(robot, level, seeds?.[place] ?? 7 * level)))
+        .map((level) => [name, level]),
     );
     expect(through).toEqual([]);
   });
@@ -102,6 +105,7 @@ describe('somebody who’s missing the level’s skill', () => {
       ['stays', loses],
       ['sits out a hand at every table', { ...loses, hops: { from: 40, times: 25, hands: 0 } }],
       ['plays a hand at every table', { ...loses, hops: { from: 40, times: 25, hands: 1 } }],
+      ['sits out whenever they may', { ...loses, pulls: { often: 1, levers: ['sit out'] } }],
       ['does it from the start', { ...loses, hops: { from: 0, times: 30, hands: 1 } }],
     ];
     // Without the two rules about it, nearly all of these passed.
@@ -109,6 +113,7 @@ describe('somebody who’s missing the level’s skill', () => {
       [7, 2],
       [8, 19],
       [9, 6],
+      [9, 10],
       [9, 36],
     ] as const;
     const through = ways.flatMap(([name, robot]) =>

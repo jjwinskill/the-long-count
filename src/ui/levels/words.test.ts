@@ -318,6 +318,8 @@ describe('the report card', () => {
       but('the true counts, raising your bet and the plays'),
     );
     expect(text(7, 'bet advice')).toBe(but('raising your bet'));
+    // Nothing ever helps with the decks left.
+    expect(text(7, 'true count')).toBe(but('the true counts'));
     expect([text(7), text(9), text(9, 'running count'), text(6, 'running count')]).toEqual([
       null,
       null,

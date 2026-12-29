@@ -197,18 +197,19 @@ describe('the table of a level', () => {
   });
 
   test('has the bets of its level: by the running count at level 5, and by the true count after it', () => {
-    const adviceAtOne = (level: number) => {
+    /** What it's best to bet at a running count of 2, in smallest bets. */
+    const adviceAtTwo = (level: number) => {
       const table = sitDownAt(level, unwatched);
       const { sitting } = table;
-      // Early in the shoe, where a running count of 1 is a true count of 0 or 1.
       playOn(table, () => {
         const { count, table: now } = sitting.saved;
-        const early = cardsLeft(now).inShoe > 26 * now.rules.decks;
-        return sitting.view.step === 'bet' && count.running === 1 && early;
+        // With more than a deck and a half left at level 6, that's a true count of 1.
+        const early = now.rules.decks === 1 || cardsLeft(now).inShoe > 78;
+        return sitting.view.step === 'bet' && count.running === 2 && early;
       });
       return sitting.view.aids.bet! / sitting.smallestBet;
     };
-    expect([5, 6].map(adviceAtOne)).toEqual([2, 1]);
+    expect([5, 6].map(adviceAtTwo)).toEqual([3, 1]);
   });
 
   test('judges a true count as its level does: one off is fine at level 7, and not at level 8', () => {
