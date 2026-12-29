@@ -13,6 +13,7 @@ import {
   isPassed,
   newReportCard,
   playsByAt,
+  type Tally,
 } from './report-card.ts';
 import {
   bet,
@@ -404,6 +405,29 @@ describe('an aid that comes back', () => {
     expect(after({ bets: [90, 10] })).toEqual(['bet advice']);
     expect(after({ plays: [90, 10] })).toEqual(['play advice']);
     expect(after({ counts: [9, 1], plays: [9, 1] })).toEqual(['running count', 'play advice']);
+  });
+
+  test('after a failed count is for whatever went wrong with it: counting, or what comes after', () => {
+    const level = findLevel(7);
+    const back = (running: Tally, trueCounts: Tally, decksLeft: Tally) => {
+      const card = withSkills(level, newReportCard());
+      Object.assign(card, { runningCounts: running, trueCounts, decksLeft });
+      return aidsToBringBack(card, level);
+    };
+    const [all, half, none] = [
+      { right: 10, asked: 10 },
+      { right: 5, asked: 10 },
+      { right: 0, asked: 0 },
+    ];
+    expect(back(half, all, all)).toEqual(['running count']);
+    expect(back(all, half, none)).toEqual(['true count']);
+    expect(back(all, none, half)).toEqual(['true count']);
+    // Exactly enough of the running counts is enough, and one less isn't.
+    expect(back({ right: 9, asked: 10 }, half, none)).toEqual(['true count']);
+    expect(back({ right: 8, asked: 10 }, half, none)).toEqual(['running count']);
+    // Before the true count there's only one thing that can go wrong.
+    const early = findLevel(4);
+    expect(aidsToBringBack(cardWith(early, { counts: [5, 5] }), early)).toEqual(['running count']);
   });
 
   test('is also the one tied to the level’s own skill', () => {

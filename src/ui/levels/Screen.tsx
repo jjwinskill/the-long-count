@@ -16,6 +16,9 @@ const PICTURES: Readonly<Record<Place, PlaceId>> = {
   calloways: 'calloways',
 };
 
+/** What the page is about, for the button that takes the focus as soon as it's there. */
+export const ABOUT = 'screen-title';
+
 /**
  * One of the pages between two tables: a picture of where we are with a few words on it, and beside
  * it what there is to know. What to press next is always in the same corner, under the right thumb.
@@ -62,7 +65,7 @@ export function Screen({
         <div className="screen-picture">
           <Picture panel={{ place: PICTURES[place], shot: 'wide', move: 'still' }} />
         </div>
-        <header className="screen-title">
+        <header className="screen-title" id={ABOUT}>
           <p>{above}</p>
           <h1>{title}</h1>
           {sum}

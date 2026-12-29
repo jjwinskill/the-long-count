@@ -34,14 +34,17 @@ export function Leaving({
   boss,
   over,
   money,
-  next,
+  button,
+  note,
   onNext,
 }: {
   boss: Boss;
   over: Ending;
   money?: Money | undefined;
   /** What's on the button. Another table if left out. */
-  next?: string | undefined;
+  button?: string;
+  /** Something to know about it. */
+  note?: string | null;
   onNext: () => void;
 }) {
   const [what, ...rest] = endingText(boss, over, money);
@@ -59,8 +62,9 @@ export function Leaving({
         {rest.map((line) => (
           <p key={line}>{line}</p>
         ))}
+        {note && <p>{note}</p>}
         <WayOn focus onClick={onNext}>
-          {next ?? (thrownOut ? 'Come back another night' : 'Another table')}
+          {button ?? (thrownOut ? 'Come back another night' : 'Another table')}
         </WayOn>
       </div>
     </section>

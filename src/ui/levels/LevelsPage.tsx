@@ -17,7 +17,7 @@ import { Montage } from './Montage.tsx';
 import { PARTS, type Part } from './parts.ts';
 import { Playthrough, type Game, type SavedSeat } from './playthrough.ts';
 import { ReportCard } from './ReportCard.tsx';
-import { Screen } from './Screen.tsx';
+import { ABOUT, Screen } from './Screen.tsx';
 
 // The table is by far the biggest thing to fetch, and nobody needs it before they sit down.
 const LevelTable = lazy(() =>
@@ -37,7 +37,7 @@ function NoTable({ through, reduceMotion }: Pick<LevelTableProps, 'through' | 'r
       title="The table didn’t load"
       reduceMotion={reduceMotion}
       next={
-        <WayOn focus onClick={() => location.reload()}>
+        <WayOn focus about={ABOUT} onClick={() => location.reload()}>
           Try again
         </WayOn>
       }
@@ -145,7 +145,7 @@ function Beginning({
               <button type="button" className="key" onClick={() => setScreen('name')}>
                 Start over
               </button>
-              <WayOn focus onClick={() => setScreen('title')}>
+              <WayOn focus about={ABOUT} onClick={() => setScreen('title')}>
                 Keep my game
               </WayOn>
             </>
@@ -229,7 +229,7 @@ function Playing({
         title="You’re playing somewhere else"
         reduceMotion={reduceMotion}
         next={
-          <WayOn focus onClick={onTakeBack}>
+          <WayOn focus about={ABOUT} onClick={onTakeBack}>
             Play here instead
           </WayOn>
         }
@@ -270,7 +270,7 @@ function Playing({
           title="That’s all for now"
           reduceMotion={reduceMotion}
           next={
-            <WayOn focus onClick={onLeave}>
+            <WayOn focus about={ABOUT} onClick={onLeave}>
               {asked.from === null ? 'Back to the title' : 'From the top'}
             </WayOn>
           }

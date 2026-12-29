@@ -5,7 +5,7 @@ import { WayOn } from '../game/CountCheck.tsx';
 import { Seated } from '../game/Game.tsx';
 import { SettingsDialog, WatchingChoice } from '../game/Settings.tsx';
 import type { Playthrough } from './playthrough.ts';
-import { brokeText, helpText, marksText, progressText } from './words.ts';
+import { brokeText, GOES_ON, helpText, marksText, progressText } from './words.ts';
 import '../App.css';
 import './levels.css';
 
@@ -35,9 +35,10 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
         onAgain={() => through.getUp()}
         menu={(close) => <LevelMenu {...{ through, leaving, onLeave }} onClose={close} />}
         level={{
-          next: (over) => {
-            if (through.isLevelOver) return 'See how you did';
-            return over.how === 'thrown out' ? 'Come back another night' : 'Another table';
+          next: ({ how }) => {
+            if (through.isLevelOver) return { button: 'See how you did', note: null };
+            const button = how === 'thrown out' ? 'Come back another night' : 'Another table';
+            return { button, note: GOES_ON };
           },
           broke: (sitting) => (
             <section className="leaving" aria-labelledby="broke-title">
@@ -81,11 +82,13 @@ function LevelMenu({
     <SettingsDialog title={`Level ${level.level}: ${level.skill}`} onClose={onClose}>
       <div className="settings-aids level-takes">
         <p>{progressText(story.card, level)}</p>
+        <h3>To pass</h3>
         <ul>
           {marksText(level).map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
+        <h3>Help</h3>
         <ul>
           {helpText(level, story.broughtBack).map((line) => (
             <li key={line}>{line}</li>

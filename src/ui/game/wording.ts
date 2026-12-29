@@ -37,11 +37,14 @@ export function whyNotText(refusal: Refusal): string {
 /** What a request for an aid costs at a level. */
 export const ASKING_COSTS = 'Counts as much as a wrong answer.';
 
-/** Something about the table that has just changed, until the next hand is dealt. */
+/** An aid that was always there until now, for as long as the next hand hasn't been dealt. */
 export function newsText({ nowOnRequest }: { nowOnRequest: readonly Aid[] }): string | null {
   if (nowOnRequest.length === 0) return null;
-  const names = nowOnRequest.join(' and ');
-  return `${names[0]!.toUpperCase()}${names.slice(1)}: only when you ask now.`;
+  const [names, are, them] =
+    nowOnRequest.length > 1
+      ? [nowOnRequest.join(' and '), 'are', 'them']
+      : [nowOnRequest[0], 'is', 'it'];
+  return `The ${names} ${are} hidden now. You can ask for ${them}, and each time counts as a wrong answer.`;
 }
 
 export function questionText(question: Question): string {

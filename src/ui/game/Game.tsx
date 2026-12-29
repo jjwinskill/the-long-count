@@ -72,8 +72,8 @@ export function Game({ game }: { game: Setup }) {
 export interface AroundLevel {
   /** Instead of a button that only gives more chips. */
   broke: (sitting: Sitting) => ReactNode;
-  /** What's on the button once the player has left the table. */
-  next: (over: Ending) => string;
+  /** Once the player has left the table: what's on the button, and what that means for the level. */
+  next: (over: Ending) => { button: string; note: string | null };
 }
 
 /** A table with everything a player needs around it, for as long as they sit at it. */
@@ -181,6 +181,7 @@ function Around(props: AroundProps) {
   useFocus(group, view, paused);
 
   const [menu] = layout.keptFree.menu;
+  const news = newsText(view);
   const shared: ControlsProps & {
     placement: Placement;
     note: string | null;
@@ -200,7 +201,7 @@ function Around(props: AroundProps) {
     tellAboutLevers: phone ? setNote : setLeverNote,
     keys: !phone,
     placement,
-    note: note ?? newsText(view),
+    note,
     leverNote,
     group,
   };
@@ -212,7 +213,7 @@ function Around(props: AroundProps) {
           boss={boss}
           over={view.over}
           money={money}
-          next={level?.next(view.over)}
+          {...level?.next(view.over)}
           onNext={onAgain}
         />
       ) : level && view.step === 'broke' ? (
@@ -230,6 +231,7 @@ function Around(props: AroundProps) {
       ) : (
         <DesktopControls {...shared} />
       )}
+      {news && <p className="news">{news}</p>}
       <Spot placement={placement} area={menu!} look="column menu">
         <Key
           name="Settings"

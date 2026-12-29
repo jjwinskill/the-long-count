@@ -3,23 +3,25 @@ import { chanceOfGoingBroke } from '../../progress/going-broke.ts';
 import { GRADES } from '../../progress/levels.ts';
 import {
   aidsToBringBack,
-  failedOn,
   gradesOf,
+  isPassed,
   isShown,
   type GradeOnCard,
 } from '../../progress/report-card.ts';
 import { levelOf, montageFor, purseOf, wonAt, type Story } from '../../progress/story.ts';
 import { amountText } from '../../table/words.ts';
 import { WayOn } from '../game/CountCheck.tsx';
-import { Lines, Screen } from './Screen.tsx';
+import { ABOUT, Lines, Screen } from './Screen.tsx';
 import {
+  askedText,
   backText,
   brokeChanceText,
   failedText,
+  FIRST_FEW,
   GRADE_NAMES,
   moneyAfter,
   percent,
-  SKILL_NAMES,
+  skillText,
   tallyText,
   wrongText,
 } from './words.ts';
@@ -36,10 +38,12 @@ export function ReportCard({
 }) {
   const { card, lent, owes } = story;
   const level = levelOf(story);
-  const grades = gradesOf(card, level);
-  const failed = failedOn(card, level);
-  const passed = failed.length === 0;
+  const passed = isPassed(card, level);
   const pays = passed ? montageFor(story) : 0;
+  const why = passed
+    ? [pays > 0 ? `The weeks after this bring you ${amountText(pays)}.` : 'On to the next level.']
+    : failedText(card, level);
+  const wrong = <WentWrong story={story} />;
   return (
     <Screen
       place={level.place}
@@ -48,22 +52,36 @@ export function ReportCard({
       reduceMotion={reduceMotion}
       sum={
         <div className="outcome">
-          <p>
-            {!passed
-              ? failedText(failed)
-              : pays > 0
-                ? `The weeks after this pay you ${amountText(pays)}.`
-                : 'On to the next level.'}
-          </p>
-          {!passed && <p>{backText(level, aidsToBringBack(card, level))}</p>}
+          {why.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
         </div>
       }
       next={
-        <WayOn focus onClick={onNext}>
+        <WayOn focus about={ABOUT} onClick={onNext}>
           {passed ? 'Go on' : 'Try again'}
         </WayOn>
       }
     >
+      <Grades story={story} />
+      {/* Whoever has to try again needs these first. For anybody else they're a detail. */}
+      {!passed && <Lines title="Next time" lines={backText(level, aidsToBringBack(card, level))} />}
+      {!passed && wrong}
+      <Lines
+        title="Money"
+        lines={moneyAfter(level, { won: wonAt(story), lent, has: purseOf(story), owes })}
+      />
+      {level.money === 'dollars' && <GoingBroke story={story} />}
+      {passed && wrong}
+    </Screen>
+  );
+}
+
+function Grades({ story: { card, level: number } }: { story: Readonly<Story> }) {
+  const level = levelOf({ level: number });
+  const grades = gradesOf(card, level);
+  return (
+    <>
       <ul className="grades" aria-label="Your grades">
         {GRADES.map((name) => {
           const grade = grades[name];
@@ -80,39 +98,70 @@ export function ReportCard({
       </ul>
       {level.skillLines.length > 0 && (
         <section>
-          <h2>What this level is about: at least half of each, without asking</h2>
+          <h2>The hard part: at least half of each right</h2>
           <ul className="skill-lines">
             {level.skillLines.map((line) => {
               const { right, asked } = card.skills[line];
+              const enough = isShown(card.skills[line]);
               return (
-                <li key={line} className={isShown(card.skills[line]) ? 'enough' : 'short'}>
-                  {SKILL_NAMES[line]}: {`${right} of ${asked} right`}
+                <li key={line} className={enough ? 'enough' : 'short'}>
+                  <Enough enough={enough} />
+                  {skillText(line, level)}: {`${right} of ${asked}`}
                 </li>
               );
             })}
           </ul>
         </section>
       )}
-      <Lines
-        title="Money"
-        lines={moneyAfter(level, { won: wonAt(story), lent, has: purseOf(story), owes })}
-      />
-      {level.money === 'dollars' && <GoingBroke story={story} />}
-      <section>
-        <h2>What went wrong</h2>
-        {card.wrong.length === 0 ? (
-          <p>Nothing at all.</p>
-        ) : (
-          <ol className="wrong">
-            {card.wrong.map((one, index) => (
-              <li key={index}>
-                <span>Hand {one.hand}</span> {wrongText(one, level)}
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-    </Screen>
+    </>
+  );
+}
+
+function Grade({ name, grade, mark }: { name: string; grade: GradeOnCard; mark: number }) {
+  return (
+    <li className={grade.passed ? 'enough' : 'short'}>
+      <h2>{name}</h2>
+      <b>{percent(grade.share)}</b>
+      <p>
+        <Enough enough={grade.passed} />
+        Needs {percent(mark)}
+      </p>
+      <p>{tallyText(grade)}</p>
+    </li>
+  );
+}
+
+/** What the sign in front of it says, for somebody who can't see it. */
+function Enough({ enough }: { enough: boolean }) {
+  return <span className="unseen">{enough ? 'Enough' : 'Not enough'}. </span>;
+}
+
+function WentWrong({ story }: { story: Readonly<Story> }) {
+  const [all, setAll] = useState(false);
+  const { wrong } = story.card;
+  const level = levelOf(story);
+  const asked = askedText(story.card);
+  const shown = all ? wrong : wrong.slice(0, FIRST_FEW);
+  return (
+    <section>
+      <h2>What went wrong</h2>
+      {wrong.length + asked.length === 0 && <p>Nothing at all.</p>}
+      {asked.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+      <ol className="wrong">
+        {shown.map((one, index) => (
+          <li key={index}>
+            <span>Hand {one.hand}</span> {wrongText(one, level)}
+          </li>
+        ))}
+      </ol>
+      {shown.length < wrong.length && (
+        <button type="button" className="the-rest" onClick={() => setAll(true)}>
+          Show the other {wrong.length - shown.length}
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -129,19 +178,5 @@ function GoingBroke({ story }: { story: Readonly<Story> }) {
         {amountText(story.startedWith)} and bet the way you did.
       </p>
     </section>
-  );
-}
-
-function Grade({ name, grade, mark }: { name: string; grade: GradeOnCard; mark: number }) {
-  return (
-    <li className={grade.passed ? 'enough' : 'short'}>
-      <h2>{name}</h2>
-      <b>{percent(grade.share)}</b>
-      <p>
-        <span className="unseen">{grade.passed ? 'Enough' : 'Not enough'}. </span>
-        Needs {percent(mark)}
-      </p>
-      <p>{tallyText(grade)}</p>
-    </li>
   );
 }

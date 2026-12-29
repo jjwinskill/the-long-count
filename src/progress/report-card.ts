@@ -63,6 +63,8 @@ const GRADE_OF: Readonly<Record<Aid, GradeName>> = {
   'play advice': 'plays',
 };
 
+const NONE: Tally = { right: 0, asked: 0 };
+
 /** What comes back when one of these isn't good enough. */
 const AID_FOR: Readonly<Record<GradeName | SkillLine, Aid>> = {
   counts: 'running count',
@@ -206,9 +208,16 @@ export function isLongEnough(card: ReportCard, level: Level): boolean {
   );
 }
 
-/** The aids that are tied to what wasn't good enough. */
+/**
+ * The aids that are tied to what wasn't good enough. For the count that's the running count, unless
+ * the player had enough of those right. Then it's what they did with it that went wrong.
+ */
 export function aidsToBringBack(card: ReportCard, level: AnyLevel): Aid[] {
-  const wanted = failedOn(card, level).map((name) => AID_FOR[name]);
+  const running = { ...card, trueCounts: NONE, decksLeft: NONE };
+  const canCount = gradesOf(running, level).counts?.passed;
+  const wanted = failedOn(card, level).map((name) =>
+    name === 'counts' && canCount ? 'true count' : AID_FOR[name],
+  );
   return AIDS.filter((aid) => wanted.includes(aid));
 }
 

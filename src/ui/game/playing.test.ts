@@ -58,6 +58,11 @@ test('a level in the address brings that level’s checks, and what it judges by
     expect(checks).toEqual(findLevel(level).checks);
     return [judging.marks, judging.within, betTable.by, playsBy];
   };
+  // The last night is one too, and there's nothing after it.
+  const [last, beyond] = [10, 12].map((level) => gameFrom(`?level=${level}`, () => 0).options);
+  expect(last).toMatchObject({ judging: { marks: 'half', within: 0 }, checks: { every: 5 } });
+  expect(beyond!.checks).toEqual(last!.checks);
+  expect(gameFrom('?level=0', () => 0).options.checks).toBeNull();
   expect([5, 6, 8].map(at)).toEqual([
     ['whole', 1, 'running', 'chart'],
     ['whole', 1, 'true', 'chart'],

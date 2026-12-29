@@ -4,7 +4,14 @@ import { dollars } from '../../engine/money.ts';
 import { cards } from '../../engine/testing/stacked.ts';
 import { answerCheck, stripFor, type Question } from '../../progress/count-check.ts';
 import { CHIPS } from '../../table/chips.ts';
-import { adviceText, answerText, chipsToBetWith, typedAnswer, verdictText } from './wording.ts';
+import {
+  adviceText,
+  answerText,
+  chipsToBetWith,
+  newsText,
+  typedAnswer,
+  verdictText,
+} from './wording.ts';
 
 test('a typed count can be written in every way people write numbers', () => {
   const strip = stripFor('running count', 2);
@@ -93,4 +100,14 @@ test('the chips on offer start at the smallest bet, or the chip just below it', 
 test('advice names both plays when both are right', () => {
   expect(adviceText({ best: 'stand', alsoRight: ['hit'], countPlay: null })).toBe('Stand or Hit');
   expect(adviceText({ best: 'double', alsoRight: [], countPlay: null })).toBe('Double');
+});
+
+test('an aid that goes away is named, and nothing is said when none does', () => {
+  expect(newsText({ nowOnRequest: [] })).toBeNull();
+  expect(newsText({ nowOnRequest: ['play advice'] })).toBe(
+    'The play advice is hidden now. You can ask for it, and each time counts as a wrong answer.',
+  );
+  expect(newsText({ nowOnRequest: ['running count', 'bet advice'] })).toBe(
+    'The running count and bet advice are hidden now. You can ask for them, and each time counts as a wrong answer.',
+  );
 });

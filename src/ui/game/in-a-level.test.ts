@@ -181,6 +181,7 @@ describe('an aid that goes away in the middle of a level', () => {
     playHands(table, 1);
     // Now it's gone, but it can be asked for.
     expect(now()).toEqual([null, ['running count'], ['running count']]);
+    expect(table.sitting.view.says.words).toContain('The running count is hidden now.');
     table.bet();
     expect(now()).toEqual([null, ['running count'], []]);
     table.sitting.play('stand');

@@ -1,6 +1,6 @@
 import { levelOf, shortOf, type Story } from '../../progress/story.ts';
 import { WayOn } from '../game/CountCheck.tsx';
-import { Lines, Screen } from './Screen.tsx';
+import { ABOUT, Lines, Screen } from './Screen.tsx';
 import { helpText, marksText, moneyBefore, placeText } from './words.ts';
 
 /** The last thing before the table: what this level takes, what help there is, and the money. */
@@ -24,7 +24,7 @@ export function BeforeLevel({
       sum={<p>{placeText(level)}</p>}
       reduceMotion={reduceMotion}
       next={
-        <WayOn focus onClick={onNext}>
+        <WayOn focus about={ABOUT} onClick={onNext}>
           Sit down
         </WayOn>
       }

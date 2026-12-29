@@ -2,7 +2,7 @@ import { findLevel, LAST_NIGHT } from '../../progress/levels.ts';
 import type { Story } from '../../progress/story.ts';
 import { amountText } from '../../table/words.ts';
 import { WayOn } from '../game/CountCheck.tsx';
-import { Screen } from './Screen.tsx';
+import { ABOUT, Screen } from './Screen.tsx';
 import { PLACE_NAMES } from './words.ts';
 
 /** The weeks after a passed level, until there's a scene for them. The next level has begun. */
@@ -24,14 +24,15 @@ export function Montage({
       title="Weeks of play"
       reduceMotion={reduceMotion}
       next={
-        <WayOn focus onClick={onNext}>
+        <WayOn focus about={ABOUT} onClick={onNext}>
           {level === LAST_NIGHT.level ? 'Go on' : `On to level ${level}`}
         </WayOn>
       }
     >
       <section>
         <p className="paid">+{amountText(paid)}</p>
-        <p>You play the way you just did, night after night, and it adds up.</p>
+        <p>One night is mostly luck. This is what weeks of playing like that bring in.</p>
+        <p>The better your grades, the more it is.</p>
         <p>
           You have {amountText(cash)}. {PLACE_NAMES[next.place]} takes{' '}
           {amountText(next.minimumCash)} to sit down.

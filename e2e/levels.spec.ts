@@ -6,6 +6,12 @@ import { screenshot } from './screenshot.ts';
 // As in the other tests at a table: what happens matters here, and not how sharp it looks.
 test.use({ deviceScaleFactor: 1 });
 
+const PHONES = [
+  { width: 844, height: 390 },
+  { width: 667, height: 375 },
+  { width: 568, height: 320 },
+];
+
 const GAME = 'the-long-count.game';
 const TRIAL = 'the-long-count.trial';
 
@@ -70,7 +76,7 @@ test('a new player gets from the title to the first table, and the name stays in
   await press(page, button(page, 'That’s me'));
 
   await expect(title(page)).toHaveText('Basic strategy');
-  await expect(words(page)).toContainText('Plays: 90% right');
+  await expect(words(page)).toContainText('Plays: at least 90% right');
   await screenshot(page, info, 'level-1');
   await goOn(page, 'Sit down');
   await expect(cash(page)).toHaveText('Matchsticks 200');
@@ -84,6 +90,32 @@ test('a new player gets from the title to the first table, and the name stays in
   expect(asked.length).toBeGreaterThan(5);
   expect([...asked, page.url()].filter((address) => address.includes('Quillon'))).toEqual([]);
   expect(problems).toEqual([]);
+});
+
+test('a report card with help that was asked for never says that nothing went wrong', async ({
+  page,
+}) => {
+  const robot: Robot = { neverRaises: true, asks: true };
+  const player = playedTo(robot, 7, (one) => one.playTo('report card'));
+  await openAt(page, player, '?story=7&motion=reduced');
+  await expect(title(page)).toHaveText('Not this time');
+  await expect(words(page)).toContainText(
+    /You asked for help with a bet \d+ times\. Each one counts as a wrong answer\./,
+  );
+  await expect(words(page)).not.toContainText('Nothing at all.');
+});
+
+test('the name can be typed with nothing on top of the question', async ({ page }) => {
+  await open(page, '?story');
+  await press(page, button(page, 'Pull up a chair'));
+  const question = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+  const mute = (await button(page, /sound$/).boundingBox())!;
+  const apart =
+    mute.x >= question.x + question.width ||
+    mute.x + mute.width <= question.x ||
+    mute.y >= question.y + question.height ||
+    mute.y + mute.height <= question.y;
+  expect(apart).toBe(true);
 });
 
 test('the title of the game opens without fetching the table', async ({ page }) => {
@@ -162,6 +194,7 @@ test('walking away from a level asks for the count first, and the next table kno
   await expect(page.getByRole('region', { name: 'You walk away' })).toBeVisible();
   // It's still over after closing the page.
   await page.reload();
+  await expect(page.locator('.leaving')).toContainText('Your grades come along');
   await goOn(page, 'Another table');
   await expect(cash(page)).toHaveText(has);
   // The level goes on, with the hands that were played.
@@ -206,15 +239,22 @@ test('a failed level says what was wrong, and brings back the help for it and no
   const player = playedTo({ neverRaises: true }, 7, (one) => one.playTo('report card'));
   await openAt(page, player, '?story=7&pace=full&motion=reduced');
   await expect(title(page)).toHaveText('Not this time');
-  await expect(page.locator('.outcome')).toContainText('what this level is about');
-  await expect(page.locator('.outcome')).toContainText(
-    'On the next try, the bet advice is there for the first 20 hands.',
-  );
+  await expect(page.locator('.outcome')).toContainText('You raised your bet at 0 of');
+  await expect(words(page)).toContainText('The bet advice is there for the first 20 hands.');
   await expect(page.locator('.skill-lines .short')).toContainText('0 of');
   await expect(page.locator('.wrong li').first()).toHaveText(
     /^Hand \d+ You bet \$25 at a true count of \+\d+\. That’s a good count: \$50 or more\.$/,
   );
+  // What to work on comes right after the grades, a few at first and all of them on request.
+  await expect(page.locator('.wrong li')).toHaveCount(5);
+  const { wrong } = player.story.card;
   await screenshot(page, info, 'report-card-failed');
+  await button(page, `Show the other ${wrong.length - 5}`).click();
+  await expect(page.locator('.wrong li')).toHaveCount(wrong.length);
+  // Whoever can't see the page hears it with the button.
+  await expect(button(page, 'Try again')).toHaveAccessibleDescription(
+    /You raised your bet at 0 of/,
+  );
   await goOn(page, 'Try again');
 
   await expect(page.locator('.screen-title')).toContainText('Level 7, try 2');
@@ -231,7 +271,26 @@ test('an aid that goes away says so, and what asking for it costs', async ({ pag
     one.playUntil(() => one.story.card.hands === 20 && one.isAt('bet')),
   );
   await openAt(page, player, '?story=3&pace=full');
-  await expect(page.locator('.note')).toHaveText('Running count: only when you ask now.');
+  const news = page.locator('.news');
+  await expect(news).toContainText('The running count is hidden now.');
+  // On top of nothing but felt, in every window.
+  await page.addStyleTag({ content: '.news { letter-spacing: 0.02em !important }' });
+  for (const size of isPhone(page) ? PHONES : [{ width: 1440, height: 900 }]) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(200);
+    const box = (await news.boundingBox())!;
+    const under = await page.locator('.spot > *, .key, .plate').evaluateAll(
+      (all, { x, y, width, height }) =>
+        all
+          .filter((one) => {
+            const { left, top, right, bottom } = one.getBoundingClientRect();
+            return left < x + width && right > x && top < y + height && bottom > y;
+          })
+          .map((one) => one.textContent),
+      box,
+    );
+    expect([size.width, ...under]).toEqual([size.width]);
+  }
   const ask = button(page, 'Show running count');
   await expect(ask).toHaveAccessibleDescription('Counts as much as a wrong answer.');
   await expect(page.locator('.plate-card-values')).toBeVisible();
@@ -241,7 +300,7 @@ test('an aid that goes away says so, and what asking for it costs', async ({ pag
   await press(page, button(page, 'Add $5'));
   await press(page, button(page, 'Deal'));
   await expect(button(page, 'Stand')).toHaveAttribute('aria-disabled', 'false');
-  await expect(page.locator('.note')).not.toContainText('when you ask');
+  await expect(news).toHaveCount(0);
 });
 
 test('going broke in the middle of a level says so, and Earl’s loan gets it going again', async ({
@@ -443,11 +502,7 @@ test('every page around a level fits, scrolls when it has to, and has a way on t
   page,
 }) => {
   const sizes = isPhone(page)
-    ? [
-        { width: 844, height: 390 },
-        { width: 667, height: 375 },
-        { width: 568, height: 320 },
-      ]
+    ? PHONES
     : [
         { width: 1440, height: 900 },
         { width: 1024, height: 768 },

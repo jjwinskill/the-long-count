@@ -203,6 +203,24 @@
   content: ':';
 }
 
+.the-rest {
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 4px 16px;
+  border: 1.5px solid #99793f;
+  border-radius: 8px;
+  background: #2c1d13;
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.the-rest:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
 .broke-chance {
   color: #fff;
 }
@@ -270,6 +288,12 @@
   gap: 9px;
   align-content: start;
   line-height: 1.22;
+}
+
+.level-takes h3 {
+  margin: 0 0 -6px;
+  color: #f2d48a;
+  font: inherit;
 }
 
 .level-takes ul {

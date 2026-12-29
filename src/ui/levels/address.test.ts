@@ -27,4 +27,8 @@ test('the rest of it sets up a level to try out', () => {
   expect(shoe).toHaveLength(104);
   const other = readAsked('?story=6&seed=x&pace=quick&motion=full');
   expect(other).toMatchObject({ seed: null, pace: null, reduceMotion: false });
+  const seeds = ['0', '1964', '12x', 'x12', '-3', '1.5', '1234567890'].map(
+    (seed) => readAsked(`?story=6&seed=${seed}`).seed,
+  );
+  expect(seeds).toEqual([0, 1964, null, null, null, null, null]);
 });

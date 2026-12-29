@@ -373,6 +373,28 @@
   font-size: 1.9em;
 }
 
+/* In the middle of the table, where no card is before a hand is dealt */
+
+.around .news {
+  position: absolute;
+  top: calc(50% - 1.2em);
+  left: 50%;
+  box-sizing: border-box;
+  width: 24em;
+  max-width: 60%;
+  padding: 0.5em 0.9em 0.6em;
+  border: 1.5px solid #b08a45;
+  border-radius: 0.7em;
+  background: rgb(29 19 12 / 0.94);
+  text-align: center;
+  text-wrap: balance;
+  transform: translate(-50%, -50%);
+}
+
+.around-desktop .news {
+  font-size: 1.5em;
+}
+
 /* The count check: between two hands, below the tray, which has to be seen for some of them */
 
 .check {

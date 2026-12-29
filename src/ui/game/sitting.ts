@@ -85,6 +85,7 @@ import {
   type NotNow,
 } from './pit-words.ts';
 import { Announcer, yourHand } from './spoken.ts';
+import { newsText } from './wording.ts';
 
 /** The player sits in the middle, and the seats beside it fill first. */
 export const PLAYER = 2;
@@ -981,6 +982,7 @@ export class Sitting {
     this.#step = this.#most < smallestBet ? 'broke' : 'bet';
     this.#view = this.#look();
     this.#say(
+      newsText(this.#view) ?? '',
       this.#step === 'broke' ? 'You are out of chips.' : 'Place your bet.',
       ...AIDS.map((aid) => this.#aidInWords(aid)),
     );
