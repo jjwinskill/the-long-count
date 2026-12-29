@@ -280,6 +280,8 @@ test('the whole act can be played from the title to Reno’s door', async ({ pag
   const before = storyIn(await saved(page, GAME)).cash;
   await goOn(page, 'Go on');
   await expect(line(page)).toContainText('Past two in the morning.');
+  // The picture comes up out of the dark.
+  await page.waitForTimeout(400);
   await screenshot(page, info, 'last-night');
   const said = await readScene(page);
   expect(said).toContain('Evening, Quillon.');
