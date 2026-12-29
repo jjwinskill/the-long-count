@@ -23,14 +23,15 @@ export default {
             },
             {
               say: 'What do I do now?',
-              then: [{ who: 'earl', say: 'Same as before. Mind the money, it’s mine.' }],
+              then: [{ who: 'earl', say: 'Play the way you did before. Mind the money, though, it’s mine.' }],
             },
           ],
         },
-        { who: 'earl', say: 'Here’s {stake}. You owe me {owed} now, and we still haven’t met.' },
+        { who: 'earl', say: 'Here’s {stake}. That makes {owed} you owe me, and you never saw me.' },
         {
           who: 'earl',
-          say: 'Go on. Nobody’s dealt a card since you got up, so your count still holds.',
+          say: 'Go on. Nobody’s dealt a card since you got up, so the count hasn’t moved.',
+          shuffled: 'Go on. Virgil’s just shuffled, so the count’s back to zero.',
         },
       ],
     },

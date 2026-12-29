@@ -29,7 +29,9 @@ export default {
         { who: 'earl', say: 'Here’s {stake}. That’s {owed} you owe me, all told.' },
         {
           who: 'earl',
-          say: 'They’re holding your chair, and nobody’s dealt a card. Your count still holds.',
+          say: 'They’re holding your chair, and nobody’s dealt a card. The count hasn’t moved.',
+          shuffled:
+            'They’re holding a chair for you. They’ve just shuffled, so the count’s back to zero.',
         },
       ],
     },

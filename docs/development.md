@@ -338,8 +338,8 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 | Say something around a level | `words.ts` in `src/ui/levels/`, which a test checks for words that give the player a gender |
 | **Give a town its rule card** | `{ screen: RuleCard }` in the town's first level. The rules come from `mainRules` in `rules.ts`, which are made from the engine's own and played out by `rules.test.ts`. What's new there is a line in `WHATS_NEW`, and the hand to try is one in `RULE_HANDS`, written like a lesson with `part: null` |
 | Say what the time after a level brought in | `meantimeAfter` in `words.ts` |
-| Change the scene for going broke, or give another place one | `BROKE` in `broke.ts`: one for the first time in a try, and two short ones that take turns. Such a scene has `lends: true`, and its lines can say `{stake}` and `{owed}`. Where the player is in it is kept in `story.at`, which nothing else uses at the table |
-| Have a dealer talk | `TALK` in `src/ui/game/dealer-words.ts`, by level. `dealer-words.test.ts` keeps it off the game: no cards, bets, counts, or whether anything was right |
+| Change the scene for going broke, or give another place one | `BROKE` in `broke.ts`: one for the first time in a try, and two short ones that take turns. Such a scene has `lends: true`, and its lines can say `{stake}` and `{owed}`. The line about the count needs a `shuffled` beside its `say`: that's what's said when the dealer has just shuffled. Where the player is in it is kept in `story.at`, which nothing else uses at the table |
+| Have a dealer talk | `TALK` in `src/ui/game/dealer-words.ts`, by level. `dealer-words.test.ts` keeps it off the game: no cards, bets, counts, or whether anything was right. What's said right after a shuffle comes soon after a count check, so read it as an answer to one |
 | Make another page between two tables | `Screen` in `Screen.tsx`, with the way on in `next` |
 | Test a whole level without a page | `Player` in `testing/robot.ts` plays levels card by card, with any skill missing, and can leave the table or close the page at any moment. `playTo('report card')` gets you there |
 | Open the page at some moment | The same robot, and `openAt` in `e2e/levels.spec.ts` |
@@ -455,7 +455,7 @@ Then look at it in both window sizes, at `?scene=` and the file's name, and run 
 | Have somebody do something for one line | `doing` on that line. They go back to their pose after it, so a reply can't change the picture for good |
 | Have the narrator say it | `say` alone. `voice: 'The radio'` is for anybody who isn't in the cast |
 | Use the player's name | `{name}`, anywhere in a line or a reply |
-| Have Earl lend money | `lends: true` on the scene. Its lines can then say `{stake}`, and `{owed}` for what he's owed with it |
+| Have Earl lend money | `lends: true` on the scene. Its lines can then say `{stake}`, and `{owed}` for what he's owed with it. `shuffled` on a line is what's said instead when the count has just started again |
 | Let the player answer | `replies`, two or three of them, each with one to four lines in `then` |
 | Leave out the crowd | `empty: true` |
 | Show nothing at all | `place: 'dark'` |

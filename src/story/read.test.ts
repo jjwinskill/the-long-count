@@ -97,12 +97,13 @@ test('a mistake is named, with where it is', () => {
   expect(unnamed).toEqual([]);
 });
 
-test('a loan is only talked about in a scene that lends, and then with both amounts', () => {
+test('a loan is only talked about in a scene that lends, with both amounts and with what a shuffle does', () => {
   const owe = 'Here’s {stake}. You owe me {owed}.';
   const lends = (say: string, more: Loose = { lends: true }) =>
     spoiled(({ scene, steps }) => {
       Object.assign(scene, more);
       steps[0]!.say = say;
+      if (more.lends) steps[0]!.shuffled = 'Back to zero.';
     });
   expect(lends(owe)).toEqual([]);
   expect(lends(owe, {}).join()).toContain('has {stake}. Only {name} can be filled in');
@@ -111,6 +112,17 @@ test('a loan is only talked about in a scene that lends, and then with both amou
   const long = 'word '.repeat(19).trim();
   expect(lends(`{stake} {owed} ${long}.`)).toEqual([]);
   expect(lends(`{stake} {owed} ${long} word word.`).join()).toContain('120 is the most');
+  // What's said instead after a shuffle is read like any other line, and has to be there.
+  const after = (shuffled: string | undefined, more: Loose = { lends: true }) =>
+    spoiled(({ scene, steps }) => {
+      Object.assign(scene, more);
+      Object.assign(steps[0]!, { say: owe, shuffled });
+    }).join();
+  expect(after('Back to zero.')).toBe('');
+  expect(after(undefined)).toContain('needs a "shuffled"');
+  expect(after('Back to zero, son.')).toContain('"son"');
+  expect(after(`${long} ${long}.`)).toContain('120 is the most');
+  expect(after('Back to zero.', {})).toContain('can\'t have "shuffled"');
 });
 
 test('what plays is what was checked, whatever the script does afterward', () => {

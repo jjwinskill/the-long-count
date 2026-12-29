@@ -92,6 +92,11 @@ export class Player {
     return this.#page.through;
   }
 
+  /** The table they're at, once they've sat down on this page. */
+  get sitting(): Sitting | null {
+    return this.#page.sitting;
+  }
+
   /** Goes on until the player sees this step. It has to be the next one, and not where they are. */
   playTo(step: Game['step']): void {
     this.playUntil(() => this.story.step === step);

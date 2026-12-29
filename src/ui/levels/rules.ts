@@ -56,7 +56,7 @@ export function allRules(level: AnyLevel): string[] {
     `${blackjack!.rule}, and insurance 2 to 1.`,
     `${soft17!.rule}.`,
     `${double!.rule}, ${rules.doubleAfterSplit ? 'after a split too' : 'and never after a split'}.`,
-    'Split up to four hands. Aces get one card each.',
+    'Split up to four hands. Aces split once, one card each.',
     `${DECKS[rules.decks]}, shuffled once ${howFar(rules)} is out.`,
     `Bet ${moneyText(smallestBet, money)} or more. There’s no limit.`,
   ];

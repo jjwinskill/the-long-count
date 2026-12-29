@@ -126,16 +126,20 @@ export function problemsIn(script: unknown): string[] {
   }
 
   function line(value: unknown, where: string, here: Here) {
-    const read = object(value, where, ['say'], ['who', 'voice', 'doing', 'about', 'to']);
+    const may = ['who', 'voice', 'doing', 'about', 'to', ...(lends ? ['shuffled'] : [])];
+    const read = object(value, where, ['say'], may);
     if (!read) return;
     oneOf(read.who, Object.keys(PEOPLE), `${where}, who`);
     if (read.who !== undefined && read.voice !== undefined) {
       say(where, 'has both "who" and "voice". Only one can say it.');
     }
-    words(read.say, where, LONGEST_LINE, ['{name}', ...amounts]);
+    for (const said of [read.say, read.shuffled]) {
+      words(said, where, LONGEST_LINE, ['{name}', ...amounts]);
+    }
     words(read.voice, `${where}, voice`, LONGEST_VOICE);
     // "A man at the bar" says who he is by his voice, so that needs `about` too.
     aboutOthers([read.voice, read.say].filter(Boolean).join(': '), where, read);
+    aboutOthers(read.shuffled, where, read);
     if (read.doing !== undefined) {
       for (const [who, does] of Object.entries(
         object(read.doing, `${where}, doing`, [], Object.keys(PEOPLE)) ?? {},
@@ -208,6 +212,9 @@ export function problemsIn(script: unknown): string[] {
 
   if (lends && !['{stake}', '{owed}'].every((slot) => JSON.stringify(script).includes(slot))) {
     say('The scene', 'lends money, so it has to say {stake} and {owed}.');
+  }
+  if (lends && !JSON.stringify(script).includes('"shuffled":')) {
+    say('The scene', 'lends money, so one line needs a "shuffled" for when the count is zero.');
   }
   const scene = object(script, 'The scene', ['title', 'panels'], ['lends']);
   words(scene?.title, 'The title', 60);

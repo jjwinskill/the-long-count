@@ -515,7 +515,7 @@ Our simulation, with this game's own rules in Hot Springs and the taught chart. 
 | +2 | $15 |
 | +3 or higher | $20 |
 
-- Decision 56. It's the one-deck plan in [section 4](#a-starter-bet-plan), which gets 98% of what the best possible bets would.
+- Decision 56. It's the one-deck plan in [section 4](#a-starter-bet-plan). The 98% there is with count-based plays, and at level 5 nobody plays by the count yet. What it wins without them is in the simulation above.
 - **Why it stops at $20:** a bigger bet wins more on average, and goes broke more often. With the $1,000 that the level takes, somebody who bets by this table is hardly ever broke by the end of it ([going broke at a level](simulation-results.md#going-broke-at-a-level)).
 - **After a shuffle** the count is 0, so the bet is $5.
 

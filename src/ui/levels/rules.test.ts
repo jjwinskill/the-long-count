@@ -108,7 +108,7 @@ describe('the house rules', () => {
 
   test('say how far a pair can be split, and what aces get', () => {
     for (const level of TOWNS) {
-      expect(allRules(level)[3]).toBe('Split up to four hands. Aces get one card each.');
+      expect(allRules(level)[3]).toBe('Split up to four hands. Aces split once, one card each.');
       const splits: Play[] = ['split', 'split', 'split'];
       const { table } = deal(level, 'K 6 K 9 Q J Q', splits);
       expect(table.seats[0]!.hands).toHaveLength(4);
@@ -116,6 +116,8 @@ describe('the house rules', () => {
       // Both aces have one more card, and nobody's asked about either.
       const aces = deal(level, 'A 6 A 10 2 3 10', ['split']);
       expect(aces.settled).toHaveLength(2);
+      // Also when the one more card is another ace.
+      expect(deal(level, 'A 6 A 10 A 3 10', ['split']).settled).toHaveLength(2);
       expect(insuranceWins(100)).toBe(200);
       expect(allRules(level)[0]).toBe('Blackjack pays 3 to 2, and insurance 2 to 1.');
     }

@@ -43,7 +43,12 @@ async function open(page: Page, address: string, faster = 5): Promise<string[]> 
 }
 
 /** Carries on with a game that a robot has played this far. */
-async function openAt(page: Page, player: Player, address: string): Promise<string[]> {
+async function openAt(
+  page: Page,
+  player: Player,
+  address: string,
+  faster?: number,
+): Promise<string[]> {
   await page.addInitScript(
     ({ key, saved }) => {
       // Only the first time. After that the page's own saves count.
@@ -53,7 +58,7 @@ async function openAt(page: Page, player: Player, address: string): Promise<stri
     },
     { key: TRIAL, saved: player.memory.getItem(GAME)! },
   );
-  return open(page, address);
+  return open(page, address, faster);
 }
 
 function playedTo(robot: Robot, level: number, until: (player: Player) => void, seed = 5): Player {
@@ -336,13 +341,13 @@ test('the rule card comes on arrival, one rule at a time, with a hand to try, an
     await goOn(page, last ? 'Try a hand' : 'Next');
   }
 
-  // At the club's own table, for the smallest bet there, and the dealer says who he is.
+  // At the club's own table, for the smallest bet there, and it's the dealer who asks.
   const hand = RULE_HANDS.club!;
   await expect(title(page)).toHaveText(hand.title);
   await expect(page.locator('.lesson-parts')).toHaveCount(0);
   await expect(page.locator('.teacher')).toHaveAttribute('data-who', 'dealer');
   await expect(cards(page).filter({ hasText: /^Seat 3/ })).toHaveText(/; bet \$5$/);
-  await expect(page.locator('.lesson-says')).toContainText('I’m Virgil.');
+  await expect(page.locator('.lesson-says')).toHaveText(hand.steps[0]!.say);
   await screenshot(page, info, 'rule-card-hand');
   await through(page, hand, 0);
   await page.reload();
@@ -575,6 +580,48 @@ test('going broke again is over in a moment, and can be skipped', async ({ page 
   await expect(cash(page)).toHaveText('Cash $200');
   // Whoever skips it is told all the same.
   await expect(page.locator('.news')).toContainText('You owe him $400');
+});
+
+test('a few presses too many at the end of a word with Earl don’t bet the money he lent', async ({
+  page,
+}) => {
+  // The third time is one line, so it's over with one press.
+  const broke = playedTo({ allIn: true }, 5, (one) => one.playToTable('broke'), 41);
+  broke.playToTable('broke');
+  broke.playToTable('broke');
+  // At its real speed, because it's about how quick the presses are.
+  await openAt(page, broke, '?story=5&pace=full&motion=reduced', 1);
+  const next = page.getByRole('button', { name: /^Next/ });
+  const { x, y, width, height } = (await next.boundingBox())!;
+  // Longer than it takes for a line to count as read.
+  await page.waitForTimeout(500);
+  for (let presses = 0; presses < 5; presses++) {
+    if (isPhone(page)) await page.touchscreen.tap(x + width / 2, y + height / 2);
+    else await page.keyboard.press('Space');
+    await page.waitForTimeout(150);
+  }
+  await expect(cash(page)).toHaveText('Cash $200');
+  const yours = cards(page).filter({ hasText: /^Seat 3/ });
+  await expect(yours).toHaveCount(0);
+  const { card } = storyIn(await saved(page, TRIAL));
+  expect(card).toEqual(broke.story.card);
+  // And a moment later, it can be played on.
+  await press(page, button(page, 'Add $5'));
+  await expect(yours).toHaveText('Seat 3: bet $5');
+});
+
+test('going broke right after a shuffle, the count is back to zero, and Earl says so', async ({
+  page,
+}) => {
+  const broke = playedTo({ allIn: true }, 4, (one) => one.playToTable('broke'), 12);
+  expect(broke.sitting!.isFreshDeck).toBe(true);
+  const problems = await openAt(page, broke, '?story=4&pace=full&motion=reduced');
+  await expect(line(page)).toBeVisible();
+  const said = await readScene(page);
+  expect(said).toContain('Virgil’s just shuffled, so the count’s back to zero.');
+  expect(said).not.toContain('hasn’t moved');
+  await expect(cash(page)).toHaveText('Cash $200');
+  expect(problems).toEqual([]);
 });
 
 test('turning the phone upright in a word with Earl holds it, and nothing behind it moves', async ({

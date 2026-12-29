@@ -28,7 +28,11 @@ export default {
           ],
         },
         { who: 'earl', say: 'Here’s {stake}. That’s {owed}, and I know where you’ll be sitting.' },
-        { who: 'earl', say: 'Nobody’s dealt a card since you walked out. Your count still holds.' },
+        {
+          who: 'earl',
+          say: 'Nobody’s dealt a card since you walked out, so the count hasn’t moved.',
+          shuffled: 'They’ve just shuffled in there, so the count’s back to zero.',
+        },
       ],
     },
   ],

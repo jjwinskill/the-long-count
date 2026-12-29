@@ -11,7 +11,11 @@ export default {
       people: [{ who: 'earl', pose: 'out', at: 44, facing: 'right' }],
       steps: [
         { who: 'earl', say: '{stake}. That’s {owed}. I’ve had cheaper hobbies.' },
-        { who: 'earl', say: 'Back you go. Same count.' },
+        {
+          who: 'earl',
+          say: 'Back you go. Same count.',
+          shuffled: 'Back you go. They’ve shuffled, so the count’s back to zero.',
+        },
       ],
     },
   ],

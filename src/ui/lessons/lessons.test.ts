@@ -15,7 +15,7 @@ import { RULE_HANDS } from '../levels/rule-hands.ts';
 import { LESSONS } from './lessons.ts';
 import { cardsAgainst, notSo, problemsIn, range, sentencesIn, wordsIn } from './problems.ts';
 import type { LessonScript, PickScript, Rule, StepScript } from './script.ts';
-import { inDigits, rightPick, wrongNumbers, type Measured } from './testing/numbers.ts';
+import { inDigits, rightPick, wrongNumbers, wrongPicks, type Measured } from './testing/numbers.ts';
 import { Student } from './testing/student.ts';
 import { everythingSaid, type Said } from './testing/table-talk.ts';
 
@@ -201,6 +201,8 @@ describe('the numbers in every lesson', () => {
       const step = one.step as PickScript;
       const marked = step.picks.find(({ right }) => right)!.name;
       expect([one.text, rightPick(step, one, MEASURED)]).toEqual([one.text, marked]);
+      // And what's said about each of the others is so.
+      expect(wrongPicks(step, MEASURED)).toEqual([]);
     }
   });
 });

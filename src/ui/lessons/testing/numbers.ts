@@ -455,11 +455,18 @@ const WORDS: readonly string[] = [
   'twenty',
 ];
 
+const TENS = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
 /** The same text with digits for words, so that "Twelve" and "12" are read alike. */
 export function inDigits(text: string): string {
-  const words = WORDS.map((word, n) => [word, String(n)] as const).filter(([word]) => word);
-  return [['twenty-one', '21'], ['hundred', '100'], ['thousand', '1000'], ...words].reduce(
-    (now, [word, digits]) => now.replace(new RegExp(`\\b${word}(?=s?\\b)`, 'gi'), digits),
+  const words = WORDS.map((word, n) => [word, n] as const).filter(([word]) => word);
+  const tens = TENS.map((word, n) => [word, 20 + 10 * n] as const);
+  // "Fifty-one" goes before "fifty", and "one" by itself is mostly not a number.
+  const both = tens.flatMap(([ten, n]) =>
+    [['one', 1] as const, ...words.slice(1, 9)].map(([one, more]) => [`${ten}-${one}`, n + more]),
+  );
+  return [...both, ...tens, ['hundred', 100], ['thousand', 1000], ...words].reduce<string>(
+    (now, [word, n]) => now.replace(new RegExp(`\\b${word}(?=s?\\b)`, 'gi'), String(n)),
     text,
   );
 }
@@ -534,4 +541,20 @@ export function rightPick(
     return names.toSorted((one, other) => worth(other) - worth(one))[0]!;
   }
   return null;
+}
+
+/** What the answers to a question about counts say about each of them, held against its edge. */
+export function wrongPicks(step: PickScript, { edges }: Measured): string[] {
+  const claims: readonly [RegExp, (edge: number) => boolean][] = [
+    [/the house is ahead/i, (edge) => edge < -0.5],
+    [/about a coin toss/i, (edge) => Math.abs(edge) < 0.5],
+    [/big when the count’s good/i, (edge) => edge > 0.5],
+  ];
+  return step.picks.flatMap(({ name, say }) => {
+    const [, at] = /^At ([+−]?\d+)$/.exec(name) ?? [];
+    if (!at) return [];
+    const claim = claims.find(([words]) => words.test(say));
+    if (!claim) return [`${name}: nobody can check "${say}"`];
+    return claim[1](edges.get(Number(at.replace('−', '-')))!) ? [] : [`${name}: "${say}" isn’t so`];
+  });
 }

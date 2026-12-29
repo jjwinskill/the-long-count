@@ -8,10 +8,10 @@ import { amountText } from '../../table/words.ts';
 import { BROKE, brokeScene } from './broke.ts';
 import { Player } from './testing/robot.ts';
 
-const LOAN = { stake: '$1,000', owed: '$3,456' };
+const LOAN = { stake: '$1,000', owed: '$3,456', shuffled: false };
 const played = Object.values(BROKE).flatMap((scenes) => scenes ?? []);
-const lines = (scene: string) => {
-  const { panels } = withLoan(SCENES.get(scene)!, LOAN);
+const lines = (scene: string, loan = LOAN) => {
+  const { panels } = withLoan(SCENES.get(scene)!, loan);
   return panels.flatMap(({ steps }) =>
     steps.flatMap((step) => ('replies' in step ? step.replies.flatMap(({ then }) => then) : step)),
   );
@@ -55,18 +55,23 @@ describe('a word with Earl', () => {
     }
   });
 
-  test('always says what he lends and what that comes to, and that the count still holds', () => {
+  test('always says what he lends and what that comes to, and what has become of the count', () => {
     expect(new Set(played).size).toBe(9);
+    const same = /the count hasn’t moved|same count/i;
+    const over = /so the count’s back to zero|the count is zero/i;
     for (const id of played) {
-      const said = lines(id)
-        .map(({ say }) => say)
-        .join(' ');
-      expect(said, id).toContain(LOAN.stake);
-      expect(said, id).toContain(LOAN.owed);
-      expect(said, id).not.toMatch(/[{}]/);
-      expect(said, id).toMatch(/count/);
-      // Nobody can know how a hand came out, or whether anything the player did was wrong.
-      expect(said, id).not.toMatch(/mistake|you should|you shouldn’t|grade/i);
+      for (const shuffled of [false, true]) {
+        const said = lines(id, { ...LOAN, shuffled })
+          .map(({ say }) => say)
+          .join(' ');
+        const which = `${id}, ${shuffled ? 'right after a shuffle' : 'in the middle of a deck'}`;
+        expect(said, which).toContain(LOAN.stake);
+        expect(said, which).toContain(LOAN.owed);
+        expect(said, which).not.toMatch(/[{}]/);
+        expect([same.test(said), over.test(said)], which).toEqual([!shuffled, shuffled]);
+        // He can't know how a hand came out, or whether the player's count was any good.
+        expect(said, which).not.toMatch(/mistake|you should|you shouldn’t|grade|your count/i);
+      }
     }
   });
 
@@ -120,6 +125,23 @@ describe('going broke in the middle of a level', () => {
       // The next time begins at its beginning.
       expect(story.at.bookmark).toBeNull();
     }
+  });
+
+  test('is known to be right after a shuffle when it is, and only then', () => {
+    const seen = { fresh: 0, not: 0 };
+    for (const { level } of MONEY_LEVELS) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const { sitting, story } = broke(level, seed);
+        const { table, count } = story.seat!.sitting;
+        // The burn card has gone, and no other.
+        const isFresh = table.next === 1;
+        expect(sitting!.isFreshDeck, `level ${level}, seed ${seed}`).toBe(isFresh);
+        if (isFresh) expect(count.running).toBe(0);
+        seen[isFresh ? 'fresh' : 'not'] += 1;
+      }
+    }
+    // Otherwise it would prove nothing.
+    expect(Math.min(seen.fresh, seen.not)).toBeGreaterThan(5);
   });
 
   test('is a loan each time, however often it happens and however often the page is closed', () => {

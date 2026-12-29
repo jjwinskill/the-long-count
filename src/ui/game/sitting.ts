@@ -635,6 +635,11 @@ export class Sitting {
     });
   }
 
+  /** The dealer has just shuffled, and not one card has come since. */
+  get isFreshDeck(): boolean {
+    return this.#count.seen.length === 0;
+  }
+
   /** More chips, for a player who has none left. */
   buyIn(): void {
     if (this.#step !== 'broke') return;
@@ -795,7 +800,7 @@ export class Sitting {
 
   #dealerSays(line: string): void {
     this.#chatter = line;
-    this.#announcer.add(`${this.#dealer!.name} says: “${line}”`);
+    this.#announcer.aside(`${this.#dealer!.name} says: “${line}”`);
   }
 
   /**
@@ -1007,6 +1012,8 @@ export class Sitting {
     const aided = question === 'decks left' ? 'no' : this.#aided(question, this.#asked);
     const extra = this.#leaving === 'walked' || this.#heat.resting;
     putAway(this.#help);
+    // Or it would be there again right after the verdict, and look like a word about that.
+    if (this.#dealer) this.#chatter = null;
     this.#check = { question, aided, extra, verdict: null };
     this.#step = 'check';
     // The last thing that was said has to go: it has the last cards in it, and maybe the count.

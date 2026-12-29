@@ -107,7 +107,7 @@ export default {
         },
         {
           voice: 'The radio',
-          say: 'Las Vegas hotels say they’ll limit splitting and doubling at blackjack. The trouble, they say, is too many winners.',
+          say: 'Las Vegas hotels say they’ll limit splitting and doubling at blackjack, and shuffle more often.',
         },
         { who: 'earl', say: 'Well? What do you make of that?' },
         {

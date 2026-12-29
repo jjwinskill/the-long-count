@@ -15,7 +15,7 @@ export interface Talk {
   again: string;
   /** While a hand is dealt, one at a time, in any order. Each is said once before any comes back. */
   lines: readonly string[];
-  /** While shuffling. */
+  /** Right after shuffling. */
   shuffling: readonly string[];
 }
 
@@ -26,11 +26,11 @@ const VIRGIL = {
   name: 'Virgil',
   again: 'Back already? Good. I hate a quiet table.',
   shuffling: [
-    'Don’t mind me. I hum when I do this.',
-    'This is all the exercise I get.',
+    'Don’t mind me. I hum when I do that.',
+    'That’s all the exercise I get.',
     'My wrists used to be better looking.',
-    'One second. They like it neat.',
-    'I could do this asleep. I have.',
+    'They like it neat here. You should see my kitchen.',
+    'I could do that asleep. I have.',
   ],
 };
 
@@ -49,10 +49,10 @@ export const TALK: Readonly<Partial<Record<number, Talk>>> = {
       'The band only knows slow ones. I’ve asked.',
       'My wash is out on the line. I can feel it raining.',
       'I’ve never seen the ocean. Is it loud? It looks loud.',
-      'Don’t eat the olives. That’s all I’ll say.',
+      'Don’t eat the olives. I’ve met the jar.',
       'I wanted to be a pilot. I don’t like heights, though.',
       'My cousin married a dentist. They smile a lot.',
-      'If the door squeaks, that’s just the door.',
+      'That door squeaks. I oiled it. Now it squeaks louder.',
       'I sing in church. They’ve asked me to do it quietly.',
       'You ever try to fold a road map? In a car? In the rain?',
       'The cook’s in a mood. Order the soup.',

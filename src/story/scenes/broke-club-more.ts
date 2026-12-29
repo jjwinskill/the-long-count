@@ -11,7 +11,9 @@ export default {
       people: [{ who: 'earl', pose: 'out', at: 42, facing: 'right' }],
       steps: [
         {
-          say: 'Earl already has {stake} in his hand. You owe him {owed} now. Your count still holds.',
+          say: 'Earl already has {stake} in his hand. You owe him {owed} now. The count hasn’t moved.',
+          shuffled:
+            'Earl already has {stake} in his hand. You owe him {owed} now. The deck’s been shuffled, so the count is zero.',
           about: 'earl',
         },
       ],

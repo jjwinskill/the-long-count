@@ -22,11 +22,12 @@ Every claim in a lesson points to [section 10 of counting-math.md](research/coun
 
 | Call | Why |
 |---|---|
-| Levels 3, 4 and 5 are on three Saturdays in a row: March 14, 21 and 28 | The story begins in the first week of March, and every table in town shut after the 28th. So there's a week between two levels in Hot Springs, and the page after a level says "a week of play" there and not "weeks". It pays the same |
+| Levels 3, 4 and 5 are on three Saturdays in a row: March 14, 21 and 28 | The story begins in the first week of March, and every table in town shut after the 28th. So there's a week between two levels in Hot Springs, and the page after a level says "a week of play" there and not "weeks". It pays the same, and it says that a week is mostly luck too: with the same bet every time, nobody wins that much by counting |
 | **After level 5 the money comes from Earl's coffee can.** The last night comes first, then four days, then that page, then Reno | Nobody could play for weeks after the town had shut. Earl has put some of it by every night, and it was never in the club, so nobody there could take it |
 | The last night never says that the player won. Dub has noticed how they bet: up a little, down a little, like a clock | It comes for everybody who passes, and somebody who passes may have lost. Betting by the count is what passing takes, so that's always true |
 | They leave the player every dollar, and Earl says so. "Dub likes to say it's an honest house" | Nobody should have to wonder where their money went |
 | Before level 4 the player counts down a whole deck and knows what the last card is | It's the design's "you last a whole deck", and it's real: a deck comes to zero, so the count says what's left |
+| The radio says what the hotels will do, and not why | "Too many winners" was in the first version, and no source has them saying it |
 | Whose idea it was to shut the casinos stays open. "Nobody can agree on whose idea it was" | The sources don't agree either |
 | Earl gives the five lessons at his own table, before going out. For the two about bets he has borrowed some chips | He says "I" and "my face-down card", and he doesn't deal at the club. The first two come before the scene at the club for the same reason |
 
@@ -44,8 +45,9 @@ Every claim in a lesson points to [section 10 of counting-math.md](research/coun
 
 | Call | Why |
 |---|---|
-| He says something in about six hands of ten, and while he shuffles. It stays until the next hand begins | Often enough to be in the way, and nobody has to hurry to read it |
-| Not a word about cards, bets, hands or the count, and never "nice" or "good" | Anything else could be taken for a hint |
+| He says something in about six hands of ten, and right after he shuffles. It stays until the next hand begins, or until the count is asked for | Often enough to be in the way, and nobody has to hurry to read it. If it came back after the verdict, it would look like a word about the answer |
+| Not a word about cards, bets, hands or the count, or about whether anything was right | It could be taken for a hint |
+| A screen reader says his line last, after the cards | Nobody should have to sit through a joke to hear what they were dealt |
 | No numbers on the first night, and more from level 4 on | Somebody who counts for the first time with real money has enough to do. After that it's practice for the stranger with the drink at level 7 |
 | He can't be switched off. **Worth a look** in session 12's settings | Counting while somebody talks is what these levels practice. The pit boss has a switch, so he could have one too |
 
@@ -54,6 +56,8 @@ Every claim in a lesson points to [section 10 of counting-math.md](research/coun
 | Call | Why |
 |---|---|
 | A scene the first time in a try, two lines the second time, one the third, and then those two in turn | It can happen a lot to somebody who bets everything. The long one is six presses, and it can be skipped |
+| Earl says that the count hasn't moved. If the dealer has just shuffled, he says that it's back to zero | To somebody who bets everything, that's one time in ten at least. Two reviewers found him telling the player to keep a count that was over |
+| For half a second after the scene, and for as long as somebody keeps pressing, the table does nothing | One tap too many bet the money that Earl had just lent |
 | Afterward the table says what was lent and what's owed, until the next hand | Whoever skips the scene has to know too |
 | In Reno, Earl is in the casino. In Las Vegas he's out on the street | He's been shut out of Las Vegas. The draft for level 6 has him in the casino in Reno, and session 15 has the last word on that |
 | No new field in what's saved | Where the player is in the scene fits into a place that nothing else uses at the table, so games from versions 1 and 2 need no upgrade |

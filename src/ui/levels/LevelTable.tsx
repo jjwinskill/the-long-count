@@ -84,7 +84,11 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
                     <BrokeScene
                       scene={scene}
                       place={level.place}
-                      loan={{ stake: amountText(stake), owed: amountText(owed) }}
+                      loan={{
+                        stake: amountText(stake),
+                        owed: amountText(owed),
+                        shuffled: sitting.isFreshDeck,
+                      }}
                       name={story.name}
                       from={story.at.bookmark}
                       onMove={(bookmark) => through.setPlace(0, bookmark)}

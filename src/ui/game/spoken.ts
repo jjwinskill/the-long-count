@@ -14,6 +14,7 @@ export class Announcer {
   readonly #player: number;
   readonly #money: Money;
   #parts: string[] = [];
+  #asides: string[] = [];
 
   /** `player` is the seat that's called "you". */
   constructor(player: number, money: Money = 'dollars') {
@@ -31,6 +32,11 @@ export class Announcer {
     this.#parts.push(said);
   }
 
+  /** Something that isn't about the game. It waits until everything that is has been said. */
+  aside(said: string): void {
+    this.#asides.push(said);
+  }
+
   /** Takes back something that hasn't been said yet, because it isn't true any more. */
   forget(said: readonly string[]): void {
     this.#parts = this.#parts.filter((part) => !said.includes(part));
@@ -38,8 +44,9 @@ export class Announcer {
 
   /** Everything since last time. */
   take(): string {
-    const said = this.#parts.join(' ');
+    const said = [...this.#parts, ...this.#asides].join(' ');
     this.#parts = [];
+    this.#asides = [];
     return said;
   }
 

@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
+import { hiLoValue } from '../../counting/hi-lo.ts';
+import { decksOf, type Rank } from '../../engine/card.ts';
 import { dollars } from '../../engine/money.ts';
 import { AIDS, type Aid } from '../../progress/aids.ts';
 import { findLevel } from '../../progress/levels.ts';
@@ -8,6 +10,7 @@ import { newStory } from '../../progress/story.ts';
 import { SCENES } from '../../story/scenes.ts';
 import { TALK } from '../game/dealer-words.ts';
 import { LESSONS } from '../lessons/lessons.ts';
+import { inDigits } from '../lessons/testing/numbers.ts';
 import { PARTS, partsFor, type Part } from './parts.ts';
 import type { Game } from './playthrough.ts';
 import { Memory, Player } from './testing/robot.ts';
@@ -21,6 +24,17 @@ const named = (parts: readonly Part[]) =>
   parts.map((part) =>
     'scene' in part ? `scene ${part.scene}` : 'lesson' in part ? `lesson ${part.lesson}` : 'screen',
   );
+
+/** The Sunday after the first full moon of spring, by the rule that every calendar is made with. */
+function easter(year: number): string {
+  const [golden, century, rest] = [year % 19, Math.floor(year / 100), year % 100];
+  const skipped = century - Math.floor(century / 4) - Math.floor((8 * century + 13) / 25);
+  const moon = (19 * golden + skipped + 15) % 30;
+  const full = moon - Math.floor((golden + 11 * moon) / 319);
+  const toSunday = (2 * (century % 4) + 2 * Math.floor(rest / 4) - (rest % 4) - full + 32) % 7;
+  const month = Math.floor((full + toSunday + 90) / 25);
+  return `${month}-${(full + toSunday + month + 19) % 32}`;
+}
 
 /** Everything that's said in a scene, with every reply. */
 const saidIn = (id: string) =>
@@ -61,6 +75,20 @@ describe('what comes before the levels at the club', () => {
     }
   });
 
+  test('has the last card right: a whole deck comes to zero, and so does the one that Earl holds', () => {
+    const deck = decksOf(1);
+    const said = inDigits(saidIn('the-whole-deck'));
+    const [, down] = /(\d+) down\./.exec(said)!;
+    const [, before, after] =
+      /at plus (\d+), and a whole deck comes to 0\. So the last card has to count minus (\d+)/.exec(
+        said,
+      )!;
+    const [, rank] = /(Jack|Queen|King|Ace) of clubs\./.exec(said)!;
+    expect([Number(down), Number(before)]).toEqual([deck.length - 1, Number(after)]);
+    expect(deck.reduce((sum, card) => sum + hiLoValue(card.rank), 0)).toBe(0);
+    expect(hiLoValue(rank![0] as Rank)).toBe(-Number(after));
+  });
+
   test('has its days in order, from the second Saturday in March to the first of April', () => {
     // March 14, 21 and 28 of 1964 were Saturdays, and so was the last night there really was.
     const days = [14, 21, 28].map((day) => new Date(Date.UTC(1964, 2, day)).getUTCDay());
@@ -72,6 +100,13 @@ describe('what comes before the levels at the club', () => {
     expect(meantimeAfter(4).title).toBe('A week of play');
     expect(saidIn('closing-time')).toMatch(/Saturday, March 28th.*after tonight/);
     expect(saidIn('last-night')).toContain('Four days later.');
+    // From the first of those Saturdays to the last.
+    expect(meantimeAfter(5).lines[0]).toContain('for two weeks');
+    // Easter was on the Sunday right after that night.
+    expect(easter(1964)).toBe('3-29');
+    expect(TALK[5]!.lines.filter((line) => /Easter/.test(line))).toEqual([
+      expect.stringMatching(/^Tomorrow’s Easter\./),
+    ]);
     // The calendar on the wall goes along.
     const places = ['the-whole-deck', 'closing-time', 'last-night'].map(
       (id) => SCENES.get(id)!.panels.at(-1)!.place,
@@ -124,9 +159,7 @@ describe('the last night', () => {
   });
 
   test('never says that anybody won or lost, because it can be either', () => {
-    const said = saidIn('last-night')
-      .replace('too many winners', '')
-      .replace('you lose your place', '');
+    const said = saidIn('last-night').replace('you lose your place', '');
     expect(said).not.toMatch(/\b(?:won|win|winning|winnings|lost|lose|losing|ahead|broke)\b/i);
     // What gives the player away is how they bet, and that's what the level takes.
     expect(said).toMatch(/Up a little, down a little/);

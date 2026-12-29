@@ -208,7 +208,7 @@ const WEEKS: Meantime = {
 };
 const A_WEEK: Meantime = {
   title: 'A week of play',
-  lines: ['One night is mostly luck. This is what a week of playing like that brings in.'],
+  lines: ['One night is mostly luck, and so is a week. Here’s what yours brought in.'],
   brings: (paid) => `The week after this brings you ${paid}.`,
 };
 const COFFEE_CAN: Meantime = {

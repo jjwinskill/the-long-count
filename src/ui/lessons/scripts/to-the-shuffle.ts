@@ -10,7 +10,7 @@ export default {
       say: 'Tonight you count right up to the shuffle. What’s the count so far?',
       ask: 'count',
       wrong: 'Three low cards, one high one. That’s three up and one down.',
-      then: 'Plus 2. Those cards are gone till I shuffle, so keep it.',
+      then: 'Plus 2. Those cards are gone till I shuffle, so keep the count.',
       source: ['the-running-count', 'why-low-cards-leaving-helps'],
     },
     {

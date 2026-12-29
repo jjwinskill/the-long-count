@@ -94,6 +94,29 @@ describe('a dealer who talks', () => {
     expect(some!.atShuffles).toEqual(others!.atShuffles);
   });
 
+  test('has nothing to say from a count check until the next hand or shuffle, so it’s no word about the answer', () => {
+    const { sitting, settle } = atTheClub({ checks: EVERY_HAND });
+    let before = 0;
+    for (let hand = 0; hand < 40; hand++) {
+      settle();
+      sitting.addChip(dollars(5));
+      sitting.deal();
+      for (let moves = 0; moves < 30 && !sitting.view.check; moves++) {
+        settle();
+        if (sitting.view.dealer!.says !== null) before += 1;
+        if (sitting.view.step === 'insurance') sitting.insure(false);
+        else if (sitting.view.step === 'play') sitting.play('stand');
+      }
+      expect(sitting.view.dealer!.says).toBeNull();
+      sitting.answer(0);
+      expect(sitting.view.dealer!.says).toBeNull();
+      sitting.carryOn();
+      // Unless it was a check before a shuffle, and that's the next thing that happens.
+      if (sitting.view.step === 'bet') expect(sitting.view.dealer!.says).toBeNull();
+    }
+    expect(before).toBeGreaterThan(20);
+  });
+
   test('never keeps anybody waiting: every card and every turn comes at the same moment', () => {
     const steps = (talks: boolean) => {
       const { sitting, stage } = atTheClub({}, 1, talks);
@@ -117,12 +140,15 @@ describe('a dealer who talks', () => {
     expect(talks.seen.length).toBeGreaterThan(200);
   });
 
-  test('is heard by somebody who can’t see it, once each time', () => {
+  test('is heard by somebody who can’t see it, once each time and after everything about the game', () => {
     const { inHands, heard, atShuffles, hello } = play(12);
     const said = [...new Set(heard)].join(' ');
     for (const line of new Set([hello, ...inHands, ...atShuffles.slice(1)])) {
       if (line) expect(said.split(`Virgil says: “${line}”`)).toHaveLength(2);
     }
+    const withHim = heard.filter((words) => words.includes('Virgil says'));
+    expect(withHim.length).toBeGreaterThan(10);
+    expect(withHim.filter((words) => !/Virgil says: “[^”]*”$/.test(words))).toEqual([]);
   });
 
   test('is quiet in front of a pit boss, and isn’t there at any other table', () => {
