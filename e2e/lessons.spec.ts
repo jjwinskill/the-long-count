@@ -181,10 +181,10 @@ test('passing the test goes to level 2, and failing it says what to work on', as
   );
   await expect(words(page)).toHaveText('9 out of 12. We’ll work on doubling and aces.');
   await expect(page.locator('.lesson-score li')).toHaveText([
-    'Hit or stand 3 of 3',
-    'Doubling 1 of 3',
-    'Aces 1 of 2',
-    'Splitting 3 of 3',
+    'Hit or stand 6 of 6',
+    'Doubling 0 of 2',
+    'Aces 0 of 1',
+    'Splitting 2 of 2',
     'Insurance 1 of 1',
   ]);
   await screenshot(page, info, 'skip-test-failed');

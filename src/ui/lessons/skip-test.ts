@@ -38,7 +38,8 @@ export interface TestHand extends Pick<Deal, 'hand' | 'dealer'> {
 
 /**
  * Every published chart has the same answer for each of these, wherever any two cards can be doubled,
- * and a test makes sure of it. Somebody who only knows "hit below 17" gets half of them.
+ * and a test makes sure of it. They're also right in Europe, where the dealer takes the second card
+ * later. Half of them are about hitting and standing, because that's most of the game.
  */
 export const HANDS: readonly TestHand[] = [
   {
@@ -48,9 +49,9 @@ export const HANDS: readonly TestHand[] = [
     right: 'stand',
     say: 'Here’s your first. What do you do?',
   },
-  { subject: 'doubling', hand: '6 5', dealer: '10 7', right: 'double', say: 'Mm-hm. Next.' },
-  { subject: 'splitting', hand: '8 8', dealer: '10 6', right: 'split', say: 'And this one?' },
-  { subject: 'hit-or-stand', hand: '10 6', dealer: '10 5', right: 'hit', say: 'Take your time.' },
+  { subject: 'doubling', hand: '6 5', dealer: '9 7', right: 'double', say: 'Mm-hm. Next.' },
+  { subject: 'hit-or-stand', hand: '10 6', dealer: '7 K', right: 'hit', say: 'Take your time.' },
+  { subject: 'splitting', hand: '8 8', dealer: '9 6', right: 'split', say: 'And this one?' },
   {
     subject: 'insurance',
     hand: '10 9',
@@ -59,29 +60,35 @@ export const HANDS: readonly TestHand[] = [
     say: 'I’ve got an ace. Insurance?',
   },
   {
-    subject: 'doubling',
-    hand: '6 4',
-    dealer: '10 8',
+    subject: 'hit-or-stand',
+    hand: '10 4',
+    dealer: '8 8',
     right: 'hit',
     say: 'Look at the cards, not at me.',
   },
   { subject: 'splitting', hand: '10 K', dealer: '6 9', right: 'stand', say: 'Halfway there.' },
   { subject: 'hit-or-stand', hand: '10 2', dealer: '3 J', right: 'hit', say: 'All right. Next.' },
   { subject: 'doubling', hand: '5 4', dealer: '4 10', right: 'double', say: 'Coffee’s cold.' },
-  { subject: 'aces', hand: 'A 7', dealer: '9 10', right: 'hit', say: 'Two more.' },
-  { subject: 'splitting', hand: '9 9', dealer: '7 J', right: 'stand', say: 'Almost done.' },
+  { subject: 'hit-or-stand', hand: '9 7', dealer: '5 10', right: 'stand', say: 'Two more.' },
+  { subject: 'hit-or-stand', hand: '10 5', dealer: '9 Q', right: 'hit', say: 'Almost done.' },
   { subject: 'aces', hand: 'A 4', dealer: '5 10', right: 'double', say: 'Last one.' },
 ];
 
 /** A little under the nine in ten that the level itself asks for, because twelve hands are few. */
 export const PASS_MARK = 10;
+/**
+ * And only this many wrong about hitting and standing. Many people never hit a 12 to 16, whatever the
+ * dealer shows. They could know everything else, and would still fail level 2.
+ */
+export const MOST_WRONG_TO_HIT = 1;
 
 export function rightIn(answers: readonly Answer[]): number {
   return answers.filter((answer, at) => answer === HANDS[at]!.right).length;
 }
 
 export function isPassed(answers: readonly Answer[]): boolean {
-  return rightIn(answers) >= PASS_MARK;
+  const [hitting] = scoresOf(answers);
+  return rightIn(answers) >= PASS_MARK && hitting!.of - hitting!.right <= MOST_WRONG_TO_HIT;
 }
 
 export function scoresOf(answers: readonly Answer[]): (Score & { subject: Subject })[] {
