@@ -817,8 +817,8 @@ Each break was made in a copy of the project, one at a time.
 
 ### `e2e/story.spec.ts` the title opens without waiting for the table, or fetching any of it
 
-- **Broke:** in `src/main.tsx`, imported the table's page at the top.
-- **Saw:** failed in both windows: PixiJS was among the scripts, where it wasn't expected.
+- **Broke:** two breaks, one at a time. In `src/main.tsx`, imported the table's page at the top. Then in `src/ui/levels/LevelsPage.tsx`, fetched the table together with the game.
+- **Saw:** both times failed in both windows: PixiJS was among the scripts, where it wasn't expected. The second time only at the plain address.
 
 ### `e2e/story.spec.ts` with reduce motion on, or asked for by the computer, nothing moves
 
@@ -2796,8 +2796,8 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `src/ui/lessons/lessons.test.ts` the check on lessons > reads what’s said, and wants a rule for whatever is done against some cards
 
-- **Broke:** two breaks, one at a time. In `src/ui/lessons/problems.ts`, didn’t understand “or higher”. Then didn’t mind an “only”.
-- **Saw:** first, 7, where 7 to an ace was expected. Then no problem with a sentence that says “only”.
+- **Broke:** three breaks, one at a time. In `src/ui/lessons/problems.ts`, didn’t understand “or higher”. Then didn’t mind an “only”. Then only compared the cards, and not the play.
+- **Saw:** first, 7, where 7 to an ace was expected. Then no problem with a sentence that says “only”. Then none with “Hit 9 against a 3 through 6.” either.
 
 ### `src/ui/lessons/lessons.test.ts` the check on lessons > wants one right pick, room for each, and cards to come only for a hand that holds
 
@@ -2821,8 +2821,8 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `src/ui/lessons/skip-test.test.ts` who passes > nobody with a habit that would fail them at level 2, however well they know the rest
 
-- **Broke:** two breaks, one at a time. In `src/ui/lessons/skip-test.ts`, asked for ten right and nothing else, as it was at first. Then let nobody slip once on when to hit.
-- **Saw:** first, somebody who never hits a 15 or 16 passed. Then nobody passed who had slipped once.
+- **Broke:** three breaks, one at a time. In `src/ui/lessons/skip-test.ts`, asked for ten right and nothing else, as it was at first. Then let nobody slip once on when to hit. Then asked about a ten only once.
+- **Saw:** first, somebody who never hits a 15 or 16 passed. Then nobody passed who had slipped once. Then somebody passed who won’t hit against a ten.
 
 ### `src/ui/lessons/skip-test.test.ts` who passes > everybody who knows the chart for some other game that’s played a lot
 
@@ -2881,8 +2881,8 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `e2e/lessons.spec.ts` a new player hears their own name, and goes from the scene to the test and the lessons
 
-- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, had Earl call everybody “You”. Then didn’t keep how far the lesson was.
-- **Saw:** first, failed in both windows: it read on to the replies, and “Quillon” never came. Then the first step of the lesson, where the second was expected.
+- **Broke:** three breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, had Earl call everybody “You”. Then didn’t keep how far the lesson was. Then gave the lessons before level 1 at the table of level 3.
+- **Saw:** first, failed in both windows: it read on to the replies, and “Quillon” never came. Then the first step of the lesson, where the second was expected. Then the bet was “$5”, where “2” was expected.
 
 ### `e2e/lessons.spec.ts` passing the test goes to level 2, and failing it says what to work on
 
@@ -2891,8 +2891,8 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `e2e/lessons.spec.ts` every lesson can be done to its end by thumb, or with the keyboard alone
 
-- **Broke:** two breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, forgot the keys for the plays. Then left out Double on the phone.
-- **Saw:** first, failed on desktop only: the lesson about aces stayed at its first question. Then failed in the phone window only: there was no button to double with.
+- **Broke:** three breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, forgot the keys for the plays. Then left out Double on the phone. Then didn’t know the plus on the keyboard.
+- **Saw:** first, failed on desktop only: the lesson about aces stayed at its first question. Then failed in the phone window only: there was no button to double with. Then on desktop, it waited for the next card.
 
 ### `e2e/lessons.spec.ts` there’s something to answer within 10 seconds of a lesson opening
 
@@ -2903,6 +2903,26 @@ The breaks are made one at a time, each in a copy of the project.
 
 - **Broke:** three breaks, one at a time. In `src/ui/lessons/Teaching.css`, let three buttons run out of the window on the narrowest phone, as they did at first. Then made the cards on the buttons too high for a desktop, as they were at first. Then made the words so wide that they covered a card.
 - **Saw:** first, “+1 is outside the window”, 568 wide, and only there. Then “A five is outside the window” on desktop. Then “the words are on top of something” in the phone window.
+
+### `e2e/lessons.spec.ts` every button says what it does, or why it can’t be pressed, and nothing before the cards are there
+
+- **Broke:** six breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, dealt slowly. Then didn’t listen to a tap on the table. Then said nothing about what a button does. Then told whoever tries the same button twice that they have, on top of what Earl says. Then in `src/ui/lessons/Teacher.tsx`, always drew Earl the same way. Then had him look away from the table.
+- **Saw:** first, failed in both windows: the table said “slow”. Then the buttons were still waiting for the cards. Then nothing, where “Take one more card.” was expected. Then failed in the phone window only: “You tried that one.” was there as well. Then the same drawing while the cards are on their way and after. Then the green shade of his cap was on the wrong side.
+
+### `e2e/lessons.spec.ts` the keyboard ends up on the way on, but never on a play that could be made by mistake
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, never put the keyboard on Next. Then in `src/ui/game/use-focus.ts`, put it on the first play when there are cards to play.
+- **Saw:** first, failed in both windows: the keyboard was nowhere. Then it was on Hit, where it should be on all of them together.
+
+### `e2e/lessons.spec.ts` answers that have been tried are off, and each has its own card or number
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, left a card on that had been tried. Then drew the same card on both buttons.
+- **Saw:** first, failed in both windows: it could still be pressed. Then one picture, where two were expected.
+
+### `e2e/lessons.spec.ts` with reduce motion on, no card flies across a lesson’s table
+
+- **Broke:** in `src/ui/lessons/TeachingTable.tsx`, didn’t tell the table.
+- **Saw:** failed in both windows: up to 14 pictures of a card on its way, where nothing should have changed.
 
 ### `e2e/lessons.spec.ts` a wrong answer says why, costs nothing, and the right one is still there
 
@@ -2916,8 +2936,13 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `e2e/lessons.spec.ts` a lesson holds still while the phone is upright, and goes on from there
 
-- **Broke:** two breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, listened to the keyboard behind the cover. Then didn’t ask anybody to turn their phone.
-- **Saw:** first, failed in both windows: the lesson had answered. Then nobody was asked to turn the phone.
+- **Broke:** three breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, listened to the keyboard behind the cover. Then didn’t ask anybody to turn their phone. Then left what’s behind the cover within reach.
+- **Saw:** first, failed in both windows: the lesson had answered. Then nobody was asked to turn the phone. Then the Tab key got to a button behind the cover.
+
+### `e2e/lessons.spec.ts` cards on their way to a lesson wait while the phone is upright
+
+- **Broke:** in `src/ui/lessons/TeachingTable.tsx`, dealt on behind the cover.
+- **Saw:** failed in both windows: all four cards had been dealt when the phone was turned back.
 
 ### `e2e/lessons.spec.ts` with reduce motion on, and with the sound off, a lesson is the same lesson
 
@@ -2933,6 +2958,11 @@ The breaks are made one at a time, each in a copy of the project.
 
 - **Broke:** two breaks, one at a time. In `src/table/table-look.ts`, gave the kitchen a casino’s table. Then played for chips on the oilcloth.
 - **Saw:** first, failed in both windows: the cloth was green. Then the bet was as red as a chip.
+
+### `e2e/lessons.spec.ts` the table is fetched while the first scene plays, and not before
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, only fetched the table once somebody needs it. Then in `src/main.tsx`, fetched it together with the title.
+- **Saw:** first, failed in both windows: it was never fetched. Then it was there before anybody had typed a name.
 
 ### `e2e/lessons.spec.ts` a lesson that can’t be fetched says so, and is there again once it can be
 
