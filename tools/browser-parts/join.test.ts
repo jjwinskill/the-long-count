@@ -6,16 +6,16 @@ import { problemsIn, runsIn, type Ran, type Report } from './join.ts';
  * A report with these tests in it, each in both windows, as Playwright nests them. All but the first
  * are in a group. The ID of a test is the one for the first window that's in this report.
  */
-function report(tests: readonly string[], status?: Ran['status'], windows = ['phone', 'desktop']) {
-  const spec = (test: string) => ({
-    id: `${test} in ${windows[0]!}`,
-    title: `test ${test}`,
+function report(ids: readonly string[], status?: Ran['status'], windows = ['phone', 'desktop']) {
+  const spec = (one: string) => ({
+    id: `${one} in ${windows[0]!}`,
+    title: `test ${one}`,
     tests: windows.map((projectName) => ({ projectName, ...(status && { status }) })),
   });
-  const specs = (are: (test: string) => boolean) => tests.filter(are).map(spec);
+  const specs = (are: (one: string) => boolean) => ids.filter(are).map(spec);
   const file = 'a.spec.ts';
-  const group = { title: 'a group', file, specs: specs((test) => test !== '1') };
-  const suites = [{ title: file, file, specs: specs((test) => test === '1'), suites: [group] }];
+  const group = { title: 'a group', file, specs: specs((one) => one !== '1') };
+  const suites = [{ title: file, file, specs: specs((one) => one === '1'), suites: [group] }];
   return { suites } as Report;
 }
 
