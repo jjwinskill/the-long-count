@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { dollars } from '../src/engine/money.ts';
 import { chanceOfGoingBroke } from '../src/progress/going-broke.ts';
+import type { Aid } from '../src/progress/aids.ts';
 import type { Place } from '../src/progress/levels.ts';
 import { SaveSlot, UPGRADES } from '../src/progress/save.ts';
 import { levelOf } from '../src/progress/story.ts';
@@ -46,6 +47,22 @@ async function openSaved(page: Page, saved: string, address: string): Promise<st
     { saved, places: [GAME, TRIAL] },
   );
   return open(page, address);
+}
+
+/** Carries on with somebody's game, but for these changes to it. It can be done again on the same page. */
+async function openChanged(page: Page, player: Player, change: Partial<Game>): Promise<Game> {
+  const memory = new Memory();
+  const story = Object.assign(structuredClone(player.story) as Game, change);
+  new SaveSlot<Game>(memory, 'game', 'test').take(story);
+  await page.goto('about:blank');
+  await page.addInitScript(
+    ([key, saved]) => localStorage.setItem(key!, saved!),
+    [GAME, memory.getItem(GAME)!],
+  );
+  await page.goto('?story&motion=reduced');
+  await press(page, button(page, 'Carry on, Sam'));
+  await expect(page.locator('.screen')).toBeVisible();
+  return story;
 }
 
 /** A game played by a robot from this level on, up to some moment. */
@@ -118,18 +135,9 @@ test('a report card with help that was asked for never says that nothing went wr
 test('every page has this player’s own numbers on it, and not some other ones', async ({
   page,
 }) => {
-  /** The same game, but for these. Every amount is another one, so that none can stand in for another. */
+  // Every amount is another one, so that none can stand in for another.
   const opened = async (place: Place, player: Player, change: Partial<Game>) => {
-    const memory = new Memory();
-    const story = Object.assign(structuredClone(player.story) as Game, change);
-    new SaveSlot<Game>(memory, 'game', 'test').take(story);
-    await page.goto('about:blank');
-    await page.addInitScript(
-      ([key, saved]) => localStorage.setItem(key!, saved!),
-      [GAME, memory.getItem(GAME)!],
-    );
-    await page.goto('?story&motion=reduced');
-    await press(page, button(page, 'Carry on, Sam'));
+    const story = await openChanged(page, player, change);
     await expect(page.locator('.screen')).toHaveAttribute('data-place', place);
     await expect(page.locator('.screen')).toHaveClass(/screen-still/);
     return story;
@@ -289,23 +297,42 @@ test('a report card has a sign in front of everything it judges, and not only a 
   expect(await signs('.skill-lines li')).toEqual(['✓', '✕', '✓', '✓']);
 });
 
-test('a report card says that the first hands don’t count, only where they came with help', async ({
+test('a report card says which lines leave out the hands with help, and nothing when none does', async ({
   page,
 }) => {
-  const note = page.getByText('The first 20 hands don’t count here');
-  // At level 8 the play advice is there at first. At level 7 nothing is, unless the player asks.
-  for (const [level, times] of [
-    [8, 1],
-    [7, 0],
-  ] as const) {
-    const player = playedTo({}, level, (one) => one.playTo('report card'));
-    await page.addInitScript(({ key, saved }) => localStorage.setItem(key, saved), {
-      key: TRIAL,
-      saved: player.memory.getItem(GAME)!,
-    });
-    await page.goto(`?story=${level}&motion=reduced`);
+  if (isPhone(page)) await page.setViewportSize({ width: 667, height: 375 });
+  const cards = new Map(
+    [7, 8, 9].map((level) => [level, playedTo({}, level, (one) => one.playTo('report card'))]),
+  );
+  const said: [level: number, broughtBack: Aid[], names: string | null][] = [
+    // At level 8 the play advice is there at first. At the other two nothing is, until it comes back.
+    [8, [], 'the plays'],
+    [7, [], null],
+    [9, [], null],
+    // What the running count helps with has no line of its own.
+    [9, ['running count'], null],
+    [8, ['running count'], 'the plays'],
+    // The lines for the decks left never leave anything out, even with the true count there.
+    [7, ['true count'], 'the true counts'],
+    [
+      9,
+      ['true count', 'bet advice', 'play advice'],
+      'the true counts, raising your bet and the plays',
+    ],
+  ];
+  for (const [level, broughtBack, names] of said) {
+    await openChanged(page, cards.get(level)!, { broughtBack });
     await expect(page.locator('.skill-lines li')).toHaveCount(4);
-    await expect(note).toHaveCount(times);
+    const note = page.locator('.fine-print');
+    if (names === null) {
+      await expect(note).toHaveCount(0);
+      continue;
+    }
+    await expect(note).toHaveText(
+      `The first 20 hands don’t count for ${names}, because help was on the table.`,
+    );
+    const cutOff = await note.evaluate((line) => line.scrollWidth > line.clientWidth);
+    expect([level, broughtBack, cutOff]).toEqual([level, broughtBack, false]);
   }
 });
 
@@ -383,12 +410,17 @@ test('closing the page is no way out of a count check, or of a wrong answer', as
   await expect(page.getByRole('list', { name: 'The cards again' })).toBeVisible();
 });
 
-test('walking away from a level asks for the count first, and the next table knows about it', async ({
+test('walking away from a level asks for the count first, and only loses the shoe that’s left', async ({
   page,
 }) => {
   const player = playedTo({}, 7, (one) =>
-    one.playUntil(() => one.story.card.hands === 3 && one.isAt('bet')),
+    // Three hands into a shoe that isn't the first.
+    one.playUntil(() => {
+      const { hands, shoe } = one.story.card;
+      return shoe.hands === 3 && hands > 3 && one.isAt('bet');
+    }),
   );
+  const { hands } = player.story.card;
   await openAt(page, player, '?story=7&pace=full');
   const has = await cash(page).innerText();
   await press(page, button(page, /^Walk away/));
@@ -398,12 +430,14 @@ test('walking away from a level asks for the count first, and the next table kno
   await expect(page.getByRole('region', { name: 'You walk away' })).toBeVisible();
   // It's still over after closing the page.
   await page.reload();
-  await expect(page.locator('.leaving')).toContainText('Your grades come along');
+  await expect(page.locator('.leaving')).toContainText(
+    'Your grades come along, but for the last 3 hands: from a shoe you leave, only mistakes count.',
+  );
   await goOn(page, 'Another table');
   await expect(cash(page)).toHaveText(has);
-  // The level goes on, with the hands that were played.
+  // The level goes on, with the shoes that were played to the end.
   await press(page, button(page, 'Settings'));
-  await expect(page.getByRole('dialog')).toContainText('3 hands of at least 60');
+  await expect(page.getByRole('dialog')).toContainText(`${hands - 3} hands of at least 60`);
 });
 
 test('a passed level shows its grades, pays, and leads to the next one', async ({ page }, info) => {
