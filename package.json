@@ -54,6 +54,7 @@
     "check:break-log": "node tools/break-log/cli.ts",
     "check:sound-credits": "node tools/sound-credits/cli.ts",
     "e2e": "playwright test",
+    "e2e:join": "node tools/browser-parts/cli.ts",
     "prove": "node tools/prove/cli.ts",
     "prove:all": "node tools/prove/cli.ts --all",
     "simulate": "node tools/simulator/cli.ts"

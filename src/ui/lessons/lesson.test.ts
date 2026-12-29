@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { findLevel } from '../../progress/levels.ts';
-import { LESSONS, tableFor } from './lessons.ts';
+import { LESSONS } from './lessons.ts';
+import { tableFor } from './table-for.ts';
 import type { LessonScript } from './script.ts';
 import { TRIED } from './teaching.ts';
 import { Student } from './testing/student.ts';

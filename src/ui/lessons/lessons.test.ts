@@ -127,7 +127,7 @@ const MEASURED: Measured = {
 /** The hand to try on each rule card is read like any lesson, at the first level in its town. */
 const RULE_CARDS = Object.entries(RULE_HANDS).map(([place, script]) => {
   const { level } = LEVELS.find((one) => one.place === place)!;
-  return { name: `the hand on the rule card (${place})`, script: script!, level };
+  return { name: `the hand on the rule card (${place})`, script: script, level };
 });
 
 describe('the hand on a rule card', () => {

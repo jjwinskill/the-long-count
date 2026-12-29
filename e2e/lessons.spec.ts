@@ -1,13 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
-import { readdirSync } from 'node:fs';
-import type { Rank } from '../src/engine/card.ts';
-import { hiLoValue } from '../src/counting/hi-lo.ts';
 import { bestPlay } from '../src/counting/strategy.ts';
 import { HANDS, type Answer } from '../src/ui/lessons/skip-test.ts';
-import type { LessonScript, StepScript } from '../src/ui/lessons/script.ts';
+import type { StepScript } from '../src/ui/lessons/script.ts';
 import type { Game } from '../src/ui/levels/playthrough.ts';
 import { Player } from '../src/ui/levels/testing/robot.ts';
 import { button, cards, hurry, isPhone, press, watchForProblems } from './at-a-table.ts';
+import {
+  give,
+  LESSONS,
+  moves,
+  PLAY_NAMES,
+  ready,
+  through,
+  title,
+  toAnswer,
+  words,
+} from './in-a-lesson.ts';
 import { screenshot } from './screenshot.ts';
 
 // What happens matters here, and not how sharp it looks.
@@ -23,21 +31,6 @@ const DESKTOPS = [
   { width: 1024, height: 768 },
 ];
 
-/** Every lesson there is, in no order that matters. */
-const LESSONS = new Map<string, LessonScript>();
-for (const file of readdirSync('src/ui/lessons/scripts').sort()) {
-  const { default: script } = (await import(`../src/ui/lessons/scripts/${file}`)) as {
-    default: LessonScript;
-  };
-  LESSONS.set(file.replace(/\.ts$/, ''), script);
-}
-
-const words = (page: Page) => page.locator('.lesson-says');
-const title = (page: Page) => page.getByRole('heading', { level: 1 });
-const moves = (page: Page) => page.getByRole('group', { name: 'Your move' });
-/** The buttons that can be pressed now. */
-const ready = (page: Page) => moves(page).locator('button[aria-disabled="false"]');
-
 async function open(page: Page, address: string, faster = 5): Promise<string[]> {
   if (faster > 1) await page.addInitScript(hurry, faster);
   const problems = watchForProblems(page);
@@ -45,63 +38,11 @@ async function open(page: Page, address: string, faster = 5): Promise<string[]> 
   return problems;
 }
 
-/** A finger on a button, or the key that's written on it. Never the mouse. */
-async function give(page: Page, name: string): Promise<void> {
-  const one = button(page, name);
-  await expect(one).toHaveAttribute('aria-disabled', 'false');
-  if (isPhone(page)) {
-    // A quick second tap in the same place isn't taken for the button that has come there since.
-    await page.waitForTimeout(220);
-    await one.tap();
-    return;
-  }
-  const key = await one.getAttribute('aria-keyshortcuts');
-  await page.keyboard.press(key === '⏎' ? 'Enter' : key!.replace('−', '-'));
-}
-
 /** A press right after a page has turned up doesn't count, on purpose. */
 async function sitDownSoon(page: Page): Promise<void> {
   await expect(button(page, 'Sit down')).toBeVisible();
   await page.waitForTimeout(150);
   await press(page, button(page, 'Sit down'));
-}
-
-const PLAY_NAMES = { hit: 'Hit', stand: 'Stand', double: 'Double', split: 'Split' } as const;
-
-/** Goes through one step the way somebody would who gets everything right, up to the next one. */
-async function through(page: Page, step: StepScript, isLast = false): Promise<void> {
-  await expect(words(page)).toHaveText(step.say);
-  switch (step.ask) {
-    case 'play':
-      await give(
-        page,
-        step.right === 'no insurance' ? 'No insurance' : PLAY_NAMES[step.right as 'hit'],
-      );
-      await expect(words(page)).toHaveText(step.then);
-      break;
-    case 'pick': {
-      const right = step.all ? step.picks : step.picks.filter((pick) => pick.right);
-      for (const { name, say } of right) {
-        await give(page, name);
-        await expect(words(page)).toContainText(say);
-      }
-      break;
-    }
-    case 'each card': {
-      const { hand, dealer, next = '' } = step.deal!;
-      const [one, two] = hand.split(' ');
-      const [shows, faceDown] = dealer.split(' ');
-      const seen = [one, shows, two, faceDown, ...next.split(' ').filter(Boolean)] as Rank[];
-      for (const rank of seen) {
-        const value = hiLoValue(rank);
-        await give(page, value > 0 ? '+1' : value < 0 ? '−1' : '0');
-      }
-      await expect(words(page)).toHaveText(step.then);
-      break;
-    }
-    case undefined:
-  }
-  await give(page, isLast ? 'Got it' : 'Next');
 }
 
 test('the plain address is the game, and the table to try things at has one of its own', async ({
@@ -145,10 +86,10 @@ test('a new player hears their own name, and goes from the scene to the test and
   await give(page, 'Teach me');
   await expect(title(page)).toHaveText('Hit or stand');
   await expect(button(page, 'Skip this lesson')).toHaveCount(0);
-  const [first, second] = LESSONS.get('hit-or-stand')!.steps as [StepScript, StepScript];
+  const [, second] = LESSONS.get('hit-or-stand')!.steps as [StepScript, StepScript];
   // At the level's own table, which is for matchsticks. For money it would say $2.
   await expect(cards(page).filter({ hasText: /^Seat 3/ })).toHaveText(/; bet 2$/);
-  await through(page, first);
+  await through(page, LESSONS.get('hit-or-stand')!, 0);
   await expect(words(page)).toHaveText(second.say);
 
   // Closing the page in the middle of it comes back to the same place, with the same cards.
@@ -211,9 +152,9 @@ test('passing the test goes to level 2, and failing it says what to work on', as
   await give(page, 'Show me');
   // Only the two lessons that it takes, and then the table.
   for (const name of ['doubling', 'aces']) {
-    const { title: called, steps } = LESSONS.get(name)!;
-    await expect(title(page)).toHaveText(called);
-    for (const [at, step] of steps.entries()) await through(page, step, at === steps.length - 1);
+    const script = LESSONS.get(name)!;
+    await expect(title(page)).toHaveText(script.title);
+    for (const at of script.steps.keys()) await through(page, script, at);
   }
   await expect(page.locator('.screen-title')).toContainText('Level 1');
 
@@ -243,7 +184,8 @@ test('every lesson can be done to its end by thumb, or with the keyboard alone',
   test.slow();
   const problems = await open(page, '?lesson');
   await expect(page.getByRole('listitem')).toHaveCount(LESSONS.size + 1);
-  for (const [name, { title: called, steps }] of LESSONS) {
+  for (const [name, script] of LESSONS) {
+    const { title: called, steps } = script;
     await page.goto(`?lesson=${name}`);
     await expect(title(page)).toHaveText(called);
     for (const [at, step] of steps.entries()) {
@@ -251,10 +193,10 @@ test('every lesson can be done to its end by thumb, or with the keyboard alone',
         { why: 'Why', show: 'How', try: 'Try it' }[step.part!],
       );
       if (at === 0) {
-        await expect(ready(page).first()).toBeVisible();
+        await expect(toAnswer(page).first()).toBeVisible();
         await screenshot(page, info, `lesson-${name}`);
       }
-      await through(page, step, at === steps.length - 1);
+      await through(page, script, at);
     }
     // By itself, a lesson starts over when it's done.
     await expect(words(page)).toHaveText(steps[0]!.say);
@@ -269,12 +211,14 @@ test('there’s something to answer within 10 seconds of a lesson opening', asyn
     await open(page, `?lesson=${name}`, 1);
     await expect(words(page)).toHaveText(steps[0]!.say);
     const opened = Date.now();
-    await expect(ready(page).first()).toBeVisible();
+    await expect(toAnswer(page).first()).toBeVisible();
     const cardsTook = Date.now() - opened;
     // A slow reader, at 200 words a minute.
     const reading = steps[0]!.say.split(' ').length * 300;
     expect([name, Math.max(cardsTook, reading) < 10_000]).toEqual([name, true]);
-    expect(await ready(page).count()).toBeGreaterThan(1);
+    // Buttons to choose from, or a box that takes any number.
+    const isBox = (await page.getByRole('textbox').count()) > 0;
+    expect(isBox || (await ready(page).count()) > 1).toBe(true);
   }
 });
 
@@ -290,7 +234,7 @@ test('in every step of every lesson the words fit, and nothing is on top of the 
       await expect(words(page)).toHaveText(steps[at]!.say);
       // The longest thing that's ever said in this step.
       const said = JSON.stringify(steps[at]).match(
-        /"(?:say|then|wrong|plus|zero|minus)":"(.*?)"/g,
+        /"(?:say|then|wrong|plus|zero|minus|low|high)":"(.*?)"/g,
       )!;
       const longest = said
         .map((one) => one.replace(/^".*?":"|"$/g, ''))
@@ -611,8 +555,8 @@ test('with reduce motion on, and with the sound off, a lesson is the same lesson
     await page.keyboard.press('q');
     await expect(button(page, 'Mute the sound')).toBeVisible();
   }
-  const { steps } = LESSONS.get('low-cards')!;
-  for (const [at, step] of steps.entries()) await through(page, step, at === steps.length - 1);
+  const script = LESSONS.get('low-cards')!;
+  for (const at of script.steps.keys()) await through(page, script, at);
 });
 
 test('holding a key down never goes past something that hasn’t been read', async ({ page }) => {
@@ -816,6 +760,7 @@ for (const { level, passes, ...how } of ENDINGS) {
       await expect(title(page)).toHaveText(LESSONS.get(first)!.title);
       await expect(button(page, 'Skip this lesson')).toBeVisible();
     } else if (level === 1) await expect(page.locator('.scene-line')).toBeVisible();
-    else await expect(page.locator('.screen-title')).toContainText('Level 3');
+    // One more thing at Earl's, and then the first night out.
+    else await expect(title(page)).toHaveText(LESSONS.get('two-at-a-time')!.title);
   });
 }

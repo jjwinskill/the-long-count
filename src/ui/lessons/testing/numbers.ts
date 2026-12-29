@@ -109,7 +109,7 @@ const READINGS: readonly [words: string, check: Check][] = [
     `you had ${SIGNED}`,
     ([, sign, n], { now }) => now.had === count(sign!, n!) && now.had !== now.running,
   ],
-  [`the ${N} cards that came after`, ([, n], { now }) => now.since === +n!],
+  [`the ${N} cards you’ve seen since`, ([, n], { now }) => now.since === +n!],
   [`what those ${N} count`, ([, n], { now }) => now.all.length === +n!],
   [
     '(\\d+|one) low cards?, (\\d+|one) (?:high ones?|10)',
@@ -117,6 +117,22 @@ const READINGS: readonly [words: string, check: Check][] = [
       const many = (word: string) => (word === 'one' ? 1 : +word);
       return values(now.all, 1) === many(low!) && values(now.all, -1) === many(high!);
     },
+  ],
+  [
+    `that’s ${N} up and (\\d+|one) down`,
+    ([, up, down], { now }) =>
+      values(now.all, 1) === +up! && values(now.all, -1) === (down === 'one' ? 1 : +down!),
+  ],
+  [
+    `the ${N} and the (king|queen|jack|ace) cancel, and the other ${N} make ${SIGNED}`,
+    ([, low, high, others, sign, n], { now }) =>
+      has(now.all, low!) &&
+      has(now.all, rankOf(high!)) &&
+      hiLoValue(low as Rank) + hiLoValue(rankOf(high!)) === 0 &&
+      yours(now).every(({ rank }) => rank !== low) &&
+      now.mine.every(({ rank }) => rank !== low) &&
+      now.all.length - 2 === +others! &&
+      now.running === count(sign!, n!),
   ],
   ['the rest are 0', (_, { now }) => values(now.all, 0) > 1],
   [
@@ -134,13 +150,13 @@ const READINGS: readonly [words: string, check: Check][] = [
   ],
   // What a count is worth, and what to bet
   [
-    `at ${SIGNED}, every \\$${N} you bet wins about \\$${N} on average. At ${SIGNED}, you lose that`,
-    ([, sign, high, bet, wins, down, low], _, { edges }) => {
+    `at ${SIGNED}, every \\$${N} you bet wins about \\$${N} on average. At ${SIGNED}, it loses about \\$${N}`,
+    ([, sign, high, bet, wins, down, low, loses], _, { edges }) => {
       const isAbout = (at: number, won: number) => Math.abs(edges.get(at)! - won) < 0.25;
       return (
         +bet! === 100 &&
         isAbout(count(sign!, high!), +wins!) &&
-        isAbout(count(down!, low!), -+wins!)
+        isAbout(count(down!, low!), -+loses!)
       );
     },
   ],
@@ -178,11 +194,16 @@ const READINGS: readonly [words: string, check: Check][] = [
       topBet(said) === dollars(+most!) && said.now.count === count(sign!, n!),
   ],
   [
-    `a 100 hands of this win about \\$${N}, and \\$${N} every time wins nothing`,
-    ([, won, bet], { level }, { byTheTable, flat }) => {
-      const inDollars = level.smallestBet / dollars(1);
-      const isNothing = Math.abs(flat * inDollars) < 0.5;
-      return Math.round(byTheTable * inDollars) === +won! && inDollars === +bet! && isNothing;
+    `with \\$${N} to \\$${N}, and ${N} hands win about \\$${N}. The same bet every time wins nothing`,
+    ([, least, most, hands, won], said, { byTheTable, flat }) => {
+      const inDollars = said.level.smallestBet / dollars(1);
+      return (
+        inDollars === +least! &&
+        topBet(said) === dollars(+most!) &&
+        +hands! === 100 &&
+        Math.round(byTheTable * inDollars) === +won! &&
+        Math.abs(flat * inDollars) < 0.5
+      );
     },
   ],
   [

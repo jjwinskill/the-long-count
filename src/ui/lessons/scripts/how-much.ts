@@ -44,8 +44,8 @@ export default {
       count: 6,
       low: 'Plus 3 or higher gets your biggest bet, and 6 is higher.',
       high: 'Twenty’s the most, even at plus 6. One bad hand shouldn’t break you.',
-      then: 'Twenty. A hundred hands of this win about $6, and $5 every time wins nothing.',
-      source: ['the-bets-at-level-5', 'what-a-count-is-worth'],
+      then: 'Twenty. That’s as high as it goes.',
+      source: 'the-bets-at-level-5',
     },
   ],
 } satisfies LessonScript;

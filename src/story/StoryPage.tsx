@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { readAddress, writeAddress, type Address } from './address.ts';
 import { Gallery, OnePlace } from './Gallery.tsx';
 import { nameProblem, tidyName } from './name.ts';
@@ -30,7 +30,11 @@ export function StoryPage({ onPlace }: { onPlace?: (place: string | null) => voi
     return () => window.removeEventListener('popstate', back);
   }, []);
 
-  const scene = SCENES.get(screen);
+  // Once for each, or every line would begin another scene.
+  const scene = useMemo(() => {
+    const asked = SCENES.get(screen);
+    return asked && withLoan(asked, SOME_LOAN);
+  }, [screen]);
   const from = address.at ? { scene: screen, ...address.at } : kept[screen];
   const place = scene
     ? look(scene, resume(scene, kept[screen] ?? from)).panel.place
@@ -70,7 +74,7 @@ export function StoryPage({ onPlace }: { onPlace?: (place: string | null) => voi
     return (
       <ScenePlayer
         key={screen}
-        scene={withLoan(scene, SOME_LOAN)}
+        scene={scene}
         name={name}
         reduceMotion={reduceMotion}
         from={from}

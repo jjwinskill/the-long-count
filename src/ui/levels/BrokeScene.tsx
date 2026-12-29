@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { Place } from '../../progress/levels.ts';
 import { withLoan, type Loan } from '../../story/loans.ts';
 import { look, resume } from '../../story/reader.ts';
@@ -28,7 +28,8 @@ export function BrokeScene({
   onDone: () => void;
   reduceMotion: boolean | null;
 }) {
-  const scene = withLoan(SCENES.get(id)!, loan);
+  // Once. A new copy with every line would be another scene to the player of it.
+  const [scene] = useState(() => withLoan(SCENES.get(id)!, loan));
   // The room behind the table comes back with it.
   useEffect(() => () => sound.goTo(place), [place]);
   return (

@@ -25,11 +25,16 @@ jobs:
       - run: npm ci
       - run: npm run check
 
-  e2e:
-    name: Browser tests, phone and desktop
+  # Several computers share these too. One alone took 13 minutes, and every session adds a few.
+  e2e-part:
+    name: Browser tests, part ${{ matrix.part }}
     runs-on: ubuntu-latest
-    # They take 7 to 11 minutes, by how fast a computer they get, and every session adds a few.
-    timeout-minutes: 30
+    # If one comes near this, add another part to the list.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -38,16 +43,44 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install chromium --only-shell
-      - run: npm run e2e
+      - run: npm run e2e -- --shard=${{ matrix.part }}/${{ strategy.job-total }} --add-reporter=json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: reports/e2e-parts/part-${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: e2e-part-${{ matrix.part }}
+          path: reports/e2e-parts
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.part }}
           path: |
             reports/screenshots
             test-results
           if-no-files-found: ignore
           retention-days: 14
+
+  # No part can tell whether another one left something out. This compares them with the whole list.
+  e2e:
+    name: Browser tests, phone and desktop
+    needs: e2e-part
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: e2e-part-*
+          merge-multiple: true
+          path: reports/e2e-parts
+      - run: npm run e2e:join
 
   # Several computers share this work, because one alone took 23 minutes.
   prove-part:

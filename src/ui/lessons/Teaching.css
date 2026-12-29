@@ -159,8 +159,9 @@
 }
 
 .around-phone .lesson-count > .key {
+  flex: none;
   width: 9.5em;
-  min-height: 2.6em;
+  min-height: max(2.6em, 44px);
 }
 
 .lesson-count form {

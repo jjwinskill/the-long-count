@@ -246,7 +246,7 @@ describe('a game from before there was a club', () => {
         const player = new Player({}, level, 20 + level);
         get(player);
         for (const version of [1, 2] as const) {
-          const text = asSavedBy(version, player.story as Game);
+          const text = asSavedBy(version, player.story);
           expect(text.split(' ')[1]).toBe(String(version));
           const later = new Player({}, 1, 1);
           later.load(text);
@@ -274,7 +274,7 @@ describe('a game from before there was a club', () => {
     // What's left there from the parts before the table.
     Object.assign(player.story, { at: { part: 0, bookmark: null } });
     const later = new Player({}, 1, 1);
-    later.load(asSavedBy(1, player.story as Game));
+    later.load(asSavedBy(1, player.story));
     expect(later.sitBack().step).toBe('broke');
     later.playUntil(() => later.isAt('bet'));
     expect(later.story.lent).toBe(dollars(200));

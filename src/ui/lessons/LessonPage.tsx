@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { levelOf } from '../../progress/story.ts';
 import type { PartProps } from '../levels/parts.ts';
 import { Lesson } from './lesson.ts';
-import { LESSONS, tableFor } from './lessons.ts';
+import { LESSONS } from './lessons.ts';
+import { tableFor } from './table-for.ts';
 import { SkipTest } from './skip-test.ts';
 import { TeachingTable } from './TeachingTable.tsx';
 

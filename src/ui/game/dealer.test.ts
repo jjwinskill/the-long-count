@@ -11,13 +11,13 @@ import type { SittingOptions } from './sitting.ts';
 const VIRGIL = TALK[4]!;
 
 /** A seat at the club, with a dealer who talks unless it's said otherwise. */
-const atTheClub = (change: Partial<SittingOptions> = {}, seed = 1) =>
+const atTheClub = (change: Partial<SittingOptions> = {}, seed = 1, talks = true) =>
   dealt('', {
     rules: HOT_SPRINGS,
     smallestBet: dollars(5),
     cash: dollars(5_000),
     others: 2,
-    dealer: VIRGIL,
+    ...(talks && { dealer: VIRGIL }),
     chatter: seededRandom(seed),
     shuffle: seededShoes(seed),
     ...change,
@@ -95,8 +95,8 @@ describe('a dealer who talks', () => {
   });
 
   test('never keeps anybody waiting: every card and every turn comes at the same moment', () => {
-    const steps = (change: Partial<SittingOptions>) => {
-      const { sitting, stage } = atTheClub(change);
+    const steps = (talks: boolean) => {
+      const { sitting, stage } = atTheClub({}, 1, talks);
       stage.playback.advance(60_000);
       const seen: string[] = [];
       for (let hand = 0; hand < 6; hand++) {
@@ -112,8 +112,7 @@ describe('a dealer who talks', () => {
       }
       return { seen, given: stage.given };
     };
-    const { dealer: _, ...quiet } = { dealer: VIRGIL };
-    const [talks, silent] = [steps({}), steps({ ...quiet, dealer: undefined as never })];
+    const [talks, silent] = [steps(true), steps(false)];
     expect(talks).toEqual(silent);
     expect(talks.seen.length).toBeGreaterThan(200);
   });
