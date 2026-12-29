@@ -1,4 +1,5 @@
 import { CARD_HEIGHT } from '../layout.ts';
+import type { TableLook } from '../table-look.ts';
 import { blank, glow } from './canvas.ts';
 
 /** How much bigger a shadow's picture is than the thing that casts it. */
@@ -34,14 +35,21 @@ export function drawChipShadow(): HTMLCanvasElement {
   return picture;
 }
 
-/** A pool of light, laid over the felt behind the hand that has to decide. */
-export function drawPool(): HTMLCanvasElement {
+/** Light takes the color of the cloth it falls on. */
+const POOLS: Readonly<Record<TableLook, readonly [string, string, string]>> = {
+  casino: ['rgba(96, 150, 96, 0.8)', 'rgba(80, 130, 82, 0.42)', 'rgba(60, 100, 64, 0)'],
+  kitchen: ['rgba(196, 128, 62, 0.8)', 'rgba(160, 92, 44, 0.42)', 'rgba(120, 60, 28, 0)'],
+};
+
+/** A pool of light, laid over the cloth behind the hand that has to decide. */
+export function drawPool(look: TableLook): HTMLCanvasElement {
+  const [middle, between, edge] = POOLS[look];
   const size = 160;
   const { picture, pen } = blank(size, size);
   pen.fillStyle = glow(pen, size / 2, size / 2, size / 2, [
-    [0, 'rgba(96, 150, 96, 0.8)'],
-    [0.5, 'rgba(80, 130, 82, 0.42)'],
-    [1, 'rgba(60, 100, 64, 0)'],
+    [0, middle],
+    [0.5, between],
+    [1, edge],
   ]);
   pen.fillRect(0, 0, size, size);
   return picture;

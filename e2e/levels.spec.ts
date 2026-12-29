@@ -59,7 +59,7 @@ async function openChanged(page: Page, player: Player, change: Partial<Game>): P
     ([key, saved]) => localStorage.setItem(key!, saved!),
     [GAME, memory.getItem(GAME)!],
   );
-  await page.goto('?story&motion=reduced');
+  await page.goto('?motion=reduced');
   await press(page, button(page, 'Carry on, Sam'));
   await expect(page.locator(story.step === 'table' ? '.around' : '.screen')).toBeVisible();
   return story;
@@ -97,7 +97,7 @@ test('a new player gets from the title to the first table, and the name stays in
 }, info) => {
   const asked: string[] = [];
   page.on('request', (request) => asked.push(request.url() + (request.postData() ?? '')));
-  const problems = await open(page, '?story');
+  const problems = await open(page, '');
   await press(page, button(page, 'Pull up a chair'));
   await page.getByRole('textbox').fill('Quillon');
   await press(page, button(page, 'That’s me'));
@@ -276,7 +276,7 @@ test('reduce motion goes for every page there is, from the title to a second tab
   context,
 }) => {
   const isStill = () => expect(page.getByRole('main')).toHaveAttribute('data-motion', 'reduced');
-  await page.goto('?story&motion=reduced');
+  await page.goto('?motion=reduced');
   await expect(button(page, 'Pull up a chair')).toBeVisible();
   await isStill();
   await press(page, button(page, 'Pull up a chair'));
@@ -352,8 +352,8 @@ test('no two new games are dealt the same cards, unless somebody asks for that',
     }, key);
   };
   const seeds = [
-    await seedOf('?story', GAME),
-    await seedOf('?story', GAME),
+    await seedOf('', GAME),
+    await seedOf('', GAME),
     await seedOf('?story=6', TRIAL),
     await seedOf('?story=6', TRIAL),
   ];
@@ -425,7 +425,7 @@ test('a report card says which lines leave out the hands with help, and nothing 
 });
 
 test('the name can be typed with nothing on top of the question', async ({ page }) => {
-  await open(page, '?story');
+  await open(page, '');
   await press(page, button(page, 'Pull up a chair'));
   const question = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
   const mute = (await button(page, /sound$/).boundingBox())!;
@@ -440,7 +440,7 @@ test('the name can be typed with nothing on top of the question', async ({ page 
 test('the title of the game opens without fetching the table', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (request) => asked.push(request.url()));
-  await open(page, '?story');
+  await open(page, '');
   await expect(button(page, 'Pull up a chair')).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(asked.filter((address) => /LevelTable|table-screen|pixi|Renderer/i.test(address))).toEqual(
@@ -691,7 +691,7 @@ test('a damaged save starts fresh and says so, and the sound stays as it was', a
     },
     { key: GAME, text: saved.replace('"cash":', '"cash":9') },
   );
-  const problems = await open(page, '?story');
+  const problems = await open(page, '');
   await expect(page.getByText('Your saved game was damaged')).toBeVisible();
   await expect(button(page, /^Carry on/)).toHaveCount(0);
   await screenshot(page, info, 'damaged-save');
@@ -712,7 +712,7 @@ test('starting over asks first, and keeping the game keeps all of it', async ({ 
   // Somebody with a game that has gone on for a while.
   Object.assign(player.story, { cash: dollars(4_321), owes: dollars(650) });
   player.through.setPlace(0, null);
-  await openAt(page, player, '?story');
+  await openAt(page, player, '');
   await press(page, button(page, 'Start over'));
   await expect(words(page)).toHaveText(
     'You’re at level 7 with $4,321, and you owe Earl $650. A new game takes its place.',
@@ -755,7 +755,7 @@ test('an old tab with the title never writes over a game that was begun since', 
   page,
   context,
 }) => {
-  await open(page, '?story');
+  await open(page, '');
   await press(page, button(page, 'Pull up a chair'));
   await expect(page.getByRole('textbox')).toBeVisible();
 
@@ -765,7 +765,7 @@ test('an old tab with the title never writes over a game that was begun since', 
     key: GAME,
     saved: player.memory.getItem(GAME)!,
   });
-  await other.goto('?story');
+  await other.goto('');
   await press(other, button(other, 'Carry on, Sam'));
   await expect(title(other)).toHaveText('Weeks of play');
 
@@ -797,7 +797,7 @@ test('a browser that’s full plays on, says so at the table, and isn’t taken 
     },
     { key: GAME, saved: player.memory.getItem(GAME)! },
   );
-  await open(page, '?story');
+  await open(page, '');
   await press(page, button(page, 'Carry on, Sam'));
   await expect(cash(page)).toHaveText('Cash $2,000');
   await expect(page.locator('.news')).toContainText('This browser isn’t saving your game.');
@@ -890,7 +890,7 @@ test('leaving a level for the title loses nothing', async ({ page }) => {
   const player = playedTo({}, 3, (one) =>
     one.playUntil(() => one.story.card.hands === 2 && one.isAt('bet')),
   );
-  await openAt(page, player, '?story');
+  await openAt(page, player, '');
   await press(page, button(page, 'Carry on, Sam'));
   const has = await cash(page).innerText();
   await press(page, button(page, 'Settings'));

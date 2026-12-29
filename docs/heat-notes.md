@@ -10,14 +10,14 @@ Hold a phone sideways, or use a desktop.
 
 | | |
 |---|---|
-| [He glances over](https://jjwinskill.github.io/the-long-count/?heat=glancing) | [He comes closer](https://jjwinskill.github.io/the-long-count/?heat=closer) |
-| [He's at your table](https://jjwinskill.github.io/the-long-count/?heat=at-the-table), and the dealer shuffles early | [He's on the phone](https://jjwinskill.github.io/the-long-count/?heat=on-the-phone). Do nothing for two hands, and you're out |
+| [He glances over](https://jjwinskill.github.io/the-long-count/?table&heat=glancing) | [He comes closer](https://jjwinskill.github.io/the-long-count/?table&heat=closer) |
+| [He's at your table](https://jjwinskill.github.io/the-long-count/?table&heat=at-the-table), and the dealer shuffles early | [He's on the phone](https://jjwinskill.github.io/the-long-count/?table&heat=on-the-phone). Do nothing for two hands, and you're out |
 
 Add `&pace=full` for a quicker dealer, `&checks=never` to leave out the count questions, or `&town=las-vegas` to meet Mr. Pruitt.
 
 ## Then play three times, 10 minutes each
 
-1. **[The way you're taught](https://jjwinskill.github.io/the-long-count/?aids=a,a,a,a,o&pace=brisk&checks=never).** Bet what the advice says. When the count jumps, so does your bet, and he'll look. Do something about it when it bothers you.
+1. **[The way you're taught](https://jjwinskill.github.io/the-long-count/?table&aids=a,a,a,a,o&pace=brisk&checks=never).** Bet what the advice says. When the count jumps, so does your bet, and he'll look. Do something about it when it bothers you.
 2. **Carefully.** Never more than double your bet, whatever the advice says: 25, 50, 100, 200. That's always safe, and still right. Is it a clever trick you're glad to know, or does it take the fun out of it?
 3. **Recklessly.** From $25 to $200 and back, over and over. You'll be out in about 12 hands.
 

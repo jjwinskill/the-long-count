@@ -17,26 +17,26 @@ const StorySound = lazy(() =>
 
 const show = (screen: ReactNode) => page.render(<StrictMode>{screen}</StrictMode>);
 
-// The story's scenes, the game with its levels, the table and the list of sounds are fetched
-// separately, each only when its address is asked for. The scenes are the smallest by far, and never wait
-// for the others.
+// The game with its levels, the scenes by themselves, the table to try things at and the list of
+// sounds are fetched separately, each only when its address is asked for. The plain address is the
+// game, and its title is on the screen long before anything of the table is fetched.
 try {
   const asked = new URLSearchParams(location.search);
   if (asked.has('scene')) {
     const { StoryPage } = await import('./story/StoryPage.tsx');
     show(<Story Page={StoryPage} />);
-  } else if (asked.has('story')) {
+  } else if (asked.has('sounds')) {
+    const { SoundsPage } = await import('./ui/SoundsPage.tsx');
+    show(<SoundsPage />);
+  } else if (asked.has('table') || asked.has('hands')) {
+    const { App } = await import('./ui/App.tsx');
+    show(<App />);
+  } else {
     const [{ LevelsPage }, { readAsked }] = await Promise.all([
       import('./ui/levels/LevelsPage.tsx'),
       import('./ui/levels/address.ts'),
     ]);
     show(<LevelsPage asked={readAsked(location.search)} />);
-  } else if (asked.has('sounds')) {
-    const { SoundsPage } = await import('./ui/SoundsPage.tsx');
-    show(<SoundsPage />);
-  } else {
-    const { App } = await import('./ui/App.tsx');
-    show(<App />);
   }
 } catch (error) {
   // A browser throws a TypeError when it can't fetch a script. Anything else is a mistake of ours,

@@ -62,7 +62,7 @@ const SHOE = [
  * and it's the true count wherever that's of use.
  */
 const FOR_THE_COUNT = 'checks=every-hand&seed=78';
-const WHOLE_SHOE = `?town=hot-springs&others=0&pace=full&${FOR_THE_COUNT}&shoe=${SHOE}`;
+const WHOLE_SHOE = `?table&town=hot-springs&others=0&pace=full&${FOR_THE_COUNT}&shoe=${SHOE}`;
 
 /** What each round needs, whoever's hands are doing it. */
 interface Hands {
@@ -256,7 +256,7 @@ test('buttons are big enough for a thumb, and stay off the cards', async ({ page
     await page.setViewportSize(windows[0]!);
   };
   // Everything on request, so that every aid is a button too.
-  await sitDown(page, '?others=4&pace=full&aids=o,o,o,o,o&shoe=9 8 8 9 9 A 8 7 8 9 7 6');
+  await sitDown(page, '?table&others=4&pace=full&aids=o,o,o,o,o&shoe=9 8 8 9 9 A 8 7 8 9 7 6');
   await look('before a bet');
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
@@ -271,7 +271,7 @@ test('buttons are big enough for a thumb, and stay off the cards', async ({ page
 test('a count check hides every aid, starts at 0, and stays off the discard tray', async ({
   page,
 }, info) => {
-  await sitDown(page, `?others=0&pace=full&${FOR_THE_COUNT}&aids=a,a,a,a,a&shoe=5 6 4 6 2 3 3`);
+  await sitDown(page, `?table&others=0&pace=full&${FOR_THE_COUNT}&aids=a,a,a,a,a&shoe=5 6 4 6 2 3 3`);
   await expect(running(page)).toHaveText('0');
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
@@ -308,7 +308,7 @@ test('a card is counted when it lands, and not while it is in the air', async ({
   // The page gets a clock that this test moves by hand, so that a slow computer can't miss it.
   await page.clock.install();
   for (const motion of ['full', 'reduced']) {
-    await sitDown(page, `?others=0&pace=tap&motion=${motion}&aids=a,a,a,a,a&shoe=5 6 K A`, 1);
+    await sitDown(page, `?table&others=0&pace=tap&motion=${motion}&aids=a,a,a,a,a&shoe=5 6 K A`, 1);
     await press(page, page.getByRole('button', { name: /^Add \$25/ }));
     await press(page, button(page, 'Deal'));
     await pass(page, 1000);
@@ -337,7 +337,7 @@ test('a card is counted when it lands, and not while it is in the air', async ({
 });
 
 test('each aid can be always on, on request or gone, on its own', async ({ page }) => {
-  await sitDown(page, '?others=0&pace=full&checks=never&aids=g,g,g,g,g&shoe=10 10 6 7');
+  await sitDown(page, '?table&others=0&pace=full&checks=never&aids=g,g,g,g,g&shoe=10 10 6 7');
   const set = async (aid: string, setting: 'Always' | 'Ask' | 'Off') => {
     await press(page, button(page, 'Settings'));
     await page.getByRole('radiogroup', { name: aid }).getByLabel(setting).check();
@@ -375,7 +375,7 @@ test('each aid can be always on, on request or gone, on its own', async ({ page 
 test('the settings take effect at once, and nothing moves while they are open', async ({
   page,
 }) => {
-  await sitDown(page, '?others=0&pace=tap&checks=never&seed=78&shoe=10 10 9 7');
+  await sitDown(page, '?table&others=0&pace=tap&checks=never&seed=78&shoe=10 10 9 7');
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   await expect(cards(page).last()).toContainText('bet $25');
@@ -412,7 +412,7 @@ test('everything in the settings can be reached, and it says so when there is mo
         { width: 1024, height: 768 },
         { width: 1024, height: 540 },
       ];
-  await sitDown(page, '?others=2&seed=3');
+  await sitDown(page, '?table&others=2&seed=3');
   await press(page, button(page, 'Settings'));
   const dialog = page.getByRole('dialog');
   const more = button(page, 'More below: sound');
@@ -463,7 +463,7 @@ test('everything in the settings can be reached, and it says so when there is mo
 
 test('what each card counts is really drawn on it', async ({ page }) => {
   const picture = async (aids: string) => {
-    await sitDown(page, `?others=0&pace=full&checks=never&aids=${aids}&shoe=10 10 6 7`);
+    await sitDown(page, `?table&others=0&pace=full&checks=never&aids=${aids}&shoe=10 10 6 7`);
     await press(page, page.getByRole('button', { name: /^Add \$25/ }));
     await press(page, button(page, 'Deal'));
     await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false');
@@ -484,7 +484,7 @@ test('what each card counts is really drawn on it', async ({ page }) => {
 
 test('a tap on a button does not reach the table under it', async ({ page }) => {
   await page.clock.install();
-  await sitDown(page, '?others=0&pace=tap&aids=a,a,o,o,o&shoe=5 6 K A', 1);
+  await sitDown(page, '?table&others=0&pace=tap&aids=a,a,o,o,o&shoe=5 6 K A', 1);
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   await pass(page, 1500);
@@ -536,7 +536,7 @@ test('quick taps that were meant for another button are not taken for a play', a
   };
 
   // At the slowest pace, for the next card: 5 and 6, against a 6 that has a king under it.
-  await start('?others=0&pace=tap&shoe=5 6 6 K A 9');
+  await start('?table&others=0&pace=tap&shoe=5 6 6 K A 9');
   await press(page, button(page, 'Deal'));
   await pass(page, 1000);
   const spot = await spotOn(button(page, 'Next'));
@@ -550,14 +550,14 @@ test('quick taps that were meant for another button are not taken for a play', a
   await page.clock.resume();
 
   // At full speed, on the spot where Deal was. On a phone that's where Double comes.
-  await start('?others=0&pace=full&shoe=5 6 6 K A 9');
+  await start('?table&others=0&pace=full&shoe=5 6 6 K A 9');
   await tapOnAndOn(await spotOn(button(page, 'Deal')), 350);
   await doublable();
 });
 
 test('someone who keeps pressing Hit gets a card every time it can be had', async ({ page }) => {
   await page.clock.install();
-  await sitDown(page, '?others=0&pace=full&shoe=2 6 2 K 2 2 3 3 2', 1);
+  await sitDown(page, '?table&others=0&pace=full&shoe=2 6 2 K 2 2 3 3 2', 1);
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   const hit = button(page, 'Hit');
@@ -580,7 +580,7 @@ test('a second quick tap or a stray Enter does not answer a check or skip what c
   page,
 }) => {
   await page.clock.install();
-  await sitDown(page, `?others=0&pace=tap&${FOR_THE_COUNT}&shoe=10 10 9 7`, 1);
+  await sitDown(page, `?table&others=0&pace=tap&${FOR_THE_COUNT}&shoe=10 10 9 7`, 1);
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await holdTheClock(page);
   await press(page, button(page, 'Deal'));
@@ -622,7 +622,7 @@ test('a second quick tap or a stray Enter does not answer a check or skip what c
 });
 
 test('Tab goes to every button, and all the way around', async ({ page }) => {
-  await sitDown(page, '?others=0&pace=full&checks=never&aids=o,o,o,o,o&shoe=8 A 8 6');
+  await sitDown(page, '?table&others=0&pace=full&checks=never&aids=o,o,o,o,o&shoe=8 A 8 6');
   const around = async () => {
     const all = await page
       .getByRole('button')
@@ -660,7 +660,7 @@ test('Tab goes to every button, and all the way around', async ({ page }) => {
 });
 
 test('holding a phone upright asks to turn it, and the hand waits', async ({ page }, info) => {
-  await sitDown(page, '?others=2&pace=full&checks=never&shoe=9 8 7 6 5 10 9 8 7');
+  await sitDown(page, '?table&others=2&pace=full&checks=never&shoe=9 8 7 6 5 10 9 8 7');
   const sideways = page.viewportSize()!;
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
@@ -685,7 +685,7 @@ test('holding a phone upright asks to turn it, and the hand waits', async ({ pag
 test('a button explains itself when it is held or pointed at, and says why it is off', async ({
   page,
 }) => {
-  await sitDown(page, '?others=0&pace=full&checks=never&shoe=10 10 6 7');
+  await sitDown(page, '?table&others=0&pace=full&checks=never&shoe=10 10 6 7');
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false');
@@ -725,7 +725,7 @@ test('a button explains itself when it is held or pointed at, and says why it is
 test('an answer can be flicked or typed, and typing nonsense is not an answer', async ({
   page,
 }) => {
-  await sitDown(page, `?others=0&pace=full&${FOR_THE_COUNT}&shoe=10 10 9 7`);
+  await sitDown(page, `?table&others=0&pace=full&${FOR_THE_COUNT}&shoe=10 10 9 7`);
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   await press(page, button(page, 'Stand'));
@@ -792,7 +792,7 @@ test('an answer can be flicked or typed, and typing nonsense is not an answer', 
 });
 
 test('decks left are answered in half decks, with the tray in sight', async ({ page }, info) => {
-  await sitDown(page, '?others=0&pace=full&checks=every-hand&seed=5&shoe=10 10 9 7');
+  await sitDown(page, '?table&others=0&pace=full&checks=every-hand&seed=5&shoe=10 10 9 7');
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   await press(page, button(page, 'Stand'));
@@ -818,7 +818,7 @@ test('decks left are answered in half decks, with the tray in sight', async ({ p
 });
 
 test('everything is read out once, and only after it can be seen', async ({ page }) => {
-  await sitDown(page, '?others=1&pace=full&checks=never&aids=g,a,g,g,g&shoe=5 K 9 6 8 7 10');
+  await sitDown(page, '?table&others=1&pace=full&checks=never&aids=g,a,g,g,g&shoe=5 K 9 6 8 7 10');
   const says = page.locator('.says');
   await says.evaluate((region) => {
     const heard: string[] = [];
@@ -846,7 +846,7 @@ test('everything is read out once, and only after it can be seen', async ({ page
 });
 
 test('a player who has lost everything can take more chips and play on', async ({ page }) => {
-  await sitDown(page, '?others=0&pace=full&checks=never&cash=25&shoe=10 10 6 10 K');
+  await sitDown(page, '?table&others=0&pace=full&checks=never&cash=25&shoe=10 10 6 10 K');
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
   await press(page, button(page, 'Hit'));

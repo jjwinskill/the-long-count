@@ -112,6 +112,11 @@ class CardNode implements Node {
   }
 }
 
+/** Matchsticks don't stack. They lie the way they fell, and so do their boxes. */
+function droppedAt(index: number): number {
+  return [-24, 17, -3, 38, -41, 8, 27, -14][index % 8]!;
+}
+
 class PileNode implements Node {
   readonly container = new Container();
   readonly #shadow: Sprite;
@@ -146,6 +151,7 @@ class PileNode implements Node {
     chips.forEach((chip, index) => {
       // Nobody stacks chips perfectly straight.
       const off = (((index * 7) % 5) - 2) * size * 0.008;
+      chip.angle = this.#kit.pictures.look === 'kitchen' ? droppedAt(index) : 0;
       chip.setSize(size, size * (1 + CHIP_THICKNESS));
       chip.position.set(off, -index * step - size * (CHIP_THICKNESS / 2 + lift * 0.35));
       chip.tint = tint;

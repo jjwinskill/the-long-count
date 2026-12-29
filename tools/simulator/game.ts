@@ -1,7 +1,7 @@
 import { hiLoValue } from '../../src/counting/hi-lo.ts';
 import { bestPlay } from '../../src/counting/strategy.ts';
 import { act } from '../../src/engine/act.ts';
-import { decksOf, type Card } from '../../src/engine/card.ts';
+import { decksOf, type Card, type Rank } from '../../src/engine/card.ts';
 import { seededRandom, shuffle, type RandomSource } from '../../src/engine/shuffle.ts';
 import { cardsToShuffle, openTable, type Seat, type Table } from '../../src/engine/table.ts';
 import {
@@ -26,6 +26,8 @@ export interface Setting {
   others: number;
   /** Shuffles before every round, which is what published house edges are for. */
   freshShuffle?: boolean;
+  /** One card of this rank is always the one that's burned, so it's gone. Only with `freshShuffle`. */
+  without?: Rank;
 }
 
 /** The player is in the middle, and the seats beside it fill first. */
@@ -75,6 +77,8 @@ export class SimulatedGame {
   readonly #slips: RandomSource;
   readonly #chart: Chart;
   readonly #deck: Card[] | null;
+  /** One and the same card every time, so that all the others stay in an order that's left to chance. */
+  readonly #gone: Card | null;
   /** How far into the shoe the player has counted. */
   #counted = 0;
   /** The dealer's face-down card, which can't be counted yet. */
@@ -87,6 +91,7 @@ export class SimulatedGame {
     this.#slips = seededRandom(2 * seed + 1);
     this.#chart = chartFor(skill, this.table);
     this.#deck = setting.freshShuffle ? decksOf(setting.rules.decks) : null;
+    this.#gone = this.#deck?.find(({ rank }) => rank === setting.without) ?? null;
     this.#do({ type: 'sit', seat: PLAYER, cash });
     for (const seat of OTHER_SEATS.slice(0, setting.others)) {
       this.#do({ type: 'sit', seat, cash: ENDLESS });
@@ -116,6 +121,10 @@ export class SimulatedGame {
     const shoe = this.#deck
       ? shuffleTop(this.#deck, this.#cards)
       : shuffle(cardsToShuffle(this.table), this.#cards);
+    if (this.#gone) {
+      const at = shoe.indexOf(this.#gone);
+      [shoe[0], shoe[at]] = [this.#gone, shoe[0]!];
+    }
     this.#do({ type: 'shuffle', shoe });
     this.shuffles += 1;
     this.running = 0;

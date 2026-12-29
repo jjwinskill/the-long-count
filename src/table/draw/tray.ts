@@ -1,6 +1,7 @@
 import type { Rules } from '../../engine/rules.ts';
 import { seededRandom } from '../../engine/shuffle.ts';
 import type { Layout } from '../layout.ts';
+import type { TableLook } from '../table-look.ts';
 import { placePile, TOP_CARD } from '../tray.ts';
 import { apart, blank, fade, fill, line, type Pen } from './canvas.ts';
 import { drawBack } from './card.ts';
@@ -21,10 +22,59 @@ export interface TrayPictures {
   top: HTMLCanvasElement;
 }
 
+interface Holder {
+  floor: string;
+  back: readonly (readonly [at: number, color: string])[];
+  ends: readonly (readonly [at: number, color: string])[];
+  rim: string;
+  lip: string;
+}
+
+/** Dark glass, or a cigar box without its lid. */
+const LOOKS: Readonly<Record<TableLook, Holder>> = {
+  casino: {
+    floor: 'rgba(14, 20, 18, 0.85)',
+    back: [
+      [0, 'rgba(150, 190, 185, 0.32)'],
+      [0.08, 'rgba(30, 44, 40, 0.5)'],
+      [0.35, 'rgba(120, 160, 150, 0.22)'],
+      [0.5, 'rgba(24, 36, 32, 0.46)'],
+      [0.92, 'rgba(24, 36, 32, 0.5)'],
+      [1, 'rgba(150, 190, 185, 0.32)'],
+    ],
+    ends: [
+      [0, 'rgba(190, 222, 214, 0.5)'],
+      [1, 'rgba(120, 156, 148, 0.3)'],
+    ],
+    rim: 'rgba(222, 243, 236, 0.62)',
+    lip: 'rgba(150, 190, 180, 0.45)',
+  },
+  kitchen: {
+    floor: '#1c0f08',
+    back: [
+      [0, '#6e4424'],
+      [0.5, '#8a5a31'],
+      [1, '#6e4424'],
+    ],
+    ends: [
+      [0, '#a9733f'],
+      [1, '#5d3819'],
+    ],
+    rim: 'rgba(247, 214, 158, 0.6)',
+    lip: '#9a6636',
+  },
+};
+
 /** Room around the tray's space for its shadow, in the layout's pixels. */
 export const TRAY_MARGIN = 10;
 
-export function drawTray(layout: Layout, decks: Rules['decks'], sharpness: number): TrayPictures {
+export function drawTray(
+  layout: Layout,
+  decks: Rules['decks'],
+  look: TableLook,
+  sharpness: number,
+): TrayPictures {
+  const { floor, back, rim, ends, lip } = LOOKS[look];
   const { tray } = layout;
   const { bottom, card, full } = placePile(tray, decks, 0);
   const layer = (draw: (pen: Pen) => void) => {
@@ -49,28 +99,16 @@ export function drawTray(layout: Layout, decks: Rules['decks'], sharpness: numbe
       );
     });
     // The floor of the holder, then the glass at the back.
-    fill(pen, 'rgba(14, 20, 18, 0.85)', () => {
+    fill(pen, floor, () => {
       pen.moveTo(-near, 0);
       pen.lineTo(near, 0);
       pen.lineTo(far, -deep);
       pen.lineTo(-far, -deep);
       pen.closePath();
     });
-    const glass = fade(
-      pen,
-      [-far, 0],
-      [far, 0],
-      [
-        [0, 'rgba(150, 190, 185, 0.32)'],
-        [0.08, 'rgba(30, 44, 40, 0.5)'],
-        [0.35, 'rgba(120, 160, 150, 0.22)'],
-        [0.5, 'rgba(24, 36, 32, 0.46)'],
-        [0.92, 'rgba(24, 36, 32, 0.5)'],
-        [1, 'rgba(150, 190, 185, 0.32)'],
-      ],
-    );
+    const glass = fade(pen, [-far, 0], [far, 0], back);
     fill(pen, glass, () => pen.roundRect(-far, -deep - wall, far * 2, wall, [3, 3, 0, 0]));
-    line(pen, 'rgba(214, 240, 232, 0.5)', card * 0.014, () => {
+    line(pen, rim, card * 0.014, () => {
       pen.roundRect(-far, -deep - wall, far * 2, wall, [3, 3, 0, 0]);
     });
   });
@@ -78,15 +116,7 @@ export function drawTray(layout: Layout, decks: Rules['decks'], sharpness: numbe
   const before = layer((pen) => {
     // The two side walls, seen on edge, and the lip at the front.
     for (const side of [-1, 1]) {
-      const wallGlass = fade(
-        pen,
-        [0, -wall - deep],
-        [0, 0],
-        [
-          [0, 'rgba(190, 222, 214, 0.5)'],
-          [1, 'rgba(120, 156, 148, 0.3)'],
-        ],
-      );
+      const wallGlass = fade(pen, [0, -wall - deep], [0, 0], ends);
       fill(pen, wallGlass, () => {
         pen.moveTo(side * far, -deep - wall);
         pen.lineTo(side * near, -wall * 0.86);
@@ -94,16 +124,14 @@ export function drawTray(layout: Layout, decks: Rules['decks'], sharpness: numbe
         pen.lineTo(side * far, -deep);
         pen.closePath();
       });
-      line(pen, 'rgba(226, 246, 240, 0.7)', card * 0.014, () => {
+      line(pen, rim, card * 0.014, () => {
         pen.moveTo(side * far, -deep - wall);
         pen.lineTo(side * near, -wall * 0.86);
         pen.lineTo(side * near, 0);
       });
     }
-    fill(pen, 'rgba(150, 190, 180, 0.45)', () =>
-      pen.rect(-near, -card * 0.012, near * 2, card * 0.055),
-    );
-    line(pen, 'rgba(226, 246, 240, 0.65)', card * 0.012, () => {
+    fill(pen, lip, () => pen.rect(-near, -card * 0.012, near * 2, card * 0.055));
+    line(pen, rim, card * 0.012, () => {
       pen.moveTo(-near, -card * 0.012);
       pen.lineTo(near, -card * 0.012);
     });

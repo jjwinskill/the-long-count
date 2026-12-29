@@ -130,7 +130,7 @@ async function wakeUp(page: Page): Promise<void> {
 }
 
 /** One player who stands on 19, and a dealer who turns over 16, draws a ten and busts. */
-const A_HAND = '?town=hot-springs&others=0&pace=full&checks=never&shoe=10 6 9 10 10';
+const A_HAND = '?table&town=hot-springs&others=0&pace=full&checks=never&shoe=10 6 9 10 10';
 
 test('nothing is opened, heard or complained about before the first tap', async ({ page }) => {
   const small = RECORDINGS.filter((one) => 'plays' in one).length;

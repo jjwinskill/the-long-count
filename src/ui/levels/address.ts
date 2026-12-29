@@ -18,7 +18,7 @@ export interface Asked {
   before: string | null;
 }
 
-/** `?story` is the game, and `?story=6` begins at level 6. docs/development.md has the others. */
+/** The plain address is the game, and `?story=6` begins at level 6. docs/development.md has the others. */
 export function readAsked(search: string): Asked {
   const asked = new URLSearchParams(search);
   const level = Number(asked.get('story'));
