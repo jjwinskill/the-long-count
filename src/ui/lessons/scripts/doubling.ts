@@ -16,7 +16,7 @@ export default {
     },
     {
       part: 'show',
-      say: 'With 10 or 11 on two cards, double if I’m showing less. A 10 just hits against my ace.',
+      say: 'If your cards make 10 or 11, double when that’s more than mine. But 10 just hits against my ace.',
       source: 'when-to-double-and-when-to-split',
       teaches: [
         { hands: 'hard 11', against: '2-10', play: 'double' },
@@ -30,7 +30,7 @@ export default {
       say: 'You’ve got 10, and so have I.',
       ask: 'play',
       right: 'hit',
-      wrong: 'I’m not showing less. One bet is plenty.',
+      wrong: 'That’s not more than mine. One bet is plenty.',
       then: 'A tie isn’t enough, so you just take a card.',
       source: 'when-to-double-and-when-to-split',
       teaches: [{ hands: 'hard 10', against: '10', play: 'hit' }],
@@ -41,7 +41,7 @@ export default {
       say: 'Nine isn’t much. Double it against a 3 through 6.',
       ask: 'play',
       right: 'double',
-      wrong: 'Look what I’m showing. It hardly gets better.',
+      wrong: 'Look at my 5. I’m the one in trouble.',
       then: 'Right play, wrong card. Do that a thousand times, and you’re way ahead.',
       source: 'when-to-double-and-when-to-split',
       teaches: [

@@ -12,7 +12,7 @@ export default {
         {
           name: 'Up 1',
           right: true,
-          say: 'Up 1. A high number means the deck’s on your side.',
+          say: 'Up 1. The higher it goes, the more the deck’s on your side.',
         },
         { name: 'Down 1', say: 'No, up. A low card that’s gone is good news.' },
       ],
