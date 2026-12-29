@@ -7,5 +7,7 @@ export default defineConfig({
     setupFiles: ['./tools/prove/witness.ts'],
     expect: { requireAssertions: true },
     allowOnly: false,
+    // As in vitest.config.ts. Everything's slower here, because every break is in the code at once.
+    testTimeout: 30_000,
   },
 });

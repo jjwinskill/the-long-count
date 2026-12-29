@@ -52,6 +52,7 @@ Every claim in a lesson points to [section 10 of counting-math.md](research/coun
 | Every piece of text in the code is read by the check on words that give the player a gender, and there's a short list of exceptions with who each is about | A list of texts to check would have to be kept up. This way a new text is checked on the day it's written |
 | The proof runs in five parts in the pipeline, dealt out by how big a file is and how many tests get to it. A sixth job gives the verdict | All of the core code takes 13 minutes that way, at the slowest. A part can't tell whether a test is any good, so only the last job may pass |
 | What's saved is version 2 now, and a game from before this session still opens | The rule was that only a release needs a new version. But the test version has been public since session 8, and a game saved there would have crashed at the first lesson |
+| A test may take 30 seconds in the proof too, as it may everywhere else | It was 5, and on a busy computer one test of the chance of going broke took longer. Then nothing gets proved at all |
 | The simulator has a new study, of what each card's leaving is worth | The published tables are for six decks, or don't say. The lesson is about one |
 
 ## Orchestrator, after session 8, 2026-12-29
