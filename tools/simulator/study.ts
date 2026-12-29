@@ -4,6 +4,8 @@ import type {
   Climb,
   ClimbsOptions,
   GradedOptions,
+  Moves,
+  MovesOptions,
   Options,
   Result,
   Rounds,
@@ -12,7 +14,7 @@ import type {
   Tries,
   TriesOptions,
 } from './tasks.ts';
-import type { Grades } from './grades.ts';
+import type { ReportCard } from '../../src/progress/report-card.ts';
 import type { VisitOptions, Visits } from './visit.ts';
 
 /** One question, answered by playing it out. */
@@ -67,6 +69,19 @@ export class Bench {
     );
   }
 
+  /** The same, one small bet after another, for what each count is worth. */
+  moves(options: Omit<MovesOptions, 'seed'>): Promise<Moves[]> {
+    const rounds = options.rounds / CHUNKS;
+    return this.#crew.run(
+      'playMoves',
+      Array.from({ length: CHUNKS }, (_, chunk) => ({
+        ...options,
+        rounds,
+        seed: this.#seed + chunk,
+      })),
+    );
+  }
+
   async tries(options: Omit<TriesOptions, 'seed'>): Promise<Tries> {
     const parts = await this.#crew.run('playTries', this.#cut(options));
     return {
@@ -76,8 +91,12 @@ export class Bench {
     };
   }
 
-  async graded(options: Omit<GradedOptions, 'seed'>): Promise<Grades[]> {
+  async graded(options: Omit<GradedOptions, 'seed'>): Promise<ReportCard[]> {
     return (await this.#crew.run('playGraded', this.#cut(options))).flat();
+  }
+
+  async chances(options: Omit<GradedOptions, 'seed'>): Promise<number[]> {
+    return (await this.#crew.run('sayChances', this.#cut(options))).flat();
   }
 
   async climbs(options: Omit<ClimbsOptions, 'seed'>): Promise<Climb[]> {

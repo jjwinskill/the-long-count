@@ -2,7 +2,8 @@ import { isSoft, total } from '../../engine/hand.ts';
 import type { Card, Rank } from '../../engine/card.ts';
 import type { Result, TableEvent } from '../../engine/events.ts';
 import type { Shown, ShownCard } from '../../table/shown.ts';
-import { moneyText } from '../../table/words.ts';
+import type { Money } from '../../progress/levels.ts';
+import { amountText } from '../../table/words.ts';
 
 /**
  * Puts what happens at the table into words, for a screen reader. It hears each event once it's
@@ -11,11 +12,13 @@ import { moneyText } from '../../table/words.ts';
  */
 export class Announcer {
   readonly #player: number;
+  readonly #money: Money;
   #parts: string[] = [];
 
   /** `player` is the seat that's called "you". */
-  constructor(player: number) {
+  constructor(player: number, money: Money = 'dollars') {
     this.#player = player;
+    this.#money = money;
   }
 
   /** `shown` is what's on the screen now that this has happened. */
@@ -55,16 +58,17 @@ export class Announcer {
         return `${this.#who(event, shown)}: ${event.play}.`;
       case 'bet-placed':
         if (event.seat !== this.#player) return null;
-        return event.bet > 0 ? `Bet: ${moneyText(event.bet)}.` : 'No bet.';
+        return event.bet > 0 ? `Bet: ${amountText(event.bet, this.#money)}.` : 'No bet.';
       case 'insurance-settled':
         if (event.seat !== this.#player) return null;
-        return `${youWon(event.net)} on insurance.`;
+        return `${youWon(event.net, this.#money)} on insurance.`;
       case 'settled': {
         if (event.seat !== this.#player) return null;
         const { hands } = shown.seats[event.seat]!;
         const cards = hands[event.hand]!.cards;
         const which = hands.length > 1 ? `Hand ${event.hand + 1}: ` : '';
-        return which + howItCameOut(event.result, event.net, cards, shown.dealer);
+        const won = youWon(event.net, this.#money);
+        return which + howItCameOut(event.result, won, cards, shown.dealer);
       }
       case 'cut-card-out':
         return 'The cut card is out, so this is the last hand before the shuffle.';
@@ -94,27 +98,27 @@ export function yourHand(shown: Shown): string {
 
 function howItCameOut(
   result: Result,
-  net: number,
+  won: string,
   cards: readonly ShownCard[],
   dealer: readonly ShownCard[],
 ): string {
   const [yours, theirs] = [total(faces(cards)), total(faces(dealer))];
   switch (result) {
     case 'blackjack':
-      return `Blackjack! ${youWon(net)}.`;
+      return `Blackjack! ${won}.`;
     case 'bust':
-      return `Bust with ${yours}. ${youWon(net)}.`;
+      return `Bust with ${yours}. ${won}.`;
     case 'push':
       return `Push, ${yours} each. Your bet comes back.`;
     case 'win':
     case 'lose':
-      if (theirs > 21) return `The dealer busts with ${theirs}. ${youWon(net)}.`;
-      return `${youWon(net)}, ${yours} against ${theirs}.`;
+      if (theirs > 21) return `The dealer busts with ${theirs}. ${won}.`;
+      return `${won}, ${yours} against ${theirs}.`;
   }
 }
 
-function youWon(net: number): string {
-  return `You ${net > 0 ? 'win' : 'lose'} ${moneyText(Math.abs(net))}`;
+function youWon(net: number, money: Money): string {
+  return `You ${net > 0 ? 'win' : 'lose'} ${amountText(Math.abs(net), money)}`;
 }
 
 function faces(cards: readonly ShownCard[]): Card[] {

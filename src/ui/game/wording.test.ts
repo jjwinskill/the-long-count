@@ -49,7 +49,10 @@ describe('how a check came out', () => {
     follow(count, { type: 'shuffled', cards: inShoe, cutAfter: 0, faceUp });
     const judging = { marks: 'half', within: level < 8 ? 1 : 0 } as const;
     const now = { count, cards: { inShoe, notInTray: inShoe }, shuffleDue: false, judging };
-    return verdictText(answerCheck({ handsToGo: 1, settled: 0 }, question, answer, now), 2);
+    return verdictText(
+      answerCheck({ handsToGo: 1, settled: 0, askedAt: 0 }, question, answer, now),
+      2,
+    );
   };
 
   test('says the right answer, and the other one when both are fair', () => {

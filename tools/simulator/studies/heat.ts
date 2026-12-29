@@ -2,7 +2,7 @@ import { TRUE_COUNT_BETS } from '../../../src/counting/bets.ts';
 import { DEALT_BEFORE_SHUFFLE, HOT_SPRINGS, LAS_VEGAS, RENO } from '../../../src/engine/rules.ts';
 import { dollars } from '../../../src/engine/money.ts';
 import type { Setting } from '../game.ts';
-import { findLevel, LAST_NIGHT } from '../levels.ts';
+import { findLevel, LAST_NIGHT } from '../../../src/progress/levels.ts';
 import { taughtBy, type Skill } from '../player.ts';
 import { chance, number, show, table, type Bench, type Study } from '../study.ts';
 import { measure, sum } from '../statistics.ts';

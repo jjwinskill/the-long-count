@@ -3,7 +3,7 @@ import { decksOf } from '../../engine/card.ts';
 import { dollars } from '../../engine/money.ts';
 import { DEALT_BEFORE_SHUFFLE, LAS_VEGAS, RENO } from '../../engine/rules.ts';
 import { heatAt, STAGES, stageOf } from '../../heat/heat.ts';
-import { checksAt } from '../../progress/count-check.ts';
+import { findLevel } from '../../progress/levels.ts';
 import { CHECK_CHOICES, gameFrom, nextTable, type Chosen } from './playing.ts';
 
 const ONE_DECK = { decks: 1, dealtBeforeShuffle: DEALT_BEFORE_SHUFFLE[1] };
@@ -55,7 +55,7 @@ test('the address can set everything about the table', () => {
 test('a level in the address brings that level’s checks, and what it judges by', () => {
   const at = (level: number) => {
     const { judging, betTable, playsBy, checks } = gameFrom(`?level=${level}`, () => 0).options;
-    expect(checks).toEqual(checksAt(level));
+    expect(checks).toEqual(findLevel(level).checks);
     return [judging.marks, judging.within, betTable.by, playsBy];
   };
   expect([5, 6, 8].map(at)).toEqual([
@@ -136,7 +136,7 @@ test('the next table is the same again, but for what the player brings and has c
     remembered: brings.remembered,
   });
   // The level's own checks, and not the choice that the settings show in their place.
-  expect(nextTable(game, same, brings).checks).toEqual(checksAt(9));
+  expect(nextTable(game, same, brings).checks).toEqual(findLevel(9).checks);
 
   const others: Chosen = {
     pace: 'tap',

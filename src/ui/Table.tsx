@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import type { Rules } from '../engine/rules.ts';
+import type { Money } from '../progress/levels.ts';
 import { describe } from '../table/describe.ts';
 import type { Pace } from '../table/pace.ts';
 import type { Shown } from '../table/shown.ts';
@@ -12,6 +13,8 @@ interface TableProps {
   /** Another set of rules is another table. */
   rules: Rules;
   pace: Pace;
+  /** What the bets are written in. Dollars if left out. */
+  money?: Money;
   /** Null follows the computer's own setting. */
   reduceMotion?: boolean | null;
   /** Writes on every card what it counts. */
@@ -29,7 +32,7 @@ interface TableProps {
 /** The table, filling the space it's given, with what's on it written out for screen readers. */
 export function Table(props: TableProps) {
   const { rules, pace, reduceMotion = null, cardValues = false, paused = false } = props;
-  const { onOpen, onTap, children } = props;
+  const { money, onOpen, onTap, children } = props;
   const host = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<TableScreen | null>(null);
   // A copy, because the screen's own is ahead of what has landed while a card is moving.
@@ -43,6 +46,8 @@ export function Table(props: TableProps) {
     setScreen(open);
     playTable(open, sound);
     onOpen(open);
+    // A table that was already in progress is on the screen without anything having moved.
+    setLanded(structuredClone(open.shown));
     // The table is up, so now there's time to fetch the recordings.
     sound.load();
   });
@@ -50,7 +55,7 @@ export function Table(props: TableProps) {
   useEffect(() => {
     let open: TableScreen | null = null;
     let gone = false;
-    TableScreen.open(host.current!, { rules, pace: 'full' }).then(
+    TableScreen.open(host.current!, { rules, pace: 'full', money }).then(
       (made) => {
         if (gone) {
           made.destroy();
@@ -70,7 +75,7 @@ export function Table(props: TableProps) {
       setScreen(null);
       setLanded(null);
     };
-  }, [rules]);
+  }, [rules, money]);
 
   useEffect(() => {
     screen?.setPace(pace);
@@ -89,7 +94,7 @@ export function Table(props: TableProps) {
   }, [screen, paused]);
   useHold('table', paused);
 
-  const lines = landed ? describe(landed, cardValues) : [];
+  const lines = landed ? describe(landed, cardValues, money) : [];
 
   return (
     <div className="table">

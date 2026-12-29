@@ -6,16 +6,20 @@ import { seededRandom } from '../engine/shuffle.ts';
 import { cards } from '../engine/testing/stacked.ts';
 import {
   answerCheck,
-  checksAt,
   followChecks,
-  judgingAt,
   newChecks,
   questionAfterHand,
+  questionBeforeLeaving,
   stripFor,
   type BetweenHands,
   type CheckRules,
   type Question,
 } from './count-check.ts';
+import { findLevel, LAST_NIGHT } from './levels.ts';
+
+const levelAt = (level: number) => (level === LAST_NIGHT.level ? LAST_NIGHT : findLevel(level));
+const checksAt = (level: number) => levelAt(level).checks;
+const judgingAt = (level: number) => levelAt(level).judging;
 
 /** Someone who has seen these cards, from the shuffle on. */
 function countOf(ranks: string, inShoe: number): Count {
@@ -172,6 +176,55 @@ describe('what is asked', () => {
       expect(asked(level, true)).toMatchObject({ decks: 0, running: 24_000 });
     }
     expect(asked(6).decks).toBe(0);
+  });
+});
+
+describe('leaving in the middle of a shoe', () => {
+  /** Asks after a hand first, and then as the player gets up. */
+  const leave = (level: number, running: number, inShoe: number, chance = 0.4) => {
+    const rules = checksAt(level)!;
+    const checks = newChecks({ ...rules, every: 50 }, () => 0.99);
+    const now = between(running, inShoe, { level });
+    return { checks, now, ask: () => questionBeforeLeaving(checks, rules, now, () => chance) };
+  };
+
+  test('asks for the count first, wherever a shuffle would', () => {
+    expect([7, 8, 9].map((level) => leave(level, 1, 52).ask())).toEqual(
+      Array(3).fill('running count'),
+    );
+    // Before level 4 the shuffle changes nothing, and neither does this.
+    expect(leave(3, 1, 52).ask()).toBeNull();
+  });
+
+  test('asks for the true count by the same rules as before a shuffle, and never for the decks', () => {
+    // A running count of 8 with two decks left. Any number below a third would ask for the decks.
+    expect(leave(7, 8, 104, 0.99).ask()).toBe('true count');
+    expect([0.2, 0.4, 0.6].map((chance) => leave(9, 8, 104, chance).ask())).toEqual([
+      'true count',
+      'true count',
+      'running count',
+    ]);
+  });
+
+  test('doesn’t ask twice about the same cards, but does after a question about the decks', () => {
+    const { checks, now, ask } = leave(7, 1, 80);
+    const after = (chance: number) =>
+      questionAfterHand(checks, { ...checksAt(7)!, every: 1, atRandom: false }, now, () => chance);
+    checks.handsToGo = 1;
+    expect(after(0.2)).toBe('decks left');
+    checks.handsToGo = 1;
+    expect(after(0.9)).toBe('running count');
+    expect(ask()).toBeNull();
+    // One more card, and there's something to ask about again.
+    follow(now.count, { type: 'dealer-dealt', card: cards('5')[0]! });
+    expect(ask()).toBe('running count');
+    expect(ask()).toBeNull();
+    // Right after a shuffle nobody has seen anything.
+    followChecks(checks, { type: 'shuffled', cards: 104, cutAfter: 68, faceUp: [] });
+    follow(now.count, { type: 'shuffled', cards: 104, cutAfter: 68, faceUp: [] });
+    expect(ask()).toBeNull();
+    follow(now.count, { type: 'dealer-dealt', card: cards('5')[0]! });
+    expect(ask()).toBe('running count');
   });
 });
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { Crew } from './crew.ts';
 import { PERFECT, taughtBy } from './player.ts';
-import { LAST_NIGHT } from './levels.ts';
+import { LAST_NIGHT } from '../../src/progress/levels.ts';
 import { Bench } from './study.ts';
 import { playClimbs, playGraded, playTries } from './tasks.ts';
 

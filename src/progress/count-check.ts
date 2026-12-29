@@ -40,44 +40,6 @@ export interface CheckRules {
   decksLeft: boolean;
 }
 
-const EARLY: CheckRules = {
-  every: 1,
-  atRandom: false,
-  beforeShuffle: false,
-  trueCount: null,
-  decksLeft: false,
-};
-
-const FROM_LEVEL_4: CheckRules = { ...EARLY, beforeShuffle: true };
-
-const FROM_LEVEL_6: CheckRules = { ...FROM_LEVEL_4, atRandom: true, trueCount: 'every chance' };
-
-const FROM_LEVEL_7: CheckRules = { ...FROM_LEVEL_6, every: 4, decksLeft: true };
-
-const FROM_LEVEL_9: CheckRules = { ...FROM_LEVEL_7, every: 5, trueCount: 'in turn' };
-
-/** "Count checks" in docs/game-design.md. Level 1 has none, because counting isn't taught yet. */
-const BY_LEVEL: Readonly<Record<number, CheckRules>> = {
-  2: EARLY,
-  3: EARLY,
-  4: FROM_LEVEL_4,
-  5: { ...FROM_LEVEL_4, every: 2 },
-  6: { ...FROM_LEVEL_6, every: 3 },
-  7: FROM_LEVEL_7,
-  8: { ...FROM_LEVEL_7, trueCount: 'in turn' },
-  9: FROM_LEVEL_9,
-  10: FROM_LEVEL_9,
-};
-
-/** Null for a level that never asks for the count. */
-export function checksAt(level: number): CheckRules | null {
-  return BY_LEVEL[level] ?? null;
-}
-
-export function judgingAt(level: number): Judging {
-  return level < 8 ? { marks: 'whole', within: 1 } : { marks: 'half', within: 0 };
-}
-
 /** What has to be remembered from one check to the next. Plain data, to be saved with the table. */
 export interface Checks {
   /** How many more hands until the next one. */
@@ -87,10 +49,12 @@ export interface Checks {
    * check said so or showed them. A mistake after that can only be in the cards after these.
    */
   settled: number;
+  /** How many cards had been counted when the count was last asked for. 0 since a shuffle. */
+  askedAt: number;
 }
 
 export function newChecks(rules: CheckRules, random: RandomSource): Checks {
-  return { handsToGo: gap(rules, random), settled: 0 };
+  return { handsToGo: gap(rules, random), settled: 0, askedAt: 0 };
 }
 
 /** A number of hands from 1 up to just under twice the average, each as likely as any other. */
@@ -100,7 +64,9 @@ function gap({ every, atRandom }: CheckRules, random: RandomSource): number {
 
 /** Give it every event as it's shown, like the count itself. A shuffle starts everything again. */
 export function followChecks(checks: Checks, event: TableEvent): void {
-  if (event.type === 'shuffled') checks.settled = 0;
+  if (event.type !== 'shuffled') return;
+  checks.settled = 0;
+  checks.askedAt = 0;
 }
 
 /** The table between two hands, once everything that happened has been shown. */
@@ -138,11 +104,40 @@ export function questionAfterHand(
   const itsTime = checks.handsToGo <= 0;
   if (itsTime) checks.handsToGo = gap(rules, random);
   const due = itsTime || (rules.beforeShuffle && now.shuffleDue);
-  const divides = rules.trueCount !== null && dividing(now);
-  if (divides && rules.trueCount === 'every chance') return 'true count';
-  if (!due) return null;
-  if (rules.decksLeft && !now.shuffleDue && random() < SHARE_OF_DECKS_LEFT) return 'decks left';
-  return divides && random() < SHARE_OF_TRUE_COUNTS ? 'true count' : 'running count';
+  const everyChance = rules.trueCount === 'every chance' && dividing(now);
+  if (!due && !everyChance) return null;
+  if (!everyChance && rules.decksLeft && !now.shuffleDue && random() < SHARE_OF_DECKS_LEFT) {
+    return 'decks left';
+  }
+  return askForTheCount(checks, rules, now, random);
+}
+
+/**
+ * For a player who gets up in the middle of a shoe. For them that's the end of it, like a shuffle,
+ * so where the count is asked for before one it's asked for now. Otherwise leaving would be the way
+ * out for anybody who has lost the count. Null if they've just been asked, or haven't seen a card.
+ */
+export function questionBeforeLeaving(
+  checks: Checks,
+  rules: CheckRules,
+  now: BetweenHands,
+  random: RandomSource,
+): Question | null {
+  const seen = now.count.seen.length;
+  if (!rules.beforeShuffle || seen === checks.askedAt) return null;
+  return askForTheCount(checks, rules, now, random);
+}
+
+function askForTheCount(
+  checks: Checks,
+  rules: CheckRules,
+  now: BetweenHands,
+  random: RandomSource,
+): Question {
+  checks.askedAt = now.count.seen.length;
+  if (rules.trueCount === null || !dividing(now)) return 'running count';
+  if (rules.trueCount === 'every chance') return 'true count';
+  return random() < SHARE_OF_TRUE_COUNTS ? 'true count' : 'running count';
 }
 
 /** Whether a player who gives the running count when asked for the true count would be wrong. */

@@ -6,8 +6,8 @@
 export const MAY_IMPORT_FROM = {
   'src/engine': [],
   'src/counting': ['src/engine'],
-  'src/progress': ['src/engine', 'src/counting'],
   'src/heat': ['src/engine', 'src/counting'],
+  'src/progress': ['src/engine', 'src/counting', 'src/heat'],
   'src/table': ['src/engine', 'src/counting', 'src/progress', 'src/heat'],
   'src/story': ['src/progress'],
   'src/audio': [],

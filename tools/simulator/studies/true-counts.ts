@@ -1,12 +1,7 @@
-import { gradesOf, shareRight, type Grades } from '../grades.ts';
+import { findLevel } from '../../../src/progress/levels.ts';
+import { resultsOf, shareRight } from '../grades.ts';
 import { taughtBy, type Skill } from '../player.ts';
 import { chance, number, table, type Study } from '../study.ts';
-
-/** A report card where the true counts are also judged by themselves: asked for, and half right. */
-export function passesWithALineOfItsOwn(level: number, card: Grades): boolean {
-  const { right, asked } = card.trueCounts;
-  return gradesOf(level, [card]).passed === 1 && asked > 0 && right >= asked / 2;
-}
 
 /**
  * The checks that ask for the true count: how many there are in a visit, whether a player who gives
@@ -24,22 +19,22 @@ export const trueCounts: Study = {
     ];
     const rows = [];
     for (const [name, change] of players) {
-      for (const level of [6, 7, 8, 9]) {
-        const skill = { ...taughtBy(level), ...change };
-        const cards = await bench.graded({ level, skill, tries: bench.many(20_000, 50) });
+      for (const level of [6, 7, 8, 9].map(findLevel)) {
+        const skill = { ...taughtBy(level.level), ...change };
+        const tries = bench.many(20_000, 50);
+        const cards = await bench.graded({ level: level.level, skill, tries });
         const times = cards.map((card) => card.trueCounts);
         const asked = times.reduce((sum, one) => sum + one.asked, 0);
         const right = shareRight(times);
-        const often = (is: (card: Grades) => boolean) =>
-          chance(cards.filter(is).length, cards.length);
+        const { passed, passedOnGrades } = resultsOf(level, cards);
         rows.push([
           name,
-          String(level),
+          number(level.level),
           number(asked / cards.length, 1),
-          often((card) => card.trueCounts.asked === 0),
+          chance(times.filter((one) => one.asked === 1).length, cards.length),
           right === null ? '' : `${number(100 * right, 1)}%`,
-          often((card) => gradesOf(level, [card]).passed === 1),
-          often((card) => passesWithALineOfItsOwn(level, card)),
+          chance(passedOnGrades, cards.length),
+          chance(passed, cards.length),
         ]);
       }
     }
@@ -48,10 +43,10 @@ export const trueCounts: Study = {
         'Player',
         'Level',
         'True counts asked for, in a visit',
-        'Visits without any',
+        'Visits with only one',
         'Of those, right',
+        'Would pass on the three grades alone',
         'Passes',
-        'Passes, if half the true counts have to be right',
       ],
       rows,
     );

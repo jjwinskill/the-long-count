@@ -35,7 +35,7 @@ const FOLDERS = [
 const PLAN: Record<string, string[]> = {
   'src/engine': [],
   'src/counting': ['src/engine'],
-  'src/progress': ['src/engine', 'src/counting'],
+  'src/progress': ['src/engine', 'src/counting', 'src/heat'],
   'src/heat': ['src/engine', 'src/counting'],
   'src/table': ['src/engine', 'src/counting', 'src/progress', 'src/heat'],
   'src/ui': [

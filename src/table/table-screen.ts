@@ -2,6 +2,7 @@ import { autoDetectRenderer, Container, Sprite, Texture, type Renderer } from 'p
 import type { TableEvent } from '../engine/events.ts';
 import type { TableView } from '../engine/look.ts';
 import type { Rules } from '../engine/rules.ts';
+import type { Money } from '../progress/levels.ts';
 import { between, type Change } from './between.ts';
 import { loadFonts } from './draw/fonts.ts';
 import { drawRoom } from './draw/room.ts';
@@ -18,6 +19,8 @@ export interface TableScreenOptions {
   pace: Pace;
   /** Null follows the computer's own setting, and changes when that does. */
   reduceMotion?: boolean | null;
+  /** What the bets are written in. Dollars if left out. */
+  money?: Money;
 }
 
 /** Where the layout is on the page: multiply by `scale`, then add `x` and `y`. */
@@ -42,6 +45,7 @@ export class TableScreen {
   readonly #host: HTMLElement;
   readonly #renderer: Renderer;
   readonly #rules: Rules;
+  readonly #money: Money | undefined;
   readonly #playback: Playback;
   readonly #stage = new Container();
   readonly #room = new Sprite();
@@ -89,6 +93,7 @@ export class TableScreen {
     this.#host = host;
     this.#renderer = renderer;
     this.#rules = options.rules;
+    this.#money = options.money;
     this.#reduceMotion = options.reduceMotion ?? null;
     this.#playback = new Playback(options.pace);
     this.#playback.listen({
@@ -238,7 +243,8 @@ export class TableScreen {
   }
 
   #sceneOf(shown: Shown): Scene {
-    return sceneOf(shown, this.#placement.layout, this.#rules.decks, this.#cardValues);
+    const { layout } = this.#placement;
+    return sceneOf(shown, layout, this.#rules.decks, this.#cardValues, this.#money);
   }
 
   /** Lays everything out again. Whatever is moving carries on from the same moment. */

@@ -248,54 +248,200 @@
 
 ## missing-skills
 
-| Player | Level | Running counts right | True counts right | Decks left right | Bets right | Plays right, insurance included | Passes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Everything right | 3 | 100.0% |  |  |  | 100.0% | 50 in 50 |
-| Everything right | 4 | 100.0% |  |  |  | 100.0% | 50 in 50 |
-| Everything right | 5 | 100.0% |  |  | 100.0% | 100.0% | 50 in 50 |
-| Everything right | 6 | 100.0% | 100.0% |  | 100.0% | 100.0% | 50 in 50 |
-| Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 50 in 50 |
-| Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 50 in 50 |
-| Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 50 in 50 |
-| Misses 1 card in 100 | 3 | 94.0% |  |  |  | 100.0% | 50 in 50 |
-| Misses 1 card in 100 | 4 | 91.8% |  |  |  | 100.0% | 80.0 ± 11.3% |
-| Misses 1 card in 100 | 5 | 88.1% |  |  | 99.6% | 100.0% | 36.0 ± 13.6% |
-| Misses 1 card in 100 | 6 | 83.9% | 99.1% |  | 99.6% | 100.0% | 24.0 ± 12.1% |
-| Misses 1 card in 100 | 7 | 73.8% | 100.0% | 100.0% | 99.3% | 100.0% | 4.0 ± 5.5% |
-| Misses 1 card in 100 | 8 | 74.8% | 76.8% | 100.0% | 99.0% | 99.9% | 2.0 ± 4.0% |
-| Misses 1 card in 100 | 9 | 62.8% | 87.0% | 100.0% | 99.0% | 100.0% | 0 in 50 |
-| Never raises the bet | 5 | 100.0% |  |  | 73.8% | 100.0% | 8.0 ± 7.7% |
-| Never raises the bet | 6 | 100.0% | 100.0% |  | 80.7% | 100.0% | 34.0 ± 13.4% |
-| Never raises the bet | 7 | 100.0% | 100.0% | 100.0% | 81.2% | 100.0% | 38.0 ± 13.7% |
-| Never raises the bet | 8 | 100.0% | 100.0% | 100.0% | 80.0% | 100.0% | 2.0 ± 4.0% |
-| Never raises the bet | 9 | 100.0% | 100.0% | 100.0% | 82.8% | 100.0% | 12.0 ± 9.2% |
-| Never divides | 6 | 100.0% | 0.0% |  | 98.7% | 100.0% | 52.0 ± 14.1% |
-| Never divides | 7 | 100.0% | 0.0% | 100.0% | 98.2% | 100.0% | 56.0 ± 14.0% |
-| Never divides | 8 | 100.0% | 0.0% | 100.0% | 96.9% | 99.8% | 2.0 ± 4.0% |
-| Never divides | 9 | 100.0% | 0.0% | 100.0% | 85.7% | 98.6% | 0 in 50 |
-| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.7% | 44.0 ± 14.0% |
-| Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 98.2% | 52.0 ± 14.1% |
+| Player | Level | Running counts right | True counts right | Decks left right | Bets right | Plays right, insurance included | Would pass on the three grades alone | Passes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Everything right | 3 | 100.0% |  |  |  | 100.0% | 50 in 50 | 50 in 50 |
+| Everything right | 4 | 100.0% |  |  |  | 100.0% | 50 in 50 | 50 in 50 |
+| Everything right | 5 | 100.0% |  |  | 100.0% | 100.0% | 50 in 50 | 50 in 50 |
+| Everything right | 6 | 100.0% | 100.0% |  | 100.0% | 100.0% | 50 in 50 | 50 in 50 |
+| Everything right | 7 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 50 in 50 | 50 in 50 |
+| Everything right | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 50 in 50 | 50 in 50 |
+| Everything right | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 50 in 50 | 50 in 50 |
+| Misses 1 card in 100 | 3 | 94.0% |  |  |  | 100.0% | 50 in 50 | 50 in 50 |
+| Misses 1 card in 100 | 4 | 91.9% |  |  |  | 100.0% | 78.0 ± 11.7% | 78.0 ± 11.7% |
+| Misses 1 card in 100 | 5 | 88.1% |  |  | 99.6% | 100.0% | 30.0 ± 13.0% | 30.0 ± 13.0% |
+| Misses 1 card in 100 | 6 | 83.8% | 99.2% |  | 99.6% | 100.0% | 20.0 ± 11.3% | 20.0 ± 11.3% |
+| Misses 1 card in 100 | 7 | 74.0% | 100.0% | 100.0% | 99.3% | 100.0% | 4.0 ± 5.5% | 4.0 ± 5.5% |
+| Misses 1 card in 100 | 8 | 74.6% | 77.2% | 100.0% | 98.9% | 99.9% | 2.0 ± 4.0% | 2.0 ± 4.0% |
+| Misses 1 card in 100 | 9 | 62.3% | 88.0% | 100.0% | 98.9% | 99.9% | 0 in 50 | 0 in 50 |
+| Never raises the bet | 5 | 100.0% |  |  | 72.8% | 100.0% | 2.0 ± 4.0% | 0 in 50 |
+| Never raises the bet | 6 | 100.0% | 100.0% |  | 80.2% | 100.0% | 26.0 ± 12.4% | 0 in 50 |
+| Never raises the bet | 7 | 100.0% | 100.0% | 100.0% | 80.8% | 100.0% | 32.0 ± 13.2% | 0 in 50 |
+| Never raises the bet | 8 | 100.0% | 100.0% | 100.0% | 80.2% | 100.0% | 0 in 50 | 0 in 50 |
+| Never raises the bet | 9 | 100.0% | 100.0% | 100.0% | 83.2% | 100.0% | 8.0 ± 7.7% | 0 in 50 |
+| Never divides | 6 | 100.0% | 0.0% |  | 98.7% | 100.0% | 64.0 ± 13.6% | 0 in 50 |
+| Never divides | 7 | 100.0% | 0.0% | 100.0% | 98.3% | 100.0% | 56.0 ± 14.0% | 0 in 50 |
+| Never divides | 8 | 100.0% | 0.0% | 100.0% | 97.0% | 99.8% | 2.0 ± 4.0% | 0 in 50 |
+| Never divides | 9 | 100.0% | 0.0% | 100.0% | 85.9% | 98.6% | 2.0 ± 4.0% | 0 in 50 |
+| Takes every shoe for one deck | 7 | 100.0% | 0.0% | 80.4% | 98.3% | 100.0% | 38.0 ± 13.7% | 0 in 50 |
+| Takes every shoe for one deck | 8 | 100.0% | 0.0% | 53.5% | 97.0% | 99.8% | 0 in 50 | 0 in 50 |
+| Takes every shoe for one deck | 9 | 100.0% | 0.0% | 10.9% | 85.9% | 98.6% | 0 in 50 | 0 in 50 |
+| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.6% | 42.0 ± 14.0% | 0 in 50 |
+| Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 98.1% | 54.0 ± 14.1% | 0 in 50 |
+
+**How many hands a level takes, for somebody who gets everything right**
+
+| Level | At least | The middle try | 9 in 10 take no more than | 19 in 20 | 99 in 100 | The longest |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 40 | 42 | 43 | 43 | 43 | 43 |
+| 4 | 40 | 42 | 42 | 42 | 42 | 42 |
+| 5 | 40 | 42 | 42 | 42 | 42 | 42 |
+| 6 | 60 | 64 | 74 | 83 | 101 | 101 |
+| 7 | 60 | 63 | 77 | 94 | 109 | 109 |
+| 8 | 60 | 64 | 102 | 119 | 155 | 155 |
+| 9 | 60 | 68 | 109 | 148 | 170 | 170 |
 
 ## true-counts
 
-| Player | Level | True counts asked for, in a visit | Visits without any | Of those, right | Passes | Passes, if half the true counts have to be right |
+| Player | Level | True counts asked for, in a visit | Visits with only one | Of those, right | Would pass on the three grades alone | Passes |
 | --- | --- | --- | --- | --- | --- | --- |
-| Everything right | 6 | 2.6 | 6.0 ± 6.7% | 100.0% | 50 in 50 | 94.0 ± 6.7% |
-| Everything right | 7 | 2.3 | 4.0 ± 5.5% | 100.0% | 50 in 50 | 96.0 ± 5.5% |
-| Everything right | 8 | 3.8 | 0 in 50 | 100.0% | 50 in 50 | 50 in 50 |
-| Everything right | 9 | 2.2 | 6.0 ± 6.7% | 100.0% | 50 in 50 | 94.0 ± 6.7% |
-| Gives the running count | 6 | 2.6 | 6.0 ± 6.7% | 0.0% | 50.0 ± 14.1% | 0 in 50 |
-| Gives the running count | 7 | 2.3 | 4.0 ± 5.5% | 0.0% | 60.0 ± 13.9% | 0 in 50 |
-| Gives the running count | 8 | 3.7 | 0 in 50 | 0.0% | 10.0 ± 8.5% | 0 in 50 |
-| Gives the running count | 9 | 2.2 | 6.0 ± 6.7% | 0.0% | 2.0 ± 4.0% | 0 in 50 |
-| Gives the running count, and misses 1 card in 100 | 6 | 2.6 | 6.0 ± 6.7% | 2.3% | 2.0 ± 4.0% | 2.0 ± 4.0% |
-| Gives the running count, and misses 1 card in 100 | 7 | 2.3 | 4.0 ± 5.5% | 3.4% | 0 in 50 | 0 in 50 |
-| Gives the running count, and misses 1 card in 100 | 8 | 3.8 | 0 in 50 | 6.3% | 0 in 50 | 0 in 50 |
-| Gives the running count, and misses 1 card in 100 | 9 | 2.2 | 6.0 ± 6.7% | 6.5% | 0 in 50 | 0 in 50 |
-| Misses 1 card in 100 | 6 | 2.6 | 6.0 ± 6.7% | 100.0% | 24.0 ± 12.1% | 24.0 ± 12.1% |
-| Misses 1 card in 100 | 7 | 2.3 | 4.0 ± 5.5% | 99.1% | 10.0 ± 8.5% | 10.0 ± 8.5% |
-| Misses 1 card in 100 | 8 | 3.8 | 0 in 50 | 76.3% | 2.0 ± 4.0% | 2.0 ± 4.0% |
-| Misses 1 card in 100 | 9 | 2.2 | 6.0 ± 6.7% | 84.3% | 0 in 50 | 0 in 50 |
+| Everything right | 6 | 2.7 | 28.0 ± 12.7% | 100.0% | 50 in 50 | 50 in 50 |
+| Everything right | 7 | 2.4 | 26.0 ± 12.4% | 100.0% | 50 in 50 | 50 in 50 |
+| Everything right | 8 | 4.6 | 4.0 ± 5.5% | 100.0% | 50 in 50 | 50 in 50 |
+| Everything right | 9 | 2.6 | 26.0 ± 12.4% | 100.0% | 50 in 50 | 50 in 50 |
+| Gives the running count | 6 | 2.7 | 28.0 ± 12.7% | 0.0% | 56.0 ± 14.0% | 0 in 50 |
+| Gives the running count | 7 | 2.4 | 26.0 ± 12.4% | 0.0% | 60.0 ± 13.9% | 0 in 50 |
+| Gives the running count | 8 | 4.6 | 4.0 ± 5.5% | 0.0% | 4.0 ± 5.5% | 0 in 50 |
+| Gives the running count | 9 | 2.6 | 26.0 ± 12.4% | 0.0% | 2.0 ± 4.0% | 0 in 50 |
+| Gives the running count, and misses 1 card in 100 | 6 | 2.7 | 28.0 ± 12.7% | 2.3% | 0 in 50 | 0 in 50 |
+| Gives the running count, and misses 1 card in 100 | 7 | 2.4 | 26.0 ± 12.4% | 3.4% | 0 in 50 | 0 in 50 |
+| Gives the running count, and misses 1 card in 100 | 8 | 4.6 | 4.0 ± 5.5% | 6.5% | 0 in 50 | 0 in 50 |
+| Gives the running count, and misses 1 card in 100 | 9 | 2.6 | 26.0 ± 12.4% | 6.2% | 0 in 50 | 0 in 50 |
+| Misses 1 card in 100 | 6 | 2.7 | 28.0 ± 12.7% | 100.0% | 24.0 ± 12.1% | 24.0 ± 12.1% |
+| Misses 1 card in 100 | 7 | 2.4 | 26.0 ± 12.4% | 99.2% | 8.0 ± 7.7% | 8.0 ± 7.7% |
+| Misses 1 card in 100 | 8 | 4.6 | 4.0 ± 5.5% | 76.2% | 2.0 ± 4.0% | 2.0 ± 4.0% |
+| Misses 1 card in 100 | 9 | 2.6 | 26.0 ± 12.4% | 86.0% | 0 in 50 | 0 in 50 |
+
+## count-facts
+
+**Hot Springs**
+
+| What one bet comes to | Share of hands |
+| --- | --- |
+| -4.0 | 0.02% |
+| -3.0 | 0.13% |
+| -2.0 | 4.31% |
+| -1.0 | 43.48% |
+| 0.0 | 8.47% |
+| 1.0 | 32.58% |
+| 1.5 | 4.74% |
+| 2.0 | 6.06% |
+| 3.0 | 0.17% |
+| 4.0 | 0.03% |
+
+| Count | Share of hands | Player’s edge | Next is 0 or lower | Next is +1 | Next is +2 | Next is +3 | Next is +4 | Next is +5 | Next is +6 or higher |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 or lower | 72.9% | -1.14% | 74.8% | 8.9% | 6.7% | 4.6% | 2.6% | 1.5% | 1.0% |
+| +1 | 8.4% | 0.24% | 72.7% | 8.5% | 6.6% | 5.6% | 3.0% | 1.6% | 1.9% |
+| +2 | 6.7% | -0.04% | 66.9% | 7.5% | 8.6% | 6.3% | 4.6% | 3.5% | 2.5% |
+| +3 | 5.0% | 6.25% | 65.0% | 7.7% | 6.9% | 7.1% | 5.6% | 3.9% | 3.9% |
+| +4 | 3.1% | 4.39% | 61.2% | 6.2% | 7.1% | 8.2% | 6.4% | 4.5% | 6.5% |
+| +5 | 2.0% | 3.93% | 62.5% | 4.2% | 5.2% | 6.6% | 7.2% | 5.6% | 8.7% |
+| +6 or higher | 1.8% | 9.28% | 68.0% | 2.6% | 3.3% | 4.0% | 4.8% | 4.5% | 12.8% |
+
+**Reno**
+
+| What one bet comes to | Share of hands |
+| --- | --- |
+| -3.0 | 0.05% |
+| -2.0 | 3.28% |
+| -1.0 | 44.76% |
+| 0.0 | 8.66% |
+| 1.0 | 34.00% |
+| 1.5 | 4.52% |
+| 2.0 | 4.67% |
+| 3.0 | 0.06% |
+| 4.0 | 0.01% |
+
+| Count | Share of hands | Player’s edge | Next is 0 or lower | Next is +1 | Next is +2 | Next is +3 | Next is +4 | Next is +5 | Next is +6 or higher |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 or lower | 69.8% | -1.62% | 79.6% | 7.1% | 7.2% | 2.5% | 2.1% | 0.7% | 0.8% |
+| +1 | 7.2% | -0.45% | 56.7% | 10.2% | 13.5% | 5.9% | 7.1% | 2.5% | 4.1% |
+| +2 | 8.4% | -0.46% | 43.8% | 10.6% | 15.2% | 9.0% | 8.4% | 4.2% | 8.9% |
+| +3 | 3.9% | 0.58% | 43.5% | 8.1% | 12.5% | 7.4% | 9.2% | 6.6% | 12.8% |
+| +4 | 3.9% | -0.90% | 36.3% | 4.6% | 9.8% | 8.5% | 11.6% | 8.2% | 21.0% |
+| +5 | 2.0% | -1.54% | 45.0% | 3.6% | 6.1% | 7.4% | 9.4% | 6.9% | 21.6% |
+| +6 or higher | 4.9% | 2.39% | 48.6% | 2.0% | 2.8% | 4.0% | 5.5% | 6.1% | 31.0% |
+
+**Las Vegas**
+
+| What one bet comes to | Share of hands |
+| --- | --- |
+| -5.0 | 0.02% |
+| -4.0 | 0.05% |
+| -3.0 | 0.17% |
+| -2.5 | 0.02% |
+| -2.0 | 4.45% |
+| -1.5 | 0.34% |
+| -1.0 | 42.65% |
+| -0.5 | 0.04% |
+| 0.0 | 8.96% |
+| 0.5 | 0.17% |
+| 1.0 | 32.17% |
+| 1.5 | 4.60% |
+| 2.0 | 6.04% |
+| 3.0 | 0.25% |
+| 4.0 | 0.09% |
+| 5.0 | 0.01% |
+| 6.0 | 0.01% |
+
+| Count | Share of hands | Player’s edge | Next is 0 or lower | Next is +1 | Next is +2 | Next is +3 | Next is +4 | Next is +5 | Next is +6 or higher |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 or lower | 70.2% | -1.44% | 85.7% | 8.5% | 3.9% | 1.0% | 0.6% | 0.2% | 0.2% |
+| +1 | 10.2% | 2.88% | 42.8% | 23.6% | 19.6% | 8.1% | 3.7% | 1.2% | 0.9% |
+| +2 | 7.7% | -1.62% | 27.4% | 17.0% | 22.7% | 15.5% | 10.8% | 3.1% | 3.4% |
+| +3 | 4.0% | 6.23% | 23.1% | 8.7% | 18.5% | 16.2% | 16.2% | 7.8% | 9.3% |
+| +4 | 3.3% | -1.98% | 20.4% | 4.4% | 12.4% | 12.7% | 18.9% | 12.7% | 18.6% |
+| +5 | 1.5% | 5.14% | 28.2% | 2.0% | 4.8% | 9.3% | 15.2% | 12.1% | 28.4% |
+| +6 or higher | 3.1% | 2.99% | 46.3% | 0.3% | 1.8% | 2.0% | 5.5% | 5.0% | 39.2% |
+
+## going-broke
+
+| Level | Bets | Goes broke | The report card says, on average | And on 9 evenings of 10 | Off by, in points |
+| --- | --- | --- | --- | --- | --- |
+| 3 | As taught | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 3 | 4 at every count | 20.0 ± 8.0% | 16.4% | 16.4% to 16.4% | -3.6 |
+| 3 | 8 at every count | 60.0 ± 9.8% | 48.5% | 48.5% to 48.5% | -11.5 |
+| 3 | 16 at every count | 80.0 ± 8.0% | 72.1% | 72.1% to 72.1% | -7.9 |
+| 4 | As taught | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 4 | 4 at every count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 4 | 8 at every count | 7.0 ± 5.1% | 8.1% | 8.1% to 8.1% | 1.1 |
+| 4 | 16 at every count | 44.0 ± 9.9% | 37.8% | 37.8% to 37.8% | -6.2 |
+| 5 | As taught | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 5 | 4 at every count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 5 | 8 at every count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 5 | 16 at every count | 7.0 ± 5.1% | 8.1% | 8.1% to 8.1% | 1.1 |
+| 5 | 8 at a good count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 5 | 20 at a good count | 1.0 ± 2.0% | 0.6% | 0.6% to 0.6% | -0.4 |
+| 5 | 60 at a good count | 39.0 ± 9.8% | 30.7% | 30.7% to 30.7% | -8.3 |
+| 6 | As taught | 2.0 ± 2.8% | 0.2% | 0.2% to 0.2% | -1.8 |
+| 6 | 4 at every count | 3.0 ± 3.4% | 2.0% | 2.0% to 2.0% | -1.0 |
+| 6 | 8 at every count | 28.0 ± 9.0% | 25.3% | 25.3% to 25.3% | -2.7 |
+| 6 | 16 at every count | 59.0 ± 9.8% | 57.2% | 57.2% to 57.2% | -1.8 |
+| 6 | 8 at a good count | 2.0 ± 2.8% | 1.6% | 1.5% to 1.7% | -0.4 |
+| 6 | 20 at a good count | 27.0 ± 8.9% | 29.0% | 28.6% to 29.4% | 2.0 |
+| 6 | 60 at a good count | 76.0 ± 8.5% | 69.6% | 69.3% to 69.9% | -6.4 |
+| 7 | As taught | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 7 | 4 at every count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 7 | 8 at every count | 0 in 100 | 0.3% | 0.3% to 0.3% | 0.3 |
+| 7 | 16 at every count | 13.0 ± 6.7% | 15.1% | 15.1% to 15.1% | 2.1 |
+| 7 | 8 at a good count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 7 | 20 at a good count | 0 in 100 | 1.4% | 1.3% to 1.6% | 1.4 |
+| 7 | 60 at a good count | 37.0 ± 9.7% | 36.9% | 36.2% to 37.7% | -0.1 |
+| 8 | As taught | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 8 | 4 at every count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 8 | 8 at every count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 8 | 16 at every count | 0 in 100 | 0.3% | 0.3% to 0.3% | 0.3 |
+| 8 | 8 at a good count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 8 | 20 at a good count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 8 | 60 at a good count | 10.0 ± 6.0% | 8.0% | 8.0% to 8.0% | -2.0 |
+| 9 | As taught | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 9 | 4 at every count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 9 | 8 at every count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 9 | 16 at every count | 0 in 100 | 0.5% | 0.5% to 0.5% | 0.5 |
+| 9 | 8 at a good count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 9 | 20 at a good count | 0 in 100 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 9 | 60 at a good count | 9.0 ± 5.7% | 6.8% | 6.8% to 6.8% | -2.2 |
 
 ## heat
 

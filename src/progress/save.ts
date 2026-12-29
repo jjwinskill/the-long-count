@@ -1,0 +1,143 @@
+/** Somewhere to save. The browser's storage is one, and core code is only ever handed it. */
+export interface Keeper {
+  getItem(key: string): string | null;
+  setItem(key: string, text: string): void;
+}
+
+/** Changes a game as one version saved it into a game as the next one does. */
+export type Upgrade = (game: unknown) => unknown;
+
+/**
+ * One for each version there has been before this one, oldest first. When what's saved changes shape,
+ * add one here that turns the old shape into the new. Never change one that has been released.
+ * `testing/` has a real save from each version, and a test that they all still load.
+ */
+export const UPGRADES: readonly Upgrade[] = [];
+
+/** What came of looking for a saved game. */
+export type Found<Game> =
+  | { kind: 'game'; game: Game }
+  | { kind: 'nothing' }
+  /** Somebody or something has changed it, or it was cut short. */
+  | { kind: 'damaged' }
+  /** It's from a later version than this one, so the page is an old copy. */
+  | { kind: 'newer' };
+
+/** What came of saving. */
+export type Kept =
+  | 'kept'
+  /** The game has been opened somewhere else since, and is played on there. Nothing was saved. */
+  | 'taken'
+  /** There's nowhere to save, or no room. */
+  | 'not kept';
+
+const NAME = 'the-long-count';
+
+/**
+ * One saved game. The first line says what version it is, who saved it last, and a sum of all that,
+ * so that any damage shows. The rest is the game.
+ */
+export class SaveSlot<Game> {
+  readonly #keeper: Keeper | null;
+  readonly #key: string;
+  readonly #me: string;
+  readonly #upgrades: readonly Upgrade[];
+
+  /**
+   * `me` is a word of this page's own. The game belongs to whoever opened it last: if it's open in
+   * two tabs, only one of them can save, and so nobody can go back to before a bet in the other.
+   */
+  constructor(
+    keeper: Keeper | null,
+    key: string,
+    me: string,
+    upgrades: readonly Upgrade[] = UPGRADES,
+  ) {
+    this.#keeper = keeper;
+    this.#key = `${NAME}.${key}`;
+    this.#me = me;
+    this.#upgrades = upgrades;
+  }
+
+  /** Whether a change to the browser's storage was to this. */
+  isAt(key: string | null): boolean {
+    return key === this.#key;
+  }
+
+  /** Reads what's there, and changes nothing. */
+  look(): Found<Game> {
+    const text = this.#read();
+    if (text === null) return { kind: 'nothing' };
+    const version = this.#upgrades.length + 1;
+    const saved = parse(text);
+    if (!saved) return { kind: 'damaged' };
+    if (sumOf(saved) !== saved.sum) return { kind: 'damaged' };
+    if (saved.version > version) return { kind: 'newer' };
+    try {
+      let game: unknown = JSON.parse(saved.body);
+      for (const upgrade of this.#upgrades.slice(saved.version - 1)) game = upgrade(game);
+      return { kind: 'game', game: game as Game };
+    } catch {
+      return { kind: 'damaged' };
+    }
+  }
+
+  /** Saves a game that this page has just begun or taken over, whoever had the last one. */
+  take(game: Game): Kept {
+    const version = this.#upgrades.length + 1;
+    const saved = { version, by: this.#me, body: JSON.stringify(game) };
+    try {
+      if (!this.#keeper) return 'not kept';
+      const first = [NAME, version, saved.by, sumOf(saved)].join(' ');
+      this.#keeper.setItem(this.#key, `${first}\n${saved.body}`);
+      return 'kept';
+    } catch {
+      return 'not kept';
+    }
+  }
+
+  /** Saves it again, unless another page has taken it over. */
+  keep(game: Game): Kept {
+    return this.isTaken ? 'taken' : this.take(game);
+  }
+
+  /** Whether somebody else has it now. */
+  get isTaken(): boolean {
+    const text = this.#read();
+    const saved = text === null ? null : parse(text);
+    return saved !== null && saved.by !== this.#me;
+  }
+
+  #read(): string | null {
+    try {
+      return this.#keeper?.getItem(this.#key) ?? null;
+    } catch {
+      return null;
+    }
+  }
+}
+
+interface Saved {
+  version: number;
+  by: string;
+  sum: string;
+  body: string;
+}
+
+function parse(text: string): Saved | null {
+  const [, version, by, sum, body] = FORM.exec(text) ?? [];
+  if (!version || !by || !sum || body === undefined) return null;
+  return { version: Number(version), by, sum, body };
+}
+
+const FORM = new RegExp(`^${NAME} ([1-9]\\d*) (\\S+) (\\w+)\\n([^]*)$`);
+
+/** Any change to the text gives another sum (Fowler, Noll and Vo's FNV-1a), but for bad luck. */
+function sumOf({ version, by, body }: Omit<Saved, 'sum'>): string {
+  const text = [version, by, body].join(' ');
+  let sum = 0x811c9dc5;
+  for (let at = 0; at < text.length; at++) {
+    sum = Math.imul(sum ^ text.charCodeAt(at), 0x01000193);
+  }
+  return `${(sum >>> 0).toString(36)}l${text.length}`;
+}

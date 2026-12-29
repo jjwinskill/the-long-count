@@ -1,13 +1,12 @@
 import type { PlaceName } from '../../audio/recordings.ts';
-import { RUNNING_COUNT_BETS, TRUE_COUNT_BETS } from '../../counting/bets.ts';
 import { dollars, type Cents } from '../../engine/money.ts';
 import { DEALT_BEFORE_SHUFFLE, HOT_SPRINGS, LAS_VEGAS, RENO } from '../../engine/rules.ts';
 import { RANKS, type Card, type Rank } from '../../engine/card.ts';
 import { seededRandom, shuffle } from '../../engine/shuffle.ts';
 import type { Rules } from '../../engine/rules.ts';
 import { AID_SETTINGS, AIDS, type Aids, type AidSetting } from '../../progress/aids.ts';
-import { checksAt, judgingAt, type CheckRules } from '../../progress/count-check.ts';
-import type { PlaysBy } from '../../progress/advice.ts';
+import type { CheckRules } from '../../progress/count-check.ts';
+import { findLevel, LAST_NIGHT, type AnyLevel } from '../../progress/levels.ts';
 import { PACES, type Pace } from '../../table/pace.ts';
 import { heatAt, STAGES, type Heat } from '../../heat/heat.ts';
 import type { Boss } from './pit-words.ts';
@@ -18,12 +17,12 @@ export const CHECK_CHOICES = {
   never: null,
   'every hand': often(1),
   'every other hand': often(2),
-  'now and then': { ...checksAt(8)!, every: 4 },
+  'now and then': { ...findLevel(8).checks!, every: 4 },
 } as const satisfies Record<string, CheckRules | null>;
 export type CheckChoice = keyof typeof CHECK_CHOICES;
 
 function often(every: number): CheckRules {
-  return { ...checksAt(8)!, every, atRandom: false };
+  return { ...findLevel(8).checks!, every, atRandom: false };
 }
 
 /** A table to sit down at. Its settings can be changed while playing, and the rest can't. */
@@ -69,8 +68,6 @@ const TOWNS: Readonly<Record<string, { rules: Rules; boss: Boss }>> = {
   reno: { rules: RENO, boss: 'gus' },
   'las-vegas': { rules: LAS_VEGAS, boss: 'pruitt' },
 };
-/** Nobody is watched before this. */
-const FIRST_LEVEL_WITH_HEAT = 7;
 
 const USUAL_AIDS: Aids = {
   'card values': 'always',
@@ -89,7 +86,8 @@ export function gameFrom(search: string, chance: () => number): Game {
   const { rules: town, boss } = TOWNS[asked.get('town') ?? 'reno'] ?? TOWNS['reno']!;
   const decks = ([1, 2, 4, 6] as const).find((one) => String(one) === asked.get('decks'));
   const rules = decks ? { ...town, decks, dealtBeforeShuffle: DEALT_BEFORE_SHUFFLE[decks] } : town;
-  const level = wholeNumber(asked.get('level'), 8);
+  const asLevel = asked.has('level');
+  const level = levelNear(wholeNumber(asked.get('level'), 8));
   const chosen = ranksIn(asked.get('shoe'));
   // With chosen cards nothing is left to chance, so that tests and pictures are always the same.
   const usual = chosen.length > 0 ? 1 : Math.floor(chance() * 2 ** 31);
@@ -108,18 +106,19 @@ export function gameFrom(search: string, chance: () => number): Game {
       smallestBet: dollars(wholeNumber(asked.get('smallest'), 25)),
       cash: dollars(wholeNumber(asked.get('cash'), 2_000)),
       others: Math.min(4, wholeNumber(asked.get('others'), 2)),
-      judging: judgingAt(level),
-      betTable: level === 5 ? RUNNING_COUNT_BETS : TRUE_COUNT_BETS,
-      playsBy: playsByAt(level, asked.has('level')),
+      judging: level.judging,
+      betTable: level.betTable,
+      // Playing freely, there's advice for every hand and not only for the plays level 8 teaches.
+      playsBy: asLevel ? level.playsBy : 'chart and count',
       aids: aidsIn(asked.get('aids')),
-      checks: asked.has('level') ? checksAt(level) : CHECK_CHOICES[checks],
+      checks: asLevel ? level.checks : CHECK_CHOICES[checks],
       shuffle: (all) => {
         shoes += 1;
         // Only the first shoe can be chosen, and only as far as the address goes.
         return shoes === 1 && chosen.length > 0 ? stack(all, chosen) : shuffle(all, cards);
       },
       random: seededRandom(2 * seed + 1),
-      heat: heat === null ? level >= FIRST_LEVEL_WITH_HEAT : heat !== 'off',
+      heat: heat === null ? level.watched : heat !== 'off',
       boss,
       remembered: startingHeat(heat),
       // Below 0, where nothing else takes its numbers from.
@@ -138,10 +137,9 @@ function startingHeat(asked: string | null): Heat | undefined {
   return stage && heatAt(stage);
 }
 
-/** Level 8 only has advice for the plays it teaches. Playing freely, every hand has some. */
-function playsByAt(level: number, asked: boolean): PlaysBy {
-  if (level < 8) return 'chart';
-  return asked ? 'count-based plays' : 'chart and count';
+/** The last night is one too. A number that's no level gets the nearest one. */
+function levelNear(number: number): AnyLevel {
+  return number >= LAST_NIGHT.level ? LAST_NIGHT : findLevel(Math.max(1, number));
 }
 
 /** Five settings in the order of `AIDS`, by their first letters: `a,a,o,g,g`. */

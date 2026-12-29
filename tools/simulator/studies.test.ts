@@ -7,7 +7,7 @@ import { describe, expect, test } from 'vitest';
 import { betForCount } from '../../src/counting/bets.ts';
 import { dollars } from '../../src/engine/money.ts';
 import { Crew } from './crew.ts';
-import { LEVELS } from './levels.ts';
+import { MONEY_LEVELS } from '../../src/progress/levels.ts';
 import { putInto } from './results-page.ts';
 import { sum } from './statistics.ts';
 import { printed, runStudy, STUDIES } from './studies.ts';
@@ -45,7 +45,7 @@ class OneOfEach implements Workers {
       // A climb takes seeds from seven places, one for each level.
       if (name === 'playClimbs') {
         expect(uses * options.length).toBeLessThanOrEqual(MOST_CLIMBS);
-        uses += (LEVELS.length - 1) * MOST_CLIMBS;
+        uses += (MONEY_LEVELS.length - 1) * MOST_CLIMBS;
       }
       this.seeds.push({ first: one.seed, last: one.seed + uses - 1 });
     }

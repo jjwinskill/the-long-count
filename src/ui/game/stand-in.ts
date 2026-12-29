@@ -1,4 +1,5 @@
 import type { TableEvent } from '../../engine/events.ts';
+import type { TableView } from '../../engine/look.ts';
 import type { Pace } from '../../table/pace.ts';
 import { Playback, type Listener } from '../../table/playback.ts';
 import type { Stage } from './sitting.ts';
@@ -9,6 +10,14 @@ export class StandIn implements Stage {
 
   constructor(pace: Pace = 'full') {
     this.playback = new Playback(pace);
+  }
+
+  /** What the table was last opened with, for a player who has come back. */
+  opened: TableView | null = null;
+
+  showNow(view: TableView): void {
+    this.playback.skip();
+    this.opened = view;
   }
 
   play(events: readonly TableEvent[]): void {

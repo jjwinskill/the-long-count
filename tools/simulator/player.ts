@@ -27,9 +27,10 @@ export interface Skill {
   misses: number;
   /**
    * How it turns a running count into a true count. The game reads half decks. A player who never
-   * divides uses the running count as if it were the true one.
+   * divides uses the running count as if it were the true one. Whoever takes every shoe for one deck
+   * does the same, and also says so when asked how many are left.
    */
-  divides: 'by half decks' | 'by whole decks' | 'never';
+  divides: 'by half decks' | 'by whole decks' | 'by one deck' | 'never';
 }
 
 /** Everything the game teaches, without a single mistake. */
@@ -83,12 +84,13 @@ export function trueCountFor(
   inShoe: number,
 ): number {
   if (divides === 'by half decks') return trueCount(running, inShoe);
-  if (divides === 'never') return running;
+  if (divides === 'never' || divides === 'by one deck') return running;
   return Math.floor(running / wholeDecks(inShoe));
 }
 
 /** How many decks this player says are left. Someone who never divides can still judge them. */
 export function decksLeftFor({ divides }: Pick<Skill, 'divides'>, inShoe: number): number {
+  if (divides === 'by one deck') return 1;
   return divides === 'by whole decks' ? wholeDecks(inShoe) : decksLeft(inShoe);
 }
 

@@ -2,9 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { HOT_SPRINGS, LAS_VEGAS, RENO, type Rules } from '../engine/rules.ts';
 import { Game } from '../engine/testing/game.ts';
 import { adviseOnInsurance, adviseOnPlay, countForPlays, type PlaysBy } from './advice.ts';
-import { judgingAt } from './count-check.ts';
+import { findLevel } from './levels.ts';
 
-const STRICT = judgingAt(8);
+const STRICT = findLevel(8).judging;
 
 /** The first hand of a fresh shoe, which has too many cards left for any reading but the full one. */
 function facing(rules: Rules, hand: string, dealer: string) {
@@ -94,7 +94,7 @@ describe('advice on insurance', () => {
 test('plays are judged by the count only once it has been taught', () => {
   expect(countForPlays('chart', 5, STRICT)).toBeNull();
   expect(countForPlays('count-based plays', 5, STRICT)).toEqual({ running: 5, marks: 'half' });
-  expect(countForPlays('chart and count', -2, judgingAt(7))).toEqual({
+  expect(countForPlays('chart and count', -2, findLevel(7).judging)).toEqual({
     running: -2,
     marks: 'whole',
   });

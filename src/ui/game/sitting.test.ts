@@ -6,7 +6,8 @@ import { HOT_SPRINGS, LAS_VEGAS, RENO } from '../../engine/rules.ts';
 import { seededRandom, shuffle } from '../../engine/shuffle.ts';
 import { ranksIn, stackedShoe } from '../../engine/testing/stacked.ts';
 import { heatAt, STAGES } from '../../heat/heat.ts';
-import { checksAt, judgingAt, type CheckRules } from '../../progress/count-check.ts';
+import type { CheckRules } from '../../progress/count-check.ts';
+import { findLevel } from '../../progress/levels.ts';
 import type { Note } from '../../progress/note.ts';
 import { PACES, type Pace } from '../../table/pace.ts';
 import { Sitting, type SittingOptions, type View } from './sitting.ts';
@@ -185,7 +186,7 @@ test('a sitting never gets stuck, in any town, with any number of players', () =
     for (const others of [0, 1, 2, 3, 4]) {
       const random = seededRandom(others);
       const stage = new StandIn();
-      const checks = checksAt(others % 2 ? 6 : 9);
+      const { checks } = findLevel(others % 2 ? 6 : 9);
       const sitting = new Sitting(options({ rules, others, checks, cash: dollars(500) }), stage);
       const steps = new Set<View['step']>();
       let hands = 0;
@@ -384,7 +385,7 @@ test('a bet is judged by whole decks or by half decks, whichever the level goes 
   // Read as one deck it's a true count of 2, which is worth raising for. As one and a half it isn't.
   const shoe = `${'9 8 8 9 '.repeat(3)} 7 10 7 7 5 6 6 5 10`;
   const raised = (level: number, chips: number) => {
-    const { sitting, notes, bet, settle } = dealt(shoe, { judging: judgingAt(level) });
+    const { sitting, notes, bet, settle } = dealt(shoe, { judging: findLevel(level).judging });
     for (let hand = 0; hand < 5; hand++) {
       bet();
       sitting.play('stand');
@@ -566,6 +567,7 @@ describe('a count check', () => {
         type: 'count-check',
         question: 'running count',
         grade: { right: true, answer: -2, best: -2 },
+        aided: 'always there',
       },
     ]);
     sitting.carryOn();

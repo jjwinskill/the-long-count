@@ -1,6 +1,6 @@
 import { TRUE_COUNT_BETS, type BetTable } from '../../../src/counting/bets.ts';
 import { isBroke } from '../game.ts';
-import { findLevel } from '../levels.ts';
+import { findLevel } from '../../../src/progress/levels.ts';
 import { FLAT, PERFECT, taughtBy, waitFor } from '../player.ts';
 import {
   BET_PER_ROUND,
