@@ -9,6 +9,7 @@ import {
 import { CHIPS } from '../../table/chips.ts';
 import type { Pace } from '../../table/pace.ts';
 import type { Placement, TableScreen } from '../../table/table-screen.ts';
+import { toggleMute, usePlace } from '../sound.ts';
 import { Table } from '../Table.tsx';
 import { HOTKEYS, type ControlsProps } from './controls.tsx';
 import { CountCheck } from './CountCheck.tsx';
@@ -22,6 +23,7 @@ import { Spot } from './Spot.tsx';
 import { watchTaps } from './taps.ts';
 import { TurnPhone, useUpright } from './TurnPhone.tsx';
 import { chipsToBetWith, whyNotText } from './wording.ts';
+import { MuteKey } from './MuteKey.tsx';
 import './Game.css';
 
 /** A table with everything a player needs around it. */
@@ -38,6 +40,7 @@ export function Game({ game }: { game: Setup }) {
   const view = useSyncExternalStore(open?.sitting.subscribe ?? never, () => open?.sitting.view);
   const paused = menu || upright;
   useEffect(() => watchTaps(), []);
+  usePlace(game.place);
 
   const change = (next: Chosen) => {
     if (next.aids !== chosen.aids) open?.sitting.setAids(next.aids);
@@ -140,7 +143,7 @@ function Around({ screen, sitting, game, view, chosen, paused, onMenu }: AroundP
       ) : (
         <DesktopControls {...props} />
       )}
-      <Spot placement={placement} area={menu!} look="row menu">
+      <Spot placement={placement} area={menu!} look="column menu">
         <Key
           name="Settings"
           detail={`Dealing speed, aids and count checks${phone ? '' : ` (${HOTKEYS.menu})`}.`}
@@ -154,6 +157,7 @@ function Around({ screen, sitting, game, view, chosen, paused, onMenu }: AroundP
             <circle cx="13.5" cy="17" r="2.2" />
           </svg>
         </Key>
+        <MuteKey keys={!phone} tell={setNote} />
       </Spot>
       {/* The only thing that's read out by itself. A new one each time, so that it's always heard. */}
       <div role="status" className="says">
@@ -175,14 +179,20 @@ function useKeys(
     const { key, target } = event;
     const enter = key === 'Enter' || key === ' ';
     if (event.repeat) {
-      // Holding a key down must never play a second hand.
-      if (enter) event.preventDefault();
+      // Holding a key down must never play a second hand, or type into an answer.
+      if (enter || key.toUpperCase() === HOTKEYS.mute) event.preventDefault();
       return;
     }
     if (paused || event.ctrlKey || event.metaKey || event.altKey) return;
     const on = target instanceof Element ? target : null;
-    if (on?.closest('input')) return;
     const letter = key.toUpperCase();
+    // Also while typing an answer, which is never a letter.
+    if (letter === HOTKEYS.mute) {
+      event.preventDefault();
+      toggleMute();
+      return;
+    }
+    if (on?.closest('input')) return;
     if (letter === HOTKEYS.menu) {
       to.menu();
       return;

@@ -39,6 +39,7 @@ export const HOTKEYS = {
   decline: 'N',
   clear: 'Backspace',
   deal: 'Enter',
+  mute: 'Q',
   'card values': 'V',
   'running count': 'C',
   'true count': 'X',

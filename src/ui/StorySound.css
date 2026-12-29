@@ -1,0 +1,43 @@
+.story-mute {
+  position: fixed;
+  z-index: 1;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  display: grid;
+  place-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1.5px solid rgb(240 189 98 / 0.3);
+  border-radius: 6px;
+  background: rgb(12 8 9 / 0.88);
+  color: #f6ecd3;
+  cursor: pointer;
+}
+
+@media (min-width: 520px) and (min-height: 520px) {
+  .story-mute {
+    top: 24px;
+    left: 32px;
+  }
+}
+
+.story-mute:hover {
+  border-color: #f0bd62;
+}
+
+.story-mute:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #000;
+}
+
+.story-mute .sound-icon {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

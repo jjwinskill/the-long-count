@@ -52,6 +52,7 @@
     "check:unit": "vitest run",
     "check:build": "vite build",
     "check:break-log": "node tools/break-log/cli.ts",
+    "check:sound-credits": "node tools/sound-credits/cli.ts",
     "e2e": "playwright test",
     "prove": "node tools/prove/cli.ts",
     "prove:all": "node tools/prove/cli.ts --all",
