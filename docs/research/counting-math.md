@@ -435,10 +435,10 @@ From the 4 to 8 deck H17 chart in [section 3](#3-one-chart-or-several):
 | Hard 13 to 16 | Stand against 2 through 6. Hit against 7 through ace |
 | Hard 12 | Stand against 4, 5 and 6. Hit against anything else |
 | Soft 17 or less | Never stand |
-| Soft 18 | Stand against 7 and 8. Hit against 9 and 10 |
+| Soft 18 | Hit against 9 and 10 |
 
 - **Published:** always stand on hard 17 or more ([Wizard of Odds](https://wizardofodds.com/games/blackjack/strategy/4-decks/)). The rest is read off the same chart.
-- **Left out on purpose,** because charts disagree, so there isn't one answer: soft 18 against a 2 and against an ace, and soft 19 against a 6. The play advice covers those.
+- **Left out on purpose,** because charts disagree, so there isn't one answer: soft 18 against a 2 and against an ace, and soft 19 against a 6. The play advice covers those. The lesson doesn't say what to do with soft 18 against a 7 or 8 either: it's a hand that can stand.
 - **Arithmetic:** with a hard 16, any card above a 5 goes over 21. A 17 only wins if the dealer busts, because the dealer never stops below 17. A soft hand can't bust on one card, because its ace can count as 1.
 
 ### How often the dealer busts
@@ -466,7 +466,7 @@ From the same chart:
 | 2s, 3s, 6s, 7s and 9s | Split against 4, 5 and 6 |
 
 - **Published:** always split aces and 8s, never split 5s and 10s ([Wizard of Odds](https://wizardofodds.com/games/blackjack/strategy/4-decks/)).
-- **In a lesson the first two are one rule:** with a 10 or 11, double when it's more than the dealer shows. An ace is 11 there, so 11 against an ace isn't more.
+- **In a lesson the first two are one rule:** with a 10 or 11, double when the dealer shows less. The dealer's ace is 11 there, so with 11 against it they don't.
 - **"Do that a thousand times, and you're way ahead"** is about doubling 9 against a 5, which the player has just lost. Our simulation, one deck, H17, 400,000 hands each: doubling wins 0.41 bets a hand on average, and hitting 0.25. It wins 57% of the hands. After a thousand of them that's 414 bets ahead, give or take 120.
 - **Left out on purpose:** 11 against an ace, 9 against a 2, the other soft doubles, small pairs against 2, 3 and 7, and 4s altogether. Either the charts disagree there, or it depends on doubling after a split.
 - **Is that enough?** Our simulation: 300,000 hands at one deck by a player who does exactly what the lessons say and nothing else. 98.8% of the plays were right. Level 1 asks for 90%.

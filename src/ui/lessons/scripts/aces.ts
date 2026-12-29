@@ -16,12 +16,9 @@ export default {
     },
     {
       part: 'show',
-      say: 'Soft 18 is enough against a 7 or 8. Hit it against a 9 or ten.',
+      say: 'A soft hand can go past 17. Hit even soft 18 against a 9 or ten.',
       source: 'the-rules-the-lessons-teach',
-      teaches: [
-        { hands: 'soft 18', against: '9-10', play: 'hit' },
-        { hands: 'soft 18', against: '7-8', play: 'stand' },
-      ],
+      teaches: [{ hands: 'soft 18', against: '9-10', play: 'hit' }],
     },
     {
       part: 'try',

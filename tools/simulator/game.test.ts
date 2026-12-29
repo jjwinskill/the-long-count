@@ -291,6 +291,36 @@ describe('the other players', () => {
   });
 });
 
+describe('a deck with one card gone', () => {
+  test('never deals that one, and leaves the others to chance', () => {
+    const setting = { rules: HOT_SPRINGS, smallestBet: dollars(1), others: 0, freshShuffle: true };
+    const game = new SimulatedGame({ ...setting, without: '5' }, PERFECT, ENDLESS, SEED);
+    const next = new Map<string, number>();
+    const DEALS = 5_100;
+    for (let deal = 0; deal < DEALS; deal++) {
+      game.getReady();
+      const [burned, first] = game.table.shoe;
+      expect(burned!.rank).toBe('5');
+      next.set(first!.rank, (next.get(first!.rank) ?? 0) + 1);
+      game.playRound();
+    }
+    // Three fives are left among 51 cards, and four of each other kind.
+    expect(next.size).toBe(13);
+    for (const [rank, times] of next) {
+      const fair = (DEALS * (rank === '5' ? 3 : 4)) / 51;
+      expect(Math.abs(times - fair), rank).toBeLessThan(4 * Math.sqrt(fair));
+    }
+    const whole = new SimulatedGame(setting, PERFECT, ENDLESS, SEED);
+    const burned = new Set(
+      Array.from({ length: 200 }, () => {
+        whole.getReady();
+        return whole.table.shoe[0]!.rank;
+      }),
+    );
+    expect(burned.size).toBe(13);
+  });
+});
+
 describe('a quick shuffle', () => {
   test('gives every card the same chance of every place that can be dealt', () => {
     // Two decks, so that there are cards below the ones that are shuffled into place.

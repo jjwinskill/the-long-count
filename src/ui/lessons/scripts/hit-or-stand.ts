@@ -27,7 +27,7 @@ export default {
       ask: 'play',
       right: 'hit',
       wrong: 'I won’t bust often with that. Take a card.',
-      then: 'Against a 7 or higher, aces too, hit until you’ve got 17. Then stop.',
+      then: 'Against my 7 or higher, or my ace, hit until you’ve got 17.',
       source: 'the-rules-the-lessons-teach',
       teaches: [
         { hands: 'hard 12-16', against: '7-11', play: 'hit' },

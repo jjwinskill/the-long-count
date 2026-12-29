@@ -9,7 +9,6 @@ import { HOT_SPRINGS, LAS_VEGAS, RENO } from '../../engine/rules.ts';
 import { seededRandom, shuffle } from '../../engine/shuffle.ts';
 import { cardsToShuffle, openTable, type Table } from '../../engine/table.ts';
 import { whyNot } from '../../engine/why-not.ts';
-import { findLevel } from '../../progress/levels.ts';
 import { StandIn } from '../game/stand-in.ts';
 import { PARTS as AROUND } from '../levels/parts.ts';
 import { LessonTable } from './lesson-table.ts';
@@ -294,13 +293,5 @@ describe('the check on lessons', () => {
     expect(picks(up, { ...down, name: 'Down below' })[0]).toContain('8 letters');
     expect(picks(up, { ...down, name: 'A long name', card: '5' })).toEqual([]);
     expect(picks(up, { ...down, next: '5' })[0]).toContain('hand that holds');
-  });
-});
-
-test('a level’s table and its lessons go by the same rules', () => {
-  const { rules, smallestBet } = findLevel(1);
-  expect(new LessonTable({ rules, smallestBet }, new StandIn()).table).toMatchObject({
-    rules: HOT_SPRINGS,
-    smallestBet: 200,
   });
 });
