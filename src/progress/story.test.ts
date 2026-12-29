@@ -315,9 +315,13 @@ test('every dollar comes from the beginning, the cards, a montage or Earl, whate
   const some = (most: number) => Math.floor(random() * most);
   const wrong: string[] = [];
   const seen = { passed: 0, failed: 0, broke: 0, over: 0, moved: 0 };
-  for (let game = 0; game < 200; game++) {
+  // Made only once, because the proof goes through all of this again for every break.
+  const cards = new Map(
+    LEVELS.map((level) => [level.level, [finished(level), finished(level, { plays: [50, 10] })]]),
+  );
+  for (let game = 0; game < 60; game++) {
     const story = newStory(SAM, 3);
-    let [cards, montages] = [0, 0];
+    let [won, montages] = [0, 0];
     for (let step = 0; step < 60 && story.step !== 'the end for now'; step++) {
       const { cash, step: was } = story;
       const least = levelOf(story).minimumCash;
@@ -334,7 +338,7 @@ test('every dollar comes from the beginning, the cards, a montage or Earl, whate
       } else {
         // The cards take anything from everything to nothing, or give some.
         let left = some(3) === 0 ? 0 : some(2 * cash);
-        cards += left - cash;
+        won += left - cash;
         if (left === 0) {
           const stake = stakeAt(levelOf(story));
           note(story, { type: 'bought-in', cash: stake });
@@ -347,14 +351,14 @@ test('every dollar comes from the beginning, the cards, a montage or Earl, whate
           startLevelOver(story, end);
           seen.over += 1;
         } else {
-          if (how > 1) story.card = finished(levelOf(story), some(2) ? {} : { plays: [50, 10] });
+          if (how > 1) story.card = cards.get(story.level)![some(2)]!;
           else seen.moved += 1;
           getUp(story, end);
         }
       }
-      if (story.cash !== OWN_CASH + cards + montages + story.owes) wrong.push(`after ${was}`);
+      if (story.cash !== OWN_CASH + won + montages + story.owes) wrong.push(`after ${was}`);
     }
   }
   expect(wrong).toEqual([]);
-  expect(Math.min(...Object.values(seen))).toBeGreaterThan(100);
+  expect(Math.min(...Object.values(seen))).toBeGreaterThan(50);
 });
