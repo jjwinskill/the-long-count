@@ -75,6 +75,8 @@ export interface AroundLevel {
   warning: string | null;
   /** Instead of a button that only gives more chips. */
   broke: (sitting: Sitting) => ReactNode;
+  /** The same, but it has the whole window, and the table waits under it. Null if there's no such thing. */
+  brokeScene: ((sitting: Sitting) => ReactNode) | null;
   /** Once the player has left the table: what's on the button, and what that means for the level. */
   next: (over: Ending) => { button: string; note: string | null };
 }
@@ -106,12 +108,17 @@ export function Seated({
   const upright = useUpright();
   const view = useSyncExternalStore(open?.sitting.subscribe ?? never, () => open?.sitting.view);
   const paused = showsMenu || upright;
+  const scene = open && view?.step === 'broke' ? level?.brokeScene?.(open.sitting) : null;
   useEffect(() => watchTaps(), []);
   usePlace(place);
 
   return (
     <>
-      <div className={`game ${reduceMotion ? 'game-still' : ''}`} data-pace={pace} inert={upright}>
+      <div
+        className={`game ${reduceMotion ? 'game-still' : ''}`}
+        data-pace={pace}
+        inert={upright || Boolean(scene)}
+      >
         <Table
           rules={options.rules}
           pace={pace}
@@ -128,7 +135,7 @@ export function Seated({
               options={options}
               view={view}
               pace={pace}
-              paused={paused}
+              paused={paused || Boolean(scene)}
               onMenu={() => setShowsMenu(true)}
               onAgain={() => onAgain(open.sitting)}
               level={level}
@@ -137,7 +144,9 @@ export function Seated({
         </Table>
         {showsMenu && !upright && menu(() => setShowsMenu(false))}
       </div>
-      {upright && <TurnPhone />}
+      {scene}
+      {/* A scene has a cover of its own. */}
+      {upright && !scene && <TurnPhone />}
     </>
   );
 }
@@ -220,7 +229,9 @@ function Around(props: AroundProps) {
           onNext={onAgain}
         />
       ) : level && view.step === 'broke' ? (
-        level.broke(sitting)
+        level.brokeScene ? null : (
+          level.broke(sitting)
+        )
       ) : view.check ? (
         <CountCheck
           sitting={sitting}
@@ -238,7 +249,7 @@ function Around(props: AroundProps) {
       <Spot placement={placement} area={menu!} look="column menu">
         <Key
           name="Settings"
-          detail={`${level ? 'This level' : 'Dealing speed, aids and count checks'}${phone ? '' : ` (${HOTKEYS.menu})`}.`}
+          detail={`${level ? 'This level, its rules and the sound' : 'Dealing speed, aids and count checks'}${phone ? '' : ` (${HOTKEYS.menu})`}.`}
           tell={setNote}
           onPress={onMenu}
         >

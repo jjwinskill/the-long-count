@@ -3,6 +3,7 @@ import { readAddress, writeAddress, type Address } from './address.ts';
 import { Gallery, OnePlace } from './Gallery.tsx';
 import { nameProblem, tidyName } from './name.ts';
 import { NameScreen } from './NameScreen.tsx';
+import { SOME_LOAN, withLoan } from './loans.ts';
 import { look, resume, type Bookmark } from './reader.ts';
 import { ScenePlayer } from './ScenePlayer.tsx';
 import { SCENES } from './scenes.ts';
@@ -69,7 +70,7 @@ export function StoryPage({ onPlace }: { onPlace?: (place: string | null) => voi
     return (
       <ScenePlayer
         key={screen}
-        scene={scene}
+        scene={withLoan(scene, SOME_LOAN)}
         name={name}
         reduceMotion={reduceMotion}
         from={from}

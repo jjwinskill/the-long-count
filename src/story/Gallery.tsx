@@ -205,6 +205,8 @@ function People() {
 /** Who belongs where, to show that they're dressed for it. */
 const VISITORS: Record<PlaceId, PanelScript['people']> = {
   kitchen: [{ who: 'earl', pose: 'deal', at: 48, facing: 'right' }],
+  kitchenInMidMarch: [{ who: 'earl', pose: 'deal', at: 48, facing: 'right' }],
+  kitchenInLateMarch: [{ who: 'earl', pose: 'listen', at: 60, facing: 'left' }],
   kitchenInApril: [{ who: 'earl', pose: 'laugh', at: 56, facing: 'left' }],
   alley: [
     { who: 'dub', pose: 'stand', at: 36 },

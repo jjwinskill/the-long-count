@@ -35,7 +35,7 @@ const ABOUT_SOMEBODY_ELSE: readonly [file: string, text: string, about: About][]
     'pruitt',
   ],
   ['src/ui/game/pit-words.ts', 'You won for a long time, and he had seen enough.', 'gus'],
-  ['src/ui/levels/words.ts', 'You’ll owe him ', 'earl'],
+  ['src/ui/levels/words.ts', '. You owe him ', 'earl'],
 ];
 
 /** Files that are about these words, or that say who's in a picture. Scenes are checked by `read.ts`. */

@@ -70,6 +70,7 @@ import {
   type Verdict,
 } from '../../progress/count-check.ts';
 import type { Money } from '../../progress/levels.ts';
+import type { Talk } from './dealer-words.ts';
 import { countForBets, type Aided, type Note } from '../../progress/note.ts';
 import type { Listener } from '../../table/playback.ts';
 import { describe } from '../../table/describe.ts';
@@ -107,6 +108,9 @@ export interface Stage {
   listen(listener: Listener): () => void;
 }
 
+/** In how many hands the dealer has something to say. */
+const DEALER_TALKS = 0.6;
+
 /** What a table has to know about the level that's played at it. */
 export interface InLevel {
   /** The aids there are for the next hand. Asked before every one, because some go away halfway. */
@@ -143,8 +147,10 @@ export interface SittingOptions {
   boss: Boss;
   /** What the casino thinks of the player already, from the table before this one. */
   remembered?: Heat;
-  /** Picks what the stranger who comes with a drink says, and nothing else. */
+  /** Picks what's said by a stranger who comes with a drink, or by the dealer, and nothing else. */
   chatter: RandomSource;
+  /** What the dealer has to say. One who's left out deals and says nothing. */
+  dealer?: Talk;
   /** Hands until the next count check, from the table before this one. */
   handsToGo?: number | null;
   /** Carries on with this table, exactly where it was. */
@@ -259,6 +265,8 @@ export interface View {
     tried: boolean;
     tip: Cents;
   } | null;
+  /** A dealer who talks, and what was said last. Null for one who doesn't, and in front of a boss. */
+  dealer: { name: string; says: string | null } | null;
   /** How it ended, once the player has left this table. */
   over: Ending | null;
   /** For a screen reader. The number goes up, so that the same words can be said twice. */
@@ -400,6 +408,7 @@ export class Sitting {
 
   #sitDown(): void {
     const { smallestBet, others } = this.#options;
+    if (this.#dealer) this.#dealerSays(this.#dealer.hello);
     if (this.#watched && stageOf(this.#heat) !== 'elsewhere') this.#hearFromThePit(this.#pitText());
     const events: TableEvent[] = [];
     this.#act({ type: 'sit', seat: PLAYER, cash: this.#broughtIn }, events);
@@ -779,8 +788,41 @@ export class Sitting {
     return pitText({ boss, stage, nearlyOut, levers, ...this.#pit });
   }
 
+  /** With the pit boss at the table, a dealer has nothing to say. */
+  get #dealer(): Talk | null {
+    return this.#watched ? null : (this.#options.dealer ?? null);
+  }
+
+  #dealerSays(line: string): void {
+    this.#chatter = line;
+    this.#announcer.add(`${this.#dealer!.name} says: “${line}”`);
+  }
+
+  /**
+   * The dealer talks now and then, as a hand begins, and while shuffling. It goes by the dealing and
+   * by chance alone, so it can't say anything about the cards, whatever they are.
+   */
+  #dealerTalks({ type }: TableEvent, { lines, shuffling }: Talk): void {
+    const { chatter: random } = this.#options;
+    const oneOf = (from: readonly string[]) => Math.floor(random() * from.length);
+    if (type === 'shuffled') {
+      // Before the first hand there's only a hello.
+      if (this.#lastBet > 0) this.#dealerSays(shuffling[oneOf(shuffling)]!);
+    } else if (type === 'round-started') {
+      this.#chatter = null;
+      if (random() >= DEALER_TALKS) return;
+      if (this.#unsaid.length === 0) this.#unsaid = [...lines];
+      const [line] = this.#unsaid.splice(oneOf(this.#unsaid), 1);
+      this.#dealerSays(line!);
+    }
+  }
+
   /** The stranger talks as long as the drink lasts, right when there are cards to count. */
   #talk(event: TableEvent): void {
+    if (this.#dealer) {
+      this.#dealerTalks(event, this.#dealer);
+      return;
+    }
     const { heat, chatter: random } = { heat: this.#heat, chatter: this.#options.chatter };
     if (!this.#watched || heat.drinkLasts === 0) return;
     const first = event.type === 'dealer-dealt' && this.#shown.dealer.length === 1;
@@ -1184,6 +1226,7 @@ export class Sitting {
         verdict: this.#check.verdict,
       },
       heat: this.#watched && step !== 'over' ? this.#pitView() : null,
+      dealer: this.#dealer && { name: this.#dealer.name, says: this.#chatter },
       over: this.#over,
       says: this.#says,
     };

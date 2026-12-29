@@ -18,6 +18,8 @@ interface Here {
 export const LONGEST_LINE = 120;
 export const LONGEST_REPLY = 48;
 const LONGEST_VOICE = 30;
+/** What `{stake}` or `{owed}` can come to. */
+const LONGEST_AMOUNT = '$100,000';
 
 /**
  * Reads a scene, or refuses it and says everything that's wrong with it. Nothing else makes a
@@ -47,6 +49,9 @@ function frozen<Value>(value: Value): Value {
 export function problemsIn(script: unknown): string[] {
   const problems: string[] = [];
   const say = (where: string, what: string) => problems.push(`${where}: ${what}`);
+  const lends = (script as { lends?: unknown } | null)?.lends === true;
+  /** What can be filled in besides the name. */
+  const amounts = lends ? ['{stake}', '{owed}'] : [];
 
   /** Only what's in `may` can be written here. It's what keeps a reply from leading anywhere. */
   function object(value: unknown, where: string, must: string[], may: string[] = []) {
@@ -91,7 +96,10 @@ export function problemsIn(script: unknown): string[] {
         say(where, `has ${slot}. Only {name} can be filled in, and only in a line or a reply.`);
       }
     }
-    const length = letters(value.replaceAll('{name}', 'M'.repeat(LONGEST_NAME))).length;
+    const filled = value
+      .replaceAll('{name}', 'M'.repeat(LONGEST_NAME))
+      .replace(/\{(?:stake|owed)\}/g, LONGEST_AMOUNT);
+    const length = letters(filled).length;
     if (length > longest) say(where, `is ${length} letters long, and ${longest} is the most.`);
     if (/[<>]/.test(value)) say(where, 'has a < or a >. Lines are plain words.');
   }
@@ -124,7 +132,7 @@ export function problemsIn(script: unknown): string[] {
     if (read.who !== undefined && read.voice !== undefined) {
       say(where, 'has both "who" and "voice". Only one can say it.');
     }
-    words(read.say, where, LONGEST_LINE, ['{name}']);
+    words(read.say, where, LONGEST_LINE, ['{name}', ...amounts]);
     words(read.voice, `${where}, voice`, LONGEST_VOICE);
     // "A man at the bar" says who he is by his voice, so that needs `about` too.
     aboutOthers([read.voice, read.say].filter(Boolean).join(': '), where, read);
@@ -198,7 +206,10 @@ export function problemsIn(script: unknown): string[] {
     );
   }
 
-  const scene = object(script, 'The scene', ['title', 'panels']);
+  if (lends && !['{stake}', '{owed}'].every((slot) => JSON.stringify(script).includes(slot))) {
+    say('The scene', 'lends money, so it has to say {stake} and {owed}.');
+  }
+  const scene = object(script, 'The scene', ['title', 'panels'], ['lends']);
   words(scene?.title, 'The title', 60);
   aboutOthers(scene?.title, 'The title');
   list(scene?.panels, 'The scene’s panels', 1, Infinity).forEach((value, index) =>

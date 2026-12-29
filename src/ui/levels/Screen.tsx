@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Place } from '../../progress/levels.ts';
 import { Picture } from '../../story/Picture.tsx';
 import { TurnPhone, useUpright } from '../game/TurnPhone.tsx';
+import type { PlaceId } from '../../story/art/places/index.ts';
 import { PICTURED } from '../pictured.ts';
 import '../../story/fonts.css';
 import '../game/Game.css';
@@ -16,6 +17,7 @@ export const ABOUT = 'screen-title';
  */
 export function Screen({
   place,
+  picture = PICTURED[place],
   above,
   title,
   sum,
@@ -24,6 +26,8 @@ export function Screen({
   reduceMotion,
 }: {
   place: Place;
+  /** Another picture than the usual one for that place. */
+  picture?: PlaceId | undefined;
   /** A small line over the title, such as which level it is. */
   above: string;
   title: string;
@@ -58,7 +62,7 @@ export function Screen({
         inert={upright}
       >
         <div className="screen-picture">
-          <Picture panel={{ place: PICTURED[place], shot: 'wide', move: 'still' }} />
+          <Picture panel={{ place: picture, shot: 'wide', move: 'still' }} />
         </div>
         <header className="screen-title" id={ABOUT}>
           <p>{above}</p>

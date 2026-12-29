@@ -30,6 +30,8 @@ interface ScenePlayerProps {
   onLeave?: () => void;
   /** Null follows the computer's own setting. */
   reduceMotion?: boolean | null;
+  /** On top of a page that goes on underneath, and that has a `<main>` already. */
+  inside?: boolean;
 }
 
 /** Plays a scene, one line at a time. */
@@ -41,7 +43,9 @@ export function ScenePlayer({
   onDone,
   onLeave,
   reduceMotion = null,
+  inside = false,
 }: ScenePlayerProps) {
+  const Page = inside ? 'section' : 'main';
   const [now, setNow] = useState(() => resume(scene, from));
   const still = useReducedMotion(reduceMotion);
   const moment = look(scene, now);
@@ -124,7 +128,7 @@ export function ScenePlayer({
   }, []);
 
   return (
-    <main
+    <Page
       className="story scene"
       data-motion={still ? 'reduced' : 'full'}
       data-keys={keys ? '' : undefined}
@@ -225,7 +229,7 @@ export function ScenePlayer({
         {leaving && 'Press Escape again to skip the scene.'}
       </p>
       <TurnYourPhone />
-    </main>
+    </Page>
   );
 }
 

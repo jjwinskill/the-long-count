@@ -93,7 +93,9 @@ const READINGS: readonly [words: string, check: Check][] = [
     `^(up|down) ${N}(?=\\.)`,
     ([, way, n], { asked, step }) => {
       const [, rank] = /\ban? (\d+) is used up/i.exec(step.say) ?? [];
-      return has(yours(asked), rank!) && hiLoValue(rank as Rank) === (/up/i.test(way!) ? +n! : -+n!);
+      return (
+        has(yours(asked), rank!) && hiLoValue(rank as Rank) === (/up/i.test(way!) ? +n! : -+n!)
+      );
     },
   ],
   ['10s and aces are yours', () => hiLoValue('10') === -1 && hiLoValue('A') === -1],
@@ -136,7 +138,9 @@ const READINGS: readonly [words: string, check: Check][] = [
     ([, sign, high, bet, wins, down, low], _, { edges }) => {
       const isAbout = (at: number, won: number) => Math.abs(edges.get(at)! - won) < 0.25;
       return (
-        +bet! === 100 && isAbout(count(sign!, high!), +wins!) && isAbout(count(down!, low!), -+wins!)
+        +bet! === 100 &&
+        isAbout(count(sign!, high!), +wins!) &&
+        isAbout(count(down!, low!), -+wins!)
       );
     },
   ],

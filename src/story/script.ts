@@ -8,6 +8,8 @@ import type { PlaceId } from './art/places/index.ts';
 export interface SceneScript {
   /** For the list of scenes. Players never see it. */
   title: string;
+  /** Earl lends money in it. Lines can then say `{stake}`, and `{owed}` for all that he's owed. */
+  lends?: true;
   panels: readonly PanelScript[];
 }
 

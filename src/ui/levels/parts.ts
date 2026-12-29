@@ -32,6 +32,14 @@ const SkipTest = lazy(() =>
   ),
 );
 
+/** The rules of a town, for whoever has just arrived there. */
+const RuleCard = lazy(() =>
+  import('./RuleCard.tsx').then(
+    ({ RuleCard }) => ({ default: RuleCard }),
+    () => ({ default: NoTable }),
+  ),
+);
+
 /**
  * By level: what comes before it, and what comes after it's been passed, along with the montage.
  * Before another try at a level there are only its lessons, because nobody wants to see a scene or a
@@ -52,7 +60,18 @@ export const PARTS: Readonly<
     ],
   },
   2: { before: [{ scene: 'the-talk' }, { lesson: 'low-cards' }, { lesson: 'card-values' }] },
-  3: { before: [{ lesson: 'two-at-a-time' }, { lesson: 'a-whole-hand' }] },
-  4: { before: [{ lesson: 'to-the-shuffle' }] },
-  5: { before: [{ lesson: 'why-bet-more' }, { lesson: 'how-much' }] },
+  3: {
+    before: [
+      { lesson: 'two-at-a-time' },
+      { lesson: 'a-whole-hand' },
+      { scene: 'the-club' },
+      { screen: RuleCard },
+    ],
+  },
+  4: { before: [{ scene: 'the-whole-deck' }, { lesson: 'to-the-shuffle' }] },
+  5: {
+    before: [{ scene: 'closing-time' }, { lesson: 'why-bet-more' }, { lesson: 'how-much' }],
+    // For everybody who passes, whatever they won or lost.
+    after: [{ scene: 'last-night' }],
+  },
 };

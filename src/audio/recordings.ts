@@ -97,6 +97,8 @@ export type TuneName = keyof typeof TUNES;
  */
 export const PLACES = {
   kitchen: { room: 'kitchen', tune: 'double bass' },
+  kitchenInMidMarch: { room: 'kitchen', tune: 'double bass' },
+  kitchenInLateMarch: { room: 'kitchen', tune: 'double bass' },
   kitchenInApril: { room: 'kitchen', tune: 'double bass' },
   club: { room: 'club', tune: 'swing piano' },
   alley: { room: 'street', tune: null },
