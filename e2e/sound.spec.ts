@@ -170,7 +170,9 @@ test('a card slides and then snaps, chips land, and the dealer sweeps up', async
 test('a tip is a chip like any other, and the next table brings its sound along', async ({
   page,
 }) => {
-  await open(page, A_HAND);
+  // The chosen cards are only for the first table. At the next one a blackjack would end the hand
+  // right away, and that sounds different.
+  await open(page, `${A_HAND}&seed=1`);
   await wakeUp(page);
   const before = (await atTheTable(page)).length;
   const since = async () => (await atTheTable(page)).slice(before);

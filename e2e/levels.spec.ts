@@ -447,7 +447,7 @@ test('a browser that saves nothing still plays, and says that it doesn’t', asy
       },
     });
   });
-  const problems = await open(page, '?story=3&pace=full');
+  const problems = await open(page, '?story=3&pace=full&seed=1');
   await expect(page.getByText('This browser isn’t saving your game.')).toBeVisible();
   await goOn(page, 'Sit down');
   await expect(cash(page)).toHaveText('Cash $200');
