@@ -423,7 +423,7 @@ export class Sitting {
   #whereThingsStand(): string[] {
     const aids = AIDS.map((aid) => this.#aidInWords(aid));
     // Whatever landed since they were last told is on the table, or it's been cleared away.
-    const cards = this.#shown.dealer.length > 0 || this.#shown.turn !== null;
+    const cards = this.#shown.dealer.length > 0;
     const onTheTable = cards ? describe(this.#shown).map((line) => `${line}.`) : [];
     switch (this.#step) {
       case 'bet':

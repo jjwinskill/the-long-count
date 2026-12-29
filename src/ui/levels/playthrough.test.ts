@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { dollars } from '../../engine/money.ts';
+import { seededRandom } from '../../engine/shuffle.ts';
 import { stageOf } from '../../heat/heat.ts';
 import { LEVELS } from '../../progress/levels.ts';
 import { SaveSlot } from '../../progress/save.ts';
 import { levelOf, newStory, OWN_CASH, wonAt } from '../../progress/story.ts';
 import { StandIn } from '../game/stand-in.ts';
+import { anything } from '../game/testing/sit-down.ts';
 import { cashIn, Playthrough, type Game } from './playthrough.ts';
 import { Memory, Player, type Robot } from './testing/robot.ts';
 
@@ -199,7 +201,10 @@ test('the money of a game that’s put away is what the player would get up with
   // Matchsticks aren't money.
   const kitchen = new Player({}, 1, 5);
   kitchen.playTo('table');
-  kitchen.through.sitAt(new StandIn());
+  const table = kitchen.through.sitAt(new StandIn());
+  // There are as many matchsticks as dollars, until some of them are bet.
+  table.addChip(dollars(25));
+  table.deal();
   expect(cashIn(kitchen.story)).toBe(OWN_CASH);
 });
 
@@ -230,9 +235,17 @@ test('the first shoe can be another one, for trying a level out, and only that o
   );
   through.goOn();
   const shoe = () => through.story.seat!.sitting.table.shoe.slice(0, 3).map(({ rank }) => rank);
-  through.sitAt(new StandIn());
+  const stage = new StandIn();
+  const sitting = through.sitAt(stage);
   // The cards as they come out of the box.
   expect(shoe()).toEqual(['2', '3', '4']);
+  // The next shoe at the same table is shuffled like any other.
+  const once = through.story.seat!.drawn.cards;
+  for (let move = 0; through.story.seat!.drawn.cards === once; move++) {
+    anything(sitting, seededRandom(move))?.();
+    stage.playback.advance(60_000);
+  }
+  expect(asked).toEqual([104]);
   through.sitAt(new StandIn());
   through.startLevelOver();
   through.goOn();

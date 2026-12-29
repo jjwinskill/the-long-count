@@ -201,6 +201,8 @@ test('coming back shows what was already seen at once, and only the rest one by 
   // The picture starts from the table as it was before the hand, and gets every card once.
   expect(again.stage.opened!.dealer.cards).toEqual([]);
   expect(again.stage.given).toEqual(since);
+  // Once all of it has been seen there's nothing left to go through again, or to save.
+  expect((JSON.parse(again.now()) as Kept).sitting).toMatchObject({ since: [], seen: 0 });
 });
 
 test('a screen reader hears where things stand on coming back, and never the count in a check', () => {
@@ -225,6 +227,11 @@ test('a screen reader hears where things stand on coming back, and never the cou
   expect(words).toContain('Dealer: ');
   expect(words).toContain('Seat 3: ');
   expect(words).not.toContain('Your turn');
+  // Before the first card there's nothing to say yet.
+  const begun = open({ others: 4 });
+  begun.sitting.addChip(dollars(25));
+  begun.sitting.deal();
+  expect(open({ others: 4 }, begun.now()).sitting.view.says.words).toBe('');
   while (page.sitting.view.step === 'play') {
     page.sitting.play('stand');
     page.settle();
