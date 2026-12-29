@@ -2896,8 +2896,8 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `e2e/lessons.spec.ts` in every step of every lesson the words fit, and nothing is on top of the cards
 
-- **Broke:** five breaks, one at a time. In `src/ui/lessons/Teaching.css`, let three buttons run out of the window on the narrowest phone, as they did at first. Then made the cards on the buttons too high for a desktop, as they were at first. Then made the words so wide that they covered a card. Then let the button under the number strip get too small for a thumb. Then in `src/ui/lessons/TeachingTable.tsx`, laid the count over the words, as it was at first.
-- **Saw:** first, “+1 is outside the window”, 568 wide, and only there. Then “A five is outside the window” on desktop. Then “the words are on top of something” in the phone window. Then a button of 150 by 41 there, where 44 is the least. The last one wasn’t noticed until the test looked at the count too: “Running count +1 is under the words”.
+- **Broke:** six breaks, one at a time. In `src/ui/lessons/Teaching.css`, let three buttons run out of the window on the narrowest phone, as they did at first. Then made the cards on the buttons too high for a desktop, as they were at first. Then made the words so wide that they covered a card. Then let the button under the number strip get too small for a thumb. Then in `src/ui/lessons/TeachingTable.tsx`, laid the count over the words, as it was at first. Then kept the numbers on the strip as far apart on every phone, as they were at first too.
+- **Saw:** first, “+1 is outside the window”, 568 wide, and only there. Then “A five is outside the window” on desktop. Then “the words are on top of something” in the phone window. Then a button of 150 by 41 there, where 44 is the least. The last one wasn’t noticed until the test looked at the count too: “Running count +1 is under the words”. The same goes for the numbers: “−1 is cut off”, 667 wide.
 
 ### `e2e/lessons.spec.ts` every button says what it does, or why it can’t be pressed, and nothing before the cards are there
 

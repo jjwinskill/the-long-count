@@ -270,6 +270,18 @@ test('in every step of every lesson the words fit, and nothing is on top of the 
             for (const plate of document.querySelectorAll('.around .plate')) {
               if (isUnder(box(plate))) found.push(`${plate.textContent} is under the words`);
             }
+            // The numbers beside the one in the middle can be read, with their minus.
+            const strip = document.querySelector('.strip-window');
+            const middle = strip?.querySelector('.chosen');
+            for (const beside of [middle?.previousElementSibling, middle?.nextElementSibling]) {
+              if (!strip || !beside) continue;
+              const text = document.createRange();
+              text.selectNodeContents(beside);
+              const { left, right } = text.getBoundingClientRect();
+              if (left < box(strip).left - 4 || right > box(strip).right + 4) {
+                found.push(`${beside.textContent} is cut off`);
+              }
+            }
             for (const key of document.querySelectorAll('.around button')) {
               const { right, bottom, width, height } = box(key);
               const called = key.getAttribute('aria-label') ?? key.firstChild?.textContent;

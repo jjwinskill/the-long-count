@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type ReactNode,
 } from 'react';
 import type { Play } from '../../engine/events.ts';
@@ -261,7 +262,16 @@ function PhoneKeys({
   const isPlay = type === 'play';
   if (type === 'count' || type === 'bet') {
     return (
-      <div role="group" aria-label="Your move" tabIndex={-1} ref={group} className="moves">
+      <div
+        role="group"
+        aria-label="Your move"
+        tabIndex={-1}
+        ref={group}
+        className="moves"
+        // The strip is short here, so on a small phone the numbers move closer. Or the ones beside
+        // the middle would be cut in half, and a −2 without its minus is a 2.
+        style={{ '--number': `${Math.max(44, 60 * placement.scale)}px` } as CSSProperties}
+      >
         {type === 'count' ? (
           <Spot placement={placement} area={STRIP} look="asks-count">
             <CountKeys {...pressing} />
