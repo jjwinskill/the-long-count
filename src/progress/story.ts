@@ -27,10 +27,12 @@ export type Step = 'lesson' | 'table' | 'report card' | 'montage' | 'the end for
 export interface Story<Seat = unknown> {
   /** What the player typed. It never leaves the browser. */
   name: string;
+  /** Where it began: level 1, unless somebody is only trying out a later one. */
+  from: number;
   level: number;
   step: Step;
-  /** How far the player is in what comes before a level: which part, and where in it. */
-  lesson: { part: number; bookmark: unknown };
+  /** How far the player is in what this step shows: which part of it, and where in that part. */
+  at: { part: number; bookmark: unknown };
   /** The player's money. While they sit at a table it's there, and this is what they brought. */
   cash: Cents;
   /** The same for matchsticks, which aren't money. */
@@ -70,9 +72,10 @@ export function newStory<Seat>(
 ): Story<Seat> {
   return {
     name,
+    from: level,
     level,
     step: 'lesson',
-    lesson: { part: 0, bookmark: null },
+    at: { part: 0, bookmark: null },
     cash: Math.max(OWN_CASH, findLevel(level).minimumCash),
     matchsticks: MATCHSTICKS,
     owes: 0,
@@ -176,12 +179,12 @@ export function startLevelOver(story: Story, left: Left): void {
 
 function tryAgain(story: Story): void {
   story.triesBefore += 1;
-  goToLesson(story);
+  goTo(story, 'lesson');
 }
 
-function goToLesson(story: Story): void {
-  story.lesson = { part: 0, bookmark: null };
-  story.step = 'lesson';
+function goTo(story: Story, step: Step): void {
+  story.at = { part: 0, bookmark: null };
+  story.step = step;
 }
 
 /** What this try has won or lost at the tables, tips included and loans left out. */
@@ -213,8 +216,7 @@ export function goOn(story: Story): void {
       else fail(story);
       break;
     case 'montage':
-      if (story.level === LAST_NIGHT.level) story.step = 'the end for now';
-      else goToLesson(story);
+      goTo(story, story.level === LAST_NIGHT.level ? 'the end for now' : 'lesson');
       break;
     case 'lesson':
       sitDown(story);
@@ -234,8 +236,7 @@ function pass(story: Story): void {
   story.broughtBack = [];
   // Another town has another pit boss, who hasn't heard of anybody yet.
   if (levelOf(story).rules !== before.rules) story.heat = null;
-  if (before.money === 'matchsticks') goToLesson(story);
-  else story.step = 'montage';
+  goTo(story, before.money === 'matchsticks' ? 'lesson' : 'montage');
 }
 
 function fail(story: Story): void {

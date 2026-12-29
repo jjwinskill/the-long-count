@@ -151,7 +151,8 @@ function aidsIn(text: string | null): Aids {
   return Object.fromEntries(AIDS.map((aid, index) => [aid, setting(index)])) as Aids;
 }
 
-function ranksIn(text: string | null): Rank[] {
+/** Cards by their ranks alone, as they're written in an address. */
+export function ranksIn(text: string | null): Rank[] {
   return (text ?? '')
     .split(/[\s,]+/)
     .filter(Boolean)
@@ -163,7 +164,7 @@ function ranksIn(text: string | null): Rank[] {
 }
 
 /** One card to burn, then the wanted ones in turn, then the rest in an order that never changes. */
-function stack(all: readonly Card[], wanted: readonly Rank[]): Card[] {
+export function stack(all: readonly Card[], wanted: readonly Rank[]): Card[] {
   const rest = shuffle(all, seededRandom(1964));
   const first = wanted.map((rank) => {
     const at = rest.findIndex((card) => card.rank === rank);

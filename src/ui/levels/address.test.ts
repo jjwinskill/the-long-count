@@ -1,0 +1,30 @@
+import { expect, test } from 'vitest';
+import { decksOf } from '../../engine/card.ts';
+import { readAsked } from './address.ts';
+
+test('an address with only the story in it is the game itself, and with a number it’s that level', () => {
+  expect(readAsked('?story')).toEqual({
+    from: null,
+    seed: null,
+    firstShoe: null,
+    pace: null,
+    reduceMotion: null,
+    before: null,
+  });
+  const from = ['1', '6', '9', '0', '10', '-1', '1.5', 'six', ''].map(
+    (level) => readAsked(`?story=${level}`).from,
+  );
+  expect(from).toEqual([1, 6, 9, null, null, null, null, null, null]);
+});
+
+test('the rest of it sets up a level to try out', () => {
+  const asked = readAsked('?story=6&seed=7&shoe=A 10,6&pace=full&motion=reduced&before=opening');
+  expect(asked).toMatchObject({ from: 6, seed: 7, pace: 'full', reduceMotion: true });
+  expect(asked.before).toBe('opening');
+  const shoe = asked.firstShoe!(decksOf(2));
+  // After the one that's burned.
+  expect(shoe.slice(1, 4).map(({ rank }) => rank)).toEqual(['A', '10', '6']);
+  expect(shoe).toHaveLength(104);
+  const other = readAsked('?story=6&seed=x&pace=quick&motion=full');
+  expect(other).toMatchObject({ seed: null, pace: null, reduceMotion: false });
+});

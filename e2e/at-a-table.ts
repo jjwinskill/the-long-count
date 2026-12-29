@@ -8,11 +8,7 @@ const FASTER = 5;
 /** Opens a table to play at, and collects anything that goes wrong on the page. */
 export async function sitDown(page: Page, address: string, faster = FASTER): Promise<string[]> {
   if (faster > 1) await page.addInitScript(hurry, faster);
-  const problems: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') problems.push(message.text());
-  });
-  page.on('pageerror', (error) => problems.push(error.message));
+  const problems = watchForProblems(page);
   // A right answer is only there for a moment, so everything that's said about one is kept.
   await page.addInitScript(() => {
     const verdicts: string[] = [];
@@ -27,8 +23,18 @@ export async function sitDown(page: Page, address: string, faster = FASTER): Pro
   return problems;
 }
 
+/** A list that anything that goes wrong on the page is added to. */
+export function watchForProblems(page: Page): string[] {
+  const problems: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
+  page.on('pageerror', (error) => problems.push(error.message));
+  return problems;
+}
+
 /** Runs in the page before anything else does. */
-function hurry(faster: number): void {
+export function hurry(faster: number): void {
   const frame = window.requestAnimationFrame.bind(window);
   const wait = window.setTimeout.bind(window);
   window.requestAnimationFrame = (draw) => frame((time) => draw(time * faster));

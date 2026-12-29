@@ -1,14 +1,22 @@
 import { Fragment, type ReactNode } from 'react';
 import type { Play } from '../../engine/events.ts';
 import type { Cents } from '../../engine/money.ts';
-import type { Aid, Aids } from '../../progress/aids.ts';
+import type { Aid } from '../../progress/aids.ts';
+import type { Money } from '../../progress/levels.ts';
 import { CHIPS } from '../../table/chips.ts';
-import { moneyText, signed } from '../../table/words.ts';
+import { amountText, moneyText, signed } from '../../table/words.ts';
 import { ChipPicture } from './ChipPicture.tsx';
 import { Key } from './Key.tsx';
 import type { Boss } from './pit-words.ts';
 import type { Sitting, View } from './sitting.ts';
-import { adviceText, chipsToBetWith, PLAY_DETAILS, PLAY_NAMES, whyNotText } from './wording.ts';
+import {
+  adviceText,
+  ASKING_COSTS,
+  chipsToBetWith,
+  PLAY_DETAILS,
+  PLAY_NAMES,
+  whyNotText,
+} from './wording.ts';
 
 /**
  * The parts that both layouts are made of. Each layout decides which ones it has, how big they
@@ -17,12 +25,14 @@ import { adviceText, chipsToBetWith, PLAY_DETAILS, PLAY_NAMES, whyNotText } from
 export interface ControlsProps {
   sitting: Sitting;
   view: View;
-  aids: Aids;
   smallestBet: Cents;
+  money: Money | undefined;
   /** What the player gets for running out of chips. */
   stake: Cents;
   /** Who's in the pit. */
   boss: Boss;
+  /** Whether asking for an aid costs something. */
+  graded: boolean;
   /** At the slowest pace, every card waits for the player. */
   tapping: boolean;
   onNext: () => void;
@@ -76,7 +86,7 @@ export function PlayKey({ play, ...props }: { play: Play } & ControlsProps) {
   );
 }
 
-export function InsuranceKeys({ sitting, view, tell, keys }: ControlsProps) {
+export function InsuranceKeys({ sitting, view, money, tell, keys }: ControlsProps) {
   const { insurance } = view;
   if (!insurance) return null;
   return (
@@ -100,22 +110,22 @@ export function InsuranceKeys({ sitting, view, tell, keys }: ControlsProps) {
         tell={tell}
         onPress={() => sitting.insure(true)}
       >
-        Insure <small>{moneyText(insurance.cost)}</small>
+        Insure <small>{moneyText(insurance.cost, money)}</small>
       </Key>
     </>
   );
 }
 
 export function ChipKeys({ count, ...props }: { count: number } & ControlsProps) {
-  const { sitting, view, smallestBet, tell, keys } = props;
+  const { sitting, view, smallestBet, money, tell, keys } = props;
   const full = view.bet >= view.most;
   return chipsToBetWith(CHIPS, smallestBet, count).map((chip, index) => (
     <Key
       key={chip}
       look="key-chip"
-      name={`Add ${moneyText(chip)}`}
+      name={`Add ${amountText(chip, money)}`}
       hotkey={keys ? String(index + 1) : undefined}
-      detail={`Add ${moneyText(chip)} to your bet.`}
+      detail={`Add ${amountText(chip, money)} to your bet.`}
       whyNot={full ? 'That’s all you have.' : null}
       tell={tell}
       onPress={() => sitting.addChip(chip)}
@@ -141,7 +151,7 @@ export function ClearKey({ sitting, view, tell, keys }: ControlsProps) {
 }
 
 /** Deals. Before there's a bet, it puts down the last one again. */
-export function DealKey({ sitting, view, tell, keys }: ControlsProps) {
+export function DealKey({ sitting, view, money, tell, keys }: ControlsProps) {
   const again = Math.min(view.lastBet, view.most);
   const same = view.bet === 0 && again > 0;
   return (
@@ -155,7 +165,7 @@ export function DealKey({ sitting, view, tell, keys }: ControlsProps) {
     >
       {same ? (
         <>
-          <small>Same bet</small> {moneyText(again)}
+          <small>Same bet</small> {moneyText(again, money)}
         </>
       ) : (
         'Deal'
@@ -199,8 +209,8 @@ function Plate({
   /** What it says now. Null when it isn't showing. */
   children: ReactNode;
 } & ControlsProps) {
-  const { sitting, view, aids, tell, keys } = props;
-  if (view.step === 'check' || aids[aid] === 'gone') return null;
+  const { sitting, view, graded, tell, keys } = props;
+  if (view.step === 'check' || view.settings[aid] === 'gone') return null;
   if (children !== null) {
     return (
       <p className={`plate plate-${aid.replace(' ', '-')}`}>
@@ -213,7 +223,7 @@ function Plate({
       look="key-ask"
       name={`Show ${name.toLowerCase()}`}
       hotkey={keys ? HOTKEYS[aid] : undefined}
-      detail={detail}
+      detail={graded ? ASKING_COSTS : detail}
       whyNot={view.canAskFor.includes(aid) ? null : ''}
       tell={tell}
       onPress={() => sitting.askFor(aid)}
@@ -281,7 +291,7 @@ export function AdvicePlate(props: ControlsProps) {
   if (step === 'bet') {
     return (
       <Plate {...props} aid="bet advice" name="Bet advice" detail="What to bet at this count.">
-        {aids.bet === null ? null : <b>{moneyText(aids.bet)}</b>}
+        {aids.bet === null ? null : <b>{moneyText(aids.bet, props.money)}</b>}
       </Plate>
     );
   }
@@ -312,10 +322,11 @@ function playAdvice({ step, aids: { play, insurance } }: View): ReactNode {
   );
 }
 
-export function Cash({ view }: ControlsProps) {
+export function Cash({ view, money }: ControlsProps) {
   return (
     <p className="cash">
-      <small>Cash</small> {moneyText(view.cash)}
+      <small>{money === 'matchsticks' ? 'Matchsticks' : 'Cash'}</small>{' '}
+      {moneyText(view.cash, money)}
     </p>
   );
 }

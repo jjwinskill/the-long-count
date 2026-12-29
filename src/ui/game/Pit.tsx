@@ -1,5 +1,6 @@
 import { WayOn } from './CountCheck.tsx';
-import { endingText, type Boss, type Ending } from './pit-words.ts';
+import type { Money } from '../../progress/levels.ts';
+import { ENDING_TITLES, endingText, type Boss, type Ending } from './pit-words.ts';
 import { PitBoss } from './PitBoss.tsx';
 import type { View } from './sitting.ts';
 
@@ -29,8 +30,21 @@ export function Pit({
 }
 
 /** The end of a sitting, and the way to the next table. */
-export function Leaving({ boss, over, onNext }: { boss: Boss; over: Ending; onNext: () => void }) {
-  const [what, ...rest] = endingText(boss, over);
+export function Leaving({
+  boss,
+  over,
+  money,
+  next,
+  onNext,
+}: {
+  boss: Boss;
+  over: Ending;
+  money?: Money | undefined;
+  /** What's on the button. Another table if left out. */
+  next?: string | undefined;
+  onNext: () => void;
+}) {
+  const [what, ...rest] = endingText(boss, over, money);
   const thrownOut = over.how === 'thrown out';
   return (
     <section className={`leaving ${thrownOut ? 'thrown-out' : ''}`} aria-labelledby="leaving-title">
@@ -40,13 +54,13 @@ export function Leaving({ boss, over, onNext }: { boss: Boss; over: Ending; onNe
         </div>
       )}
       <div className="leaving-words">
-        <h2 id="leaving-title">{thrownOut ? 'You’re out' : 'You walk away'}</h2>
+        <h2 id="leaving-title">{ENDING_TITLES[over.how]}</h2>
         <p>{what}</p>
         {rest.map((line) => (
           <p key={line}>{line}</p>
         ))}
         <WayOn focus onClick={onNext}>
-          {thrownOut ? 'Come back another night' : 'Another table'}
+          {next ?? (thrownOut ? 'Come back another night' : 'Another table')}
         </WayOn>
       </div>
     </section>

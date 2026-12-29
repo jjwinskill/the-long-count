@@ -219,6 +219,8 @@ export interface View {
     play: PlayAdvice | 'by the chart' | null;
     insurance: InsuranceAdvice | null;
   };
+  /** Which aids there are, whether or not they're showing. */
+  settings: Aids;
   canAskFor: readonly Aid[];
   /** Aids that were always there until the last hand, and have to be asked for from this one on. */
   nowOnRequest: readonly Aid[];
@@ -1139,6 +1141,7 @@ export class Sitting {
             : null,
         insurance: advice && insuring ? adviseOnInsurance(table, running, playsBy, judging) : null,
       },
+      settings: this.#help.aids,
       canAskFor: AIDS.filter(
         (aid) => (inPlay[aid] ?? true) && canAskFor(this.#help, aid, this.#checking),
       ),

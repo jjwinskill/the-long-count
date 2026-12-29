@@ -57,6 +57,7 @@ describe('a new game', () => {
   test('can begin at any level, with the cash that takes', () => {
     const cash = LEVELS.map(({ level }) => newStory(SAM, level).cash / 100);
     expect(cash).toEqual([200, 200, 200, 500, 1_000, 2_000, 5_000, 10_000, 20_000]);
+    expect(newStory(SAM, 6)).toMatchObject({ from: 6, level: 6 });
   });
 });
 
@@ -98,13 +99,16 @@ describe('the steps', () => {
     expect(story.step).toBe('table');
   });
 
-  test('begin every lesson at its beginning', () => {
+  test('begin every lesson and every montage at its beginning', () => {
     const story = newStory(SAM, 6);
-    story.lesson = { part: 2, bookmark: { line: 4 } };
+    const there = { part: 2, bookmark: { line: 4 } };
+    story.at = { ...there };
     playLevel(story, 2_000);
     goOn(story);
+    expect(story).toMatchObject({ step: 'montage', at: { part: 0, bookmark: null } });
+    story.at = { ...there };
     goOn(story);
-    expect(story.lesson).toEqual({ part: 0, bookmark: null });
+    expect(story).toMatchObject({ step: 'lesson', at: { part: 0, bookmark: null } });
   });
 });
 

@@ -290,6 +290,12 @@ export interface Ending {
   hurry: 'after a shuffle' | 'soon' | null;
 }
 
+export const ENDING_TITLES: Readonly<Record<Ending['how'], string>> = {
+  walked: 'You walk away',
+  'thrown out': 'You’re out',
+  done: 'That’s the night',
+};
+
 /** How it ended, what the player leaves with, and what to know for next time if there's anything. */
 export function endingText(boss: Boss, ending: Ending, money: Money = 'dollars'): string[] {
   const { how, cash, won, reason, hurry } = ending;

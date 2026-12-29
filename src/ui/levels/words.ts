@@ -1,0 +1,222 @@
+import { isSoft, total } from '../../engine/hand.ts';
+import { points } from '../../engine/card.ts';
+import type { Cents } from '../../engine/money.ts';
+import { AIDS, type Aid } from '../../progress/aids.ts';
+import {
+  GRADES,
+  type AnyLevel,
+  type GradeName,
+  type LevelAid,
+  type Level,
+  type Place,
+  type SkillLine,
+} from '../../progress/levels.ts';
+import { HELPED_HANDS, type GradeOnCard, type ReportCard } from '../../progress/report-card.ts';
+import { amountText, signed } from '../../table/words.ts';
+import { answerText, PLAY_NAMES } from '../game/wording.ts';
+
+/**
+ * Everything that's said around a level: before it, on its report card and after it. Nothing here
+ * may give the player a gender, and all of it is plain text, so that a test can read it.
+ */
+
+export const PLACE_NAMES: Readonly<Record<Place, string>> = {
+  kitchen: 'Earl’s kitchen table',
+  club: 'A club in Hot Springs',
+  reno: 'A casino in Reno',
+  stripCasino: 'The Las Vegas Strip',
+  calloways: 'Calloway’s casino',
+};
+
+const DECKS = { 1: 'One deck', 2: 'Two decks', 4: 'Four decks', 6: 'Six decks' } as const;
+
+/** Where a level is played, with what, and for what. */
+export function placeText({ place, rules, money, smallestBet }: AnyLevel): string {
+  const bets =
+    money === 'matchsticks'
+      ? 'Played for matchsticks'
+      : `The smallest bet is ${amountText(smallestBet)}`;
+  return `${PLACE_NAMES[place]}. ${DECKS[rules.decks]}. ${bets}.`;
+}
+
+export const GRADE_NAMES: Readonly<Record<GradeName, string>> = {
+  counts: 'Count',
+  bets: 'Bets',
+  plays: 'Plays',
+};
+
+/** What a level's own skill is, as a line on the report card. */
+export const SKILL_NAMES: Readonly<Record<SkillLine, string>> = {
+  'true counts': 'The true count, where dividing matters',
+  'raised bets': 'Raising your bet at a good count',
+  'count-based plays': 'Plays only the count gets right',
+};
+
+export const percent = (share: number) => `${Math.floor(100 * share + 1e-9)}%`;
+
+/** What has to be right to pass, one line each. */
+export function marksText({ passMarks, skillLines }: AnyLevel): string[] {
+  return [
+    ...GRADES.flatMap((grade) => {
+      const mark = passMarks[grade];
+      return mark === null ? [] : [`${GRADE_NAMES[grade]}: ${percent(mark)} right`];
+    }),
+    ...skillLines.map((line) => `${SKILL_NAMES[line]}: at least half`),
+  ];
+}
+
+/** How far along a level is, for somebody who's in the middle of it. */
+export function progressText({ hands, skills }: ReportCard, level: Level): string {
+  const { length, skillLines } = level;
+  if (hands < length.hands)
+    return `Hand ${hands} of at least ${length.hands}. It ends at a shuffle.`;
+  const waiting = skillLines.filter((line) => skills[line].asked === 0);
+  return waiting.length > 0
+    ? `Hand ${hands}. It goes on until this has come up: ${waiting.map((line) => SKILL_NAMES[line].toLowerCase()).join('; ')}.`
+    : `Hand ${hands}. It ends at the next shuffle.`;
+}
+
+export const ASKING = 'Asking for help counts as much as a wrong answer.';
+
+/** The help there is at a level, one line for each way there is to get it. */
+export function helpText(level: AnyLevel, broughtBack: readonly Aid[]): string[] {
+  const now = (aid: Aid): LevelAid => {
+    const usual = level.aids[aid];
+    return usual !== 'always' && broughtBack.includes(aid) ? 'always, then on request' : usual;
+  };
+  const which = (setting: LevelAid) => AIDS.filter((aid) => now(aid) === setting);
+  const lines: string[] = [];
+  const always = which('always');
+  const atFirst = which('always, then on request');
+  const asked = which('on request');
+  if (always.length > 0) lines.push(`Always there: ${listed(always)}.`);
+  if (atFirst.length > 0) {
+    lines.push(`There for ${HELPED_HANDS} hands, then only when you ask: ${listed(atFirst)}.`);
+  }
+  if (asked.length > 0) lines.push(`When you ask: ${listed(asked)}.`);
+  if (atFirst.length + asked.length > 0) lines.push(ASKING);
+  return lines.length > 0 ? lines : ['None. It’s only you and the cards.'];
+}
+
+/** "bets", "bets and plays", "counts, bets and plays". */
+export function listed(names: readonly string[]): string {
+  const last = names.at(-1) ?? '';
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${last}` : last;
+}
+
+/** The player's money before they sit down, and what Earl adds to it. */
+export function moneyBefore(level: AnyLevel, cash: Cents, short: Cents, owes: Cents): string[] {
+  if (level.money === 'matchsticks') return ['Your own money stays in your pocket.'];
+  const lines = [
+    `You have ${amountText(cash)}. This level takes ${amountText(level.minimumCash)}.`,
+  ];
+  if (short > 0) lines.push(`Earl lends you the ${amountText(short)} that’s missing.`);
+  if (short + owes > 0) lines.push(`You owe him ${amountText(owes + short)}.`);
+  return lines;
+}
+
+/** Going broke at the table. */
+export function brokeText(level: AnyLevel, stake: Cents, owes: Cents): string[] {
+  const has = amountText(stake, level.money);
+  if (level.money === 'matchsticks') return [`Here are ${has} more. They cost you nothing.`];
+  return [
+    `Earl lends you ${has}, and the level goes on. Your grades stay as they are.`,
+    `You’ll owe him ${amountText(owes + stake)}.`,
+  ];
+}
+
+/** Under a grade: "20 right, 2 wrong, 1 asked for". */
+export function tallyText({ right, asked, requests }: GradeOnCard): string {
+  const wrong = asked - right - requests;
+  const parts = [`${right} right`];
+  if (wrong > 0 || requests === 0) parts.push(`${wrong} wrong`);
+  if (requests > 0) parts.push(`${requests} asked for`);
+  return parts.join(', ');
+}
+
+/** The chance of going broke, in whole percents. The simulator doesn't know it any finer. */
+export function brokeChanceText(chance: number): string {
+  if (chance < 0.005) return 'Less than 1%';
+  if (chance >= 0.995) return 'More than 99%';
+  return `About ${Math.round(100 * chance)}%`;
+}
+
+/** What came of the evening, in money. */
+export function moneyAfter(
+  { money }: AnyLevel,
+  { won, lent, has, owes }: { won: Cents; lent: Cents; has: Cents; owes: Cents },
+): string[] {
+  const amount = (cents: Cents) => amountText(cents, money);
+  const lines = [
+    won === 0
+      ? 'At the table you came out even.'
+      : `At the table you ${won > 0 ? 'won' : 'lost'} ${amount(Math.abs(won))}.`,
+  ];
+  if (money === 'matchsticks') return lines;
+  if (lent > 0) lines.push(`Earl lent you ${amount(lent)} on the way.`);
+  lines.push(`You have ${amount(has)}.`);
+  if (owes > 0) lines.push(`You owe Earl ${amount(owes)}.`);
+  return lines;
+}
+
+/** What wasn't good enough: which grades, and then whether what the level is about was. */
+export function failedText(failed: readonly (GradeName | SkillLine)[]): string {
+  const grades = GRADES.filter((grade) => failed.includes(grade));
+  const names = grades.map((grade) => `your ${GRADE_NAMES[grade].toLowerCase()}`);
+  if (failed.length > grades.length) names.push('what this level is about');
+  return `Not good enough yet: ${listed(names)}.`;
+}
+
+/** Which help there is on the next try that there wasn't before it. */
+export function backText(level: Level, back: readonly Aid[]): string {
+  const [there, comes] = [
+    back.filter((aid) => level.aids[aid] === 'always'),
+    back.filter((aid) => level.aids[aid] !== 'always'),
+  ];
+  if (comes.length > 0) {
+    const verb = comes.length > 1 ? 'are' : 'is';
+    return `On the next try, the ${listed(comes)} ${verb} there for the first ${HELPED_HANDS} hands.`;
+  }
+  return there.length > 0 ? `The ${listed(there)} is there to help, as before.` : '';
+}
+
+/** One thing that went wrong: what the player did, and what would have been right. */
+export function wrongText({ note }: ReportCard['wrong'][number], level: AnyLevel): string {
+  switch (note.type) {
+    case 'count-check': {
+      const { question, grade } = note;
+      const [said, was] = [grade.answer, grade.best].map((answer) => answerText(question, answer));
+      const name = `${question[0]!.toUpperCase()}${question.slice(1)}`;
+      return `${name}: you said ${said}, and it was ${was}.`;
+    }
+    case 'bet': {
+      const { answer, rightFrom, smallestIsRight } = note.grade;
+      const at = `You bet ${amountText(answer)} at a ${level.betTable.by} count of ${signed(note.count)}.`;
+      if (rightFrom === null) {
+        return `${at} The smallest bet was right: ${amountText(level.smallestBet)}.`;
+      }
+      const raise = `${amountText(rightFrom)} or more`;
+      if (!smallestIsRight) return `${at} That’s a good count: ${raise}.`;
+      return `${at} Right: ${amountText(level.smallestBet)}, or ${raise}.`;
+    }
+    case 'insurance': {
+      if (note.grade.answer) {
+        return note.grade.trueCounts === null
+          ? 'You took insurance. By the chart you never do.'
+          : 'You took insurance. It takes a true count of +3.';
+      }
+      return 'You turned down insurance. From a true count of +3 you take it.';
+    }
+    case 'play': {
+      const { cards, dealer, answer, rightPlays, countPlay } = note.grade;
+      const hand = `${isSoft(cards) ? 'soft ' : ''}${total(cards)}`;
+      const shows =
+        dealer.rank === 'A' ? 'an ace' : `a${points(dealer) === 8 ? 'n' : ''} ${points(dealer)}`;
+      const right = rightPlays.map((play) => PLAY_NAMES[play].toLowerCase()).join(' or ');
+      const did = `You ${PAST[answer]} ${hand} against ${shows}. Right: ${right}.`;
+      return countPlay ? `${did} From a true count of ${signed(countPlay.from)} it stands.` : did;
+    }
+  }
+}
+
+const PAST = { hit: 'hit', stand: 'stood on', double: 'doubled', split: 'split' } as const;

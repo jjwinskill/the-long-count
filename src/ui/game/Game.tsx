@@ -4,8 +4,10 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ReactNode,
   type RefObject,
 } from 'react';
+import type { PlaceName } from '../../audio/recordings.ts';
 import { CHIPS } from '../../table/chips.ts';
 import type { Pace } from '../../table/pace.ts';
 import type { Placement, TableScreen } from '../../table/table-screen.ts';
@@ -17,21 +19,20 @@ import { DesktopControls } from './DesktopControls.tsx';
 import { LEVERS } from '../../heat/heat.ts';
 import { Key } from './Key.tsx';
 import { Leaving } from './Pit.tsx';
-import { NOT_NOW_WORDS } from './pit-words.ts';
+import { NOT_NOW_WORDS, type Ending } from './pit-words.ts';
 import { PhoneControls } from './PhoneControls.tsx';
 import { CHECK_CHOICES, nextTable, type Chosen, type Game as Setup } from './playing.ts';
 import { Settings } from './Settings.tsx';
-import { PLAYS, Sitting, type View } from './sitting.ts';
+import { PLAYS, Sitting, type SittingOptions, type View } from './sitting.ts';
 import { Spot } from './Spot.tsx';
 import { watchTaps } from './taps.ts';
 import { TurnPhone, useUpright } from './TurnPhone.tsx';
-import { chipsToBetWith, whyNotText } from './wording.ts';
+import { chipsToBetWith, newsText, whyNotText } from './wording.ts';
 import { MuteKey } from './MuteKey.tsx';
 import './Game.css';
 
-/** A table with everything a player needs around it. */
+/** The table to try things at. After one table there's always another. */
 export function Game({ game }: { game: Setup }) {
-  const { reduceMotion } = game;
   // Another table is the same one again, with what the player brings from the last.
   const [table, setTable] = useState({ number: 0, options: game.options });
   const { options } = table;
@@ -41,55 +42,97 @@ export function Game({ game }: { game: Setup }) {
     checks: game.checks,
     heat: options.heat,
   });
-  const [open, setOpen] = useState<{ screen: TableScreen; sitting: Sitting } | null>(null);
-  const [menu, setMenu] = useState(false);
-  const upright = useUpright();
-  const view = useSyncExternalStore(open?.sitting.subscribe ?? never, () => open?.sitting.view);
-  const paused = menu || upright;
-  useEffect(() => watchTaps(), []);
-  usePlace(game.place);
+  const sitting = useRef<Sitting | null>(null);
 
   const change = (next: Chosen) => {
-    if (next.aids !== chosen.aids) open?.sitting.setAids(next.aids);
-    if (next.checks !== chosen.checks) open?.sitting.setChecks(CHECK_CHOICES[next.checks]);
-    if (next.heat !== chosen.heat) open?.sitting.setHeat(next.heat);
+    if (next.aids !== chosen.aids) sitting.current?.setAids(next.aids);
+    if (next.checks !== chosen.checks) sitting.current?.setChecks(CHECK_CHOICES[next.checks]);
+    if (next.heat !== chosen.heat) sitting.current?.setHeat(next.heat);
     setChosen(next);
   };
 
-  const sitDownAgain = ({ view, remembered }: Sitting) => {
-    setOpen(null);
-    const brings = { cash: view.over!.cash, remembered };
-    setTable({ number: table.number + 1, options: nextTable(game, chosen, brings) });
-  };
+  return (
+    <Seated
+      key={table.number}
+      options={options}
+      place={game.place}
+      pace={chosen.pace}
+      reduceMotion={game.reduceMotion}
+      onOpen={(screen) => (sitting.current = new Sitting(options, screen))}
+      menu={(close) => <Settings chosen={chosen} onChange={change} onClose={close} />}
+      onAgain={({ view, remembered }) => {
+        const brings = { cash: view.over!.cash, remembered };
+        setTable({ number: table.number + 1, options: nextTable(game, chosen, brings) });
+      }}
+    />
+  );
+}
+
+/** What a level adds around its table. */
+export interface AroundLevel {
+  /** Instead of a button that only gives more chips. */
+  broke: (sitting: Sitting) => ReactNode;
+  /** What's on the button once the player has left the table. */
+  next: (over: Ending) => string;
+}
+
+/** A table with everything a player needs around it, for as long as they sit at it. */
+export function Seated({
+  options,
+  place,
+  pace,
+  reduceMotion,
+  onOpen,
+  menu,
+  onAgain,
+  level,
+}: {
+  options: Pick<SittingOptions, 'rules' | 'smallestBet' | 'money' | 'cash' | 'boss'>;
+  place: PlaceName;
+  pace: Pace;
+  reduceMotion: boolean | null;
+  /** The table is on the page. Whoever this returns is who plays at it. */
+  onOpen: (screen: TableScreen) => Sitting;
+  menu: (close: () => void) => ReactNode;
+  /** The player has left this table, and wants to go on. */
+  onAgain: (sitting: Sitting) => void;
+  level?: AroundLevel;
+}) {
+  const [open, setOpen] = useState<{ screen: TableScreen; sitting: Sitting } | null>(null);
+  const [showsMenu, setShowsMenu] = useState(false);
+  const upright = useUpright();
+  const view = useSyncExternalStore(open?.sitting.subscribe ?? never, () => open?.sitting.view);
+  const paused = showsMenu || upright;
+  useEffect(() => watchTaps(), []);
+  usePlace(place);
 
   return (
     <>
       <div className={`game ${reduceMotion ? 'game-still' : ''}`} inert={upright}>
         <Table
-          key={table.number}
           rules={options.rules}
-          pace={chosen.pace}
+          pace={pace}
+          money={options.money}
           reduceMotion={reduceMotion}
           cardValues={view?.aids.cardValues}
           paused={paused}
-          onOpen={(screen) => setOpen({ screen, sitting: new Sitting(options, screen) })}
+          onOpen={(screen) => setOpen({ screen, sitting: onOpen(screen) })}
           onTap={() => open?.screen.tap()}
         >
           {open && view && (
             <Around
               {...open}
-              game={game}
+              options={options}
               view={view}
-              chosen={chosen}
+              pace={pace}
               paused={paused}
-              onMenu={() => setMenu(true)}
-              onAgain={() => sitDownAgain(open.sitting)}
+              onMenu={() => setShowsMenu(true)}
+              onAgain={() => onAgain(open.sitting)}
+              level={level}
             />
           )}
         </Table>
-        {menu && !upright && (
-          <Settings chosen={chosen} onChange={change} onClose={() => setMenu(false)} />
-        )}
+        {showsMenu && !upright && menu(() => setShowsMenu(false))}
       </div>
       {upright && <TurnPhone />}
     </>
@@ -101,18 +144,20 @@ const never = () => () => {};
 interface AroundProps {
   screen: TableScreen;
   sitting: Sitting;
-  game: Setup;
+  options: Pick<SittingOptions, 'rules' | 'smallestBet' | 'money' | 'cash' | 'boss'>;
   view: View;
-  chosen: Chosen;
+  pace: Pace;
   paused: boolean;
   onMenu: () => void;
-  /** The player has left this table, and wants another. */
+  /** The player has left this table, and wants to go on. */
   onAgain: () => void;
+  level?: AroundLevel | undefined;
 }
 
 /** Everything around the table, in the layout that fits the window. */
-function Around({ screen, sitting, game, view, chosen, paused, onMenu, onAgain }: AroundProps) {
-  const { rules, smallestBet, cash, boss } = game.options;
+function Around(props: AroundProps) {
+  const { screen, sitting, options, view, pace, paused, onMenu, onAgain, level } = props;
+  const { rules, smallestBet, money, cash, boss } = options;
   const [placement, setPlacement] = useState<Placement>(screen.placement);
   const [note, setNote] = useState<string | null>(null);
   const [leverNote, setLeverNote] = useState<string | null>(null);
@@ -120,16 +165,23 @@ function Around({ screen, sitting, game, view, chosen, paused, onMenu, onAgain }
   useEffect(() => screen.onPlaced(setPlacement), [screen]);
   const { layout, scale } = placement;
   const phone = layout.name === 'phone';
-  useKeys(sitting, view, chosen.pace, paused, {
-    next: () => screen.tap(),
-    menu: onMenu,
-    tell: setNote,
-    tellAboutLevers: phone ? setNote : setLeverNote,
-  });
+  useKeys(
+    sitting,
+    view,
+    pace,
+    paused,
+    {
+      next: () => screen.tap(),
+      menu: onMenu,
+      tell: setNote,
+      tellAboutLevers: phone ? setNote : setLeverNote,
+    },
+    level !== undefined,
+  );
   useFocus(group, view, paused);
 
   const [menu] = layout.keptFree.menu;
-  const props: ControlsProps & {
+  const shared: ControlsProps & {
     placement: Placement;
     note: string | null;
     leverNote: string | null;
@@ -137,17 +189,18 @@ function Around({ screen, sitting, game, view, chosen, paused, onMenu, onAgain }
   } = {
     sitting,
     view,
-    aids: chosen.aids,
     smallestBet,
+    money,
     stake: cash,
     boss,
-    tapping: chosen.pace === 'tap',
+    graded: level !== undefined,
+    tapping: pace === 'tap',
     onNext: () => screen.tap(),
     tell: setNote,
     tellAboutLevers: phone ? setNote : setLeverNote,
     keys: !phone,
     placement,
-    note,
+    note: note ?? newsText(view),
     leverNote,
     group,
   };
@@ -155,7 +208,15 @@ function Around({ screen, sitting, game, view, chosen, paused, onMenu, onAgain }
   return (
     <div className={`around around-${layout.name}`} style={{ fontSize: 16 * scale }}>
       {view.over ? (
-        <Leaving boss={boss} over={view.over} onNext={onAgain} />
+        <Leaving
+          boss={boss}
+          over={view.over}
+          money={money}
+          next={level?.next(view.over)}
+          onNext={onAgain}
+        />
+      ) : level && view.step === 'broke' ? (
+        level.broke(sitting)
       ) : view.check ? (
         <CountCheck
           sitting={sitting}
@@ -165,14 +226,14 @@ function Around({ screen, sitting, game, view, chosen, paused, onMenu, onAgain }
           paused={paused}
         />
       ) : phone ? (
-        <PhoneControls {...props} />
+        <PhoneControls {...shared} />
       ) : (
-        <DesktopControls {...props} />
+        <DesktopControls {...shared} />
       )}
       <Spot placement={placement} area={menu!} look="column menu">
         <Key
           name="Settings"
-          detail={`Dealing speed, aids and count checks${phone ? '' : ` (${HOTKEYS.menu})`}.`}
+          detail={`${level ? 'This level' : 'Dealing speed, aids and count checks'}${phone ? '' : ` (${HOTKEYS.menu})`}.`}
           tell={setNote}
           onPress={onMenu}
         >
@@ -205,6 +266,7 @@ function useKeys(
     tell: (text: string | null) => void;
     tellAboutLevers: (text: string | null) => void;
   },
+  inLevel: boolean,
 ) {
   const press = useEffectEvent((event: KeyboardEvent) => {
     const { key, target } = event;
@@ -270,7 +332,8 @@ function useKeys(
         }
         break;
       case 'broke':
-        if (pressed) sitting.buyIn();
+        // In a level there's something to read first, with a button of its own.
+        if (pressed && !inLevel) sitting.buyIn();
         break;
     }
   });
