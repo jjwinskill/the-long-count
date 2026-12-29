@@ -342,7 +342,7 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 2. Run `node e2e/keep-a-save.ts`, and commit the new files in `src/ui/levels/testing/saves/`. Never change the old ones.
 3. `saves.test.ts` then loads every version there has been, and plays on.
 
-Between two releases nobody has a saved game yet, so then it's enough to run the script again with `--again`.
+Every merge goes out to the test version, and somebody may be in the middle of a game there. So only when a version hasn't been merged yet is it enough to run the script again with `--again`.
 
 ### Opening the page at a level
 

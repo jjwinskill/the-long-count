@@ -66,8 +66,8 @@ describe('a damaged save', () => {
       text!.replace('12345', '12354'),
       text!.replace('tab1', 'tab3'),
       // As if it were from another version, older or newer.
-      text!.replace(/^(\S+) \d+/, '$1 2'),
-      text!.replace(/^(\S+) \d+/, '$1 0'),
+      text!.replace(/^(\S+) \d+/, `$1 ${UPGRADES.length + 2}`),
+      text!.replace(/^(\S+) \d+/, `$1 ${UPGRADES.length}`),
       text!.replace('\n', ' '),
     ];
     const found = damaged.map((one) => {
@@ -133,6 +133,15 @@ describe('a save from another version', () => {
       },
     ];
     expect(slot(savedBy(1, 50), 'tab2', broken).look()).toEqual({ kind: 'damaged' });
+  });
+
+  test('from before there were lessons, needs all of them and keeps the rest', () => {
+    const memory = new Memory();
+    new SaveSlot<unknown>(memory, 'game', 'tab1', []).take({ name: 'Riley', level: 1 });
+    expect(slot(memory, 'tab2').look()).toEqual({
+      kind: 'game',
+      game: { name: 'Riley', level: 1, known: [] },
+    });
   });
 
   test('is what this version writes, so that the next one knows it', () => {

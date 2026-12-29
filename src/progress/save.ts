@@ -12,7 +12,10 @@ export type Upgrade = (game: unknown) => unknown;
  * add one here that turns the old shape into the new. Never change one that has been released.
  * `testing/` has a real save from each version, and a test that they all still load.
  */
-export const UPGRADES: readonly Upgrade[] = [];
+export const UPGRADES: readonly Upgrade[] = [
+  // Version 1 had no lessons yet, so nobody had shown that they can do without one.
+  (game) => ({ ...(game as object), known: [] }),
+];
 
 /** What came of looking for a saved game. */
 export type Found<Game> =
