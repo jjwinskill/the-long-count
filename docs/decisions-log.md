@@ -4,6 +4,16 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after session 10, 2026-12-29
+
+| Call | Why |
+|---|---|
+| Numbers in a lesson that can be worked out get a test, from session 11 on | Of 33 new breaks, five went unnoticed. Four were lessons with a wrong number in them: a sum, a chance, a total to stand on, and what a low card counts. The words are right today, but the next lessons have more numbers |
+| Session 12 adds a list of the lessons so far, to take again at any time | Somebody who skips level 1 and then fails level 2 on their plays doesn't get level 1's lessons. This way they're there for everybody, and nobody is made to sit through them |
+| Session 11 builds the short scene for going broke | The design asks for one, and no session had it. Level 3 is the first with real money |
+| Reno's rule card says outright what can't be doubled any more, and Earl keeps his promise about insurance at level 8 | Both are things that level 1 teaches and a later town changes |
+| Two bad habits at once can still pass the skip test now and then. **Accepted** | 5 pairs of 650. A longer test would cost everybody else more than it saves |
+
 ## Session 10: levels 1 and 2, 2026-12-29
 
 Every claim in a lesson points to [section 10 of counting-math.md](research/counting-math.md#10-what-the-lessons-say-and-where-its-from).
@@ -15,7 +25,7 @@ Every claim in a lesson points to [section 10 of counting-math.md](research/coun
 | Twelve hands, one answer to each, and it takes about a minute. The player can say "Teach me" instead | A beginner shouldn't have to guess twelve times to get to the first lesson |
 | Ten right of twelve pass, if no more than one of the six about hitting and standing is wrong | Hitting and standing is most of the game. At first ten right was enough, and somebody who never hits a 12 to 16 got eleven. They'd have failed level 2 ninety-nine times in a hundred. A second reviewer then found somebody who only won't hit against a ten, so two of the six are against a ten |
 | **Let through:** two habits at once, such as taking insurance and never hitting a 16. Of 650 such pairs that were tried, 5 passed and then failed level 2 more often than not | Four of the five take insurance, and there's one hand about that |
-| **How often it lets somebody through:** whoever guesses passes 1 time in 2,700. Somebody who only knows "hit below 17" gets six right, always. Whoever knows the chart and slips on 1 hand in 20 passes 96 times in 100, and on 1 in 10, 84 times | The last two are about as hard as level 2 is for the same people |
+| **How often it lets somebody through:** whoever guesses passes 1 time in 2,500. Somebody who only knows "hit below 17" gets six right, always. Whoever knows the chart and slips on 1 hand in 20 passes 96 times in 100, and on 1 in 10, 84 times | The last two are about as hard as level 2 is for the same people |
 | Every hand has the same answer in all the published charts, also in those for Europe, where the dealer takes the second card later | At first two hands didn't, and somebody who knew that chart well got nine |
 | Nothing is said about an answer until the end, and Earl's remarks are the same for a right and a wrong one | Otherwise it's a lesson, and a bad start for whoever gets the first one wrong |
 | Whoever fails gets only the lessons they need, going by what they got wrong. After failing the level, all of them | "We'll work on doubling" has to be followed by doubling |

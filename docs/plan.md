@@ -22,8 +22,8 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | | **Phase 2: Hot Springs and Free Play** | | | |
 | 8 | Levels, money and saving | 4, 6 | done | [#11](https://github.com/jjwinskill/the-long-count/pull/11) |
 | 9 | Story scenes and art kit | 1 | done | [#7](https://github.com/jjwinskill/the-long-count/pull/7) |
-| 10 | Levels 1 and 2 | 8, 9 | building | |
-| 11 | Levels 3 to 5 | 10 | waiting | |
+| 10 | Levels 1 and 2 | 8, 9 | done | [#12](https://github.com/jjwinskill/the-long-count/pull/12) |
+| 11 | Levels 3 to 5 | 10 | building | |
 | 12 | Free Play and settings | 7, 8 | waiting | |
 | 13 | Sound | 5, 9 | done | [#9](https://github.com/jjwinskill/the-long-count/pull/9) |
 | 14 | First release | 11, 12, 13 | waiting | |
@@ -277,16 +277,16 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - The proof in the pipeline is split into parts that run side by side, because it took 23 of its 30 minutes for session 8
 
 **Checklist**
-- [ ] Every lesson has a why, a show and a try
-- [ ] The first touch comes within 10 seconds, and no screen has more than two short sentences
-- [ ] Passing the skip test goes to level 2; failing it says kindly what to work on
-- [ ] Each claim in a lesson points to its source in `counting-math.md`
-- [ ] A fresh reader (a subagent told it knows blackjack but not counting) can explain back why low cards are +1, from the lesson alone
-- [ ] A browser test passes and fails each level
-- [ ] The scene before level 1 says the player's own name, and a test notices when it says another
-- [ ] The mistakes on the report card carry the number of the hand they happened in, also after the player has left a table. Today no test would notice if they didn't
-- [ ] Every part of the proof finishes in under 20 minutes in the pipeline, together they still cover everything that `npm run prove` does, and a test that catches nothing still fails it
-- [ ] No word outside the scenes gives the player a gender either: lessons, rule cards, report cards and whatever the dealer says go through the same check as the script, and so does anything added later
+- [x] Every lesson has a why, a show and a try
+- [x] The first touch comes within 10 seconds, and no screen has more than two short sentences
+- [x] Passing the skip test goes to level 2; failing it says kindly what to work on
+- [x] Each claim in a lesson points to its source in `counting-math.md`
+- [x] A fresh reader (a subagent told it knows blackjack but not counting) can explain back why low cards are +1, from the lesson alone
+- [x] A browser test passes and fails each level
+- [x] The scene before level 1 says the player's own name, and a test notices when it says another
+- [x] The mistakes on the report card carry the number of the hand they happened in, also after the player has left a table. Today no test would notice if they didn't
+- [x] Every part of the proof finishes in under 20 minutes in the pipeline, together they still cover everything that `npm run prove` does, and a test that catches nothing still fails it
+- [x] No word outside the scenes gives the player a gender either: lessons, rule cards, report cards and whatever the dealer says go through the same check as the script, and so does anything added later
 
 ### Session 11: Levels 3 to 5
 
@@ -294,6 +294,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 
 **Build**
 - The club, its rule card, the slow chatty dealer, three lessons, three levels, the scenes through March 28, 1964
+- The short scene for going broke, with Earl and his stake. Until now it's a plain panel
 
 **Checklist**
 - [ ] The rule card appears on arrival and explains the town's rules
@@ -301,6 +302,8 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] The level 5 betting lesson says why a higher count is worth a bigger bet, with an amount
 - [ ] The ejection happens for every player, whatever they win
 - [ ] A browser test plays from the title screen to the end of the act
+- [ ] A number in a lesson that can be worked out, such as a count or a bet, is checked against the cards on the table and the game's own tables. Today a wrong sum, or "a 2 through 6 is minus 1", would pass every test
+- [ ] Going broke brings the short scene, and the player is back at the same table after it, also when the page was closed in between
 
 ### Session 12: Free Play and settings
 
@@ -308,6 +311,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 
 **Build**
 - The Free Play setup screen, its table, simple statistics, and settings for sound, motion, heat and speed
+- A list of the lessons so far, to take again at any time
 
 **Checklist**
 - [ ] A new visitor can be playing within three taps
@@ -315,6 +319,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] Choosing 6 to 5 shows what it costs in dollars
 - [ ] Free Play never changes Story progress, and a table that's closed in the middle of a hand is there again afterward, or the page says that it won't be
 - [ ] Heat at one deck says beforehand that following the bet table exactly draws a lot of attention there, or it's made fairer
+- [ ] Every lesson of a level that the player has reached can be taken again, also the ones they skipped, and nothing in the Story changes
 
 ### Session 13: Sound
 
@@ -360,7 +365,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - The Reno casino, its rule card, two decks, the true count lesson and level, meeting Lorraine
 
 **Checklist**
-- [ ] The rule card says what changed from Hot Springs, and doubling only on 10 or 11 gets a hand to try
+- [ ] The rule card says what changed from Hot Springs, and doubling only on 10 or 11 gets a hand to try. It says outright that a 9, and a hand with an ace, can't be doubled here, because level 1 teaches both
 - [ ] The lesson shows why +9 can mean two different bets
 - [ ] A fresh reader can work out a true count from the lesson alone
 - [ ] The scenes set up Lorraine's history without explaining it all
@@ -377,6 +382,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] How thick a deck looks in the tray traces to a source in `docs/research/`, before a lesson teaches players to judge it
 - [ ] The heat lesson introduces each lever by using it, and says that doubling the bet and no more is always safe and still right
 - [ ] Each of the five plays gets a hand where the count changes the answer
+- [ ] Earl says that "never take insurance" has changed, as he promised at level 1
 - [ ] With heat off, both levels still work and the ejection still happens
 - [ ] Reno is released to joshua.win, and the release checks from session 14 pass again
 
