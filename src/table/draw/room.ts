@@ -3,8 +3,11 @@ import type { Rules } from '../../engine/rules.ts';
 import type { Point } from '../geometry.ts';
 import { feltEdge, placeSeat, type Layout } from '../layout.ts';
 import { inABox } from '../scene.ts';
+import type { TableLook } from '../table-look.ts';
 import { apart, blank, fade, fill, glow, line, type Pen } from './canvas.ts';
+import { tile, trace, type View } from './cloth.ts';
 import { font, PRINT } from './fonts.ts';
+import { drawKitchen } from './kitchen.ts';
 import { drawRack } from './rack.ts';
 import { drawShoeBox } from './shoe.ts';
 
@@ -17,12 +20,13 @@ export interface Window {
 }
 
 /**
- * Everything that never moves: the floor, the wooden rail, the felt and what's printed on it. It's
- * one picture, drawn when the window opens or changes size.
+ * Everything that never moves: the floor, the wooden rail, the felt and what's printed on it. Or a
+ * kitchen, and the cloth on its table. It's one picture, drawn when the window opens or changes size.
  */
 export function drawRoom(
   layout: Layout,
   rules: Rules,
+  look: TableLook,
   window: Window,
   { scale, x, y }: { scale: number; x: number; y: number },
 ): HTMLCanvasElement {
@@ -34,6 +38,10 @@ export function drawRoom(
   const dot = 1 / (scale * sharpness);
   const random = seededRandom(1964);
 
+  if (look === 'kitchen') {
+    drawKitchen(pen, layout, view, random, dot);
+    return picture;
+  }
   drawFloor(pen, layout, view, random, dot);
   drawRail(pen, layout, random);
   drawFelt(pen, layout, random, dot);
@@ -41,17 +49,6 @@ export function drawRoom(
   drawRack(pen, layout);
   if (inABox(rules.decks)) drawShoeBox(pen, layout);
   return picture;
-}
-
-function trace(pen: Pen, points: readonly Point[]): void {
-  points.forEach(({ x, y }, index) => (index === 0 ? pen.moveTo(x, y) : pen.lineTo(x, y)));
-}
-
-interface View {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
 }
 
 /** A dark patterned carpet that the lamp barely reaches. */
@@ -332,47 +329,4 @@ function curved(
       x += w;
     }
   });
-}
-
-interface Weave {
-  strokes: number;
-  length: number;
-  light: number;
-  dark: number;
-}
-
-/** A small square of cloth fibers that repeats without a seam. */
-function tile(
-  pen: Pen,
-  random: RandomSource,
-  dot: number,
-  { strokes, length, light, dark }: Weave,
-): CanvasPattern {
-  const size = 420;
-  const { picture, pen: cloth } = blank(size, size);
-  cloth.lineCap = 'round';
-  for (let index = 0; index < strokes; index++) {
-    const [x, y] = [random() * size, random() * size];
-    const angle = random() * Math.PI * 2;
-    const reach = length * (0.5 + random());
-    const bright = random() < 0.5;
-    const alpha = random() * (bright ? light : dark);
-    if (alpha < 0.004) continue;
-    cloth.strokeStyle = bright ? `rgba(235, 255, 225, ${alpha})` : `rgba(0, 12, 4, ${alpha})`;
-    cloth.lineWidth = 0.6 + random() * 0.6;
-    cloth.beginPath();
-    // Drawn again on the other side wherever it crosses an edge.
-    for (const across of x < 8 ? [0, size] : x > size - 8 ? [0, -size] : [0]) {
-      for (const down of y < 8 ? [0, size] : y > size - 8 ? [0, -size] : [0]) {
-        cloth.moveTo(x + across, y + down);
-        cloth.lineTo(x + across + Math.cos(angle) * reach, y + down + Math.sin(angle) * reach);
-      }
-    }
-    cloth.stroke();
-  }
-  const pattern = pen.createPattern(picture, 'repeat');
-  if (!pattern) throw new Error('This browser cannot repeat a picture.');
-  // One dot of the pattern is one dot of the screen, so that it stays fine on every screen.
-  pattern.setTransform(new DOMMatrix().scale(dot));
-  return pattern;
 }

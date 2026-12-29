@@ -130,7 +130,7 @@ export function ChipKeys({ count, ...props }: { count: number } & ControlsProps)
       tell={tell}
       onPress={() => sitting.addChip(chip)}
     >
-      <ChipPicture chip={chip} />
+      <ChipPicture chip={chip} money={money} />
     </Key>
   ));
 }

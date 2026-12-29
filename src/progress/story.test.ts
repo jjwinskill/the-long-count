@@ -16,6 +16,7 @@ import {
   purseOf,
   shortOf,
   sitDown,
+  skipLevel,
   stakeAt,
   startLevelOver,
   wonAt,
@@ -214,7 +215,50 @@ describe('a passed level', () => {
   });
 });
 
+describe('a level that the player knows already', () => {
+  test('is skipped: they’re exactly where they’d be after passing it, with nothing played or paid', () => {
+    const skipped = newStory(SAM);
+    skipped.at = { part: 1, bookmark: ['hit'] };
+    skipped.known = ['doubling'];
+    skipLevel(skipped);
+    expect(skipped).toEqual({ ...newStory(SAM), level: 2 });
+    const passed = newStory(SAM);
+    playLevel(passed, 240);
+    goOn(passed);
+    const { level, step, at, cash, owes, broughtBack, triesBefore } = passed;
+    expect(skipped).toMatchObject({ level, step, at, cash, owes, broughtBack, triesBefore });
+    // And level 2 is played like any other.
+    playLevel(skipped, 100);
+    goOn(skipped);
+    expect(skipped).toMatchObject({ level: 3, step: 'lesson', cash: OWN_CASH });
+  });
+
+  test('leaves nothing behind from an earlier try, and no pit boss from another town', () => {
+    const story = newStory(SAM, 8);
+    Object.assign(story, { triesBefore: 2, broughtBack: ['bet advice'], heat: heatAt('closer') });
+    skipLevel(story);
+    expect(story).toMatchObject({ level: 9, triesBefore: 0, broughtBack: [], heat: null });
+  });
+
+  test('can’t be skipped once they’ve sat down', () => {
+    const story = newStory(SAM);
+    sitDown(story);
+    const before = JSON.stringify(story);
+    skipLevel(story);
+    expect(JSON.stringify(story)).toBe(before);
+  });
+});
+
 describe('a failed level', () => {
+  test('has every lesson again, also the ones that the player seemed to know', () => {
+    const story = newStory(SAM);
+    story.known = ['doubling'];
+    playLevel(story, 100, { plays: [20, 40] });
+    expect(story.known).toEqual(['doubling']);
+    goOn(story);
+    expect(story).toMatchObject({ level: 1, triesBefore: 1, known: [] });
+  });
+
   test('is played again with the aid that’s tied to the failed grade, and the player’s cash', () => {
     const story = newStory(SAM, 8);
     playLevel(story, 12_345, { bets: [50, 10] });

@@ -1,0 +1,34 @@
+import type { CSSProperties } from 'react';
+import { Figure } from '../../story/art/Figure.tsx';
+import type { Drawing } from '../../story/art/drawing.ts';
+import { PEOPLE, type PersonId } from '../../story/art/people/index.ts';
+import { PLACES } from '../../story/art/places/index.ts';
+
+/** How somebody sits when they're explaining something. The rest of them just stand there. */
+const POSES: Partial<Record<PersonId, { talks: () => Drawing; is: () => Drawing }>> = {
+  earl: { talks: PEOPLE.earl.poses.deal.draw, is: PEOPLE.earl.poses.listen.draw },
+};
+
+/** Whoever is teaching, from the chest up, in the light of the lamp. */
+export function Teacher({ who, waits }: { who: PersonId; waits: boolean }) {
+  const [standing] = Object.values(PEOPLE[who].poses) as { draw: () => Drawing }[];
+  const poses = POSES[who];
+  const drawing = (waits ? poses?.is : poses?.talks) ?? standing!.draw;
+  const { light, haze } = PLACES.kitchen;
+  const { face } = drawing();
+  return (
+    <div
+      className="teacher"
+      data-who={who}
+      style={{ '--haze': haze, '--rim': light.rim } as CSSProperties}
+      aria-hidden="true"
+    >
+      <svg
+        viewBox={`${face[0] - 210} ${face[1] - 190} 420 420`}
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <Figure drawing={drawing()} light={light} facing="right" />
+      </svg>
+    </div>
+  );
+}

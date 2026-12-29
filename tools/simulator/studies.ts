@@ -7,6 +7,7 @@ import { heat, heatElsewhere } from './studies/heat.ts';
 import { houseEdge, houseEdgeOfTheRest } from './studies/house-edge.ts';
 import { lastNight, openingMontage } from './studies/last-night.ts';
 import { missingSkills } from './studies/missing-skills.ts';
+import { oneCardGone } from './studies/one-card-gone.ts';
 import { oneChart, towns } from './studies/towns.ts';
 import { trueCounts } from './studies/true-counts.ts';
 
@@ -31,6 +32,7 @@ export const STUDIES: readonly Study[] = [
   goingBroke,
   heat,
   heatElsewhere,
+  oneCardGone,
 ];
 
 export function runStudy(study: Study, crew: Workers, size: Size): Promise<string> {

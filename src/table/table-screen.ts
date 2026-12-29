@@ -13,13 +13,14 @@ import { drawPictures, type Pictures } from './pictures.ts';
 import { Playback, type Listener } from './playback.ts';
 import { sceneOf, type Scene, type Thing } from './scene.ts';
 import { nothingShown, show, shownFrom, type Shown } from './shown.ts';
+import { lookFor, type TableLook } from './table-look.ts';
 
 export interface TableScreenOptions {
   rules: Rules;
   pace: Pace;
   /** Null follows the computer's own setting, and changes when that does. */
   reduceMotion?: boolean | null;
-  /** What the bets are written in. Dollars if left out. */
+  /** What's played for. Matchsticks are for a kitchen table. Dollars if left out. */
   money?: Money;
 }
 
@@ -46,6 +47,7 @@ export class TableScreen {
   readonly #renderer: Renderer;
   readonly #rules: Rules;
   readonly #money: Money | undefined;
+  readonly #look: TableLook;
   readonly #playback: Playback;
   readonly #stage = new Container();
   readonly #room = new Sprite();
@@ -94,6 +96,7 @@ export class TableScreen {
     this.#renderer = renderer;
     this.#rules = options.rules;
     this.#money = options.money;
+    this.#look = lookFor(options.money);
     this.#reduceMotion = options.reduceMotion ?? null;
     this.#playback = new Playback(options.pace);
     this.#playback.listen({
@@ -274,9 +277,12 @@ export class TableScreen {
     this.#renderer.resize(width, height);
     this.#clear();
     this.#pictures?.destroy();
-    this.#pictures = drawPictures(layout, this.#rules.decks, scale * window.sharpness);
+    this.#pictures = drawPictures(layout, this.#rules.decks, this.#look, scale * window.sharpness);
     if (this.#room.texture !== Texture.EMPTY) this.#room.texture.destroy(true);
-    this.#room.texture = Texture.from(drawRoom(layout, this.#rules, window, this.#placement), true);
+    this.#room.texture = Texture.from(
+      drawRoom(layout, this.#rules, this.#look, window, this.#placement),
+      true,
+    );
     this.#room.setSize(width, height);
     this.#things.position.set(x, y);
     this.#things.scale.set(scale);

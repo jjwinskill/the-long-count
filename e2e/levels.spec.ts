@@ -59,7 +59,7 @@ async function openChanged(page: Page, player: Player, change: Partial<Game>): P
     ([key, saved]) => localStorage.setItem(key!, saved!),
     [GAME, memory.getItem(GAME)!],
   );
-  await page.goto('?story&motion=reduced');
+  await page.goto('?motion=reduced');
   await press(page, button(page, 'Carry on, Sam'));
   await expect(page.locator(story.step === 'table' ? '.around' : '.screen')).toBeVisible();
   return story;
@@ -77,6 +77,30 @@ const title = (page: Page) => page.getByRole('heading', { level: 1 });
 const words = (page: Page) => page.locator('.screen-words');
 const question = (page: Page) =>
   page.getByRole('heading', { level: 2, name: /^(What’s|How many)/ });
+
+/** What the scene before level 1 is called, for somebody who can't see it. */
+const OPENING = 'Earl’s kitchen, March 1964';
+
+/** Past the scenes and lessons before this level, to the page right before its table. */
+async function toTheTable(page: Page): Promise<void> {
+  const saved = await page.evaluate((key) => localStorage.getItem(key)!, GAME);
+  const memory = new Memory();
+  memory.setItem(GAME, saved);
+  const found = new SaveSlot<Game>(memory, 'game', 'test').look();
+  if (found.kind !== 'game') throw new Error('There’s no game to go on with.');
+  new SaveSlot<Game>(memory, 'game', 'test').take({
+    ...found.game,
+    at: { part: 99, bookmark: null },
+  });
+  await page.goto('about:blank');
+  await page.goto('?table');
+  await page.evaluate(
+    ([key, saved]) => localStorage.setItem(key!, saved!),
+    [GAME, memory.getItem(GAME)!],
+  );
+  await page.goto('');
+  await press(page, page.getByRole('button', { name: /^Carry on/ }));
+}
 
 /** Presses a button that has just turned up. A press right away doesn't count, on purpose. */
 async function goOn(page: Page, name: string | RegExp): Promise<void> {
@@ -97,12 +121,17 @@ test('a new player gets from the title to the first table, and the name stays in
 }, info) => {
   const asked: string[] = [];
   page.on('request', (request) => asked.push(request.url() + (request.postData() ?? '')));
-  const problems = await open(page, '?story');
+  const problems = await open(page, '');
   await press(page, button(page, 'Pull up a chair'));
   await page.getByRole('textbox').fill('Quillon');
   await press(page, button(page, 'That’s me'));
 
-  await expect(title(page)).toHaveText('Basic strategy');
+  await expect(title(page)).toHaveText(OPENING);
+  await press(page, button(page, /^Skip/));
+  await press(page, button(page, 'Teach me'));
+  await expect(title(page)).toHaveText('Hit or stand');
+  // As if the lessons were done, which `lessons.spec.ts` does.
+  await toTheTable(page);
   await expect(words(page)).toContainText('Plays: at least 90% right');
   await screenshot(page, info, 'level-1');
   await goOn(page, 'Sit down');
@@ -276,7 +305,7 @@ test('reduce motion goes for every page there is, from the title to a second tab
   context,
 }) => {
   const isStill = () => expect(page.getByRole('main')).toHaveAttribute('data-motion', 'reduced');
-  await page.goto('?story&motion=reduced');
+  await page.goto('?motion=reduced');
   await expect(button(page, 'Pull up a chair')).toBeVisible();
   await isStill();
   await press(page, button(page, 'Pull up a chair'));
@@ -295,7 +324,7 @@ test('reduce motion goes for every page there is, from the title to a second tab
 
 test('the first cards can be chosen for a level that’s being tried out', async ({ page }) => {
   await page.addInitScript(hurry, 5);
-  await page.goto('?story=2&pace=full&shoe=10 6 5 A');
+  await page.goto('?story=2&straight&pace=full&shoe=10 6 5 A');
   await goOn(page, 'Sit down');
   await press(page, button(page, /^Add 5 /));
   await press(page, button(page, 'Deal'));
@@ -314,7 +343,7 @@ test('every level has a table of its own: how fast, with whom, and for how much'
   ] as const;
   await page.addInitScript(hurry, 5);
   for (const table of tables) {
-    await page.goto(`?story=${table.level}&seed=1`);
+    await page.goto(`?story=${table.level}&straight&seed=1`);
     await goOn(page, 'Sit down');
     await expect(cash(page)).toHaveText(table.cash);
     await expect(page.locator('.game')).toHaveAttribute('data-pace', table.pace);
@@ -344,7 +373,7 @@ test('no two new games are dealt the same cards, unless somebody asks for that',
       await page.getByRole('textbox').fill('Sam');
       await press(page, button(page, 'That’s me'));
     }
-    await expect(page.locator('.screen')).toBeVisible();
+    await expect(page.locator(key === GAME ? '.scene-line' : '.screen')).toBeVisible();
     return page.evaluate((key) => {
       const [, game] = localStorage.getItem(key)!.split('\n');
       localStorage.clear();
@@ -352,8 +381,8 @@ test('no two new games are dealt the same cards, unless somebody asks for that',
     }, key);
   };
   const seeds = [
-    await seedOf('?story', GAME),
-    await seedOf('?story', GAME),
+    await seedOf('', GAME),
+    await seedOf('', GAME),
     await seedOf('?story=6', TRIAL),
     await seedOf('?story=6', TRIAL),
   ];
@@ -425,7 +454,7 @@ test('a report card says which lines leave out the hands with help, and nothing 
 });
 
 test('the name can be typed with nothing on top of the question', async ({ page }) => {
-  await open(page, '?story');
+  await open(page, '');
   await press(page, button(page, 'Pull up a chair'));
   const question = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
   const mute = (await button(page, /sound$/).boundingBox())!;
@@ -440,7 +469,7 @@ test('the name can be typed with nothing on top of the question', async ({ page 
 test('the title of the game opens without fetching the table', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (request) => asked.push(request.url()));
-  await open(page, '?story');
+  await open(page, '');
   await expect(button(page, 'Pull up a chair')).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(asked.filter((address) => /LevelTable|table-screen|pixi|Renderer/i.test(address))).toEqual(
@@ -480,7 +509,7 @@ test('a page that’s closed in the middle of a hand opens at the same hand, bet
 
 test('closing the page is no way out of a count check, or of a wrong answer', async ({ page }) => {
   // At level 2 the count is asked for after every hand. This one comes to −1.
-  await open(page, '?story=2&seed=4&pace=full&shoe=10 10 9 7 5');
+  await open(page, '?story=2&straight&seed=4&pace=full&shoe=10 10 9 7 5');
   await goOn(page, 'Sit down');
   await press(page, button(page, /^Add 5/));
   await press(page, button(page, 'Deal'));
@@ -691,14 +720,14 @@ test('a damaged save starts fresh and says so, and the sound stays as it was', a
     },
     { key: GAME, text: saved.replace('"cash":', '"cash":9') },
   );
-  const problems = await open(page, '?story');
+  const problems = await open(page, '');
   await expect(page.getByText('Your saved game was damaged')).toBeVisible();
   await expect(button(page, /^Carry on/)).toHaveCount(0);
   await screenshot(page, info, 'damaged-save');
   await press(page, button(page, 'Pull up a chair'));
   await page.getByRole('textbox').fill('Sam');
   await press(page, button(page, 'That’s me'));
-  await expect(title(page)).toHaveText('Basic strategy');
+  await expect(title(page)).toHaveText(OPENING);
   await expect(button(page, 'Turn the sound on')).toBeVisible();
   const sound = await page.evaluate(() => localStorage.getItem('the-long-count.sound'));
   expect(JSON.parse(sound!)).toEqual({ muted: true, table: 3, room: 4, music: 5 });
@@ -712,7 +741,7 @@ test('starting over asks first, and keeping the game keeps all of it', async ({ 
   // Somebody with a game that has gone on for a while.
   Object.assign(player.story, { cash: dollars(4_321), owes: dollars(650) });
   player.through.setPlace(0, null);
-  await openAt(page, player, '?story');
+  await openAt(page, player, '');
   await press(page, button(page, 'Start over'));
   await expect(words(page)).toHaveText(
     'You’re at level 7 with $4,321, and you owe Earl $650. A new game takes its place.',
@@ -728,7 +757,7 @@ test('starting over asks first, and keeping the game keeps all of it', async ({ 
   // Until there's a new one, the old one is still there.
   expect(await page.evaluate((key) => localStorage.getItem(key), GAME)).toContain('"Sam"');
   await press(page, button(page, 'That’s me'));
-  await expect(title(page)).toHaveText('Basic strategy');
+  await expect(title(page)).toHaveText(OPENING);
   await page.reload();
   await expect(button(page, 'Carry on, Lee')).toBeVisible();
 });
@@ -755,7 +784,7 @@ test('an old tab with the title never writes over a game that was begun since', 
   page,
   context,
 }) => {
-  await open(page, '?story');
+  await open(page, '');
   await press(page, button(page, 'Pull up a chair'));
   await expect(page.getByRole('textbox')).toBeVisible();
 
@@ -765,7 +794,7 @@ test('an old tab with the title never writes over a game that was begun since', 
     key: GAME,
     saved: player.memory.getItem(GAME)!,
   });
-  await other.goto('?story');
+  await other.goto('');
   await press(other, button(other, 'Carry on, Sam'));
   await expect(title(other)).toHaveText('Weeks of play');
 
@@ -781,7 +810,7 @@ test('an old tab with the title never writes over a game that was begun since', 
   await press(page, button(page, 'Start over'));
   await expect(page.getByRole('textbox')).toHaveValue('Lee');
   await press(page, button(page, 'That’s me'));
-  await expect(title(page)).toHaveText('Basic strategy');
+  await expect(title(page)).toHaveText(OPENING);
 });
 
 test('a browser that’s full plays on, says so at the table, and isn’t taken for another tab', async ({
@@ -797,7 +826,7 @@ test('a browser that’s full plays on, says so at the table, and isn’t taken 
     },
     { key: GAME, saved: player.memory.getItem(GAME)! },
   );
-  await open(page, '?story');
+  await open(page, '');
   await press(page, button(page, 'Carry on, Sam'));
   await expect(cash(page)).toHaveText('Cash $2,000');
   await expect(page.locator('.news')).toContainText('This browser isn’t saving your game.');
@@ -890,7 +919,7 @@ test('leaving a level for the title loses nothing', async ({ page }) => {
   const player = playedTo({}, 3, (one) =>
     one.playUntil(() => one.story.card.hands === 2 && one.isAt('bet')),
   );
-  await openAt(page, player, '?story');
+  await openAt(page, player, '');
   await press(page, button(page, 'Carry on, Sam'));
   const has = await cash(page).innerText();
   await press(page, button(page, 'Settings'));

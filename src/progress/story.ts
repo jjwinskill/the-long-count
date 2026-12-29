@@ -34,6 +34,8 @@ export interface Story<Seat = unknown> {
   step: Step;
   /** How far the player is in what this step shows: which part of it, and where in that part. */
   at: { part: number; bookmark: unknown };
+  /** Lessons before this level that the player has shown they can do without, by name. */
+  known: string[];
   /** The player's money. While they sit at a table it's there, and this is what they brought. */
   cash: Cents;
   /** The same for matchsticks, which aren't money. */
@@ -77,6 +79,7 @@ export function newStory<Seat>(
     level,
     step: 'lesson',
     at: { part: 0, bookmark: null },
+    known: [],
     cash: Math.max(OWN_CASH, findLevel(level).minimumCash),
     matchsticks: MATCHSTICKS,
     owes: 0,
@@ -182,6 +185,8 @@ export function startLevelOver(story: Story, left: Left): void {
 }
 
 function tryAgain(story: Story): void {
+  // Whoever has failed may need every one of them after all.
+  story.known = [];
   story.triesBefore += 1;
   goTo(story, 'lesson');
 }
@@ -235,12 +240,28 @@ function pass(story: Story): void {
   const before = levelOf(story);
   story.paid = montageFor(story);
   story.cash += story.paid;
+  moveUp(story);
+  goTo(story, before.money === 'matchsticks' ? 'lesson' : 'montage');
+}
+
+/**
+ * The player has shown beforehand that they know what this level teaches. They go on as if they had
+ * passed it, but nothing was played, so nothing is paid. Only before they've sat down.
+ */
+export function skipLevel(story: Story): void {
+  if (story.step !== 'lesson') return;
+  moveUp(story);
+  goTo(story, 'lesson');
+}
+
+function moveUp(story: Story): void {
+  const { rules } = levelOf(story);
   story.level += 1;
+  story.known = [];
   story.triesBefore = 0;
   story.broughtBack = [];
   // Another town has another pit boss, who hasn't heard of anybody yet.
-  if (levelOf(story).rules !== before.rules) story.heat = null;
-  goTo(story, before.money === 'matchsticks' ? 'lesson' : 'montage');
+  if (levelOf(story).rules !== rules) story.heat = null;
 }
 
 function fail(story: Story): void {

@@ -72,7 +72,10 @@ test('every stage can be told from the others by looking, without any color or w
 }, info) => {
   const pictures: string[] = [];
   for (const stage of STAGES) {
-    await sitDown(page, `?others=4&checks=never&motion=reduced&seed=3&heat=${inAddress(stage)}`);
+    await sitDown(
+      page,
+      `?table&others=4&checks=never&motion=reduced&seed=3&heat=${inAddress(stage)}`,
+    );
     await expect(picture(page)).toHaveAttribute('data-stage', inAddress(stage));
     await screenshot(page, info, `heat-${inAddress(stage)}`);
     // Only the picture, and not the words beside it.
@@ -89,7 +92,7 @@ test('each lever works with the controls of this window, and shows what it did',
 }, info) => {
   const problems = await sitDown(
     page,
-    `?others=1&pace=full&checks=never&seed=3&heat=on-the-phone&cash=500&shoe=10 10 J J 9 8 5 5`,
+    `?table&others=1&pace=full&checks=never&seed=3&heat=on-the-phone&cash=500&shoe=10 10 J J 9 8 5 5`,
   );
   await expect(picture(page)).toHaveAttribute('data-stage', 'on-the-phone');
 
@@ -131,7 +134,10 @@ test('each lever works with the controls of this window, and shows what it did',
 test('each lever says what it does, and why it can’t be used, to whoever asks', async ({
   page,
 }) => {
-  await sitDown(page, '?others=1&pace=full&checks=never&heat=closer&cash=50&shoe=10 10 J J 9 8');
+  await sitDown(
+    page,
+    '?table&others=1&pace=full&checks=never&heat=closer&cash=50&shoe=10 10 J J 9 8',
+  );
   const explained = page.locator(isPhone(page) ? '.note' : '.lever-note');
   /** Points at it, or holds it down on a phone. */
   const ask = async (lever: Lever) => {
@@ -167,7 +173,7 @@ test('somebody who does nothing about the phone is thrown out with their cash, a
 }, info) => {
   const problems = await sitDown(
     page,
-    `?others=0&pace=full&checks=never&heat=on-the-phone&shoe=${TWO_WINS}`,
+    `?table&others=0&pace=full&checks=never&heat=on-the-phone&shoe=${TWO_WINS}`,
   );
   await playAHand(page);
   await expect(words(page)).toHaveText('One more hand and you’re out. Tip, drink or walk, now.');
@@ -200,7 +206,7 @@ test('the last warning has a picture of its own, and points at the levers until 
 }, info) => {
   await sitDown(
     page,
-    `?others=0&pace=full&checks=never&motion=reduced&heat=on-the-phone&shoe=${TWO_WINS}`,
+    `?table&others=0&pace=full&checks=never&motion=reduced&heat=on-the-phone&shoe=${TWO_WINS}`,
   );
   // Only the pictures. On a phone the words are on top of them.
   await page.addStyleTag({ content: '.pit-words { visibility: hidden }' });
@@ -228,7 +234,7 @@ test('the last warning has a picture of its own, and points at the levers until 
     ['closer', false, true],
     ['glancing', false, false],
   ] as const) {
-    await sitDown(page, `?others=0&checks=never&heat=${stage}`);
+    await sitDown(page, `?table&others=0&checks=never&heat=${stage}`);
     expect([stage, (await edge()) > 2]).toEqual([stage, urgent]);
     await expect(hint).toHaveCount(isPhone(page) && needed ? 1 : 0);
   }
@@ -237,7 +243,7 @@ test('the last warning has a picture of its own, and points at the levers until 
 test('the pit boss can be switched off and on, and the table is then what it was without one', async ({
   page,
 }) => {
-  await sitDown(page, '?others=2&checks=never&seed=3&heat=closer');
+  await sitDown(page, '?table&others=2&checks=never&seed=3&heat=closer');
   const name = page.getByRole('heading', { name: 'The Long Count' });
   const inThePit = page.locator('.levers .key, .pit');
   await expect(inThePit).toHaveCount(5);
@@ -260,7 +266,7 @@ test('the pit boss can be switched off and on, and the table is then what it was
   await expect(picture(page)).toHaveAttribute('data-stage', 'closer');
 
   // A table that never had one looks the same as this one did.
-  await sitDown(page, '?others=2&checks=never&seed=3&heat=off');
+  await sitDown(page, '?table&others=2&checks=never&seed=3&heat=off');
   await expect(inThePit).toHaveCount(0);
   expect(await name.boundingBox()).toEqual(off);
   expect(off!.width).toBeGreaterThan(40);
@@ -270,7 +276,7 @@ test('the next table has everything the way the player set it at the last one', 
   page,
 }) => {
   // Everything starts out as something else.
-  await sitDown(page, '?others=0&pace=full&checks=never&aids=a,a,g,g,g&heat=closer&seed=5');
+  await sitDown(page, '?table&others=0&pace=full&checks=never&aids=a,a,g,g,g&heat=closer&seed=5');
   const set = async (choices: Record<string, string>) => {
     await press(page, button(page, 'Settings'));
     for (const [name, choice] of Object.entries(choices)) {
@@ -320,7 +326,7 @@ test('the pit boss of each town has a picture and words of their own, to the ver
   ] as const) {
     await sitDown(
       page,
-      `?town=${town}&others=0&pace=full&checks=never&heat=on-the-phone&motion=reduced&shoe=${TWO_WINS}`,
+      `?table&town=${town}&others=0&pace=full&checks=never&heat=on-the-phone&motion=reduced&shoe=${TWO_WINS}`,
     );
     await expect(words(page)).toContainText(name);
     const shown = [(await picture(page).locator('svg').last().innerHTML()).length];
@@ -357,7 +363,7 @@ test('the pit boss has a place of their own in every window, and all of their wo
     ...everythingSaid().map(({ text }) => text),
     ...CHATTER.map((line) => `“${line}”`),
   ];
-  await sitDown(page, '?others=4&checks=never&seed=3&heat=closer');
+  await sitDown(page, '?table&others=4&checks=never&seed=3&heat=closer');
   // Letters aren't equally wide on every kind of computer, so everything has to fit with some to spare.
   await page.addStyleTag({
     content: '.pit-words, .note, .lever-note { letter-spacing: 0.02em !important }',
@@ -430,7 +436,7 @@ test('the pit boss has a place of their own in every window, and all of their wo
 
 test('the pit boss walks closer, but only where things may move', async ({ page }) => {
   const takes = async (motion: string) => {
-    await sitDown(page, `?others=0&checks=never&heat=closer&motion=${motion}`);
+    await sitDown(page, `?table&others=0&checks=never&heat=closer&motion=${motion}`);
     return page.locator('.pit-boss').evaluate((one) => getComputedStyle(one).transitionDuration);
   };
   expect(await takes('full')).toBe('0.9s');

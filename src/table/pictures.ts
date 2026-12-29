@@ -5,17 +5,20 @@ import { CHIPS, type Chip } from './chips.ts';
 import { blank, fade, fill, line, type Pen } from './draw/canvas.ts';
 import { drawBack, drawFace } from './draw/card.ts';
 import { CHIP_THICKNESS, drawChip } from './draw/chip.ts';
+import { drawMatches } from './draw/match.ts';
 import { drawCardShadow, drawChipShadow, drawPool } from './draw/soft.ts';
 import { drawShoeFront } from './draw/shoe.ts';
 import { drawTag } from './draw/tag.ts';
 import { drawTray } from './draw/tray.ts';
 import { CARD_HEIGHT, TAGS, type Layout, type TagPlace } from './layout.ts';
+import type { TableLook } from './table-look.ts';
 
 /** Every picture that can be on the table, drawn once for one window size. */
 export interface Pictures {
   /** How many of the screen's dots there are to one of the layout's pixels. */
   sharpness: number;
   decks: Rules['decks'];
+  look: TableLook;
   face(card: Card): Texture;
   back: Texture;
   cutCard: Texture;
@@ -31,7 +34,12 @@ export interface Pictures {
   destroy(): void;
 }
 
-export function drawPictures(layout: Layout, decks: Rules['decks'], sharpness: number): Pictures {
+export function drawPictures(
+  layout: Layout,
+  decks: Rules['decks'],
+  look: TableLook,
+  sharpness: number,
+): Pictures {
   const widest = Math.max(layout.dealer.card, ...layout.seats.map(({ card }) => card));
   const cardSize = Math.ceil(widest * sharpness);
   const faces = decksOf(1);
@@ -46,7 +54,7 @@ export function drawPictures(layout: Layout, decks: Rules['decks'], sharpness: n
   );
   const chipSize = Math.ceil(Math.max(...layout.seats.map(({ chip }) => chip)) * sharpness);
   const chips = sheet(
-    CHIPS.map((chip) => (pen: Pen) => drawChip(pen, chip, chipSize)),
+    CHIPS.map((chip) => (pen: Pen) => drawPiece(pen, chip, chipSize, look)),
     chipSize,
     Math.ceil(chipSize * (1 + CHIP_THICKNESS)),
   );
@@ -59,14 +67,14 @@ export function drawPictures(layout: Layout, decks: Rules['decks'], sharpness: n
       }),
     ),
   );
-  const tray = drawTray(layout, decks, sharpness);
+  const tray = drawTray(layout, decks, look, sharpness);
   const front = drawShoeFront(layout, sharpness);
   const shoeFront = { ...front, texture: smooth(front.picture) };
   const byName = new Map(faces.map((card, index) => [nameOf(card), cards[index]!]));
   const singles = {
     cardShadow: smooth(drawCardShadow(14)),
     chipShadow: smooth(drawChipShadow()),
-    pool: smooth(drawPool()),
+    pool: smooth(drawPool(look)),
   };
   const trayTextures = {
     behind: smooth(tray.behind),
@@ -78,6 +86,7 @@ export function drawPictures(layout: Layout, decks: Rules['decks'], sharpness: n
   return {
     sharpness,
     decks,
+    look,
     face: (card) => byName.get(nameOf(card))!,
     back: cards[faces.length]!,
     cutCard: cards[faces.length + 1]!,
@@ -99,6 +108,12 @@ export function drawPictures(layout: Layout, decks: Rules['decks'], sharpness: n
       }
     },
   };
+}
+
+/** A chip, or what stands for one where nobody has any. */
+export function drawPiece(pen: Pen, chip: Chip, size: number, look: TableLook): void {
+  if (look === 'kitchen') drawMatches(pen, chip, size);
+  else drawChip(pen, chip, size);
 }
 
 function nameOf({ rank, suit }: Card): string {

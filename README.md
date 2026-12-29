@@ -6,11 +6,11 @@ It's 1964. A retired dealer with a grudge teaches you to count at his kitchen ta
 
 ![An early mockup of the table, on a phone and on a desktop](docs/design/table-mockup.png)
 
-*An early mockup. The real table is further along: [watch it play by itself](https://jjwinskill.github.io/the-long-count/).*
+*An early mockup. The real thing is further along: [play what's there so far](https://jjwinskill.github.io/the-long-count/).*
 
 ## Status
 
-**Building is under way, and there's nothing to play yet.** The table is there, dealing by itself at the [test version](https://jjwinskill.github.io/the-long-count/). The [implementation plan](docs/plan.md) has a status table that's updated as each piece is done.
+**Building is under way.** The first two levels, with their lessons, can be played in the [test version](https://jjwinskill.github.io/the-long-count/). The others are there too, still without theirs. The [implementation plan](docs/plan.md) has a status table that's updated as each piece is done.
 
 ## What it will do
 

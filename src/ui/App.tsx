@@ -6,7 +6,7 @@ import './App.css';
 
 const opened = read(window.location.search);
 
-/** A table to play at, with the name of the game in the corner until there's a game around it. */
+/** The table to try things at, with the name of the game in the corner. No game around it. */
 export function App() {
   return (
     <main className="app">

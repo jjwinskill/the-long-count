@@ -22,6 +22,7 @@ import type { Asked } from './address.ts';
 import { BeforeLevel } from './BeforeLevel.tsx';
 import type { LevelTableProps } from './LevelTable.tsx';
 import { Montage } from './Montage.tsx';
+import { NoTable } from './NoTable.tsx';
 import { PARTS, type Part } from './parts.ts';
 import { cashIn, Playthrough, type Game, type SavedSeat } from './playthrough.ts';
 import { ReportCard } from './ReportCard.tsx';
@@ -32,28 +33,19 @@ import { NOT_SAVED, startOverText } from './words.ts';
 const LevelTable = lazy(() =>
   import('./LevelTable.tsx').then(
     ({ LevelTable }) => ({ default: LevelTable }),
+    () => ({ default: LevelNotThere }),
+  ),
+);
+
+const LessonPage = lazy(() =>
+  import('../lessons/LessonPage.tsx').then(
+    ({ LessonPage }) => ({ default: LessonPage }),
     () => ({ default: NoTable }),
   ),
 );
 
-/** The connection was gone just when the table was needed. Everything else is safe. */
-function NoTable({ through, reduceMotion }: Pick<LevelTableProps, 'through' | 'reduceMotion'>) {
-  const { place, level } = levelOf(through.story);
-  return (
-    <Screen
-      place={place}
-      above={`Level ${level}`}
-      title="The table didn’t load"
-      reduceMotion={reduceMotion}
-      next={
-        <WayOn focus about={ABOUT} onClick={() => location.reload()}>
-          Try again
-        </WayOn>
-      }
-    >
-      <p>Check your connection. Your game is right where you left it.</p>
-    </Screen>
-  );
+function LevelNotThere({ through, reduceMotion }: LevelTableProps) {
+  return <NoTable level={through.story.level} reduceMotion={reduceMotion} />;
 }
 
 /** For whoever tries out a level: there's nobody to ask for a name. */
@@ -381,12 +373,22 @@ function Playing({
 
 /** What there is to see at this step before its own page. */
 function partsOf({ story }: Playthrough, asked: Asked): readonly Part[] {
-  const isFirst = story.level === asked.from && story.triesBefore === 0;
+  const isFirstTry = story.triesBefore === 0;
   if (story.step === 'lesson') {
-    const extra: Part[] = asked.before && isFirst ? [{ scene: asked.before }] : [];
-    return [...(PARTS[story.level]?.before ?? []), ...extra];
+    const all = asked.straight ? [] : (PARTS[story.level]?.before ?? []);
+    if (!isFirstTry) return all.filter((part) => 'lesson' in part);
+    const needed = all.filter((part) => !('lesson' in part && story.known.includes(part.lesson)));
+    const isAsked = asked.before && story.level === asked.from;
+    return isAsked ? [...needed, { scene: asked.before! }] : needed;
   }
   return story.step === 'montage' ? (PARTS[story.level - 1]?.after ?? []) : [];
+}
+
+/** While somebody watches a scene there's time to fetch what comes after it. */
+function FetchTheTable() {
+  // Without a connection it isn't there now, and then whoever needs it says so.
+  useEffect(() => void import('../lessons/LessonPage.tsx').catch(() => {}), []);
+  return null;
 }
 
 function OnePart({ part, through, asked }: { part: Part; through: Playthrough; asked: Asked }) {
@@ -394,23 +396,33 @@ function OnePart({ part, through, asked }: { part: Part; through: Playthrough; a
   const { reduceMotion } = asked;
   const [from] = useState(story.at.bookmark);
   const onMove = (bookmark: unknown) => through.setPlace(story.at.part, bookmark);
-  const onDone = () => through.setPlace(story.at.part + 1, null);
-  if ('screen' in part) {
-    const { screen: Part } = part;
-    const { triesBefore } = story;
-    return <Part {...{ bookmark: from, onMove, onDone, triesBefore, reduceMotion }} />;
+  const onDone = (known?: readonly string[]) => through.finishPart(story.at.part, known);
+  if (!('scene' in part)) {
+    const { triesBefore, level } = story;
+    const onSkipLevel = () => through.skipLevel();
+    const props = { level, bookmark: from, onMove, onDone, onSkipLevel, triesBefore, reduceMotion };
+    return (
+      <Suspense fallback={<main className="screen" aria-busy="true" />}>
+        {'lesson' in part ? (
+          <LessonPage {...props} lesson={part.lesson} />
+        ) : (
+          <part.screen {...props} />
+        )}
+      </Suspense>
+    );
   }
   const scene = SCENES.get(part.scene);
   if (!scene) throw new Error(`There’s no scene called ${part.scene}.`);
   return (
     <>
+      <FetchTheTable />
       <ScenePlayer
         scene={scene}
         name={story.name}
         reduceMotion={reduceMotion}
         from={from}
         onMove={onMove}
-        onDone={onDone}
+        onDone={() => onDone()}
       />
       <StorySound place={look(scene, resume(scene, story.at.bookmark)).panel.place} />
     </>

@@ -1,28 +1,55 @@
-import type { ComponentType } from 'react';
+import { lazy, type ComponentType } from 'react';
+import { NoTable } from './NoTable.tsx';
 
 /**
  * What the player sees around the levels, besides the table and the report card. A part is a scene,
- * by the name of its file in `src/story/scenes/`, or a screen, such as a rule card or a lesson. They
- * come one after another, and the game keeps which one the player has got to, and where in it.
+ * by the name of its file in `src/story/scenes/`, a lesson, by the name of its file in
+ * `src/ui/lessons/scripts/`, or a screen, such as a rule card. They come one after another, and the
+ * game keeps which one the player has got to, and where in it.
  */
-export type Part = { scene: string } | { screen: ComponentType<PartProps> };
+export type Part = { scene: string } | { lesson: string } | { screen: ComponentType<PartProps> };
 
 export interface PartProps {
+  /** The level that it's a part of. */
+  level: number;
   /** What it was last told to keep, or null at its beginning. */
   bookmark: unknown;
   /** Keeps how far the player is, so that they can close the page and carry on from there. */
   onMove: (bookmark: unknown) => void;
-  onDone: () => void;
+  /** `known` are the lessons after this that the player can do without. All of them come if it's left out. */
+  onDone: (known?: readonly string[]) => void;
+  /** The player knows what this level teaches, so they go on to the next one right away. */
+  onSkipLevel: () => void;
   /** How often the level has been tried before. A lesson can be skipped the second time. */
   triesBefore: number;
   reduceMotion: boolean | null;
 }
 
+const SkipTest = lazy(() =>
+  import('../lessons/LessonPage.tsx').then(
+    ({ SkipTestPage }) => ({ default: SkipTestPage }),
+    () => ({ default: NoTable }),
+  ),
+);
+
 /**
  * By level: what comes before it, and what comes after it's been passed, along with the montage.
- * Without anything here, there's only a plain page with what the level takes. The sessions that build
- * the levels fill this in.
+ * Before another try at a level there are only its lessons, because nobody wants to see a scene or a
+ * rule card twice.
  */
 export const PARTS: Readonly<
   Record<number, { before?: readonly Part[]; after?: readonly Part[] }>
-> = {};
+> = {
+  1: {
+    before: [
+      { scene: 'opening' },
+      { screen: SkipTest },
+      { lesson: 'hit-or-stand' },
+      { lesson: 'doubling' },
+      { lesson: 'aces' },
+      { lesson: 'splitting' },
+      { lesson: 'insurance' },
+    ],
+  },
+  2: { before: [{ scene: 'the-talk' }, { lesson: 'low-cards' }, { lesson: 'card-values' }] },
+};

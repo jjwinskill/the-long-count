@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } fr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
+import { deal } from './scope.ts';
 import { Tally } from './verdict.ts';
 
 // Each test builds a tiny project around the real proof tool and its real settings, then runs it.
@@ -200,6 +201,102 @@ describe.concurrent('npm run prove', { timeout: 60_000 }, () => {
     expect(output).toContain('nothing to prove');
     expect(code).toBe(0);
   });
+});
+
+describe.concurrent('a proof in parts', { timeout: 120_000 }, () => {
+  const TRAY = `export function height(cards: number): number { return cards * 2; }`;
+  /** Two files to break, so that each half of the work has one. */
+  const TWO: Files = {
+    'src/engine/hand.ts': HAND,
+    'src/engine/hand.test.ts': USEFUL,
+    'src/heat/tray.ts': TRAY,
+    'src/heat/tray.test.ts': `
+      import { expect, test } from 'vitest';
+      import { height } from './tray.ts';
+      test('grows with the cards', () => { expect(height(3)).toBe(6); });
+    `,
+  };
+  const HOLLOW = `
+    import { expect, test } from 'vitest';
+    test('checks nothing', () => { expect(true).toBe(true); });
+  `;
+
+  test('breaks everything once, and gives the verdict of the whole proof', async ({ expect }) => {
+    const directory = project({ ...TWO, 'src/heat/hollow.test.ts': HOLLOW });
+    const halves = [
+      await prove(directory, '--all', '--part', '1/2'),
+      await prove(directory, '--all', '--part', '2/2'),
+    ];
+    // A part can't tell whether a test is any good, so it doesn't say.
+    expect(halves.map(({ code, named }) => [code, named])).toEqual([
+      [0, []],
+      [0, []],
+    ]);
+    const broke = halves.map(({ output }) => /Breaking: (.*)/.exec(output)?.[1]).sort();
+    expect(broke).toEqual(['src/engine/hand.ts', 'src/heat/tray.ts']);
+    const together = await prove(directory, '--all', '--join');
+    expect(together.named, together.output).toEqual(['checks nothing']);
+    expect(together.output).toMatch(/✓ caught \d+: grows with the cards/);
+    expect(together.code).toBe(1);
+
+    const whole = await prove(directory, '--all');
+    const verdictOf = (output: string) => output.slice(output.indexOf('\nsrc/engine/hand.test.ts'));
+    expect(verdictOf(together.output)).toBe(verdictOf(whole.output));
+  });
+
+  test('passes when every test catches something in one of the parts', async ({ expect }) => {
+    const directory = project(TWO);
+    await prove(directory, '--all', '--part', '1/2');
+    await prove(directory, '--all', '--part', '2/2');
+    const { code, output } = await prove(directory, '--all', '--join');
+    expect(output).toContain('PROVED: all 2 tests on trial caught at least one break.');
+    expect(code).toBe(0);
+  });
+
+  test('looks deeper too, once the parts are together', async ({ expect }) => {
+    const directory = project({ 'src/engine/hand.ts': HAND });
+    commitAsMain(directory);
+    write(directory, {
+      'src/engine/index.ts': `export * from './hand.ts';`,
+      'src/engine/hand.test.ts': USEFUL.replace('./hand.ts', './index.ts'),
+    });
+    await prove(directory, '--part', '1/2');
+    await prove(directory, '--part', '2/2');
+    const { code, output } = await prove(directory, '--join');
+    expect(output).toContain('Also breaking: src/engine/hand.ts');
+    expect(output).toContain('PROVED');
+    expect(code).toBe(0);
+  });
+
+  test('fails without all of its parts, and when one was made for other code', async ({
+    expect,
+  }) => {
+    const directory = project(TWO);
+    const join = () => prove(directory, '--all', '--join');
+    expect((await join()).output).toContain('There are no finished parts');
+    await prove(directory, '--all', '--part', '2/2');
+    const half = await join();
+    expect(half.output).toContain("Part 1 of 2 is missing, or it didn't finish.");
+    expect(half.code).toBe(1);
+    write(directory, { 'src/heat/tray.ts': TRAY.replace('2', '3') });
+    await prove(directory, '--all', '--part', '1/2');
+    const mixed = await join();
+    expect(mixed.output).toContain('Part 2 was made for other code');
+    expect(mixed.output).not.toContain('PROVED: all');
+    expect(mixed.code).toBe(1);
+  });
+});
+
+test('work is dealt out evenly, and every file goes to exactly one part', () => {
+  const weights: Record<string, number> = { a: 9, b: 5, c: 4, d: 3, e: 3, f: 0 };
+  const files = Object.keys(weights);
+  const dealt = deal(files, 3, (file) => weights[file]!);
+  expect(dealt.flat().sort()).toEqual(files);
+  const heavy = dealt.map((part) => part.reduce((sum, file) => sum + weights[file]!, 0));
+  expect(Math.max(...heavy) - Math.min(...heavy)).toBeLessThanOrEqual(2);
+  expect(deal(files.toReversed(), 3, (file) => weights[file]!)).toEqual(dealt);
+  // More computers than files: some have nothing to do.
+  expect(deal(['a'], 3, () => 1).filter((part) => part.length > 0)).toEqual([['a']]);
 });
 
 test('a report that stopped at the first failure is refused', () => {

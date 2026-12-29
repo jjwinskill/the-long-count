@@ -1,0 +1,334 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+import { gradeInsurance, gradePlay } from '../../counting/grade.ts';
+import { points } from '../../engine/card.ts';
+import { act } from '../../engine/act.ts';
+import { isSoft, total } from '../../engine/hand.ts';
+import type { Play } from '../../engine/events.ts';
+import { HOT_SPRINGS, LAS_VEGAS, RENO } from '../../engine/rules.ts';
+import { seededRandom, shuffle } from '../../engine/shuffle.ts';
+import { cardsToShuffle, openTable, type Table } from '../../engine/table.ts';
+import { whyNot } from '../../engine/why-not.ts';
+import { StandIn } from '../game/stand-in.ts';
+import { PARTS as AROUND } from '../levels/parts.ts';
+import { LessonTable } from './lesson-table.ts';
+import { LESSONS } from './lessons.ts';
+import { cardsAgainst, notSo, problemsIn, range, sentencesIn, wordsIn } from './problems.ts';
+import type { LessonScript, Rule, StepScript } from './script.ts';
+import { Student } from './testing/student.ts';
+
+const MATH = readFileSync('docs/research/counting-math.md', 'utf8');
+/** Every heading, the way a link to it is written. */
+const SOURCES = new Set(
+  [...MATH.matchAll(/^#{2,4} (.+)$/gm)].map(([, heading]) =>
+    heading!
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N} -]/gu, '')
+      .replaceAll(' ', '-'),
+  ),
+);
+
+const all = [...LESSONS];
+const lessonsBefore = (level: number) =>
+  (AROUND[level]?.before ?? []).flatMap((part) => ('lesson' in part ? [part.lesson] : []));
+
+describe('every lesson', () => {
+  test('has a why, a show and a try, no more than two short sentences at a time, and a source', () => {
+    expect(all.length).toBeGreaterThan(6);
+    expect(
+      all.flatMap(([name, lesson]) => problemsIn(lesson, SOURCES).map((p) => `${name}: ${p}`)),
+    ).toEqual([]);
+  });
+
+  test('takes less than 45 seconds, with something to answer within 10', () => {
+    const times = all.map(([name, lesson]) => {
+      const { time, firstTouch } = new Student(lesson).finish();
+      return { name, seconds: time / 1000, first: firstTouch! / 1000 };
+    });
+    expect(times.filter(({ seconds }) => seconds >= 45)).toEqual([]);
+    expect(times.filter(({ first }) => first >= 10)).toEqual([]);
+    // Somebody has to have read something, or the time says nothing.
+    expect(Math.min(...times.map(({ seconds }) => seconds))).toBeGreaterThan(15);
+  });
+
+  test('is part of two to three minutes at its level, and none is left out', () => {
+    const levels = Object.keys(AROUND).map(Number);
+    const minutes = levels.map((level) =>
+      lessonsBefore(level)
+        .map((name) => new Student(LESSONS.get(name)!).finish().time)
+        .reduce((sum, time) => sum + time / 60_000, 0),
+    );
+    expect(minutes.filter((time) => time > 3)).toEqual([]);
+    expect(levels.flatMap(lessonsBefore).sort()).toEqual(all.map(([name]) => name).sort());
+  });
+
+  test('asks for a play that’s the only right one in all three towns, and refuses the others', () => {
+    const asked = all.flatMap(([name, { steps }]) =>
+      steps.flatMap((step) => (step.ask === 'play' ? [{ name, step }] : [])),
+    );
+    expect(asked.length).toBeGreaterThan(12);
+    for (const { name, step } of asked) {
+      for (const rules of [
+        HOT_SPRINGS,
+        { ...RENO, doubleOn: 'any-two-cards' as const },
+        LAS_VEGAS,
+      ]) {
+        const table = new LessonTable({ rules, smallestBet: 200 }, new StandIn());
+        table.deal(step.deal!);
+        const where = `${name}: ${step.say}`;
+        if (step.right === 'no insurance') {
+          expect(gradeInsurance(table.table, false, null), where).toMatchObject({ best: false });
+        } else {
+          expect(gradePlay(table.table, step.right, null).rightPlays, where).toEqual([step.right]);
+        }
+      }
+    }
+  });
+});
+
+test('whoever does only what the lessons say plays well enough for level 1', () => {
+  const rules = lessonsBefore(1).flatMap((name) =>
+    LESSONS.get(name)!.steps.flatMap(({ teaches }) => teaches ?? []),
+  );
+  const { right, asked } = playBy(rules, 6_000);
+  expect(asked).toBeGreaterThan(7_000);
+  expect(right / asked).toBeGreaterThan(0.97);
+  // Without the lessons about doubling and splitting it's hardly enough, so they're needed.
+  const half = playBy(
+    rules.filter(({ play }) => play !== 'double' && play !== 'split'),
+    6_000,
+  );
+  expect(half.right / half.asked).toBeLessThan(0.93);
+});
+
+/** Plays by these rules and nothing else. What no rule says is hit below 17. */
+function playBy(rules: readonly Rule[], hands: number) {
+  const random = seededRandom(1010);
+  const table = openTable(HOT_SPRINGS, 200);
+  act(table, { type: 'sit', seat: 0, cash: 1e12 });
+  const tally = { right: 0, asked: 0 };
+  for (let hand = 0; hand < hands; hand++) {
+    if (table.waitingFor === 'shuffle') {
+      act(table, { type: 'shuffle', shoe: shuffle(cardsToShuffle(table), random) });
+    }
+    act(table, { type: 'bet', seat: 0, bet: 200 });
+    act(table, { type: 'deal' });
+    while (table.step !== 'bets') {
+      if (table.waitingFor === 'shuffle') {
+        act(table, { type: 'shuffle', shoe: shuffle(cardsToShuffle(table), random) });
+      } else if (table.waitingFor === 'insurance') {
+        act(table, { type: 'insure', seat: 0, take: false });
+      } else {
+        const play = choose(rules, table);
+        tally.asked += 1;
+        if (gradePlay(table, play, null).right) tally.right += 1;
+        act(table, { type: play, seat: 0 });
+      }
+    }
+  }
+  return tally;
+}
+
+function choose(rules: readonly Rule[], table: Table): Play {
+  const { cards } = table.seats[0]!.hands[table.turn!.hand]!;
+  const dealer = points(table.dealer.cards[0]!);
+  const [one, two] = cards.map(points);
+  const names = [`${isSoft(cards) ? 'soft' : 'hard'} ${total(cards)}`];
+  if (cards.length === 2 && one === two) names.unshift(`pair ${one}`);
+  for (const name of names) {
+    const [kind, value] = name.split(' ');
+    const said = rules.filter(({ hands, against }) => {
+      const [ofKind, totals] = hands.split(' ');
+      return (
+        ofKind === kind && range(totals!).includes(Number(value)) && range(against).includes(dealer)
+      );
+    });
+    for (const play of ['split', 'double', 'stand', 'hit'] as const) {
+      const isAllowed = whyNot(table, { type: play, seat: 0 }) === null;
+      if (isAllowed && said.some((rule) => rule.play === play)) return play;
+    }
+    if (said.some((rule) => rule.play === 'not stand')) return 'hit';
+  }
+  return total(cards) < 17 ? 'hit' : 'stand';
+}
+
+describe('the check on lessons', () => {
+  const good: LessonScript = {
+    title: 'A good one',
+    steps: [
+      {
+        part: 'why',
+        deal: { hand: '10 6', dealer: '6 10' },
+        say: 'What now?',
+        ask: 'play',
+        right: 'stand',
+        wrong: 'No.',
+        then: 'Yes.',
+        source: 'a-source',
+      },
+      { part: 'show', say: 'Like this. Or like that.', source: null },
+      {
+        part: 'try',
+        say: 'Up or down?',
+        ask: 'pick',
+        picks: [
+          { name: 'Up', right: true, say: 'Yes.' },
+          { name: 'Down', say: 'No.' },
+        ],
+        source: null,
+      },
+    ],
+  };
+  const sources = new Set(['a-source']);
+  const [why, show, tries] = good.steps as [StepScript, StepScript, StepScript];
+  const problems = (...steps: unknown[]) =>
+    problemsIn({ title: 'A good one', steps: steps as StepScript[] }, sources);
+
+  test('has nothing to say about a good one, and names what’s wrong with any other', () => {
+    expect(problemsIn(good, sources)).toEqual([]);
+    expect(problemsIn({ ...good, title: 'A title that’s too long' }, sources).join()).toContain(
+      'one line',
+    );
+    expect(problems(why, tries)).toEqual(['It has no "show".']);
+    expect(problems(show, tries)).toContain('It has no "why".');
+    expect(problems(why, show)).toContain('It has no "try".');
+    expect(problems(why, tries, show)).toEqual(['Why comes first, then show, then try.']);
+    expect(
+      problems({ ...show, part: 'why', deal: { hand: '2 3', dealer: '4 5' } }, show, tries),
+    ).toEqual(['There has to be something to do in the first step, or it takes too long.']);
+    expect(problems(why, show, { ...show, part: 'try' })).toEqual([
+      'There’s nothing to try in "try".',
+    ]);
+    expect(problems({ ...why, deal: undefined }, show, tries)).toEqual([
+      'The first step has to deal a hand.',
+    ]);
+  });
+
+  test('counts the sentences in everything that’s said, and the words in each', () => {
+    const three = 'One. Two! Three?';
+    const saysThree = [
+      [{ ...why, say: three }, show, tries],
+      [{ ...why, wrong: three }, show, tries],
+      [{ ...why, then: three }, show, tries],
+      [why, { ...show, say: three }, tries],
+      [
+        why,
+        show,
+        {
+          ...tries,
+          picks: [
+            { name: 'Up', right: true, say: three },
+            { name: 'Down', say: 'No.' },
+          ],
+        },
+      ],
+      [
+        why,
+        show,
+        {
+          part: 'try',
+          say: 'Call them.',
+          ask: 'each card',
+          wrong: { plus: 'No.', zero: 'No.', minus: three },
+          then: 'Yes.',
+          source: null,
+        },
+      ],
+    ];
+    expect(saysThree.map((steps) => problems(...steps).length)).toEqual([1, 1, 1, 1, 1, 1]);
+    // All but the last of these are followed by a sentence of the frame's own.
+    const picks = [
+      { name: 'Up', say: 'One. Two.' },
+      { name: 'Down', say: 'One.' },
+    ];
+    expect(problems(why, show, { ...tries, picks, all: true })).toHaveLength(1);
+    const fourteen = Array.from({ length: 14 }, () => 'word').join(' ');
+    expect(problems(why, { ...show, say: `${fourteen}.` }, tries)).toEqual([]);
+    expect(problems(why, { ...show, say: `${fourteen} more.` }, tries).join()).toContain(
+      'has 15 words',
+    );
+    expect(sentencesIn('Mr. Pruitt says “Hit me.” So you do.')).toHaveLength(2);
+    expect(wordsIn('You’ve got 16, and I’ve got a 6.')).toBe(8);
+  });
+
+  test('wants a source that’s there for anything with a number in it', () => {
+    expect(problems(why, { ...show, source: 'nowhere' }, tries).join()).toContain('no heading');
+    expect(problems(why, { ...show, source: ['a-source', 'nowhere'] }, tries)).toHaveLength(1);
+    expect(problems(why, { ...show, say: 'It’s 7.' }, tries).join()).toContain('needs a source');
+    expect(problems({ ...why, source: null, then: 'All 7.' }, show, tries).join()).toContain(
+      'needs a source',
+    );
+    expect(SOURCES).toContain('why-low-cards-leaving-helps');
+  });
+
+  test('holds every rule against every chart, for one deck to six', () => {
+    const rule = (hands: string, against: string, play: Rule['play']) =>
+      notSo({ hands, against, play });
+    expect(rule('hard 13-16', '2-6', 'stand')).toEqual([]);
+    expect(rule('pair 5', '2-11', 'not split')).toEqual([]);
+    expect(rule('hard 12', '2-6', 'stand')[0]).toBe(
+      'hit with hard 12 against 2 (the taught chart)',
+    );
+    // Charts that disagree with each other: one deck, a dealer who stands, and no double after a split.
+    expect(rule('hard 9', '2', 'hit')).toContain('double with hard 9 against 2 (1 decks, H17)');
+    expect(rule('hard 11', '11', 'double')).toContain('hit with hard 11 against 11 (4 decks, S17)');
+    expect(rule('pair 2', '3', 'split').length).toBeGreaterThan(0);
+    expect(
+      problems(
+        why,
+        { ...show, teaches: [{ hands: 'hard 11', against: '2-11', play: 'double' }] },
+        tries,
+      )[0],
+    ).toContain('isn’t so in every chart');
+  });
+
+  test('reads what’s said, and wants a rule for whatever is done against some cards', () => {
+    expect(
+      [
+        'Double it against a 3 through 6.',
+        'Split it against a 4, 5 or 6.',
+        'Against my 7 or higher, or my ace, hit until you’ve got 17.',
+        'Hit even soft 18 against a 9 or ten.',
+        'An ace with a 2 through 7, against my 5 or 6?',
+        'Care to insure that 19 against a blackjack?',
+        'Two hands of yours against one sorry 5 of mine.',
+        'Stand on 13 or more.',
+        'Hit 16 against a seven or a king.',
+      ].map(cardsAgainst),
+    ).toEqual([[3, 4, 5, 6], [4, 5, 6], [7, 8, 9, 10, 11], [9, 10], [5, 6], [], [], [], [7, 10]]);
+    const nine: Rule = { hands: 'hard 9', against: '3-6', play: 'double' };
+    const says = (say: string, ...teaches: Rule[]) =>
+      problems(why, { ...show, source: 'a-source', say, teaches }, tries);
+    expect(says('Double 9 against a 3 through 6.', nine)).toEqual([]);
+    expect(says('Double 9 against a 2 through 6.', nine).join()).toContain('nobody checks it');
+    // The right cards with the wrong play, and cards that nobody can make out.
+    expect(says('Hit 9 against a 3 through 6.', nine).join()).toContain('nobody checks it');
+    expect(says('Double 9 against anything.', nine).join()).toContain('against what?');
+    expect(says('Insure it against a blackjack.', nine)).toEqual([]);
+    // Charts disagree about a 2, so there's no rule for it, and "only" can't be said.
+    const higher: Rule = { hands: 'hard 9', against: '7-11', play: 'hit' };
+    expect(says('Double 9 only against a 3 through 6.', nine, higher)).toEqual([
+      'Step 2: "Double 9 only against a 3 through 6." says "only", but "teaches" has nothing about 2.',
+    ]);
+    const twelve: Rule[] = [
+      { hands: 'hard 12', against: '4-6', play: 'stand' },
+      { hands: 'hard 12', against: '2-3', play: 'hit' },
+      { hands: 'hard 12', against: '7-11', play: 'hit' },
+    ];
+    expect(says('Stand on 12 only against a 4, 5 or 6.', ...twelve)).toEqual([]);
+  });
+
+  test('wants one right pick, room for each, and cards to come only for a hand that holds', () => {
+    const picks = (...picks: object[]) => problems(why, show, { ...tries, picks });
+    const [up, down] = [
+      { name: 'Up', right: true, say: 'Yes.' },
+      { name: 'Down', say: 'No.' },
+    ];
+    expect(picks(down, { ...down, name: 'Left' }).join()).toContain('One pick has to be right');
+    expect(picks(up, { ...up, name: 'Left' }).join()).toContain('One pick has to be right');
+    expect(picks(up).join()).toContain('two or three');
+    expect(picks(up, { ...down, name: 'Down below' }).join()).toContain('8 letters');
+    expect(picks(up, { ...down, name: 'A long name', card: '5' })).toEqual([]);
+    expect(picks(up, { ...down, next: '5' }).join()).toContain('hand that holds');
+  });
+});

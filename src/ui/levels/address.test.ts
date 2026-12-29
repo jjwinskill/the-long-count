@@ -10,6 +10,7 @@ test('an address with only the story in it is the game itself, and with a number
     pace: null,
     reduceMotion: null,
     before: null,
+    straight: false,
   });
   const from = ['1', '6', '9', '0', '10', '-1', '1.5', 'six', ''].map(
     (level) => readAsked(`?story=${level}`).from,
@@ -20,7 +21,8 @@ test('an address with only the story in it is the game itself, and with a number
 test('the rest of it sets up a level to try out', () => {
   const asked = readAsked('?story=6&seed=7&shoe=A 10,6&pace=full&motion=reduced&before=opening');
   expect(asked).toMatchObject({ from: 6, seed: 7, pace: 'full', reduceMotion: true });
-  expect(asked.before).toBe('opening');
+  expect([asked.before, asked.straight]).toEqual(['opening', false]);
+  expect(readAsked('?story=2&straight').straight).toBe(true);
   const shoe = asked.firstShoe!(decksOf(2));
   // After the one that's burned.
   expect(shoe.slice(1, 4).map(({ rank }) => rank)).toEqual(['A', '10', '6']);

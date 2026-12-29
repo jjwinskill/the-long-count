@@ -26,6 +26,7 @@ Shorthand used throughout:
 4. **One set of thresholds for count-based plays works at every deck count**, except insurance, which is worth taking earlier with fewer decks. ([Section 5](#5-count-based-plays))
 5. **Never judge a session by its result.** A flawless counter still finishes 100 hands behind about 47% of the time. ([Section 9](#9-how-often-a-perfect-counter-loses))
 6. **Always pay 3:2.** A 6:5 table costs more than counting usually earns.
+7. **Low cards leaving the deck helps the player,** a 5 most of all, because the dealer has to hit 12 through 16. ([Section 10](#10-what-the-lessons-say-and-where-its-from))
 
 ## 1. House edge with basic strategy
 
@@ -419,6 +420,102 @@ The lever is how much the player brings compared with how much they must win. Ch
 (Formula: (1 - e^(-kB)) / (1 - e^(-k(B + T))), with *B* the units brought, *T* the target, and *k* = 2 × average win per hand / variance per hand = 0.00217.)
 
 These chances assume no limit on hands. A fair Finale needs a deep bankroll, a modest target, or free retries. The same warning applies to any level that asks for a minimum amount of cash: good play alone won't reliably reach it.
+
+## 10. What the lessons say, and where it's from
+
+Every step of a lesson names one of the headings below, and a test makes sure that the heading is there. The rules in the lessons are also written down as data, and another test holds each of them against every chart in this game.
+
+### The rules the lessons teach
+
+From the 4 to 8 deck H17 chart in [section 3](#3-one-chart-or-several):
+
+| Hand | What to do |
+|---|---|
+| Hard 17 or more | Stand |
+| Hard 13 to 16 | Stand against 2 through 6. Hit against 7 through ace |
+| Hard 12 | Stand against 4, 5 and 6. Hit against anything else |
+| Soft 17 or less | Never stand |
+| Soft 18 | Hit against 9 and 10 |
+
+- **Published:** always stand on hard 17 or more ([Wizard of Odds](https://wizardofodds.com/games/blackjack/strategy/4-decks/)). The rest is read off the same chart.
+- **Left out on purpose,** because charts disagree, so there isn't one answer: soft 18 against a 2 and against an ace, and soft 19 against a 6. The play advice covers those. The lesson doesn't say what to do with soft 18 against a 7 or 8 either: it's a hand that can stand.
+- **Arithmetic:** with a hard 16, any card above a 5 goes over 21. A 17 only wins if the dealer busts, because the dealer never stops below 17. A soft hand can't bust on one card, because its ace can count as 1.
+
+### How often the dealer busts
+
+Published, one deck, H17, after the dealer has looked for blackjack ([BlackjackInfo](https://www.blackjackinfo.com/dealer-outcome-probabilities/)). For 2 through 9 the [Wizard of Odds](https://wizardofodds.com/games/blackjack/appendix/2b/) has the same figures. His tens and aces are from before the dealer looks, so they're lower.
+
+| Dealer shows | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Ace |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Busts | 36% | 38% | 41% | 43% | 44% | 26% | 24% | 23% | 23% | 20% |
+
+So a 2 through 6 is trouble for the dealer, and a 7 or higher isn't. Even a 6 busts less than half the time, so no lesson says that the dealer will probably bust.
+
+### When to double, and when to split
+
+From the same chart:
+
+| Hand | What to do |
+|---|---|
+| Hard 11 | Double against 2 through 10 |
+| Hard 10 | Double against 2 through 9 |
+| Hard 9 | Double against 3 through 6 |
+| Soft 13 to 18 | Double against 5 and 6 |
+| Aces and 8s | Always split |
+| Tens and 5s | Never split |
+| 2s, 3s, 6s, 7s and 9s | Split against 4, 5 and 6 |
+
+- **Published:** the [Wizard of Odds](https://wizardofodds.com/games/blackjack/strategy/4-decks/) sums up his chart the same way for aces, 8s, tens and 5s.
+- **In a lesson the first two are one rule:** with a 10 or 11, double when the dealer shows less. Then it says that a 10 just hits against an ace. It says nothing about 11 against an ace, because that depends on the town: double in Hot Springs and Reno, and either in Las Vegas.
+- **"Do that a thousand times, and you're way ahead"** is about doubling 9 against a 5, which the player has just lost. Our simulation, one deck, H17, 400,000 hands each: doubling wins 0.41 bets a hand on average, and hitting 0.25. It wins 57% of the hands. After a thousand of them that's 414 bets ahead, give or take 120.
+- **Left out because charts disagree, or it depends on doubling after a split:** 11 against an ace, 9 against a 2, most small pairs against a 2, 3, 7 or 8, 4s altogether, and 9-9 against an ace. 8 against 5 and 6 too, from the table in [section 3](#3-one-chart-or-several).
+- **Left out only to keep it short,** although all the charts agree: splitting 2s and 3s against a 7, 6s against a 3, 7s against 2, 3 and 7, and 9s against 2, 3, 8 and 9, and doubling soft 15 to 18 against a 4, and soft 17 and 18 against a 3. The play advice has all of them.
+- "Hit until you've got 17" includes 7-7 against a 10, where one deck's chart stands. The game takes either answer.
+- **Not everywhere:** Reno only allows doubling on 10 or 11. The rule card there has to say that 9s and hands with an ace aren't doubled any more.
+- **Is that enough?** Our simulation: 300,000 hands at one deck by a player who does exactly what the lessons say and nothing else. 98.8% of the plays were right. Level 1 asks for 90%.
+
+### Insurance is a bet on a ten
+
+- Insurance pays 2 to 1 if the dealer's face-down card is worth ten, so it breaks even when that happens 1 time in 3. The [Wizard of Odds](https://wizardofodds.com/games/blackjack/card-counting/introduction/) gives the same mark, 33.33%, and 30.87% as how often it happens at six decks.
+- Tens, jacks, queens and kings are 4 of the 13 ranks. That's 30.8%, less than 1 in 3.
+- Published: a player who goes by the chart turns down insurance every time, and "even money" too ([Wizard of Odds](https://wizardofodds.com/games/blackjack/strategy/4-decks/)). Even money is what insuring a blackjack comes to: one bet won, whatever the dealer has. With a high enough count that changes, as in [section 5](#5-count-based-plays). Level 8 teaches it.
+
+### The running count
+
+- **Published:** it starts at zero when the cards are shuffled, and every card that's revealed is added to it ([Wizard of Odds](https://wizardofodds.com/games/blackjack/card-counting/high-low/)). A shuffle sets it back ([Wikipedia](https://en.wikipedia.org/wiki/Card_counting)).
+- **It follows from that,** though neither page says so in as many words, that it goes on from one hand to the next, that it doesn't matter who a card was dealt to, and that the dealer's face-down card isn't counted until it's turned over.
+
+### Why low cards leaving helps
+
+Published reasons, mostly from the [Wizard of Odds](https://wizardofodds.com/games/blackjack/card-counting/introduction/):
+
+- **The dealer has to hit 12 through 16, and the player doesn't.** A low card saves the dealer there, and a ten busts them. [Wikipedia](https://en.wikipedia.org/wiki/Card_counting) gives the same reason from the dealer's side.
+- **Blackjacks:** with more tens and aces both sides get more of them, but only the player is paid 3 to 2.
+- **Doubling, splitting and insurance** all do better with more tens left.
+
+The Wizard's six-deck table says how much each is worth to a counter: standing at the right moment 40%, insurance 34%, doubling 9%, blackjacks 7%, surrender 6%, and splitting 4%. The lesson shows the first of these, because it can be seen in one hand.
+
+### What each card's leaving is worth
+
+How much the player's edge changes when one card is taken out of the deck, in percent of a bet:
+
+| Gone | Hi-Lo counts it | Published, six decks, H17 | Published, deck count not given | Our simulation, one deck, H17 |
+|---|---|---|---|---|
+| 2 | +1 | +0.071 | +0.38 | +0.36 ± 0.06 |
+| 3 | +1 | +0.086 | +0.44 | +0.43 ± 0.06 |
+| 4 | +1 | +0.117 | +0.55 | +0.56 ± 0.06 |
+| 5 | +1 | +0.143 | +0.69 | +0.68 ± 0.06 |
+| 6 | +1 | +0.084 | +0.46 | +0.46 ± 0.06 |
+| 7 | 0 | +0.038 | +0.28 | +0.25 ± 0.06 |
+| 8 | 0 | -0.010 | 0 | 0.00 ± 0.06 |
+| 9 | 0 | -0.045 | -0.18 | -0.20 ± 0.06 |
+| 10, jack, queen or king | −1 | -0.097 | -0.51 | -0.54 ± 0.06 |
+| Ace | −1 | -0.084 | -0.61 | -0.53 ± 0.06 |
+
+- Six decks: [Wizard of Odds, Appendix 7](https://wizardofodds.com/games/blackjack/appendix/7/). One card is a smaller part of six decks, so every figure is smaller. The order is what counts.
+- The other published column is from [Modern Blackjack, page 85](https://www.qfit.com/book/ModernBlackjackPage85.htm). The page doesn't say which game it's for. It fits one deck.
+- Ours is from the game's own engine, 40 million hands for each row: `npm run simulate one-card-gone`, in [simulation-results.md](simulation-results.md#one-card-gone).
+- **What a lesson may say:** 2 through 6 leaving helps the player, and tens and aces leaving hurts. The 7, 8 and 9 matter least. A 7 does help a little, and a 9 hurts a little, so it's "hardly" and not "never".
 
 ## How our own numbers were made
 

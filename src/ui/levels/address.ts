@@ -16,9 +16,11 @@ export interface Asked {
   reduceMotion: boolean | null;
   /** A scene to have before the first table, to see how it fits. */
   before: string | null;
+  /** Straight to the tables, without the scenes and lessons before them. */
+  straight: boolean;
 }
 
-/** `?story` is the game, and `?story=6` begins at level 6. docs/development.md has the others. */
+/** The plain address is the game, and `?story=6` begins at level 6. docs/development.md has the others. */
 export function readAsked(search: string): Asked {
   const asked = new URLSearchParams(search);
   const level = Number(asked.get('story'));
@@ -32,5 +34,6 @@ export function readAsked(search: string): Asked {
     pace: PACES.find((pace) => pace === asked.get('pace')) ?? null,
     reduceMotion: motion === null ? null : motion === 'reduced',
     before: asked.get('before'),
+    straight: asked.has('straight'),
   };
 }

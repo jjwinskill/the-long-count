@@ -130,7 +130,7 @@ async function wakeUp(page: Page): Promise<void> {
 }
 
 /** One player who stands on 19, and a dealer who turns over 16, draws a ten and busts. */
-const A_HAND = '?town=hot-springs&others=0&pace=full&checks=never&shoe=10 6 9 10 10';
+const A_HAND = '?table&town=hot-springs&others=0&pace=full&checks=never&shoe=10 6 9 10 10';
 
 test('nothing is opened, heard or complained about before the first tap', async ({ page }) => {
   const small = RECORDINGS.filter((one) => 'plays' in one).length;
@@ -211,7 +211,7 @@ test('every level has the sound of the room it’s played in, on its page and at
 }) => {
   const rooms = { 1: 'room-kitchen', 3: 'room-club', 6: 'room-reno', 9: 'room-casino' };
   for (const [level, room] of Object.entries(rooms)) {
-    await open(page, `?story=${level}&seed=1`);
+    await open(page, `?story=${level}&straight&seed=1`);
     // The first tap is on the way to the table, so its page has the sound first.
     await pressSoon(page, 'Sit down');
     await expect(button(page, 'Deal')).toBeVisible();
@@ -221,13 +221,17 @@ test('every level has the sound of the room it’s played in, on its page and at
     const all = (await heard(page)).filter((file) => file.startsWith('room'));
     expect([level, ...new Set(all)]).toEqual([level, room]);
   }
+  // And a lesson is given in the room that it's for.
+  await open(page, '?lesson=doubling&motion=reduced');
+  await pressSoon(page, 'Hit');
+  await expect.poll(() => heard(page)).toContain('room-kitchen');
 });
 
 test('the title, the name and the question before starting over have the sound of the kitchen', async ({
   page,
 }) => {
   const rooms = async () => new Set((await heard(page)).filter((file) => file.startsWith('room')));
-  await open(page, '?story');
+  await open(page, '');
   await expect(button(page, 'Pull up a chair')).toBeVisible();
   await page.waitForTimeout(500);
   // The first tap is on the title itself, so it's the title that begins the sound.
@@ -236,7 +240,7 @@ test('the title, the name and the question before starting over have the sound o
   await press(page, button(page, 'Pull up a chair'));
   await page.getByRole('textbox').fill('Sam');
   await press(page, button(page, 'That’s me'));
-  await expect(button(page, 'Sit down')).toBeVisible();
+  await expect(page.locator('.scene-line')).toBeVisible();
   // A scene brings the sound of its own place, and not of the level's.
   await page.goto('?story=6&before=opening');
   await expect(page.locator('.scene-line')).toBeVisible();
@@ -244,7 +248,7 @@ test('the title, the name and the question before starting over have the sound o
   await page.getByRole('main').click({ position: { x: 300, y: 150 } });
   await expect.poll(rooms).toEqual(new Set(['room-kitchen']));
   // Now there's a game to ask about.
-  await page.goto('?story');
+  await page.goto('');
   await pressSoon(page, 'Start over');
   await expect(button(page, 'Keep my game')).toBeVisible();
   await expect.poll(rooms).toEqual(new Set(['room-kitchen']));

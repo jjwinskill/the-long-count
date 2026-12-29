@@ -833,6 +833,32 @@ Heat is how suspicious the casino is of the player, and the pit boss shows it in
 - **The longer a visit, the more it matters.** Twice as long in Reno is about ten times as risky without a lever. With one it's still never. On very long visits, 600 hands and more at one table, the levers wear out, and then the only way is to walk.
 - **On the last night**, Earl's advice to bet 16 at +5 isn't a problem. 16 is one more step above 8.
 
+## One card gone
+
+What it does to the player's edge when a single card has left the deck: the reason that low cards count +1. One deck in Hot Springs, a full shuffle before every hand with that card taken out, the taught chart, and always the same bet. The published figures beside it are in [section 10 of counting-math.md](counting-math.md#what-each-cards-leaving-is-worth).
+
+`npm run simulate one-card-gone -- --write`
+
+<!-- one-card-gone -->
+
+| Gone | Hi-Lo counts it | The player’s edge then | Changed by |
+| --- | --- | --- | --- |
+| Nothing |  | -0.06 ± 0.04% |  |
+| A 2 | +1 | 0.30 ± 0.03% | +0.36 ± 0.06 |
+| A 3 | +1 | 0.37 ± 0.04% | +0.43 ± 0.06 |
+| A 4 | +1 | 0.50 ± 0.04% | +0.56 ± 0.06 |
+| A 5 | +1 | 0.63 ± 0.04% | +0.68 ± 0.06 |
+| A 6 | +1 | 0.41 ± 0.04% | +0.46 ± 0.06 |
+| A 7 | 0 | 0.19 ± 0.04% | +0.25 ± 0.06 |
+| A 8 | 0 | -0.06 ± 0.03% | +0.00 ± 0.06 |
+| A 9 | 0 | -0.26 ± 0.04% | -0.20 ± 0.06 |
+| A 10 | −1 | -0.59 ± 0.04% | -0.54 ± 0.06 |
+| An ace | −1 | -0.59 ± 0.04% | -0.53 ± 0.06 |
+
+<!-- end of one-card-gone -->
+
+A 5 is worth the most and an 8 nothing at all, which is what makes 2 through 6, 7 through 9, and tens and aces three groups.
+
 ## How it was done
 
 - The simulator hands the engine a shuffled shoe, and everything after that is the game's own code: its rules, its chart, its count, its bet tables and its grades.
