@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import type { TableEvent } from '../../engine/events.ts';
 import { dollars } from '../../engine/money.ts';
 import { HOT_SPRINGS } from '../../engine/rules.ts';
-import { seededRandom, shuffle } from '../../engine/shuffle.ts';
+import { seededRandom, shuffle, type RandomSource } from '../../engine/shuffle.ts';
 import { heatAt, LEVERS } from '../../heat/heat.ts';
 import { chanceAt, type Drawn } from '../../progress/chance.ts';
 import { findLevel } from '../../progress/levels.ts';
@@ -103,7 +103,26 @@ const TABLES: [name: string, Partial<SittingOptions>, Pace][] = [
     'full',
   ],
   ['a card at a time', { ...levelOptions(3), others: 1 }, 'tap'],
+  [
+    'a pit boss who has the dealer shuffle early, and a stranger who talks',
+    {
+      ...levelOptions(8),
+      others: 4,
+      heat: true,
+      remembered: heatAt('at the table'),
+      cash: dollars(20_000),
+    },
+    'full',
+  ],
 ];
+
+/** Bets no more than they have to, and has a drink once the pit boss has gone. */
+function carefully(sitting: Sitting, random: RandomSource): (() => void) | null {
+  const { step, heat, bet } = sitting.view;
+  if (step !== 'bet') return anything(sitting, random);
+  if (heat?.stage === 'closer' && heat.levers.drink === null) return () => sitting.pull('drink');
+  return bet > 0 ? () => sitting.deal() : () => sitting.addChip(dollars(25));
+}
 
 function levelOptions(number: number): Partial<SittingOptions> {
   const { rules, smallestBet, others, judging, betTable, playsBy, checks } = findLevel(number);
@@ -116,12 +135,14 @@ describe('a table that’s left at any moment of a hand', () => {
     const wrong: string[] = [];
     let compared = 0;
     const steps = new Set<string>();
+    const cameUp = { early: 0, stranger: 0 };
     for (const [name, change, pace] of TABLES) {
+      const next = name.includes('stranger') ? carefully : anything;
       const page = open(change, undefined, pace);
       for (let move = 0; move < 120 && !page.sitting.view.over; move++) {
         const from = page.kept.length;
         const noted = page.notes.length;
-        anything(page.sitting, seededRandom(move))?.();
+        next(page.sitting, seededRandom(move))?.();
         page.settle();
         const ends = page.now();
         for (const { text, view, notes } of page.kept.slice(from)) {
@@ -137,6 +158,8 @@ describe('a table that’s left at any moment of a hand', () => {
           // Whatever had been written down already isn't written down twice.
           if (again.notes.length !== page.notes.length - notes) wrong.push(`${name}: the notes`);
           if (notes < noted) wrong.push(`${name}: kept halfway`);
+          if (sitting.shufflesEarly) cameUp.early += 1;
+          if (sitting.unsaid.length > 0) cameUp.stranger += 1;
           steps.add(step);
           compared += 1;
         }
@@ -144,6 +167,9 @@ describe('a table that’s left at any moment of a hand', () => {
     }
     expect([...new Set(wrong)]).toEqual([]);
     expect(compared).toBeGreaterThan(1_500);
+    // Neither is any use here if it never happens.
+    expect(cameUp.early).toBeGreaterThan(2);
+    expect(cameUp.stranger).toBeGreaterThan(50);
     expect([...steps].toSorted()).toEqual([
       'bet',
       'broke',
@@ -269,8 +295,10 @@ test('nothing on a page that was left changes the one that was opened after it',
   const page = open({ others: 2 });
   const again = open({ others: 2, saved: page.sitting.saved });
   const straight = new Sitting(options({ others: 2, saved: page.sitting.saved }), new StandIn());
+  const before = JSON.stringify(straight.saved);
   page.sitting.addChip(dollars(100));
   page.settle();
+  expect(JSON.stringify(straight.saved)).toBe(before);
   expect(straight.view).toMatchObject({ bet: 0, cash: dollars(2_000) });
   expect(again.sitting.view.bet).toBe(0);
   expect(LEVERS.length).toBe(4);
