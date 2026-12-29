@@ -37,7 +37,7 @@ export default {
     {
       part: 'try',
       deal: { hand: '5 4', dealer: '5 10', next: '2 6' },
-      say: 'Nine isn’t much. Double it only against a 3 through 6.',
+      say: 'Nine isn’t much. Double it against a 3 through 6.',
       ask: 'play',
       right: 'double',
       wrong: 'Look what I’m showing. It hardly gets better.',

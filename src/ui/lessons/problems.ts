@@ -52,8 +52,9 @@ function problemsInStep(step: StepScript, sources: ReadonlySet<string>): string[
       }
     }
   }
-  if (step.source !== null && !sources.has(step.source)) {
-    problems.push(`There’s no heading in counting-math.md for "${step.source}".`);
+  for (const source of [step.source ?? []].flat()) {
+    if (sources.has(source)) continue;
+    problems.push(`There’s no heading in counting-math.md for "${source}".`);
   }
   if (step.source === null && texts.some((text) => /\d/.test(text))) {
     problems.push('It has a number in it, so it needs a source.');
@@ -64,6 +65,9 @@ function problemsInStep(step: StepScript, sources: ReadonlySet<string>): string[
         `"${rule.hands} against ${rule.against}: ${rule.play}" isn’t so in every chart: ${against}.`,
       );
     }
+  }
+  for (const sentence of texts.flatMap(sentencesIn)) {
+    problems.push(...unprovenIn(sentence, step.teaches ?? []));
   }
   if (step.ask === 'pick') {
     const right = step.picks.filter((pick) => pick.right).length;
@@ -81,6 +85,51 @@ function problemsInStep(step: StepScript, sources: ReadonlySet<string>): string[
     }
   }
   return problems;
+}
+
+/**
+ * What a sentence says to do against some of the dealer's cards has to be in `teaches`, because only
+ * that is held against the charts. And "only" says something about all the others as well.
+ */
+function unprovenIn(sentence: string, rules: readonly Rule[]): string[] {
+  const said = cardsAgainst(sentence);
+  if (said.length === 0) return [];
+  const about = rules.filter(({ against }) => String(range(against)) === String(said));
+  if (about.length === 0) return [`"${sentence}" isn’t in "teaches", so nobody checks it.`];
+  if (!/\bonly\b/i.test(sentence)) return [];
+  const isCovered = (dealer: number) =>
+    rules.some(
+      (rule) =>
+        about.some(({ hands }) => hands === rule.hands) && range(rule.against).includes(dealer),
+    );
+  const left = range('2-11').filter((dealer) => !isCovered(dealer));
+  return left.length > 0
+    ? [`"${sentence}" says "only", but "teaches" has nothing about ${left.join(', ')}.`]
+    : [];
+}
+
+const NAMED: Readonly<Record<string, number>> = { ten: 10, tens: 10, ace: 11, aces: 11 };
+const BETWEEN = new Set(['a', 'an', 'my', 'or', 'and', 'through', 'higher']);
+
+/** The dealer's cards that a sentence is about, as in "against a 3 through 6" or "my 7 or higher". */
+export function cardsAgainst(sentence: string): number[] {
+  const cards = new Set<number>();
+  for (const [, rest] of sentence.toLowerCase().matchAll(/\bagainst (.*)/g)) {
+    const words = rest!.split(/[\s,.?!]+/).filter(Boolean);
+    let last = 0;
+    for (const [at, word] of words.entries()) {
+      const card = NAMED[word] ?? Number(word);
+      if (Number.isNaN(card)) {
+        if (!BETWEEN.has(word)) break;
+        if (word === 'higher') for (let next = last; next <= 10; next++) cards.add(next);
+        continue;
+      }
+      const from = words[at - 1] === 'through' ? last : card;
+      for (let next = from; next <= card; next++) cards.add(next);
+      last = card;
+    }
+  }
+  return [...cards].sort((a, b) => a - b);
 }
 
 /** Long enough for one thought. */

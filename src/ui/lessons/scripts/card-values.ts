@@ -27,7 +27,7 @@ export default {
     {
       part: 'show',
       cardValues: true,
-      say: 'A 7, 8 or 9 is zero. Neither of us misses them.',
+      say: 'A 7, 8 or 9 is zero. We hardly miss them.',
       source: 'what-each-cards-leaving-is-worth',
     },
     {
@@ -41,7 +41,7 @@ export default {
         minus: 'You wanted that one in the deck. So it’s bad news.',
       },
       then: 'My 9 was face down. You can’t count it till you see it.',
-      source: 'what-each-cards-leaving-is-worth',
+      source: ['what-each-cards-leaving-is-worth', 'the-running-count'],
     },
     {
       part: 'try',
@@ -53,11 +53,11 @@ export default {
         {
           name: '+2',
           right: true,
-          say: 'That’s the running count, until I shuffle. I’ll ask you for it.',
+          say: 'That’s the running count, and you keep it going until I shuffle.',
         },
         { name: '+3', say: 'Don’t forget the ten. That one’s minus 1.' },
       ],
-      source: 'what-each-cards-leaving-is-worth',
+      source: ['what-each-cards-leaving-is-worth', 'the-running-count'],
     },
   ],
 } satisfies LessonScript;

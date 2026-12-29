@@ -21,7 +21,7 @@ export default {
     {
       part: 'try',
       deal: { hand: 'A K', dealer: 'A 9' },
-      say: 'Blackjack, and my ace again. How about now?',
+      say: 'Blackjack, and my ace again. Well?',
       ask: 'play',
       right: 'no insurance',
       wrong: 'Same bad bet in a nicer shirt. Say no.',

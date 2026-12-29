@@ -25,7 +25,7 @@ export default {
               then: [
                 {
                   who: 'earl',
-                  say: 'The casino was downstairs. Nobody who ran it came up to listen.',
+                  say: 'Who’d stop it? Casino people don’t go to talks.',
                 },
               ],
             },

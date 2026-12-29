@@ -6,7 +6,7 @@ export default {
     {
       part: 'why',
       deal: { hand: 'A 6', dealer: '10 8', next: '3' },
-      say: 'Your ace is 11 until that would bust you. Then it’s 1.',
+      say: 'Aces have their own rules. Yours is 11 until that would bust you, then it’s 1.',
       ask: 'play',
       right: 'hit',
       wrong: 'Seventeen only wins if I bust. One card can’t bust you.',

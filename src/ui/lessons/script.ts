@@ -24,10 +24,13 @@ interface Words {
   say: string;
   /**
    * The section of docs/research/counting-math.md that what's said here comes from, as in a link to
-   * it. Null for a step that says nothing about the game.
+   * it, or several. Null for a step that says nothing about the game.
    */
-  source: string | null;
-  /** What it teaches, so that a test can hold it against every chart there is. */
+  source: string | readonly string[] | null;
+  /**
+   * What it teaches, so that a test can hold it against every chart there is. Whatever is said to be
+   * done "against a 4, 5 or 6" has to be in here too.
+   */
   teaches?: readonly Rule[];
   /** Deals a new hand. Without it, whatever is on the table stays there. */
   deal?: Deal;

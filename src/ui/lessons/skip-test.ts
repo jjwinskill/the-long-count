@@ -4,7 +4,6 @@ import { PLAYS, type Stage } from '../game/sitting.ts';
 import { whyNotText } from '../game/wording.ts';
 import { listed } from '../levels/listed.ts';
 import { LessonTable } from './lesson-table.ts';
-import { LESSONS } from './lessons.ts';
 import type { Deal } from './script.ts';
 import type { Keys, Score, Teaching, TeachingView } from './teaching.ts';
 
@@ -17,15 +16,15 @@ import type { Keys, Score, Teaching, TeachingView } from './teaching.ts';
 export type Answer = Play | 'insure' | 'no insurance';
 
 /**
- * The lessons that the test is about, by their names, and what each is called in the middle of a
- * sentence. Whoever gets all of a lesson's hands right doesn't need it.
+ * The lessons that the test is about, by the names of their files: the title of each, and what it's
+ * called in the middle of a sentence. Whoever gets all of a lesson's hands right doesn't need it.
  */
 export const SUBJECTS = {
-  'hit-or-stand': 'when to hit',
-  doubling: 'doubling',
-  aces: 'aces',
-  splitting: 'splitting',
-  insurance: 'insurance',
+  'hit-or-stand': { title: 'Hit or stand', called: 'when to hit' },
+  doubling: { title: 'Doubling', called: 'doubling' },
+  aces: { title: 'Aces', called: 'aces' },
+  splitting: { title: 'Splitting', called: 'splitting' },
+  insurance: { title: 'Insurance', called: 'insurance' },
 } as const;
 export type Subject = keyof typeof SUBJECTS;
 
@@ -38,8 +37,8 @@ export interface TestHand extends Pick<Deal, 'hand' | 'dealer'> {
 }
 
 /**
- * Every published chart has the same answer for each of these, whatever the rules, and a test makes
- * sure of it. Somebody who only knows "hit below 17" gets half of them.
+ * Every published chart has the same answer for each of these, wherever any two cards can be doubled,
+ * and a test makes sure of it. Somebody who only knows "hit below 17" gets half of them.
  */
 export const HANDS: readonly TestHand[] = [
   {
@@ -91,7 +90,7 @@ export function scoresOf(answers: readonly Answer[]): (Score & { subject: Subjec
       (hand) => hand.subject === subject,
     );
     const right = hands.filter(({ answer, right }) => answer === right).length;
-    return { subject, name: LESSONS.get(subject)!.title, right, of: hands.length };
+    return { subject, name: SUBJECTS[subject].title, right, of: hands.length };
   });
 }
 
@@ -109,7 +108,7 @@ export function verdictOn(answers: readonly Answer[]): string {
   const known = knownBy(answers);
   if (known.length === 0) return `${count} Good, there’s nothing to unlearn.`;
   const missed = (Object.keys(SUBJECTS) as Subject[]).filter((subject) => !known.includes(subject));
-  return `${count} We’ll work on ${listed(missed.map((subject) => SUBJECTS[subject]))}.`;
+  return `${count} We’ll work on ${listed(missed.map((subject) => SUBJECTS[subject].called))}.`;
 }
 
 export const OFFER = `Know the chart? ${inWords(HANDS.length)} hands, and we can skip my speech.`;

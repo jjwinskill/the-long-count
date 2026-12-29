@@ -34,7 +34,7 @@ export default {
       right: 'stand',
       wrong: 'That’s how people lose with a 20. Leave it be.',
       then: 'Twenty’s plenty.',
-      source: 'when-to-double-and-when-to-split',
+      source: ['when-to-double-and-when-to-split', 'how-often-the-dealer-busts'],
       teaches: [{ hands: 'pair 10', against: '6', play: 'stand' }],
     },
     {

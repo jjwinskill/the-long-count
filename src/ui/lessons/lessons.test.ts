@@ -13,7 +13,7 @@ import { StandIn } from '../game/stand-in.ts';
 import { PARTS as AROUND } from '../levels/parts.ts';
 import { LessonTable } from './lesson-table.ts';
 import { LESSONS } from './lessons.ts';
-import { notSo, problemsIn, range, sentencesIn, wordsIn } from './problems.ts';
+import { cardsAgainst, notSo, problemsIn, range, sentencesIn, wordsIn } from './problems.ts';
 import type { LessonScript, Rule, StepScript } from './script.ts';
 import { Student } from './testing/student.ts';
 
@@ -253,6 +253,7 @@ describe('the check on lessons', () => {
 
   test('wants a source that’s there for anything with a number in it', () => {
     expect(problems(why, { ...show, source: 'nowhere' }, tries)[0]).toContain('no heading');
+    expect(problems(why, { ...show, source: ['a-source', 'nowhere'] }, tries)).toHaveLength(1);
     expect(problems(why, { ...show, say: 'It’s 7.' }, tries)[0]).toContain('needs a source');
     expect(problems({ ...why, source: null, then: 'All 7.' }, show, tries)[0]).toContain(
       'needs a source',
@@ -279,6 +280,37 @@ describe('the check on lessons', () => {
         tries,
       )[0],
     ).toContain('isn’t so in every chart');
+  });
+
+  test('reads what’s said, and wants a rule for whatever is done against some cards', () => {
+    expect(
+      [
+        'Double it against a 3 through 6.',
+        'Split it against a 4, 5 or 6.',
+        'Against my 7 or higher, or my ace, hit until you’ve got 17.',
+        'Hit even soft 18 against a 9 or ten.',
+        'An ace with a 2 through 7, against my 5 or 6?',
+        'Care to insure that 19 against a blackjack?',
+        'Two hands of yours against one sorry 5 of mine.',
+        'Stand on 13 or more.',
+      ].map(cardsAgainst),
+    ).toEqual([[3, 4, 5, 6], [4, 5, 6], [7, 8, 9, 10, 11], [9, 10], [5, 6], [], [], []]);
+    const nine: Rule = { hands: 'hard 9', against: '3-6', play: 'double' };
+    const says = (say: string, ...teaches: Rule[]) =>
+      problems(why, { ...show, source: 'a-source', say, teaches }, tries);
+    expect(says('Double 9 against a 3 through 6.', nine)).toEqual([]);
+    expect(says('Double 9 against a 2 through 6.', nine)[0]).toContain('nobody checks it');
+    // Charts disagree about a 2, so there's no rule for it, and "only" can't be said.
+    const higher: Rule = { hands: 'hard 9', against: '7-11', play: 'hit' };
+    expect(says('Double 9 only against a 3 through 6.', nine, higher)).toEqual([
+      'Step 2: "Double 9 only against a 3 through 6." says "only", but "teaches" has nothing about 2.',
+    ]);
+    const twelve: Rule[] = [
+      { hands: 'hard 12', against: '4-6', play: 'stand' },
+      { hands: 'hard 12', against: '2-3', play: 'hit' },
+      { hands: 'hard 12', against: '7-11', play: 'hit' },
+    ];
+    expect(says('Stand on 12 only against a 4, 5 or 6.', ...twelve)).toEqual([]);
   });
 
   test('wants one right pick, room for each, and cards to come only for a hand that holds', () => {

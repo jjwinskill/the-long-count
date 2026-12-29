@@ -166,7 +166,11 @@ test('every hand belongs to a lesson that teaches exactly that', () => {
   const taughtAtLevel1 = PARTS[1]!.before!.flatMap((part) =>
     'lesson' in part ? [part.lesson] : [],
   );
-  expect(scoresOf([]).map(({ subject }) => subject)).toEqual(taughtAtLevel1);
+  const scores = scoresOf([]);
+  expect(scores.map(({ subject }) => subject)).toEqual(taughtAtLevel1);
+  expect(scores.map(({ name }) => name)).toEqual(
+    taughtAtLevel1.map((name) => LESSONS.get(name)!.title),
+  );
   for (const { subject, hand, dealer, right } of HANDS) {
     if (right === 'no insurance') continue;
     const [one, two] = ranksIn(hand).map((rank) => points({ rank, suit: '♠' }));
