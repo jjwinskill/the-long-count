@@ -65,6 +65,11 @@ describe('before a level', () => {
       'True counts where you have to divide: at least half',
       'Raising your bet at a good count (+2 or more): at least half',
       'Plays where the count overrules the chart: at least half',
+      'Count-based plays other than standing on 16 against a 10: at least half',
+    ]);
+    expect(marksText(findLevel(7)).slice(-2)).toEqual([
+      'Judging the decks left, early in the shoe: at least half',
+      'Judging the decks left, late in the shoe: at least half',
     ]);
   });
 
@@ -215,6 +220,19 @@ describe('the report card', () => {
     expect(why({ counts: [90, 10] }, { 'true counts': { right: 0, asked: 4 } })).toEqual([
       'Your count was 90% right. It takes 95%.',
       'Where you have to divide, you got 0 of 4 true counts.',
+      half,
+    ]);
+    expect(why({}, { 'other count-based plays': { right: 0, asked: 2 } })).toEqual([
+      'Apart from standing on 16 against a 10, you got 0 of 2 count-based plays.',
+      half,
+    ]);
+    const tray = findLevel(7);
+    const without = withSkills(tray, cardWith(tray, { counts: [100, 0], bets: [100, 0] }));
+    without.skills['decks left early'] = { right: 0, asked: 3 };
+    without.skills['decks left late'] = { right: 1, asked: 4 };
+    expect(failedText(without, tray)).toEqual([
+      'Early in the shoe, you judged the decks left right 0 of 3 times.',
+      'Late in the shoe, you judged the decks left right 1 of 4 times.',
       half,
     ]);
     // A skill that failed says nothing about another grade.

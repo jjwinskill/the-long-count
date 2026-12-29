@@ -47,7 +47,10 @@ describe('somebody who’s missing the level’s skill', () => {
     const missing: [string, Robot, number[]][] = [
       ['never raises', { neverRaises: true, ...walks }, [5, 6, 7, 8, 9]],
       ['never divides', { neverDivides: true, ...walks }, [6, 7, 8, 9]],
+      ['takes every shoe for one deck', { decks: 1, ...walks }, [7]],
+      ['takes every shoe for one and a half', { decks: 1.5, ...walks }, [7]],
       ['plays the chart alone', { chartAlone: true, ...walks }, [8, 9]],
+      ['always stands on 16 against a 10', { standsOn16: true, ...walks }, [8, 9]],
       ['doesn’t count at all', { always: 0, ...walks }, [2, 4, 7]],
     ];
     const through = missing.flatMap(([name, robot, levels]) =>
@@ -77,4 +80,18 @@ describe('somebody who’s missing the level’s skill', () => {
       }
     },
   );
+
+  test('can’t collect right counts from table to table while the count is there', PATIENCE, () => {
+    const collects: Robot = {
+      losesCount: 0.5,
+      pulls: { often: 0.99, levers: ['sit out', 'walk away'], whileHelped: true },
+    };
+    const player = new Player(collects, 8, 8);
+    player.playTo('report card');
+    // Without a wrong count the first time there'd be nothing on the table to collect.
+    player.playTo('lesson');
+    expect(player.story.broughtBack).toContain('running count');
+    player.playTo('report card');
+    expect(failedOn(player.story.card, findLevel(8))).toEqual(['counts']);
+  });
 });

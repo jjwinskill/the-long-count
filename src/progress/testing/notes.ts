@@ -39,6 +39,7 @@ export function bet(
     type: 'bet',
     grade: gradeBet(table, 0, bets * smallestBet, now, betTable),
     count: countForBets(table, count, betTable),
+    canRaise: cash >= 2 * smallestBet,
     aided,
   };
 }
@@ -69,11 +70,18 @@ export function insurance(level: AnyLevel, take: boolean, count = 0, aided: Aide
   return { type: 'insurance', grade: gradeInsurance(table, take, now), aided };
 }
 
-export function check(right: boolean, question: Question = 'running count', aided: Aided = 'no') {
+export function check(
+  right: boolean,
+  question: Question = 'running count',
+  aided: Aided = 'no',
+  { extra = false, rightAnswers = [4] }: { extra?: boolean; rightAnswers?: number[] } = {},
+) {
   return {
     type: 'count-check',
     question,
     grade: { right, answer: right ? 4 : 5, best: 4 },
+    rightAnswers,
+    extra,
     aided,
   } as const satisfies Note;
 }

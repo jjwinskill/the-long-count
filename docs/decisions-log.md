@@ -19,10 +19,13 @@ The numbers come from [simulation-results.md](research/simulation-results.md#pla
 
 | Call | Why |
 |---|---|
-| On top of the three grades there's a line for what the level teaches: raising at a good count from level 5, the true count from level 6, and the plays only the count gets right from level 8. At least one has to have come up, and at least half have to be right | The owner's pass marks alone let a player who never divides pass level 6 more than half the time, and the chart alone passes level 9 nearly half the time. With the lines it's never, in 20,000 tries each. It's one rule, so there's one thing to explain |
+| On top of the three grades there's a line for what the level teaches: raising at a good count from level 5, the true count from level 6, the decks left at level 7, and the plays only the count gets right from level 8. At least one has to have come up, and at least half have to be right | The owner's pass marks alone let a player who never divides pass level 6 more than half the time, and the chart alone passes level 9 nearly half the time. With the lines it's never, in 20,000 tries each. It's one rule, so there's one thing to explain |
 | Level 5 has a line too, for raising | Only levels 6 to 9 had to have one. Never raising passed level 5 once in 20 tries, and betting is all it teaches |
-| A level goes on until each line has come up | Otherwise somebody could pass, or fail, because it never did. Before level 8 it's hardly ever a wait. In levels 8 and 9, one try in 10 takes about 100 hands and one in 20 about 120. **Worth a look:** letting them end sooner would let some through without the skill |
-| Nothing on top for judging the decks left | A player who takes every shoe for one deck fails the true count line every time |
+| A level goes on until each line has come up | Otherwise somebody could pass, or fail, because it never did. Before level 7 it's hardly ever a wait. One try in 10 takes about 90 hands in level 7 and 110 in levels 8 and 9, and one in 20 about 110 and 135. **Worth a look:** letting them end sooner would let some through without the skill |
+| The decks left have two lines at level 7, early and late in the shoe, and level 7 only asks for them there | A true count within 1 is right at that level. So somebody who never looks at the tray, says one and a half every time and divides by it passed more than nine times in ten. In between, both one and one and a half are right, so those answers show nothing |
+| The count-based plays have a second line at levels 8 and 9, for all but standing on 16 against a 10 | That one is most of what the count changes. Somebody who always stands there, whatever the count, passed four times in ten |
+| A bet isn't graded when the player has less than two of the smallest | It's right at every count, so tipping down to one bet would have been a way to pass on bets |
+| **Let through:** dividing by one and a half every time passes level 8 about once in 80 tries. Somebody who knows the right play for 16 against a 10 at every count, and no other, can pass too. And at levels 8 and 9, somebody who gets up after two hands at every table hardly needs to judge the decks left | The first is luck. The second does go by the count, with the play that matters most. The third takes 40 to 77 tables, and the pit boss notices |
 | Insurance is graded as a play | Level 1 teaches it, and it's one of the five plays that depend on the count |
 | A grade is rounded down on the card | 89.6% isn't 90%, and the card shouldn't say it is and then fail |
 
@@ -34,6 +37,7 @@ The numbers come from [simulation-results.md](research/simulation-results.md#pla
 | On a skill line, an answer that was asked for isn't right. A look at the true count before the hand counts as asking too | Otherwise somebody who can't divide could ask at the right moments and pass level 7 |
 | "Always, then request" is always for 20 hands. An aid that comes back after a failed level is there like that too | Half of an early level. If it came back for good, anybody could pass by failing once and then doing what it says |
 | While such an aid is still there, answers don't count on the skill lines | They'd only show that the player can read |
+| A count check after sitting out, or on walking away, isn't graded while a count aid like that is there | A reviewer went from table to table with the count in sight, and collected right answers until a failing grade was a passing one |
 | What came back stays until the level is passed, even if the next try fails on something else | Losing it again would send people back and forth between two grades |
 | Play advice that comes back in level 8 or 9 is for every hand, not only for the new plays | Somebody who fails on plays may be getting the chart wrong |
 
@@ -56,6 +60,7 @@ The numbers come from [simulation-results.md](research/simulation-results.md#pla
 | The player starts with $200 of their own, and it stays in their pocket until level 3 | It's what level 3 asks for, and nobody should begin in debt |
 | Whatever a player is short of the minimum cash is a loan from Earl, on every new try | Decision 48 gives them the minimum cash. As a loan it never undoes a loss. Whoever has more keeps it |
 | Going broke is having less than the smallest bet. Earl then lends 40 smallest bets, and the level goes on | "Small", and still five of the biggest bets in the table. It's never more than the level asks for |
+| Somebody who goes broke when enough has been graded gets their report card, and no loan | Nobody should have to borrow for a level that's over |
 | Starting a level over in the middle of a hand loses the bet on it | Otherwise it would be a way to take a bet back |
 | Matchsticks: 200 for everyone, 2 at the least, and as many as it takes. They're drawn as chips for now, without a dollar sign | A blackjack then pays three. Session 10 can draw them |
 | The heat comes along to the next level in the same town. In another town nobody has heard of the player | Two levels in a row are in Reno |
@@ -74,6 +79,7 @@ The numbers come from [simulation-results.md](research/simulation-results.md#pla
 |---|---|
 | Everything is saved after everything that happens, and what's still to come is settled when a game begins | [ADR (architecture decision record) 0009](adr/0009-a-saved-game-holds-what-comes-next.md) |
 | A game that's opened in a second tab stops in the first, which offers to take it back | Otherwise a lost bet could be undone in the other tab |
+| When the browser can't save, the page says so before the level and at the table, and the game goes on as long as the page is open. **Accepted:** an older save may still be there then, and opening the page again goes back to it | There's nothing to write with. It only happens with full or blocked storage |
 | A damaged save isn't repaired: the title says so, and the player starts again. One from a newer version is left alone, and asks for the page to be reloaded | A repaired amount could be any amount |
 | Starting over asks first, and the old game is only gone once there's a new name | It's hours of play |
 | Trying out a single level has a saved game of its own | The owner can look at level 8 without losing the real one |

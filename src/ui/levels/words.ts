@@ -59,8 +59,14 @@ export function skillText(line: SkillLine, { betTable }: AnyLevel): string {
       return 'True counts where you have to divide';
     case 'raised bets':
       return `Raising your bet at a good count (${signed(betTable.steps[1]!.from)} or more)`;
+    case 'decks left early':
+      return 'Judging the decks left, early in the shoe';
+    case 'decks left late':
+      return 'Judging the decks left, late in the shoe';
     case 'count-based plays':
       return 'Plays where the count overrules the chart';
+    case 'other count-based plays':
+      return 'Count-based plays other than standing on 16 against a 10';
   }
 }
 
@@ -218,6 +224,12 @@ export function failedText(card: ReportCard, level: AnyLevel): string[] {
         return [`Where you have to divide, you got ${of(name)} true counts.`];
       case 'raised bets':
         return [`You raised your bet at ${of(name)} good counts.`];
+      case 'decks left early':
+        return [`Early in the shoe, you judged the decks left right ${of(name)} times.`];
+      case 'decks left late':
+        return [`Late in the shoe, you judged the decks left right ${of(name)} times.`];
+      case 'other count-based plays':
+        return [`Apart from standing on 16 against a 10, you got ${of(name)} count-based plays.`];
       case 'count-based plays':
         return [`Where the count overrules the chart, you got ${of(name)} plays.`];
     }

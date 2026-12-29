@@ -33,7 +33,17 @@ export type PassMarks = Readonly<Record<GradeName, number | null>> & { readonly 
  * What only the level's own skill gets right. Each has a line of its own on the report card, on top
  * of the three grades: at least one has to have come up, and at least half of them have to be right.
  */
-export const SKILL_LINES = ['true counts', 'raised bets', 'count-based plays'] as const;
+export const SKILL_LINES = [
+  'true counts',
+  'raised bets',
+  // Both of them, or somebody who always says the same would get one of them right.
+  'decks left early',
+  'decks left late',
+  'count-based plays',
+  // Standing on 16 against a 10 is most of what the count changes, so somebody who always stands
+  // would seem to go by it.
+  'other count-based plays',
+] as const;
 export type SkillLine = (typeof SKILL_LINES)[number];
 
 /** When a level has been played for long enough. It then ends at the next shuffle. */
@@ -88,12 +98,24 @@ const EVERY_HAND: CheckRules = {
   atRandom: false,
   beforeShuffle: false,
   trueCount: null,
-  decksLeft: false,
+  decksLeft: null,
 };
 const FROM_LEVEL_4: CheckRules = { ...EVERY_HAND, beforeShuffle: true };
 const FROM_LEVEL_6: CheckRules = { ...FROM_LEVEL_4, atRandom: true, trueCount: 'every chance' };
-const FROM_LEVEL_7: CheckRules = { ...FROM_LEVEL_6, every: 4, decksLeft: true };
-const FROM_LEVEL_9: CheckRules = { ...FROM_LEVEL_7, every: 5, trueCount: 'in turn' };
+const FROM_LEVEL_8: CheckRules = {
+  ...FROM_LEVEL_6,
+  every: 4,
+  trueCount: 'in turn',
+  decksLeft: 'any time',
+};
+const FROM_LEVEL_9: CheckRules = { ...FROM_LEVEL_8, every: 5 };
+
+const BY_THE_COUNT: readonly SkillLine[] = [
+  'true counts',
+  'raised bets',
+  'count-based plays',
+  'other count-based plays',
+];
 
 const ROUGHLY: Judging = { marks: 'whole', within: 1 };
 const EXACTLY: Judging = { marks: 'half', within: 0 };
@@ -241,9 +263,9 @@ export const LEVELS: readonly Level[] = [
     pace: 'medium',
     watched: true,
     aids: { ...NO_AIDS, 'true count': 'on request', 'bet advice': 'on request' },
-    checks: FROM_LEVEL_7,
+    checks: { ...FROM_LEVEL_6, every: 4, decksLeft: 'early or late' },
     passMarks: { counts: 0.9, bets: 0.85, plays: 0.95 },
-    skillLines: ['true counts', 'raised bets'],
+    skillLines: ['true counts', 'raised bets', 'decks left early', 'decks left late'],
   },
   {
     ...reno,
@@ -255,11 +277,11 @@ export const LEVELS: readonly Level[] = [
     pace: 'brisk',
     watched: true,
     aids: { ...NO_AIDS, 'play advice': 'always, then on request' },
-    checks: { ...FROM_LEVEL_7, trueCount: 'in turn' },
+    checks: FROM_LEVEL_8,
     judging: EXACTLY,
     playsBy: 'count-based plays',
     passMarks: { counts: 0.95, bets: 0.95, plays: 0.98 },
-    skillLines: SKILL_LINES,
+    skillLines: BY_THE_COUNT,
   },
   {
     ...lasVegas,
@@ -269,7 +291,7 @@ export const LEVELS: readonly Level[] = [
     place: 'stripCasino',
     smallestBet: dollars(50),
     minimumCash: dollars(20_000),
-    skillLines: SKILL_LINES,
+    skillLines: BY_THE_COUNT,
     // For the owner to decide: 1 would let one wrong count through. docs/decisions-log.md.
     wrongCountsLetThrough: 0,
   },

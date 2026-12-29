@@ -17,11 +17,22 @@ export type Aided = 'no' | 'asked for' | 'always there';
  * so an aid that was asked for helped with whatever comes after it.
  */
 export type Note =
-  /** `count` is the right one, of the kind the bet table goes by, from which the hand is dealt. */
-  | { type: 'bet'; grade: BetGrade; count: number; aided: Aided }
+  /**
+   * `count` is the right one, of the kind the bet table goes by, from which the hand is dealt.
+   * `canRaise` is whether they had enough for twice the smallest bet.
+   */
+  | { type: 'bet'; grade: BetGrade; count: number; canRaise: boolean; aided: Aided }
   | { type: 'insurance'; grade: InsuranceGrade; aided: Aided }
   | { type: 'play'; grade: PlayGrade; aided: Aided }
-  | { type: 'count-check'; question: Question; grade: Grade<number>; aided: Aided }
+  /** `extra` is one that doesn't come after a hand they've bet on: after sitting out, or on leaving. */
+  | {
+      type: 'count-check';
+      question: Question;
+      grade: Grade<number>;
+      rightAnswers: readonly number[];
+      extra: boolean;
+      aided: Aided;
+    }
   | { type: 'aid-asked-for'; aid: Aid }
   /** The player had too little left for a bet, and took this much more. It isn't theirs. */
   | { type: 'bought-in'; cash: Cents };

@@ -1,3 +1,4 @@
+import { mostToBet } from '../../src/counting/bets.ts';
 import { gradeBet, gradeInsurance, gradePlay, type CountNow } from '../../src/counting/grade.ts';
 import { cardsLeft } from '../../src/counting/true-count.ts';
 import type { RandomSource } from '../../src/engine/shuffle.ts';
@@ -55,7 +56,13 @@ export function gradeAll(
       const grade = gradeBet(table, PLAYER, bet, { running, marks }, betTable);
       const count = countForBets(table, running, betTable);
       aids = aidsAt(level, [], card.hands);
-      addNote(card, level, { type: 'bet', grade, count, aided: aided('bet advice') });
+      addNote(card, level, {
+        type: 'bet',
+        grade,
+        count,
+        canRaise: mostToBet(table.seats[PLAYER]!) >= 2 * table.smallestBet,
+        aided: aided('bet advice'),
+      });
     },
     insurance: ({ table, running }, take) => {
       const grade = gradeInsurance(table, take, forPlays(running));
@@ -82,8 +89,16 @@ export function gradeAll(
         'true count': thinksTrue,
         'decks left': thinksDecks,
       };
-      const { grade, again } = answerCheck(checks, question, answers[question], now);
-      addNote(card, level, { type: 'count-check', question, grade, aided: aided('true count') });
+      const answer = answers[question];
+      const { grade, again, rightAnswers } = answerCheck(checks, question, answer, now);
+      addNote(card, level, {
+        type: 'count-check',
+        question,
+        grade,
+        rightAnswers,
+        extra: false,
+        aided: question === 'decks left' ? 'no' : aided(question),
+      });
       if (again) game.thinks = running;
     },
   };

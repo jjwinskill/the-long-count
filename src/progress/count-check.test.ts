@@ -163,19 +163,33 @@ describe('what is asked', () => {
     expect(tally(askedOver(100, checksAt(5)!, between(8, 104, { level: 5 }))).true).toBe(0);
   });
 
-  test('is the decks left in one check out of three from level 7, but never before a shuffle', () => {
-    const asked = (level: number, shuffleDue = false) =>
-      tally(askedOver(24_000, checksAt(level)!, between(1, 52, { level, shuffleDue })));
-    for (const level of [7, 8, 9]) {
-      const { decks, running } = asked(level);
-      expect(decks / (decks + running)).toBeCloseTo(1 / 3, 1);
-      // From level 8 it's no less often where dividing matters, so that this says nothing either.
-      const high = tally(askedOver(24_000, checksAt(level)!, between(8, 104, { level })));
-      const share = high.decks / (high.decks + high.running + high.true);
-      expect(share).toBeCloseTo(level === 7 ? 0 : 1 / 3, 1);
-      expect(asked(level, true)).toMatchObject({ decks: 0, running: 24_000 });
+  /** How many of the checks ask for the decks left. */
+  const shareOfDecks = (level: number, running: number, inShoe: number, shuffleDue = false) => {
+    const now = between(running, inShoe, { level, shuffleDue });
+    const { decks, ...others } = tally(askedOver(24_000, checksAt(level)!, now));
+    return decks / (decks + others.running + others.true);
+  };
+
+  test('is the decks left in one check out of three from level 8, but never before a shuffle', () => {
+    for (const level of [8, 9]) {
+      // It's no less often where dividing matters, so that this says nothing either.
+      expect(shareOfDecks(level, 1, 52)).toBeCloseTo(1 / 3, 1);
+      expect(shareOfDecks(level, 8, 104)).toBeCloseTo(1 / 3, 1);
+      expect(shareOfDecks(level, 1, 52, true)).toBe(0);
     }
-    expect(asked(6).decks).toBe(0);
+    expect(shareOfDecks(6, 1, 104)).toBe(0);
+  });
+
+  test('is the decks left at level 7 only where one and the same answer won’t do', () => {
+    // Only 2, or 1½ and 2, and then only 1, or ½ and 1.
+    for (const inShoe of [104, 85, 58, 45]) {
+      expect([inShoe, shareOfDecks(7, 0, inShoe)]).toEqual([inShoe, expect.closeTo(3 / 4, 1)]);
+    }
+    // Between those one deck is right, and so is one and a half.
+    expect([72, 65].map((inShoe) => shareOfDecks(7, 0, inShoe))).toEqual([0, 0]);
+    // Where dividing matters, that always comes first.
+    expect(shareOfDecks(7, 8, 104)).toBe(0);
+    expect(shareOfDecks(7, 0, 104, true)).toBe(0);
   });
 });
 
@@ -207,9 +221,9 @@ describe('leaving in the middle of a shoe', () => {
   });
 
   test('doesn’t ask twice about the same cards, but does after a question about the decks', () => {
-    const { checks, now, ask } = leave(7, 1, 80);
+    const { checks, now, ask } = leave(8, 1, 80, 0.99);
     const after = (chance: number) =>
-      questionAfterHand(checks, { ...checksAt(7)!, every: 1, atRandom: false }, now, () => chance);
+      questionAfterHand(checks, { ...checksAt(8)!, every: 1, atRandom: false }, now, () => chance);
     checks.handsToGo = 1;
     expect(after(0.2)).toBe('decks left');
     checks.handsToGo = 1;

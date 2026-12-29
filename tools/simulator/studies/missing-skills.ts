@@ -18,7 +18,17 @@ export const missingSkills: Study = {
       ['Never raises the bet', () => ({ bets: FLAT }), 5],
       ['Never divides', () => ({ divides: 'never' }), 6],
       ['Takes every shoe for one deck', () => ({ divides: 'by one deck' }), 7],
+      [
+        'Never looks at the tray, and divides by one and a half',
+        () => ({ divides: 'by one and a half' }),
+        7,
+      ],
       ['Plays the chart alone', () => ({ plays: 'chart' }), 8],
+      [
+        'The same, but always stands on 16 against a 10',
+        () => ({ plays: 'always stands on 16' }),
+        8,
+      ],
     ];
     const rows = [];
     const lengths = [];

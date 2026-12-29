@@ -5,7 +5,7 @@ import {
   gradeTrueCount,
   type Grade,
 } from '../counting/grade.ts';
-import { decksLeft, type CardsLeft, type Marks } from '../counting/true-count.ts';
+import { decksLeft, fairReadings, type CardsLeft, type Marks } from '../counting/true-count.ts';
 import type { TableEvent } from '../engine/events.ts';
 import type { Rules } from '../engine/rules.ts';
 import type { RandomSource } from '../engine/shuffle.ts';
@@ -36,8 +36,11 @@ export interface CheckRules {
    * count. Null before it's been taught.
    */
   trueCount: 'every chance' | 'in turn' | null;
-  /** Some of the checks ask for the decks left instead. */
-  decksLeft: boolean;
+  /**
+   * Some of the checks ask for the decks left instead. With `'early or late'` that's only where the
+   * same answer every time won't do, because at two decks one is right most of the time.
+   */
+  decksLeft: 'any time' | 'early or late' | null;
 }
 
 /** What has to be remembered from one check to the next. Plain data, to be saved with the table. */
@@ -80,6 +83,8 @@ export interface BetweenHands {
 
 /** Of the checks that could ask for the decks left, this many do. */
 const SHARE_OF_DECKS_LEFT = 1 / 3;
+/** Where it's only asked early or late in the shoe, it's more of those, for as many altogether. */
+const SHARE_EARLY_OR_LATE = 3 / 4;
 
 /**
  * Where dividing changes the answer, this many ask for the true count, and the others for the
@@ -106,10 +111,28 @@ export function questionAfterHand(
   const due = itsTime || (rules.beforeShuffle && now.shuffleDue);
   const everyChance = rules.trueCount === 'every chance' && dividing(now);
   if (!due && !everyChance) return null;
-  if (!everyChance && rules.decksLeft && !now.shuffleDue && random() < SHARE_OF_DECKS_LEFT) {
-    return 'decks left';
-  }
+  if (!everyChance && !now.shuffleDue && asksForDecks(rules, now, random)) return 'decks left';
   return askForTheCount(checks, rules, now, random);
+}
+
+function asksForDecks(
+  { decksLeft }: CheckRules,
+  { cards, judging }: BetweenHands,
+  random: RandomSource,
+): boolean {
+  if (decksLeft === null) return false;
+  if (decksLeft === 'any time') return random() < SHARE_OF_DECKS_LEFT;
+  return partOfShoe(fairReadings(cards, judging.marks)) !== null && random() < SHARE_EARLY_OR_LATE;
+}
+
+/**
+ * Whether these right answers for the decks left are ones that only somebody who looks at the tray
+ * gets both of. Early in a two-deck shoe one deck is wrong, and late in it one and a half is. Null
+ * in between, where either would do.
+ */
+export function partOfShoe(rightAnswers: readonly number[]): 'early' | 'late' | null {
+  if (!rightAnswers.includes(1)) return 'early';
+  return rightAnswers.includes(1.5) ? null : 'late';
 }
 
 /**

@@ -16,7 +16,7 @@ export const EVERY_HAND: CheckRules = {
   ...findLevel(9).checks!,
   every: 1,
   atRandom: false,
-  decksLeft: false,
+  decksLeft: null,
 };
 
 export function aids(all: AidSetting, some: Partial<Aids> = {}): Aids {

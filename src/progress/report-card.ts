@@ -1,7 +1,15 @@
 import type { BetGrade } from '../counting/grade.ts';
 import { AIDS, type Aid, type Aids } from './aids.ts';
 import type { PlaysBy } from './advice.ts';
-import { GRADES, type AnyLevel, type GradeName, type Level, type SkillLine } from './levels.ts';
+import { partOfShoe } from './count-check.ts';
+import {
+  GRADES,
+  SKILL_LINES,
+  type AnyLevel,
+  type GradeName,
+  type Level,
+  type SkillLine,
+} from './levels.ts';
 import type { Note } from './note.ts';
 
 export interface Tally {
@@ -42,7 +50,7 @@ export function newReportCard(): ReportCard {
     plays: none(),
     insurance: none(),
     requests: { counts: 0, bets: 0, plays: 0 },
-    skills: { 'true counts': none(), 'raised bets': none(), 'count-based plays': none() },
+    skills: Object.fromEntries(SKILL_LINES.map((line) => [line, none()])) as ReportCard['skills'],
     staked: [],
     wrong: [],
   };
@@ -72,8 +80,19 @@ const AID_FOR: Readonly<Record<GradeName | SkillLine, Aid>> = {
   plays: 'play advice',
   'true counts': 'true count',
   'raised bets': 'bet advice',
+  // There's no aid for this one by itself. It's what the true count is divided by.
+  'decks left early': 'true count',
+  'decks left late': 'true count',
   'count-based plays': 'play advice',
+  'other count-based plays': 'play advice',
 };
+
+/** What would answer a count check, if it were on the table. */
+const AID_FOR_QUESTION = {
+  'running count': 'running count',
+  'true count': 'true count',
+  'decks left': null,
+} as const;
 
 /** Writes down one more thing the player did. */
 export function addNote(card: ReportCard, level: AnyLevel, note: Note): void {
@@ -86,8 +105,9 @@ export function addNote(card: ReportCard, level: AnyLevel, note: Note): void {
     case 'bet':
       card.hands += 1;
       card.staked.push({ count: note.count, bet: note.grade.answer / level.smallestBet });
-      // Before betting is taught, a bet is nobody's business.
-      if (level.passMarks.bets === null) return;
+      // Before betting is taught, a bet is nobody's business. And with less than two bets left, the
+      // smallest is right at every count, so it says nothing.
+      if (level.passMarks.bets === null || !note.canRaise) return;
       add(card.bets, note.grade.right);
       break;
     case 'insurance':
@@ -96,18 +116,28 @@ export function addNote(card: ReportCard, level: AnyLevel, note: Note): void {
     case 'play':
       add(card.plays, note.grade.right);
       break;
-    case 'count-check':
+    case 'count-check': {
+      const aid = AID_FOR_QUESTION[note.question];
+      // While the answer is on the table for a while, only the hands that are played bring a check.
+      // Otherwise somebody could go from table to table, and collect as many as they like.
+      if (note.extra && aid && isHereForAWhile(note, level, aid)) return;
       add(card[TALLIES[note.question]], note.grade.right);
       break;
+    }
   }
   if (!note.grade.right) card.wrong.push({ hand: card.hands, note });
 
-  const skill = skillIn(note, level);
-  if (skill === null) return;
-  // While an aid that goes away later is still there, the right answer says nothing yet.
-  if (note.aided === 'always there' && level.aids[AID_FOR[skill]] !== 'always') return;
-  // What somebody asked for isn't theirs, but the question has been put to them.
-  add(card.skills[skill], note.grade.right && note.aided !== 'asked for');
+  for (const skill of skillsIn(note)) {
+    // The right answer says nothing yet.
+    if (isHereForAWhile(note, level, AID_FOR[skill])) continue;
+    // What somebody asked for isn't theirs, but the question has been put to them.
+    add(card.skills[skill], note.grade.right && note.aided !== 'asked for');
+  }
+}
+
+/** Whether the aid was there without asking, but goes away later in the level. */
+function isHereForAWhile({ aided }: Graded, level: AnyLevel, aid: Aid): boolean {
+  return aided === 'always there' && level.aids[aid] !== 'always';
 }
 
 function add(tally: Tally, right: boolean): void {
@@ -115,28 +145,35 @@ function add(tally: Tally, right: boolean): void {
   if (right) tally.right += 1;
 }
 
-/** Whether only this skill gets this right. Null for anything that can be right without one. */
-function skillIn(note: Graded, { smallestBet }: AnyLevel): SkillLine | null {
+const BOTH: SkillLine[] = ['count-based plays', 'other count-based plays'];
+
+/** The skills it takes to get this right. None for anything that can be right without one. */
+function skillsIn(note: Graded): SkillLine[] {
   switch (note.type) {
-    case 'count-check':
-      return note.question === 'true count' ? 'true counts' : null;
+    case 'count-check': {
+      if (note.question === 'true count') return ['true counts'];
+      const part = note.question === 'decks left' ? partOfShoe(note.rightAnswers) : null;
+      return part ? [`decks left ${part}`] : [];
+    }
     case 'bet':
-      return onlyARaise(note.grade, smallestBet) ? 'raised bets' : null;
+      return onlyARaise(note.grade) ? ['raised bets'] : [];
     case 'play': {
       const { countPlay, rightPlays } = note.grade;
+      if (!countPlay) return [];
+      const is16 = countPlay.total === 16;
       // The chart hits every hand that has a count-based play.
-      return countPlay && !rightPlays.includes('hit') ? 'count-based plays' : null;
+      if (!rightPlays.includes('hit')) return is16 ? ['count-based plays'] : BOTH;
+      return is16 && !rightPlays.includes('stand') ? ['other count-based plays'] : [];
     }
     case 'insurance': {
       const { best, eitherIsRight } = note.grade;
-      return best && !eitherIsRight ? 'count-based plays' : null;
+      return best && !eitherIsRight ? BOTH : [];
     }
   }
 }
 
-/** Somebody who hasn't got twice the smallest bet can't show that they would have raised it. */
-function onlyARaise({ smallestIsRight, rightFrom }: BetGrade, smallestBet: number): boolean {
-  return !smallestIsRight && rightFrom !== null && rightFrom > smallestBet;
+function onlyARaise({ smallestIsRight, rightFrom }: BetGrade): boolean {
+  return !smallestIsRight && rightFrom !== null;
 }
 
 /** One of the three grades. */

@@ -9,7 +9,7 @@ import { HOT_SPRINGS, LAS_VEGAS, RENO } from '../../src/engine/rules.ts';
 import { seededRandom } from '../../src/engine/shuffle.ts';
 import { ENDLESS, isBroke, PLAYER, SimulatedGame, shuffleTop, type Watch } from './game.ts';
 import { gradeAll, resultsOf } from './grades.ts';
-import { findLevel } from '../../src/progress/levels.ts';
+import { findLevel, SKILL_LINES } from '../../src/progress/levels.ts';
 import { newReportCard, type ReportCard } from '../../src/progress/report-card.ts';
 import { always, decksLeftFor, FLAT, PERFECT, taughtBy, waitFor, type Skill } from './player.ts';
 import type { BetTable } from '../../src/counting/bets.ts';
@@ -244,7 +244,9 @@ describe('many report cards', () => {
         { right: 100, asked: 100 },
         { right: 1, asked: 1 },
       ];
-      const skills = { 'true counts': once, 'raised bets': once, 'count-based plays': once };
+      const skills = Object.fromEntries(
+        SKILL_LINES.map((line) => [line, once]),
+      ) as ReportCard['skills'];
       const runningCounts = { right, asked: 100 };
       return { ...newReportCard(), runningCounts, bets: all, plays: all, skills };
     };

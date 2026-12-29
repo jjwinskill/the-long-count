@@ -567,6 +567,8 @@ describe('a count check', () => {
         type: 'count-check',
         question: 'running count',
         grade: { right: true, answer: -2, best: -2 },
+        rightAnswers: [-2],
+        extra: false,
         aided: 'always there',
       },
     ]);

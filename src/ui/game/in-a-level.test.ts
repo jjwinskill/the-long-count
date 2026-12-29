@@ -99,6 +99,51 @@ describe('walking away from a level', () => {
   });
 });
 
+describe('a count check in a level', () => {
+  const extras = (notes: Note[]) =>
+    notes.flatMap((note) => (note.type === 'count-check' ? [note.extra] : []));
+  const answers = (table: ReturnType<typeof dealt>, answer: number) => {
+    table.sitting.answer(answer);
+    table.sitting.carryOn();
+    table.settle();
+  };
+
+  test('is written down as an extra one after sitting out, and on walking away', () => {
+    // Everybody has a 20 all the time, and somebody else has to be there to sit out.
+    const checks = { ...EVERY_HAND, trueCount: null };
+    const table = atALevel({ checks, others: 1 }, 'K Q J 10 '.repeat(4));
+    const handAndAnswer = () => {
+      table.settle();
+      answers(table, table.sitting.saved.count.running);
+      return extras(table.notes).at(-1);
+    };
+    const playOne = () => {
+      table.bet();
+      table.sitting.play('stand');
+      return handAndAnswer();
+    };
+    expect(playOne()).toBe(false);
+    table.sitting.pull('sit out');
+    expect(handAndAnswer()).toBe(true);
+    // The next one they bet on is an ordinary one again.
+    expect(playOne()).toBe(false);
+    expect(extras(table.notes)).toHaveLength(3);
+
+    const leaves = atALevel();
+    playHands(leaves, 1);
+    leaves.sitting.pull('walk away');
+    answers(leaves, -2);
+    expect(extras(leaves.notes)).toEqual([true]);
+  });
+
+  test('isn’t an extra one for somebody who’s thrown out after a hand', () => {
+    const table = atALevel({ remembered: { ...heatAt('on the phone'), suspicion: 99 } });
+    playHands(table, 1);
+    answers(table, -2);
+    expect(extras(table.notes)).toEqual([false]);
+  });
+});
+
 describe('being thrown out of a level', () => {
   const onTheWayOut: Heat = { ...heatAt('on the phone'), suspicion: 99 };
 
@@ -274,6 +319,15 @@ test('somebody who’s broke when enough has been graded is done, and doesn’t 
   sitting.carryOn();
   expect(sitting.view).toMatchObject({ step: 'over', over: { how: 'done', cash: 0 } });
   expect(notes.filter(({ type }) => type === 'bought-in')).toEqual([]);
+});
+
+test('a bet is written down with whether they could have raised: from twice the smallest bet', () => {
+  const couldRaise = (brings: number) => {
+    const table = atALevel({ brings: dollars(brings) });
+    table.bet();
+    return table.notes.flatMap((note) => (note.type === 'bet' ? [note.canRaise] : []));
+  };
+  expect([25, 49, 50, 500].map(couldRaise)).toEqual([[false], [false], [true], [true]]);
 });
 
 test('a bet is written down with the count it was made at, and 0 before a shuffle', () => {

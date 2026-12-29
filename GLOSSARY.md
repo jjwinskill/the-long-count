@@ -169,7 +169,7 @@ The three grades shown after a level, for count, bets and plays, with the skill 
 _Avoid_: score screen, results
 
 **Skill line**:
-A line on the report card for what only the level's own skill gets right: raising the bet, the true count, or the count-based plays. At least one has to have come up, and at least half of them have to be right.
+A line on the report card for what only the level's own skill gets right: raising the bet, the true count, the decks left, or the count-based plays. At least one has to have come up, and at least half of them have to be right.
 _Avoid_: bonus, objective, sub-grade
 
 **Saved game**:

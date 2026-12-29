@@ -1,5 +1,5 @@
 import { bestBet } from '../../../counting/bets.ts';
-import { bestPlay, shouldInsure } from '../../../counting/strategy.ts';
+import { bestPlay, countPlayNow, shouldInsure } from '../../../counting/strategy.ts';
 import { cardsLeft, decksLeft, trueCount } from '../../../counting/true-count.ts';
 import { seededRandom, type RandomSource } from '../../../engine/shuffle.ts';
 import { LEVERS, type Lever } from '../../../heat/heat.ts';
@@ -28,16 +28,25 @@ export interface Robot {
   neverRaises?: boolean;
   /** Gives the running count when the true count is asked for, and bets and plays by it. */
   neverDivides?: boolean;
+  /** Takes the shoe for this many decks, whatever the discard tray says. */
+  decks?: number;
   /** Plays and insures by the chart alone. */
   chartAlone?: boolean;
+  /** The same, but always stands on 16 against a 10. */
+  standsOn16?: boolean;
   /** Bets all they have on every hand. */
   allIn?: boolean;
   /** Gives this instead of a count. */
   always?: number;
+  /** Loses the count this often, unless it's on the table until the question comes. */
+  losesCount?: number;
   /** Uses the aid that helps wherever they'd otherwise be wrong, and asks for it if they have to. */
   asks?: boolean;
-  /** How often they do something about the pit boss between two hands, and which. */
-  pulls?: { often: number; levers?: readonly Lever[] };
+  /**
+   * How often they do something about the pit boss between two hands, and which. Or only while the
+   * running count is on the table by itself.
+   */
+  pulls?: { often: number; levers?: readonly Lever[]; whileHelped?: boolean };
   /** How often they close the page, after any move. */
   leaves?: number;
 }
@@ -151,10 +160,12 @@ export class Player {
     const { view } = sitting;
     const { table, count } = sitting.saved;
     const level = levelOf(this.story);
-    const { neverDivides, chartAlone, asks, always } = this.#robot;
+    const { neverDivides, decks, standsOn16, asks, always, losesCount = 0 } = this.#robot;
+    const chartAlone = this.#robot.chartAlone || standsOn16;
     const { inShoe } = cardsLeft(table);
     const divided = trueCount(count.running, inShoe);
-    const thinks = neverDivides ? count.running : divided;
+    const divisor = neverDivides ? 1 : decks;
+    const thinks = divisor === undefined ? divided : Math.floor(count.running / divisor);
     /** Whether they've had help: they asked, or it's there anyway and they've read it. */
     const ask = (aid: Aid) => {
       if (!asks) return false;
@@ -177,9 +188,12 @@ export class Player {
         const { question, verdict } = view.check!;
         if (verdict) sitting.carryOn();
         else if (always !== undefined) sitting.answer(always);
-        else if (question === 'decks left') sitting.answer(decksLeft(inShoe));
-        else if (question === 'running count') sitting.answer(count.running);
-        else {
+        else if (question === 'decks left') sitting.answer(decks ?? decksLeft(inShoe));
+        else if (question === 'running count') {
+          const isThere = sitting.saved.check!.aided === 'always there';
+          const lost = !isThere && this.#random() < losesCount;
+          sitting.answer(lost ? count.running + 2 : count.running);
+        } else {
           // Whoever asked for it before the hand has some idea of what it is now.
           const asked = asks && sitting.saved.asked.includes('true count');
           sitting.answer(asked ? divided : thinks);
@@ -187,8 +201,9 @@ export class Player {
         return;
       }
       case 'bet': {
-        const { often = 0, levers = LEVERS } = this.#robot.pulls ?? {};
-        if (view.bet === 0 && this.#random() < often) {
+        const { often = 0, levers = LEVERS, whileHelped = false } = this.#robot.pulls ?? {};
+        const now = !whileHelped || view.aids.running !== null;
+        if (now && view.bet === 0 && this.#random() < often) {
           const can = levers.filter((lever) => view.heat?.levers[lever] === null);
           const lever = can[Math.floor(this.#random() * can.length)];
           if (lever) {
@@ -211,7 +226,8 @@ export class Player {
       case 'play': {
         const byCount = level.playsBy !== 'chart' && !chartAlone;
         const should = bestPlay(table, level.playsBy === 'chart' ? null : divided);
-        const own = bestPlay(table, byCount ? thinks : null);
+        const stands = standsOn16 && countPlayNow(table)?.total === 16;
+        const own = stands ? 'stand' : bestPlay(table, byCount ? thinks : null);
         sitting.play(own !== should && ask('play advice') ? should : own);
       }
     }

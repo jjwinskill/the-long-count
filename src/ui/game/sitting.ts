@@ -178,7 +178,7 @@ export interface SavedSitting {
   shufflesEarly: boolean;
   inHand: boolean;
   leaving: Ending['how'] | null;
-  check: { question: Question; aided: Aided; verdict: Verdict | null } | null;
+  check: { question: Question; aided: Aided; extra: boolean; verdict: Verdict | null } | null;
   heat: Heat;
   pit: Pit;
   chatter: string | null;
@@ -292,7 +292,7 @@ export class Sitting {
   #inHand = false;
   /** The player is leaving, as soon as they've given the count. */
   #leaving: Ending['how'] | null = null;
-  #check: { question: Question; aided: Aided; verdict: Verdict | null } | null = null;
+  #check: SavedSitting['check'] = null;
   #says = { number: 0, words: '' };
   /** Kept while nobody's watching, so that switching it off and on again is no way to cool down. */
   readonly #heat: Heat;
@@ -548,7 +548,8 @@ export class Sitting {
     const now = { running: this.#count.running, marks: judging.marks };
     const grade = gradeBet(this.#table, PLAYER, bet, now, betTable);
     const count = countForBets(this.#table, now.running, betTable);
-    this.#note({ type: 'bet', grade, count, aided: this.#aided('bet advice') });
+    const canRaise = this.#most >= 2 * this.smallestBet;
+    this.#note({ type: 'bet', grade, count, canRaise, aided: this.#aided('bet advice') });
     this.#noticeBet(bet);
     this.#lastBet = bet;
     // Only chips can still be on their way here.
@@ -594,8 +595,9 @@ export class Sitting {
     if (!check || check.verdict) return;
     this.#atOnce(() => {
       check.verdict = answerCheck(this.#checks, check.question, answer, this.#betweenHands);
-      const { question, grade } = check.verdict;
-      this.#note({ type: 'count-check', question, grade, aided: check.aided });
+      const { question, grade, rightAnswers } = check.verdict;
+      const { aided, extra } = check;
+      this.#note({ type: 'count-check', question, grade, rightAnswers, extra, aided });
       this.#publish();
     });
   }
@@ -950,9 +952,10 @@ export class Sitting {
   }
 
   #ask(question: Question): void {
-    const aided = this.#aided('true count', this.#asked);
+    const aided = question === 'decks left' ? 'no' : this.#aided(question, this.#asked);
+    const extra = this.#leaving === 'walked' || this.#heat.resting;
     putAway(this.#help);
-    this.#check = { question, aided, verdict: null };
+    this.#check = { question, aided, extra, verdict: null };
     this.#step = 'check';
     // The last thing that was said has to go: it has the last cards in it, and maybe the count.
     this.#says = { number: this.#says.number + 1, words: '' };
