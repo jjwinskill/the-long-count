@@ -28,7 +28,7 @@ import { Spot } from './Spot.tsx';
 import { watchTaps } from './taps.ts';
 import { TurnPhone, useUpright } from './TurnPhone.tsx';
 import { useFocus } from './use-focus.ts';
-import { useJustAfter } from './use-just-after.ts';
+import { useLeftoverPresses } from './use-leftover-presses.ts';
 import { chipsToBetWith, newsText, whyNotText } from './wording.ts';
 import { MuteKey } from './MuteKey.tsx';
 import './Game.css';
@@ -110,7 +110,7 @@ export function Seated({
   const view = useSyncExternalStore(open?.sitting.subscribe ?? never, () => open?.sitting.view);
   const paused = showsMenu || upright;
   const scene = open && view?.step === 'broke' ? level?.brokeScene?.(open.sitting) : null;
-  const behindScene = useJustAfter(Boolean(scene));
+  useLeftoverPresses(Boolean(scene));
   useEffect(() => watchTaps(), []);
   usePlace(place);
 
@@ -119,7 +119,7 @@ export function Seated({
       <div
         className={`game ${reduceMotion ? 'game-still' : ''}`}
         data-pace={pace}
-        inert={upright || behindScene}
+        inert={upright || Boolean(scene)}
       >
         <Table
           rules={options.rules}
@@ -137,7 +137,7 @@ export function Seated({
               options={options}
               view={view}
               pace={pace}
-              paused={paused || behindScene}
+              paused={paused || Boolean(scene)}
               onMenu={() => setShowsMenu(true)}
               onAgain={() => onAgain(open.sitting)}
               level={level}

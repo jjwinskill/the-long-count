@@ -57,7 +57,7 @@ Every claim in a lesson points to [section 10 of counting-math.md](research/coun
 |---|---|
 | A scene the first time in a try, two lines the second time, one the third, and then those two in turn | It can happen a lot to somebody who bets everything. The long one is six presses, and it can be skipped |
 | Earl says that the count hasn't moved. If the dealer has just shuffled, he says that it's back to zero | To somebody who bets everything, that's one time in ten at least. Two reviewers found him telling the player to keep a count that was over |
-| For half a second after the scene, and for as long as somebody keeps pressing, the table does nothing | One tap too many bet the money that Earl had just lent |
+| After the scene, presses in the same place or with the same keys do nothing until they stop. Anything else works at once | One tap too many bet the money that Earl had just lent. The first repair closed the table for half a second, and somebody who presses a bit slower than that still bet it all |
 | Afterward the table says what was lent and what's owed, until the next hand | Whoever skips the scene has to know too |
 | In Reno, Earl is in the casino. In Las Vegas he's out on the street | He's been shut out of Las Vegas. The draft for level 6 has him in the casino in Reno, and session 15 has the last word on that |
 | No new field in what's saved | Where the player is in the scene fits into a place that nothing else uses at the table, so games from versions 1 and 2 need no upgrade |

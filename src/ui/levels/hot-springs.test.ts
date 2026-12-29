@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { hiLoValue } from '../../counting/hi-lo.ts';
-import { decksOf, type Rank } from '../../engine/card.ts';
+import { decksOf, RANKS, type Rank } from '../../engine/card.ts';
 import { dollars } from '../../engine/money.ts';
 import { AIDS, type Aid } from '../../progress/aids.ts';
 import { findLevel } from '../../progress/levels.ts';
@@ -87,13 +87,24 @@ describe('what comes before the levels at the club', () => {
     expect([Number(down), Number(before)]).toEqual([deck.length - 1, Number(after)]);
     expect(deck.reduce((sum, card) => sum + hiLoValue(card.rank), 0)).toBe(0);
     expect(hiLoValue(rank![0] as Rank)).toBe(-Number(after));
+    // Both answers there are to the question are right.
+    const [question] = SCENES.get('the-whole-deck')!.panels[0]!.steps.slice(-1);
+    const answers = 'replies' in question! ? question.replies.map(({ say }) => say) : [];
+    expect(answers).toEqual(['It’s a ten, a face or an ace.', 'It’s a high one.']);
+    const highs = RANKS.filter((one) => hiLoValue(one) === -Number(after));
+    expect(highs).toEqual(expect.arrayContaining(['10', 'J', 'Q', 'K', 'A']));
+    expect(highs).toHaveLength(5);
   });
 
   test('has its days in order, from the second Saturday in March to the first of April', () => {
     // March 14, 21 and 28 of 1964 were Saturdays, and so was the last night there really was.
     const days = [14, 21, 28].map((day) => new Date(Date.UTC(1964, 2, day)).getUTCDay());
     expect(days).toEqual([6, 6, 6]);
+    expect(saidIn('opening')).toContain('The first week of March, 1964.');
     expect(saidIn('the-club')).toContain('The second Saturday in March.');
+    // And no other month before April.
+    const months = [3, 4, 5].flatMap((level) => Object.values(TALK[level]!).flat().join(' '));
+    expect(months.join(' ')).not.toMatch(/\b(?:January|February|April|June|July|August)\b/);
     expect([saidIn('the-whole-deck'), meantimeAfter(3).title].join()).toMatch(
       /A week later.*A week of play/,
     );

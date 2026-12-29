@@ -101,6 +101,21 @@ const READINGS: readonly [words: string, check: Check][] = [
   ['10s and aces are yours', () => hiLoValue('10') === -1 && hiLoValue('A') === -1],
   ['10s bust me', () => hiLoValue('10') === -1],
   ['so there are plenty of 10s left', (_, { now }) => now.running > 0],
+  // Which way is good, in words. Another word there would be wrong without any number.
+  [
+    'the (higher|lower) (?:it goes, the more the deck’s on|the count, the better for) (you|me|my)',
+    ([, way, whose]) => /higher/i.test(way!) === /you/i.test(whose!),
+  ],
+  [
+    'the odds are on (your|my) side',
+    ([, whose], { now }, { edges }) => /your/i.test(whose!) === edges.get(now.running)! > 0,
+  ],
+  ['the (high|low) counts are where the money is', ([, which]) => which === 'high'],
+  [
+    'a (low|high) card that’s gone is (good|bad) news',
+    ([, which, news]) => (which === 'low') === (news === 'good'),
+  ],
+  ['you want the kings (in|out of) there', ([, where]) => (where === 'in') === hiLoValue('K') < 0],
   // The count
   [`^${SIGNED}(?=\\.)`, ([, sign, n], { now }) => now.running === count(sign!, n!)],
   ['^0(?=[.,])', (_, { now }) => now.running === 0],

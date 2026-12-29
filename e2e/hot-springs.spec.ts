@@ -584,9 +584,10 @@ test('going broke again is over in a moment, and can be skipped', async ({ page 
   await expect(page.locator('.news')).toContainText('You owe him $400');
 });
 
-test('a few presses too many at the end of a word with Earl don’t bet the money he lent', async ({
+test('presses that were meant for a word with Earl never bet the money he lent, however slow they are', async ({
   page,
 }) => {
+  test.slow();
   // The third time is one line, so it's over with one press.
   const broke = playedTo({ allIn: true }, 5, (one) => one.playToTable('broke'), 41);
   broke.playToTable('broke');
@@ -594,22 +595,41 @@ test('a few presses too many at the end of a word with Earl don’t bet the mone
   // At its real speed, because it's about how quick the presses are.
   await openAt(page, broke, '?story=5&pace=full&motion=reduced', 1);
   const next = page.getByRole('button', { name: /^Next/ });
-  const { x, y, width, height } = (await next.boundingBox())!;
-  // Longer than it takes for a line to count as read.
-  await page.waitForTimeout(500);
-  for (let presses = 0; presses < 5; presses++) {
-    if (isPhone(page)) await page.touchscreen.tap(x + width / 2, y + height / 2);
-    else await page.keyboard.press('Space');
-    await page.waitForTimeout(150);
-  }
-  await expect(cash(page)).toHaveText('Cash $200');
   const yours = cards(page).filter({ hasText: /^Seat 3/ });
-  await expect(yours).toHaveCount(0);
-  const { card } = storyIn(await saved(page, TRIAL));
-  expect(card).toEqual(broke.story.card);
-  // And a moment later, it can be played on.
-  await press(page, button(page, 'Add $5'));
-  await expect(yours).toHaveText('Seat 3: bet $5');
+  const start = await saved(page, TRIAL);
+  /** All that some screen readers send. Whatever has the focus gets it. */
+  const onlyClick = () =>
+    page.evaluate(() => (document.activeElement as HTMLElement | null)?.click());
+  for (const [every, clicks] of [
+    [150, false],
+    [550, false],
+    [550, true],
+  ] as const) {
+    await page.evaluate(([key, game]) => localStorage.setItem(key!, game!), [TRIAL, start]);
+    await page.reload();
+    const { x, y, width, height } = (await next.boundingBox())!;
+    // Longer than it takes for a line to count as read.
+    await page.waitForTimeout(500);
+    for (let presses = 0; presses < 5; presses++) {
+      if (clicks) await onlyClick();
+      else if (isPhone(page)) await page.touchscreen.tap(x + width / 2, y + height / 2);
+      else await page.keyboard.press('Space');
+      await page.waitForTimeout(every);
+    }
+    const how = `one every ${every} ms${clicks ? ', only clicks' : ''}`;
+    await expect(cash(page), how).toHaveText('Cash $200');
+    await expect(yours, how).toHaveCount(0);
+    expect(storyIn(await saved(page, TRIAL)).card, how).toEqual(broke.story.card);
+  }
+  // Anything else is meant, and works right away.
+  await page.evaluate(([key, game]) => localStorage.setItem(key!, game!), [TRIAL, start]);
+  await page.reload();
+  await expect(next).toBeVisible();
+  await page.waitForTimeout(500);
+  await press(page, next);
+  if (isPhone(page)) await button(page, /^Same bet/).tap();
+  else await page.keyboard.press('1');
+  await expect(yours).toHaveText(isPhone(page) ? /bet \$200$/ : 'Seat 3: bet $5');
 });
 
 test('going broke right after a shuffle, the count is back to zero, and Earl says so', async ({

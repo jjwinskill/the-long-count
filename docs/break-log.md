@@ -3010,8 +3010,8 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `tools/browser-parts/join.test.ts` the pipeline runs every part that it splits the browser tests into, and then joins them
 
-- **Broke:** two breaks, one at a time. In `pull-request.yml`, had the last job wait for something else. Then split the tests into four parts and ran three.
-- **Saw:** first, failed: the last job wasn’t waiting for the parts. Then the number of parts wasn’t taken from the list of parts any more.
+- **Broke:** three breaks, one at a time. In `pull-request.yml`, had the last job wait for something else. Then split the tests into four parts and ran three. Then let the last job be skipped when a part fails.
+- **Saw:** first, failed: the last job wasn’t waiting for the parts. Then the number of parts wasn’t taken from the list of parts any more. Then nothing made the last job run after a part that failed. On a trial branch it was skipped, and that counts as passed.
 
 ### `src/ui/game/dealer-words.test.ts` what the dealer says > is for the club, at every level there
 
@@ -3153,10 +3153,10 @@ The breaks are made one at a time, each in a copy of the project.
 - **Broke:** six breaks, one at a time. In the lesson about the count, said that a 2 through 6 is minus 1. Then in the first lesson, said to stand with 12 or more. Then in the one about insurance, said 1 time in 2. Then in the one about bets, let them go up to $25. Then dealt a 4 where Earl says it’s a 5. Then called the biggest bet thirty.
 - **Saw:** first, failed: “A 2 through 6 is minus 1” isn’t so. Then “With 12 or more, stand” isn’t so. Then “it has to win 1 time in 2” isn’t so. Then “up to $25” isn’t so. Then “You drew a 5” isn’t so, and neither is the count after it. Then “Thirty” isn’t so.
 
-### `src/ui/lessons/lessons.test.ts` the numbers in every lesson > can’t be one off anywhere, and plus can’t be minus, without somebody noticing
+### `src/ui/lessons/lessons.test.ts` the numbers in every lesson > can’t be one off anywhere, plus can’t be minus and high can’t be low, without somebody noticing
 
-- **Broke:** two breaks, one at a time. In `testing/numbers.ts`, took any number for “same 16”. Then let a number pass that nobody could read.
-- **Saw:** first, failed: “Same 17” and “Same 15” went unnoticed. Then 33 numbers went unnoticed when they were one off.
+- **Broke:** three breaks, one at a time. In `testing/numbers.ts`, took any number for “same 16”. Then let a number pass that nobody could read. Then didn’t mind which way is good.
+- **Saw:** first, failed: “Same 17” and “Same 15” went unnoticed. Then 33 numbers went unnoticed when they were one off. Then “The lower the count, the better for you” went unnoticed, and two more like it.
 
 ### `src/ui/lessons/lessons.test.ts` the numbers in every lesson > make one pick right, and it’s the one that’s marked
 
@@ -3215,13 +3215,13 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `src/ui/levels/hot-springs.test.ts` what comes before the levels at the club > has the last card right: a whole deck comes to zero, and so does the one that Earl holds
 
-- **Broke:** two breaks, one at a time. In the scene before level 4, was at plus 2 before the last card. Then turned over only fifty cards.
-- **Saw:** first, failed: plus 2, where plus 1 leaves a last card of minus 1. Then 50 cards, where 51 were expected.
+- **Broke:** three breaks, one at a time. In the scene before level 4, was at plus 2 before the last card. Then turned over only fifty cards. Then let the player say that it’s a low one.
+- **Saw:** first, failed: plus 2, where plus 1 leaves a last card of minus 1. Then 50 cards, where 51 were expected. Then “It’s a low one”, where “It’s a high one” was expected.
 
 ### `src/ui/levels/hot-springs.test.ts` what comes before the levels at the club > has its days in order, from the second Saturday in March to the first of April
 
-- **Broke:** three breaks, one at a time. In the scene before level 5, wrote the wrong Saturday. Then left the calendar on the wall at the first week. Then had Virgil say that it’s Christmas.
-- **Saw:** first, failed: “March 21st”, where the 28th was expected. Then the calendar in the kitchen was still at the first week. Then nobody said that tomorrow is Easter.
+- **Broke:** four breaks, one at a time. In the scene before level 5, wrote the wrong Saturday. Then left the calendar on the wall at the first week. Then had Virgil say that it’s Christmas. Then had Virgil say that it’s April.
+- **Saw:** first, failed: “March 21st”, where the 28th was expected. Then the calendar in the kitchen was still at the first week. Then nobody said that tomorrow is Easter. Then it was April before the last night.
 
 ### `src/ui/levels/hot-springs.test.ts` the last night > comes for everybody who passes level 5, whatever they won or lost, and before anything else
 
@@ -3358,10 +3358,10 @@ The breaks are made one at a time, each in a copy of the project.
 - **Broke:** in `src/ui/levels/LevelTable.tsx`, always showed the scene for the first time.
 - **Saw:** failed in both windows: “Your last chip goes into the rack”, where “Again?” was expected.
 
-### `e2e/hot-springs.spec.ts` a few presses too many at the end of a word with Earl don’t bet the money he lent
+### `e2e/hot-springs.spec.ts` presses that were meant for a word with Earl never bet the money he lent, however slow they are
 
-- **Broke:** in `src/ui/game/Game.tsx`, let the table be used the moment the scene is over, as it was at first.
-- **Saw:** failed in both windows: $0 in cash, where $200 was expected. All that Earl had lent was bet.
+- **Broke:** four breaks, one at a time. In `src/ui/game/Game.tsx`, let the table take every press the moment the scene is over, as it was at first. Then only waited for 450 milliseconds, as in the first repair. Then forgot about screen readers that only send a click. Then dropped every press, wherever it was.
+- **Saw:** first, failed in both windows with a press every 150 milliseconds: $0 in cash, where $200 was expected. All that Earl had lent was bet. Then the same with one every 550 milliseconds. Then the same with clicks alone. Then a press that was meant did nothing.
 
 ### `e2e/hot-springs.spec.ts` going broke right after a shuffle, the count is back to zero, and Earl says so
 

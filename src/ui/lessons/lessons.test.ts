@@ -169,7 +169,7 @@ describe('the numbers in every lesson', () => {
     expect(NOT_WORKED_OUT.filter((text) => !said.some((one) => one.text === text))).toEqual([]);
   });
 
-  test('can’t be one off anywhere, and plus can’t be minus, without somebody noticing', () => {
+  test('can’t be one off anywhere, plus can’t be minus and high can’t be low, without somebody noticing', () => {
     const changed = said
       .filter(({ text }) => !NOT_WORKED_OUT.includes(text))
       .flatMap((one) => {
@@ -179,12 +179,21 @@ describe('the numbers in every lesson', () => {
             (by) => text.slice(0, index) + (+number + by) + text.slice(index + number.length),
           ),
         );
-        const signs = [...text.matchAll(/\b(plus|minus)\b/gi)].map(
-          ({ 0: sign, index }) =>
-            text.slice(0, index) +
-            (/plus/i.test(sign) ? 'minus' : 'plus') +
-            text.slice(index + sign.length),
-        );
+        const turned = (from: RegExp, words: Readonly<Record<string, string>>) =>
+          [...text.matchAll(from)].map(
+            ({ 0: word, index }) =>
+              text.slice(0, index) + words[word.toLowerCase()]! + text.slice(index + word.length),
+          );
+        const signs = [
+          ...turned(/\b(?:plus|minus)\b/gi, { plus: 'minus', minus: 'plus' }),
+          ...turned(/\b(?:higher|lower)(?= it goes| the count)/gi, {
+            higher: 'lower',
+            lower: 'higher',
+          }),
+          ...turned(/\b(?:your|my)(?= side)/gi, { your: 'my', my: 'your' }),
+          ...turned(/\b(?:high|low)(?= counts| card that’s gone)/gi, { high: 'low', low: 'high' }),
+          ...turned(/\bin(?= there)/gi, { in: 'out of' }),
+        ];
         return [...numbers, ...signs].map((text): Said & { name: string } => ({ ...one, text }));
       });
     expect(changed.length).toBeGreaterThan(200);
