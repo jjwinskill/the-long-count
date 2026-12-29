@@ -177,6 +177,31 @@ describe('storage that doesn’t work', () => {
     }
   });
 
+  test('that’s full isn’t taken for another page, until there really is one', () => {
+    const memory = new Memory();
+    slot(memory, 'tab1').take(GAME);
+    let full = true;
+    const keeper: Keeper = {
+      getItem: (key) => memory.getItem(key),
+      setItem: (key, text) => (full ? refuse() : memory.setItem(key, text)),
+    };
+    // The page before this one saved last, and this one can't.
+    const now = slot(keeper, 'tab2');
+    expect([now.take(GAME), now.isTaken, now.keep(GAME)]).toEqual(['not kept', false, 'not kept']);
+    // Somebody else opens it, and has room.
+    slot(memory, 'tab3').take(GAME);
+    expect([now.isTaken, now.keep(GAME)]).toEqual([true, 'taken']);
+
+    // With room again it's saved, and from then on any other name is somebody else's.
+    const later = slot(keeper, 'tab4');
+    later.take(GAME);
+    full = false;
+    expect(later.keep({ ...GAME, cash: 1 })).toBe('kept');
+    expect(later.look()).toEqual({ kind: 'game', game: { ...GAME, cash: 1 } });
+    slot(memory, 'tab3').take(GAME);
+    expect(later.isTaken).toBe(true);
+  });
+
   test('keeps the last game that did fit when it’s full', () => {
     const memory = new Memory();
     slot(memory).take(GAME);

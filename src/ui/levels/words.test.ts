@@ -30,6 +30,7 @@ import {
   percent,
   placeText,
   progressText,
+  startOverText,
   tallyText,
   wrongText,
 } from './words.ts';
@@ -118,6 +119,16 @@ describe('before a level', () => {
     );
     expect(moneyBefore(findLevel(1), some, 0, 0)).toEqual(['Your own money stays in your pocket.']);
   });
+});
+
+test('starting over says what would be lost, and what the player owes only if they do', () => {
+  expect(startOverText(6, dollars(1_000), dollars(500))).toBe(
+    'You’re at level 6 with $1,000, and you owe Earl $500. A new game takes its place.',
+  );
+  // After the last level there is, that's still where they are.
+  expect(startOverText(10, dollars(200_613), 0)).toBe(
+    'You’re at level 9 with $200,613. A new game takes its place.',
+  );
 });
 
 describe('in the middle of a level', () => {

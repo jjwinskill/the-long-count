@@ -5,22 +5,28 @@ import { WayOn } from '../game/CountCheck.tsx';
 import { Seated } from '../game/Game.tsx';
 import { SettingsDialog, WatchingChoice } from '../game/Settings.tsx';
 import type { Playthrough } from './playthrough.ts';
-import { brokeText, GOES_ON, helpText, marksText, progressText } from './words.ts';
+import { brokeText, GOES_ON, helpText, marksText, NOT_SAVED, progressText } from './words.ts';
 import '../App.css';
 import './levels.css';
+
+/** The button that leaves the level: what's on it, and what would be lost by it, if anything. */
+export interface Leaving {
+  name: string;
+  loses: string | null;
+}
 
 export interface LevelTableProps {
   through: Playthrough;
   /** Instead of the level's own, for trying something out. */
   pace: LevelPace | null;
   reduceMotion: boolean | null;
-  /** What's on the button that leaves the level, and what it does. */
-  leaving: string;
+  leaving: Leaving;
   onLeave: () => void;
 }
 
 /** The table a level is played at. Another table, or another try, is another one of these. */
 export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: LevelTableProps) {
+  useSyncExternalStore(through.subscribe, through.changes);
   const { story } = through;
   const level = levelOf(story);
   const stake = stakeAt(level);
@@ -35,6 +41,7 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
         onAgain={() => through.getUp()}
         menu={(close) => <LevelMenu {...{ through, leaving, onLeave }} onClose={close} />}
         level={{
+          warning: through.kept === 'not kept' ? NOT_SAVED : null,
           next: ({ how }) => {
             if (through.isLevelOver) return { button: 'See how you did', note: null };
             const button = how === 'thrown out' ? 'Come back another night' : 'Another table';
@@ -70,12 +77,11 @@ function LevelMenu({
   onLeave,
 }: {
   through: Playthrough;
-  leaving: string;
+  leaving: Leaving;
   onClose: () => void;
   onLeave: () => void;
 }) {
   useSyncExternalStore(through.subscribe, through.changes);
-  const [sure, setSure] = useState(false);
   const { story } = through;
   const level = levelOf(story);
   return (
@@ -102,25 +108,42 @@ function LevelMenu({
             onChange={(heat) => through.setHeat(heat)}
           />
         )}
-        <button type="button" className="key" onClick={onLeave}>
-          {leaving}
-        </button>
-        {sure ? (
-          <div className="sure" role="group" aria-label="Start this level over?">
-            <p>You lose your grades so far, and the bet on a hand that’s being played.</p>
-            <button type="button" className="key" autoFocus onClick={() => setSure(false)}>
-              No, play on
-            </button>
-            <button type="button" className="key" onClick={() => through.startLevelOver()}>
-              Yes, start over
-            </button>
-          </div>
+        {leaving.loses ? (
+          <Careful name={leaving.name} loses={leaving.loses} onSure={onLeave} />
         ) : (
-          <button type="button" className="key" onClick={() => setSure(true)}>
-            Start this level over
+          <button type="button" className="key" onClick={onLeave}>
+            {leaving.name}
           </button>
         )}
+        <Careful
+          name="Start this level over"
+          loses="You lose your grades so far, and the bet on a hand that’s being played."
+          onSure={() => through.startLevelOver()}
+        />
       </div>
     </SettingsDialog>
+  );
+}
+
+/** A button that asks before it does anything. */
+function Careful({ name, loses, onSure }: { name: string; loses: string; onSure: () => void }) {
+  const [asks, setAsks] = useState(false);
+  if (!asks) {
+    return (
+      <button type="button" className="key" onClick={() => setAsks(true)}>
+        {name}
+      </button>
+    );
+  }
+  return (
+    <div className="sure" role="group" aria-label={`${name}?`}>
+      <p>{loses}</p>
+      <button type="button" className="key" autoFocus onClick={() => setAsks(false)}>
+        No, play on
+      </button>
+      <button type="button" className="key" onClick={onSure}>
+        Yes, start over
+      </button>
+    </div>
   );
 }

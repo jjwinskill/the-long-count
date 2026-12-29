@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { chanceOfGoingBroke } from '../../progress/going-broke.ts';
 import { GRADES } from '../../progress/levels.ts';
 import {
@@ -166,16 +166,22 @@ function WentWrong({ story }: { story: Readonly<Story> }) {
 }
 
 function GoingBroke({ story }: { story: Readonly<Story> }) {
-  // Worked out once, because it can take a slow phone half a second.
-  const [chance] = useState(() =>
-    chanceOfGoingBroke(levelOf(story), story.card.staked, story.startedWith),
-  );
+  const [chance, setChance] = useState<number | null>(null);
+  // Once the page is there, because with many different bets a slow phone needs a second or two.
+  const workOut = useEffectEvent(() => {
+    const { card, startedWith } = story;
+    setChance(chanceOfGoingBroke(levelOf(story), card.staked, startedWith));
+  });
+  useEffect(() => {
+    const soon = setTimeout(workOut, 60);
+    return () => clearTimeout(soon);
+  }, []);
   return (
     <section>
       <h2>Chance of going broke</h2>
       <p>
-        <b className="broke-chance">{brokeChanceText(chance)}</b>, if you sat down here again with{' '}
-        {amountText(story.startedWith)} and bet the way you did.
+        <b className="broke-chance">{chance === null ? '…' : brokeChanceText(chance)}</b>, if you
+        sat down here again with {amountText(story.startedWith)} and bet the way you did.
       </p>
     </section>
   );

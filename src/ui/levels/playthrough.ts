@@ -1,3 +1,4 @@
+import type { Cents } from '../../engine/money.ts';
 import { shuffle } from '../../engine/shuffle.ts';
 import { chanceAt, type Drawn } from '../../progress/chance.ts';
 import type { Place } from '../../progress/levels.ts';
@@ -15,7 +16,13 @@ import {
   type Story,
 } from '../../progress/story.ts';
 import type { Boss } from '../game/pit-words.ts';
-import { Sitting, type SavedSitting, type SittingOptions, type Stage } from '../game/sitting.ts';
+import {
+  cashAt,
+  Sitting,
+  type SavedSitting,
+  type SittingOptions,
+  type Stage,
+} from '../game/sitting.ts';
 
 /** A table in a saved game: everything about it, and how far along its chance is. */
 export interface SavedSeat {
@@ -195,6 +202,13 @@ export class Playthrough {
     this.#changes += 1;
     for (const listener of [...this.#listeners]) listener();
   }
+}
+
+/** The player's own money right now, in a game that nobody's playing: at the table, or in their pocket. */
+export function cashIn(story: Game): Cents {
+  const { seat, cash } = story;
+  if (!seat || levelOf(story).money === 'matchsticks') return cash;
+  return cashAt(seat.sitting);
 }
 
 function leftBy(sitting: Sitting): Left {

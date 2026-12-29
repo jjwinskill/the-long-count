@@ -70,6 +70,8 @@ export function Game({ game }: { game: Setup }) {
 
 /** What a level adds around its table. */
 export interface AroundLevel {
+  /** Something that has to be known while playing, shown between two hands. */
+  warning: string | null;
   /** Instead of a button that only gives more chips. */
   broke: (sitting: Sitting) => ReactNode;
   /** Once the player has left the table: what's on the button, and what that means for the level. */
@@ -181,7 +183,7 @@ function Around(props: AroundProps) {
   useFocus(group, view, paused);
 
   const [menu] = layout.keptFree.menu;
-  const news = newsText(view);
+  const news = newsText(view) ?? (view.step === 'bet' ? level?.warning : null);
   const shared: ControlsProps & {
     placement: Placement;
     note: string | null;

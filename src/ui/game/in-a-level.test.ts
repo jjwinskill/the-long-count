@@ -259,6 +259,23 @@ test('chips for somebody who has run out are written down as given, and aren’t
   expect(table.sitting.view.over).toMatchObject({ cash: dollars(1_000), won: dollars(-25) });
 });
 
+test('somebody who’s broke when enough has been graded is done, and doesn’t have to borrow', () => {
+  const ends = (isOver: boolean) => {
+    const level = { aids: () => aids('gone'), isOver: () => isOver };
+    const table = atALevel({ brings: dollars(25), level }, '10 J 7 9 Q K 7 9');
+    playHands(table, 1);
+    return table;
+  };
+  expect(ends(false).sitting.view.step).toBe('broke');
+  // The count comes first, as whenever somebody gets up.
+  const { sitting, notes } = ends(true);
+  expect(sitting.view.step).toBe('check');
+  sitting.answer(-2);
+  sitting.carryOn();
+  expect(sitting.view).toMatchObject({ step: 'over', over: { how: 'done', cash: 0 } });
+  expect(notes.filter(({ type }) => type === 'bought-in')).toEqual([]);
+});
+
 test('a bet is written down with the count it was made at, and 0 before a shuffle', () => {
   // Six low cards a hand, and after the first the true count is 3.
   const table = atALevel({ checks: null }, '5 6 4 6 2 3 3');

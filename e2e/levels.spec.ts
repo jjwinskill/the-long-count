@@ -406,13 +406,73 @@ test('a browser that saves nothing still plays, and says that it doesn’t', asy
     });
   });
   const problems = await open(page, '?story=3&pace=full');
-  await expect(page.getByText('This browser won’t save your game.')).toBeVisible();
+  await expect(page.getByText('This browser isn’t saving your game.')).toBeVisible();
   await goOn(page, 'Sit down');
   await expect(cash(page)).toHaveText('Cash $200');
   await press(page, button(page, 'Add $5'));
   await press(page, button(page, 'Deal'));
   await expect(cards(page)).not.toHaveCount(0);
   expect(problems).toEqual([]);
+});
+
+test('an old tab with the title never writes over a game that was begun since', async ({
+  page,
+  context,
+}) => {
+  await open(page, '?story');
+  await press(page, button(page, 'Pull up a chair'));
+  await expect(page.getByRole('textbox')).toBeVisible();
+
+  const player = playedTo({}, 6, (one) => one.playTo('montage'));
+  const other = await context.newPage();
+  await other.addInitScript(({ key, saved }) => localStorage.setItem(key, saved), {
+    key: GAME,
+    saved: player.memory.getItem(GAME)!,
+  });
+  await other.goto('?story');
+  await press(other, button(other, 'Carry on, Sam'));
+  await expect(title(other)).toHaveText('Weeks of play');
+
+  // In the first one the name is typed by now, and it still asks.
+  await page.getByRole('textbox').fill('Lee');
+  await press(page, button(page, 'That’s me'));
+  await expect(title(page)).toHaveText('From the very beginning?');
+  await expect(words(page)).toContainText('You’re at level 7 with $');
+  await goOn(page, 'Keep my game');
+  await expect(button(page, 'Carry on, Sam')).toBeVisible();
+  // Whoever does want to start over has their name there already.
+  await press(page, button(page, 'Start over'));
+  await press(page, button(page, 'Start over'));
+  await expect(page.getByRole('textbox')).toHaveValue('Lee');
+  await press(page, button(page, 'That’s me'));
+  await expect(title(page)).toHaveText('Basic strategy');
+});
+
+test('a browser that’s full plays on, says so at the table, and isn’t taken for another tab', async ({
+  page,
+}) => {
+  const player = playedTo({}, 6, (one) => one.playTo('table'));
+  await page.addInitScript(
+    ({ key, saved }) => {
+      localStorage.setItem(key, saved);
+      Storage.prototype.setItem = () => {
+        throw new DOMException('Full', 'QuotaExceededError');
+      };
+    },
+    { key: GAME, saved: player.memory.getItem(GAME)! },
+  );
+  await open(page, '?story');
+  await press(page, button(page, 'Carry on, Sam'));
+  await expect(cash(page)).toHaveText('Cash $2,000');
+  await expect(page.locator('.news')).toContainText('This browser isn’t saving your game.');
+  await press(page, button(page, /^Add \$25/));
+  await press(page, button(page, 'Deal'));
+  await expect(cash(page)).toHaveText('Cash $1,975');
+  // Leaving for the title doesn't lose it, as long as the page stays open.
+  await press(page, button(page, 'Settings'));
+  await press(page, button(page, 'Leave, and carry on later'));
+  await press(page, button(page, 'Carry on, Sam'));
+  await expect(cash(page)).toHaveText('Cash $1,975');
 });
 
 test('a table that can’t be fetched says so, and nothing is lost', async ({ page, context }) => {
@@ -453,6 +513,10 @@ test('the settings at a level switch off the pit boss for good, and start it ove
   await expect(page.locator('.pit')).toHaveCount(0);
 
   await press(page, button(page, 'Settings'));
+  // Neither of the two that lose something does it at once.
+  await press(page, button(page, 'Begin again at level 7'));
+  await expect(dialog).toContainText('You lose everything since then.');
+  await press(page, button(page, 'No, play on'));
   await press(page, button(page, 'Start this level over'));
   await press(page, button(page, 'No, play on'));
   await press(page, button(page, 'Start this level over'));

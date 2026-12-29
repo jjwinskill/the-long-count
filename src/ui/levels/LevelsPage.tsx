@@ -1,5 +1,13 @@
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
-import { LEVELS, LAST_NIGHT } from '../../progress/levels.ts';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { LAST_NIGHT } from '../../progress/levels.ts';
 import { SaveSlot, type Found } from '../../progress/save.ts';
 import { levelOf, newStory } from '../../progress/story.ts';
 import { look, resume } from '../../story/reader.ts';
@@ -15,9 +23,10 @@ import { BeforeLevel } from './BeforeLevel.tsx';
 import type { LevelTableProps } from './LevelTable.tsx';
 import { Montage } from './Montage.tsx';
 import { PARTS, type Part } from './parts.ts';
-import { Playthrough, type Game, type SavedSeat } from './playthrough.ts';
+import { cashIn, Playthrough, type Game, type SavedSeat } from './playthrough.ts';
 import { ReportCard } from './ReportCard.tsx';
 import { ABOUT, Screen } from './Screen.tsx';
+import { NOT_SAVED, startOverText } from './words.ts';
 
 // The table is by far the biggest thing to fetch, and nobody needs it before they sit down.
 const LevelTable = lazy(() =>
@@ -66,6 +75,9 @@ export function LevelsPage({ asked }: { asked: Asked }) {
   const [slot] = useState(
     () => new SaveSlot<Game>(storage(), asked.from === null ? 'game' : 'trial', me),
   );
+  /** A game that couldn't be saved, for as long as this page is open. It's newer than any that was. */
+  const [unsaved, setUnsaved] = useState<Game | null>(null);
+  const look = (): Found<Game> => (unsaved ? { kind: 'game', game: unsaved } : slot.look());
   const begin = (name: string) => {
     // Chance enters here and nowhere else: the seed settles every shoe and every question.
     const seed = asked.seed ?? Math.floor(Math.random() * 2 ** 31);
@@ -73,27 +85,38 @@ export function LevelsPage({ asked }: { asked: Asked }) {
     return new Playthrough(slot, story, asked.firstShoe);
   };
   const carryOn = () => {
-    const found = slot.look();
+    const found = look();
     return found.kind === 'game' ? new Playthrough(slot, found.game, asked.firstShoe) : null;
   };
   const [through, setThrough] = useState<Playthrough | null>(() => {
     if (asked.from === null) return null;
     // Trying out a level goes on where it was left, unless it's another level this time.
     const found = slot.look();
+    if (found.kind === 'newer') return null;
     const same = found.kind === 'game' && found.game.from === asked.from;
     return same ? carryOn() : begin(NOBODY);
   });
   /** Back to the title. Somebody who's trying out a level begins it again. */
-  const startOver = () => (asked.from === null ? null : begin(NOBODY));
+  const leave = () => {
+    setUnsaved(through?.kept === 'not kept' ? structuredClone(through.story) : null);
+    setThrough(asked.from === null ? null : begin(NOBODY));
+  };
   const { reduceMotion } = asked;
 
   if (!through) {
     return (
       <Beginning
-        look={() => slot.look()}
+        look={look}
+        isAt={(key) => slot.isAt(key)}
         reduceMotion={reduceMotion}
-        onCarryOn={() => setThrough(carryOn())}
-        onName={(name) => setThrough(begin(name))}
+        onCarryOn={() => {
+          setUnsaved(null);
+          setThrough(carryOn());
+        }}
+        onName={(name) => {
+          setUnsaved(null);
+          setThrough(begin(name));
+        }}
       />
     );
   }
@@ -104,30 +127,78 @@ export function LevelsPage({ asked }: { asked: Asked }) {
       through={through}
       asked={asked}
       isAt={(key) => slot.isAt(key)}
-      onTakeBack={() => setThrough(carryOn() ?? startOver())}
-      onLeave={() => setThrough(startOver())}
+      onTakeBack={() => {
+        const back = carryOn();
+        if (back) setThrough(back);
+        else leave();
+      }}
+      onLeave={leave}
     />
   );
+}
+
+/** Calls this whenever another page may have changed what's saved. */
+function useOthers(isAt: (key: string | null) => boolean, changed: () => void) {
+  const heard = useEffectEvent(changed);
+  const isOurs = useEffectEvent(isAt);
+  useEffect(() => {
+    // Another tab has saved, or this one was put aside by the browser and is back.
+    const elsewhere = ({ key }: StorageEvent) => {
+      if (key === null || isOurs(key)) heard();
+    };
+    const back = () => heard();
+    window.addEventListener('storage', elsewhere);
+    window.addEventListener('pageshow', back);
+    document.addEventListener('visibilitychange', back);
+    return () => {
+      window.removeEventListener('storage', elsewhere);
+      window.removeEventListener('pageshow', back);
+      document.removeEventListener('visibilitychange', back);
+    };
+  }, []);
 }
 
 /** Before a game: the title, a last question before an old one is gone, and the name. */
 function Beginning({
   look,
+  isAt,
   reduceMotion,
   onCarryOn,
   onName,
 }: {
   look: () => Found<Game>;
+  isAt: (key: string | null) => boolean;
   reduceMotion: boolean | null;
   onCarryOn: () => void;
   onName: (name: string) => void;
 }) {
-  const [found] = useState(look);
+  const [found, setFound] = useState(look);
   const [screen, setScreen] = useState<'title' | 'sure' | 'name'>('title');
+  const [typed, setTyped] = useState('');
+  /** The game that the player has agreed to lose. */
+  const agreed = useRef<string | null>(null);
+  // There may be a game now that wasn't there when this page was opened, or a later one.
+  useOthers(isAt, () => setFound(look()));
+
+  /** Nothing is ever written over that the player hasn't been asked about. */
+  const startOver = (next: () => void) => {
+    const now = look();
+    setFound(now);
+    const isThere = now.kind === 'game' || now.kind === 'newer';
+    if (isThere && agreed.current !== JSON.stringify(now)) setScreen('sure');
+    else next();
+  };
   if (screen === 'name') {
     return (
       <>
-        <NameScreen reduceMotion={reduceMotion} onName={onName} />
+        <NameScreen
+          name={typed}
+          reduceMotion={reduceMotion}
+          onName={(name) => {
+            setTyped(name);
+            startOver(() => onName(name));
+          }}
+        />
         <StorySound place="kitchen" />
       </>
     );
@@ -142,7 +213,14 @@ function Beginning({
           reduceMotion={reduceMotion}
           next={
             <>
-              <button type="button" className="key" onClick={() => setScreen('name')}>
+              <button
+                type="button"
+                className="key"
+                onClick={() => {
+                  agreed.current = JSON.stringify(found);
+                  setScreen('name');
+                }}
+              >
                 Start over
               </button>
               <WayOn focus about={ABOUT} onClick={() => setScreen('title')}>
@@ -153,7 +231,7 @@ function Beginning({
         >
           <p>
             {found.kind === 'game'
-              ? `You’re at level ${Math.min(found.game.level, LEVELS.length)} with ${amountText(found.game.cash)}. A new game takes its place.`
+              ? startOverText(found.game.level, cashIn(found.game), found.game.owes)
               : 'There’s a game here that this page can’t read. A new one takes its place.'}
           </p>
         </Screen>
@@ -165,9 +243,16 @@ function Beginning({
     <>
       <Title
         reduceMotion={reduceMotion}
-        onBegin={() => setScreen(found.kind === 'game' || found.kind === 'newer' ? 'sure' : 'name')}
+        onBegin={() => startOver(() => setScreen('name'))}
         {...(found.kind === 'game' && {
-          carryOn: { name: found.game.name, onCarryOn },
+          carryOn: {
+            name: found.game.name,
+            onCarryOn: () => {
+              const now = look();
+              setFound(now);
+              if (now.kind === 'game') onCarryOn();
+            },
+          },
         })}
       >
         {found.kind === 'damaged' && (
@@ -201,21 +286,7 @@ function Playing({
   onLeave: () => void;
 }) {
   useSyncExternalStore(through.subscribe, through.changes);
-  useEffect(() => {
-    // Another tab has taken the game over, or a page that the browser had put aside is back.
-    const elsewhere = ({ key }: StorageEvent) => {
-      if (key === null || isAt(key)) through.look();
-    };
-    const back = () => through.look();
-    window.addEventListener('storage', elsewhere);
-    window.addEventListener('pageshow', back);
-    document.addEventListener('visibilitychange', back);
-    return () => {
-      window.removeEventListener('storage', elsewhere);
-      window.removeEventListener('pageshow', back);
-      document.removeEventListener('visibilitychange', back);
-    };
-  }, [through, isAt]);
+  useOthers(isAt, () => through.look());
 
   const { story, kept } = through;
   const { reduceMotion } = asked;
@@ -247,7 +318,12 @@ function Playing({
           pace={asked.pace}
           reduceMotion={reduceMotion}
           leaving={
-            asked.from === null ? 'Leave, and carry on later' : `Begin again at level ${asked.from}`
+            asked.from === null
+              ? { name: 'Leave, and carry on later', loses: null }
+              : {
+                  name: `Begin again at level ${asked.from}`,
+                  loses: 'You lose everything since then.',
+                }
           }
           onLeave={onLeave}
         />
@@ -284,7 +360,7 @@ function Playing({
       )}
       {kept === 'not kept' && (
         <p className="not-kept" role="status">
-          This browser won’t save your game. When you close the page, it’s gone.
+          {NOT_SAVED}
         </p>
       )}
       <StorySound place={place} />

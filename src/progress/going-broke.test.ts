@@ -25,16 +25,15 @@ function goingThroughItAll(facts: CountFacts, hands: number, has: number, bets: 
   const all = sum(facts.results.map(([, share]) => share));
   const usual = sum(facts.results.map(([halves, share]) => (halves / 2) * (share / all)));
   const from = (left: number, now: number, count: number): number => {
-    // In halves of the smallest bet, so two of them are the least that anybody can bet.
-    if (now < 2) return 1;
+    if (now < 1) return 1;
     if (left === 0) return 0;
     const more = (facts.edges[count]! / 100 - usual) / 2;
-    const bet = Math.min(now, 2 * bets[count]!);
+    const bet = Math.min(now, bets[count]!);
     return sum(
       facts.results.map(([halves, share]) => {
         const often = share / all + (halves === 2 ? more : halves === -2 ? -more : 0);
-        const after = Math.round(now + (bet * halves) / 2);
-        if (after < 2) return often;
+        const after = now + (bet * halves) / 2;
+        if (after < 1) return often;
         const next = facts.next[count]!;
         // Without a hand to come, it doesn't matter what the count is.
         if (left === 1) return 0;
@@ -43,7 +42,7 @@ function goingThroughItAll(facts: CountFacts, hands: number, has: number, bets: 
     );
   };
   // A visit begins with a fresh shoe.
-  return from(hands, 2 * has, 0);
+  return from(hands, has, 0);
 }
 
 describe('the chance of going broke', () => {
@@ -54,7 +53,7 @@ describe('the chance of going broke', () => {
       [reno, 1, 2, [1, 1, 1, 1, 1, 1, 1]],
       [hotSprings, 3, 3, [1, 2, 3, 4, 4, 4, 4]],
       [reno, 3, 6, [1, 1, 2, 4, 8, 8, 8]],
-      [reno, 3, 5, [3, 1, 2, 2.5, 1, 1, 4]],
+      [reno, 3, 5, [3, 1, 2, 3, 1, 1, 4]],
       // More than they have, on every hand.
       [hotSprings, 3, 4, [10, 10, 10, 10, 10, 10, 10]],
     ];
@@ -144,6 +143,25 @@ describe('the chance of going broke', () => {
     expect(everything).toBeLessThanOrEqual(1);
   });
 
+  test('is the same for the same share of the money, however rich somebody is', () => {
+    // A fifth of what they have, on every hand. For the rich one that's in bigger steps.
+    const [some, rich, richer] = [20, 2_000, 50_000].map((has) =>
+      chance(reno, 12, has, [[0, has / 5]]),
+    );
+    expect(some).toBeGreaterThan(0.1);
+    expect(Math.abs(rich! - some!)).toBeLessThan(0.004);
+    expect(Math.abs(richer! - some!)).toBeLessThan(0.004);
+  });
+
+  test('takes bets that are nearly alike for the same, and keeps the odd big one apart', () => {
+    const varied: Bets = [1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 8].map((bet) => [0, bet]);
+    const exactly: Bets = [1, 1.7, 1.7, 1.7, 1.7, 1.7, 1.7, 8].map((bet) => [0, bet]);
+    const [close, there] = [varied, exactly].map((bets) => chance(reno, 6, 8, bets));
+    expect(Math.abs(close! - there!)).toBeLessThan(0.01);
+    // Without the big one it's hardly ever.
+    expect(chance(reno, 6, 8, varied.slice(0, -1))).toBeLessThan(there! / 3);
+  });
+
   test('is there for every town, and says so when it’s missing for one', () => {
     for (const { rules } of COUNT_FACTS) {
       expect(MONEY_LEVELS.some((level) => level.rules === rules)).toBe(true);
@@ -151,6 +169,7 @@ describe('the chance of going broke', () => {
     const level = findLevel(9);
     expect(LAST_NIGHT.rules).toBe(level.rules);
     const elsewhere = { ...level, rules: { ...level.rules } };
-    expect(() => chanceOfGoingBroke(elsewhere, [{ count: 0, bet: 1 }], 100)).toThrow('these rules');
+    const bets = [{ count: 0, bet: 1 }];
+    expect(() => chanceOfGoingBroke(elsewhere, bets, level.minimumCash)).toThrow('these rules');
   });
 });

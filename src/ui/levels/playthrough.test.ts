@@ -5,7 +5,7 @@ import { LEVELS } from '../../progress/levels.ts';
 import { SaveSlot } from '../../progress/save.ts';
 import { levelOf, newStory, OWN_CASH, wonAt } from '../../progress/story.ts';
 import { StandIn } from '../game/stand-in.ts';
-import { Playthrough, type Game } from './playthrough.ts';
+import { cashIn, Playthrough, type Game } from './playthrough.ts';
 import { Memory, Player, type Robot } from './testing/robot.ts';
 
 const NUMBERS = LEVELS.map(({ level }) => level);
@@ -182,6 +182,25 @@ describe('starting a level over', () => {
     const next = player.through.sitAt(new StandIn());
     expect(next.saved.heat.suspicion).toBeGreaterThan(0);
   });
+});
+
+test('the money of a game that’s put away is what the player would get up with', () => {
+  const player = new Player({}, 6, 5);
+  expect(cashIn(player.story)).toBe(dollars(2_000));
+  player.playTo('table');
+  const stage = new StandIn();
+  const sitting = player.through.sitAt(stage);
+  sitting.addChip(dollars(100));
+  // A bet that's only been put down is still theirs, and one that's been dealt isn't.
+  expect(cashIn(player.story)).toBe(dollars(2_000));
+  sitting.deal();
+  expect(player.story.seat!.sitting.table.step).not.toBe('bets');
+  expect(cashIn(player.story)).toBe(dollars(1_900));
+  // Matchsticks aren't money.
+  const kitchen = new Player({}, 1, 5);
+  kitchen.playTo('table');
+  kitchen.through.sitAt(new StandIn());
+  expect(cashIn(kitchen.story)).toBe(OWN_CASH);
 });
 
 test('somebody who goes broke is lent more, over and over, and the level still comes to an end', () => {

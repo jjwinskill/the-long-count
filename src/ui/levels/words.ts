@@ -124,6 +124,17 @@ export function listed(names: readonly string[]): string {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${last}` : last;
 }
 
+/** What would be gone with the old game. */
+export function startOverText(level: number, cash: Cents, owes: Cents): string {
+  const debt = owes > 0 ? `, and you owe Earl ${amountText(owes)}` : '';
+  const at = Math.min(level, LEVELS.length);
+  return `You’re at level ${at} with ${amountText(cash)}${debt}. A new game takes its place.`;
+}
+
+/** When the browser has no room, or no wish, to keep the game. There may still be an older one. */
+export const NOT_SAVED =
+  'This browser isn’t saving your game. If you close the page, whatever you do from here on is lost.';
+
 /** The player's money before they sit down, and what Earl adds to it. */
 export function moneyBefore(level: AnyLevel, cash: Cents, short: Cents, owes: Cents): string[] {
   if (level.money === 'matchsticks') return ['Your own money stays in your pocket.'];

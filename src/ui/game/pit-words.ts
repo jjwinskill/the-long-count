@@ -270,8 +270,8 @@ export const GAVE_YOU_AWAY: Readonly<Record<Reason, string>> = {
 };
 
 const WALKED = 'You pick up your chips and walk. Nobody stops you.';
-/** Only at a level, which ends at a shuffle. */
-const DONE = 'The dealer shuffles, and that’s enough for tonight.';
+/** Only at a level, once enough has been graded. */
+const DONE = 'That’s enough for tonight.';
 /** Said the first time, so that nobody has to find out the hard way. */
 const LEFT_IN_A_HURRY = {
   'after a shuffle': 'You left right after the shuffle. Do that every time, and people talk.',

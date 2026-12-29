@@ -4,10 +4,12 @@ import { COUNT_FACTS } from './count-facts.ts';
 import type { Level } from './levels.ts';
 import type { ReportCard } from './report-card.ts';
 
-/** The most money that's worked with, in halves of the smallest bet. Beyond it, more changes nothing. */
-const MOST = 8_000;
+/** Money is worked with in this many steps at the most. For a rich player each one is bigger. */
+const MOST_STEPS = 1_000;
 /** Luck hardly ever gets anybody further ahead than this many usual swings, and then it's enough. */
 const FAR_AHEAD = 4;
+/** Different bets at one count that are told apart. The ones that are most alike go together. */
+const MOST_KINDS = 5;
 
 /**
  * How likely it is that a player who sits down with this much, and bets the way they did, can't make
@@ -22,19 +24,22 @@ export function chanceOfGoingBroke(
   staked: ReportCard['staked'],
   cash: Cents,
 ): number {
+  const has = cash / level.smallestBet;
+  if (has < 1) return 1;
   if (staked.length === 0) return 0;
   const { results, edges, next } = factsFor(level.rules);
-  const bets = betsByCount(staked, edges.length);
-  const usual = results.reduce((sum, [halves, share]) => sum + (halves * share) / 2, 0);
   const { hands } = level.length;
-  const start = Math.floor((2 * cash) / level.smallestBet);
-  if (start < SMALLEST) return 1;
-  const usualBet = Math.sqrt(staked.reduce((sum, { bet }) => sum + bet * bet, 0) / staked.length);
-  const top = Math.min(MOST, Math.ceil(start + 2 * usualBet * FAR_AHEAD * Math.sqrt(hands)));
+  const reach = has + rootMeanSquare(staked) * FAR_AHEAD * Math.sqrt(hands);
+  // Half a bet is the least that anything comes to, so there's no use in a smaller step.
+  const step = Math.max(0.5, reach / MOST_STEPS);
+  const top = Math.ceil(reach / step);
+  const smallest = 1 / step;
+  const bets = betsByCount(staked, edges.length);
+  const usual = results.reduce((sum, [comesTo, share]) => sum + comesTo * share, 0);
 
   // The chance of each amount at each count. A visit begins with a fresh shoe, so with a count of 0.
   let now = edges.map(() => new Float64Array(top + 1));
-  now[0]![Math.min(top, start)] = 1;
+  now[0]![Math.floor(has / step)] = 1;
   let broke = 0;
   for (let hand = 0; hand < hands; hand++) {
     const after = edges.map(() => new Float64Array(top + 1));
@@ -42,22 +47,30 @@ export function chanceOfGoingBroke(
       // The edge moves some hands from lost to won, and leaves the rest of the results alone.
       const moved = (edges[count]! - usual) / 2;
       const ends = new Float64Array(top + 1);
-      for (let has = SMALLEST; has <= top; has++) {
-        const chance = amounts[has]!;
+      for (let at = 1; at <= top; at++) {
+        const chance = amounts[at]!;
         if (chance < TOO_SMALL) continue;
-        for (const [bet, often] of bets[count]!) {
-          const puts = Math.min(bet, has);
-          for (const [halves, share] of results) {
-            const comes = halves === 2 ? share + moved : halves === -2 ? share - moved : share;
-            const left = Math.min(top, Math.round(has + (puts * halves) / 2));
-            if (left < SMALLEST) broke += chance * often * comes;
-            else ends[left]! += chance * often * comes;
+        for (const { bet, often } of bets[count]!) {
+          const puts = Math.min(bet / step, at);
+          for (const [comesTo, share] of results) {
+            const comes = comesTo === 1 ? share + moved : comesTo === -1 ? share - moved : share;
+            const there = chance * often * comes;
+            const left = Math.min(top, at + puts * comesTo);
+            if (left < smallest) {
+              broke += there;
+              continue;
+            }
+            // Between two steps, some of it goes to each, so that nothing is won or lost by it.
+            const below = Math.floor(left);
+            const above = left - below;
+            ends[Math.max(1, below)]! += there * (1 - above);
+            if (above > 0) ends[below + 1]! += there * above;
           }
         }
       }
       next[count]!.forEach((goes, to) => {
         const there = after[to]!;
-        for (let has = SMALLEST; has <= top; has++) there[has]! += goes * ends[has]!;
+        for (let at = 1; at <= top; at++) there[at]! += goes * ends[at]!;
       });
     });
     now = after;
@@ -65,8 +78,6 @@ export function chanceOfGoingBroke(
   return Math.min(1, broke);
 }
 
-/** The smallest bet, in halves of it. */
-const SMALLEST = 2;
 /** Not worth following any further. */
 const TOO_SMALL = 1e-10;
 
@@ -76,7 +87,7 @@ function factsFor(rules: Rules) {
   if (!facts) throw new Error('Nobody has counted how often each count comes with these rules.');
   const often = sharesOf(facts.results.map(([, share]) => share));
   return {
-    results: facts.results.map(([halves], index) => [halves, often[index]!] as const),
+    results: facts.results.map(([halves], index) => [halves / 2, often[index]!] as const),
     edges: facts.edges.map((edge) => edge / 100),
     next: facts.next.map(sharesOf),
   };
@@ -87,24 +98,46 @@ function sharesOf(parts: readonly number[]): number[] {
   return parts.map((part) => part / all);
 }
 
+/** The bet that swings as much as all of these do together. Big ones count for more than their share. */
+function rootMeanSquare(bets: readonly { bet: number; often?: number }[]): number {
+  const all = bets.reduce((sum, { often = 1 }) => sum + often, 0);
+  return Math.sqrt(bets.reduce((sum, { bet, often = 1 }) => sum + bet * bet * often, 0) / all);
+}
+
+interface Kind {
+  bet: number;
+  often: number;
+}
+
 /**
- * The bets made at each count, in halves of the smallest, with the share of each. At a count that
- * never came the player would have bet as at the nearest one that did.
+ * The bets made at each count, in smallest bets, with the share of each. At a count that never came
+ * the player would have bet as at the nearest one that did.
  */
-function betsByCount(staked: ReportCard['staked'], places: number): [number, number][][] {
+function betsByCount(staked: ReportCard['staked'], places: number): Kind[][] {
   const made: number[][] = Array.from({ length: places }, () => []);
   for (const { count, bet } of staked) {
-    made[Math.max(0, Math.min(places - 1, count))]!.push(Math.max(SMALLEST, Math.round(2 * bet)));
+    made[Math.max(0, Math.min(places - 1, count))]!.push(bet);
   }
   const there = made.flatMap((bets, place) => (bets.length > 0 ? [place] : []));
   return made.map((_, place) => {
     const nearest = there.reduce((one, other) =>
       Math.abs(other - place) < Math.abs(one - place) ? other : one,
     );
-    const bets = made[nearest]!;
-    return [...new Set(bets)].map((bet) => [
-      bet,
-      bets.filter((other) => other === bet).length / bets.length,
-    ]);
+    return kindsOf(made[nearest]!);
   });
+}
+
+/** The same bets as a few kinds, from small to big. */
+function kindsOf(bets: readonly number[]): Kind[] {
+  const kinds = [...new Set(bets)]
+    .toSorted((one, other) => one - other)
+    .map((bet) => ({ bet, often: bets.filter((other) => other === bet).length / bets.length }));
+  while (kinds.length > MOST_KINDS) {
+    const apart = kinds.slice(1).map(({ bet }, index) => bet / kinds[index]!.bet);
+    const at = apart.indexOf(Math.min(...apart));
+    const alike = kinds.slice(at, at + 2);
+    const often = alike.reduce((sum, kind) => sum + kind.often, 0);
+    kinds.splice(at, 2, { bet: rootMeanSquare(alike), often });
+  }
+  return kinds;
 }

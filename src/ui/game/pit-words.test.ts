@@ -145,7 +145,7 @@ test('the end says what the player leaves with, and what to do better, but only 
   expect(end({ how: 'thrown out', reason: null })).toHaveLength(2);
   // At the end of a level nobody has done anything wrong, whatever the pit boss saw.
   expect(end({ how: 'done', hurry: 'after a shuffle' })).toEqual([
-    'The dealer shuffles, and that’s enough for tonight.',
+    'That’s enough for tonight.',
     'You have $2,350, up $350.',
   ]);
 });

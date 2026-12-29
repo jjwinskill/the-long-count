@@ -72,6 +72,7 @@ import {
 import type { Money } from '../../progress/levels.ts';
 import { countForBets, type Aided, type Note } from '../../progress/note.ts';
 import type { Listener } from '../../table/playback.ts';
+import { describe } from '../../table/describe.ts';
 import { show, shownFrom, type Shown } from '../../table/shown.ts';
 import { amountText, signed } from '../../table/words.ts';
 import {
@@ -185,6 +186,16 @@ export interface SavedSitting {
   won: Cents;
   broughtIn: Cents;
   over: Ending | null;
+}
+
+/**
+ * What the player would have if they got up from here. A bet on a hand that's being played stays on
+ * the table, and one that hasn't been dealt yet comes back.
+ */
+export function cashAt({ over, table }: Pick<SavedSitting, 'over' | 'table'>): Cents {
+  if (over) return over.cash;
+  const { cash, hands } = table.seats[PLAYER]!;
+  return cash + (table.step === 'bets' ? (hands[0]?.bet ?? 0) : 0);
 }
 
 /** What to say about the pit: what just happened, and whether the pit boss moved. */
@@ -411,19 +422,23 @@ export class Sitting {
   /** For somebody who comes back and can't see it. */
   #whereThingsStand(): string[] {
     const aids = AIDS.map((aid) => this.#aidInWords(aid));
+    // Whatever landed since they were last told is on the table, or it's been cleared away.
+    const cards = this.#shown.dealer.length > 0 || this.#shown.turn !== null;
+    const onTheTable = cards ? describe(this.#shown).map((line) => `${line}.`) : [];
     switch (this.#step) {
       case 'bet':
         return ['Place your bet.', ...aids];
       case 'broke':
         return ['You are out of chips.', ...aids];
       case 'insurance':
-        return [yourHand(this.#shown), 'Insurance?', ...aids];
+        return [...onTheTable, yourHand(this.#shown), 'Insurance?', ...aids];
       case 'play':
-        return [yourHand(this.#shown), 'Your turn.', ...aids];
+        return [...onTheTable, yourHand(this.#shown), 'Your turn.', ...aids];
       case 'over':
         return endingText(this.#options.boss, this.#over!, this.#options.money);
-      case 'check':
       case 'watch':
+        return onTheTable;
+      case 'check':
         return [];
     }
   }
@@ -459,14 +474,9 @@ export class Sitting {
     };
   }
 
-  /**
-   * What the player would have if they got up right now. A bet on a hand that's being played stays
-   * on the table, and one that hasn't been dealt yet comes back.
-   */
+  /** What the player would have if they got up right now. */
   get cashInHand(): Cents {
-    if (this.#over) return this.#over.cash;
-    const { seats, step } = this.#table;
-    return seats[PLAYER]!.cash + (step === 'bets' ? this.#bet : 0);
+    return cashAt(this.saved);
   }
 
   /** How many more hands until the count is asked for, for the next table. */
@@ -979,7 +989,14 @@ export class Sitting {
       }
       this.#act({ type: 'bet', seat, bet: smallestBet * OTHERS_BET[seat]! }, events);
     }
-    this.#step = this.#most < smallestBet ? 'broke' : 'bet';
+    const broke = this.#most < smallestBet;
+    // Nobody has to borrow for a level that's long enough already.
+    if (broke && this.#options.level?.isOver()) {
+      this.#show(events);
+      this.#getUp('done');
+      return;
+    }
+    this.#step = broke ? 'broke' : 'bet';
     this.#view = this.#look();
     this.#say(
       newsText(this.#view) ?? '',

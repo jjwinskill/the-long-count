@@ -211,7 +211,19 @@ test('a screen reader hears where things stand on coming back, and never the cou
     anything(page.sitting, seededRandom(1))?.();
     page.settle();
   }
-  expect(says(page).words).toMatch(/^You have (soft )?\d+\. Your turn\. Running count/);
+  // Everything on the table first, because they may have missed any of it.
+  expect(says(page).words).toMatch(
+    /^Dealer: [^.]+, a face-down card\. Seat 3: [^.]+\. You have (soft )?\d+\. Your turn\. Running count/,
+  );
+  // And in the middle of the deal, where nobody's turn has come yet.
+  const dealing = open({ others: 4, checks: EVERY_HAND });
+  dealing.sitting.addChip(dollars(25));
+  dealing.sitting.deal();
+  dealing.stage.playback.advance(4_500);
+  const { words } = open({ others: 4 }, dealing.now()).sitting.view.says;
+  expect(words).toContain('Dealer: ');
+  expect(words).toContain('Seat 3: ');
+  expect(words).not.toContain('Your turn');
   while (page.sitting.view.step === 'play') {
     page.sitting.play('stand');
     page.settle();

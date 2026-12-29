@@ -42,6 +42,8 @@ export class SaveSlot<Game> {
   readonly #key: string;
   readonly #me: string;
   readonly #upgrades: readonly Upgrade[];
+  /** Whose save is still there because there was no room for ours. It isn't somebody who's playing. */
+  #leftover: string | null = null;
 
   /**
    * `me` is a word of this page's own. The game belongs to whoever opened it last: if it's open in
@@ -90,8 +92,10 @@ export class SaveSlot<Game> {
       if (!this.#keeper) return 'not kept';
       const first = [NAME, version, saved.by, sumOf(saved)].join(' ');
       this.#keeper.setItem(this.#key, `${first}\n${saved.body}`);
+      this.#leftover = null;
       return 'kept';
     } catch {
+      this.#leftover ??= this.#owner;
       return 'not kept';
     }
   }
@@ -103,9 +107,14 @@ export class SaveSlot<Game> {
 
   /** Whether somebody else has it now. */
   get isTaken(): boolean {
+    const owner = this.#owner;
+    return owner !== null && owner !== this.#me && owner !== this.#leftover;
+  }
+
+  /** Who saved last. Null if nobody has, or if it can't be read. */
+  get #owner(): string | null {
     const text = this.#read();
-    const saved = text === null ? null : parse(text);
-    return saved !== null && saved.by !== this.#me;
+    return text === null ? null : (parse(text)?.by ?? null);
   }
 
   #read(): string | null {
