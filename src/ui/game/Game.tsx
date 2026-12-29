@@ -27,6 +27,7 @@ import { PLAYS, Sitting, type SittingOptions, type View } from './sitting.ts';
 import { Spot } from './Spot.tsx';
 import { watchTaps } from './taps.ts';
 import { TurnPhone, useUpright } from './TurnPhone.tsx';
+import { useFocus } from './use-focus.ts';
 import { chipsToBetWith, newsText, whyNotText } from './wording.ts';
 import { MuteKey } from './MuteKey.tsx';
 import './Game.css';
@@ -180,7 +181,7 @@ function Around(props: AroundProps) {
     },
     level !== undefined,
   );
-  useFocus(group, view, paused);
+  useFocus(group, view.step === 'play' || view.step === 'insurance' ? 'all' : 'gold', paused);
 
   const [menu] = layout.keptFree.menu;
   const news = newsText(view) ?? (view.step === 'bet' ? level?.warning : null);
@@ -346,38 +347,4 @@ function useKeys(
     window.addEventListener('keydown', listener);
     return () => window.removeEventListener('keydown', listener);
   }, []);
-}
-
-/**
- * Buttons come and go. When the one that has the focus goes, the focus moves to the ones that are
- * there now. For a bet that's the Deal button. For a play it's all of them together, so that
- * pressing Enter once too often doesn't play a hand.
- */
-function useFocus(group: RefObject<HTMLDivElement | null>, { step }: View, paused: boolean) {
-  const last = useRef<Element | null>(null);
-  const move = useEffectEvent(() => {
-    if (paused || document.activeElement !== document.body) return;
-    const all = group.current;
-    const one = step === 'play' || step === 'insurance' ? null : all?.querySelector('.key-gold');
-    (one instanceof HTMLElement ? one : all)?.focus({ preventScroll: true });
-  });
-  useEffect(() => {
-    const focused = ({ target }: FocusEvent) => {
-      last.current = target instanceof Element ? target : null;
-    };
-    // The first key that isn't for moving around: from now on there's a place to show.
-    const pressed = ({ key }: KeyboardEvent) => {
-      if (!last.current && key !== 'Tab') move();
-    };
-    window.addEventListener('focusin', focused);
-    window.addEventListener('keydown', pressed);
-    return () => {
-      window.removeEventListener('focusin', focused);
-      window.removeEventListener('keydown', pressed);
-    };
-  }, []);
-  // Any change can take a button away. A player who left the buttons by themselves is left alone.
-  useEffect(() => {
-    if (last.current && !last.current.isConnected) move();
-  });
 }

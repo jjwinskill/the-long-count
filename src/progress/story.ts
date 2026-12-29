@@ -235,12 +235,27 @@ function pass(story: Story): void {
   const before = levelOf(story);
   story.paid = montageFor(story);
   story.cash += story.paid;
+  moveUp(story);
+  goTo(story, before.money === 'matchsticks' ? 'lesson' : 'montage');
+}
+
+/**
+ * The player has shown beforehand that they know what this level teaches. They go on as if they had
+ * passed it, but nothing was played, so nothing is paid. Only before they've sat down.
+ */
+export function skipLevel(story: Story): void {
+  if (story.step !== 'lesson') return;
+  moveUp(story);
+  goTo(story, 'lesson');
+}
+
+function moveUp(story: Story): void {
+  const { rules } = levelOf(story);
   story.level += 1;
   story.triesBefore = 0;
   story.broughtBack = [];
   // Another town has another pit boss, who hasn't heard of anybody yet.
-  if (levelOf(story).rules !== before.rules) story.heat = null;
-  goTo(story, before.money === 'matchsticks' ? 'lesson' : 'montage');
+  if (levelOf(story).rules !== rules) story.heat = null;
 }
 
 function fail(story: Story): void {

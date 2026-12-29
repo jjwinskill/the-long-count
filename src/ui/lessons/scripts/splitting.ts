@@ -1,0 +1,56 @@
+import type { LessonScript } from '../script.ts';
+
+export default {
+  title: 'Splitting',
+  steps: [
+    {
+      part: 'why',
+      deal: { hand: '8 8', dealer: '6 J', next: 'K 10 Q' },
+      say: 'Two 8s make 16, and you know how I feel about 16.',
+      ask: 'play',
+      right: 'split',
+      wrong: 'You’re stuck with 16 that way. Make two hands of it.',
+      then: 'One bad hand, two good ones. Always split 8s, and aces too.',
+      source: 'when-to-double-and-when-to-split',
+      teaches: [
+        { hands: 'pair 8', against: '2-11', play: 'split' },
+        { hands: 'pair 11', against: '2-11', play: 'split' },
+      ],
+    },
+    {
+      part: 'show',
+      say: 'Tens are 20 already, and 5s make 10. Never split either one.',
+      source: 'when-to-double-and-when-to-split',
+      teaches: [
+        { hands: 'pair 10', against: '2-11', play: 'not split' },
+        { hands: 'pair 5', against: '2-11', play: 'not split' },
+      ],
+    },
+    {
+      part: 'try',
+      deal: { hand: '10 K', dealer: '6 9', next: '8' },
+      say: 'Twenty, and my worst card. Tempted?',
+      ask: 'play',
+      right: 'stand',
+      wrong: 'That’s how people lose with a 20. Leave it be.',
+      then: 'Good. You don’t fix what isn’t broken.',
+      source: 'when-to-double-and-when-to-split',
+      teaches: [{ hands: 'pair 10', against: '6', play: 'stand' }],
+    },
+    {
+      part: 'try',
+      deal: { hand: '7 7', dealer: '5 10', next: 'J Q K' },
+      say: 'A pair of 2s, 3s, 6s, 7s or 9s? Split it against a 4, 5 or 6.',
+      ask: 'play',
+      right: 'split',
+      wrong: 'I’m showing a 5. Get more matchsticks out here.',
+      then: 'My bad card, and two of your hands against it.',
+      source: 'when-to-double-and-when-to-split',
+      teaches: [
+        { hands: 'pair 2-3', against: '4-6', play: 'split' },
+        { hands: 'pair 6-7', against: '4-6', play: 'split' },
+        { hands: 'pair 9', against: '4-6', play: 'split' },
+      ],
+    },
+  ],
+} satisfies LessonScript;

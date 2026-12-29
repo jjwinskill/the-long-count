@@ -24,6 +24,7 @@ import {
 } from '../../progress/report-card.ts';
 import { amountText, signed } from '../../table/words.ts';
 import { answerText, PLAY_NAMES } from '../game/wording.ts';
+import { listed } from './listed.ts';
 
 /**
  * Everything that's said around a level: before it, on its report card and after it. Nothing here
@@ -141,12 +142,6 @@ export function helpText(level: AnyLevel, broughtBack: readonly Aid[]): string[]
   if (asked.length > 0) lines.push(`When you ask: ${listed(asked)}.`);
   if (atFirst.length + asked.length > 0) lines.push(ASKING);
   return lines.length > 0 ? lines : ['None. It’s only you and the cards.'];
-}
-
-/** "bets", "bets and plays", "counts, bets and plays". */
-export function listed(names: readonly string[]): string {
-  const last = names.at(-1) ?? '';
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${last}` : last;
 }
 
 /** What would be gone with the old game. */

@@ -1,0 +1,222 @@
+/* Somebody teaching, beside the cards. Sizes are in em, which grows and shrinks with the table. */
+
+.lesson {
+  padding: 0;
+}
+
+.lesson-words {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  gap: 0.5em;
+  max-height: 100%;
+  padding: 0.55em 0.75em 0.8em 0.55em;
+  border: 1.5px solid #6e5730;
+  border-radius: 0.9em;
+  background: rgb(18 11 7 / 0.93);
+  box-shadow: 0 0.3em 1.2em rgb(0 0 0 / 0.55);
+}
+
+.lesson-words header {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+}
+
+.teacher {
+  flex: none;
+  width: 4.2em;
+  height: 4.2em;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--rim), var(--haze) 70%);
+}
+
+.teacher svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lesson-words h1 {
+  /* The name of the game is in a corner on other pages. */
+  position: static;
+  width: auto;
+  margin: 0 0 0.2em;
+  color: #f2d48a;
+  font:
+    700 1.3em/1.05 'Besley',
+    Georgia,
+    serif;
+  letter-spacing: normal;
+  text-shadow: none;
+}
+
+.lesson-parts {
+  display: flex;
+  gap: 0.3em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-parts li {
+  padding: 0.1em 0.5em 0.15em;
+  border: 1px solid #6e5730;
+  border-radius: 0.5em;
+  color: #cbbf9f;
+  font-size: 0.86em;
+}
+
+.lesson-parts [aria-current] {
+  border-color: #f2d48a;
+  background: #f2d48a;
+  color: #231703;
+}
+
+.around .lesson-at {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The test has no parts, so there this is what says how far along it is. */
+.lesson-words h1:has(+ .lesson-at) + .lesson-at {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  color: #cbbf9f;
+  font-size: 1.05em;
+}
+
+.lesson-says p {
+  font-size: 1.42em;
+  line-height: 1.14;
+  text-wrap: pretty;
+}
+
+/* Never only a color: it has a sign, and the words say it too. */
+.lesson-says[data-sign='right'] p::before {
+  content: '✓ ' / '';
+  color: #9fd6a8;
+}
+
+.lesson-says[data-sign='wrong'] p::before {
+  content: '✕ ' / '';
+  color: #ffb27a;
+}
+
+.lesson-score {
+  display: grid;
+  gap: 0.15em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.1em;
+}
+
+.lesson-score li {
+  display: flex;
+  gap: 0.4em;
+}
+
+.lesson-score b {
+  margin-left: auto;
+}
+
+.lesson-score .enough::before {
+  content: '✓' / '';
+  color: #9fd6a8;
+}
+
+.lesson-score .short::before {
+  content: '✕' / '';
+  color: #ffb27a;
+}
+
+/* What there is to press */
+
+.around-phone .asks-next .key,
+.around-phone .asks-pick .key {
+  font-size: 1.5em;
+}
+
+.key-value {
+  font-size: 2em;
+}
+
+.around-desktop .moves .key-value {
+  font-size: 2.2em;
+}
+
+.key-card {
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.key-card[aria-disabled='true'] {
+  border-color: transparent;
+  background: none;
+}
+
+.key-card[aria-disabled='true'] .card-picture {
+  filter: brightness(0.45);
+}
+
+.card-picture {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.7));
+}
+
+.key-skip {
+  font-size: 1.05em;
+}
+
+/* Alone there, it would fill the place of two. */
+.lesson ~ .menu > :only-child {
+  flex: 0 0 50%;
+}
+
+.around .lesson-note {
+  top: auto;
+  bottom: 0.4em;
+  width: auto;
+}
+
+.around-desktop .lesson-words {
+  gap: 0.9em;
+  padding: 1em 1.3em 1.3em 1em;
+}
+
+.around-desktop .teacher {
+  width: 6.2em;
+  height: 6.2em;
+}
+
+.around-desktop .lesson-words h1 {
+  font-size: 1.75em;
+}
+
+.around-desktop .lesson-parts {
+  font-size: 1.2em;
+}
+
+.around-desktop .lesson-words h1:has(+ .lesson-at) + .lesson-at {
+  font-size: 1.35em;
+}
+
+.around-desktop .lesson-says p {
+  font-size: 1.85em;
+}
+
+.around-desktop .lesson-score {
+  font-size: 1.45em;
+}

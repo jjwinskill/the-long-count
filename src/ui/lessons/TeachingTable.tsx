@@ -1,0 +1,387 @@
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import type { Play } from '../../engine/events.ts';
+import type { AnyLevel } from '../../progress/levels.ts';
+import type { Area } from '../../table/geometry.ts';
+import type { Placement, TableScreen } from '../../table/table-screen.ts';
+import { signed } from '../../table/words.ts';
+import { HOTKEYS } from '../game/controls.tsx';
+import { Key } from '../game/Key.tsx';
+import { MuteKey } from '../game/MuteKey.tsx';
+import { PLAYS } from '../game/sitting.ts';
+import { Spot } from '../game/Spot.tsx';
+import { watchTaps } from '../game/taps.ts';
+import { TurnPhone, useUpright } from '../game/TurnPhone.tsx';
+import { useFocus } from '../game/use-focus.ts';
+import { PLAY_DETAILS, PLAY_NAMES } from '../game/wording.ts';
+import { toggleMute, usePlace } from '../sound.ts';
+import { Table } from '../Table.tsx';
+import { CardPicture } from './CardPicture.tsx';
+import { PARTS, type Part } from './script.ts';
+import { Teacher } from './Teacher.tsx';
+import { TRIED, type Teaching, type TeachingView } from './teaching.ts';
+import '../../story/fonts.css';
+import '../App.css';
+import '../game/Game.css';
+import './Teaching.css';
+
+const PART_NAMES: Readonly<Record<Part, string>> = { why: 'Why', show: 'How', try: 'Try it' };
+
+/** Beside the player's cards, where the empty seats are. Nobody else sits here during a lesson. */
+const WORDS: Readonly<Record<Placement['layout']['name'], Area>> = {
+  phone: { x: 14, y: 112, w: 304, h: 278 },
+  desktop: { x: 92, y: 250, w: 440, h: 400 },
+};
+
+/** What each card can count, in the order that's on the buttons, and the keys that say it. */
+const VALUES = [
+  { value: -1, hotkey: '−', keys: ['-', '−', '_'] },
+  { value: 0, hotkey: '0', keys: ['0'] },
+  { value: 1, hotkey: '+', keys: ['+', '='] },
+] as const;
+
+/** A table that somebody learns at: the cards, what's said about them, and what there is to press. */
+export function TeachingTable({
+  level,
+  reduceMotion,
+  onOpen,
+  onSkip,
+}: {
+  level: AnyLevel;
+  reduceMotion: boolean | null;
+  /** The table is on the page. Whoever this returns runs the lesson. */
+  onOpen: (screen: TableScreen) => Teaching;
+  /** Null when it can't be skipped. */
+  onSkip: (() => void) | null;
+}) {
+  const [open, setOpen] = useState<{ screen: TableScreen; teaching: Teaching } | null>(null);
+  const upright = useUpright();
+  const view = useSyncExternalStore(
+    open?.teaching.subscribe ?? never,
+    () => open?.teaching.view ?? null,
+  );
+  useEffect(() => watchTaps(), []);
+  usePlace(level.place);
+  return (
+    <main className="app">
+      <div className={`game ${reduceMotion ? 'game-still' : ''}`} inert={upright}>
+        <Table
+          rules={level.rules}
+          // Fast, because the words are read while the cards are dealt.
+          pace="full"
+          money={level.money}
+          reduceMotion={reduceMotion}
+          cardValues={view?.cardValues ?? false}
+          paused={upright}
+          onOpen={(screen) => setOpen({ screen, teaching: onOpen(screen) })}
+          onTap={() => open?.teaching.hurry()}
+        >
+          {open && view && <Around {...open} view={view} paused={upright} onSkip={onSkip} />}
+        </Table>
+      </div>
+      {upright && <TurnPhone />}
+    </main>
+  );
+}
+
+const never = () => () => {};
+
+function Around({
+  screen,
+  teaching,
+  view,
+  paused,
+  onSkip,
+}: {
+  screen: TableScreen;
+  teaching: Teaching;
+  view: TeachingView;
+  paused: boolean;
+  onSkip: (() => void) | null;
+}) {
+  const [placement, setPlacement] = useState<Placement>(screen.placement);
+  const [note, setNote] = useState<string | null>(null);
+  const group = useRef<HTMLDivElement>(null);
+  useEffect(() => screen.onPlaced(setPlacement), [screen]);
+  const { layout, scale } = placement;
+  const phone = layout.name === 'phone';
+  const { who, title, part, at, of, words, sign, ready, score, keys } = view;
+  useFocus(group, keys.type === 'next' ? 'gold' : 'all', paused);
+  useKeys(teaching, view, paused, onSkip);
+
+  const [corner, column] = layout.keptFree.plays as [Area, Area | undefined];
+  const [menu] = layout.keptFree.menu;
+  const pressing = { teaching, view, tell: setNote, letters: !phone };
+  return (
+    <div className={`around around-${layout.name}`} style={{ fontSize: 16 * scale }}>
+      <Spot placement={placement} area={WORDS[layout.name]} look="lesson">
+        <section className="lesson-words" aria-labelledby="lesson-title">
+          <header>
+            <Teacher who={who} waits={!ready} />
+            <div>
+              <h1 id="lesson-title">{title}</h1>
+              {part && (
+                <ol className="lesson-parts" aria-label="Parts of this lesson">
+                  {PARTS.map((one) => (
+                    <li key={one} aria-current={one === part ? 'step' : undefined}>
+                      {PART_NAMES[one]}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {of > 0 && !score && (
+                <p className="lesson-at">
+                  {at + 1} of {of}
+                </p>
+              )}
+            </div>
+          </header>
+          {/* A new one each time, so that it's always read out. */}
+          <div role="status" className="lesson-says" data-sign={sign ?? undefined}>
+            <p key={`${at} ${words}`}>{words}</p>
+          </div>
+          {score && (
+            <ul className="lesson-score" aria-label="How each part went">
+              {score.map(({ name, right, of }) => (
+                <li key={name} className={right === of ? 'enough' : 'short'}>
+                  <span>{name}</span> <b>{`${right} of ${of}`}</b>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </Spot>
+      {phone ? (
+        <PhoneKeys
+          {...pressing}
+          placement={placement}
+          corner={corner}
+          column={column!}
+          group={group}
+        />
+      ) : (
+        <Spot placement={placement} area={corner} look="bar">
+          <p className="note">{note}</p>
+          <div role="group" aria-label="Your move" tabIndex={-1} ref={group} className="moves row">
+            <Keys {...pressing} plays={['hit', 'stand', 'double', 'split']} />
+          </div>
+        </Spot>
+      )}
+      <Spot placement={placement} area={menu!} look="column menu">
+        <MuteKey keys={!phone} tell={setNote} />
+        {onSkip && (
+          <Key
+            name="Skip this lesson"
+            detail="You’ve seen it before."
+            look="key-skip"
+            hotkey={phone ? undefined : 'Esc'}
+            tell={setNote}
+            onPress={onSkip}
+          >
+            Skip
+          </Key>
+        )}
+      </Spot>
+      {phone && note && note !== TRIED && <p className="news lesson-note">{note}</p>}
+    </div>
+  );
+}
+
+interface Pressing {
+  teaching: Teaching;
+  view: TeachingView;
+  tell: (text: string | null) => void;
+  /** The letters are only written on the buttons where there's a keyboard. */
+  letters: boolean;
+}
+
+/** Under the right thumb, with the same button in the same place as at any table. */
+function PhoneKeys({
+  placement,
+  corner,
+  column,
+  group,
+  ...pressing
+}: Pressing & {
+  placement: Placement;
+  corner: Area;
+  column: Area;
+  group: React.Ref<HTMLDivElement>;
+}) {
+  const { type } = pressing.view.keys;
+  const isPlay = type === 'play';
+  return (
+    <div role="group" aria-label="Your move" tabIndex={-1} ref={group} className="moves">
+      <Spot placement={placement} area={corner} look={`row ${isPlay ? 'big' : `asks-${type}`}`}>
+        <Keys {...pressing} plays={['stand', 'hit']} />
+      </Spot>
+      {isPlay && (
+        <Spot placement={placement} area={column} look="column">
+          <Keys {...pressing} plays={['split', 'double']} />
+        </Spot>
+      )}
+    </div>
+  );
+}
+
+function Keys({
+  teaching,
+  view,
+  tell,
+  letters,
+  plays,
+}: Pressing & { plays: readonly Play[] }): ReactNode {
+  const { keys, ready } = view;
+  /** While cards are on their way, nothing says why it can't be pressed. */
+  const off = (whyNot: string | null) => (ready ? whyNot : '');
+  switch (keys.type) {
+    case 'next':
+      return (
+        <Key
+          careful
+          look="key-gold key-next"
+          hotkey={letters ? '⏎' : undefined}
+          detail="On to what’s next."
+          whyNot={off(null)}
+          tell={tell}
+          onPress={() => teaching.next()}
+        >
+          {keys.name}
+        </Key>
+      );
+    case 'play':
+      return plays.map((play) => (
+        <Key
+          key={play}
+          careful
+          look={`key-${play}`}
+          hotkey={letters ? HOTKEYS[play] : undefined}
+          detail={PLAY_DETAILS[play]}
+          whyNot={off(keys.whyNot[play])}
+          tell={tell}
+          onPress={() => teaching.play(play)}
+        >
+          {PLAY_NAMES[play]}
+        </Key>
+      ));
+    case 'insurance':
+      return (
+        <>
+          <Key
+            careful
+            look="key-decline"
+            hotkey={letters ? HOTKEYS.decline : undefined}
+            detail="Play on without it."
+            whyNot={off(null)}
+            tell={tell}
+            onPress={() => teaching.insure(false)}
+          >
+            No insurance
+          </Key>
+          <Key
+            careful
+            look="key-insure"
+            hotkey={letters ? HOTKEYS.insure : undefined}
+            detail="Half your bet more. It pays 2 to 1 if the dealer has blackjack."
+            whyNot={off(keys.whyNot)}
+            tell={tell}
+            onPress={() => teaching.insure(true)}
+          >
+            Insure
+          </Key>
+        </>
+      );
+    case 'pick':
+      return keys.picks.map(({ name, card, whyNot }, index) => (
+        <Key
+          key={name}
+          careful
+          look={card ? 'key-card' : 'key-pick'}
+          name={card ? name : undefined}
+          hotkey={letters ? String(index + 1) : undefined}
+          detail={card ? `${name}.` : ''}
+          whyNot={off(whyNot)}
+          tell={tell}
+          onPress={() => teaching.pick(index)}
+        >
+          {card ? <CardPicture rank={card} /> : name}
+        </Key>
+      ));
+    case 'value':
+      return VALUES.map(({ value, hotkey }) => (
+        <Key
+          key={value}
+          careful
+          look="key-value"
+          hotkey={letters ? hotkey : undefined}
+          detail={`It counts ${signed(value)}.`}
+          whyNot={off(keys.tried.includes(value) ? TRIED : null)}
+          tell={tell}
+          onPress={() => teaching.call(value)}
+        >
+          {signed(value)}
+        </Key>
+      ));
+  }
+}
+
+/** The keys that do the same as the buttons, whatever has the focus. */
+function useKeys(
+  teaching: Teaching,
+  view: TeachingView,
+  paused: boolean,
+  onSkip: (() => void) | null,
+) {
+  const press = useEffectEvent((event: KeyboardEvent) => {
+    const { key, target } = event;
+    const enter = key === 'Enter' || key === ' ';
+    if (event.repeat) {
+      // Holding a key down must never go past something that hasn't been read.
+      if (enter) event.preventDefault();
+      return;
+    }
+    if (paused || event.ctrlKey || event.metaKey || event.altKey) return;
+    const letter = key.toUpperCase();
+    if (letter === HOTKEYS.mute) {
+      toggleMute();
+      return;
+    }
+    if (key === 'Escape') {
+      onSkip?.();
+      return;
+    }
+    const { keys } = view;
+    switch (keys.type) {
+      case 'next':
+        // A button that has the focus gets this itself.
+        if (enter && !(target as Element).closest('button')) teaching.next();
+        break;
+      case 'play':
+        for (const play of PLAYS) if (letter === HOTKEYS[play]) teaching.play(play);
+        break;
+      case 'insurance':
+        if (letter === HOTKEYS.insure) teaching.insure(true);
+        if (letter === HOTKEYS.decline) teaching.insure(false);
+        break;
+      case 'pick':
+        if (/^[1-9]$/.test(key)) teaching.pick(Number(key) - 1);
+        break;
+      case 'value': {
+        const said = VALUES.find(({ keys }) => (keys as readonly string[]).includes(key));
+        if (said) teaching.call(said.value);
+        break;
+      }
+    }
+  });
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => press(event);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
+}

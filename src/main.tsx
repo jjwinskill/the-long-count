@@ -17,14 +17,17 @@ const StorySound = lazy(() =>
 
 const show = (screen: ReactNode) => page.render(<StrictMode>{screen}</StrictMode>);
 
-// The game with its levels, the scenes by themselves, the table to try things at and the list of
-// sounds are fetched separately, each only when its address is asked for. The plain address is the
+// The game with its levels, the scenes and lessons by themselves, the table to try things at and the
+// list of sounds are fetched separately, each only when its address is asked for. The plain address is the
 // game, and its title is on the screen long before anything of the table is fetched.
 try {
   const asked = new URLSearchParams(location.search);
   if (asked.has('scene')) {
     const { StoryPage } = await import('./story/StoryPage.tsx');
     show(<Story Page={StoryPage} />);
+  } else if (asked.has('lesson')) {
+    const { TryLesson } = await import('./ui/lessons/TryLesson.tsx');
+    show(<TryLesson search={location.search} />);
   } else if (asked.has('sounds')) {
     const { SoundsPage } = await import('./ui/SoundsPage.tsx');
     show(<SoundsPage />);

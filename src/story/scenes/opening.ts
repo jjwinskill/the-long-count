@@ -1,6 +1,6 @@
 import type { SceneScript } from '../script.ts';
 
-/** Before level 1. A draft: session 10 has the last word. */
+/** Before level 1. The first two minutes of the game, so it sets the tone for the rest. */
 export default {
   title: 'Earl’s kitchen, March 1964',
   panels: [
@@ -18,8 +18,7 @@ export default {
       place: 'kitchen',
       people: [{ who: 'earl', pose: 'deal', at: 48, facing: 'right' }],
       steps: [
-        { who: 'earl', say: 'You’re late.' },
-        { who: 'earl', say: 'Sit. Mind the chair, it bites.' },
+        { who: 'earl', say: 'You’re late. Sit. Mind the chair, it bites.' },
         { who: 'earl', say: '{name}. That’s what you’re going with?' },
         {
           replies: [
@@ -78,6 +77,7 @@ export default {
           who: 'earl',
           say: 'There’s a way to beat that game, {name}. No tricks. Just arithmetic.',
         },
+        { who: 'earl', say: 'Every door in Nevada knows my face. Nobody’s ever seen yours.' },
         { who: 'earl', say: 'It’s slow, it’s dull, and it works. You any good at slow and dull?' },
         {
           replies: [

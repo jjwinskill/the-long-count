@@ -16,6 +16,7 @@ import {
   levelOf,
   note,
   purseOf,
+  skipLevel,
   stakeAt,
   startLevelOver,
   type Left,
@@ -100,6 +101,11 @@ export class Playthrough {
   /** The player wants to go on from this step. */
   goOn(): void {
     this.#change(goOn);
+  }
+
+  /** The player knows what this level teaches, and goes on to the next one. */
+  skipLevel(): void {
+    this.#change(skipLevel);
   }
 
   /** Where the player is in what this step shows, so that they can carry on from there. */
