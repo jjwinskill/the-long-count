@@ -19,6 +19,7 @@ export function Teacher({ who, waits }: { who: PersonId; waits: boolean }) {
   return (
     <div
       className="teacher"
+      data-who={who}
       style={{ '--haze': haze, '--rim': light.rim } as CSSProperties}
       aria-hidden="true"
     >

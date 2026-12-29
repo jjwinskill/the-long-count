@@ -163,6 +163,7 @@ async function answerAll(page: Page, answers: readonly Answer[]): Promise<void> 
   await give(page, 'Test me');
   for (const [at, answer] of answers.entries()) {
     await expect(words(page)).toHaveText(HANDS[at]!.say);
+    await expect(page.locator('.lesson-at')).toHaveText(`${at + 1} of 12`);
     const names = { ...PLAY_NAMES, insure: 'Insure', 'no insurance': 'No insurance' };
     await give(page, names[answer]);
   }
@@ -188,6 +189,12 @@ test('passing the test goes to level 2, and failing it says what to work on', as
     'Insurance 1 of 1',
   ]);
   await screenshot(page, info, 'skip-test-failed');
+  const signs = await page
+    .locator('.lesson-score li')
+    .evaluateAll((all) =>
+      all.map((one) => /[✓✕]/.exec(getComputedStyle(one, '::before').content)?.[0]),
+    );
+  expect(signs).toEqual(['✓', '✕', '✕', '✓', '✓']);
   // It fits on every phone, with all of its lines.
   for (const size of isPhone(page) ? [...PHONES].reverse() : DESKTOPS.toReversed()) {
     await page.setViewportSize(size);
@@ -338,6 +345,139 @@ test('in every step of every lesson the words fit, and nothing is on top of the 
   }
 });
 
+test('every button says what it does, or why it can’t be pressed, and nothing before the cards are there', async ({
+  page,
+}) => {
+  const phone = isPhone(page);
+  // At its real speed, to see it before the cards have landed.
+  await open(page, '?lesson=hit-or-stand&again', 1);
+  await expect(page.locator('.game')).toHaveAttribute('data-pace', 'full');
+  for (const name of ['Hit', 'Stand', 'Double', 'Split']) {
+    await expect(button(page, name)).toHaveAttribute('aria-disabled', 'true');
+  }
+  const waiting = await page.locator('.teacher').innerHTML();
+  // Somebody who can't wait taps the table, and everything's there.
+  const { x, y } = isPhone(page) ? { x: 560, y: 180 } : { x: 960, y: 420 };
+  await page.locator('canvas').first().click({ position: { x, y } });
+  await expect(ready(page)).toHaveCount(3, { timeout: 1_500 });
+  await expect(page.locator('.teacher')).toHaveAttribute('data-who', 'earl');
+  // He leans back with his coffee, and sits up once it's the player's turn.
+  expect(await page.locator('.teacher').innerHTML()).not.toBe(waiting);
+
+  // The bet is two matchsticks, and nobody says dollars.
+  await expect(cards(page).filter({ hasText: /^Seat 3/ })).toHaveText(/; bet 2$/);
+  await expect(page.getByRole('status')).toHaveText(
+    'You’ve got 16, and I’ve got a 6. What do you do?',
+  );
+  for (const [name, says] of [
+    ['Hit', 'Take one more card.'],
+    ['Stand', 'Take no more cards.'],
+    ['Double', 'Double your bet for exactly one more card.'],
+    ['Split', 'Only a pair can be split.'],
+    ['Skip this lesson', 'You’ve seen it before.'],
+    ['Mute the sound', phone ? 'Mute the sound.' : 'Mute the sound (Q).'],
+  ] as const) {
+    await expect(button(page, name)).toHaveAccessibleDescription(says);
+  }
+  // In the same places as at any table.
+  const at = async (name: string) => (await button(page, name).boundingBox())!;
+  const [hit, stand, double, split] = [
+    await at('Hit'),
+    await at('Stand'),
+    await at('Double'),
+    await at('Split'),
+  ];
+  if (phone) {
+    expect([stand.x < hit.x, split.y < double.y, double.y < hit.y]).toEqual([true, true, true]);
+    // Holding one down explains it, and doesn't play it.
+    await button(page, 'Double').dispatchEvent('pointerdown', { pointerType: 'touch' });
+    await expect(page.locator('.lesson-note')).toHaveText(
+      'Double your bet for exactly one more card.',
+    );
+    await button(page, 'Double').dispatchEvent('pointerup', { pointerType: 'touch' });
+    await expect(page.locator('.lesson-note')).toHaveCount(0);
+  } else {
+    expect([hit.x < stand.x, stand.x < double.x, double.x < split.x]).toEqual([true, true, true]);
+    await expect(button(page, 'Skip this lesson').locator('kbd')).toHaveText('Esc');
+    await button(page, 'Double').hover();
+    await expect(page.locator('.bar .note')).toHaveText(
+      'Double your bet for exactly one more card.',
+    );
+  }
+  await give(page, 'Hit');
+  await expect(button(page, 'Hit')).toHaveAccessibleDescription('You tried that one.');
+  await give(page, 'Stand');
+  // The way on is there at once, but not before the hand is over.
+  await expect(button(page, 'Next')).toHaveAttribute('aria-disabled', 'true');
+  await expect(button(page, 'Next')).toHaveAttribute('aria-disabled', 'false');
+  await expect(button(page, 'Next')).toHaveAccessibleDescription('On to what’s next.');
+});
+
+test('answers that have been tried are off, and each has its own card or number', async ({
+  page,
+}) => {
+  const off = (name: string) => expect(button(page, name)).toHaveAttribute('aria-disabled', 'true');
+  await open(page, '?lesson=low-cards');
+  await expect(ready(page)).toHaveCount(2);
+  // Two cards that can be told apart, each with something on it.
+  const pictures = await page
+    .locator('.card-picture')
+    .evaluateAll((all) => all.map((one) => (one as HTMLCanvasElement).toDataURL()));
+  expect(new Set(pictures).size).toBe(2);
+  const blank = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [240, 336];
+    return canvas.toDataURL();
+  });
+  expect(pictures).not.toContain(blank);
+  await give(page, 'A king');
+  await expect(words(page)).toHaveText('Bust, and you win. Now try the other one.');
+  await off('A king');
+
+  await page.goto('?lesson=insurance');
+  await give(page, 'Insure');
+  await off('Insure');
+  await expect(words(page)).toHaveAttribute('data-sign', 'wrong');
+
+  await page.goto('?lesson=card-values');
+  await give(page, 'Down 1');
+  await off('Down 1');
+  const counted = cards(page).filter({ hasText: /\([+−]1\)/ });
+  await expect(counted).toHaveCount(0);
+  await give(page, 'Up 1');
+  await give(page, 'Next');
+  await expect(counted).not.toHaveCount(0);
+
+  await page.goto('?lesson=card-values&at=4');
+  for (const wrong of ['−1', '0']) {
+    await give(page, wrong);
+    await off(wrong);
+  }
+  await expect(ready(page)).toHaveText(/^\+1/);
+  // Two ways to type a plus.
+  if (!isPhone(page)) {
+    await page.keyboard.press('=');
+    await expect(cards(page).filter({ hasText: /^Dealer/ })).toHaveCount(1);
+  }
+});
+
+test('with reduce motion on, no card flies across a lesson’s table', async ({ page }) => {
+  // On the way from the deck to the player's cards.
+  const middle = isPhone(page) ? { x: 500, y: 128 } : { x: 862, y: 282 };
+  const clip = { x: middle.x - 14, y: middle.y - 14, width: 28, height: 28 };
+  const looks = async (motion: string) => {
+    await page.goto(`?lesson=hit-or-stand&motion=${motion}`);
+    await expect(words(page)).toBeVisible();
+    const seen = new Set<string>();
+    while ((await ready(page).count()) === 0) {
+      seen.add((await page.screenshot({ clip })).toString('base64'));
+    }
+    return seen.size;
+  };
+  expect(await looks('reduced')).toBe(1);
+  expect(await looks('full')).toBeGreaterThan(1);
+});
+
 test('a wrong answer says why, costs nothing, and the right one is still there', async ({
   page,
 }, info) => {
@@ -398,6 +538,23 @@ test('a lesson holds still while the phone is upright, and goes on from there', 
   await expect(cards(page).filter({ hasText: /^Dealer/ })).toHaveCount(0);
   await button(page, '+1').click();
   await expect(cards(page).filter({ hasText: /^Dealer/ })).toHaveCount(1);
+});
+
+test('cards on their way to a lesson wait while the phone is upright', async ({ page }) => {
+  // At its real speed, to turn the phone while the cards are dealt.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await open(page, '?lesson=hit-or-stand', 1);
+  await expect(cards(page).filter({ hasText: /^Seat 3/ })).toHaveCount(1);
+  await expect(ready(page)).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByText('Turn your phone sideways')).toBeVisible();
+  const far = await cards(page).allTextContents();
+  // Longer than it takes to deal them all.
+  await page.waitForTimeout(2_500);
+  expect(await cards(page).allTextContents()).toEqual(far);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(ready(page)).toHaveCount(3);
+  expect(await cards(page).allTextContents()).not.toEqual(far);
 });
 
 test('with reduce motion on, and with the sound off, a lesson is the same lesson', async ({

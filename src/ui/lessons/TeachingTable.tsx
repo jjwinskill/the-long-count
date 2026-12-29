@@ -32,6 +32,9 @@ import '../App.css';
 import '../game/Game.css';
 import './Teaching.css';
 
+/** Fast, because the words are read while the cards are dealt. */
+const PACE = 'full';
+
 const PART_NAMES: Readonly<Record<Part, string>> = { why: 'Why', show: 'How', try: 'Try it' };
 
 /** Beside the player's cards, where the empty seats are. Nobody else sits here during a lesson. */
@@ -71,11 +74,10 @@ export function TeachingTable({
   usePlace(level.place);
   return (
     <main className="app">
-      <div className={`game ${reduceMotion ? 'game-still' : ''}`} inert={upright}>
+      <div className={`game ${reduceMotion ? 'game-still' : ''}`} data-pace={PACE} inert={upright}>
         <Table
           rules={level.rules}
-          // Fast, because the words are read while the cards are dealt.
-          pace="full"
+          pace={PACE}
           money={level.money}
           reduceMotion={reduceMotion}
           cardValues={view?.cardValues ?? false}
