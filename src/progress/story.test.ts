@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { dollars } from '../engine/money.ts';
 import { seededRandom } from '../engine/shuffle.ts';
-import { heatAt } from '../heat/heat.ts';
 import type { Aid } from './aids.ts';
 import { findLevel, LAST_NIGHT, LEVELS, type Level } from './levels.ts';
 import { newReportCard, type ReportCard } from './report-card.ts';
@@ -22,7 +21,7 @@ import {
   wonAt,
   type Story,
 } from './story.ts';
-import { cardWith, check, withSkills, type Tried } from './testing/notes.ts';
+import { cardWith, check, heatAt, withSkills, type Tried } from './testing/notes.ts';
 
 const SAM = { name: 'Sam', seed: 1964 };
 

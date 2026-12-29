@@ -11,6 +11,9 @@ import { addNote, newReportCard, type ReportCard } from '../report-card.ts';
  * grades, so that a test never has to say what's right.
  */
 
+// Through here, because a test that imports it itself makes the proof break all of it again.
+export { heatAt } from '../../heat/heat.ts';
+
 /** A whole deck is left, and with that the running count and the true count are the same. */
 const ONE_DECK = 52;
 

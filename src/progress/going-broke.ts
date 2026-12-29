@@ -6,7 +6,7 @@ import type { ReportCard } from './report-card.ts';
 
 /** The most money that's worked with, in halves of the smallest bet. Beyond it, more changes nothing. */
 const MOST = 8_000;
-/** Luck hardly ever gets anybody further ahead than this many usual swings. */
+/** Luck hardly ever gets anybody further ahead than this many usual swings, and then it's enough. */
 const FAR_AHEAD = 4;
 
 /**
@@ -29,8 +29,8 @@ export function chanceOfGoingBroke(
   const { hands } = level.length;
   const start = Math.floor((2 * cash) / level.smallestBet);
   if (start < SMALLEST) return 1;
-  const biggest = Math.max(...staked.map(({ bet }) => bet));
-  const top = Math.min(MOST, Math.ceil(start + 2 * biggest * FAR_AHEAD * Math.sqrt(hands)));
+  const usualBet = Math.sqrt(staked.reduce((sum, { bet }) => sum + bet * bet, 0) / staked.length);
+  const top = Math.min(MOST, Math.ceil(start + 2 * usualBet * FAR_AHEAD * Math.sqrt(hands)));
 
   // The chance of each amount at each count. A visit begins with a fresh shoe, so with a count of 0.
   let now = edges.map(() => new Float64Array(top + 1));

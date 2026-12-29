@@ -27,11 +27,17 @@ It's for anyone who knows how to play blackjack. No knowledge of counting or bas
 
 Full speed is a card about every 0.6 seconds during the deal (start).
 
-**Length:** 15 to 20 minutes per level, about 40 hands early and 60 later (start). A level ends at a shuffle once enough has been graded: at least 10 count checks, 40 plays and, where bets are graded, 30 bets.
+**Length:** 15 to 20 minutes per level, about 40 hands early and 60 later (start). A level ends at a shuffle once enough has been graded: at least 10 count checks, 40 plays and, where bets are graded, 30 bets. From level 5 it also goes on until each of its skill lines has come up. That's rarely a wait before level 8. In levels 8 and 9, one try in 10 takes about 100 hands, and one in 20 about 120.
+
+**Another table in the middle of a level:** walking away or being thrown out doesn't end it. The hands, the grades and the cash come along, and so does what the pit boss knows. The count is asked for first, as before a shuffle. If enough has been graded by then, that's the end of the level.
 
 ## Aids
 
 Each aid goes from **always** shown, to shown on **request** at a cost to the grade, to **gone**. Failing a level brings back the aid tied to the failed grade for the retry.
+
+- **Asking costs as much as a wrong answer**, in the grade the aid helps with: counts for the first three, bets, or plays.
+- **"Always, then request"** means always for the first 20 hands of a try.
+- **An aid that comes back** is there like that too: always for 20 hands, then on request, until the level is passed. A failed count brings back the running count, a failed true count line the true count, bets or raising the bet advice, and plays of either kind the play advice.
 
 | Level | Card values | Running count | True count | Bet advice | Play advice |
 |---|---|---|---|---|---|
@@ -68,7 +74,18 @@ This table is a draft built from the agreed three-step rule.
 - **A right count** is exact for the running count. A true count within 1 is right through level 7, and exact by the game's rounding after that (draft).
 - **A right bet** at a bad count is the smallest bet. At a good count it's at least twice the smallest bet, with no upper limit. In level 5, a good count is a running count of +1 or more. From level 6, it's a true count of +2 or more.
 - **A right play** follows the chart. From level 8 it follows the five count-based plays where they apply. Where a town's rules or the number of decks change the best play, either answer is right.
-- **The report card** shows the three grades, the hands that went wrong, and the chance of going broke betting that way.
+- **Insurance** is graded as a play.
+- **The report card** shows the three grades, the skill lines, the hands that went wrong, and the chance of going broke betting that way: with the money the player sat down with, over the least number of hands the level has.
+
+**Skill lines** come on top of the three grades, so that nobody passes without what the level teaches:
+
+| From level | Skill line | What counts |
+|---|---|---|
+| 5 | Raising the bet at a good count | Bets where only a raise was right |
+| 6 | The true count | Count checks that ask for it, which is only where dividing matters |
+| 8 | Plays only the count gets right | Count-based plays and insurance where the chart is wrong |
+
+At least one has to have come up, and at least half of them have to be right. One the player asked for help with counts as not right. While an aid is there that goes away later in the level, its answers don't count either way. By the three grades alone, a player who never divides passes level 6 more than half the time. With these it's never, in 20,000 tries. The finale has none.
 
 ## The math the lessons teach
 
@@ -153,8 +170,10 @@ Every lesson follows **why, show, try**, for people with very short attention sp
 - **At the table**, wins and losses are real and stay with the player.
 - **After a pass**, a montage covers weeks of play, and the grades set what it pays. A bare pass, with every grade exactly on its line, earns the step from this level's minimum cash to the next one's. Top grades, all at 100%, earn twice that. In between, it goes by how far each grade is from its pass mark to 100%, averaged over the grades that count at that level.
 - **A pass always reaches the next minimum.** If a bad night at the table leaves the player short of it, the montage makes up the difference.
-- **Going broke** brings a short scene and a small stake from Earl, added to what the player owes him. The player settles up with Earl at the end.
-- **Restarting** a level gives the player its minimum cash.
+- **The player starts with $200 of their own**, which stays in their pocket until level 3.
+- **Going broke** means having less than the smallest bet. It brings a short scene and a small stake from Earl, 40 smallest bets, added to what the player owes him. The level goes on from there. The player settles up with Earl at the end.
+- **Restarting** a level, or trying again after failing it, gives the player its minimum cash. Whatever they were short of is a loan from Earl too, so starting again never undoes a loss. Whoever has more keeps it.
+- **Matchsticks** aren't money. Everyone sits down with 200, a blackjack pays three on two, and a box that runs out is filled up for nothing.
 - **The Finale** opens with a montage that takes the player from $200,000 to $750,000. Everyone sits down with exactly $750,000, and anything they had above $200,000 is added to what they leave with. The last night is played live for the final $250,000. It can be retried freely, and needs the money and passing grades. It ends as soon as the money's there, and is graded on whatever was played, with no minimum (draft).
 - **How to bet on the last night** (draft): Earl tells the player not to stop at 8. At a true count of +5 or higher, bet 16 times the smallest bet. It's advice in a scene, not an aid, and any right bet still counts as right.
 
@@ -261,7 +280,7 @@ These are two layouts over one table. Neither is a resized copy of the other. Ho
 
 ## Always true
 
-- English only. No ads, tracking, accounts, server or real money. Progress saves in the browser.
+- English only. No ads, tracking, accounts, server or real money. Progress saves in the browser, after everything that happens, and the player's name never leaves it.
 - Color is never the only signal, and there's a reduce-motion setting.
 - Works with a keyboard alone on desktop.
 - The About page says what the game is, and where to get help with gambling.

@@ -1,164 +1,147 @@
 import { describe, expect, test } from 'vitest';
-import { dollars } from '../engine/money.ts';
-import { COUNT_FACTS } from './count-facts.ts';
+import { COUNT_FACTS, type CountFacts } from './count-facts.ts';
 import { chanceOfGoingBroke } from './going-broke.ts';
 import { findLevel, LAST_NIGHT, MONEY_LEVELS } from './levels.ts';
 
-/** The chance at a level with its minimum cash, in percent, for these bets at these counts. */
-function chance(number: number, bets: [count: number, bet: number][], cash?: number): number {
-  const level = findLevel(number);
+/** Bets in smallest bets, each made once at this count. */
+type Bets = [count: number, bet: number][];
+
+const [hotSprings, reno] = COUNT_FACTS as [CountFacts, CountFacts, CountFacts];
+
+/** A very short level at one of the game's tables, and somebody with this many smallest bets. */
+function chance({ rules }: CountFacts, hands: number, has: number, bets: Bets): number {
+  const level = { rules, smallestBet: 100, length: { ...findLevel(6).length, hands } };
   const staked = bets.map(([count, bet]) => ({ count, bet }));
-  const has = cash === undefined ? level.minimumCash : dollars(cash);
-  return 100 * chanceOfGoingBroke(level, staked, has);
+  return chanceOfGoingBroke(level, staked, 100 * has);
 }
 
-/** How often it happened to the simulator's players, from docs/research/simulation-results.md. */
-const PLAYED_OUT: [level: number, bets: [number, number][], percent: number][] = [
-  [3, [[0, 4]], 16.5],
-  [3, [[0, 8]], 49.4],
-  [3, [[0, 16]], 73.8],
-  [4, [[0, 8]], 8.1],
-  [6, [[0, 8]], 25.6],
-  [6, [[0, 16]], 57.7],
-  [
-    6,
-    [
-      [1, 1],
-      [2, 20],
-    ],
-    27.9,
-  ],
-  [
-    6,
-    [
-      [1, 1],
-      [2, 60],
-    ],
-    69.7,
-  ],
-  [
-    6,
-    [
-      [1, 1],
-      [2, 2],
-      [3, 4],
-      [4, 8],
-    ],
-    0.2,
-  ],
-  [
-    7,
-    [
-      [1, 1],
-      [2, 60],
-    ],
-    35.8,
-  ],
-  [
-    9,
-    [
-      [1, 1],
-      [2, 60],
-    ],
-    6.7,
-  ],
-];
+/**
+ * The same by going through everything that can happen, one hand after another. It takes far too
+ * long for a real level, but there's nothing clever in it that could be wrong. `bets` has one for
+ * each of the seven counts, in smallest bets.
+ */
+function goingThroughItAll(facts: CountFacts, hands: number, has: number, bets: number[]): number {
+  const sum = (numbers: readonly number[]) => numbers.reduce((one, other) => one + other, 0);
+  const all = sum(facts.results.map(([, share]) => share));
+  const usual = sum(facts.results.map(([halves, share]) => (halves / 2) * (share / all)));
+  const from = (left: number, now: number, count: number): number => {
+    // In halves of the smallest bet, so two of them are the least that anybody can bet.
+    if (now < 2) return 1;
+    if (left === 0) return 0;
+    const more = (facts.edges[count]! / 100 - usual) / 2;
+    const bet = Math.min(now, 2 * bets[count]!);
+    return sum(
+      facts.results.map(([halves, share]) => {
+        const often = share / all + (halves === 2 ? more : halves === -2 ? -more : 0);
+        const after = Math.round(now + (bet * halves) / 2);
+        if (after < 2) return often;
+        const next = facts.next[count]!;
+        // Without a hand to come, it doesn't matter what the count is.
+        if (left === 1) return 0;
+        return often * sum(next.map((goes, to) => (goes / sum(next)) * from(left - 1, after, to)));
+      }),
+    );
+  };
+  // A visit begins with a fresh shoe.
+  return from(hands, 2 * has, 0);
+}
 
 describe('the chance of going broke', () => {
-  test('is within two points of what happens when it’s all played out', () => {
-    const off = PLAYED_OUT.map(([level, bets, percent]) => chance(level, bets) - percent);
-    expect(Math.max(...off.map(Math.abs))).toBeLessThan(2);
+  test('is the same as going through everything that can happen', () => {
+    const seven = (bets: number[]): Bets => bets.map((bet, count) => [count, bet]);
+    const cases: [CountFacts, number, number, number[]][] = [
+      [hotSprings, 1, 1, [1, 1, 1, 1, 1, 1, 1]],
+      [reno, 1, 2, [1, 1, 1, 1, 1, 1, 1]],
+      [hotSprings, 3, 3, [1, 2, 3, 4, 4, 4, 4]],
+      [reno, 3, 6, [1, 1, 2, 4, 8, 8, 8]],
+      [reno, 3, 5, [3, 1, 2, 2.5, 1, 1, 4]],
+      // More than they have, on every hand.
+      [hotSprings, 3, 4, [10, 10, 10, 10, 10, 10, 10]],
+    ];
+    const off = cases.map(
+      ([facts, hands, has, bets]) =>
+        chance(facts, hands, has, seven(bets)) - goingThroughItAll(facts, hands, has, bets),
+    );
+    expect(Math.max(...off.map(Math.abs))).toBeLessThan(1e-9);
+    const all = cases.map(([facts, hands, has, bets]) => chance(facts, hands, has, seven(bets)));
+    expect(Math.min(...all)).toBeGreaterThan(0.02);
+    expect(Math.max(...all)).toBeLessThan(0.9);
   });
 
-  test('is next to nothing at any level for somebody who bets as they’re taught', () => {
-    const asTaught = MONEY_LEVELS.map(({ level }) => {
-      if (level < 5) return chance(level, [[0, 1]]);
-      const running: [number, number][] = [
-        [0, 1],
-        [1, 2],
-        [2, 3],
-        [3, 4],
-      ];
-      const byTrueCount: [number, number][] = [
-        [1, 1],
-        [2, 2],
-        [3, 4],
-        [4, 8],
-      ];
-      return chance(level, level === 5 ? running : byTrueCount);
-    });
-    expect(Math.max(...asTaught)).toBeLessThan(0.4);
-    expect(Math.min(...asTaught)).toBeGreaterThanOrEqual(0);
-  });
-
-  test('goes up with bigger bets, and down with more money', () => {
-    const bets = [2, 4, 8, 16].map((bet) => chance(3, [[0, bet]]));
-    expect(bets).toEqual(bets.toSorted((one, other) => one - other));
-    const money = [100, 200, 400, 800].map((cash) => chance(3, [[0, 8]], cash));
-    expect(money).toEqual(money.toSorted((one, other) => other - one));
-    expect(money[0]! - money[3]!).toBeGreaterThan(50);
+  test('goes up with bigger bets and more hands, and down with more money', () => {
+    const inOrder = (chances: number[]) =>
+      chances.every((one, index) => index === 0 || one > chances[index - 1]!);
+    expect(inOrder([1, 2, 3].map((bet) => chance(reno, 6, 6, [[0, bet]])))).toBe(true);
+    expect(inOrder([2, 5, 8].map((hands) => chance(reno, hands, 4, [[0, 2]])))).toBe(true);
+    expect(inOrder([9, 6, 3].map((has) => chance(reno, 6, has, [[0, 2]])))).toBe(true);
   });
 
   test('is certain for somebody who can’t make the smallest bet, and nothing before any bet', () => {
-    expect(chance(6, [[0, 1]], 24)).toBe(100);
-    // The last bet they have is lost about half the time, and they play on when it isn't.
-    expect(chance(6, [[0, 1]], 25)).toBeGreaterThan(50);
-    expect(chance(6, [[0, 1]], 25)).toBeLessThan(100);
-    expect(chance(6, [])).toBe(0);
-    // Everything they have, on every hand.
-    expect(chance(3, [[0, 1_000]])).toBeGreaterThan(99);
+    expect(chance(reno, 5, 0.99, [[0, 1]])).toBe(1);
+    expect(chance(reno, 5, 1, [[0, 1]])).toBeLessThan(1);
+    expect(chance(reno, 5, 1, [])).toBe(0);
   });
 
   test('goes by how often each count comes, and not by how often it came this time', () => {
     // The same bets at the same counts, once on a night of good counts and once on a poor one.
-    const good = chance(6, [[0, 1], ...Array<[number, number]>(30).fill([4, 20])]);
-    const poor = chance(6, [...Array<[number, number]>(30).fill([0, 1]), [4, 20]]);
-    expect(good).toBeCloseTo(poor, 8);
+    const good: Bets = [[0, 1], ...Array<[number, number]>(9).fill([4, 3])];
+    const poor: Bets = [...Array<[number, number]>(9).fill([0, 1]), [4, 3]];
+    expect(chance(reno, 5, 4, good)).toBeCloseTo(chance(reno, 5, 4, poor), 10);
     // Two different bets at one count each come as often as they did.
-    const half = chance(3, [
-      [0, 1],
-      [0, 8],
-    ]);
-    expect(half).toBeGreaterThan(
-      chance(3, [
+    const [never, seldom, often, always] = [
+      [[0, 1]],
+      [
         [0, 1],
         [0, 1],
         [0, 1],
-        [0, 8],
-      ]),
-    );
-    expect(half).toBeLessThan(chance(3, [[0, 8]]));
+        [0, 3],
+      ],
+      [
+        [0, 1],
+        [0, 3],
+      ],
+      [[0, 3]],
+    ].map((bets) => chance(reno, 5, 4, bets as Bets));
+    expect(seldom).toBeGreaterThan(never!);
+    expect(often).toBeGreaterThan(seldom!);
+    expect(always).toBeGreaterThan(often!);
   });
 
   test('takes the nearest count for one that never came', () => {
     // Nothing between 1 and 5: then 2 and 3 go by the bet at 1, and 4 by the one at 5.
-    const gaps = chance(6, [
-      [1, 1],
-      [5, 20],
-    ]);
-    const filled = chance(6, [
+    const filled: Bets = [
       [0, 1],
       [1, 1],
       [2, 1],
       [3, 1],
-      [4, 20],
-      [5, 20],
-      [6, 20],
-    ]);
-    expect(gaps).toBeCloseTo(filled, 8);
-    // The furthest counts are put together with everything beyond them.
+      [4, 3],
+      [5, 3],
+      [6, 3],
+    ];
     expect(
-      chance(6, [
+      chance(reno, 5, 4, [
+        [1, 1],
+        [5, 3],
+      ]),
+    ).toBeCloseTo(chance(reno, 5, 4, filled), 10);
+    // The furthest counts are put together with everything beyond them.
+    const ends: Bets = [
+      [0, 1],
+      [6, 3],
+    ];
+    expect(
+      chance(reno, 5, 4, [
         [-9, 1],
-        [15, 20],
+        [15, 3],
       ]),
-    ).toBeCloseTo(
-      chance(6, [
-        [0, 1],
-        [6, 20],
-      ]),
-      8,
-    );
+    ).toBeCloseTo(chance(reno, 5, 4, ends), 10);
+  });
+
+  test('is next to nothing for somebody with plenty, and never more than certain', () => {
+    expect(chance(reno, 10, 60, [[0, 1]])).toBeLessThan(1e-6);
+    const everything = chance(hotSprings, 40, 2, [[0, 50]]);
+    expect(everything).toBeGreaterThan(0.99);
+    expect(everything).toBeLessThanOrEqual(1);
   });
 
   test('is there for every town, and says so when it’s missing for one', () => {

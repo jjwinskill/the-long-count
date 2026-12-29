@@ -97,6 +97,10 @@ _Avoid_: campaign, career mode
 One stage of the Story, played at a table and passed on skill rather than money won.
 _Avoid_: chapter, mission, stage
 
+**Try**:
+One go at a level, from sitting down to its report card, however many tables that takes.
+_Avoid_: attempt, run, session
+
 **Lesson**:
 A short teaching between levels that introduces one new skill.
 _Avoid_: tutorial (reserved for a possible later "how to play blackjack" introduction)
@@ -161,8 +165,16 @@ Lorraine Voss, the second counter, who watches another table and signals its cou
 _Avoid_: spotter, teammate
 
 **Report card**:
-The three grades shown after a level, for count, bets and plays, with the chance of going broke.
+The three grades shown after a level, for count, bets and plays, with the skill lines and the chance of going broke.
 _Avoid_: score screen, results
+
+**Skill line**:
+A line on the report card for what only the level's own skill gets right: raising the bet, the true count, or the count-based plays. At least one has to have come up, and at least half of them have to be right.
+_Avoid_: bonus, objective, sub-grade
+
+**Saved game**:
+Everything about one game, kept in the player's own browser. It belongs to the tab that opened it last.
+_Avoid_: save file, profile, account
 
 **Bare pass**:
 A report card with every grade exactly on its pass mark. The least that passes.
