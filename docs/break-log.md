@@ -2395,6 +2395,11 @@ This one is new. The first test only compared a count below −9 with one just a
 - **Broke:** in `src/ui/levels/ReportCard.tsx`, said so whenever help had been asked for.
 - **Saw:** "Nothing at all." was there.
 
+### `e2e/levels.spec.ts` a report card has a sign in front of everything it judges, and not only a color
+
+- **Broke:** in `src/ui/levels/levels.css`, left the grades out of the rule for the check mark. That had happened by accident, and only somebody looking at the page noticed.
+- **Saw:** "nothing" in front of the count and the plays, where ✓ was expected.
+
 ### `e2e/levels.spec.ts` a report card says that the first hands don’t count, only where they came with help
 
 - **Broke:** in `src/ui/levels/ReportCard.tsx`, said it at all the other levels instead.

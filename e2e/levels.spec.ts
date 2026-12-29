@@ -106,6 +106,27 @@ test('a report card with help that was asked for never says that nothing went wr
   await expect(words(page)).not.toContainText('Nothing at all.');
 });
 
+test('a report card has a sign in front of everything it judges, and not only a color', async ({
+  page,
+}) => {
+  const robot = { neverRaises: true };
+  await openAt(
+    page,
+    playedTo(robot, 7, (one) => one.playTo('report card')),
+    '?story=7',
+  );
+  const signs = (places: string) =>
+    page
+      .locator(places)
+      .evaluateAll((all: Element[]) =>
+        all.map((one) => /[✓✕]/.exec(getComputedStyle(one, '::before').content)?.[0] ?? 'nothing'),
+      );
+  // Only the bets weren't good enough, and only raising them.
+  await expect(page.locator('.grades h2')).toHaveText(['Count', 'Bets', 'Plays']);
+  expect(await signs('.grades h2')).toEqual(['✓', '✕', '✓']);
+  expect(await signs('.skill-lines li')).toEqual(['✓', '✕', '✓', '✓']);
+});
+
 test('a report card says that the first hands don’t count, only where they came with help', async ({
   page,
 }) => {

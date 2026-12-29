@@ -179,10 +179,6 @@
 
 /* Never only a color: each has a sign, and the words say it too. */
 .enough h2::before,
-.fine-print {
-  color: var(--dim);
-}
-
 .skill-lines .enough::before {
   content: '✓ ' / '';
   color: #9fd6a8;
@@ -192,6 +188,10 @@
 .skill-lines .short::before {
   content: '✕ ' / '';
   color: #ffb27a;
+}
+
+.fine-print {
+  color: var(--dim);
 }
 
 .wrong {
