@@ -195,7 +195,8 @@ describe('the table’s sounds', () => {
       expect(sides).toEqual([1, 1, 0, -1, -1]);
       expect(seats.map((_, seat) => Math.sign(chip(seat).pan ?? 0))).toEqual(sides);
     }
-    // The ones at the ends are further to the side.
+    // The ones at the ends are further to the side, but never all the way.
+    expect(Math.abs(chip(0).pan!)).toBeLessThan(0.6);
     expect(chip(0).pan!).toBeGreaterThan(chip(1).pan!);
     expect(chip(4).pan!).toBeLessThan(chip(3).pan!);
     for (const seat of [0, 1, 3, 4]) expect(chip(seat).volume).toBeLessThan(chip(2).volume ?? 1);

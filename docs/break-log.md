@@ -1469,8 +1469,8 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 ### `src/ui/table-sounds.test.ts` the table’s sounds > each seat is heard from the side it’s on, and further away than the player’s own
 
-- **Broke:** two breaks, one at a time, in `src/ui/table-sounds.ts`. Swapped left and right. Then made every seat as loud as the player's own.
-- **Saw:** first the two seats on the right were heard from the left. Then "expected 1 to be less than 1".
+- **Broke:** three breaks, one at a time, in `src/ui/table-sounds.ts`. Swapped left and right. Then put every seat all the way to its side. Then made each as loud as the player's own.
+- **Saw:** first the two seats on the right were heard from the left. Then "expected 9.09 to be less than 0.6". Then "expected 1 to be less than 1".
 
 ### `src/ui/table-sounds.test.ts` sound gives nothing away > it’s the same for every card, whoever gets it
 
