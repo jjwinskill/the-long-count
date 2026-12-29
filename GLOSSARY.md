@@ -102,8 +102,16 @@ One go at a level, from sitting down to its report card, however many tables tha
 _Avoid_: attempt, run, session
 
 **Lesson**:
-A short teaching between levels that introduces one new skill.
+A short teaching before a level, with one idea in it: why, show, and try. A level can have several.
 _Avoid_: tutorial (reserved for a possible later "how to play blackjack" introduction)
+
+**Step**:
+One thing in a lesson: something that's said, and usually something to do.
+_Avoid_: slide, page, screen
+
+**Skip test**:
+Twelve hands before the first lesson. Whoever knows the chart goes straight to level 2, and anybody else to the lessons they need.
+_Avoid_: exam, quiz, placement test
 
 **Aid**:
 Help shown on the table that a player loses as they improve: card values, running count, true count, bet advice or play advice.

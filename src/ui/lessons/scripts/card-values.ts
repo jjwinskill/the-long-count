@@ -27,7 +27,7 @@ export default {
     {
       part: 'show',
       cardValues: true,
-      say: 'A 7, 8 or 9 is zero. We hardly miss them.',
+      say: 'A 7, 8 or 9 is zero. Losing one hardly matters.',
       source: 'what-each-cards-leaving-is-worth',
     },
     {

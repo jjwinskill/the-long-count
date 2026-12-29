@@ -4,6 +4,54 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 10: levels 1 and 2, 2026-12-29
+
+Every claim in a lesson points to [section 10 of counting-math.md](research/counting-math.md#10-what-the-lessons-say-and-where-its-from).
+
+**The test that skips level 1**
+
+| Call | Why |
+|---|---|
+| Twelve hands, one answer to each, and it takes about a minute. The player can say "Teach me" instead | A beginner shouldn't have to guess twelve times to get to the first lesson |
+| Ten right of twelve pass, if no more than one of the six about hitting and standing is wrong | Hitting and standing is most of the game. At first ten right was enough, and somebody who never hits a 12 to 16 got eleven. That's a common habit, and they'd have failed level 2 ninety-nine times in a hundred |
+| **How often it lets somebody through:** whoever guesses passes 1 time in 2,700. Somebody who only knows "hit below 17" gets six right, always. Whoever knows the chart and slips on 1 hand in 20 passes 96 times in 100, and on 1 in 10, 84 times | The last two are about as hard as level 2 is for the same people |
+| Every hand has the same answer in all the published charts, also in those for Europe, where the dealer takes the second card later | At first two hands didn't, and somebody who knew that chart well got nine |
+| Nothing is said about an answer until the end, and Earl's remarks are the same for a right and a wrong one | Otherwise it's a lesson, and a bad start for whoever gets the first one wrong |
+| Whoever fails gets only the lessons they need, going by what they got wrong. After failing the level, all of them | "We'll work on doubling" has to be followed by doubling |
+| It can be taken again by starting a new game. **Accepted** | It isn't an exam. Whoever does that only skips what they'd need |
+| A player who skipped level 1 and then fails level 2 on their plays gets the play advice back, and not the lessons of level 1. **Worth a look** | The report card names every wrong play. It should be rare, now that the test asks for more |
+
+**The lessons**
+
+| Call | Why |
+|---|---|
+| Five short ones for level 1 (hit or stand, doubling, aces, splitting, insurance) and two for level 2 (low and high, the count) | One idea at a time. Aces got one of their own, because "soft" was the first thing that readers stumbled over |
+| Under 45 seconds each, and 3 minutes for a level, for somebody who reads 200 words a minute | That's slow, on purpose. Two sentences at the most, and 14 words in each, are checked for every text |
+| They teach fewer rules than the chart has. Where charts disagree, or it depends on doubling after a split, the lesson says nothing | Somebody who does exactly what the lessons say, and nothing else, gets 98.8% of the plays right. The level asks for 90% |
+| 10 and 11 are one rule: double when the dealer shows less | The two ranges in the chart were the first thing that a reader forgot |
+| A wrong answer costs nothing, says why, and leaves the hand there to try again | It's a lesson |
+| One hand is played right and lost | "Do that a thousand times, and you're way ahead" is what the whole game is about, and no reader had seen that a right play can lose |
+| Insurance is "never", and "If that ever changes, I'll tell you" | Level 8 does |
+| Before another try at a level there are only the lessons, each with a button to skip it, and no scenes | Nobody wants to see a scene twice |
+| A scene of six lines before level 2, about the engineer's talk | The story needs it there, and no other session would write it. Nobody real is named |
+
+**The kitchen**
+
+| Call | Why |
+|---|---|
+| A table that's played for matchsticks has a checked oilcloth, a cigar box for the discards, a box of matches where the rack of chips would be, a cup of coffee, an ashtray, and a coffee ring for the bets | It's the kitchen from the scenes, seen from above. Everything has the same place as on felt, so nothing has to be learned twice |
+| Matchsticks are matchsticks: single ones, five with a rubber band, and boxes of 25, 100 and more | A box says how many are in it. Half a matchstick, from a blackjack on an odd bet, is a broken one |
+
+**The rest**
+
+| Call | Why |
+|---|---|
+| The plain address opens the title, whatever else is in it. The table to try things at is `?table`, and `?story=6` still begins at a level | An old link with something odd in it should open the game |
+| `?lesson` lists the lessons, and each can be opened by itself. `&straight` leaves out what comes before a level | For whoever writes the next ones |
+| Every piece of text in the code is read by the check on words that give the player a gender, and there's a short list of exceptions with who each is about | A list of texts to check would have to be kept up. This way a new text is checked on the day it's written |
+| The proof runs in five parts in the pipeline, dealt out by how big a file is and how many tests get to it. A sixth job gives the verdict | All of the core code takes 13 minutes that way, at the slowest. A part can't tell whether a test is any good, so only the last job may pass |
+| The simulator has a new study, of what each card's leaving is worth | The published tables are for six decks, or don't say. The lesson is about one |
+
 ## Orchestrator, after session 8, 2026-12-29
 
 | Call | Why |

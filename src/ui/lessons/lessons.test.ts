@@ -186,7 +186,7 @@ describe('the check on lessons', () => {
 
   test('has nothing to say about a good one, and names what’s wrong with any other', () => {
     expect(problemsIn(good, sources)).toEqual([]);
-    expect(problemsIn({ ...good, title: 'A title that’s too long' }, sources)[0]).toContain(
+    expect(problemsIn({ ...good, title: 'A title that’s too long' }, sources).join()).toContain(
       'one line',
     );
     expect(problems(why, tries)).toEqual(['It has no "show".']);
@@ -244,7 +244,7 @@ describe('the check on lessons', () => {
     expect(problems(why, show, { ...tries, picks, all: true })).toHaveLength(1);
     const fourteen = Array.from({ length: 14 }, () => 'word').join(' ');
     expect(problems(why, { ...show, say: `${fourteen}.` }, tries)).toEqual([]);
-    expect(problems(why, { ...show, say: `${fourteen} more.` }, tries)[0]).toContain(
+    expect(problems(why, { ...show, say: `${fourteen} more.` }, tries).join()).toContain(
       'has 15 words',
     );
     expect(sentencesIn('Mr. Pruitt says “Hit me.” So you do.')).toHaveLength(2);
@@ -252,10 +252,10 @@ describe('the check on lessons', () => {
   });
 
   test('wants a source that’s there for anything with a number in it', () => {
-    expect(problems(why, { ...show, source: 'nowhere' }, tries)[0]).toContain('no heading');
+    expect(problems(why, { ...show, source: 'nowhere' }, tries).join()).toContain('no heading');
     expect(problems(why, { ...show, source: ['a-source', 'nowhere'] }, tries)).toHaveLength(1);
-    expect(problems(why, { ...show, say: 'It’s 7.' }, tries)[0]).toContain('needs a source');
-    expect(problems({ ...why, source: null, then: 'All 7.' }, show, tries)[0]).toContain(
+    expect(problems(why, { ...show, say: 'It’s 7.' }, tries).join()).toContain('needs a source');
+    expect(problems({ ...why, source: null, then: 'All 7.' }, show, tries).join()).toContain(
       'needs a source',
     );
     expect(SOURCES).toContain('why-low-cards-leaving-helps');
@@ -299,7 +299,7 @@ describe('the check on lessons', () => {
     const says = (say: string, ...teaches: Rule[]) =>
       problems(why, { ...show, source: 'a-source', say, teaches }, tries);
     expect(says('Double 9 against a 3 through 6.', nine)).toEqual([]);
-    expect(says('Double 9 against a 2 through 6.', nine)[0]).toContain('nobody checks it');
+    expect(says('Double 9 against a 2 through 6.', nine).join()).toContain('nobody checks it');
     // Charts disagree about a 2, so there's no rule for it, and "only" can't be said.
     const higher: Rule = { hands: 'hard 9', against: '7-11', play: 'hit' };
     expect(says('Double 9 only against a 3 through 6.', nine, higher)).toEqual([
@@ -319,11 +319,11 @@ describe('the check on lessons', () => {
       { name: 'Up', right: true, say: 'Yes.' },
       { name: 'Down', say: 'No.' },
     ];
-    expect(picks(down, { ...down, name: 'Left' })[0]).toContain('One pick has to be right');
-    expect(picks(up, { ...up, name: 'Left' })[0]).toContain('One pick has to be right');
-    expect(picks(up)[0]).toContain('two or three');
-    expect(picks(up, { ...down, name: 'Down below' })[0]).toContain('8 letters');
+    expect(picks(down, { ...down, name: 'Left' }).join()).toContain('One pick has to be right');
+    expect(picks(up, { ...up, name: 'Left' }).join()).toContain('One pick has to be right');
+    expect(picks(up).join()).toContain('two or three');
+    expect(picks(up, { ...down, name: 'Down below' }).join()).toContain('8 letters');
     expect(picks(up, { ...down, name: 'A long name', card: '5' })).toEqual([]);
-    expect(picks(up, { ...down, next: '5' })[0]).toContain('hand that holds');
+    expect(picks(up, { ...down, next: '5' }).join()).toContain('hand that holds');
   });
 });
