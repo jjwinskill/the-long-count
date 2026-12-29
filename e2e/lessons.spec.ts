@@ -406,6 +406,13 @@ test('every button says what it does, or why it can’t be pressed, and nothing 
   }
   await give(page, 'Hit');
   await expect(button(page, 'Hit')).toHaveAccessibleDescription('You tried that one.');
+  if (phone) {
+    // Earl has just said why not, so a second try has nothing to add to it.
+    await button(page, 'Hit').dispatchEvent('click');
+    await expect(words(page)).toHaveAttribute('data-sign', 'wrong');
+    await page.waitForTimeout(150);
+    await expect(page.locator('.lesson-note')).toHaveCount(0);
+  }
   await give(page, 'Stand');
   // The way on is there at once, but not before the hand is over.
   await expect(button(page, 'Next')).toHaveAttribute('aria-disabled', 'true');
