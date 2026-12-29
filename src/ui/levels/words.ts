@@ -242,7 +242,7 @@ export function failedText(card: ReportCard, level: AnyLevel): string[] {
   const short = GRADES.filter((name) => {
     if (!failed.includes(name)) return false;
     const { right, asked } = grades[name]!;
-    return explained[name] === 0 || (right + explained[name]) / asked < level.passMarks[name]!;
+    return (right + explained[name]) / asked < level.passMarks[name]!;
   });
   const lines = failed.flatMap((name) => {
     switch (name) {

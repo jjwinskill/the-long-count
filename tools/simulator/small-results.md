@@ -261,28 +261,33 @@
 | Misses 1 card in 100 | 4 | 91.9% |  |  |  | 100.0% | 78.0 ± 11.7% | 78.0 ± 11.7% |
 | Misses 1 card in 100 | 5 | 88.1% |  |  | 99.6% | 100.0% | 30.0 ± 13.0% | 30.0 ± 13.0% |
 | Misses 1 card in 100 | 6 | 83.8% | 99.2% |  | 99.6% | 100.0% | 20.0 ± 11.3% | 20.0 ± 11.3% |
-| Misses 1 card in 100 | 7 | 72.3% | 100.0% | 100.0% | 99.3% | 100.0% | 4.0 ± 5.5% | 4.0 ± 5.5% |
+| Misses 1 card in 100 | 7 | 75.1% | 100.0% | 100.0% | 99.3% | 100.0% | 16.0 ± 10.4% | 16.0 ± 10.4% |
 | Misses 1 card in 100 | 8 | 74.6% | 78.0% | 100.0% | 98.9% | 99.9% | 2.0 ± 4.0% | 2.0 ± 4.0% |
 | Misses 1 card in 100 | 9 | 61.6% | 88.6% | 100.0% | 99.0% | 99.9% | 0 in 50 | 0 in 50 |
 | Never raises the bet | 5 | 100.0% |  |  | 72.8% | 100.0% | 2.0 ± 4.0% | 0 in 50 |
 | Never raises the bet | 6 | 100.0% | 100.0% |  | 80.2% | 100.0% | 26.0 ± 12.4% | 0 in 50 |
-| Never raises the bet | 7 | 100.0% | 100.0% | 100.0% | 80.7% | 100.0% | 32.0 ± 13.2% | 0 in 50 |
+| Never raises the bet | 7 | 100.0% | 100.0% | 100.0% | 80.8% | 100.0% | 32.0 ± 13.2% | 0 in 50 |
 | Never raises the bet | 8 | 100.0% | 100.0% | 100.0% | 80.2% | 100.0% | 0 in 50 | 0 in 50 |
 | Never raises the bet | 9 | 100.0% | 100.0% | 100.0% | 83.3% | 100.0% | 6.0 ± 6.7% | 0 in 50 |
 | Never divides | 6 | 100.0% | 0.0% |  | 98.7% | 100.0% | 64.0 ± 13.6% | 0 in 50 |
-| Never divides | 7 | 100.0% | 0.0% | 100.0% | 98.2% | 100.0% | 56.0 ± 14.0% | 0 in 50 |
+| Never divides | 7 | 100.0% | 0.0% | 100.0% | 98.3% | 100.0% | 80.0 ± 11.3% | 0 in 50 |
 | Never divides | 8 | 100.0% | 0.0% | 100.0% | 97.0% | 99.8% | 2.0 ± 4.0% | 0 in 50 |
 | Never divides | 9 | 100.0% | 0.0% | 100.0% | 86.0% | 98.5% | 2.0 ± 4.0% | 0 in 50 |
-| Takes every shoe for one deck | 7 | 100.0% | 0.0% | 61.3% | 98.2% | 100.0% | 14.0 ± 9.8% | 0 in 50 |
+| Takes every shoe for one deck | 7 | 100.0% | 0.0% | 61.6% | 98.3% | 100.0% | 0 in 50 | 0 in 50 |
 | Takes every shoe for one deck | 8 | 100.0% | 0.0% | 54.3% | 97.0% | 99.8% | 0 in 50 | 0 in 50 |
 | Takes every shoe for one deck | 9 | 100.0% | 0.0% | 10.1% | 86.0% | 98.5% | 0 in 50 | 0 in 50 |
-| Never looks at the tray, and divides by one and a half | 7 | 100.0% | 100.0% | 61.3% | 98.5% | 100.0% | 76.0 ± 12.1% | 0 in 50 |
+| Never looks at the tray, and divides by one and a half | 7 | 100.0% | 100.0% | 61.6% | 98.5% | 100.0% | 28.0 ± 12.7% | 0 in 50 |
 | Never looks at the tray, and divides by one and a half | 8 | 100.0% | 32.7% | 51.0% | 98.3% | 99.6% | 0 in 50 | 0 in 50 |
 | Never looks at the tray, and divides by one and a half | 9 | 100.0% | 28.9% | 10.2% | 91.2% | 99.4% | 0 in 50 | 0 in 50 |
+| The same, but guesses when asked how many decks are left | 7 | 100.0% | 100.0% | 50.5% | 98.5% | 100.0% | 6.0 ± 6.7% | 6.0 ± 6.7% |
+| The same, but guesses when asked how many decks are left | 8 | 100.0% | 32.7% | 59.4% | 98.3% | 99.6% | 2.0 ± 4.0% | 2.0 ± 4.0% |
+| The same, but guesses when asked how many decks are left | 9 | 100.0% | 28.9% | 18.9% | 91.2% | 99.4% | 0 in 50 | 0 in 50 |
 | Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.5% | 42.0 ± 14.0% | 0 in 50 |
 | Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 98.1% | 52.0 ± 14.1% | 0 in 50 |
 | The same, but always stands on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.4% | 36.0 ± 13.6% | 0 in 50 |
 | The same, but always stands on 16 against a 10 | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.9% | 50.0 ± 14.1% | 0 in 50 |
+| The same, but guesses on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.5% | 34.0 ± 13.4% | 12.0 ± 9.2% |
+| The same, but guesses on 16 against a 10 | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 98.0% | 50.0 ± 14.1% | 10.0 ± 8.5% |
 
 **How many hands a level takes, for somebody who gets everything right**
 
@@ -292,7 +297,7 @@
 | 4 | 40 | 42 | 42 | 42 | 42 | 42 |
 | 5 | 40 | 42 | 42 | 42 | 42 | 42 |
 | 6 | 60 | 64 | 74 | 83 | 101 | 101 |
-| 7 | 60 | 64 | 84 | 94 | 109 | 109 |
+| 7 | 60 | 63 | 77 | 94 | 109 | 109 |
 | 8 | 60 | 64 | 110 | 130 | 155 | 155 |
 | 9 | 60 | 69 | 148 | 170 | 214 | 214 |
 
@@ -301,19 +306,19 @@
 | Player | Level | True counts asked for, in a visit | Visits with only one | Of those, right | Would pass on the three grades alone | Passes |
 | --- | --- | --- | --- | --- | --- | --- |
 | Everything right | 6 | 2.7 | 28.0 ± 12.7% | 100.0% | 50 in 50 | 50 in 50 |
-| Everything right | 7 | 2.6 | 26.0 ± 12.4% | 100.0% | 50 in 50 | 50 in 50 |
+| Everything right | 7 | 2.4 | 26.0 ± 12.4% | 100.0% | 50 in 50 | 50 in 50 |
 | Everything right | 8 | 4.9 | 2.0 ± 4.0% | 100.0% | 50 in 50 | 50 in 50 |
 | Everything right | 9 | 2.8 | 24.0 ± 12.1% | 100.0% | 50 in 50 | 50 in 50 |
 | Gives the running count | 6 | 2.7 | 28.0 ± 12.7% | 0.0% | 56.0 ± 14.0% | 0 in 50 |
-| Gives the running count | 7 | 2.6 | 26.0 ± 12.4% | 0.0% | 60.0 ± 13.9% | 0 in 50 |
+| Gives the running count | 7 | 2.4 | 26.0 ± 12.4% | 0.0% | 88.0 ± 9.2% | 0 in 50 |
 | Gives the running count | 8 | 4.9 | 2.0 ± 4.0% | 0.0% | 2.0 ± 4.0% | 0 in 50 |
 | Gives the running count | 9 | 2.8 | 24.0 ± 12.1% | 0.0% | 0 in 50 | 0 in 50 |
 | Gives the running count, and misses 1 card in 100 | 6 | 2.7 | 28.0 ± 12.7% | 2.3% | 0 in 50 | 0 in 50 |
-| Gives the running count, and misses 1 card in 100 | 7 | 2.6 | 26.0 ± 12.4% | 4.7% | 0 in 50 | 0 in 50 |
+| Gives the running count, and misses 1 card in 100 | 7 | 2.4 | 26.0 ± 12.4% | 3.4% | 0 in 50 | 0 in 50 |
 | Gives the running count, and misses 1 card in 100 | 8 | 4.9 | 2.0 ± 4.0% | 7.3% | 0 in 50 | 0 in 50 |
 | Gives the running count, and misses 1 card in 100 | 9 | 2.8 | 24.0 ± 12.1% | 5.8% | 0 in 50 | 0 in 50 |
 | Misses 1 card in 100 | 6 | 2.7 | 28.0 ± 12.7% | 100.0% | 24.0 ± 12.1% | 24.0 ± 12.1% |
-| Misses 1 card in 100 | 7 | 2.6 | 26.0 ± 12.4% | 98.4% | 6.0 ± 6.7% | 6.0 ± 6.7% |
+| Misses 1 card in 100 | 7 | 2.4 | 26.0 ± 12.4% | 99.2% | 12.0 ± 9.2% | 12.0 ± 9.2% |
 | Misses 1 card in 100 | 8 | 4.9 | 2.0 ± 4.0% | 76.0% | 2.0 ± 4.0% | 2.0 ± 4.0% |
 | Misses 1 card in 100 | 9 | 2.8 | 24.0 ± 12.1% | 85.6% | 0 in 50 | 0 in 50 |
 

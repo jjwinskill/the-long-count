@@ -27,7 +27,7 @@ It's for anyone who knows how to play blackjack. No knowledge of counting or bas
 
 Full speed is a card about every 0.6 seconds during the deal (start).
 
-**Length:** 15 to 20 minutes per level, about 40 hands early and 60 later (start). A level ends at a shuffle once enough has been graded: at least 10 count checks, 40 plays and, where bets are graded, 30 bets. From level 5 it also goes on until each of its skill lines has come up. That's rarely a wait before level 7. One try in 10 takes about 90 hands in level 7 and 110 in levels 8 and 9, and one in 20 about 110 and 135.
+**Length:** 15 to 20 minutes per level, about 40 hands early and 60 later (start). A level ends at a shuffle once enough has been graded: at least 10 count checks, 40 plays and, where bets are graded, 30 bets. From level 5 it also goes on until each of its skill lines has come up, but never for more than 240 hands. That's rarely a wait before level 8. In levels 8 and 9, one try in 10 takes about 110 hands, and one in 20 about 135.
 
 **Another table in the middle of a level:** walking away or being thrown out doesn't end it. The hands, the grades and the cash come along, and so does what the pit boss knows. The count is asked for first, as before a shuffle. If enough has been graded by then, that's the end of the level.
 
@@ -56,7 +56,7 @@ This table is a draft built from the agreed three-step rule.
 ## Count checks
 
 - **How often (start):** after every hand in levels 2 to 4; every other hand in level 5; about 1 hand in 3 in level 6, 1 in 4 in levels 7 and 8, and 1 in 5 from level 9. There's always one at the shuffle from level 4 on.
-- **What's asked:** the running count. From level 6, sometimes the true count, and only when dividing by the decks left changes the answer. In levels 6 and 7 that's rare, so it's asked after every hand where it does, on top of the others. From level 7, about one check in three asks for the decks left instead. In level 7 that's only early or late in the shoe: in between, one deck and one and a half are both right, so the same answer every time would do.
+- **What's asked:** the running count. From level 6, sometimes the true count, and only when dividing by the decks left changes the answer. In levels 6 and 7 that's rare, so it's asked after every hand where it does, on top of the others. From level 8, about one check in three asks for the decks left instead. Level 7 teaches that, so there it's asked on top of the others, after half of the hands early or late in the shoe. In between, one deck and one and a half are both right, so the same answer every time would do.
 - **When:** between hands, never in the middle of a decision.
 - **Input:** a number strip to flick or tap on the phone, typed digits on desktop. It always starts at 0 and all aids are hidden while it's open.
 - **Wrong answers:** the cards since the player last had the count right replay one at a time with the count beside each, so they see where it slipped.
@@ -71,7 +71,7 @@ This table is a draft built from the agreed three-step rule.
 | 5 to 7 | 90% | 85% | 95% |
 | 8 to 10 | 95% | 95% | 98% |
 
-- **A count check that doesn't follow a bet,** after sitting out or on walking away, isn't graded while the answer is on the table for a while. Otherwise somebody could go from table to table and collect right answers.
+- **A count check that doesn't follow a bet,** after sitting out or on walking away, isn't graded while a count is on the table for only the first 20 hands. Otherwise somebody could go from table to table and collect right answers.
 - **A right count** is exact for the running count. A true count within 1 is right through level 7, and exact by the game's rounding after that (draft).
 - **A right bet** at a bad count is the smallest bet. At a good count it's at least twice the smallest bet, with no upper limit. In level 5, a good count is a running count of +1 or more. From level 6, it's a true count of +2 or more. With less than twice the smallest bet left, a bet isn't graded: there's nothing to choose.
 - **A right play** follows the chart. From level 8 it follows the five count-based plays where they apply. Where a town's rules or the number of decks change the best play, either answer is right.
@@ -89,7 +89,7 @@ This table is a draft built from the agreed three-step rule.
 | Plays where the count overrules the chart | From 8 | Count-based plays and insurance where the chart is wrong |
 | Count-based plays other than standing on 16 against a 10 | From 8 | The same without that one, and hitting 16 against a 10 below a true count of 0 |
 
-At least one has to have come up, and at least half of them have to be right. One the player asked for help with counts as not right. While an aid is there that goes away later in the level, its answers don't count either way. By the three grades alone, a player who never divides passes level 6 more than half the time. With these it's never, in 20,000 tries. The last two are there because one habit could pass for the skill: saying the same number of decks every time, or always standing on 16. The finale has none.
+At least one has to have come up, and at least half of them have to be right. One that hasn't come up in 240 hands isn't needed any more. One the player asked for help with counts as not right. While an aid is there that goes away later in the level, its answers don't count either way. By the three grades alone, a player who never divides passes level 6 more than half the time. With these it's never, in 20,000 tries. Guessing sometimes works: about 1 try in 10 at levels 7 to 9. The last two are there because one habit could pass for the skill: saying the same number of decks every time, or always standing on 16. The finale has none.
 
 ## The math the lessons teach
 

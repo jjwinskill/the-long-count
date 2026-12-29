@@ -52,9 +52,10 @@ function wrong(number: number, ...notes: Note[]): string[] {
 
 describe('before a level', () => {
   test('it says where, with what and for what', () => {
-    expect([1, 3, 9].map((level) => placeText(findLevel(level)))).toEqual([
+    expect([1, 3, 6, 9].map((level) => placeText(findLevel(level)))).toEqual([
       'Earl’s kitchen table. One deck. Played for matchsticks.',
       'A club in Hot Springs. One deck. The smallest bet is $5.',
+      'A casino in Reno. Two decks. The smallest bet is $25.',
       'The Las Vegas Strip. Four decks. The smallest bet is $50.',
     ]);
   });
@@ -163,6 +164,11 @@ describe('in the middle of a level', () => {
     expect(after(71)).toBe(
       'Hand 71. It goes on until there’s been enough of this: 30 bets that you had enough to raise; plays where the count overrules the chart.',
     );
+    Object.assign(card, cardWith(level, { counts: [9, 0], plays: [39, 0] }));
+    card.bets.asked = 30;
+    expect(progressText({ ...withSkills(level, card), hands: 71 }, level)).toBe(
+      'Hand 71. It goes on until there’s been enough of this: 10 count checks; 40 plays.',
+    );
   });
 
   test('going broke says what’s lent and what’s owed then, and matchsticks cost nothing', () => {
@@ -239,8 +245,13 @@ describe('the report card', () => {
       'Where the count overrules the chart, you got 1 of 3 plays.',
       half,
     ]);
-    expect(why({ plays: [90, 10] }, { 'count-based plays': { right: 1, asked: 3 } })).toEqual([
-      'Your plays were 90% right. It takes 98%.',
+    expect(why({ plays: [97, 3] }, { 'other count-based plays': { right: 0, asked: 3 } })).toEqual([
+      'Apart from standing on 16 against a 10, you got 0 of 3 count-based plays.',
+      half,
+    ]);
+    // With both of these right it would still have been only 97%.
+    expect(why({ plays: [95, 5] }, { 'count-based plays': { right: 1, asked: 3 } })).toEqual([
+      'Your plays were 95% right. It takes 98%.',
       'Where the count overrules the chart, you got 1 of 3 plays.',
       half,
     ]);

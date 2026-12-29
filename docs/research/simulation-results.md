@@ -405,9 +405,9 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 
 ## Players who are missing a skill
 
-20,000 tries at each level, asked and graded by the game's own count checks and report card. Every try lasts as long as the level does: at least 40 or 60 hands, until enough has been graded, and then to the next shuffle. Counts are asked for at the level's own pace, at random moments from level 6, and always before a shuffle from level 4. In levels 6 and 7 the true count is also asked for after every hand where dividing changes the answer, and from level 7 some checks ask for the decks left. In level 7 that's only early or late in the shoe, where one deck or one and a half is wrong. After a wrong count the player has seen the cards again, and carries on from the right one. An insurance answer counts as a play. None of these players ever asks for an aid, or looks at one.
+20,000 tries at each level, asked and graded by the game's own count checks and report card. Every try lasts as long as the level does: at least 40 or 60 hands, until enough has been graded, and then to the next shuffle. Counts are asked for at the level's own pace, at random moments from level 6, and always before a shuffle from level 4. In levels 6 and 7 the true count is also asked for after every hand where dividing changes the answer, and from level 8 a third of the checks ask for the decks left. Level 7 asks for them on top of the others, after half of the hands early or late in the shoe, where one deck or one and a half is wrong. After a wrong count the player has seen the cards again, and carries on from the right one. An insurance answer counts as a play. None of these players ever asks for an aid, or looks at one.
 
-From level 5 on, the three grades aren't enough. The report card also has a line for what the level teaches: raising the bet at a good count from level 5, the true count from level 6, the decks left at level 7, and the plays that depend on the count from level 8. Two of those have a second line, because one habit could pass for the skill: the decks left early and late in the shoe, and the count-based plays other than standing on 16 against a 10. At least one of each has to have come up, and at least half of them have to be right. A level goes on until each has come up.
+From level 5 on, the three grades aren't enough. The report card also has a line for what the level teaches: raising the bet at a good count from level 5, the true count from level 6, the decks left at level 7, and the plays that depend on the count from level 8. Two of those have a second line, because one habit could pass for the skill: the decks left early and late in the shoe, and the count-based plays other than standing on 16 against a 10. At least one of each has to have come up, and at least half of them have to be right. A level goes on until each has come up, or until hand 240.
 
 `npm run simulate missing-skills -- --write`
 
@@ -468,13 +468,13 @@ From level 5 on, the three grades aren't enough. The report card also has a line
 
 <!-- end of missing-skills -->
 
-- **Nobody passes without the level's skill.** By the three grades alone, never raising the bet passed levels 6 and 7 three times in ten, never dividing more than half the time, and the chart alone four or five times in ten at levels 8 and 9. With the lines it's never, in 20,000 tries each.
-- **Two habits needed a line of their own.** A reviewer found that saying one and a half decks every time passed level 7 nearly always, and that always standing on 16 against a 10 passed levels 8 and 9 four times in ten, without counting anything. Now neither ever does.
-- **What still gets through:** dividing by one and a half every time passes level 8 about once in 80 tries, and level 9 once in 1,000. It's right that often by luck.
+- **Nobody passes without the level's skill.** By the three grades alone, never raising the bet passed levels 6 and 7 three times in ten, never dividing six to eight times in ten, and the chart alone four or five times in ten at levels 8 and 9. With the lines it's never, or for the chart about once in 1,000 tries, when no such play had come up in 240 hands.
+- **Two habits needed a line of their own.** A reviewer found that saying one and a half decks every time passed level 7 nearly always, and that always standing on 16 against a 10 passed levels 8 and 9 four times in ten, without counting anything. Now it's never and once in 1,000.
+- **Guessing still gets through now and then:** 7 times in 100 for the decks left at level 7, and 9 and 13 in 100 for 16 against a 10 at levels 8 and 9. There are only a few such answers in a level. More than half right instead of at least half would make it about half as often, but then a good player who slips once fails more often too. Dividing by one and a half every time passes level 8 about once in 80 tries.
 - **Somebody who gets everything right always passes.** The lines cost them nothing but time.
-- **Taking every shoe for one deck** is the same as never dividing. Two answers in three about the decks left are right that way at level 7. The true counts give it away, and so do the decks left early in the shoe.
-- **Counting has to be close to perfect.** Missing one card in 100 passes level 4 three times in four, level 6 one time in five, and level 9 one time in 300.
-- **From level 7 a try can take a while:** one in 20 goes on for about 110 hands at level 7 and 135 at levels 8 and 9, twice as long as usual, until everything that has a line has come up. Without waiting for it, somebody without the skill could pass whenever it didn't.
+- **Taking every shoe for one deck** is the same as never dividing. Two answers in three about the decks left are right that way at level 7, and there are about 14 of them, so its count grade fails too.
+- **Counting has to be close to perfect.** Missing one card in 100 passes level 4 three times in four, levels 6 and 7 about one time in five, and level 9 one time in 300.
+- **From level 8 a try can take a while:** one in 20 goes on for about 135 hands, twice as long as usual, until everything that has a line has come up. Without waiting for it, somebody without the skill could pass whenever it didn't. After 240 hands it's enough: about 1 try in 500 gets there.
 
 ## Asking for the true count
 
@@ -489,26 +489,26 @@ The true count is only asked for when a player who gives the running count inste
 | Player | Level | True counts asked for, in a visit | Visits with only one | Of those, right | Would pass on the three grades alone | Passes |
 | --- | --- | --- | --- | --- | --- | --- |
 | Everything right | 6 | 2.6 | 23.7 ± 0.6% | 100.0% | 20,000 in 20,000 | 20,000 in 20,000 |
-| Everything right | 7 | 2.8 | 25.0 ± 0.6% | 100.0% | 20,000 in 20,000 | 20,000 in 20,000 |
+| Everything right | 7 | 2.5 | 26.8 ± 0.6% | 100.0% | 20,000 in 20,000 | 20,000 in 20,000 |
 | Everything right | 8 | 5.2 | 3.6 ± 0.3% | 100.0% | 20,000 in 20,000 | 20,000 in 20,000 |
 | Everything right | 9 | 3.3 | 16.5 ± 0.5% | 100.0% | 20,000 in 20,000 | 20,000 in 20,000 |
 | Gives the running count | 6 | 2.6 | 23.7 ± 0.6% | 0.0% | 62.0 ± 0.7% | 0 in 20,000 |
-| Gives the running count | 7 | 2.8 | 25.0 ± 0.6% | 0.0% | 57.3 ± 0.7% | 0 in 20,000 |
+| Gives the running count | 7 | 2.5 | 26.8 ± 0.6% | 0.0% | 80.6 ± 0.6% | 1 in 20,000 |
 | Gives the running count | 8 | 5.2 | 3.6 ± 0.3% | 0.0% | 2.9 ± 0.2% | 0 in 20,000 |
 | Gives the running count | 9 | 3.3 | 16.4 ± 0.5% | 0.0% | 0.2 ± 0.1% | 0 in 20,000 |
 | Gives the running count, and misses 1 card in 100 | 6 | 2.6 | 23.7 ± 0.6% | 5.0% | 2.4 ± 0.2% | 0.2 ± 0.1% |
-| Gives the running count, and misses 1 card in 100 | 7 | 2.8 | 25.0 ± 0.6% | 5.9% | 0.9 ± 0.1% | 0.1 ± 0.0% |
+| Gives the running count, and misses 1 card in 100 | 7 | 2.5 | 26.8 ± 0.6% | 5.9% | 3.8 ± 0.3% | 0.4 ± 0.1% |
 | Gives the running count, and misses 1 card in 100 | 8 | 5.2 | 3.6 ± 0.3% | 4.0% | 5 in 20,000 | 3 in 20,000 |
 | Gives the running count, and misses 1 card in 100 | 9 | 3.3 | 16.4 ± 0.5% | 4.8% | 0 in 20,000 | 0 in 20,000 |
 | Misses 1 card in 100 | 6 | 2.6 | 23.7 ± 0.6% | 99.4% | 21.2 ± 0.6% | 21.2 ± 0.6% |
-| Misses 1 card in 100 | 7 | 2.8 | 25.0 ± 0.6% | 98.8% | 9.1 ± 0.4% | 9.1 ± 0.4% |
+| Misses 1 card in 100 | 7 | 2.5 | 26.8 ± 0.6% | 98.8% | 23.2 ± 0.6% | 23.2 ± 0.6% |
 | Misses 1 card in 100 | 8 | 5.2 | 3.6 ± 0.3% | 78.7% | 1.8 ± 0.2% | 1.8 ± 0.2% |
 | Misses 1 card in 100 | 9 | 3.3 | 16.5 ± 0.5% | 87.2% | 0.4 ± 0.1% | 0.4 ± 0.1% |
 
 <!-- end of true-counts -->
 
-- Giving the running count instead is never right on those checks, for somebody who doesn't miss a card. By the three grades alone it passed level 6 more than half the time.
-- Now and then it's right by a second mistake: missing a card brings the running count to what the true count was. That passes level 6 about one time in 500, and level 7 one in 1,000.
+- Giving the running count instead is never right on those checks, for somebody who doesn't miss a card. By the three grades alone it passed level 6 more than half the time, and level 7 four times in five.
+- Now and then it's right by a second mistake: missing a card brings the running count to what the true count was. That passes level 6 about one time in 500, and level 7 one in 250.
 - **One is often all there is.** In levels 6 and 7 that's about one try in four, and then a single wrong answer fails it.
 
 ## The chance of going broke

@@ -106,6 +106,26 @@ test('a report card with help that was asked for never says that nothing went wr
   await expect(words(page)).not.toContainText('Nothing at all.');
 });
 
+test('a report card says that the first hands don’t count, only where they came with help', async ({
+  page,
+}) => {
+  const note = page.getByText('The first 20 hands don’t count here');
+  // At level 8 the play advice is there at first. At level 7 nothing is, unless the player asks.
+  for (const [level, times] of [
+    [8, 1],
+    [7, 0],
+  ] as const) {
+    const player = playedTo({}, level, (one) => one.playTo('report card'));
+    await page.addInitScript(({ key, saved }) => localStorage.setItem(key, saved), {
+      key: TRIAL,
+      saved: player.memory.getItem(GAME)!,
+    });
+    await page.goto(`?story=${level}&motion=reduced`);
+    await expect(page.locator('.skill-lines li')).toHaveCount(4);
+    await expect(note).toHaveCount(times);
+  }
+});
+
 test('the name can be typed with nothing on top of the question', async ({ page }) => {
   await open(page, '?story');
   await press(page, button(page, 'Pull up a chair'));
