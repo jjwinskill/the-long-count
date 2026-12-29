@@ -23,7 +23,12 @@ export default {
             },
             {
               say: 'What do I do now?',
-              then: [{ who: 'earl', say: 'Play the way you did before. Mind the money, though, it’s mine.' }],
+              then: [
+                {
+                  who: 'earl',
+                  say: 'Play the way you did before. Mind the money, though, it’s mine.',
+                },
+              ],
             },
           ],
         },
