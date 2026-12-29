@@ -2,15 +2,17 @@
 
 For the owner, 2026-12-28. The orchestrator writes this. Current state is the status table in [plan.md](plan.md).
 
-**Finished:** sessions 1 to 6 and 9 of 19. You can play it now.
+**Finished:** sessions 1 to 6, 9 and 13 of 19. You can play it now, and it has sound.
 
 **To play:** [the test version](https://jjwinskill.github.io/the-long-count/). Hold a phone sideways. You sit down in Reno with $2,000, two other players and a count check after every other hand. The button at the top right sets the dealing speed, each kind of help, and how often you're asked for the count.
+
+**To listen to:** [every sound by itself](https://jjwinskill.github.io/the-long-count/?sounds). Nobody has heard any of it yet: it was picked by description and measured. If you don't like one, say its name, and it's out. Start with the rooms ("Play the join" is where one starts over), then the piano. From Reno on it's slow, and leans toward classical music.
 
 **To look at:** [the title screen](https://jjwinskill.github.io/the-long-count/?scene=title), which leads into the opening scene, and [everything in the story](https://jjwinskill.github.io/the-long-count/?scene).
 
 **What to look for:** at the table, whether the buttons sit right under your thumbs, whether the speed feels right, and whether going through the cards again helps you see where you slipped. In the story, whether Earl, Lorraine and Calloway look the way you pictured them, and whether the lines sound right. The scenes are drafts. Nobody has tried any of it on a real phone or in Safari yet.
 
-**Building now:** sessions 7 (heat) and 13 (sound), side by side.
+**Building now:** session 7 (heat). The pit boss works, and is back for one more round because some of its tests let mistakes through.
 
 **Waiting on you:** nothing. Remote Control is off for this build, so each session can start after the last without you. If it ever goes quiet, "Carry on with the build." picks it up. Switching Remote Control back on is fine for a look, but the next session then waits for a message from you.
 
