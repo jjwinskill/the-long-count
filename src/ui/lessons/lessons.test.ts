@@ -9,7 +9,9 @@ import { HOT_SPRINGS, LAS_VEGAS, RENO } from '../../engine/rules.ts';
 import { seededRandom, shuffle } from '../../engine/shuffle.ts';
 import { cardsToShuffle, openTable, type Table } from '../../engine/table.ts';
 import { whyNot } from '../../engine/why-not.ts';
+import { LEVELS } from '../../progress/levels.ts';
 import { PARTS as AROUND } from '../levels/parts.ts';
+import { RULE_HANDS } from '../levels/rule-hands.ts';
 import { LESSONS } from './lessons.ts';
 import { cardsAgainst, notSo, problemsIn, range, sentencesIn, wordsIn } from './problems.ts';
 import type { LessonScript, PickScript, Rule, StepScript } from './script.ts';
@@ -122,10 +124,37 @@ const MEASURED: Measured = {
   byTheTable: parseFloat(level5![2]!),
 };
 
+/** The hand to try on each rule card is read like any lesson, at the first level in its town. */
+const RULE_CARDS = Object.entries(RULE_HANDS).map(([place, script]) => {
+  const { level } = LEVELS.find((one) => one.place === place)!;
+  return { name: `the hand on the rule card (${place})`, script: script!, level };
+});
+
+describe('the hand on a rule card', () => {
+  test('is short, has a source for everything, and says no more than two sentences at a time', () => {
+    expect(RULE_CARDS.length).toBeGreaterThan(0);
+    for (const { name, script, level } of RULE_CARDS) {
+      // It isn't a lesson, so it has no parts. That's all it may do without.
+      const steps = script.steps.map((step) => ({ ...step, part: 'why' as const }));
+      const problems = problemsIn({ ...script, steps }, SOURCES);
+      const expected = [
+        'It has no "show".',
+        'It has no "try".',
+        'There’s nothing to try in "try".',
+      ];
+      expect([name, ...problems]).toEqual([name, ...expected]);
+      expect(new Student(script, null, level).finish().time).toBeLessThan(35_000);
+    }
+  });
+});
+
 describe('the numbers in every lesson', () => {
-  const said = all.flatMap(([name, lesson]) =>
-    everythingSaid(lesson).map((one) => ({ ...one, name })),
-  );
+  const said = [
+    ...all.flatMap(([name, lesson]) => everythingSaid(lesson).map((one) => ({ ...one, name }))),
+    ...RULE_CARDS.flatMap(({ name, script, level }) =>
+      everythingSaid(script, level).map((one) => ({ ...one, name })),
+    ),
+  ];
 
   test('are what the cards on the table and the game’s own tables come to', () => {
     // Otherwise there's nothing to compare with.
@@ -406,6 +435,35 @@ describe('the check on lessons', () => {
       { hands: 'hard 12', against: '7-11', play: 'hit' },
     ];
     expect(says('Stand on 12 only against a 4, 5 or 6.', ...twelve)).toEqual([]);
+  });
+
+  test('wants a hand to go on from, a bet that comes before its hand, and words for every way to be wrong', () => {
+    const from = { hand: '10 9', dealer: '9 8' };
+    const count = { ...show, say: 'Well?', ask: 'count', wrong: 'No.', then: 'Yes.' };
+    const more = { ...count, deal: { ...from, sameDeck: true } };
+    expect(problems(why, more, tries)).toEqual([]);
+    expect(problems(why, { ...more, shuffles: true }, tries).join()).toContain('to go on from');
+    expect(problems(why, { ...count, shuffles: true }, more, tries).join()).toContain(
+      'to go on from',
+    );
+    expect(problems({ ...why, deal: { ...from, sameDeck: true } }, show, tries).join()).toContain(
+      'to go on from',
+    );
+    const bet = { ...show, say: 'Bet.', ask: 'bet', high: 'Less.', then: 'Yes.' };
+    expect(problems(why, bet, tries)).toEqual([]);
+    expect(problems(why, { ...bet, deal: from }, tries).join()).toContain('before its hand');
+    const three = 'One. Two! Three?';
+    const saysThree = [
+      { ...count, wrong: three },
+      { ...count, then: three },
+      { ...bet, low: three },
+      { ...bet, high: three },
+      { ...bet, then: three },
+    ];
+    expect(saysThree.map((step) => problems(why, step, tries).length)).toEqual([1, 1, 1, 1, 1]);
+    const holds = { ...tries, deal: { ...from, sameDeck: true, holds: true, plays: ['stand'] } };
+    expect(problems(why, show, holds).join()).toContain('needs a new deck');
+    expect(problems(why, { ...show, part: null }, show, tries).join()).toContain('a part of it');
   });
 
   test('wants one right pick, room for each, and cards to come only for a hand that holds', () => {

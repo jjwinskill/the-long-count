@@ -1,4 +1,6 @@
 import { lazy, type ComponentType } from 'react';
+import type { Story } from '../../progress/story.ts';
+import type { Asked } from './address.ts';
 import { NoTable } from './NoTable.tsx';
 
 /**
@@ -75,3 +77,17 @@ export const PARTS: Readonly<
     after: [{ scene: 'last-night' }],
   },
 };
+
+/** What there is to see at this step before its own page, for somebody who's got this far. */
+export function partsFor(
+  story: Pick<Story, 'step' | 'level' | 'from' | 'triesBefore' | 'known'>,
+  asked: Pick<Asked, 'straight' | 'before' | 'from'>,
+): readonly Part[] {
+  if (story.step === 'montage') return PARTS[story.level - 1]?.after ?? [];
+  if (story.step !== 'lesson') return [];
+  const all = asked.straight ? [] : (PARTS[story.level]?.before ?? []);
+  if (story.triesBefore > 0) return all.filter((part) => 'lesson' in part);
+  const needed = all.filter((part) => !('lesson' in part && story.known.includes(part.lesson)));
+  const isAsked = asked.before && story.level === asked.from;
+  return isAsked ? [...needed, { scene: asked.before! }] : needed;
+}

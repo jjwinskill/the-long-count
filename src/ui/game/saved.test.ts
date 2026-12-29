@@ -8,6 +8,7 @@ import { chanceAt, type Drawn } from '../../progress/chance.ts';
 import { findLevel } from '../../progress/levels.ts';
 import type { Note } from '../../progress/note.ts';
 import type { Pace } from '../../table/pace.ts';
+import { TALK } from './dealer-words.ts';
 import { Sitting, type SavedSitting, type SittingOptions, type View } from './sitting.ts';
 import { StandIn } from './stand-in.ts';
 import { aids, anything, dealt, EVERY_HAND, options } from './testing/sit-down.ts';
@@ -114,6 +115,7 @@ const TABLES: [name: string, Partial<SittingOptions>, Pace][] = [
     },
     'full',
   ],
+  ['a dealer who talks', { ...levelOptions(4), others: 2, dealer: TALK[4]! }, 'full'],
 ];
 
 /** Bets no more than they have to, and has a drink once the pit boss has gone. */
@@ -135,7 +137,7 @@ describe('a table that’s left at any moment of a hand', () => {
     const wrong: string[] = [];
     let compared = 0;
     const steps = new Set<string>();
-    const cameUp = { early: 0, stranger: 0 };
+    const cameUp = { early: 0, stranger: 0, dealer: 0 };
     for (const [name, change, pace] of TABLES) {
       const next = name.includes('stranger') ? carefully : anything;
       const page = open(change, undefined, pace);
@@ -159,7 +161,7 @@ describe('a table that’s left at any moment of a hand', () => {
           if (again.notes.length !== page.notes.length - notes) wrong.push(`${name}: the notes`);
           if (notes < noted) wrong.push(`${name}: kept halfway`);
           if (sitting.shufflesEarly) cameUp.early += 1;
-          if (sitting.unsaid.length > 0) cameUp.stranger += 1;
+          if (sitting.unsaid.length > 0) cameUp[change.dealer ? 'dealer' : 'stranger'] += 1;
           steps.add(step);
           compared += 1;
         }
@@ -170,6 +172,7 @@ describe('a table that’s left at any moment of a hand', () => {
     // Neither is any use here if it never happens.
     expect(cameUp.early).toBeGreaterThan(2);
     expect(cameUp.stranger).toBeGreaterThan(50);
+    expect(cameUp.dealer).toBeGreaterThan(50);
     expect([...steps].toSorted()).toEqual([
       'bet',
       'broke',

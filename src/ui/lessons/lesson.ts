@@ -178,6 +178,11 @@ export class Lesson implements Teaching {
     return this.#table.table;
   }
 
+  /** The running count of what has landed. */
+  get running(): number {
+    return this.#table.running;
+  }
+
   /** What the level's own table says. */
   #rightBetAt(count: number): Cents {
     const { betTable, smallestBet } = this.#options.level;

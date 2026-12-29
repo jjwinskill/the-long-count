@@ -129,7 +129,8 @@ export class Student {
         const { betTable, smallestBet } = this.level;
         const right = betForCount(betTable, view.running!, smallestBet);
         const [chip] = chipsToBetWith(CHIPS, smallestBet, 1);
-        for (let bet = 0; bet < right; bet += smallestBet) {
+        const onTheTable = () => (this.view.keys.type === 'bet' ? this.view.keys.bet : right);
+        while (onTheTable() < right) {
           this.#wait(TO_SET);
           lesson.addChip(chip!);
         }

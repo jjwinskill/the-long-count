@@ -4,6 +4,7 @@ import { RENO } from '../../../engine/rules.ts';
 import { seededRandom } from '../../../engine/shuffle.ts';
 import { stackedShoe } from '../../../engine/testing/stacked.ts';
 import { heatAt, type Lever, type Stage } from '../../../heat/heat.ts';
+import type { SittingOptions } from '../sitting.ts';
 import { aids, dealt } from './sit-down.ts';
 
 /**
@@ -53,13 +54,13 @@ interface Hand {
 }
 
 /** What this player does in every one of the visits. */
-function plan(seed: number, hands: number): Hand[] {
+function plan(seed: number, hands: number, mayRest: boolean): Hand[] {
   const random = seededRandom(seed);
   let played = 3;
   return Array.from({ length: hands }, () => {
     const chance = random();
     // The dealer always wants three hands from a player who has sat one out.
-    const rests = played >= 3 && chance < 0.2;
+    const rests = mayRest && played >= 3 && chance < 0.2;
     played = rests ? 0 : played + 1;
     return {
       first: random() < 0.12 ? 'tip' : random() < 0.2 ? 'drink' : null,
@@ -126,8 +127,15 @@ export interface Visit {
 const WORTH = (rank: Rank) => (/^[2-6]$/.test(rank) ? 1 : /^[789]$/.test(rank) ? 0 : -1);
 
 /** One visit, with this shoe. Two with the same seed are the same in all but the count. */
-export function visitWith(name: ShoeName, seed: number, from: Stage): Visit {
-  const hands = plan(seed, 60);
+export function visitWith(
+  name: ShoeName,
+  seed: number,
+  from: Stage,
+  /** Another kind of table, such as one where the dealer talks and nobody watches. */
+  change: Partial<SittingOptions> = {},
+): Visit {
+  // Nobody can sit out a hand where nobody's watching.
+  const hands = plan(seed, 60, change.heat ?? true);
   let at = 0;
   const { sitting, stage, settle } = dealt('', {
     rules: { ...RENO, decks: DECKS, dealtBeforeShuffle: 0.3 },
@@ -139,6 +147,7 @@ export function visitWith(name: ShoeName, seed: number, from: Stage): Visit {
     remembered: heatAt(from),
     chatter: seededRandom(seed + 1),
     shuffle: () => shoeFor(name, hands.slice(at)),
+    ...change,
   });
   const visit: Visit = {
     seen: [],
@@ -153,8 +162,9 @@ export function visitWith(name: ShoeName, seed: number, from: Stage): Visit {
     const { says, heat, ...rest } = sitting.view;
     visit.seen.push(JSON.stringify([when, rest, heat, says.number, withoutTheCards(says.words)]));
     visit.stages.add(heat ? heat.stage : 'out');
-    if (heat?.chatter && heat.chatter !== line) visit.talked.push(running);
-    line = heat?.chatter ?? null;
+    const said = heat?.chatter ?? rest.dealer?.says ?? null;
+    if (said && said !== line) visit.talked.push(running);
+    line = said;
   };
   stage.listen({
     shown: (event) => {

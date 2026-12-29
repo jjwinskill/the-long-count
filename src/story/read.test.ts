@@ -97,6 +97,22 @@ test('a mistake is named, with where it is', () => {
   expect(unnamed).toEqual([]);
 });
 
+test('a loan is only talked about in a scene that lends, and then with both amounts', () => {
+  const owe = 'Here’s {stake}. You owe me {owed}.';
+  const lends = (say: string, more: Loose = { lends: true }) =>
+    spoiled(({ scene, steps }) => {
+      Object.assign(scene, more);
+      steps[0]!.say = say;
+    });
+  expect(lends(owe)).toEqual([]);
+  expect(lends(owe, {}).join()).toContain('has {stake}. Only {name} can be filled in');
+  expect(lends('Here’s {stake}.').join()).toContain('has to say {stake} and {owed}');
+  // As long as they are with the biggest amounts there can be.
+  const long = 'word '.repeat(19).trim();
+  expect(lends(`{stake} {owed} ${long}.`)).toEqual([]);
+  expect(lends(`{stake} {owed} ${long} word word.`).join()).toContain('120 is the most');
+});
+
 test('what plays is what was checked, whatever the script does afterward', () => {
   const script = good();
   let asked = 0;

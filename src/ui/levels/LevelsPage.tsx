@@ -23,7 +23,7 @@ import { BeforeLevel } from './BeforeLevel.tsx';
 import type { LevelTableProps } from './LevelTable.tsx';
 import { Montage } from './Montage.tsx';
 import { NoTable } from './NoTable.tsx';
-import { PARTS, type Part } from './parts.ts';
+import { partsFor, type Part } from './parts.ts';
 import { cashIn, Playthrough, type Game, type SavedSeat } from './playthrough.ts';
 import { ReportCard } from './ReportCard.tsx';
 import { ABOUT, Screen } from './Screen.tsx';
@@ -334,7 +334,7 @@ function Playing({
     );
   }
 
-  const parts = partsOf(through, asked);
+  const parts = partsFor(story, asked);
   const part = parts[story.at.part];
   if (part) return <OnePart key={story.at.part} part={part} through={through} asked={asked} />;
   return (
@@ -369,19 +369,6 @@ function Playing({
       <StorySound place={place} />
     </>
   );
-}
-
-/** What there is to see at this step before its own page. */
-function partsOf({ story }: Playthrough, asked: Asked): readonly Part[] {
-  const isFirstTry = story.triesBefore === 0;
-  if (story.step === 'lesson') {
-    const all = asked.straight ? [] : (PARTS[story.level]?.before ?? []);
-    if (!isFirstTry) return all.filter((part) => 'lesson' in part);
-    const needed = all.filter((part) => !('lesson' in part && story.known.includes(part.lesson)));
-    const isAsked = asked.before && story.level === asked.from;
-    return isAsked ? [...needed, { scene: asked.before! }] : needed;
-  }
-  return story.step === 'montage' ? (PARTS[story.level - 1]?.after ?? []) : [];
 }
 
 /** While somebody watches a scene there's time to fetch what comes after it. */

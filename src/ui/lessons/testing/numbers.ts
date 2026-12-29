@@ -370,6 +370,36 @@ const READINGS: readonly [words: string, check: Check][] = [
   [`your ${N} won’t come back`, ([, n], { now }) => has(yours(now), n!)],
   [`an? ${N} is used up`, ([, n], { now }) => has(yours(now), n!)],
   [`that ${N} can’t save me`, ([, n], { now }) => has(yours(now), n!)],
+  // The hand on a rule card
+  [`(?:^with|do with your) ${N}`, yourTotal],
+  [
+    `^ace and ${N} is a soft ${N}, so I had to hit. I got ${N}, and you lose`,
+    ([, six, soft, sum], { now, level }) => {
+      const two = now.mine.slice(0, 2);
+      return (
+        has(two, six!) &&
+        has(two, 'A') &&
+        total(two) === +soft! &&
+        level.rules.dealerHitsSoft17 &&
+        total(now.mine) === +sum! &&
+        now.hands.every(({ won }) => won < 0)
+      );
+    },
+  ],
+  [
+    `where a dealer stands on that, your ${N} wins`,
+    ([, n], { now }) => total(yours(now)) === +n! && +n! > total(now.mine.slice(0, 2)),
+  ],
+  [
+    `that’s \\$${N}\\.${N} for your \\$${N}`,
+    ([, whole, part, bet], { now, level }) => {
+      const { won, bets } = now.hands[0]!;
+      return (
+        won * level.smallestBet === dollars(Number(`${whole}.${part}`)) &&
+        bets * level.smallestBet === dollars(+bet!)
+      );
+    },
+  ],
   [`^you’ve got ${N}`, yourTotal],
   [`^same ${N}`, yourTotal],
   [`^play your ${N}`, yourTotal],

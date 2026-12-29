@@ -6,7 +6,8 @@ import { Seated } from '../game/Game.tsx';
 import { SettingsDialog, WatchingChoice } from '../game/Settings.tsx';
 import type { Playthrough } from './playthrough.ts';
 import { amountText } from '../../table/words.ts';
-import { BrokeScene, brokeScene } from './BrokeScene.tsx';
+import { brokeScene } from './broke.ts';
+import { BrokeScene } from './BrokeScene.tsx';
 import { allRules } from './rules.ts';
 import {
   goesOnText,
