@@ -1,7 +1,9 @@
 /** One browser test in one window, as Playwright's JSON (JavaScript Object Notation) report has it. */
 export interface Ran {
-  /** The same for the same test on every computer. */
-  id: string;
+  /**
+   * The window, the file, the groups and the title. Nothing else tells one from another: the report
+   * has an ID for each test too, but it's another one when only one of the two windows was in a part.
+   */
   name: string;
   /** `null` for one that's only listed. */
   status: 'expected' | 'unexpected' | 'flaky' | 'skipped' | null;
@@ -11,7 +13,6 @@ interface Suite {
   title: string;
   file: string;
   specs: {
-    id: string;
     title: string;
     tests: { projectName: string; status?: Ran['status'] }[];
   }[];
@@ -27,19 +28,17 @@ export interface Report {
 /** Every test in a report, once for each window it's for. */
 export function runsIn({ suites }: Report): Ran[] {
   const found: Ran[] = [];
-  const collect = ({ file, specs, suites = [] }: Suite) => {
-    for (const { id, title, tests } of specs) {
+  const collect = ({ file, specs, suites = [] }: Suite, groups: readonly string[]) => {
+    for (const { title, tests } of specs) {
       for (const { projectName, status = null } of tests) {
-        found.push({
-          id: `${id} ${projectName}`,
-          name: `[${projectName}] ${file} ${title}`,
-          status,
-        });
+        const name = `[${projectName}] ${file} ${[...groups, title].join(' > ')}`;
+        found.push({ name, status });
       }
     }
-    suites.forEach(collect);
+    for (const group of suites) collect(group, [...groups, group.title]);
   };
-  suites.forEach(collect);
+  // The outermost ones are the files themselves.
+  for (const file of suites) collect(file, []);
   return found;
 }
 
@@ -55,15 +54,15 @@ export function problemsIn(all: Report, parts: readonly Report[]): string[] {
   if (listed.length === 0) problems.push('There are no tests at all.');
   const ran = parts.flatMap(runsIn);
   const times = new Map<string, number>();
-  for (const { id, name, status } of ran) {
-    times.set(id, (times.get(id) ?? 0) + 1);
-    if (!listed.some((one) => one.id === id)) problems.push(`Not in the list: ${name}`);
+  for (const { name, status } of ran) {
+    times.set(name, (times.get(name) ?? 0) + 1);
+    if (!listed.some((one) => one.name === name)) problems.push(`Not in the list: ${name}`);
     if (status !== 'expected' && status !== 'skipped') {
       problems.push(`${status ?? 'never finished'}: ${name}`);
     }
   }
-  for (const { id, name } of listed) {
-    const often = times.get(id) ?? 0;
+  for (const { name } of listed) {
+    const often = times.get(name) ?? 0;
     if (often === 0) problems.push(`No part ran it: ${name}`);
     if (often > 1) problems.push(`Ran ${often} times: ${name}`);
   }
