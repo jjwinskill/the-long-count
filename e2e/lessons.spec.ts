@@ -413,6 +413,28 @@ test('every button says what it does, or why it can’t be pressed, and nothing 
   await expect(button(page, 'Next')).toHaveAccessibleDescription('On to what’s next.');
 });
 
+test('the keyboard ends up on the way on, but never on a play that could be made by mistake', async ({
+  page,
+}) => {
+  await open(page, '?lesson=hit-or-stand');
+  await expect(ready(page)).toHaveCount(3);
+  // Somebody who goes from button to button, and doesn't know the letters.
+  await button(page, 'Stand').focus();
+  await page.keyboard.press('Enter');
+  const { steps } = LESSONS.get('hit-or-stand')!;
+  for (const step of steps.slice(1, 3)) {
+    await expect(button(page, 'Next')).toBeFocused();
+    await expect(button(page, 'Next')).toHaveAttribute('aria-disabled', 'false');
+    await page.keyboard.press('Enter');
+    await expect(words(page)).toHaveText(step.say);
+  }
+  // Cards to play again. Enter once too often doesn't play them.
+  await expect(moves(page)).toBeFocused();
+  await expect(ready(page)).toHaveCount(3);
+  await page.keyboard.press('Enter');
+  await expect(words(page)).toHaveText(steps[2]!.say);
+});
+
 test('answers that have been tried are off, and each has its own card or number', async ({
   page,
 }) => {

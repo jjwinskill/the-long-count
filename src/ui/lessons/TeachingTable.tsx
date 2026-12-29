@@ -114,8 +114,9 @@ function Around({
   useEffect(() => screen.onPlaced(setPlacement), [screen]);
   const { layout, scale } = placement;
   const phone = layout.name === 'phone';
-  const { who, title, part, at, of, words, sign, ready, score, keys } = view;
-  useFocus(group, keys.type === 'next' ? 'gold' : 'all', paused);
+  const { who, title, part, at, of, words, sign, ready, score } = view;
+  // Only the way on is ever gold. When there's none, it's all of them together.
+  useFocus(group, 'gold', paused);
   useKeys(teaching, view, paused, onSkip);
 
   const [corner, column] = layout.keptFree.plays as [Area, Area | undefined];
