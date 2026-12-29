@@ -514,8 +514,8 @@ The first group needs no page: a stand-in plays the events back with the same ti
 
 ### `src/ui/game/playing.test.ts` a level in the address brings that level’s checks, and what it judges by
 
-- **Broke:** in `src/ui/game/playing.ts`, brought the count-based plays in at level 6.
-- **Saw:** "count-based plays", where "chart" was expected.
+- **Broke:** in `src/ui/game/playing.ts`, brought the count-based plays in at level 6. Then lost the last night's own numbers (`>` for `>=`).
+- **Saw:** "count-based plays", where "chart" was expected. Then "There's no level 10".
 
 ### `src/ui/game/playing.test.ts` the first shoe can be chosen, after the card that is burned, and the same seed deals the same
 
@@ -526,6 +526,16 @@ The first group needs no page: a stand-in plays the events back with the same ti
 
 - **Broke:** in `src/ui/game/sitting.ts`, waited until the next check that was planned already.
 - **Saw:** the next bet, where a count check was expected.
+
+### `src/ui/game/sitting.test.ts` a button that’s pressed twice, or when it isn’t its turn, changes nothing
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Took a play while the cards were still coming. Then took a second answer to a count check.
+- **Saw:** the table had changed, where nothing should have.
+
+### `src/ui/game/wording.test.ts` an aid that goes away is named, and nothing is said when none does
+
+- **Broke:** in `src/ui/game/wording.ts`, named only the first of two.
+- **Saw:** "The running count is hidden now", where "The running count and bet advice are hidden now" was expected.
 
 ## Playing in a browser
 
@@ -995,8 +1005,8 @@ Each break was made in a copy of the project, one at a time.
 
 ### `tools/simulator/game.test.ts` decks left are judged by the marks a player goes by, and never less than the lowest
 
-- **Broke:** in `tools/simulator/player.ts`, had a player who never divides judge in whole decks.
-- **Saw:** 2, 1, 1 and 1 deck for that player, where 2, 1½, 1 and ½ were expected.
+- **Broke:** in `tools/simulator/player.ts`, had a player who never divides judge in whole decks. Then had a player who takes every shoe for one deck look at the tray.
+- **Saw:** 2, 1, 1 and 1 deck for that player, where 2, 1½, 1 and ½ were expected. Then 2, 1½, 1 and ½ for somebody who should have said 1 each time.
 
 ### `tools/simulator/game.test.ts` what a level has taught > is betting by the count from level 5, and playing by it from level 8
 
@@ -1022,21 +1032,6 @@ Each break was made in a copy of the project, one at a time.
 
 - **Broke:** two breaks, one at a time, in `tools/simulator/grades.ts`. Never asked just before a shuffle. Then let the player carry on from the wrong count.
 - **Saw:** at level 5, 168 checks before 334 shuffles. Then 456 times a wrong count after a check, where 0 was expected.
-
-### `tools/simulator/game.test.ts` a report card > is judged by itself, not by the average of them all
-
-- **Broke:** in `tools/simulator/grades.ts`, judged every report card by the average of all of them.
-- **Saw:** 3 passes, where 2 was expected.
-
-### `tools/simulator/game.test.ts` a report card > with nothing asked has nothing wrong
-
-- **Broke:** in `tools/simulator/grades.ts`, took no counts asked for no counts right.
-- **Saw:** 0 passes, where 1 was expected.
-
-### `tools/simulator/game.test.ts` a report card > passes on its line and not below it, with insurance among the plays
-
-- **Broke:** two breaks, one at a time, in `tools/simulator/grades.ts`. Left insurance out of the plays. Then didn't look at the counts.
-- **Saw:** first, 100% of plays right instead of 98%. Then a pass with 94% of counts right, where 95% is needed.
 
 ### `tools/simulator/game.test.ts` the other players > play the chart for the smallest bet, and never insure
 
@@ -1127,26 +1122,6 @@ Each break was made in a copy of the project, one at a time.
 
 - **Broke:** in `tools/simulator/tasks.ts`, wrote down the next level instead of this one.
 - **Saw:** level 7, where level 6 was expected.
-
-### `tools/simulator/montage.test.ts` a montage > pays the step to the next minimum for a bare pass, and twice that for top grades
-
-- **Broke:** in `tools/simulator/montage.ts`, paid `step * average` instead of `step * (1 + average)`.
-- **Saw:** a bare pass paid $0 at every level.
-
-### `tools/simulator/montage.test.ts` a montage > pays in between for grades in between, and every grade counts the same
-
-- **Broke:** in `tools/simulator/montage.ts`, didn't divide the bets grade by how far it could go.
-- **Saw:** perfect bets alone paid $3,150, where $4,000 was expected.
-
-### `tools/simulator/montage.test.ts` a montage > always gets a player to the next minimum, whatever happened at the table
-
-- **Broke:** in `tools/simulator/montage.ts`, removed the top-up to the next minimum.
-- **Saw:** a player who had lost everything arrived with $10,000, where $20,000 was expected.
-
-### `tools/simulator/montage.test.ts` the levels > are the ones in the design, down to the money
-
-- **Broke:** six breaks, one at a time. In `docs/game-design.md`, raised level 8's minimum cash to $12,000. In `src/progress/count-check.ts`, asked for the count after one hand in 4 at level 6 instead of 3. Then in `tools/simulator/levels.ts`, took one player away from level 7, passed level 9 at 90% of counts, started the last night with $700,000, and took one player away from it.
-- **Saw:** each time, the row or the amount that had been changed didn't match.
 
 ### `tools/simulator/crew.test.ts` spreading work over the processor cores > gives the results in the order they were asked for, whoever finishes first
 
@@ -1242,6 +1217,61 @@ Each break was made in a copy of the project, one at a time.
 
 - **Broke:** two breaks, one at a time, in `tools/simulator/cli.ts`. Refused to write full runs instead of small ones. Then read the page only once, at the start.
 - **Saw:** first, a small run was written onto the real page of the copy. Then only the last of two studies was on the page.
+
+### `tools/simulator/game.test.ts` many report cards > are each judged by themselves, and not by the average of them all
+
+- **Broke:** two breaks, one at a time, in `tools/simulator/grades.ts`. Counted all of them as passed when the first one was. Then judged "the three grades alone" with the skill lines as well.
+- **Saw:** first, 3 passed where 2 was expected. Then 0 passed on their grades, where 1 was expected.
+
+### `tools/simulator/going-broke.test.ts` the report card’s chance of going broke is what happens in the simulator, within 3 points
+
+- **Broke:** two breaks, one at a time, in `src/progress/going-broke.ts`. Began every visit at the best count instead of at 0. Then began with four fifths of the player's cash.
+- **Saw:** first, no card said less than 8.8%, where at least one under 8% was expected. Then one was 11 points off, where less than 3 was expected.
+
+### `tools/simulator/going-broke.test.ts` somebody who bets as they’re taught hardly ever goes broke, and the card says so too
+
+- **Broke:** in `src/progress/going-broke.ts`, took every bet for four times what it was.
+- **Saw:** the card said 37%, where less than 0.7% was expected.
+
+### `tools/simulator/going-broke.test.ts` one evening’s card is close to it too, whatever counts came up
+
+- **Broke:** in `src/progress/going-broke.ts`, took the bet at a count of +1 for the bet at every count above it.
+- **Saw:** 28 points off, where less than 9 was expected.
+
+### `tools/simulator/levels.test.ts` the levels are played where, against whom and how fast the design says
+
+- **Broke:** four breaks, one at a time, in `src/progress/levels.ts`. Took a player away from level 7. Slowed level 8 down to medium. Moved level 9 to Reno. Then left the pit boss out of level 8.
+- **Saw:** each time, the row of that level in the design didn't match: 3 players and not 2, "Brisk", "Las Vegas Strip", and a pit boss from level 7 on.
+
+### `tools/simulator/levels.test.ts` the levels last as long as the design says
+
+- **Broke:** two breaks, one at a time, in `src/progress/levels.ts`. Made the later levels 50 hands long. Then asked for only 5 count checks.
+- **Saw:** 50, where 60 was expected, four times. Then 5 where 10 was expected.
+
+### `tools/simulator/levels.test.ts` the levels take each aid away when the design says
+
+- **Broke:** two breaks, one at a time, in `src/progress/levels.ts`. Left the running count on the table all through level 3. Then took the bet advice away from level 7.
+- **Saw:** "always" where the design has "Always, then request", and "gone" where it has "Request".
+
+### `tools/simulator/levels.test.ts` the levels are passed at the marks in the design
+
+- **Broke:** in `src/progress/levels.ts`, passed level 9 with 90% of the counts right.
+- **Saw:** 0.9, where the design has 95%.
+
+### `tools/simulator/levels.test.ts` the levels ask for the count as often as the design says
+
+- **Broke:** in `src/progress/levels.ts`, asked after 1 hand in 4 at level 6.
+- **Saw:** 4, where the design has 3.
+
+### `tools/simulator/levels.test.ts` the levels have the bets, the cash and the montages of the design
+
+- **Broke:** two breaks, one at a time, in `src/progress/levels.ts`. Raised level 8's minimum cash to $12,000. Then started the last night with $700,000.
+- **Saw:** first, the montage after level 7 paid $7,000 to $14,000, where the design has $5,000 to $10,000. Then $700,000, where it has $750,000.
+
+### `tools/simulator/levels.test.ts` the report card’s chance of going broke uses the numbers that were measured
+
+- **Broke:** two breaks, one at a time, in `src/progress/count-facts.ts`. Swapped two digits of one share. Then lost the minus sign of one edge.
+- **Saw:** 4.71 where the results page has 4.17, and 1.54 where it has −1.54.
 
 ## The sound
 
@@ -1700,8 +1730,8 @@ Each break was made in a copy of the project, one at a time. The core of it, `sr
 
 ### `src/ui/game/pit-words.test.ts` the end says what the player leaves with, and what to do better, but only where there is something
 
-- **Broke:** three breaks, one at a time, in `src/ui/game/pit-words.ts`. Added the line about leaving in a hurry to being thrown out too. Then turned "up" and "down" around. Then began both endings with being thrown out.
-- **Saw:** first four lines where three were expected. Then "You have $2,350, down $350." for a player who had won it. Then "Gus hangs up" for somebody who had walked.
+- **Broke:** four breaks, one at a time, in `src/ui/game/pit-words.ts`. Added the line about leaving in a hurry to being thrown out too. Then turned "up" and "down" around. Then began both endings with being thrown out. Then ended a level with the words for walking away.
+- **Saw:** first four lines where three were expected. Then "You have $2,350, down $350." for a player who had won it. Then "Gus hangs up" for somebody who had walked. Then "You pick up your chips and walk", where "That’s enough for tonight." was expected.
 
 ### `src/ui/game/pit.test.ts` grades > are the same with a pit boss and without, for the same shoe and the same moves
 
@@ -2002,3 +2032,345 @@ This one is new. The first test only compared a count below −9 with one just a
 
 - **Broke:** in `src/ui/game/Pit.css`, removed the rule that stops it.
 - **Saw:** failed in both windows: "0.9s" where "0s" was expected.
+
+## Levels, money and saving
+
+### `src/ui/levels/address.test.ts` an address with only the story in it is the game itself, and with a number it’s that level
+
+- **Broke:** in `src/ui/levels/address.ts`, took any number for a level.
+- **Saw:** level 0 for an empty `story`, where no level was expected.
+
+### `src/ui/levels/address.test.ts` the rest of it sets up a level to try out
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/address.ts`. Stacked the chosen cards back to front. Then used seed 0 when none was given.
+- **Saw:** first, 6, 10, ace where ace, 10, 6 was expected. Then a seed of 0 where none was expected.
+
+### `src/ui/levels/playthrough.test.ts` somebody who’s good gets from the kitchen to Calloway’s with every dollar accounted for
+
+- **Broke:** two breaks, one at a time, in `src/progress/story.ts`. Added 1 cent to the debt instead of the loan. Then counted a loan as won.
+- **Saw:** the player had 9 cents, and then $7, less than what they had won, been paid and been lent.
+
+### `src/ui/levels/playthrough.test.ts` a page that’s closed > changes nothing about how a level goes, whenever and however often it’s done
+
+- **Broke:** in `src/ui/levels/playthrough.ts`, didn't save how far along the source of chance for the count checks was.
+- **Saw:** somebody who had closed the page had 58 counts right, where the one who had stayed had 57.
+
+### `src/ui/levels/playthrough.test.ts` a page that’s closed > has everything saved after every single change
+
+- **Broke:** in `src/ui/levels/playthrough.ts`, didn't save after going on to the next step.
+- **Saw:** the page opened again before the level, where the player had already sat down.
+
+### `src/ui/levels/playthrough.test.ts` a game that’s open on two pages > is played on the one that was opened last, and the other stops
+
+- **Broke:** two breaks, one at a time. In `src/progress/save.ts`, let any page save over any other. Then in `src/ui/levels/playthrough.ts`, didn't tell the page that it had stopped.
+- **Saw:** first, "kept" where "taken" was expected. Then the page was told 0 times, where once was expected.
+
+### `src/ui/levels/playthrough.test.ts` a game that’s open on two pages > notices as soon as it looks, without having to save anything
+
+- **Broke:** in `src/ui/levels/playthrough.ts`, didn't write down that another page has the game.
+- **Saw:** "kept", where "taken" was expected.
+
+### `src/ui/levels/playthrough.test.ts` a game that’s open on two pages > goes on without being saved where nothing can be
+
+- **Broke:** in `src/ui/levels/playthrough.ts`, stopped the game whenever it couldn't be saved.
+- **Saw:** the player was still before the level, where the table was expected.
+
+### `src/ui/levels/playthrough.test.ts` the pit boss > stays switched off at the next table, at the next level and on the next page
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/playthrough.ts`. Didn't write the setting down. Then didn't tell the table that the player is sitting at.
+- **Saw:** first, the pit boss was on again. Then switching them on at the table did nothing.
+
+### `src/ui/levels/playthrough.test.ts` the pit boss > isn’t there before level 7, whatever the setting is
+
+- **Broke:** in `src/ui/levels/playthrough.ts`, switched them on without looking at the level.
+- **Saw:** somebody "elsewhere" in the pit at level 6, where nobody was expected.
+
+### `src/ui/levels/playthrough.test.ts` starting a level over > in the middle of a hand leaves the bet on the table, and Earl lends what’s missing
+
+- **Broke:** in `src/ui/game/sitting.ts`, gave back a bet that had been dealt already.
+- **Saw:** $5,000 left, where $4,000 was expected.
+
+### `src/ui/levels/playthrough.test.ts` starting a level over > before the hand is dealt gives the bet back, and nobody in the pit forgets
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/playthrough.ts`, forgot what the pit boss knew. Then in `src/ui/game/sitting.ts`, didn't give the bet back.
+- **Saw:** first, no suspicion where some was expected. Then $5,075 left, where $5,175 was expected.
+
+### `src/ui/levels/playthrough.test.ts` the money of a game that’s put away is what the player would get up with
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/playthrough.ts`. Took matchsticks for money. Then left the table out of it.
+- **Saw:** first, $175 where $200 was expected. Then $2,000, where $1,900 was expected with $100 on a hand.
+
+### `src/ui/levels/playthrough.test.ts` somebody who goes broke is lent more, over and over, and the level still comes to an end
+
+- **Broke:** two breaks, one at a time, in `src/progress/story.ts`. Didn't write the loan down as owed. Then had the player owe for matchsticks too.
+- **Saw:** first, nothing owed where $30,000 was expected. Then $3,600 owed in the kitchen, where nothing was expected.
+
+### `src/ui/levels/playthrough.test.ts` the first shoe can be another one, for trying a level out, and only that one
+
+- **Broke:** three breaks, one at a time, in `src/ui/levels/playthrough.ts`. Used the chosen shoe at every table. Then for every shoe at the first table. Then never.
+- **Saw:** first, 2, 3, 4 again at the second table. Then the chosen shoe was asked for twice, where once was expected. Then 8, 9, jack where 2, 3, 4 was expected.
+
+### `src/ui/levels/saves.test.ts` a game that was saved by any version so far > is kept here for every version
+
+- **Broke:** in `src/progress/save.ts`, added an upgrade, as for a new version, without keeping a save of it.
+- **Saw:** only version 1 was there, where 1 and 2 were expected.
+
+### `src/ui/levels/saves.test.ts` a game that was saved by any version so far > still opens at the table, and can be played on to the next level
+
+- **Broke:** two breaks, one at a time. In `src/progress/story.ts` and `report-card.ts`, gave two fields another name without an upgrade. Then in `src/progress/save.ts`, made the checksum another way.
+- **Saw:** first, "Cannot read properties of undefined". Then "There's no game any more: damaged".
+
+### `src/ui/levels/saves.test.ts` the saves of version 1 > open in the middle of a hand, with the stranger still talking
+
+- **Broke:** in `src/ui/game/sitting.ts`, forgot what the stranger had said.
+- **Saw:** nothing said, where one of the stranger's 18 lines was expected.
+
+### `src/ui/levels/saves.test.ts` the saves of version 1 > open at the wrong answer that was given, with the cards to go through again
+
+- **Broke:** in `src/ui/game/sitting.ts`, asked the question again after coming back.
+- **Saw:** "Cannot read properties of null (reading 'grade')": there was no answer.
+
+### `src/ui/levels/skills.test.ts` somebody who gets everything right > passes every level, whatever they do about the pit boss and however often they leave
+
+- **Broke:** in `src/progress/report-card.ts`, wanted at least two of every skill line, without waiting for a second one.
+- **Saw:** six tries failed, the first at level 6 for true counts and raised bets, where none was expected.
+
+### `src/ui/levels/skills.test.ts` somebody who’s missing the level’s skill > never passes, whatever they do about the pit boss
+
+- **Broke:** three breaks, one at a time, in `src/progress/levels.ts`. Took the skill line away from level 5 and passed it with 60% of the bets right. Then took both lines for the decks left away from level 7. Then the second line for the count-based plays from levels 8 and 9.
+- **Saw:** "never raises" passed level 5, "takes every shoe for one and a half" level 7, and "always stands on 16 against a 10" level 9.
+
+### `src/ui/levels/skills.test.ts` somebody who’s missing the level’s skill > doesn’t pass with help either, on any try, once the help isn’t always there
+
+- **Broke:** two breaks, one at a time. In `src/progress/report-card.ts`, let help that was asked for count as shown, and cost nothing. Then let answers count while the help was on the table, and left it there for 90 hands.
+- **Saw:** first, the player got through level 7 to level 9. Then to level 8. Three failed tries at level 7 were expected.
+
+### `src/ui/levels/skills.test.ts` somebody who’s missing the level’s skill > can’t collect right counts from table to table while the count is there
+
+- **Broke:** in `src/progress/report-card.ts`, graded those checks like any other.
+- **Saw:** the player passed. They had 446 of 462 counts right.
+
+### `src/ui/levels/words.test.ts` before a level > it says where, with what and for what
+
+- **Broke:** in `src/ui/levels/words.ts`, swapped matchsticks and dollars.
+- **Saw:** "The smallest bet is $2" in the kitchen, and matchsticks everywhere else.
+
+### `src/ui/levels/words.test.ts` before a level > it says how long it is and what it takes, with nothing that isn’t graded
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Listed the grades that a level doesn't have. Then said +2 for a good count everywhere.
+- **Saw:** first, "Count: at least 0% right" at level 1. Then "+2 or more" at level 5, where +1 was expected.
+
+### `src/ui/levels/words.test.ts` before a level > it says so at the one level where a true count has to be exact from now on
+
+- **Broke:** in `src/ui/levels/words.ts`, said it at every level where it has to be exact.
+- **Saw:** levels 8 and 9, where only 8 was expected.
+
+### `src/ui/levels/words.test.ts` before a level > it says what help there is, when, and what asking costs
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Said that an aid which is always there goes away after 20 hands once it has come back. Then left out what asking costs for one that goes away.
+- **Saw:** "There for 20 hands, then only when you ask: bet advice", where "Always there" was expected. Then the line about the cost was missing.
+
+### `src/ui/levels/words.test.ts` before a level > it says what the player has, what’s missing, and what they owe with that
+
+- **Broke:** in `src/ui/levels/words.ts`, left the new loan out of what they owe.
+- **Saw:** "You owe Earl $0", where $800 was expected.
+
+### `src/ui/levels/words.test.ts` starting over says what would be lost, and what the player owes only if they do
+
+- **Broke:** in `src/ui/levels/words.ts`, always said what they owe.
+- **Saw:** "and you owe Earl $0" for somebody who owes nothing.
+
+### `src/ui/levels/words.test.ts` in the middle of a level > it says how far along it is, and what it’s waiting for when it takes longer
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Took 60 hands for one too few. Then never said what it was waiting for.
+- **Saw:** "Hand 60 of at least 60", and then "It ends at the next shuffle", where it was still waiting for a play.
+
+### `src/ui/levels/words.test.ts` in the middle of a level > going broke says what’s lent and what’s owed then, and matchsticks cost nothing
+
+- **Broke:** in `src/ui/levels/words.ts`, left out what was owed before.
+- **Saw:** "You’ll owe him $1,000", where $1,500 was expected.
+
+### `src/ui/levels/words.test.ts` the report card > never rounds a grade up to its pass mark
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Rounded to the nearest percent. Then rounded down without allowing for how computers divide.
+- **Saw:** first, 89.6% became 90%. Then 29% and 57% became 28% and 56%.
+
+### `src/ui/levels/words.test.ts` the report card > says how many were right, wrong and asked for, and they add up
+
+- **Broke:** in `src/ui/levels/words.ts`, counted what was asked for as wrong too.
+- **Saw:** "3 wrong, 1 asked for", where 2 wrong was expected.
+
+### `src/ui/levels/words.test.ts` the report card > says in numbers what wasn’t enough, and names a skill instead of the grade it’s about
+
+- **Broke:** three breaks, one at a time, in `src/ui/levels/words.ts`. Said it about the grade for bets as well as about raising. Then the same for plays. Then said it twice about the decks left, early and late.
+- **Saw:** a third line each time, where two were expected.
+
+### `src/ui/levels/words.test.ts` the report card > says what help comes back, or how to use what never went
+
+- **Broke:** in `src/ui/levels/words.ts`, said that every aid comes back for 20 hands.
+- **Saw:** the bet advice was "there for the first 20 hands" at a level where it never goes away.
+
+### `src/ui/levels/words.test.ts` the report card > says how often help was asked for, because that’s a wrong answer each time
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Said it about help that was never asked for. Then didn't know the word "once".
+- **Saw:** "You asked for help with a bet 0 times", and then "1 times".
+
+### `src/ui/levels/words.test.ts` the report card > gives the chance of going broke as finely as it’s known, and never as nothing
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Left out "Less than 1%". Then rounded 99.5% up.
+- **Saw:** "About 0%", and then "About 100%".
+
+### `src/ui/levels/words.test.ts` the report card > keeps what was won apart from what was lent
+
+- **Broke:** in `src/ui/levels/words.ts`, didn't mention what Earl had lent.
+- **Saw:** that line was missing.
+
+### `src/ui/levels/words.test.ts` what went wrong > is said with what was right: a count
+
+- **Broke:** in `src/ui/levels/words.ts`, swapped what the player said with what it was.
+- **Saw:** "you said +4, and it was +5", where it was the other way around.
+
+### `src/ui/levels/words.test.ts` what went wrong > is said with what was right: a bet
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Called every count a true count. Then said that the smallest bet was right too at a good count.
+- **Saw:** "at a true count of +3" at level 5, and then "Right: $5, or $10 or more".
+
+### `src/ui/levels/words.test.ts` what went wrong > is said with what was right: a play, and why when it’s the count
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Left out "soft". Then gave the reason for the other play.
+- **Saw:** "You hit 19 against an 8", and then "stand, because the true count was below 0".
+
+### `src/ui/levels/words.test.ts` what went wrong > is said with both plays that were right, where two charts disagree
+
+- **Broke:** in `src/ui/levels/words.ts`, named only the first.
+- **Saw:** "Right: hit", where "hit or split" was expected.
+
+### `src/ui/levels/words.test.ts` what went wrong > is said with what was right: insurance, before the count matters and after
+
+- **Broke:** in `src/ui/levels/words.ts`, gave each of the two reasons for the other.
+- **Saw:** the reason for a player who goes by the chart, at level 8.
+
+### `src/ui/levels/words.test.ts` nothing that’s said around a level gives the player a gender
+
+- **Broke:** three breaks, one at a time. In `src/ui/levels/words.ts`, wrote "Your grades come along, sir". In `src/progress/levels.ts`, called level 9 "Full speed, sir". Then wrote "He’ll keep your grades" where only Earl's loan was expected.
+- **Saw:** "sir" was found both times, and then a second sentence with "he" in it.
+
+### `src/ui/game/in-a-level.test.ts` walking away from a level > asks for the count first, and only then lets the player go with all of their cash
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Let the player go without asking. Then carried on with the next hand after the answer.
+- **Saw:** first, the player was gone, where a question was expected. Then they were asked for a bet, where they should have been gone.
+
+### `src/ui/game/in-a-level.test.ts` walking away from a level > gives back a bet that hasn’t been dealt yet
+
+- **Broke:** in `src/ui/game/sitting.ts`, left it on the table.
+- **Saw:** $1,925, where $2,025 was expected.
+
+### `src/ui/game/in-a-level.test.ts` walking away from a level > doesn’t ask again when the count has just been given, or before the first card
+
+- **Broke:** in `src/progress/count-check.ts`, always asked.
+- **Saw:** a question before the first card.
+
+### `src/ui/game/in-a-level.test.ts` walking away from a level > hands the next table how many hands there are until the count is asked for
+
+- **Broke:** in `src/ui/game/sitting.ts`, started counting again at every table.
+- **Saw:** no question after two hands, where one was due.
+
+### `src/ui/game/in-a-level.test.ts` a count check in a level > is written down as an extra one after sitting out, and on walking away
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Took the one after sitting out for an ordinary one. Then the one on walking away.
+- **Saw:** "false" where "true" was expected, each time.
+
+### `src/ui/game/in-a-level.test.ts` a count check in a level > isn’t an extra one for somebody who’s thrown out after a hand
+
+- **Broke:** in `src/ui/game/sitting.ts`, took every check on leaving for an extra one.
+- **Saw:** "true", where "false" was expected.
+
+### `src/ui/game/in-a-level.test.ts` being thrown out of a level > asks for the count of that hand too, before the door closes
+
+- **Broke:** in `src/ui/game/sitting.ts`, threw them out without asking.
+- **Saw:** the player was gone, where a question was expected.
+
+### `src/ui/game/in-a-level.test.ts` being thrown out of a level > is as it was at a table that’s no level: nobody asks
+
+- **Broke:** in `src/ui/game/sitting.ts`, asked at every table.
+- **Saw:** a question, where the player should have been gone.
+
+### `src/ui/game/in-a-level.test.ts` the end of a level > comes at a shuffle, once the count has been given, and not before
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Never ended the level. Then ended it before the question.
+- **Saw:** first, nobody asked whether the level was over. Then it was asked before the count had been given.
+
+### `src/ui/game/in-a-level.test.ts` an aid that goes away in the middle of a level > is asked about before every hand, and its going is said once
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Never changed the aids. Then said that it had gone before every hand.
+- **Saw:** first, the running count was still there in the third hand. Then its going was said again in the fourth.
+
+### `src/ui/game/in-a-level.test.ts` help with an answer > is written down with the bet, the play and the true count
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Took an aid that's always there for no help. Then took one that could be asked for as asked for.
+- **Saw:** "bet: no" where "always there" was expected, and then "asked for" where "no" was.
+
+### `src/ui/game/in-a-level.test.ts` help with an answer > is written down with insurance, which is part of the play advice
+
+- **Broke:** in `src/ui/game/sitting.ts`, looked at the bet advice instead.
+- **Saw:** "insurance: no", where "asked for" was expected.
+
+### `src/ui/game/in-a-level.test.ts` help with an answer > that was asked for counts for the next move, and for a true count all through the hand
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Forgot by the time of the question that the true count had been asked for. Then never forgot it.
+- **Saw:** "count-check: no" where "asked for" was expected, and then the other way around in the next hand.
+
+### `src/ui/game/in-a-level.test.ts` chips for somebody who has run out are written down as given, and aren’t won
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Didn't write them down. Then left them out of what the player had brought.
+- **Saw:** first, the last thing written down was a play. Then the player had won $975, where they had lost $25.
+
+### `src/ui/game/in-a-level.test.ts` somebody who’s broke when enough has been graded is done, and doesn’t have to borrow
+
+- **Broke:** in `src/ui/game/sitting.ts`, always offered the loan.
+- **Saw:** "broke", where the last count check was expected.
+
+### `src/ui/game/in-a-level.test.ts` a bet is written down with whether they could have raised: from twice the smallest bet
+
+- **Broke:** in `src/ui/game/sitting.ts`, wanted more than twice the smallest bet.
+- **Saw:** "false" with exactly $50, where "true" was expected.
+
+### `src/ui/game/in-a-level.test.ts` a bet is written down with the count it was made at, and 0 before a shuffle
+
+- **Broke:** in `src/progress/note.ts`, wrote down the running count.
+- **Saw:** 7, where a true count of 3 was expected.
+
+### `src/ui/game/in-a-level.test.ts` matchsticks are never called dollars, on the table or by a screen reader
+
+- **Broke:** three breaks, one at a time, in `src/ui/game/sitting.ts`. Didn't tell what's said about the hand, then the advice, and then the end, what the money is.
+- **Saw:** each time a sentence with "matchsticks" in it was missing. "Advice: bet $2" was there instead.
+
+### `src/ui/game/saved.test.ts` a table that’s left at any moment of a hand > is the same on coming back: what’s on it, what’s been seen, and how the hand comes out
+
+- **Broke:** six breaks, one at a time, in `src/ui/game/sitting.ts`. After coming back, forgot which aid had just gone. Forgot that the pit boss had asked for a shuffle. Forgot where the hand began. Forgot which of the stranger's lines had been used. Didn't go on when everything had been seen. Then saved halfway through a change.
+- **Saw:** each time a list of the moments that came out differently, such as "a card at a time: bet", where an empty one was expected. The second and fourth weren't noticed at first: the player in this test was thrown out before either could happen. A careful player was added, and a check that both do.
+
+### `src/ui/game/saved.test.ts` a table that’s left at any moment of a hand > is dealt the same cards and asked the same questions after it, however often it’s left
+
+- **Broke:** two breaks, one at a time, in `src/progress/chance.ts`. Started the source of chance for the count checks from the beginning again on coming back. Then all of them.
+- **Saw:** the 300 moves didn't match those of the player who had stayed.
+
+### `src/ui/game/saved.test.ts` coming back shows what was already seen at once, and only the rest one by one
+
+- **Broke:** four breaks, one at a time, in `src/ui/game/sitting.ts`. Dealt the whole hand again. Started from the table as it was at the end of the hand. Gave the picture all the cards at once, and then the rest again. Then never let go of what had been seen.
+- **Saw:** first, 18 events where 10 was expected. Then a card in the dealer's hand where none was. Then 28 events where 18 was expected. Then 30 events still to be saved, where none was expected.
+
+### `src/ui/game/saved.test.ts` a screen reader hears where things stand on coming back, and never the count in a check
+
+- **Broke:** three breaks, one at a time, in `src/ui/game/sitting.ts`. Said nothing. Then read out an empty table. Then gave the running count while the question was open.
+- **Saw:** first, nothing where "Place your bet." was expected. Then "Seat 1: bet $25" before the first card, and then "Running count -3.", where nothing was.
+
+### `src/ui/game/saved.test.ts` a screen reader hears it on coming back with no chips, at insurance, and after the end
+
+- **Broke:** three breaks, one at a time, in `src/ui/game/sitting.ts`. Left out that the chips are gone. Then the question about insurance. Then how the visit ended.
+- **Saw:** each time that sentence was missing.
+
+### `src/ui/game/saved.test.ts` nothing on a page that was left changes the one that was opened after it
+
+- **Broke:** in `src/ui/game/sitting.ts`, played on with the saved table itself instead of a copy.
+- **Saw:** a bet on the first page changed what the second one would save. It wasn't noticed at first, because the test only looked at the picture.
