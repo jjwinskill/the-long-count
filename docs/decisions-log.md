@@ -4,6 +4,87 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 8: levels, money and saving, 2026-12-28
+
+The numbers come from [simulation-results.md](research/simulation-results.md#players-who-are-missing-a-skill).
+
+**Still the owner's to decide.** Each is as it was, and each is one line to change:
+
+| Question | Where |
+|---|---|
+| Does level 9 let one wrong count through? Now it doesn't | `wrongCountsLetThrough` of level 9, in `src/progress/levels.ts` |
+| Which bet table from level 6? Now it's 1, 2, 4, 8 | `TRUE_COUNT_BETS` in `src/counting/bets.ts` |
+
+**What it takes to pass**
+
+| Call | Why |
+|---|---|
+| On top of the three grades there's a line for what the level teaches: raising at a good count from level 5, the true count from level 6, and the plays only the count gets right from level 8. At least one has to have come up, and at least half have to be right | The owner's pass marks alone let a player who never divides pass level 6 more than half the time, and the chart alone passes level 9 nearly half the time. With the lines it's never, in 20,000 tries each. It's one rule, so there's one thing to explain |
+| Level 5 has a line too, for raising | Only levels 6 to 9 had to have one. Never raising passed level 5 once in 20 tries, and betting is all it teaches |
+| A level goes on until each line has come up | Otherwise somebody could pass, or fail, because it never did. Before level 8 it's hardly ever a wait. In levels 8 and 9, one try in 10 takes about 100 hands and one in 20 about 120. **Worth a look:** letting them end sooner would let some through without the skill |
+| Nothing on top for judging the decks left | A player who takes every shoe for one deck fails the true count line every time |
+| Insurance is graded as a play | Level 1 teaches it, and it's one of the five plays that depend on the count |
+| A grade is rounded down on the card | 89.6% isn't 90%, and the card shouldn't say it is and then fail |
+
+**Aids**
+
+| Call | Why |
+|---|---|
+| Asking costs as much as a wrong answer, in the grade that the aid helps with | One rule, easy to remember. Used now and then it's affordable, and used all the time it fails |
+| On a skill line, an answer that was asked for isn't right. A look at the true count before the hand counts as asking too | Otherwise somebody who can't divide could ask at the right moments and pass level 7 |
+| "Always, then request" is always for 20 hands. An aid that comes back after a failed level is there like that too | Half of an early level. If it came back for good, anybody could pass by failing once and then doing what it says |
+| While such an aid is still there, answers don't count on the skill lines | They'd only show that the player can read |
+| What came back stays until the level is passed, even if the next try fails on something else | Losing it again would send people back and forth between two grades |
+| Play advice that comes back in level 8 or 9 is for every hand, not only for the new plays | Somebody who fails on plays may be getting the chart wrong |
+
+**Leaving in the middle of a level**
+
+| Call | Why |
+|---|---|
+| Walking away and being thrown out both lead to another table. The hands, the grades and the cash come along, and so do the heat and the hands until the next count check | A level is passed on skill, so it doesn't matter at how many tables |
+| The count is asked for first, as it is before a shuffle. Not if it has just been asked, and not before the first card | Somebody who has lost the count would otherwise get up and start with a new shoe |
+| If enough has been graded, leaving is the end of the level | Otherwise a player could go from table to table until a failing grade was a passing one |
+| A hand that's sat out counts for nothing: no grade, and the level takes one hand longer | It's the only fair way, and the dealer limits it |
+| An early shuffle is like any other: the count is asked for, and the level can end there | The dealer's reasons aren't the player's fault |
+| A level's own dealing speed, aids and count checks can't be changed in the settings. The pit boss can be switched off, and stays off | The speed is part of what level 9 asks for |
+| "Waits between hands" at level 3 and "dealer leads" at level 4 look the same for now | No level deals before the player has bet, so all of them wait there |
+
+**Money**
+
+| Call | Why |
+|---|---|
+| The player starts with $200 of their own, and it stays in their pocket until level 3 | It's what level 3 asks for, and nobody should begin in debt |
+| Whatever a player is short of the minimum cash is a loan from Earl, on every new try | Decision 48 gives them the minimum cash. As a loan it never undoes a loss. Whoever has more keeps it |
+| Going broke is having less than the smallest bet. Earl then lends 40 smallest bets, and the level goes on | "Small", and still five of the biggest bets in the table. It's never more than the level asks for |
+| Starting a level over in the middle of a hand loses the bet on it | Otherwise it would be a way to take a bet back |
+| Matchsticks: 200 for everyone, 2 at the least, and as many as it takes. They're drawn as chips for now, without a dollar sign | A blackjack then pays three. Session 10 can draw them |
+| The heat comes along to the next level in the same town. In another town nobody has heard of the player | Two levels in a row are in Reno |
+
+**The chance of going broke**
+
+| Call | Why |
+|---|---|
+| It's the chance of having less than the smallest bet before the level's least number of hands is over, with the money the player sat down with, betting as they did | "Going broke in the long run" is certain for anyone who doesn't count, so it says nothing. This can be pictured, and it can be checked |
+| It's worked out, not played out, and it's within 2 points of the simulator on average. A single evening's card can be up to 6 points off | A phone can't play thousands of evenings. "Less than 1%" is all it says when it's rare |
+| Not there for matchsticks | Nobody goes broke on those |
+
+**Saving**
+
+| Call | Why |
+|---|---|
+| Everything is saved after everything that happens, and what's still to come is settled when a game begins | [ADR (architecture decision record) 0009](adr/0009-a-saved-game-holds-what-comes-next.md) |
+| A game that's opened in a second tab stops in the first, which offers to take it back | Otherwise a lost bet could be undone in the other tab |
+| A damaged save isn't repaired: the title says so, and the player starts again. One from a newer version is left alone, and asks for the page to be reloaded | A repaired amount could be any amount |
+| Starting over asks first, and the old game is only gone once there's a new name | It's hours of play |
+| Trying out a single level has a saved game of its own | The owner can look at level 8 without losing the real one |
+
+**The page for now**
+
+| Call | Why |
+|---|---|
+| The game is at `?story`, and `?story=6` begins at level 6 with the cash that takes | Levels 1 to 5 have no lessons or scenes yet. The plain address stays the table to try things at |
+| It has the title and the name from session 9, and a plain page before each level: what it takes, what help there is, and the money | The lessons and scenes go before that page |
+
 ## Orchestrator, after sessions 7 and 13, 2026-12-28
 
 | Call | Why |

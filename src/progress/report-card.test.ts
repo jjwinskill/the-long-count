@@ -240,6 +240,14 @@ describe('the level’s own skill', () => {
     }
   });
 
+  test('at betting leaves out a count that can fairly be read as good or bad', () => {
+    // With 65 cards left, 2 is a true count of 2 by one deck and of 1 by one and a half.
+    const level = findLevel(8);
+    const either = [1, 2].map((bets) => bet(level, bets, 2, { inShoe: 65 }));
+    expect(line(8, 'raised bets')(...either)).toBe('0 of 0');
+    expect(cardAfter(level, either).bets).toEqual({ right: 2, asked: 2 });
+  });
+
   test('at betting leaves out somebody who has not got enough left to raise', () => {
     const level = findLevel(6);
     const bets = line(6, 'raised bets');

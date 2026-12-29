@@ -47,7 +47,17 @@ function playLevel(story: Story, leavesWith: number, change?: Tried): void {
 describe('a new game', () => {
   test('begins before level 1, with what the player has of their own', () => {
     const story = newStory(SAM);
-    expect(story).toMatchObject({ name: 'Sam', level: 1, step: 'lesson', owes: 0, seat: null });
+    expect(story).toMatchObject({
+      name: 'Sam',
+      level: 1,
+      step: 'lesson',
+      at: { part: 0, bookmark: null },
+      owes: 0,
+      broughtBack: [],
+      triesBefore: 0,
+      seat: null,
+      settings: { heat: true },
+    });
     expect(story.cash).toBe(OWN_CASH);
     // It's what level 3 asks for, so nobody has to borrow before they've played for money.
     expect(OWN_CASH).toBe(findLevel(3).minimumCash);
@@ -57,6 +67,8 @@ describe('a new game', () => {
     const cash = LEVELS.map(({ level }) => newStory(SAM, level).cash / 100);
     expect(cash).toEqual([200, 200, 200, 500, 1_000, 2_000, 5_000, 10_000, 20_000]);
     expect(newStory(SAM, 6)).toMatchObject({ from: 6, level: 6 });
+    // The last night isn't one of them yet.
+    expect(() => newStory(SAM, 10)).toThrow('no level 10');
   });
 });
 

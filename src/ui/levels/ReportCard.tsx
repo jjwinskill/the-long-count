@@ -80,7 +80,7 @@ export function ReportCard({
       </ul>
       {level.skillLines.length > 0 && (
         <section>
-          <h2>What this level is about: at least half of each</h2>
+          <h2>What this level is about: at least half of each, without asking</h2>
           <ul className="skill-lines">
             {level.skillLines.map((line) => {
               const { right, asked } = card.skills[line];

@@ -22,12 +22,16 @@ export function bet(
   level: AnyLevel,
   bets: number,
   count: number,
-  { aided = 'no', cash = dollars(1_000_000) }: { aided?: Aided; cash?: Cents } = {},
+  {
+    aided = 'no',
+    cash = dollars(1_000_000),
+    inShoe = ONE_DECK,
+  }: { aided?: Aided; cash?: Cents; inShoe?: number } = {},
 ): Note {
   const { rules, smallestBet, judging, betTable } = level;
   const table = between(rules, {
     smallestBet: smallestBet / 100,
-    inShoe: ONE_DECK,
+    inShoe,
     cash: [cash / 100],
   });
   const now = { running: count, marks: judging.marks };

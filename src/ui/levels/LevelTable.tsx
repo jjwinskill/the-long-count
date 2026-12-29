@@ -9,14 +9,7 @@ import { brokeText, helpText, marksText, progressText } from './words.ts';
 import '../App.css';
 import './levels.css';
 
-/** The table a level is played at. Another table, or another try, is another one of these. */
-export function LevelTable({
-  through,
-  pace,
-  reduceMotion,
-  leaving,
-  onLeave,
-}: {
+export interface LevelTableProps {
   through: Playthrough;
   /** Instead of the level's own, for trying something out. */
   pace: LevelPace | null;
@@ -24,7 +17,10 @@ export function LevelTable({
   /** What's on the button that leaves the level, and what it does. */
   leaving: string;
   onLeave: () => void;
-}) {
+}
+
+/** The table a level is played at. Another table, or another try, is another one of these. */
+export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: LevelTableProps) {
   const { story } = through;
   const level = levelOf(story);
   const stake = stakeAt(level);

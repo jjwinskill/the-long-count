@@ -12,6 +12,7 @@ import { WayOn } from '../game/CountCheck.tsx';
 import { StorySound } from '../StorySound.tsx';
 import type { Asked } from './address.ts';
 import { BeforeLevel } from './BeforeLevel.tsx';
+import type { LevelTableProps } from './LevelTable.tsx';
 import { Montage } from './Montage.tsx';
 import { PARTS, type Part } from './parts.ts';
 import { Playthrough, type Game, type SavedSeat } from './playthrough.ts';
@@ -20,8 +21,31 @@ import { Screen } from './Screen.tsx';
 
 // The table is by far the biggest thing to fetch, and nobody needs it before they sit down.
 const LevelTable = lazy(() =>
-  import('./LevelTable.tsx').then(({ LevelTable }) => ({ default: LevelTable })),
+  import('./LevelTable.tsx').then(
+    ({ LevelTable }) => ({ default: LevelTable }),
+    () => ({ default: NoTable }),
+  ),
 );
+
+/** The connection was gone just when the table was needed. Everything else is safe. */
+function NoTable({ through, reduceMotion }: Pick<LevelTableProps, 'through' | 'reduceMotion'>) {
+  const { place, level } = levelOf(through.story);
+  return (
+    <Screen
+      place={place}
+      above={`Level ${level}`}
+      title="The table didn’t load"
+      reduceMotion={reduceMotion}
+      next={
+        <WayOn focus onClick={() => location.reload()}>
+          Try again
+        </WayOn>
+      }
+    >
+      <p>Check your connection. Your game is right where you left it.</p>
+    </Screen>
+  );
+}
 
 /** For whoever tries out a level: there's nobody to ask for a name. */
 const NOBODY = 'You';

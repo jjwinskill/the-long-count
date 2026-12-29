@@ -356,6 +356,24 @@ test('a browser that saves nothing still plays, and says that it doesn’t', asy
   expect(problems).toEqual([]);
 });
 
+test('a table that can’t be fetched says so, and nothing is lost', async ({ page, context }) => {
+  const player = playedTo({}, 6, (one) => one.playToTable('play'));
+  let gone = true;
+  await context.route(/LevelTable/, (route) => (gone ? route.abort() : route.continue()));
+  await page.addInitScript(
+    ({ key, saved }) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, saved);
+    },
+    { key: TRIAL, saved: player.memory.getItem(GAME)! },
+  );
+  await page.goto('?story=6&pace=full');
+  await expect(title(page)).toHaveText('The table didn’t load');
+  gone = false;
+  await page.waitForTimeout(500);
+  await press(page, button(page, 'Try again'));
+  await expect(button(page, 'Stand')).toHaveAttribute('aria-disabled', 'false');
+});
+
 test('the settings at a level switch off the pit boss for good, and start it over', async ({
   page,
 }, info) => {

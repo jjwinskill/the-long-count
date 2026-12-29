@@ -25,6 +25,7 @@ The second line downloads the browser the browser tests use, and is needed once.
 | `npm run prove:all` | The same for all core code. Run it at the end of each phase |
 | `npm run format` | Fixes the formatting |
 | `npm run simulate` | Lists the simulator's studies. Add a name, such as `npm run simulate last-night`, to run one |
+| `node e2e/keep-a-save.ts` | Plays the real page and keeps what it saved, for later versions to load. Once for each version of what's saved |
 | `node e2e/smoothness.ts` | Measures how smoothly the table deals to five players, in a real Chrome window. Needs Google Chrome, and takes about a minute |
 
 The same three run on every pull request. Each merge to `main` runs `check` again and updates [the test version](https://jjwinskill.github.io/the-long-count/).
@@ -128,12 +129,13 @@ const check = gradeTrueCount(answer, now, cardsLeft(table), 0);
 It plays the real engine with the real chart, count, bets and grades, millions of hands a second. What it has found is in [simulation-results.md](research/simulation-results.md).
 
 ```ts
-// Someone at level 6 who never divides, 60 hands, with the game's own grades.
+// Someone at level 6 who never divides, 60 hands, with the game's own report card.
 const level = findLevel(6);
 const skill: Skill = { ...taughtBy(6), divides: 'never' };
-const { watch, grades } = gradeAll(6, seededRandom(-1 - seed)); // the moments of the count checks
+const { watch, card } = gradeAll(level, seededRandom(-1 - seed)); // the moments of the count checks
 const game = new SimulatedGame(level, skill, level.minimumCash, seed);
-for (let hand = 0; hand < level.hands && !game.broke; hand++) game.playRound(watch);
+for (let hand = 0; hand < level.length.hands && !game.broke; hand++) game.playRound(watch);
+isPassed(card, level);
 ```
 
 | To | Use |
@@ -274,9 +276,10 @@ sitting.deal();
 
 | To | Use |
 |---|---|
-| Know when a level asks for the count, and what for | `checksAt(level)`, and `judgingAt(level)` for how strictly it's judged |
+| Know when a level asks for the count, and what for | `checks` of the level in `levels.ts`, and `judging` for how strictly it's judged |
 | Decide what to ask after a hand | `questionAfterHand(checks, rules, now, random)`, once after every hand. Null means play on |
 | Judge an answer | `answerCheck(checks, question, answer, now)`. It says what was right, and which cards to go through again |
+| Ask somebody who's about to leave | `questionBeforeLeaving`, for a level |
 | Remember between checks | `Checks`, plain data to save with the table. Give it every event with `followChecks` |
 | Know which aids are showing | `Help` in `aids.ts`: `isShown`, `canAskFor`, `askFor`, and `putAway` after each move. Save it too |
 | Advise a play or insurance | `adviseOnPlay` and `adviseOnInsurance`, with `PlaysBy` for what has been taught |
@@ -298,6 +301,54 @@ Without `hands`, the page is a table to play at. The address can set it up:
 | `heat` | `off`, or where the pit boss starts: `glancing`, `closer`, `at-the-table` or `on-the-phone`. On if left out, except below level 7 | `heat=closer` |
 
 With a `shoe` or a `seed` the same moves always give the same game. Cards are dealt from the first seat, on the right: with nobody else there, the player's first card, the dealer's, the player's second, and the one that's face down.
+
+## Using the levels, the report card and saving
+
+Every level is one entry in `LEVELS`, in `src/progress/levels.ts`: where, with whom, how fast, which aids, what it takes and how long it lasts. The table, the report card, the montage and the simulator all go by it, and `tools/simulator/levels.test.ts` holds it beside [game-design.md](game-design.md).
+
+A game is one plain object, `Story`, and only the functions in `src/progress/story.ts` change it:
+
+```ts
+const story = newStory({ name, seed }); // or a level to begin at
+goOn(story); // from the lesson to the table, from the report card to the montage, and so on
+note(story, what); // whatever the player does at the table
+getUp(story, { cash, heat, handsToGo }); // another table, or the report card if that's enough
+```
+
+On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Sitting` and saves both after every change. Why it's built this way is in [ADR (architecture decision record) 0009](adr/0009-a-saved-game-holds-what-comes-next.md).
+
+| To | Use |
+|---|---|
+| **Put a scene, a rule card or a lesson before a level** | A line in `PARTS`, in `src/ui/levels/parts.ts`: `{ before: [{ scene: 'opening' }, { screen: CardValues }] }`. They come in that order, then the plain page. `after` comes once the level is passed, before the montage. A screen gets a bookmark to keep, and `triesBefore` |
+| Try a scene there first | `?story=3&before=opening` |
+| Change what a level asks for | Its line in `levels.ts`, then `npm run simulate missing-skills` |
+| Read a report card | `gradesOf`, `failedOn`, `isPassed`, and `skills` for the skill lines, all in `report-card.ts` |
+| Know which aids there are right now | `aidsAt(level, broughtBack, hands)` |
+| Work out the chance of going broke | `chanceOfGoingBroke` in `going-broke.ts`. For a new town, `npm run simulate count-facts` measures what it needs |
+| Say something around a level | `words.ts` in `src/ui/levels/`, which a test checks for words that give the player a gender |
+| Make another page between two tables | `Screen` in `Screen.tsx`, with the way on in `next` |
+| Test a whole level without a page | `Player` in `testing/robot.ts` plays levels card by card, with any skill missing, and can leave the table or close the page at any moment. `playTo('report card')` gets you there |
+| Open the page at some moment | The same robot, and `openAt` in `e2e/levels.spec.ts` |
+
+**When what's saved changes shape**, such as a new field in `Story` or `SavedSitting`:
+
+1. Add an upgrade to the end of `UPGRADES`, in `src/progress/save.ts`. It gets a game as the last version saved it, and gives it back as this one does.
+2. Run `node e2e/keep-a-save.ts`, and commit the new files in `src/ui/levels/testing/saves/`. Never change the old ones.
+3. `saves.test.ts` then loads every version there has been, and plays on.
+
+Between two releases nobody has a saved game yet, so then it's enough to run the script again with `--again`.
+
+### Opening the page at a level
+
+| Part | What it does | Example |
+|---|---|---|
+| `story` | The game, from the title on. With a number, it begins at that level, with a saved game of its own | `story=6` |
+| `pace`, `motion` | As above, instead of the level's own | `pace=full` |
+| `seed` | Settles every shoe and every question | `seed=3` |
+| `shoe` | The first cards after the burned one, at the first table | `shoe=10 6 5 A` |
+| `before` | A scene before the first table | `before=opening` |
+
+Coming back to the same address carries on. "Begin again at level 6", behind the settings button, doesn't. The saved games are `the-long-count.game` and `the-long-count.trial` in the browser's storage, and the volumes are apart from both.
 
 ## Using the sound
 
