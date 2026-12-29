@@ -531,6 +531,10 @@ test('a lesson holds still while the phone is upright, and goes on from there', 
   if (!isPhone(page)) await page.setViewportSize({ width: 844, height: 390 });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByText('Turn your phone sideways')).toBeVisible();
+  // Nothing behind the cover can be reached, not even by going from button to button.
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement?.closest('.game') ?? null)).toBeNull();
+  await expect(page.locator('.game')).toHaveAttribute('inert', '');
   // A wrong answer, which would be answered at once.
   await page.keyboard.press('-');
   await page.setViewportSize({ width: 844, height: 390 });

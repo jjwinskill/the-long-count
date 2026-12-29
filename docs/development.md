@@ -558,8 +558,8 @@ Then:
 - **Why, then show, then try.** The first step deals a hand and asks something, so that there's something to touch at once.
 - **Two sentences at the most,** in everything that's ever on the screen, and 14 words in a sentence.
 - **Under 45 seconds,** and 3 minutes for all of a level's lessons, for somebody who reads 200 words a minute.
-- **A source for every step:** a heading in [counting-math.md](research/counting-math.md), written as a link to it has it. Null is for a step that says nothing about the game, and it can't have a number in it.
-- **Only what no chart disagrees with.** Write each rule down as data too, in `teaches`. It's held against every published chart, for one deck to six and with both kinds of dealer. A hand that's asked about has to have one right play in all three towns.
+- **A source for every step:** a heading in [counting-math.md](research/counting-math.md), written as a link to it has it. When one isn't enough, a list of them. Null is for a step that says nothing about the game, and it can't have a number in it.
+- **Only what no chart disagrees with.** Write each rule down as data too, in `teaches`. It's held against every published chart, for one deck to six and with both kinds of dealer. A hand that's asked about has to have one right play in all three towns. The words are read as well, wherever they say "against": "Double it against a 3 through 6" needs a rule in `teaches` with the same cards and the same play, and "only" needs rules for all the other cards too. Say it another way, and nobody checks it but you.
 - **Nothing that gives the player a gender,** as for every other text. See below.
 
 **`?lesson`** lists them all. `&at=3` begins at the third step, `&again` is how it looks on another try, and `?lesson=skip-test` is the test before the first one. Its hands are `HANDS` in `skip-test.ts`.
