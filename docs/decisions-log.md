@@ -4,6 +4,15 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after sessions 7 and 13, 2026-12-28
+
+| Call | Why |
+|---|---|
+| Heat stays in for now, and the owner judges it | It works, it never touches a grade, and it can be switched off. Whether it's fun isn't something a session can say |
+| Being thrown out, or walking away, can't be used to get out of a count check or a failing grade. Session 8 decides how | Both end a hand without the check that would have come. At a table that's fine, and in a level it would be a way around it |
+| Until session 10 the plain address stays the table to try things at, and the levels get one of their own | Levels 1 to 5 have no lessons or scenes before then |
+| Before the first release, breaks are made in the code around the table too, and not only in the core | Session 7 tried it. It found more than a dozen gaps that nobody had thought of |
+
 ## Session 7: heat, 2026-12-28
 
 Every number comes from [simulation-results.md](research/simulation-results.md#heat), where what counts as good was written down before the first run. What to try when judging whether it's fun is in [heat-notes.md](heat-notes.md).

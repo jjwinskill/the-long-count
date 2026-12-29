@@ -18,9 +18,9 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | | **Phase 1: prototype** | | | |
 | 5 | The table | 2 | done | [#5](https://github.com/jjwinskill/the-long-count/pull/5) |
 | 6 | Controls and count checks | 3, 5 | done | [#8](https://github.com/jjwinskill/the-long-count/pull/8) |
-| 7 | Heat | 4, 6 | building | |
+| 7 | Heat | 4, 6 | done | [#10](https://github.com/jjwinskill/the-long-count/pull/10) |
 | | **Phase 2: Hot Springs and Free Play** | | | |
-| 8 | Levels, money and saving | 4, 6 | waiting | |
+| 8 | Levels, money and saving | 4, 6 | building | |
 | 9 | Story scenes and art kit | 1 | done | [#7](https://github.com/jjwinskill/the-long-count/pull/7) |
 | 10 | Levels 1 and 2 | 8, 9 | waiting | |
 | 11 | Levels 3 to 5 | 10 | waiting | |
@@ -35,7 +35,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 18 | The Finale | 17 | waiting | |
 | 19 | Full release | 18 | waiting | |
 
-**Side by side:** sessions 4 and 5 ran at the same time, and so did 6 and 9. Session 13 may run beside 7, 8 or 12, as long as it keeps to `src/audio/` and joins it to the screens in as few lines as it can. Everything else runs one at a time.
+**Side by side:** sessions 4 and 5 ran at the same time, and so did 6 and 9. Sessions 7 and 13 did too. Everything else runs one at a time.
 
 **No planned stops:** the orchestrator runs from session 1 to session 19, and only a stop rule or a limit in [orchestrator.md](orchestrator.md) pauses it.
 
@@ -215,13 +215,13 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - The pit boss from the art kit in `src/story/art/`, if the table wants a picture of them
 
 **Checklist**
-- [ ] Following the bet table one step at a time for a typical session doesn't get the player thrown out, shown by simulation
-- [ ] Jumping from the smallest bet to eight times it, over and over, does
-- [ ] Each lever changes suspicion and has its cost, tested separately
-- [ ] Grades are identical with heat on and off for the same shoe and actions
-- [ ] All four stages can be told apart with the sound off
-- [ ] Nothing the pit boss or a lever does gives away the count, or a card that hasn't landed
-- [ ] `docs/heat-notes.md` lists what to watch for when judging whether it's fun
+- [x] Following the bet table one step at a time for a typical session doesn't get the player thrown out, shown by simulation
+- [x] Jumping from the smallest bet to eight times it, over and over, does
+- [x] Each lever changes suspicion and has its cost, tested separately
+- [x] Grades are identical with heat on and off for the same shoe and actions
+- [x] All four stages can be told apart with the sound off
+- [x] Nothing the pit boss or a lever does gives away the count, or a card that hasn't landed
+- [x] `docs/heat-notes.md` lists what to watch for when judging whether it's fun
 
 ## Phase 2: Hot Springs and Free Play
 
@@ -233,8 +233,10 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - Level flow: lesson, table, report card, montage, next level
 - True counts judged on a line of their own from level 6, on top of the owner's pass marks. A level then goes on until at least one has been asked for
 - What asking for an aid costs, which nobody has decided yet
+- What being thrown out, or walking away, means in the middle of a level
+- An address of their own for the levels, because levels 1 to 5 have no lessons or scenes yet. The plain address stays the table to try things at until session 10
 - Passing, failing and bringing an aid back; minimum cash; restarting; going broke and Earl's stakes
-- Saving in the browser, with a version number so later updates don't lose progress. Core code can't reach the browser's storage, so it's handed somewhere to save. A saved table doesn't know which cards the player has seen, so the count and the cards since the shuffle are saved with it. So is anything that has happened at the table but hasn't been shown yet
+- Saving in the browser, with a version number so later updates don't lose progress. Core code can't reach the browser's storage, so it's handed somewhere to save. A saved table doesn't know which cards the player has seen, so the count and the cards since the shuffle are saved with it. So is anything that has happened at the table but hasn't been shown yet, and everything about the pit boss
 - The simulator uses these levels and this montage, and its own copies of them are deleted
 
 **Checklist**
@@ -242,7 +244,8 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] Nobody passes without the level's skill. Over 1,000 simulated tries, a player who never raises the bet passes level 6 or 7 less than 1 time in 20. So does one who never divides in level 6 or 7, and one who plays the chart alone in level 8 or 9. Before anything is added, the simulator has them at about 35%, 55% and 45%. A player who does everything right always passes. The owner's pass marks stay as they are, and something can be asked for on top
 - [ ] Failing one grade brings back only the aid tied to it
 - [ ] Going broke in any level always leads back to a playable state
-- [ ] Closing the tab mid-hand and coming back loses nothing that was earned, and can't be used to undo a loss or to get out of a count check
+- [ ] Closing the tab mid-hand and coming back loses nothing that was earned, and can't be used to undo a loss, to get out of a count check, or to make the pit boss forget
+- [ ] Being thrown out or walking away isn't a way out of a count check, or out of a failing grade
 - [ ] A save from an older version still loads, and a damaged one starts fresh with a clear message
 - [ ] The chance of going broke on the report card matches the simulator
 
@@ -270,6 +273,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 **Build**
 - The skip test, basic strategy lessons (including splitting, doubling and insurance), the card value lesson, and both levels
 - The opening scene, from the draft that session 9 left in `src/story/scenes/`
+- The plain address opens the title from now on. The table to try things at keeps an address of its own
 
 **Checklist**
 - [ ] Every lesson has a why, a show and a try
@@ -306,6 +310,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] Every combination of decks, seats and rules starts a game, tested in bulk, including heat with no other players
 - [ ] Choosing 6 to 5 shows what it costs in dollars
 - [ ] Free Play never changes Story progress
+- [ ] Heat at one deck says beforehand that following the bet table exactly draws a lot of attention there, or it's made fairer
 
 ### Session 13: Sound
 
@@ -332,7 +337,9 @@ Every session, on top of its own list. These boxes stay empty here, because each
 **Checklist**
 - [ ] A full playthrough in both layouts, with every problem fixed or logged
 - [ ] The full proof, `npm run prove:all`, passes on all core code
-- [ ] An automated accessibility check finds nothing serious on any screen
+- [ ] Breaks are also made in the code around the table (`src/ui/game/`) and in the levels' screens, as session 7 did. Each one that a player could notice and no test did gets a test
+- [ ] An automated accessibility check finds nothing serious on any screen, and the keys that screen readers announce have names and not symbols
+- [ ] The credits for the sound are on the live page, as their licenses ask
 - [ ] The browser tests also pass in WebKit, the engine behind Safari on an iPhone, because every earlier session tested in Chromium only
 - [ ] The first screen is ready in under 3 seconds on a simulated mid-range phone
 - [ ] The site builds this repository at a pinned commit and serves it at `/skill/the-long-count/`, following the site's own instructions for Mahjitos
@@ -362,7 +369,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 **Checklist**
 - [ ] The tray lesson accepts whole decks, then half decks, and never anything finer
 - [ ] How thick a deck looks in the tray traces to a source in `docs/research/`, before a lesson teaches players to judge it
-- [ ] The heat lesson introduces each lever by using it
+- [ ] The heat lesson introduces each lever by using it, and says that doubling the bet and no more is always safe and still right
 - [ ] Each of the five plays gets a hand where the count changes the answer
 - [ ] With heat off, both levels still work and the ejection still happens
 - [ ] Reno is released to joshua.win, and the release checks from session 14 pass again

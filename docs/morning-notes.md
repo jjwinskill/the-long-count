@@ -2,9 +2,11 @@
 
 For the owner, 2026-12-28. The orchestrator writes this. Current state is the status table in [plan.md](plan.md).
 
-**Finished:** sessions 1 to 6, 9 and 13 of 19. You can play it now, and it has sound.
+**Finished:** sessions 1 to 7, 9 and 13 of 19. You can play it now, with sound and with a pit boss. That's the whole prototype.
 
 **To play:** [the test version](https://jjwinskill.github.io/the-long-count/). Hold a phone sideways. You sit down in Reno with $2,000, two other players and a count check after every other hand. The button at the top right sets the dealing speed, each kind of help, and how often you're asked for the count.
+
+**To judge: is heat fun?** It stays only if you say so. [heat-notes.md](heat-notes.md) has links to each stage, three ways to play, 10 minutes each, and what to watch for. If you only answer one question: after 20 hands, did you want to look up at him?
 
 **To listen to:** [every sound by itself](https://jjwinskill.github.io/the-long-count/?sounds). Nobody has heard any of it yet: it was picked by description and measured. If you don't like one, say its name, and it's out. Start with the rooms ("Play the join" is where one starts over), then the piano. From Reno on it's slow, and leans toward classical music.
 
@@ -12,7 +14,7 @@ For the owner, 2026-12-28. The orchestrator writes this. Current state is the st
 
 **What to look for:** at the table, whether the buttons sit right under your thumbs, whether the speed feels right, and whether going through the cards again helps you see where you slipped. In the story, whether Earl, Lorraine and Calloway look the way you pictured them, and whether the lines sound right. The scenes are drafts. Nobody has tried any of it on a real phone or in Safari yet.
 
-**Building now:** session 7 (heat). The pit boss works, and is back for one more round because some of its tests let mistakes through.
+**Building now:** session 8, levels, money and saving. It makes a game with a beginning and an end out of the table.
 
 **Waiting on you:** nothing. Remote Control is off for this build, so each session can start after the last without you. If it ever goes quiet, "Carry on with the build." picks it up. Switching Remote Control back on is fine for a look, but the next session then waits for a message from you.
 
@@ -28,4 +30,6 @@ For the owner, 2026-12-28. The orchestrator writes this. Current state is the st
 - The discard tray and the shoe changed sides from the mockup, to where they are at a real table.
 - Every hand shows its total. Adding up isn't what the game teaches.
 - When the discard tray could fairly be read two ways, both answers are right.
+- The pit boss sees your bets and never the count. Doubling a bet and no more is always safe. Someone who bets exactly as taught, and never does anything about him, is thrown out in 2 to 4 visits of 100 in Reno.
+- All of the music is one person playing alone, because with a band it was never clear who had given the rights away.
 - Your pass marks stay, but some levels will ask for something on top, so that nobody passes without that level's skill.
