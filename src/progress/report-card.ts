@@ -21,6 +21,8 @@ export interface Tally {
 /** What a level goes by when it's over. Plain data, to be saved with the table. */
 export interface ReportCard {
   /** Hands the player has bet on. One that's sat out isn't part of the level. */
+  dealt: number;
+  /** Those that count: without the ones in a shoe that the player has walked out on. */
   hands: number;
   /** Every kind of question by itself. The grades put them together. */
   runningCounts: Tally;
@@ -36,13 +38,18 @@ export interface ReportCard {
   staked: { count: number; bet: number }[];
   /** Everything that was wrong, with the hand it happened in. The first hand is 1. */
   wrong: { hand: number; note: Graded }[];
+  /** What this shoe has added so far, to take back if the player walks out on it. */
+  shoe: { hands: number; right: (TallyName | SkillLine)[] };
 }
+
+type TallyName = 'runningCounts' | 'trueCounts' | 'decksLeft' | 'bets' | 'plays' | 'insurance';
 
 type Graded = Extract<Note, { grade: unknown }>;
 
 export function newReportCard(): ReportCard {
   const none = (): Tally => ({ right: 0, asked: 0 });
   return {
+    dealt: 0,
     hands: 0,
     runningCounts: none(),
     trueCounts: none(),
@@ -54,6 +61,7 @@ export function newReportCard(): ReportCard {
     skills: Object.fromEntries(SKILL_LINES.map((line) => [line, none()])) as ReportCard['skills'],
     staked: [],
     wrong: [],
+    shoe: { hands: 0, right: [] },
   };
 }
 
@@ -97,33 +105,35 @@ export function addNote(card: ReportCard, level: AnyLevel, note: Note): void {
       card.requests[note.aid] += 1;
       return;
     case 'bet':
+      card.dealt += 1;
       card.hands += 1;
+      card.shoe.hands += 1;
       card.staked.push({ count: note.count, bet: note.grade.answer / level.smallestBet });
       // Before betting is taught, a bet is nobody's business. And with less than two bets left, the
       // smallest is right at every count, so it says nothing.
       if (level.passMarks.bets === null || !note.canRaise) return;
-      add(card.bets, note.grade.right);
+      add(card, 'bets', note.grade.right);
       break;
     case 'insurance':
-      add(card.insurance, note.grade.right);
+      add(card, 'insurance', note.grade.right);
       break;
     case 'play':
-      add(card.plays, note.grade.right);
+      add(card, 'plays', note.grade.right);
       break;
     case 'count-check':
-      // While a count is on the table for a while, only the hands that are played bring a check.
-      // Otherwise somebody could go from table to table, and collect as many as they like.
-      if (note.extra && note.shown.some((aid) => level.aids[aid] !== 'always')) return;
-      add(card[TALLIES[note.question]], note.grade.right);
+      // One that no hand was played for can only cost. Otherwise somebody could sit out a hand at one
+      // table after another, and collect as many right answers as they like.
+      if (note.extra && note.grade.right) return;
+      add(card, TALLIES[note.question], note.grade.right);
       break;
   }
-  if (!note.grade.right) card.wrong.push({ hand: card.hands, note });
+  if (!note.grade.right) card.wrong.push({ hand: card.dealt, note });
 
   for (const skill of skillsIn(note)) {
     // The right answer says nothing yet.
     if (isHereForAWhile(note, level, AID_FOR[skill])) continue;
     // What somebody asked for isn't theirs, but the question has been put to them.
-    add(card.skills[skill], note.grade.right && note.aided !== 'asked for');
+    add(card, skill, note.grade.right && note.aided !== 'asked for');
   }
 }
 
@@ -132,9 +142,36 @@ function isHereForAWhile({ aided }: Graded, level: AnyLevel, aid: Aid): boolean 
   return aided === 'always there' && level.aids[aid] !== 'always';
 }
 
-function add(tally: Tally, right: boolean): void {
+function add(card: ReportCard, name: TallyName | SkillLine, right: boolean): void {
+  const tally = tallyOf(card, name);
   tally.asked += 1;
-  if (right) tally.right += 1;
+  if (!right) return;
+  tally.right += 1;
+  card.shoe.right.push(name);
+}
+
+function tallyOf(card: ReportCard, name: TallyName | SkillLine): Tally {
+  return name in card.skills ? card.skills[name as SkillLine] : card[name as TallyName];
+}
+
+/** The dealer shuffles. Whatever was right in the last shoe is the player's for good. */
+export function finishShoe(card: ReportCard): void {
+  card.shoe = { hands: 0, right: [] };
+}
+
+/**
+ * The player leaves in the middle of a shoe. Then it only counts for what went wrong in it. The
+ * beginning of a shoe is the easy part, so somebody who loses a long count could otherwise pass by
+ * playing one hand each at a lot of tables.
+ */
+export function walkOut(card: ReportCard): void {
+  card.hands -= card.shoe.hands;
+  for (const name of card.shoe.right) {
+    const tally = tallyOf(card, name);
+    tally.asked -= 1;
+    tally.right -= 1;
+  }
+  finishShoe(card);
 }
 
 const BOTH: SkillLine[] = ['count-based plays', 'other count-based plays'];
@@ -285,6 +322,18 @@ export function aidsAt(level: AnyLevel, broughtBack: readonly Aid[], hands: numb
     return hands < HELPED_HANDS ? 'always' : 'on request';
   };
   return Object.fromEntries(AIDS.map((aid) => [aid, setting(aid)])) as Aids;
+}
+
+/**
+ * The level's own skills that the player can't show at first, because help with them is there
+ * without asking. No aid says how many decks are left, so that can always be shown.
+ */
+export function helpedAtFirst(level: AnyLevel, broughtBack: readonly Aid[]): SkillLine[] {
+  const aids = aidsAt(level, broughtBack, 0);
+  return level.skillLines.filter((line) => {
+    const aid = AID_FOR[line];
+    return !line.startsWith('decks left') && aids[aid] === 'always' && level.aids[aid] !== 'always';
+  });
 }
 
 /** Play advice that has come back helps with every hand, and not only with the ones that are new. */

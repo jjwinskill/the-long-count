@@ -40,6 +40,8 @@ export interface Robot {
   always?: number;
   /** Loses the count this often, unless it's on the table until the question comes. */
   losesCount?: number;
+  /** Only once more than this many cards are out. A few cards anybody can count. */
+  afterCards?: number;
   /** Uses the aid that helps wherever they'd otherwise be wrong, and asks for it if they have to. */
   asks?: boolean;
   /**
@@ -49,6 +51,11 @@ export interface Robot {
   pulls?: { often: number; levers?: readonly Lever[]; whileHelped?: boolean };
   /** Gets up from this many tables after three hands each, and stays at every one after that. */
   leavesEarly?: number;
+  /**
+   * Goes from table to table, this many times from this hand of the level on: plays this many hands
+   * at each and walks away. With none it's a hand sat out, just to be asked for the count.
+   */
+  hops?: { from: number; times: number; hands: number };
   /** How often they close the page, after any move. */
   leaves?: number;
 }
@@ -68,6 +75,7 @@ export class Player {
   readonly #leaving: RandomSource;
   #page: Page;
   #pages = 0;
+  #hopped = 0;
 
   constructor(robot: Robot, level: number, seed: number) {
     this.#robot = robot;
@@ -162,7 +170,8 @@ export class Player {
     const { view } = sitting;
     const { table, count } = sitting.saved;
     const level = levelOf(this.story);
-    const { neverDivides, decks, standsOn16, asks, always, losesCount = 0 } = this.#robot;
+    const { neverDivides, decks, standsOn16, asks, always } = this.#robot;
+    const { losesCount = 0, afterCards = 0 } = this.#robot;
     const chartAlone = this.#robot.chartAlone || standsOn16;
     const { inShoe } = cardsLeft(table);
     const divided = trueCount(count.running, inShoe);
@@ -193,7 +202,8 @@ export class Player {
         else if (question === 'decks left') sitting.answer(decks ?? decksLeft(inShoe));
         else if (question === 'running count') {
           const isThere = sitting.saved.check!.aided === 'always there';
-          const lost = !isThere && this.#random() < losesCount;
+          const isLong = count.seen.length > afterCards;
+          const lost = !isThere && isLong && this.#random() < losesCount;
           sitting.answer(lost ? count.running + 2 : count.running);
         } else {
           // Whoever asked for it before the hand has some idea of what it is now.
@@ -210,6 +220,7 @@ export class Player {
           sitting.pull('walk away');
           return;
         }
+        if (view.heat && this.#hop(sitting)) return;
         const now = !whileHelped || view.aids.running !== null;
         if (now && view.bet === 0 && this.#random() < often) {
           const can = levers.filter((lever) => view.heat?.levers[lever] === null);
@@ -239,6 +250,21 @@ export class Player {
         sitting.play(own !== should && ask('play advice') ? should : own);
       }
     }
+  }
+
+  /** Whether there was something to do about going to the next table. */
+  #hop(sitting: Sitting): boolean {
+    const { from, times, hands } = this.#robot.hops ?? { from: 0, times: 0, hands: 0 };
+    if (this.story.card.dealt < from || this.#hopped >= times) return false;
+    const { heat } = sitting.saved;
+    if (heat.hands < Math.max(1, hands)) {
+      if (hands > 0) return false;
+      sitting.pull('sit out');
+      return true;
+    }
+    this.#hopped += 1;
+    sitting.pull('walk away');
+    return true;
   }
 
   #bet(sitting: Sitting, thinks: number, ask: (aid: Aid) => boolean): number {

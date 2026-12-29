@@ -95,6 +95,33 @@ describe('somebody who’s missing the level’s skill', () => {
     },
   );
 
+  test('can’t get by with counting a few cards at one table after another', PATIENCE, () => {
+    // Anybody can count 25 cards. After that these lose the count one time in three.
+    const loses = { losesCount: 0.35, afterCards: 25 };
+    const ways: [string, Robot][] = [
+      ['stays', loses],
+      ['sits out a hand at every table', { ...loses, hops: { from: 40, times: 25, hands: 0 } }],
+      ['plays a hand at every table', { ...loses, hops: { from: 40, times: 25, hands: 1 } }],
+      ['does it from the start', { ...loses, hops: { from: 0, times: 30, hands: 1 } }],
+    ];
+    // Without the two rules about it, nearly all of these passed.
+    const tries = [
+      [7, 2],
+      [8, 19],
+      [9, 6],
+      [9, 36],
+    ] as const;
+    const through = ways.flatMap(([name, robot]) =>
+      tries.flatMap(([level, seed]) => (passed(play(robot, level, seed)) ? [[name, level]] : [])),
+    );
+    expect(through).toEqual([]);
+    // Somebody who counts all of them loses nothing by it but time.
+    const right = play({ hops: { from: 0, times: 30, hands: 1 } }, 9, 4);
+    expect(passed(right)).toBe(true);
+    const { dealt, hands } = right.story.card;
+    expect(dealt - hands).toBeGreaterThanOrEqual(30);
+  });
+
   test('can’t collect right counts from table to table while the count is there', PATIENCE, () => {
     const collects: Robot = {
       losesCount: 0.5,

@@ -12,6 +12,7 @@ import {
   isPassed,
   newReportCard,
   type ReportCard,
+  walkOut,
 } from './report-card.ts';
 
 /** What the player sees next. Everything at a level comes in this order. */
@@ -150,6 +151,8 @@ export interface Left {
   /** What the next pit boss has heard. */
   heat: Heat | null;
   handsToGo: number | null;
+  /** Whether they left in the middle of a shoe. */
+  midShoe: boolean;
 }
 
 /**
@@ -159,6 +162,7 @@ export interface Left {
  */
 export function getUp(story: Story, left: Left): void {
   leaveSeat(story, left);
+  if (left.midShoe) walkOut(story.card);
   if (isLongEnough(story.card, levelOf(story))) story.step = 'report card';
 }
 

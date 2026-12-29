@@ -28,12 +28,12 @@ import {
   brokeChanceText,
   brokeText,
   failedText,
-  GOES_ON,
+  goesOnText,
   helpText,
   marksText,
   moneyAfter,
   moneyBefore,
-  NOT_COUNTED,
+  notCountedText,
   percent,
   placeText,
   progressText,
@@ -152,23 +152,33 @@ describe('in the middle of a level', () => {
       cardWith(level, { counts: [10, 0], bets: [30, 0], plays: [40, 0] }),
     );
     const after = (hands: number) => progressText({ ...card, hands }, level);
-    expect(after(59)).toBe('Hand 59 of at least 60. It ends at a shuffle.');
-    expect(after(60)).toBe('Hand 60. It ends at the next shuffle.');
+    expect(after(59)).toBe('59 hands of at least 60. It ends at a shuffle.');
+    expect(after(1)).toBe('1 hand of at least 60. It ends at a shuffle.');
+    expect(after(60)).toBe('60 hands. It ends at the next shuffle.');
     card.skills['count-based plays'] = { right: 0, asked: 0 };
-    expect(after(59)).toBe('Hand 59 of at least 60. It ends at a shuffle.');
+    expect(after(59)).toBe('59 hands of at least 60. It ends at a shuffle.');
     expect(after(71)).toBe(
-      'Hand 71. It goes on until there’s been enough of this: plays where the count overrules the chart.',
+      '71 hands. It goes on until there’s been enough of this: plays where the count overrules the chart.',
     );
     // Somebody who hasn't got enough to raise could go on for hours, and should know why.
     card.bets.asked = 29;
     expect(after(71)).toBe(
-      'Hand 71. It goes on until there’s been enough of this: 30 bets that you had enough to raise; plays where the count overrules the chart.',
+      '71 hands. It goes on until there’s been enough of this: 30 bets that you had enough to raise; plays where the count overrules the chart.',
     );
     Object.assign(card, cardWith(level, { counts: [9, 0], plays: [39, 0] }));
     card.bets.asked = 30;
     expect(progressText({ ...withSkills(level, card), hands: 71 }, level)).toBe(
-      'Hand 71. It goes on until there’s been enough of this: 10 count checks; 40 plays.',
+      '71 hands. It goes on until there’s been enough of this: 10 count checks; 40 plays.',
     );
+  });
+
+  test('leaving says that the level goes on, and what of it is lost in the middle of a shoe', () => {
+    const goesOn = 'The level goes on at the next table. Your grades come along';
+    expect([0, 1, 3].map(goesOnText)).toEqual([
+      `${goesOn}, and the count starts at 0.`,
+      `${goesOn}, but for the last hand: from a shoe you leave, only mistakes count.`,
+      `${goesOn}, but for the last 3 hands: from a shoe you leave, only mistakes count.`,
+    ]);
   });
 
   test('going broke says what’s lent and what’s owed then, and matchsticks cost nothing', () => {
@@ -294,6 +304,28 @@ describe('the report card', () => {
       'Where the count overrules the chart, you got 0 of 1 plays.',
       half,
     ]);
+  });
+
+  test('says which lines leave out the first hands, and nothing when none does', () => {
+    const text = (level: number, ...back: Aid[]) => notCountedText(findLevel(level), back);
+    const but = (what: string) =>
+      `The first 20 hands don’t count for ${what}, because help was on the table.`;
+    // At level 8 the play advice is always there at first. The running count shows no skill by itself.
+    expect(text(8)).toBe(but('the plays'));
+    expect(text(8, 'running count')).toBe(but('the plays'));
+    expect(text(8, 'true count')).toBe(but('the true counts and the plays'));
+    expect(text(9, 'true count', 'bet advice', 'play advice')).toBe(
+      but('the true counts, raising your bet and the plays'),
+    );
+    expect(text(7, 'bet advice')).toBe(but('raising your bet'));
+    expect([text(7), text(9), text(9, 'running count'), text(6, 'running count')]).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+    // At level 6 these are there all the time, so they count.
+    expect(text(6, 'true count', 'bet advice')).toBeNull();
   });
 
   test('says what help comes back, or how to use what never went', () => {
@@ -462,8 +494,9 @@ test('nothing that’s said around a level gives the player a gender', () => {
       ...backText(level, all),
     ]),
     ...askedText(card),
-    GOES_ON,
-    NOT_COUNTED,
+    goesOnText(0),
+    goesOnText(2),
+    notCountedText(findLevel(9), all) ?? '',
   ];
   const earl = (text: string) => (genderedWords(text).length > 0 ? 'earl' : undefined);
   expect(said.flatMap((text) => playerProblems(text, earl(text)))).toEqual([]);

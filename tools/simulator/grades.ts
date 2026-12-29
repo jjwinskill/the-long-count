@@ -55,7 +55,7 @@ export function gradeAll(
     bet: ({ table, running }, bet) => {
       const grade = gradeBet(table, PLAYER, bet, { running, marks }, betTable);
       const count = countForBets(table, running, betTable);
-      aids = aidsAt(level, [], card.hands);
+      aids = aidsAt(level, [], card.dealt);
       addNote(card, level, {
         type: 'bet',
         grade,
@@ -97,7 +97,6 @@ export function gradeAll(
         grade,
         rightAnswers,
         extra: false,
-        shown: [],
         aided: question === 'decks left' ? 'no' : aided(question),
       });
       if (again) game.thinks = running;

@@ -1,9 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { chanceOfGoingBroke } from '../../progress/going-broke.ts';
-import { AIDS } from '../../progress/aids.ts';
 import { GRADES } from '../../progress/levels.ts';
 import {
-  aidsAt,
   aidsToBringBack,
   gradesOf,
   isPassed,
@@ -22,7 +20,7 @@ import {
   FIRST_FEW,
   GRADE_NAMES,
   moneyAfter,
-  NOT_COUNTED,
+  notCountedText,
   percent,
   skillText,
   tallyText,
@@ -85,8 +83,7 @@ function Grades({ story }: { story: Readonly<Story> }) {
   const level = levelOf(story);
   const grades = gradesOf(card, level);
   // Nobody should have to wonder why a line has fewer than they remember.
-  const before = aidsAt(level, broughtBack, 0);
-  const hadHelp = AIDS.some((aid) => before[aid] === 'always' && level.aids[aid] !== 'always');
+  const notCounted = notCountedText(level, broughtBack);
   return (
     <>
       <ul className="grades" aria-label="Your grades">
@@ -118,7 +115,7 @@ function Grades({ story }: { story: Readonly<Story> }) {
               );
             })}
           </ul>
-          {hadHelp && <p className="fine-print">{NOT_COUNTED}</p>}
+          {notCounted && <p className="fine-print">{notCounted}</p>}
         </section>
       )}
     </>

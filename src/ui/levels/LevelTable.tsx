@@ -5,7 +5,7 @@ import { WayOn } from '../game/CountCheck.tsx';
 import { Seated } from '../game/Game.tsx';
 import { SettingsDialog, WatchingChoice } from '../game/Settings.tsx';
 import type { Playthrough } from './playthrough.ts';
-import { brokeText, GOES_ON, helpText, marksText, NOT_SAVED, progressText } from './words.ts';
+import { brokeText, goesOnText, helpText, marksText, NOT_SAVED, progressText } from './words.ts';
 import '../App.css';
 import './levels.css';
 
@@ -43,9 +43,10 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
         level={{
           warning: through.kept === 'not kept' ? NOT_SAVED : null,
           next: ({ how }) => {
-            if (through.isLevelOver) return { button: 'See how you did', note: null };
+            const { isLevelOver, lost } = through.leaving;
+            if (isLevelOver) return { button: 'See how you did', note: null };
             const button = how === 'thrown out' ? 'Come back another night' : 'Another table';
-            return { button, note: GOES_ON };
+            return { button, note: goesOnText(lost) };
           },
           broke: (sitting) => (
             <section className="leaving" aria-labelledby="broke-title">

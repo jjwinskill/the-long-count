@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { dollars, type Cents } from '../engine/money.ts';
 import { AIDS, type Aid, type AidSetting } from './aids.ts';
-import type { Question } from './count-check.ts';
 import { findLevel, LAST_NIGHT, LEVELS, type Level, type SkillLine } from './levels.ts';
 import type { Note } from './note.ts';
 import {
@@ -9,12 +8,16 @@ import {
   aidsAt,
   aidsToBringBack,
   failedOn,
+  finishShoe,
   gradesOf,
+  helpedAtFirst,
   isLongEnough,
   isPassed,
   newReportCard,
   playsByAt,
   waitsFor,
+  walkOut,
+  type ReportCard,
   type Tally,
 } from './report-card.ts';
 import {
@@ -31,6 +34,9 @@ import {
 
 const passes = (level: Level, tried: Tried) =>
   isPassed(withSkills(level, cardWith(level, tried)), level);
+
+/** A copy that later changes don't reach. */
+const structuredCopy = (card: ReportCard) => JSON.parse(JSON.stringify(card)) as ReportCard;
 
 /** Goes through these, and says what the card has. */
 function cardAfter(level: Level, notes: Note[]) {
@@ -362,33 +368,138 @@ describe('the level’s own skill', () => {
 });
 
 describe('a count check that doesn’t come after a hand the player bet on', () => {
-  const asked = (number: number, note: Note) => {
-    const { runningCounts, trueCounts, decksLeft, wrong } = cardAfter(findLevel(number), [note]);
-    return [runningCounts, trueCounts, decksLeft].map((tally) => tally.asked).concat(wrong.length);
-  };
-  const extra = (question: Question, right: boolean, ...shown: Aid[]) =>
-    check(right, question, 'no', { extra: true, shown });
-
-  test('isn’t graded while a count is only there for a while, so nobody can collect them', () => {
-    // With the running count there, they'd be right about the others by what they can do anyway.
+  test('can only cost, so nobody can collect right answers without playing for them', () => {
     for (const question of ['running count', 'true count', 'decks left'] as const) {
-      for (const right of [true, false]) {
-        expect(asked(8, extra(question, right, 'running count'))).toEqual([0, 0, 0, 0]);
-        expect(asked(7, extra(question, right, 'true count'))).toEqual([0, 0, 0, 0]);
-      }
+      const after = (right: boolean, extra: boolean) => {
+        const note = check(right, question, 'no', { extra, rightAnswers: [2] });
+        const { runningCounts, trueCounts, decksLeft, skills, wrong } = cardAfter(findLevel(7), [
+          note,
+        ]);
+        const all = [runningCounts, trueCounts, decksLeft, ...Object.values(skills)];
+        const sum = (what: keyof Tally) => all.reduce((total, tally) => total + tally[what], 0);
+        return [sum('right'), sum('asked'), wrong.length];
+      };
+      // The other two kinds of question have a line for the skill as well.
+      const both = question === 'running count' ? 1 : 2;
+      expect(after(true, true)).toEqual([0, 0, 0]);
+      expect(after(false, true)).toEqual([0, both, 1]);
+      expect(after(true, false)).toEqual([both, both, 0]);
+      expect(after(false, false)).toEqual([0, both, 1]);
     }
-    // At level 6 the true count is always there, but the running count only after a failed try.
-    expect(asked(6, extra('running count', true, 'running count', 'true count'))[0]).toBe(0);
-    // One after a hand is graded all the same.
-    const after = check(true, 'running count', 'always there', { shown: ['running count'] });
-    expect(asked(8, after)).toEqual([1, 0, 0, 0]);
+  });
+});
+
+describe('a shoe that the player walks out on', () => {
+  const level = findLevel(8);
+  /** Ten answers, of every kind there is, and half of them wrong. */
+  const some: Note[] = [true, false].flatMap((right) => [
+    bet(level, right ? 2 : 1, 5),
+    play(level, right ? 'stand' : 'hit', SIXTEEN, 5),
+    insurance(level, right, 5),
+    check(right),
+    check(right, 'true count'),
+    check(right, 'decks left', 'no', { rightAnswers: [2] }),
+  ]);
+  const add = (card: ReportCard, notes: Note[]) => {
+    for (const note of notes) addNote(card, level, note);
+  };
+
+  test('only counts for what went wrong in it, and the one before it stays as it was', () => {
+    const card = newReportCard();
+    add(card, some);
+    finishShoe(card);
+    const before = structuredCopy(card);
+    add(card, some);
+    walkOut(card);
+    const wrongOnce = (tally: Tally, times = 1) => ({
+      right: tally.right,
+      asked: tally.asked + times,
+    });
+    expect(card).toEqual({
+      ...before,
+      dealt: 4,
+      // Of these two hands one bet was wrong, but neither hand counts.
+      hands: 2,
+      runningCounts: wrongOnce(before.runningCounts),
+      trueCounts: wrongOnce(before.trueCounts),
+      decksLeft: wrongOnce(before.decksLeft),
+      bets: wrongOnce(before.bets),
+      plays: wrongOnce(before.plays),
+      insurance: wrongOnce(before.insurance),
+      skills: {
+        ...before.skills,
+        'true counts': wrongOnce(before.skills['true counts']),
+        'raised bets': wrongOnce(before.skills['raised bets']),
+        'decks left early': wrongOnce(before.skills['decks left early']),
+        'count-based plays': wrongOnce(before.skills['count-based plays'], 2),
+        'other count-based plays': wrongOnce(before.skills['other count-based plays']),
+      },
+      staked: [...before.staked, ...before.staked],
+      wrong: [...before.wrong, ...before.wrong.map(({ hand, note }) => ({ hand: hand + 2, note }))],
+    });
   });
 
-  test('is graded like any other when no count is there, or one that’s there all level', () => {
-    expect(asked(8, extra('running count', false))).toEqual([1, 0, 0, 1]);
-    expect(asked(8, extra('decks left', false))).toEqual([0, 0, 1, 1]);
-    expect(asked(2, extra('running count', true, 'running count'))).toEqual([1, 0, 0, 0]);
-    expect(asked(6, extra('true count', true, 'true count'))).toEqual([0, 1, 0, 0]);
+  test('is only ever the last one, however often the player leaves', () => {
+    const card = newReportCard();
+    add(card, some);
+    walkOut(card);
+    const once = structuredCopy(card);
+    // Sitting down at the next table and getting up again takes nothing more.
+    walkOut(card);
+    expect(card).toEqual(once);
+    expect([card.hands, card.dealt, card.bets]).toEqual([0, 2, { right: 0, asked: 1 }]);
+  });
+
+  test('doesn’t bring back the help of the first 20 hands', () => {
+    const card = newReportCard();
+    for (let hand = 0; hand < 20; hand++) add(card, [bet(level, 1, -5)]);
+    walkOut(card);
+    expect(card.hands).toBe(0);
+    expect(aidsAt(level, [], card.dealt)['play advice']).toBe('on request');
+  });
+});
+
+describe('the lines that leave out the hands with help', () => {
+  test('are the ones where a right answer doesn’t count at first, whatever has come back', () => {
+    /** What would show each skill, with its own aid on the table. */
+    const shows: Record<SkillLine, (level: Level) => Note> = {
+      'true counts': () => check(true, 'true count', 'always there'),
+      'raised bets': (level) => bet(level, 2, 5, { aided: 'always there' }),
+      // No aid says how many decks are left.
+      'decks left early': () => check(true, 'decks left', 'no', { rightAnswers: [2] }),
+      'decks left late': () => check(true, 'decks left', 'no', { rightAnswers: [1] }),
+      'count-based plays': (level) => play(level, 'stand', SIXTEEN, 5, 'always there'),
+      'other count-based plays': (level) => insurance(level, true, 5, 'always there'),
+    };
+    const helpsWith: Record<Aid, SkillLine[]> = {
+      'card values': [],
+      'running count': [],
+      'true count': ['true counts'],
+      'bet advice': ['raised bets'],
+      'play advice': ['count-based plays', 'other count-based plays'],
+    };
+    const seen = new Set<string>();
+    for (const level of LEVELS) {
+      for (let some = 0; some < 2 ** AIDS.length; some++) {
+        const back = AIDS.filter((_, place) => some & (2 ** place));
+        const aids = aidsAt(level, back, 0);
+        const leftOut = level.skillLines.filter((line) => {
+          const helped = AIDS.some(
+            (aid) => aids[aid] === 'always' && helpsWith[aid].includes(line),
+          );
+          const note = shows[line](level);
+          return helped && cardAfter(level, [note]).skills[line].asked === 0;
+        });
+        expect([level.level, back, helpedAtFirst(level, back)]).toEqual([
+          level.level,
+          back,
+          leftOut,
+        ]);
+        seen.add(leftOut.join());
+      }
+    }
+    // Every mix of the three kinds comes up, and none at all.
+    expect(seen.size).toBeGreaterThanOrEqual(8);
   });
 });
 

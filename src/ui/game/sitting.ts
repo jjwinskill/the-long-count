@@ -151,6 +151,8 @@ export interface SittingOptions {
   saved?: SavedSitting;
   /** Hears everything a report card needs, in order. */
   onNote?: (note: Note) => void;
+  /** The player has seen the dealer shuffle, so the last shoe is over. */
+  onShuffled?: () => void;
   /** Now is a moment to save: whatever just happened has happened altogether. */
   onKeep?: (saved: SavedSitting) => void;
 }
@@ -182,7 +184,6 @@ export interface SavedSitting {
     question: Question;
     aided: Aided;
     extra: boolean;
-    shown: Aid[];
     verdict: Verdict | null;
   } | null;
   heat: Heat;
@@ -485,6 +486,11 @@ export class Sitting {
     return cashAt(this.saved);
   }
 
+  /** Whether the player left before the shoe was over. */
+  get midShoe(): boolean {
+    return this.#over !== null && this.#over.how !== 'done' && !this.#table.shuffleDue;
+  }
+
   /** How many more hands until the count is asked for, for the next table. */
   get handsToGo(): number {
     return this.#checks.handsToGo;
@@ -602,8 +608,8 @@ export class Sitting {
     this.#atOnce(() => {
       check.verdict = answerCheck(this.#checks, check.question, answer, this.#betweenHands);
       const { question, grade, rightAnswers } = check.verdict;
-      const { aided, extra, shown } = check;
-      this.#note({ type: 'count-check', question, grade, rightAnswers, extra, shown, aided });
+      const { aided, extra } = check;
+      this.#note({ type: 'count-check', question, grade, rightAnswers, extra, aided });
       this.#publish();
     });
   }
@@ -847,6 +853,7 @@ export class Sitting {
     if (event.type === 'shuffled') {
       if (!this.#shufflesEarly) noticeShuffle(this.#heat);
       this.#shufflesEarly = false;
+      this.#options.onShuffled?.();
     }
     this.#talk(event);
     if (event.type === 'round-over') this.#handOver = true;
@@ -957,10 +964,8 @@ export class Sitting {
   #ask(question: Question): void {
     const aided = question === 'decks left' ? 'no' : this.#aided(question, this.#asked);
     const extra = this.#leaving === 'walked' || this.#heat.resting;
-    const counts = ['running count', 'true count'] as const;
-    const shown = counts.filter((aid) => this.#help.aids[aid] === 'always');
     putAway(this.#help);
-    this.#check = { question, aided, extra, shown, verdict: null };
+    this.#check = { question, aided, extra, verdict: null };
     this.#step = 'check';
     // The last thing that was said has to go: it has the last cards in it, and maybe the count.
     this.#says = { number: this.#says.number + 1, words: '' };

@@ -99,6 +99,45 @@ describe('walking away from a level', () => {
   });
 });
 
+describe('leaving in the middle of a shoe', () => {
+  /** What the next table is told, after this many hands of a shoe that lasts five. */
+  const left = (hands: number, change: Partial<SittingOptions>, leave = true) => {
+    let shuffles = 0;
+    const table = atALevel({ rules: SHORT, ...change, onShuffled: () => (shuffles += 1) });
+    playHands(table, hands);
+    const answer = () => {
+      if (table.sitting.view.step !== 'check') return;
+      table.sitting.answer(0);
+      table.sitting.carryOn();
+      table.settle();
+    };
+    answer();
+    if (leave) table.sitting.pull('walk away');
+    answer();
+    const { over } = table.sitting.view;
+    return [over?.how, table.sitting.midShoe, shuffles];
+  };
+  const out: Heat = { ...heatAt('on the phone'), suspicion: 99 };
+
+  test('is known as that, for whoever walks and for whoever is thrown out', () => {
+    expect(left(1, {})).toEqual(['walked', true, 1]);
+    expect(left(4, {})).toEqual(['walked', true, 1]);
+    expect(left(1, { remembered: out }, false)).toEqual(['thrown out', true, 1]);
+  });
+
+  test('isn’t that once the shoe is over, or when the level is', () => {
+    // After five hands the dealer has shuffled again, and nothing has been played from that yet.
+    expect(left(5, {})).toEqual(['walked', true, 2]);
+    // Thrown out after the last hand of a shoe, they've seen all of it.
+    const short = { rules: { ...RENO, dealtBeforeShuffle: 0.03 } };
+    expect(left(1, { remembered: out, ...short }, false)).toEqual(['thrown out', false, 1]);
+    const level = { aids: () => aids('gone'), isOver: () => true };
+    expect(left(5, { level }, false)).toEqual(['done', false, 1]);
+    // Nobody has left yet.
+    expect(left(2, {}, false)).toEqual([undefined, false, 1]);
+  });
+});
+
 describe('a count check in a level', () => {
   const extras = (notes: Note[]) =>
     notes.flatMap((note) => (note.type === 'count-check' ? [note.extra] : []));

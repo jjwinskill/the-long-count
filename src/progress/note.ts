@@ -26,7 +26,6 @@ export type Note =
   | { type: 'play'; grade: PlayGrade; aided: Aided }
   /**
    * `extra` is one that doesn't come after a hand they've bet on: after sitting out, or on leaving.
-   * `shown` is what they could read off the table until the question came, without asking.
    */
   | {
       type: 'count-check';
@@ -34,7 +33,6 @@ export type Note =
       grade: Grade<number>;
       rightAnswers: readonly number[];
       extra: boolean;
-      shown: readonly Aid[];
       aided: Aided;
     }
   | { type: 'aid-asked-for'; aid: Aid }

@@ -2,7 +2,13 @@ import type { Cents } from '../../engine/money.ts';
 import { shuffle } from '../../engine/shuffle.ts';
 import { chanceAt, type Drawn } from '../../progress/chance.ts';
 import type { Place } from '../../progress/levels.ts';
-import { aidsAt, isLongEnough, playsByAt } from '../../progress/report-card.ts';
+import {
+  aidsAt,
+  finishShoe,
+  isLongEnough,
+  playsByAt,
+  walkOut,
+} from '../../progress/report-card.ts';
 import type { Kept, SaveSlot } from '../../progress/save.ts';
 import {
   getUp,
@@ -132,9 +138,15 @@ export class Playthrough {
     this.#change((story) => startLevelOver(story, leftBy(sitting)));
   }
 
-  /** Whether the level is over once the player gets up from this table. */
-  get isLevelOver(): boolean {
-    return isLongEnough(this.#story.card, levelOf(this.#story));
+  /**
+   * What getting up from this table comes to: whether the level is over then, and how many hands
+   * don't count because the player has left in the middle of a shoe.
+   */
+  get leaving(): { isLevelOver: boolean; lost: number } {
+    const card = structuredClone(this.#story.card);
+    const lost = this.#sitting?.midShoe ? card.shoe.hands : 0;
+    if (lost > 0) walkOut(card);
+    return { isLevelOver: isLongEnough(card, levelOf(this.#story)), lost };
   }
 
   /** Another page may have taken the game over in the meantime. */
@@ -149,7 +161,7 @@ export class Playthrough {
     const level = levelOf(story);
     const { rules, smallestBet, money, others, judging, betTable, checks, watched } = level;
     const chance = chanceAt(story.seed, story.tables, story.seat?.drawn);
-    const aids = () => aidsAt(level, story.broughtBack, story.card.hands);
+    const aids = () => aidsAt(level, story.broughtBack, story.card.dealt);
     return {
       rules,
       smallestBet,
@@ -176,6 +188,7 @@ export class Playthrough {
       ...(story.seat && { saved: story.seat.sitting }),
       level: { aids, isOver: () => isLongEnough(story.card, level) },
       onNote: (what) => note(story, what),
+      onShuffled: () => finishShoe(story.card),
       onKeep: (sitting) => {
         story.seat = { sitting, drawn: chance.drawn };
         this.#keep();
@@ -216,5 +229,6 @@ function leftBy(sitting: Sitting): Left {
     cash: sitting.cashInHand,
     heat: sitting.remembered,
     handsToGo: sitting.handsToGo,
+    midShoe: sitting.midShoe,
   };
 }

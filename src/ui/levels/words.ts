@@ -15,6 +15,7 @@ import {
 import {
   failedOn,
   gradesOf,
+  helpedAtFirst,
   HELPED_HANDS,
   requestsFor,
   waitsFor,
@@ -93,12 +94,14 @@ export function marksText(level: Level): string[] {
   return lines;
 }
 
+const handsText = (hands: number) => `${hands} hand${hands === 1 ? '' : 's'}`;
+
 /** How far along a level is, for somebody who's in the middle of it. */
 export function progressText(card: ReportCard, level: Level): string {
   const { hands } = card;
   const { length } = level;
   if (hands < length.hands) {
-    return `Hand ${hands} of at least ${length.hands}. It ends at a shuffle.`;
+    return `${handsText(hands)} of at least ${length.hands}. It ends at a shuffle.`;
   }
   const waiting = waitsFor(card, level).map((what) => {
     switch (what) {
@@ -114,8 +117,8 @@ export function progressText(card: ReportCard, level: Level): string {
     }
   });
   return waiting.length > 0
-    ? `Hand ${hands}. It goes on until there’s been enough of this: ${waiting.join('; ')}.`
-    : `Hand ${hands}. It ends at the next shuffle.`;
+    ? `${handsText(hands)}. It goes on until there’s been enough of this: ${waiting.join('; ')}.`
+    : `${handsText(hands)}. It ends at the next shuffle.`;
 }
 
 export const ASKING = 'Asking for help counts as much as a wrong answer.';
@@ -170,9 +173,13 @@ export function moneyBefore(level: AnyLevel, cash: Cents, short: Cents, owes: Ce
   return lines;
 }
 
-/** Leaving a table before the level is over. */
-export const GOES_ON =
-  'The level goes on at the next table. Your grades come along, and the count starts at 0.';
+/** Leaving a table before the level is over, and losing this many hands by it. */
+export function goesOnText(lost: number): string {
+  const goesOn = 'The level goes on at the next table. Your grades come along';
+  if (lost === 0) return `${goesOn}, and the count starts at 0.`;
+  const last = lost === 1 ? 'the last hand' : `the last ${lost} hands`;
+  return `${goesOn}, but for ${last}: from a shoe you leave, only mistakes count.`;
+}
 
 /** Going broke at the table. */
 export function brokeText(level: AnyLevel, stake: Cents, owes: Cents): string[] {
@@ -289,8 +296,21 @@ const ALL_ALONG: Readonly<Record<Aid, string>> = {
   'play advice': 'The play advice is on the table the whole time.',
 };
 
-/** Under the lines for a level's own skill, when some of the help went away in the middle of it. */
-export const NOT_COUNTED = `The first ${HELPED_HANDS} hands don’t count here, because help was on the table.`;
+const SHORT_NAMES: Readonly<Partial<Record<SkillLine, string>>> = {
+  'true counts': 'the true counts',
+  'raised bets': 'raising your bet',
+  'count-based plays': 'the plays',
+};
+
+/**
+ * Under the lines for a level's own skill, for those that leave out the hands that came with help.
+ * Null if none of them does.
+ */
+export function notCountedText(level: AnyLevel, broughtBack: readonly Aid[]): string | null {
+  const names = helpedAtFirst(level, broughtBack).flatMap((line) => SHORT_NAMES[line] ?? []);
+  if (names.length === 0) return null;
+  return `The first ${HELPED_HANDS} hands don’t count for ${listed(names)}, because help was on the table.`;
+}
 
 /** What help there is on the next try with what failed. */
 export function backText(level: AnyLevel, back: readonly Aid[]): string[] {

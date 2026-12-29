@@ -41,7 +41,7 @@ const BARELY: Tried = { counts: [18, 2], bets: [51, 9], plays: [57, 3] };
 function playLevel(story: Story, leavesWith: number, change?: Tried): void {
   sitDown(story);
   story.card = finished(levelOf(story), change);
-  getUp(story, { cash: dollars(leavesWith), heat: null, handsToGo: 3 });
+  getUp(story, { cash: dollars(leavesWith), heat: null, handsToGo: 3, midShoe: false });
 }
 
 describe('a new game', () => {
@@ -80,7 +80,7 @@ describe('the steps', () => {
       went.push(`${story.level} ${story.step}`);
       if (story.step === 'table') {
         story.card = finished(levelOf(story));
-        getUp(story, { cash: purseOf(story), heat: null, handsToGo: null });
+        getUp(story, { cash: purseOf(story), heat: null, handsToGo: null, midShoe: false });
       } else goOn(story);
     }
     expect(went).toEqual([
@@ -130,7 +130,7 @@ describe('a table that’s left before the level is over', () => {
     story.seat = { shoe: 1 };
     for (let one = 0; one < 5; one++) note(story, check(false));
     const heat = heatAt('closer');
-    getUp(story, { cash: dollars(4_321), heat, handsToGo: 2 });
+    getUp(story, { cash: dollars(4_321), heat, handsToGo: 2, midShoe: false });
     expect(story).toMatchObject({
       step: 'table',
       seat: null,
@@ -141,6 +141,22 @@ describe('a table that’s left before the level is over', () => {
     });
     expect(story.card.runningCounts).toEqual({ right: 0, asked: 5 });
     expect(wonAt(story)).toBe(dollars(-679));
+  });
+
+  test('takes back what was right in a shoe that isn’t over, and then it isn’t enough either', () => {
+    const after = (midShoe: boolean) => {
+      const story = newStory(SAM, 7);
+      sitDown(story);
+      story.card = finished(levelOf(story));
+      getUp(story, { cash: dollars(5_000), heat: null, handsToGo: null, midShoe });
+      const { step, card } = story;
+      return [step, card.runningCounts, card.bets, card.plays];
+    };
+    const none = { right: 0, asked: 0 };
+    const all = (asked: number) => ({ right: asked, asked });
+    expect(after(false)).toEqual(['report card', all(20), all(60), all(60)]);
+    // It has all been one shoe here.
+    expect(after(true)).toEqual(['table', none, none, none]);
   });
 
   test('is the end of the level when enough has been graded, however the player left', () => {
@@ -190,7 +206,7 @@ describe('a passed level', () => {
       const story = newStory(SAM, level);
       sitDown(story);
       story.card = finished(findLevel(level));
-      getUp(story, { cash: story.cash, heat: heatAt('closer'), handsToGo: null });
+      getUp(story, { cash: story.cash, heat: heatAt('closer'), handsToGo: null, midShoe: false });
       goOn(story);
       return story.heat;
     };
@@ -216,7 +232,7 @@ describe('a failed level', () => {
     expect([story.startedWith, wonAt(story)]).toEqual([dollars(12_345), 0]);
     expect(story.handsToGo).toBeNull();
     // It's still there after walking away from the first table of the new try.
-    getUp(story, { cash: story.cash, heat: null, handsToGo: 1 });
+    getUp(story, { cash: story.cash, heat: null, handsToGo: 1, midShoe: false });
     expect(story).toMatchObject({ broughtBack: ['bet advice'], step: 'table' });
   });
 
@@ -260,7 +276,7 @@ describe('Earl', () => {
     note(story, { type: 'bought-in', cash: stakeAt(findLevel(6)) });
     note(story, { type: 'bought-in', cash: stakeAt(findLevel(6)) });
     expect(story).toMatchObject({ owes: dollars(2_000), lent: dollars(2_000) });
-    getUp(story, { cash: dollars(1_500), heat: null, handsToGo: null });
+    getUp(story, { cash: dollars(1_500), heat: null, handsToGo: null, midShoe: false });
     // They sat down with $2,000, were lent $2,000, and have $1,500 left.
     expect(wonAt(story)).toBe(dollars(-2_500));
   });
@@ -278,7 +294,7 @@ describe('Earl', () => {
     sitDown(story);
     expect(purseOf(story)).toBe(MATCHSTICKS);
     note(story, { type: 'bought-in', cash: MATCHSTICKS });
-    getUp(story, { cash: dollars(150), heat: null, handsToGo: null });
+    getUp(story, { cash: dollars(150), heat: null, handsToGo: null, midShoe: false });
     expect(story).toMatchObject({ owes: 0, cash: OWN_CASH, matchsticks: dollars(150) });
     expect(wonAt(story)).toBe(dollars(-250));
     // Every try starts with a full box.
@@ -294,7 +310,7 @@ describe('starting a level over', () => {
     sitDown(story);
     note(story, check(false));
     const heat = heatAt('at the table');
-    startLevelOver(story, { cash: dollars(1_000), heat, handsToGo: 2 });
+    startLevelOver(story, { cash: dollars(1_000), heat, handsToGo: 2, midShoe: false });
     expect(story).toMatchObject({
       level: 7,
       step: 'lesson',
@@ -306,7 +322,11 @@ describe('starting a level over', () => {
     sitDown(story);
     expect(story.card).toEqual(newReportCard());
     // They have $5,000 again, and owe the $4,000 that they lost.
-    expect(story).toMatchObject({ cash: dollars(5_000), owes: dollars(4_000), handsToGo: null });
+    expect(story).toMatchObject({
+      cash: dollars(5_000),
+      owes: dollars(4_000),
+      handsToGo: null,
+    });
   });
 });
 
@@ -345,7 +365,7 @@ test('every dollar comes from the beginning, the cards, a montage or Earl, whate
           left += stake;
           seen.broke += 1;
         }
-        const end = { cash: left, heat: null, handsToGo: null };
+        const end = { cash: left, heat: null, handsToGo: null, midShoe: false };
         const how = some(4);
         if (how === 0) {
           startLevelOver(story, end);

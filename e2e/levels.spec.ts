@@ -241,7 +241,7 @@ test('walking away from a level asks for the count first, and the next table kno
   await expect(cash(page)).toHaveText(has);
   // The level goes on, with the hands that were played.
   await press(page, button(page, 'Settings'));
-  await expect(page.getByRole('dialog')).toContainText('Hand 3 of at least 60');
+  await expect(page.getByRole('dialog')).toContainText('3 hands of at least 60');
 });
 
 test('a passed level shows its grades, pays, and leads to the next one', async ({ page }, info) => {
@@ -588,7 +588,7 @@ test('the settings at a level switch off the pit boss for good, and start it ove
   await expect(page.locator('.screen-title')).toContainText('Level 7, try 2');
   await goOn(page, 'Sit down');
   await press(page, button(page, 'Settings'));
-  await expect(dialog).toContainText('Hand 0 of at least 60');
+  await expect(dialog).toContainText('0 hands of at least 60');
   await expect(page.locator('.pit')).toHaveCount(0);
 });
 
@@ -604,7 +604,7 @@ test('leaving a level for the title loses nothing', async ({ page }) => {
   await press(page, button(page, 'Carry on, Sam'));
   await expect(cash(page)).toHaveText(has);
   await press(page, button(page, 'Settings'));
-  await expect(page.getByRole('dialog')).toContainText('Hand 2 of at least 40');
+  await expect(page.getByRole('dialog')).toContainText('2 hands of at least 40');
 });
 
 test('a scene can come before a level, and goes on at the same line after closing the page', async ({

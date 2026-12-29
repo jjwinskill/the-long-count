@@ -1,7 +1,6 @@
 import { gradeBet, gradeInsurance, gradePlay } from '../../counting/grade.ts';
 import { between, decision, type Decision } from '../../counting/testing/decision.ts';
 import { dollars, type Cents } from '../../engine/money.ts';
-import type { Aid } from '../aids.ts';
 import type { Question } from '../count-check.ts';
 import type { AnyLevel } from '../levels.ts';
 import { countForBets, type Aided, type Note } from '../note.ts';
@@ -75,11 +74,7 @@ export function check(
   right: boolean,
   question: Question = 'running count',
   aided: Aided = 'no',
-  {
-    extra = false,
-    shown = [],
-    rightAnswers = [4],
-  }: { extra?: boolean; shown?: Aid[]; rightAnswers?: number[] } = {},
+  { extra = false, rightAnswers = [4] }: { extra?: boolean; rightAnswers?: number[] } = {},
 ) {
   return {
     type: 'count-check',
@@ -87,7 +82,6 @@ export function check(
     grade: { right, answer: right ? 4 : 5, best: 4 },
     rightAnswers,
     extra,
-    shown,
     aided,
   } as const satisfies Note;
 }
