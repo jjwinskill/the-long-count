@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { RECORDINGS } from '../src/audio/recordings.ts';
 import { PATIENCE } from '../src/audio/sound.ts';
+import { Player } from '../src/ui/levels/testing/robot.ts';
 import { screenshot } from './screenshot.ts';
 
 // What's drawn doesn't matter here, so the pipeline may as well draw it quickly.
@@ -549,6 +550,28 @@ test('each place in a scene brings its own room and music, and the last one goes
   await expect.poll(() => heard(page)).toEqual(['room-street', 'room-kitchen', 'music-kitchen']);
   await press(page, button(page, 'Mute the sound'));
   await expect.poll(() => audio(page)).toBe('suspended');
+  expect(problems).toEqual([]);
+});
+
+test('a word with Earl on the street sounds like the street, and then the casino is back', async ({
+  page,
+}) => {
+  // Somebody who has just lost everything at level 9.
+  const broke = new Player({ allIn: true }, 9, 41);
+  broke.playToTable('broke');
+  await page.addInitScript(
+    (saved) => localStorage.setItem('the-long-count.trial', saved),
+    [...broke.memory.texts.values()][0],
+  );
+  const problems = await open(page, '?story=9&pace=full&motion=reduced');
+  const rooms = async () => (await heard(page)).filter((file) => file.startsWith('room'));
+  await expect(page.locator('.scene-line')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.locator('.scene').click({ position: { x: 300, y: 150 } });
+  await expect.poll(rooms).toEqual(['room-street']);
+  await press(page, button(page, /^Skip/));
+  await expect(page.locator('.cash')).toHaveText('Cash $2,000');
+  await expect.poll(rooms).toEqual(['room-street', 'room-casino']);
   expect(problems).toEqual([]);
 });
 
