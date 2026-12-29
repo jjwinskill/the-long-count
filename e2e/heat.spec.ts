@@ -1,7 +1,13 @@
-import { expect, test, type Page } from '@playwright/test';
-import { STAGES, type Stage } from '../src/heat/heat.ts';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { LEVERS, STAGES, type Lever, type Stage } from '../src/heat/heat.ts';
 import { DESKTOP, fit, PHONE } from '../src/table/layout.ts';
-import { CHATTER, HOLD_TO_READ, LEVER_DETAILS, NOT_NOW_WORDS } from '../src/ui/game/pit-words.ts';
+import {
+  CHATTER,
+  HOLD_TO_READ,
+  LEVER_DETAILS,
+  LEVER_NAMES,
+  NOT_NOW_WORDS,
+} from '../src/ui/game/pit-words.ts';
 import { everythingSaid } from '../src/ui/game/testing/everything-said.ts';
 import { button, cards, isPhone, press, sitDown } from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
@@ -21,7 +27,11 @@ async function use(page: Page, name: string | RegExp, key: string): Promise<void
   const target = button(page, name);
   await expect(target).toHaveAttribute('aria-disabled', 'false');
   if (isPhone(page)) await target.tap();
-  else await page.keyboard.press(key);
+  else {
+    // The letter on the button is the one that works.
+    if (key.length === 1) await expect(target.locator('kbd')).toHaveText(key.toUpperCase());
+    await page.keyboard.press(key);
+  }
 }
 
 async function playAHand(page: Page): Promise<void> {
@@ -118,6 +128,40 @@ test('each lever works with the controls of this window, and shows what it did',
   expect(problems).toEqual([]);
 });
 
+test('each lever says what it does, and why it can’t be used, to whoever asks', async ({
+  page,
+}) => {
+  await sitDown(page, '?others=1&pace=full&checks=never&heat=closer&cash=50&shoe=10 10 J J 9 8');
+  const explained = page.locator(isPhone(page) ? '.note' : '.lever-note');
+  /** Points at it, or holds it down on a phone. */
+  const ask = async (lever: Lever) => {
+    const target = button(page, new RegExp(`^${LEVER_NAMES[lever]}`));
+    if (!isPhone(page)) {
+      await target.hover();
+      return () => page.mouse.move(700, 300);
+    }
+    await target.dispatchEvent('pointerdown', { pointerType: 'touch', bubbles: true });
+    return () => target.dispatchEvent('pointerup', { pointerType: 'touch', bubbles: true });
+  };
+  const says = async (lever: Lever, words: string) => {
+    const stop = await ask(lever);
+    await expect(explained).toHaveText(words);
+    const target = button(page, new RegExp(`^${LEVER_NAMES[lever]}`));
+    await expect(target).toHaveAccessibleDescription(words);
+    await stop();
+    await expect(explained).not.toHaveText(words);
+  };
+  for (const lever of LEVERS) await says(lever, LEVER_DETAILS[lever]);
+  await use(page, /^Tip/, 't');
+  await use(page, /^Drink/, 'k');
+  await says('tip', NOT_NOW_WORDS['needs the cash']);
+  await says('drink', NOT_NOW_WORDS['still has one']);
+  if (isPhone(page)) return;
+  // Its key says so too.
+  await page.keyboard.press('k');
+  await expect(explained).toHaveText(NOT_NOW_WORDS['still has one']);
+});
+
 test('somebody who does nothing about the phone is thrown out with their cash, and sits down again', async ({
   page,
 }, info) => {
@@ -177,9 +221,17 @@ test('the last warning has a picture of its own, and points at the levers until 
   await use(page, /^Tip/, 't');
   await use(page, /^Drink/, 'k');
   await expect(hint).toHaveCount(0);
-  // With him farther away they look like any other button.
-  await sitDown(page, '?others=0&checks=never&heat=closer');
-  expect(await edge()).toBeLessThan(2);
+  // At the table he's near enough for that too. Farther away they look like any other button, and
+  // before he comes closer nobody needs to read about them.
+  for (const [stage, urgent, needed] of [
+    ['at-the-table', true, true],
+    ['closer', false, true],
+    ['glancing', false, false],
+  ] as const) {
+    await sitDown(page, `?others=0&checks=never&heat=${stage}`);
+    expect([stage, (await edge()) > 2]).toEqual([stage, urgent]);
+    await expect(hint).toHaveCount(isPhone(page) && needed ? 1 : 0);
+  }
 });
 
 test('the pit boss can be switched off and on, and the table is then what it was without one', async ({
@@ -212,6 +264,76 @@ test('the pit boss can be switched off and on, and the table is then what it was
   await expect(inThePit).toHaveCount(0);
   expect(await name.boundingBox()).toEqual(off);
   expect(off!.width).toBeGreaterThan(40);
+});
+
+test('the next table has everything the way the player set it at the last one', async ({
+  page,
+}) => {
+  // Everything starts out as something else.
+  await sitDown(page, '?others=0&pace=full&checks=never&aids=a,a,g,g,g&heat=closer&seed=5');
+  const set = async (choices: Record<string, string>) => {
+    await press(page, button(page, 'Settings'));
+    for (const [name, choice] of Object.entries(choices)) {
+      const group = page.getByRole('radiogroup', { name });
+      await group.getByLabel(choice, { exact: true }).check();
+    }
+    await press(page, button(page, 'Done'));
+  };
+  await set({ 'Running count': 'Off', 'True count': 'Always', 'Dealing speed': 'Tap' });
+  await press(page, button(page, /^Walk away/));
+  // Even here. With the pit boss switched off there's nobody to walk away from.
+  await set({ 'Pit boss': 'Off', 'Count checks': 'Every hand' });
+  await press(page, button(page, 'Another table'));
+
+  await expect(button(page, 'Deal')).toBeVisible();
+  await expect(page.locator('.plate-true-count')).toHaveCount(1);
+  await expect(page.locator('.plate-running-count')).toHaveCount(0);
+  await expect(page.locator('.levers .key, .pit')).toHaveCount(0);
+  await press(page, button(page, /^Add \$25/));
+  await press(page, button(page, 'Deal'));
+  // Nothing comes without a tap. At any other speed there'd be no button for that.
+  const next = button(page, 'Next');
+  const stand = button(page, 'Stand');
+  const question = page.getByRole('heading', { level: 2 });
+  await expect(next).toBeVisible();
+  /** Taps until this is there. */
+  const tapUntil = (what: Locator) =>
+    expect(async () => {
+      if (await next.isVisible()) await next.dispatchEvent('click');
+      await expect(what).toBeVisible({ timeout: 100 });
+    }).toPass({ timeout: 25_000 });
+  await tapUntil(stand);
+  await press(page, stand);
+  await tapUntil(question);
+  await expect(question).toHaveText(/^(What’s the|How many)/);
+});
+
+test('the pit boss of each town has a picture and words of their own, to the very end', async ({
+  page,
+}) => {
+  const pictures: string[] = [];
+  for (const [town, name] of [
+    ['reno', 'Gus'],
+    ['hot-springs', 'Dub'],
+    ['las-vegas', 'Mr. Pruitt'],
+  ] as const) {
+    await sitDown(
+      page,
+      `?town=${town}&others=0&pace=full&checks=never&heat=on-the-phone&motion=reduced&shoe=${TWO_WINS}`,
+    );
+    await expect(words(page)).toContainText(name);
+    const shown = [(await picture(page).locator('svg').last().innerHTML()).length];
+    await playAHand(page);
+    await expect(words(page)).toHaveText(/^One more hand/);
+    await playAHand(page);
+    const end = page.getByRole('region', { name: 'You’re out' });
+    await expect(end).toContainText(`${name} hangs up`);
+    shown.push((await end.locator('.pit-picture svg').last().innerHTML()).length);
+    pictures.push(shown.join());
+  }
+  // Each is drawn differently, so no two have the same amount of ink.
+  expect(new Set(pictures.map((shown) => shown.split(',')[0])).size).toBe(3);
+  expect(new Set(pictures.map((shown) => shown.split(',')[1])).size).toBe(3);
 });
 
 test('the pit boss has a place of their own in every window, and all of their words fit', async ({

@@ -746,3 +746,12 @@ describe('the other players', () => {
     ]);
   });
 });
+
+test('a new choice for the count checks starts from the next hand, however long the last one had to go', () => {
+  // It was going to be a long time.
+  const { sitting, bet, settle } = dealt('10 10 9 7', { checks: { ...EVERY_HAND, every: 9 } });
+  sitting.setChecks(EVERY_HAND);
+  bet();
+  sitting.play('stand');
+  expect(settle().step).toBe('check');
+});

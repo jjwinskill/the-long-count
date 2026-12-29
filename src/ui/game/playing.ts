@@ -1,6 +1,6 @@
 import type { PlaceName } from '../../audio/recordings.ts';
 import { RUNNING_COUNT_BETS, TRUE_COUNT_BETS } from '../../counting/bets.ts';
-import { dollars } from '../../engine/money.ts';
+import { dollars, type Cents } from '../../engine/money.ts';
 import { DEALT_BEFORE_SHUFFLE, HOT_SPRINGS, LAS_VEGAS, RENO } from '../../engine/rules.ts';
 import { RANKS, type Card, type Rank } from '../../engine/card.ts';
 import { seededRandom, shuffle } from '../../engine/shuffle.ts';
@@ -34,6 +34,34 @@ export interface Game {
   reduceMotion: boolean | null;
   /** Which room and music it has. */
   place: PlaceName;
+}
+
+/** What the player can set while playing. */
+export interface Chosen {
+  pace: Pace;
+  aids: Aids;
+  checks: CheckChoice;
+  heat: boolean;
+}
+
+/**
+ * The table after this one. It's the same again, with what the player brings from the last and
+ * everything they've chosen since.
+ */
+export function nextTable(
+  { options, checks }: Game,
+  chosen: Chosen,
+  brings: { cash: Cents; remembered: Heat },
+): Game['options'] {
+  return {
+    ...options,
+    brings: brings.cash,
+    remembered: brings.remembered,
+    aids: chosen.aids,
+    // A level has checks of its own, which aren't among the choices.
+    checks: chosen.checks === checks ? options.checks : CHECK_CHOICES[chosen.checks],
+    heat: chosen.heat,
+  };
 }
 
 const TOWNS: Readonly<Record<string, { rules: Rules; boss: Boss }>> = {

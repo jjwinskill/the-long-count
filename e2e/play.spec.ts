@@ -397,6 +397,70 @@ test('the settings take effect at once, and nothing moves while they are open', 
   await expect(question(page)).toHaveText('What’s the running count?');
 });
 
+test('everything in the settings can be reached, and it says so when there is more below', async ({
+  page,
+}, info) => {
+  const windows = isPhone(page)
+    ? [
+        { width: 932, height: 430 },
+        { width: 844, height: 390 },
+        { width: 667, height: 375 },
+        { width: 568, height: 320 },
+      ]
+    : [
+        { width: 1440, height: 900 },
+        { width: 1024, height: 768 },
+        { width: 1024, height: 540 },
+      ];
+  await sitDown(page, '?others=2&seed=3');
+  await press(page, button(page, 'Settings'));
+  const dialog = page.getByRole('dialog');
+  const more = button(page, 'More below: sound');
+  /** The first thing in the settings that a finger can't get at right now, by where it is. */
+  const covered = (what: Locator) =>
+    what.evaluateAll((all) =>
+      all
+        .filter((one) => {
+          const { left, top, width, height } = one.getBoundingClientRect();
+          const there = document.elementFromPoint(left + width / 2, top + height / 2);
+          return !one.contains(there) && !one.closest('label')?.contains(there);
+        })
+        .map((one) => one.closest('label, a, button')!.textContent),
+    );
+  const top = () => dialog.evaluate((one) => one.scrollTo(0, 0));
+  for (const window of windows) {
+    const where = `${window.width} by ${window.height}`;
+    await page.setViewportSize(window);
+    await top();
+    const fits = await dialog.evaluate((one) => one.scrollHeight <= one.clientHeight);
+    await expect(more, where).toHaveCount(fits ? 0 : 1);
+    await screenshot(page, info, `settings-${window.width}`);
+    if (!fits) {
+      expect([where, ...(await covered(more))]).toEqual([where]);
+      // One tap goes to the end, and then there isn't any more.
+      await press(page, more);
+      await expect(more, where).toHaveCount(0);
+      expect([where, ...(await covered(page.getByRole('slider')))]).toEqual([where]);
+      await top();
+      await expect(more, where).toHaveCount(1);
+      // And so does moving it by hand.
+      await page.mouse.move(window.width / 2, window.height / 2);
+      await page.mouse.wheel(0, 2_000);
+      await expect(more, where).toHaveCount(0);
+      await top();
+    }
+    // Every single thing in it, going from one to the next. The way out is always there.
+    const all = dialog.locator('input, a, header button');
+    expect(await all.count()).toBeGreaterThan(30);
+    for (const one of await all.all()) {
+      await one.focus();
+      await expect.poll(() => covered(one), where).toEqual([]);
+      expect([where, ...(await covered(button(page, 'Done')))]).toEqual([where]);
+    }
+    await top();
+  }
+});
+
 test('what each card counts is really drawn on it', async ({ page }) => {
   const picture = async (aids: string) => {
     await sitDown(page, `?others=0&pace=full&checks=never&aids=${aids}&shoe=10 10 6 7`);

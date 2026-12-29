@@ -187,7 +187,8 @@ At the table, `Sitting` does all of it:
 | Switch heat off and on | `setHeat`. The heat stays as it was, so switching it off is no way to cool down |
 | Show it | `view.heat`: the stage, the words beside the picture, what the stranger says, and why each lever can't be used now. Null when nobody watches |
 | Pull a lever | `pull('tip')`. It does nothing when the view says it can't |
-| Go to the next table | When `view.step` is `'over'`, a new `Sitting` with `brings: view.over.cash` and `remembered: sitting.remembered`, however it ended |
+| Test that something doesn't go by the count | `visitWith` in `testing/same-but-for-the-count.ts`: the same bets and results with a count that climbs past +40, stays level, or falls past −40. Everything that's seen and said has to be the same |
+| Go to the next table | When `view.step` is `'over'`, a new `Sitting` with `brings: view.over.cash` and `remembered: sitting.remembered`, however it ended. `nextTable` in `playing.ts` makes its options, with everything the player has set by then. A new setting needs a line there |
 | Change what's said | `pit-words.ts`. The test beside it stops numbers, and words that give the player a gender. A browser test checks that everything fits |
 | Draw another pit boss | `PitBoss.tsx`: a pose for each stage, and the room they work in |
 

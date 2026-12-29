@@ -52,6 +52,17 @@ Every number comes from [simulation-results.md](research/simulation-results.md#h
 | Heat is on when the page opens, except for a level below 7. It's off in the settings with "Pit boss" | The owner wants to judge it |
 | Switching it off and on again leaves the heat as it was | Otherwise that would be the best lever of all |
 | On a phone the name of the game makes room for the levers. On a desktop it moves up | There's no other room for a left thumb |
+| The next table keeps everything the player has set at the last one: the pit boss, the aids, the count checks and the dealing speed. A level's own checks stay that level's | Somebody who has switched the pit boss off doesn't want him back |
+| The settings don't fit on a phone, so "Done" stays in sight, and "More below: sound" is at the bottom edge until the end has been seen. One tap goes there | The volumes were below the edge, with nothing to say so. Making everything smaller would have cost the buttons their size |
+
+**Heat and sound together**
+
+| Call | Why |
+|---|---|
+| A tip sounds like any other chip that the player puts down | A chip without a sound would seem not to have been taken. It's always the same one, whatever the tip, the count or the cards |
+| New chips are silent, for the player and for the others | The player's come right after losing everything, and that moment is better quiet. The others' would be a sound that nothing on the table explains |
+| The pit boss has no sound: no steps, no phone | People play without sound, so it could only repeat the picture. The owner can ask for one |
+| Sitting down at the next table, the dealer is heard putting one card aside | The first table opens before the first tap, so it's silent. Here the sound is on already, and that's what the dealer is doing |
 
 ## Session 13: sound, 2026-12-28
 

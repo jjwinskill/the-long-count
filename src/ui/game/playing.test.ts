@@ -1,10 +1,12 @@
 import { expect, test } from 'vitest';
 import { decksOf } from '../../engine/card.ts';
 import { dollars } from '../../engine/money.ts';
-import { LAS_VEGAS, RENO } from '../../engine/rules.ts';
-import { STAGES, stageOf } from '../../heat/heat.ts';
+import { DEALT_BEFORE_SHUFFLE, LAS_VEGAS, RENO } from '../../engine/rules.ts';
+import { heatAt, STAGES, stageOf } from '../../heat/heat.ts';
 import { checksAt } from '../../progress/count-check.ts';
-import { gameFrom } from './playing.ts';
+import { CHECK_CHOICES, gameFrom, nextTable, type Chosen } from './playing.ts';
+
+const ONE_DECK = { decks: 1, dealtBeforeShuffle: DEALT_BEFORE_SHUFFLE[1] };
 
 test('without anything in the address it is a table in Reno, dealt from another shoe each time', () => {
   const shoes = [0.1, 0.2].map((chance) => {
@@ -39,6 +41,15 @@ test('the address can set everything about the table', () => {
     checks: { every: 4, atRandom: true },
   });
   expect([pace, checks, reduceMotion]).toEqual(['slow', 'now and then', true]);
+  // And each of those can be something else.
+  const other = gameFrom('?decks=1&motion=full&checks=never', () => 0);
+  expect([other.pace, other.checks, other.reduceMotion]).toEqual(['medium', 'never', false]);
+  expect(other.options).toMatchObject({ rules: { ...RENO, ...ONE_DECK }, checks: null });
+  expect(gameFrom('', () => 0)).toMatchObject({
+    checks: 'every other hand',
+    reduceMotion: null,
+    options: { checks: { every: 2, atRandom: false } },
+  });
 });
 
 test('a level in the address brings that level’s checks, and what it judges by', () => {
@@ -68,6 +79,10 @@ test('the first shoe can be chosen, after the card that is burned, and the same 
   );
   expect(second!.slice(1, 4).map((card) => card.slice(0, -1))).not.toEqual(['A', '10', '6']);
   expect(deal()).toEqual([first, second]);
+  const [one, other] = [1, 2].map((seed) =>
+    gameFrom(`?seed=${seed}`, () => 0).options.shuffle(decksOf(2)),
+  );
+  expect(one).not.toEqual(other);
   expect(() => gameFrom('?shoe=A,1', () => 0)).toThrow('"1" isn\'t a card');
 });
 
@@ -98,4 +113,43 @@ test('what the stranger says is up to chance too, but never moves a card or a co
   };
   expect(numbers('chatter')).toEqual(numbers('chatter'));
   expect(numbers('chatter')).not.toEqual(numbers('random'));
+});
+
+test('each town has the sound of its own room, and it’s Reno if the address says nothing', () => {
+  const at = (search: string) => gameFrom(search, () => 0).place;
+  expect(['', '?town=reno', '?town=hot-springs', '?town=las-vegas', '?town=paris'].map(at)).toEqual(
+    ['reno', 'reno', 'club', 'stripCasino', 'reno'],
+  );
+});
+
+test('the next table is the same again, but for what the player brings and has chosen since', () => {
+  // A table where nothing is as usual, so that anything that's lost on the way shows.
+  const search =
+    '?town=las-vegas&decks=6&level=9&others=4&cash=300&smallest=50&aids=a,o,g,a,o&heat=closer&seed=5';
+  const game = gameFrom(search, () => 0);
+  const brings = { cash: dollars(1_234), remembered: heatAt('glancing') };
+  const { aids, heat } = game.options;
+  const same: Chosen = { pace: game.pace, aids, checks: game.checks, heat };
+  expect(nextTable(game, same, brings)).toEqual({
+    ...game.options,
+    brings: brings.cash,
+    remembered: brings.remembered,
+  });
+  // The level's own checks, and not the choice that the settings show in their place.
+  expect(nextTable(game, same, brings).checks).toEqual(checksAt(9));
+
+  const others: Chosen = {
+    pace: 'tap',
+    aids: { ...aids, 'running count': 'gone', 'true count': 'always' },
+    checks: 'every hand',
+    heat: false,
+  };
+  expect(nextTable(game, others, brings)).toEqual({
+    ...game.options,
+    brings: brings.cash,
+    remembered: brings.remembered,
+    aids: others.aids,
+    checks: CHECK_CHOICES['every hand'],
+    heat: false,
+  });
 });

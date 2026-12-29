@@ -5,6 +5,7 @@ import { RANKS, SUITS, type Card } from '../engine/card.ts';
 import type { TableEvent } from '../engine/events.ts';
 import { HOT_SPRINGS, LAS_VEGAS } from '../engine/rules.ts';
 import { Game } from '../engine/testing/game.ts';
+import { DESKTOP, PHONE } from '../table/layout.ts';
 import { PACES, type Pace } from '../table/pace.ts';
 import { Playback } from '../table/playback.ts';
 import { landing, playTable, setOff } from './table-sounds.ts';
@@ -125,6 +126,32 @@ describe('the table’s sounds', () => {
     }
   });
 
+  test('everything that moves is heard, and each thing in its own way', () => {
+    const card: Card = { rank: '7', suit: '♥' };
+    const sounds = (event: TableEvent) => [setOff(event), landing(event)];
+    const slides = [{ sound: 'card slides' }];
+    const lands = [{ sound: 'card lands' }];
+    expect(sounds({ type: 'dealer-turned-over', card })).toEqual([
+      [{ sound: 'card turns' }],
+      lands,
+    ]);
+    expect(sounds({ type: 'dealer-dealt', card })).toEqual([slides, lands]);
+    // Put aside, and nobody looks at it.
+    expect(sounds({ type: 'burned' })).toEqual([slides, [{ sound: 'card lands', volume: 0.5 }]]);
+    expect(sounds({ type: 'cut-card-out' })).toEqual([slides, []]);
+    expect(sounds({ type: 'round-over', discards: 9 })).toEqual([
+      [{ sound: 'cards gathered' }],
+      [],
+    ]);
+    // The riffles are heard on the way. In the middle of a round there are none.
+    const shuffled = { type: 'shuffled', cards: 104, cutAfter: 60 } as const;
+    const down = [{ sound: 'deck down' }];
+    expect(sounds({ ...shuffled, faceUp: [] })).toEqual([[], down]);
+    expect(sounds({ ...shuffled, faceUp: [card] })).toEqual([slides, down]);
+    const insurance = { type: 'insurance-settled', seat: 2, cash: 0, net: 2_500 } as const;
+    expect(sounds(insurance)).toEqual([[], [{ sound: 'chips spill' }]]);
+  });
+
   test('chips are heard when they land, and not when none move', () => {
     const bet = { seat: 2, cash: 0 };
     const sounds = (event: TableEvent) => [
@@ -144,6 +171,34 @@ describe('the table’s sounds', () => {
     const settled = { type: 'settled', hand: 0, ...bet } as const;
     expect(sounds({ ...settled, result: 'push', net: 0 })).toEqual(['|']);
     expect(sounds({ ...settled, result: 'win', net: 2500 })).toEqual(['|', 'chips spill']);
+  });
+
+  test('a tip is a chip like any other, and new chips are silent, whoever takes them', () => {
+    const heard = (seat: number, change: number, cash = 50_000) => {
+      const event: TableEvent = { type: 'cash-changed', seat, change, cash };
+      return [setOff(event), landing(event)];
+    };
+    expect(heard(2, -2_500)).toEqual([[], [{ sound: 'chip lands' }]]);
+    // It doesn't say how much it was, or how much is left.
+    expect(heard(2, -1_000_000, 0)).toEqual(heard(2, -2_500));
+    expect([heard(2, 200_000), heard(1, 500_000)]).toEqual([
+      [[], []],
+      [[], []],
+    ]);
+  });
+
+  test('each seat is heard from the side it’s on, and further away than the player’s own', () => {
+    const chip = (seat: number) =>
+      landing({ type: 'bet-placed', seat, bet: 2_500, cash: 0 })[0] as How;
+    for (const { width, seats } of [PHONE, DESKTOP]) {
+      const sides = seats.map(({ space }) => Math.sign(Math.round(space.x - width / 2)));
+      expect(sides).toEqual([1, 1, 0, -1, -1]);
+      expect(seats.map((_, seat) => Math.sign(chip(seat).pan ?? 0))).toEqual(sides);
+    }
+    // The ones at the ends are further to the side.
+    expect(chip(0).pan!).toBeGreaterThan(chip(1).pan!);
+    expect(chip(4).pan!).toBeLessThan(chip(3).pan!);
+    for (const seat of [0, 1, 3, 4]) expect(chip(seat).volume).toBeLessThan(chip(2).volume ?? 1);
   });
 });
 

@@ -509,8 +509,8 @@ The first group needs no page: a stand-in plays the events back with the same ti
 
 ### `src/ui/game/playing.test.ts` the address can set everything about the table
 
-- **Broke:** in `src/ui/game/playing.ts`, took any number of other players.
-- **Saw:** 9 of them, where 4 was expected.
+- **Broke:** two breaks, one at a time, in `src/ui/game/playing.ts`. Took any number of other players. Then ignored `decks`.
+- **Saw:** first 9 players, where 4 was expected. Then two decks, where one was asked for.
 
 ### `src/ui/game/playing.test.ts` a level in the address brings that level’s checks, and what it judges by
 
@@ -519,8 +519,13 @@ The first group needs no page: a stand-in plays the events back with the same ti
 
 ### `src/ui/game/playing.test.ts` the first shoe can be chosen, after the card that is burned, and the same seed deals the same
 
-- **Broke:** in `src/ui/game/playing.ts`, stacked every shoe and not only the first.
-- **Saw:** the chosen cards again after the shuffle.
+- **Broke:** two breaks, one at a time, in `src/ui/game/playing.ts`. Stacked every shoe and not only the first. Then ignored `seed`.
+- **Saw:** first the chosen cards again after the shuffle. Then the same shoe for two seeds.
+
+### `src/ui/game/sitting.test.ts` a new choice for the count checks starts from the next hand, however long the last one had to go
+
+- **Broke:** in `src/ui/game/sitting.ts`, waited until the next check that was planned already.
+- **Saw:** the next bet, where a count check was expected.
 
 ## Playing in a browser
 
@@ -555,6 +560,11 @@ Five times faster than for a player, except where a test moves the clock itself.
 
 - **Broke:** three breaks, one at a time, in `src/ui/game/Game.tsx`. Ignored the pace that was chosen. Then ignored the count checks that were chosen. Then kept dealing while the settings were open. The orchestrator's check found that nothing noticed any of them.
 - **Saw:** failed in both windows each time. No cards after the bet, where 19 was expected. Then no count check. Then cards that had landed behind the settings.
+
+### `e2e/play.spec.ts` everything in the settings can be reached, and it says so when there is more below
+
+- **Broke:** five breaks, one at a time. In `src/ui/game/Settings.tsx`, left out "More below: sound". Then had it go nowhere. Then in `Game.css`, let the line with "Done" scroll away. Then let what has the focus end up under that line or under the one at the bottom. Then made scrolling by hand impossible.
+- **Saw:** failed on the phone each time, because on a desktop it all fits. First nothing that says there's more. Then it was still there after a tap. Then "Done" couldn't be reached. Then "Mute everything" was covered. Then the end couldn't be reached.
 
 ### `e2e/play.spec.ts` what each card counts is really drawn on it
 
@@ -1262,6 +1272,11 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** in `src/audio/sound.ts`, picked from all the recordings, and not only from the others.
 - **Saw:** "card-lands-4" and three more that came right after themselves. It wasn't caught at first, because chance in the test went around in a circle that never picked one twice.
 
+### `src/audio/sound.test.ts` a sound at the table > comes from the side it’s asked to, and softer from further away
+
+- **Broke:** three breaks, one at a time, in `src/audio/sound.ts`. Swapped left and right. Then only moved what's on the right. Then ignored how loud a sound was asked to be.
+- **Saw:** first −0.44 where 0.44 was expected. Then 0 for both seats on the left. Then "expected 0.56 to be less than 0.34".
+
 ### `src/audio/sound.test.ts` a sound at the table > that can’t play right now is left out, and never comes later
 
 - **Broke:** two breaks, one at a time, in `src/audio/sound.ts`, let `play` go ahead whatever was muted or on hold, then also when the audio wasn't running.
@@ -1442,6 +1457,21 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** in `src/ui/table-sounds.ts`, paid out chips for a push.
 - **Saw:** "chips spill" where nothing was expected.
 
+### `src/ui/table-sounds.test.ts` the table’s sounds > everything that moves is heard, and each thing in its own way
+
+- **Broke:** three breaks, one at a time, in `src/ui/table-sounds.ts`. Left out the cut card, then the cards that go back into the shoe in the middle of a round, then the dealer sweeping up.
+- **Saw:** nothing where a sound was expected, each time.
+
+### `src/ui/table-sounds.test.ts` the table’s sounds > a tip is a chip like any other, and new chips are silent, whoever takes them
+
+- **Broke:** three breaks, one at a time, in `src/ui/table-sounds.ts`. Left out the tip. Then gave new chips the same sound. Then the chips that the others take, too.
+- **Saw:** first nothing for a tip. Then a chip where nothing was expected, once for the player and once for the seat beside them.
+
+### `src/ui/table-sounds.test.ts` the table’s sounds > each seat is heard from the side it’s on, and further away than the player’s own
+
+- **Broke:** two breaks, one at a time, in `src/ui/table-sounds.ts`. Swapped left and right. Then made every seat as loud as the player's own.
+- **Saw:** first the two seats on the right were heard from the left. Then "expected 1 to be less than 1".
+
 ### `src/ui/table-sounds.test.ts` sound gives nothing away > it’s the same for every card, whoever gets it
 
 - **Broke:** in `src/ui/table-sounds.ts`, made an ace land a little louder.
@@ -1496,6 +1526,11 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 - **Broke:** in `src/ui/Table.tsx`, removed `playTable`.
 - **Saw:** failed in both windows: no "chip-lands" where one was expected.
+
+### `e2e/sound.spec.ts` a tip is a chip like any other, and the next table brings its sound along
+
+- **Broke:** two breaks, one at a time. In `src/ui/Table.tsx`, only gave the first table its sounds. Then in `src/ui/table-sounds.ts`, left out the tip.
+- **Saw:** failed in both windows each time. First nothing after the tip, where a card and a chip were expected at the next table. Then nothing for the tip.
 
 ### `e2e/sound.spec.ts` mute is one tap away, takes effect at once, and is remembered
 
@@ -1645,8 +1680,8 @@ Each break was made in a copy of the project, one at a time. The core of it, `sr
 
 ### `src/ui/game/pit-words.test.ts` nothing that is said at the table gives the player a gender
 
-- **Broke:** two breaks, one at a time, in `src/ui/game/pit-words.ts`. Had the stranger say "You want one, sir?". Then had Gus say that he "likes a man who tips".
-- **Saw:** first the line with the reason: "sir" is said to somebody, and that would be the player. Then a list of "man" where nothing but "he" and "his" is allowed.
+- **Broke:** three breaks, one at a time, in `src/ui/game/pit-words.ts`. Had the stranger say "You want one, sir?". Then had Gus say that he "likes a man who tips". Then left out the words for "You still have one."
+- **Saw:** first the line with the reason: "sir" is said to somebody, and that would be the player. Then a list of "man" where nothing but "he" and "his" is allowed. Then an empty line in a list that had to be empty itself.
 
 ### `src/ui/game/pit-words.test.ts` what the pit boss does is never put as a number, or as anything that sounds like a meter
 
@@ -1665,18 +1700,28 @@ Each break was made in a copy of the project, one at a time. The core of it, `sr
 
 ### `src/ui/game/pit-words.test.ts` the end says what the player leaves with, and what to do better, but only where there is something
 
-- **Broke:** two breaks, one at a time, in `src/ui/game/pit-words.ts`. Added the line about leaving in a hurry to being thrown out too. Then turned "up" and "down" around.
-- **Saw:** first four lines where three were expected. Then "You have $2,350, down $350." for a player who had won it.
+- **Broke:** three breaks, one at a time, in `src/ui/game/pit-words.ts`. Added the line about leaving in a hurry to being thrown out too. Then turned "up" and "down" around. Then began both endings with being thrown out.
+- **Saw:** first four lines where three were expected. Then "You have $2,350, down $350." for a player who had won it. Then "Gus hangs up" for somebody who had walked.
 
 ### `src/ui/game/pit.test.ts` grades > are the same with a pit boss and without, for the same shoe and the same moves
 
 - **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Counted 3 more for judging a bet while the pit boss is at the table. Then drew what the stranger says from the chance of the count checks.
 - **Saw:** first a bet judged by a true count of 1 where it was 0. Then a check that asked for the true count where the other table asked for the running count.
 
-### `src/ui/game/pit.test.ts` the pit boss > goes by the bets and never by the count
+### `src/ui/game/pit.test.ts` the pit boss > goes by the bets and never by the count, and neither does anything that is said
 
-- **Broke:** in `src/ui/game/sitting.ts`, added six times the running count to what the player has won, and in `src/heat/heat.ts` let winning count from the first hand.
-- **Saw:** the pit boss was closer in one shoe and only looking over in the other.
+This one is new. The first test only compared a count below −9 with one just above −3, so a pit boss who lets jumps go at +6 got through, and so did a stranger who says the count. Now 25 visits are each played with three shoes: the count climbs past +40, stays level, or falls past −40.
+
+- **Broke:** eight breaks, one at a time. In `src/ui/game/sitting.ts`:
+  1. added six times the count to what the player has won, with `src/heat/heat.ts` letting winning count from the first hand
+  2. let every jump go at a count above 5
+  3. let every jump go at a count below −25
+  4. picked the stranger's line by how far the count is from 0
+  5. put the count into that line in place of a word
+  6. put it only into what a screen reader says
+  7. called for no early shuffle at a count above 20
+  8. had no drinks at a count above 30
+- **Saw:** each time the first moment at which two of the visits differ. For the second it's the moment a bet jumps, with "That was a big jump. Gus looks over." in one and "Gus is watching another table." in the other. For the fourth it's the dealer's first card, with two different lines.
 
 ### `src/ui/game/pit.test.ts` the pit boss > looks over the moment a bet jumps, and says why
 
@@ -1685,8 +1730,38 @@ Each break was made in a copy of the project, one at a time. The core of it, `sr
 
 ### `src/ui/game/pit.test.ts` the pit boss > notices what the player wins at this table, and not what they brought
 
-- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Left out what a hand wins. Then used the player's cash instead of what they won.
-- **Saw:** first `elsewhere` for somebody who won 32 hands in a row. Then `closer` for somebody rich who lost them all.
+- **Broke:** three breaks, one at a time, in `src/ui/game/sitting.ts`. Left out what a hand wins. Then used the player's cash instead of what they won. Then said that they've been lucky after every hand, and not only when it brings the pit boss closer.
+- **Saw:** first `elsewhere` for somebody who won 32 hands in a row. Then `closer` for somebody rich who lost them all. Then "You’ve been lucky a while." 18 times, where two were expected.
+
+### `src/ui/game/pit.test.ts` the pit boss > never takes somebody else’s winning for the player’s
+
+- **Broke:** in `src/ui/game/sitting.ts`, added up what every seat wins and not only the player's.
+- **Saw:** `closer` for a player who hadn't won anything, because the four beside them had.
+
+### `src/ui/game/pit.test.ts` the pit boss > counts insurance as winning or losing, because it is
+
+- **Broke:** in `src/ui/game/sitting.ts`, left out what insurance pays.
+- **Saw:** nobody noticed a player who was 15 bets ahead, because half of what they'd won was missing.
+
+### `src/ui/game/pit.test.ts` the pit boss > measures winning in this table’s bets, so that a few of them are never noticed
+
+- **Broke:** three breaks, one at a time, in `src/ui/game/sitting.ts`. Measured in cents. Then in bets of $25, whatever the table's bets are. Then took tips off what the cards had won.
+- **Saw:** first somebody one bet ahead was noticed. Then somebody 15 bets ahead at a $5 table wasn't. Then a player 15 bets ahead who had tipped wasn't.
+
+### `src/ui/game/pit.test.ts` the pit boss > says what each bet looks like, and nothing about an ordinary one
+
+- **Broke:** three breaks, one at a time, in `src/ui/game/sitting.ts`. Said "You sit this one out." about every bet. Then said the same about a second jump as about the first. Then said where the pit boss is on sitting down, however far away.
+- **Saw:** first "You sit this one out." for a bet of $25. Then "That was a big jump." where "Another big jump." was expected. Then "Gus is watching another table." before anything had happened.
+
+### `src/ui/game/pit.test.ts` the pit boss > is heard to go away, too, when nothing else has happened
+
+- **Broke:** in `src/ui/game/sitting.ts`, kept it from a screen reader that the pit boss moved, unless something had happened too.
+- **Saw:** "Place your bet." without "Gus walks off, still looking."
+
+### `src/ui/game/pit.test.ts` the pit boss > is the one who works in this town, in everything that is said until the end
+
+- **Broke:** three breaks, one at a time, in `src/ui/game/sitting.ts`. Put Gus's name into the words beside the picture, then into the early shuffle, then into the end.
+- **Saw:** Gus as well as Dub in Hot Springs, each time.
 
 ### `src/ui/game/pit.test.ts` the pit boss > shows the player the door after the hand is paid, and lets them keep everything
 
@@ -1735,8 +1810,13 @@ Each break was made in a copy of the project, one at a time. The core of it, `sr
 
 ### `src/ui/game/pit.test.ts` a tip > is not taken from the last chips a player needs for a bet
 
-- **Broke:** in `src/ui/game/sitting.ts`, allowed any tip that the cash covers.
-- **Saw:** a tip that left $24, where it should have been refused.
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Allowed any tip that the cash covers. Then went by the cash on the screen, while a chip was still in the air.
+- **Saw:** first a tip that left $24, where it should have been refused. Then a tip on offer that the table would have refused.
+
+### `src/ui/game/pit.test.ts` a tip > is one of this table’s bets, whatever those are
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Said $25 at every table. Then took $25 at every table.
+- **Saw:** first $25 where $5 was expected. Then "The table refused to change-cash: not-enough-cash."
 
 ### `src/ui/game/pit.test.ts` the last warning names what still helps, and nothing else
 
@@ -1760,8 +1840,18 @@ Each break was made in a copy of the project, one at a time. The core of it, `sr
 
 ### `src/ui/game/pit.test.ts` a drink > is free, and has a stranger talk through the next four hands, whenever a card matters
 
-- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Let the stranger go on for good. Then picked from the first two lines every time.
-- **Saw:** first two lines in the fifth hand, where none were expected. Then only one new line in some of the hands, because it was the same as before.
+- **Broke:** three breaks, one at a time, in `src/ui/game/sitting.ts`. Let the stranger go on for good. Then picked from the first two lines every time. Then let them talk at every card the dealer takes.
+- **Saw:** first two lines in the fifth hand, where none were expected. Then only one new line in some of the hands, because it was the same as before. Then three lines in a hand, where two were expected.
+
+### `src/ui/game/pit.test.ts` a drink > brings a stranger who says something else on another night
+
+- **Broke:** in `src/ui/game/sitting.ts`, took the first line that hasn't been said, instead of any.
+- **Saw:** one and the same first line on six nights.
+
+### `src/ui/game/pit.test.ts` a drink > that comes after another one is said to be one too many
+
+- **Broke:** in `src/ui/game/sitting.ts`, said the same about every drink.
+- **Saw:** "Here’s your drink, and a stranger. That helps a little." for the second one too.
 
 ### `src/ui/game/pit.test.ts` a drink > is talked about for people who cannot see it too, when it is said and not before
 
@@ -1778,6 +1868,11 @@ Each break was made in a copy of the project, one at a time. The core of it, `sr
 - **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Forgot the heat. Then changed `brings ??` to `brings ||`, so that somebody with nothing left gets a full stake.
 - **Saw:** first `elsewhere` where `closer` was expected. Then `bet` where it was `broke`.
 
+### `src/ui/game/pit.test.ts` walking away > says what the cards came to, and more chips along the way are not a win
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Forgot the chips that a player takes after losing everything. Then gave more chips to somebody who still had some.
+- **Saw:** first "up $25" for somebody who had lost $75. Then $75 where $25 was expected.
+
 ### `src/ui/game/pit.test.ts` walking away > after a shuffle that the pit boss asked for is not leaving after a shuffle
 
 - **Broke:** in `src/ui/game/sitting.ts`, told the pit boss about those too.
@@ -1792,6 +1887,11 @@ Each break was made in a copy of the project, one at a time. The core of it, `sr
 
 - **Broke:** in `src/ui/game/sitting.ts`, only refused a lever while cards are moving.
 - **Saw:** "The table refused to leave: round-in-progress."
+
+### `src/ui/game/pit.test.ts` each lever by itself counts as having found out about them
+
+- **Broke:** in `src/ui/game/sitting.ts`, didn't count a hand sat out.
+- **Saw:** `false` for sitting out, where `true` was expected.
 
 ### `src/ui/game/pit.test.ts` the off switch > takes the pit boss away at once, and everything stops where it was
 
@@ -1812,6 +1912,11 @@ Each break was made in a copy of the project, one at a time. The core of it, `sr
 
 - **Broke:** in `src/ui/game/sitting.ts`, forgot on switching that the hand was sat out.
 - **Saw:** the pit boss was still on the phone, where he should have hung up.
+
+### `src/ui/game/pit.test.ts` the off switch > switched on in the middle of a hand, takes it for one that is played
+
+- **Broke:** in `src/ui/game/sitting.ts`, took a hand that began with nobody watching for one that's sat out.
+- **Saw:** Gus was off the phone, where he should have been one hand from the end of the call.
 
 ### `src/ui/game/pit.test.ts` the off switch > leaves a table that never had one exactly the same, with the words and all
 
@@ -1838,6 +1943,16 @@ Each break was made in a copy of the project, one at a time. The core of it, `sr
 - **Broke:** in `src/ui/game/playing.ts`, gave the stranger the same numbers as the count checks.
 - **Saw:** two equal lists that had to be different.
 
+### `src/ui/game/playing.test.ts` the next table is the same again, but for what the player brings and has chosen since
+
+- **Broke:** five breaks, one at a time, in `nextTable` in `src/ui/game/playing.ts`. Left out the pit boss's switch, then the aids, then what the player brings from the last pit boss. Then kept the first table's count checks whatever was chosen. Then took them from the settings even when nothing was chosen, where a level has its own.
+- **Saw:** what the first table had, each time: a pit boss who had been switched off, a running count that had been put away, more heat than was brought, and count checks at random. For the last one, checks every other hand in a level that asks after five or so.
+
+### `src/ui/game/playing.test.ts` each town has the sound of its own room, and it’s Reno if the address says nothing
+
+- **Broke:** in `src/ui/game/playing.ts`, used the club's room for every town that has no line of its own.
+- **Saw:** `club` where `reno` was expected.
+
 ### `e2e/heat.spec.ts` every stage can be told from the others by looking, without any color or words
 
 - **Broke:** two breaks, one at a time, in `src/ui/game/PitBoss.tsx`. Drew "closer" like "glancing". Then drew every stage like "closer".
@@ -1845,8 +1960,13 @@ Each break was made in a copy of the project, one at a time. The core of it, `sr
 
 ### `e2e/heat.spec.ts` each lever works with the controls of this window, and shows what it did
 
-- **Broke:** three breaks, one at a time. In `levers.tsx` and `Game.tsx`, made the button and the key for a drink do nothing. Then in `Game.tsx`, left out the cash that the player brings along. Then in `Pit.tsx`, left out what the stranger says.
-- **Saw:** failed in both windows each time. First the words about the tip, where the drink was expected. Then "Cash $500" where $475 was. Then "You sit this one out." where the stranger should have been talking.
+- **Broke:** four breaks, one at a time. In `levers.tsx` and `Game.tsx`, made the button and the key for a drink do nothing. Then in `playing.ts`, left out the cash that the player brings along. Then in `Pit.tsx`, left out what the stranger says. Then in `levers.tsx`, wrote the letter for a tip on every lever.
+- **Saw:** the first three failed in both windows. First the words about the tip, where the drink was expected. Then "Cash $500" where $475 was. Then "You sit this one out." where the stranger should have been talking. The last one failed on a desktop, with "T" where "K" was expected.
+
+### `e2e/heat.spec.ts` each lever says what it does, and why it can’t be used, to whoever asks
+
+- **Broke:** three breaks, one at a time. In `src/ui/game/levers.tsx`, explained every lever like a tip. Then said "You still have one." whatever the reason was. Then in `Game.tsx`, had the keys say nothing.
+- **Saw:** the first two failed in both windows. First "Cools things at once. Much less each time." about walking away. Then "You still have one." where "You need your last chips to play." was expected. The last one failed on a desktop, where nothing was said.
 
 ### `e2e/heat.spec.ts` somebody who does nothing about the phone is thrown out with their cash, and sits down again
 
@@ -1855,13 +1975,23 @@ Each break was made in a copy of the project, one at a time. The core of it, `sr
 
 ### `e2e/heat.spec.ts` the last warning has a picture of its own, and points at the levers until one is used
 
-- **Broke:** three breaks, one at a time. In `src/ui/game/Pit.tsx`, left out the big man who comes to wait. Then in `Pit.css`, gave the levers the same edge as always. Then in `levers.tsx`, went on with the hint after a lever had been used.
-- **Saw:** first failed in both windows, for two pictures that were the same. Then in both, with an edge of 1 pixel where more than 2 was expected. Then on the phone, where the hint was still there.
+- **Broke:** five breaks, one at a time. In `src/ui/game/Pit.tsx`, left out the big man who comes to wait. Then in `Pit.css`, gave the levers the same edge as always. Then in `levers.tsx`, went on with the hint after a lever had been used. Then only made the levers stand out once he's on the phone. Then gave the hint one stage too soon.
+- **Saw:** first failed in both windows, for two pictures that were the same. Then in both, with an edge of 1 pixel where more than 2 was expected. Then on the phone, where the hint was still there. Then in both windows, with him at the table and a plain edge. Then on the phone, with a hint where none was expected.
 
 ### `e2e/heat.spec.ts` the pit boss can be switched off and on, and the table is then what it was without one
 
 - **Broke:** two breaks, one at a time. In `src/ui/game/Game.tsx`, ignored the setting. Then in `Pit.css`, moved the name of the game out of the way whether or not there are levers.
 - **Saw:** first failed in both windows, with 5 things still there where 0 were expected. Then failed on the phone, where the name was 1 pixel wide.
+
+### `e2e/heat.spec.ts` the next table has everything the way the player set it at the last one
+
+- **Broke:** four breaks, one at a time, in `src/ui/game/Game.tsx`. Gave the next table the first one's pit boss, then its aids, then its count checks, then its dealing speed.
+- **Saw:** failed in both windows each time. First 4 things from the pit where 0 were expected. Then no true count, though it had been set to always. Then no question after the hand. Then no "Next" button, because the cards came by themselves.
+
+### `e2e/heat.spec.ts` the pit boss of each town has a picture and words of their own, to the very end
+
+- **Broke:** three breaks, one at a time. In `PhoneControls.tsx` and `DesktopControls.tsx`, drew Gus in every town. Then in `Pit.tsx`, drew him at the end. Then in `Game.tsx`, gave him the last word everywhere.
+- **Saw:** failed in both windows each time. First one picture where three different ones were expected, and the same for the end. Then "Gus hangs up" in Hot Springs.
 
 ### `e2e/heat.spec.ts` the pit boss has a place of their own in every window, and all of their words fit
 

@@ -114,6 +114,21 @@ describe('a sound at the table', () => {
     for (const { rate } of audio.played) expect(Math.abs(rate - 1)).toBeLessThanOrEqual(0.04);
   });
 
+  test('comes from the side it’s asked to, and softer from further away', async () => {
+    await begin();
+    const from = (pan?: number, volume = 1) => {
+      audio.now += 1;
+      sound.play('chip lands', pan === undefined ? {} : { pan, volume });
+      const { side, loudest } = audio.played.at(-1)!;
+      return { side: side(), loud: loudest() };
+    };
+    expect([from(0.44), from(-0.44), from(-0.22), from()].map(({ side }) => side)).toEqual([
+      0.44, -0.44, -0.22, 0,
+    ]);
+    // It's a little louder or softer every time, but never by this much.
+    expect(from(0, 0.5).loud).toBeLessThan(from().loud * 0.7);
+  });
+
   test('that can’t play right now is left out, and never comes later', async () => {
     const quiet: [string, () => void, () => void][] = [
       ['muted', () => sound.set({ muted: true }), () => sound.set({ muted: false })],

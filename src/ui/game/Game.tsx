@@ -19,8 +19,8 @@ import { Key } from './Key.tsx';
 import { Leaving } from './Pit.tsx';
 import { NOT_NOW_WORDS } from './pit-words.ts';
 import { PhoneControls } from './PhoneControls.tsx';
-import { CHECK_CHOICES, type Game as Setup } from './playing.ts';
-import { Settings, type Chosen } from './Settings.tsx';
+import { CHECK_CHOICES, nextTable, type Chosen, type Game as Setup } from './playing.ts';
+import { Settings } from './Settings.tsx';
 import { PLAYS, Sitting, type View } from './sitting.ts';
 import { Spot } from './Spot.tsx';
 import { watchTaps } from './taps.ts';
@@ -56,19 +56,10 @@ export function Game({ game }: { game: Setup }) {
     setChosen(next);
   };
 
-  const sitDownAgain = ({ sitting }: { sitting: Sitting }) => {
+  const sitDownAgain = ({ view, remembered }: Sitting) => {
     setOpen(null);
-    setTable({
-      number: table.number + 1,
-      options: {
-        ...options,
-        brings: sitting.view.over!.cash,
-        remembered: sitting.remembered,
-        aids: chosen.aids,
-        checks: chosen.checks === game.checks ? game.options.checks : CHECK_CHOICES[chosen.checks],
-        heat: chosen.heat,
-      },
-    });
+    const brings = { cash: view.over!.cash, remembered };
+    setTable({ number: table.number + 1, options: nextTable(game, chosen, brings) });
   };
 
   return (
@@ -92,7 +83,7 @@ export function Game({ game }: { game: Setup }) {
               chosen={chosen}
               paused={paused}
               onMenu={() => setMenu(true)}
-              onAgain={() => sitDownAgain(open)}
+              onAgain={() => sitDownAgain(open.sitting)}
             />
           )}
         </Table>

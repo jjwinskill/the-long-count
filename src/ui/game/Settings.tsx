@@ -1,16 +1,9 @@
-import { useEffect, useRef } from 'react';
-import { AID_SETTINGS, AIDS, type Aid, type Aids } from '../../progress/aids.ts';
+import { useEffect, useRef, useState } from 'react';
+import { AID_SETTINGS, AIDS, type Aid } from '../../progress/aids.ts';
 import { PACES, type Pace } from '../../table/pace.ts';
 import { SoundSettings } from '../SoundSettings.tsx';
 import { useSince } from './Key.tsx';
-import { CHECK_CHOICES, type CheckChoice } from './playing.ts';
-
-export interface Chosen {
-  pace: Pace;
-  aids: Aids;
-  checks: CheckChoice;
-  heat: boolean;
-}
+import { CHECK_CHOICES, type CheckChoice, type Chosen } from './playing.ts';
 
 const PACE_NAMES: Readonly<Record<Pace, string>> = {
   tap: 'Tap',
@@ -51,10 +44,23 @@ export function Settings({
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const sound = useRef<HTMLDivElement>(null);
+  const end = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
   const since = useSince(true);
   useEffect(() => {
     dialog.current!.showModal();
+    // On a phone it doesn't all fit. As long as the end can't be seen, something says so.
+    const seen = new IntersectionObserver(([last]) => setMore(!last!.isIntersecting), {
+      root: dialog.current,
+    });
+    seen.observe(end.current!);
+    return () => seen.disconnect();
   }, []);
+  const goToSound = () => {
+    sound.current!.querySelector('input')!.focus({ preventScroll: true });
+    dialog.current!.scrollTo(0, dialog.current!.scrollHeight);
+  };
   return (
     <dialog
       ref={dialog}
@@ -112,9 +118,18 @@ export function Settings({
             onChange={(heat) => onChange({ ...chosen, heat: heat === 'on' })}
           />
         </div>
-        <div className="settings-sound">
+        <div className="settings-sound" ref={sound}>
           <SoundSettings />
+          <div ref={end} />
         </div>
+        {more && (
+          <button type="button" className="settings-more" onClick={goToSound}>
+            <span>More below: sound</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 9l7 7 7-7" />
+            </svg>
+          </button>
+        )}
       </form>
     </dialog>
   );

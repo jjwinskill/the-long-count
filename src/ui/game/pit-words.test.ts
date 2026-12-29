@@ -48,6 +48,9 @@ test('nothing that is said at the table gives the player a gender', () => {
     ),
   ];
   expect(problems).toEqual([]);
+  // There's something to read, wherever there should be.
+  expect(plain.length).toBeGreaterThan(30);
+  expect([...plain, ...fromThePit().map(({ text }) => text)].filter((text) => !text)).toEqual([]);
   // And nothing but "he" and "his", or "Gus likes a man who tips" would get through.
   const others = fromThePit().flatMap(({ text }) => genderedWords(text).map(({ word }) => word));
   expect(others.filter((word) => !/^(?:he|his|him|himself)(?:'s)?$/.test(word))).toEqual([]);
@@ -126,12 +129,16 @@ test('the end says what the player leaves with, and what to do better, but only 
       hurry: null,
       ...change,
     });
-  expect(end({}).slice(1)).toEqual(['You have $2,350, up $350.']);
+  expect(end({})).toEqual([
+    'You pick up your chips and walk. Nobody stops you.',
+    'You have $2,350, up $350.',
+  ]);
   expect(end({ won: 0 }).slice(1)).toEqual(['You have $2,350.']);
   expect(end({ won: -dollars(12.5) })[1]).toBe('You have $2,350, down $12.50.');
   expect(end({ hurry: 'after a shuffle' })[2]).toContain('right after the shuffle');
   expect(end({ hurry: 'soon' })[2]).toContain('You hardly sat down.');
   const out = end({ how: 'thrown out', hurry: 'soon' });
+  expect(out[0]).toMatch(/^Gus hangs up/);
   expect(out[1]).toBe('You keep all of your cash: $2,350, up $350.');
   expect(out[2]).toContain('Doubling them and no more is just as right');
   expect(out).toHaveLength(3);

@@ -106,6 +106,9 @@ export function landing(event: TableEvent): Heard[] {
       return [{ sound: 'deck down' }];
     case 'bet-placed':
       return [{ sound: 'chip lands', ...from(event.seat) }];
+    case 'cash-changed':
+      // A tip is a chip put down for the dealer. New chips are silent, whoever takes them.
+      return event.seat === PLAYER && event.change < 0 ? [{ sound: 'chip lands' }] : [];
     case 'insurance-answered':
       return event.insurance > 0 ? [{ sound: 'chip lands', ...from(event.seat) }] : [];
     case 'played':

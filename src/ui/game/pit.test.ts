@@ -3,11 +3,13 @@ import type { TableEvent } from '../../engine/events.ts';
 import { dollars } from '../../engine/money.ts';
 import { HOT_SPRINGS, LAS_VEGAS, RENO } from '../../engine/rules.ts';
 import { seededRandom, shuffle, type RandomSource } from '../../engine/shuffle.ts';
+import { ranksIn, stackedShoe } from '../../engine/testing/stacked.ts';
 import { heatAt, LEVERS, newHeat, STAGES, type Heat } from '../../heat/heat.ts';
 import type { Note } from '../../progress/note.ts';
-import { CHATTER } from './pit-words.ts';
+import { BOSS_NAMES, BOSSES, CHATTER, shuffleText, THROWN_OUT_WORDS } from './pit-words.ts';
 import { PLAYER, Sitting, type SittingOptions, type View } from './sitting.ts';
 import { StandIn } from './stand-in.ts';
+import { SHOES, visitWith, type ShoeName, type Visit } from './testing/same-but-for-the-count.ts';
 import { anything, dealt, EVERY_HAND, options } from './testing/sit-down.ts';
 
 /** Seven hands. Two decks only have eight cards of each rank, so the tens take turns. */
@@ -109,33 +111,30 @@ describe('grades', () => {
 });
 
 describe('the pit boss', () => {
-  test('goes by the bets and never by the count', () => {
-    // The player always has 19 against 17 and always wins. But the first shoe is full of tens, and
-    // in the second one the count goes up instead.
-    const visit = (cards: string, hits: number) => {
-      const table = dealt(cards, {
-        ...watched('elsewhere'),
-        others: 0,
-        cash: dollars(5_000),
-      });
-      const seen: unknown[] = [];
-      for (const bets of [1, 4, 1, 8, 1]) {
-        for (let chip = 0; chip < bets; chip++) table.sitting.addChip(dollars(25));
-        table.sitting.deal();
-        table.settle();
-        for (let hit = 0; hit < hits; hit++) table.sitting.play('hit');
-        table.settle();
-        table.sitting.play('stand');
-        const { stage, words } = table.settle().heat!;
-        seen.push([bets, stage, words, table.sitting.view.cash]);
+  test('goes by the bets and never by the count, and neither does anything that is said', () => {
+    const all: Visit[] = [];
+    for (let seed = 0; seed < 25; seed++) {
+      const from = STAGES[seed % STAGES.length]!;
+      const [climbing, ...others] = (Object.keys(SHOES) as ShoeName[]).map((shoe) =>
+        visitWith(shoe, seed, from),
+      );
+      for (const other of others) {
+        const at = climbing!.seen.findIndex((moment, index) => moment !== other.seen[index]);
+        expect([seed, climbing!.seen[at]]).toEqual([seed, at < 0 ? undefined : other.seen[at]]);
+        expect(other.seen).toHaveLength(climbing!.seen.length);
       }
-      return { seen, running: table.sitting.view.aids.running! };
-    };
-    const [low, high] = [visit(hands('T T 9 7', 5), 0), visit(hands('9 T 6 7 4', 5), 1)];
-    expect(low.running).toBeLessThan(-9);
-    expect(high.running).toBeGreaterThan(-3);
-    expect(high.seen).toEqual(low.seen);
-    expect(new Set(low.seen.map((one) => (one as unknown[])[1])).size).toBeGreaterThan(1);
+      all.push(climbing!, ...others);
+    }
+    // The bets jumped and the stranger talked at counts far above 0, far below it, and between.
+    for (const what of ['jumped', 'talked'] as const) {
+      const counts = all.flatMap((visit) => visit[what]);
+      const around = [-40, -20, -10, 0, 10, 20, 40].map((count) =>
+        counts.some((one) => Math.abs(one - count) < 5),
+      );
+      expect([what, ...around]).toEqual([what, true, true, true, true, true, true, true]);
+    }
+    expect(new Set(all.flatMap(({ stages }) => [...stages]))).toEqual(new Set([...STAGES, 'out']));
+    expect(all.filter(({ earlyShuffles }) => earlyShuffles > 0).length).toBeGreaterThan(15);
   });
 
   test('looks over the moment a bet jumps, and says why', () => {
@@ -170,11 +169,150 @@ describe('the pit boss', () => {
         cash,
       };
       const table = dealt(hand, change);
-      for (let round = 0; round < 32; round++) play(table, 2);
-      return stageOf(table.sitting.view);
+      const lucky: string[] = [];
+      for (let round = 0; round < 32; round++) {
+        const { words } = play(table, 2).heat!;
+        if (words.includes('lucky')) lucky.push(words);
+      }
+      return [stageOf(table.sitting.view), ...lucky];
     };
-    expect(visit('10 10 9 7', dollars(2_000))).toBe('closer');
-    expect(visit('10 10 7 9', dollars(900_000))).toBe('elsewhere');
+    // It goes on for hands and hands, and is only worth a word when it brings somebody closer.
+    expect(visit('10 10 9 7', dollars(2_000))).toEqual([
+      'closer',
+      'You’ve been lucky a while. Gus looks over.',
+      'You’ve been lucky a while. Gus is walking this way.',
+    ]);
+    expect(visit('10 10 7 9', dollars(900_000))).toEqual(['elsewhere']);
+  });
+
+  test('never takes somebody else’s winning for the player’s', () => {
+    // Four others with 20 against 19, and a push for the player, over and over.
+    const table = dealt('T T T T T T T T 9 T T 9'.replaceAll('T', '10'), {
+      ...watched('elsewhere'),
+      rules: { ...RENO, decks: 4, dealtBeforeShuffle: 0.02 },
+      others: 4,
+    });
+    const won = new Map<number, number>();
+    table.stage.listen({
+      shown: (event) => {
+        if (event.type !== 'settled') return;
+        won.set(event.seat, (won.get(event.seat) ?? 0) + event.net);
+      },
+    });
+    for (let round = 0; round < 30; round++) play(table, 1);
+    expect(won.get(PLAYER)).toBe(0);
+    for (const seat of [0, 1, 3, 4]) expect(won.get(seat)).toBeGreaterThanOrEqual(dollars(25 * 30));
+    expect(table.sitting.view.heat).toMatchObject({
+      stage: 'elsewhere',
+      words: 'Gus is watching another table.',
+    });
+  });
+
+  test('counts insurance as winning or losing, because it is', () => {
+    /** Loses 30 bets to a blackjack with insurance that pays for it, then wins this many. */
+    const after = (ahead: number) => {
+      let shoes = 0;
+      const shoe = ['10 A 9 10', '10 10 9 7'];
+      const { sitting, settle } = dealt('', {
+        ...watched('elsewhere'),
+        rules: { ...RENO, dealtBeforeShuffle: 0.02 },
+        cash: dollars(10_000),
+        shuffle: () => stackedShoe(2, ranksIn(`9 ${shoe[shoes++] ?? '10 10 9 9'}`)),
+      });
+      const said: string[] = [];
+      for (let hand = 0; hand < 20; hand++) {
+        const bets = [30, ahead][hand] ?? 1;
+        for (let bet = 0; bet < bets; bet++) sitting.addChip(dollars(25));
+        sitting.deal();
+        settle();
+        sitting.insure(true);
+        settle();
+        sitting.play('stand');
+        said.push(settle().heat!.words);
+      }
+      return said.some((words) => words.includes('lucky'));
+    };
+    expect([14, 15].map(after)).toEqual([false, true]);
+  });
+
+  test('says what each bet looks like, and nothing about an ordinary one', () => {
+    const table = dealt(WINS, watched('elsewhere'));
+    expect(table.sitting.view.says.words).not.toContain('Gus');
+    const said = [1, 2, 8, 1, 4].map((bets) => {
+      for (let chip = 0; chip < bets; chip++) table.sitting.addChip(dollars(25));
+      table.sitting.deal();
+      const { words } = table.sitting.view.heat!;
+      table.settle();
+      table.sitting.play('stand');
+      table.settle();
+      return words;
+    });
+    expect(said).toEqual([
+      'Gus is watching another table.',
+      'Gus is watching another table.',
+      'That was a big jump. Gus looks over.',
+      'Gus keeps looking over.',
+      'Another big jump. Gus looks over.',
+    ]);
+  });
+
+  test('is heard to go away, too, when nothing else has happened', () => {
+    const table = dealt(WINS, { heat: true, remembered: { ...heatAt('closer'), suspicion: 41 } });
+    const { heat, says } = play(table, 1);
+    expect(heat).toMatchObject({ stage: 'glancing', words: 'Gus walks off, still looking.' });
+    expect(says.words).toContain('Gus walks off, still looking.');
+  });
+
+  test('is the one who works in this town, in everything that is said until the end', () => {
+    for (const boss of BOSSES) {
+      const table = dealt(WINS, {
+        ...watched('at the table'),
+        boss,
+        rules: { ...RENO, dealtBeforeShuffle: 0.3 },
+      });
+      const said: string[] = [];
+      for (let hand = 0; hand < 30 && !table.sitting.view.over; hand++) {
+        // Quietly at first, until the shoe has been shuffled early.
+        play(table, hand > 4 && hand % 2 ? 8 : 1);
+        said.push(table.sitting.view.says.words, table.sitting.view.heat?.words ?? '');
+      }
+      expect(table.sitting.view.over!.how).toBe('thrown out');
+      // Coming closer, having the shoe shuffled, and hanging up.
+      const names = said.join(' ').match(/Gus|Dub|Mr\. Pruitt/g)!;
+      expect(new Set(names)).toEqual(new Set([BOSS_NAMES[boss]]));
+      expect(said.join(' ')).toContain(shuffleText(boss));
+      expect(said.at(-2)).toContain(THROWN_OUT_WORDS[boss]);
+    }
+  });
+
+  test('measures winning in this table’s bets, so that a few of them are never noticed', () => {
+    /** Wins this many bets in the first hand, and after that every hand is a push. */
+    const after = (ahead: number, smallest: number, tips = 0) => {
+      let shoes = 0;
+      const { sitting, settle } = dealt('', {
+        ...watched('elsewhere'),
+        rules: { ...RENO, dealtBeforeShuffle: 0.02 },
+        smallestBet: dollars(smallest),
+        cash: dollars(100_000),
+        shuffle: () => stackedShoe(2, ranksIn(`9 10 10 9 ${shoes++ === 0 ? 7 : 9}`)),
+      });
+      const said = new Set<string>();
+      for (let hand = 0; hand < 20; hand++) {
+        if (hand > 0 && hand <= tips) sitting.pull('tip');
+        for (let bet = 0; bet < (hand === 0 ? ahead : 1); bet++) sitting.addChip(dollars(smallest));
+        sitting.deal();
+        settle();
+        sitting.play('stand');
+        said.add(settle().heat!.words);
+      }
+      return said.has('You’ve been lucky a while. Gus looks over.');
+    };
+    for (const smallest of [5, 25, 1_000]) {
+      const noticed = [1, 14, 15].map((ahead) => after(ahead, smallest));
+      expect([smallest, ...noticed]).toEqual([smallest, false, false, true]);
+    }
+    // What's been given away wasn't lost at cards.
+    expect(after(15, 25, 4)).toBe(true);
   });
 
   test('shows the player the door after the hand is paid, and lets them keep everything', () => {
@@ -397,6 +535,23 @@ describe('a tip', () => {
     expect(table.sitting.view.over).toMatchObject({ cash: dollars(1_950), won: -dollars(50) });
   });
 
+  test('is one of this table’s bets, whatever those are', () => {
+    for (const smallest of [5, 1_000]) {
+      const { sitting } = dealt('', {
+        ...watched('closer'),
+        smallestBet: dollars(smallest),
+        cash: dollars(smallest * 3),
+      });
+      expect(sitting.view.heat!.tip).toBe(dollars(smallest));
+      sitting.pull('tip');
+      sitting.pull('tip');
+      // The last one is for the next bet.
+      expect(sitting.view.heat!.levers.tip).toBe('needs the cash');
+      sitting.pull('tip');
+      expect(sitting.view.cash).toBe(dollars(smallest));
+    }
+  });
+
   test('is not taken from the last chips a player needs for a bet', () => {
     const tips = (cash: number, bet = false) => {
       const { sitting, settle } = dealt('', { ...watched('closer'), cash: dollars(cash) });
@@ -411,6 +566,11 @@ describe('a tip', () => {
     // With the bet on the table already, the rest can go.
     expect(tips(50, true)).toEqual([null, 0]);
     expect(tips(49, true)).toEqual(['needs the cash', 24]);
+    // A chip that's still in the air is gone from the player's cash already.
+    const { sitting } = dealt('', { ...watched('closer'), cash: dollars(60) });
+    sitting.addChip(dollars(25));
+    sitting.addChip(dollars(25));
+    expect(sitting.view.heat!.levers.tip).toBe('needs the cash');
   });
 });
 
@@ -481,19 +641,23 @@ test('something done at the last moment says that it bought a hand', () => {
 
 describe('a drink', () => {
   test('is free, and has a stranger talk through the next four hands, whenever a card matters', () => {
-    const table = dealt(WINS, watched('on the phone'));
+    // The dealer has 16 and takes another card, and that's no moment to talk.
+    const table = dealt(hands('T T 9 6 8', 7), watched('on the phone'));
     table.sitting.pull('drink');
     expect(table.sitting.view).toMatchObject({
       cash: dollars(2_000),
       heat: { stage: 'at the table', chatter: null, levers: { drink: 'still has one' } },
     });
     const heard: (string | null)[][] = [];
+    const moments = new Set<string>();
     for (let hand = 0; hand < 5; hand++) {
       const lines: (string | null)[] = [];
       const stop = table.stage.listen({
-        shown: () => {
+        shown: ({ type }) => {
           const now = table.sitting.view.heat!.chatter;
-          if (now !== (lines.at(-1) ?? null)) lines.push(now);
+          if (now === (lines.at(-1) ?? null)) return;
+          lines.push(now);
+          moments.add(type);
         },
       });
       const { heat } = play(table, 1);
@@ -507,6 +671,34 @@ describe('a drink', () => {
     // Nothing is said twice.
     expect(new Set(heard.flat()).size).toBe(8);
     for (const line of heard.flat()) expect(CHATTER).toContain(line);
+    // The dealer's first card, and the one that was face down.
+    expect([...moments]).toEqual(['dealer-dealt', 'dealer-turned-over']);
+  });
+
+  test('brings a stranger who says something else on another night', () => {
+    const first = (seed: number) => {
+      const table = dealt(WINS, { ...watched('closer'), chatter: seededRandom(seed) });
+      table.sitting.pull('drink');
+      table.sitting.addChip(dollars(25));
+      table.sitting.deal();
+      return table.settle().heat!.chatter;
+    };
+    expect(new Set([1, 2, 3, 4, 5, 6].map(first)).size).toBeGreaterThan(2);
+    expect(first(3)).toBe(first(3));
+  });
+
+  test('that comes after another one is said to be one too many', () => {
+    const table = dealt(WINS, watched('at the table'));
+    const said: string[] = [];
+    for (let drink = 0; drink < 2; drink++) {
+      table.sitting.pull('drink');
+      said.push(table.sitting.view.heat!.words);
+      for (let hand = 0; hand < 4; hand++) play(table, 1);
+    }
+    expect(said).toEqual([
+      'Here’s your drink, and a stranger. That helps a little.',
+      'Another one. The last is still full.',
+    ]);
   });
 
   test('is talked about for people who cannot see it too, when it is said and not before', () => {
@@ -559,6 +751,31 @@ describe('walking away', () => {
     expect(broke.sitting.view.cash).toBe(dollars(2_000));
   });
 
+  test('says what the cards came to, and more chips along the way are not a win', () => {
+    // 19 against 20, over and over, by somebody who bets everything.
+    const { sitting, settle } = dealt(hands('T T 9 T', 6), {
+      ...watched('elsewhere'),
+      brings: dollars(25),
+      cash: dollars(50),
+    });
+    const lose = (bets: number) => {
+      for (let chip = 0; chip < bets; chip++) sitting.addChip(dollars(25));
+      sitting.deal();
+      settle();
+      sitting.play('stand');
+      expect(settle()).toMatchObject({ step: 'broke', cash: 0 });
+      sitting.buyIn();
+    };
+    // There's nothing to have before that.
+    sitting.buyIn();
+    expect(sitting.view.cash).toBe(dollars(25));
+    lose(1);
+    lose(2);
+    sitting.pull('walk away');
+    expect(sitting.view.over).toMatchObject({ cash: dollars(50), won: -dollars(75) });
+    expect(sitting.view.says.words).toContain('You have $50, down $75.');
+  });
+
   test('after a shuffle that the pit boss asked for is not leaving after a shuffle', () => {
     const table = dealt(WINS, {
       ...watched('at the table'),
@@ -594,6 +811,15 @@ describe('walking away', () => {
       'You never stay for long. Gus looks over.',
     ]);
   });
+});
+
+test('each lever by itself counts as having found out about them', () => {
+  for (const lever of ['tip', 'drink', 'sit out'] as const) {
+    const table = dealt(WINS_OF_TWO, { ...watched('closer'), others: 1 });
+    expect(table.sitting.view.heat!.tried).toBe(false);
+    table.sitting.pull(lever);
+    expect([lever, table.settle().heat!.tried]).toEqual([lever, true]);
+  }
 });
 
 test('nothing can be done about the pit boss while a hand is played, or the count is asked for', () => {
@@ -700,6 +926,21 @@ describe('the off switch', () => {
     table.sitting.setHeat(false);
     table.sitting.setHeat(true);
     expect(table.settle()).toMatchObject({ step: 'bet', heat: { stage: 'at the table' } });
+  });
+
+  test('switched on in the middle of a hand, takes it for one that is played', () => {
+    const table = dealt(WINS_OF_TWO, { ...watched('on the phone'), others: 1 });
+    table.sitting.setHeat(false);
+    table.sitting.addChip(dollars(25));
+    table.sitting.deal();
+    table.sitting.setHeat(true);
+    table.settle();
+    table.sitting.play('stand');
+    // The call has gone on. If it were a hand sat out, that would have held it up.
+    expect(table.settle().heat).toMatchObject({
+      stage: 'on the phone',
+      nearlyOut: 'one more hand',
+    });
   });
 
   test('leaves a table that never had one exactly the same, with the words and all', () => {
