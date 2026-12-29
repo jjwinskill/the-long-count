@@ -1,5 +1,7 @@
 import type { Card, Rank } from '../../engine/card.ts';
 import type { Play } from '../../engine/events.ts';
+import type { Cents } from '../../engine/money.ts';
+import type { Strip } from '../../progress/count-check.ts';
 import type { PersonId } from '../../story/art/people/index.ts';
 import type { Part } from './script.ts';
 
@@ -19,6 +21,10 @@ export interface TeachingView {
   /** Whether the cards have landed. Until then nothing can be pressed. */
   ready: boolean;
   cardValues: boolean;
+  /** The running count, where the player is asked to bet by it. */
+  running: number | null;
+  /** What to bet at each count, one line for each. */
+  bets: readonly BetLine[] | null;
   /** How each part of the test went. */
   score: readonly Score[] | null;
 }
@@ -30,12 +36,21 @@ export type Keys =
   | { type: 'play'; whyNot: Readonly<Record<Play, string | null>> }
   | { type: 'insurance'; whyNot: string | null }
   | { type: 'pick'; picks: readonly PickKey[] }
-  | { type: 'value'; tried: readonly number[] };
+  | { type: 'value'; tried: readonly number[] }
+  | { type: 'count'; strip: Strip }
+  /** What's on the table for the next hand, and the most that can be. */
+  | { type: 'bet'; bet: Cents; most: Cents };
 
 export interface PickKey {
   name: string;
   card: Rank | null;
   whyNot: string | null;
+}
+
+/** "+1" and "$10", as they are in the bet table. */
+export interface BetLine {
+  count: string;
+  bet: string;
 }
 
 export interface Score {
@@ -53,6 +68,13 @@ export interface Teaching {
   insure(take: boolean): void;
   pick(index: number): void;
   call(value: number): void;
+  /** The running count, as the player has it. */
+  count(answer: number): void;
+  /** One more chip on the next bet, or none at all. */
+  addChip(chip: Cents): void;
+  clearBet(): void;
+  /** The bet is what the player wants it to be. */
+  bet(): void;
   /** Somebody who can't wait has tapped the table. */
   hurry(): void;
 }

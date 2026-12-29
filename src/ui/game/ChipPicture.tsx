@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef } from 'react';
 import { CHIPS } from '../../table/chips.ts';
 import { CHIP_THICKNESS } from '../../table/draw/chip.ts';
 import { drawPiece } from '../../table/pictures.ts';
-import { lookFor } from '../../table/table-look.ts';
 import type { Money } from '../../progress/levels.ts';
 import type { Cents } from '../../engine/money.ts';
 
@@ -17,7 +16,7 @@ export function ChipPicture({ chip, money }: { chip: Cents; money: Money | undef
     const known = CHIPS.find((one) => one === chip);
     if (!pen || !known) return;
     pen.clearRect(0, 0, DOTS, DOTS * 2);
-    drawPiece(pen, known, DOTS, lookFor(money));
+    drawPiece(pen, known, DOTS, money === 'matchsticks');
   }, [chip, money]);
   return (
     <canvas

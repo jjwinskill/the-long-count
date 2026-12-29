@@ -18,7 +18,8 @@ export interface Pictures {
   /** How many of the screen's dots there are to one of the layout's pixels. */
   sharpness: number;
   decks: Rules['decks'];
-  look: TableLook;
+  /** Whether the bets are matchsticks, which nobody can lay down straight. */
+  matches: boolean;
   face(card: Card): Texture;
   back: Texture;
   cutCard: Texture;
@@ -38,6 +39,7 @@ export function drawPictures(
   layout: Layout,
   decks: Rules['decks'],
   look: TableLook,
+  matches: boolean,
   sharpness: number,
 ): Pictures {
   const widest = Math.max(layout.dealer.card, ...layout.seats.map(({ card }) => card));
@@ -54,7 +56,7 @@ export function drawPictures(
   );
   const chipSize = Math.ceil(Math.max(...layout.seats.map(({ chip }) => chip)) * sharpness);
   const chips = sheet(
-    CHIPS.map((chip) => (pen: Pen) => drawPiece(pen, chip, chipSize, look)),
+    CHIPS.map((chip) => (pen: Pen) => drawPiece(pen, chip, chipSize, matches)),
     chipSize,
     Math.ceil(chipSize * (1 + CHIP_THICKNESS)),
   );
@@ -86,7 +88,7 @@ export function drawPictures(
   return {
     sharpness,
     decks,
-    look,
+    matches,
     face: (card) => byName.get(nameOf(card))!,
     back: cards[faces.length]!,
     cutCard: cards[faces.length + 1]!,
@@ -111,8 +113,8 @@ export function drawPictures(
 }
 
 /** A chip, or what stands for one where nobody has any. */
-export function drawPiece(pen: Pen, chip: Chip, size: number, look: TableLook): void {
-  if (look === 'kitchen') drawMatches(pen, chip, size);
+export function drawPiece(pen: Pen, chip: Chip, size: number, matches: boolean): void {
+  if (matches) drawMatches(pen, chip, size);
   else drawChip(pen, chip, size);
 }
 

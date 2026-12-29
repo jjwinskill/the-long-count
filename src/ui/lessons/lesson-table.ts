@@ -1,8 +1,10 @@
 import { bestPlay } from '../../counting/strategy.ts';
+import { follow, newCount, type Count } from '../../counting/count.ts';
 import { act } from '../../engine/act.ts';
-import type { Card } from '../../engine/card.ts';
+import type { Card, Rank } from '../../engine/card.ts';
 import type { Play, TableEvent } from '../../engine/events.ts';
-import { look, type TableView } from '../../engine/look.ts';
+import { look } from '../../engine/look.ts';
+import type { Cents } from '../../engine/money.ts';
 import { cardsToShuffle, openTable, type Table } from '../../engine/table.ts';
 import { whyNot, type Action, type Refusal } from '../../engine/why-not.ts';
 import type { AnyLevel } from '../../progress/levels.ts';
@@ -12,6 +14,8 @@ import type { Deal } from './script.ts';
 
 /** What the player sits down with, in smallest bets. Nobody runs out in a lesson. */
 const CASH = 100;
+/** To the player's right. The seats on the other side are under the words. */
+const OTHER = 1;
 
 /**
  * Plays chosen hands at a real table, with the game's own rules, one after another. Everything that
@@ -23,19 +27,29 @@ export class LessonTable {
   #table: Table;
   /** What has happened at the table, but isn't on its way to the screen yet. */
   #later: TableEvent[] = [];
+  /** The cards being cleared away, which waits until something else needs the table. */
+  #clearing: TableEvent[] = [];
+  /** The count of everything that has landed since the shuffle. */
+  #count: Count = newCount();
 
   constructor(level: Pick<AnyLevel, 'rules' | 'smallestBet'>, stage: Stage) {
     this.#level = level;
     this.#stage = stage;
-    this.#table = this.#newTable('');
+    this.#table = this.#newTable([]);
     stage.showNow(look(this.#table));
+    stage.listen({ shown: (event) => follow(this.#count, event) });
   }
 
-  /** Deals a hand from the first card on, as far as this deal goes. */
-  deal(deal: Deal): void {
-    const { before, events } = this.#hand(deal);
-    this.#stage.showNow(before);
-    this.#show(events, deal);
+  /**
+   * Deals a hand as far as this deal goes. It's from a new deck, unless it says that it isn't.
+   * `later` are the ones that will come from the same deck after it.
+   */
+  deal(deal: Deal, later: readonly Deal[] = []): void {
+    const events = this.#begin(deal, later);
+    const turned = events.findIndex(({ type }) => type === 'dealer-turned-over');
+    const at = deal.holds ? turned + 1 : events.length;
+    this.#later = events.slice(at);
+    this.#stage.play(events.slice(0, at));
   }
 
   /** The same hand again, up to where it stopped, but at once and with other cards to come. */
@@ -46,9 +60,7 @@ export class LessonTable {
 
   /** The hand as far as anybody has to say something about it, one card at a time. */
   dealSlowly(deal: Deal): void {
-    const { before, events } = this.#hand(deal);
-    this.#stage.showNow(before);
-    this.#later = events;
+    this.#later = this.#begin(deal, []);
   }
 
   /** Shows everything up to the next card that can be seen, and says which that is. */
@@ -78,44 +90,113 @@ export class LessonTable {
     return whyNot(this.#table, { type: play, seat: PLAYER });
   }
 
+  /** Clears the table, bets and all, and shuffles everything that's been dealt. */
+  shuffle(): void {
+    this.clear();
+    const events: TableEvent[] = [];
+    if (!this.#table.shuffleDue) this.#do({ type: 'call-shuffle' }, events);
+    this.#do({ type: 'shuffle', shoe: stack(cardsToShuffle(this.#table), []) }, events);
+    this.#stage.play(events);
+  }
+
+  /** Makes room for the next bet, and takes back the last one. Says whether there was any of that. */
+  clear(): boolean {
+    const events = this.#cleared();
+    if (this.bets > 0) this.#do({ type: 'bet', seat: PLAYER, bet: 0 }, events);
+    this.#stage.play(events);
+    return events.length > 0;
+  }
+
+  /** Puts this much on the next hand, whatever was there before. */
+  bet(bet: Cents): void {
+    if (bet === this.bets) return;
+    const events: TableEvent[] = [];
+    this.#do({ type: 'bet', seat: PLAYER, bet }, events);
+    // A quick player doesn't wait for one chip to land before throwing the next.
+    this.#stage.skip();
+    this.#stage.play(events);
+  }
+
+  /** What the player has bet on the next hand. */
+  get bets(): Cents {
+    return this.#table.seats[PLAYER]!.hands[0]?.bet ?? 0;
+  }
+
+  /** The running count of what has landed. */
+  get running(): number {
+    return this.#count.running;
+  }
+
   /** The table as it is, for judging what the player does. */
   get table(): Readonly<Table> {
     return this.#table;
   }
 
-  #hand(deal: Deal): { before: TableView; events: TableEvent[] } {
-    const { hand, dealer, next = '', plays = [] } = deal;
-    const [first, second] = hand.split(' ');
-    const [shows, faceDown] = dealer.split(' ');
-    this.#table = this.#newTable(`${first} ${shows} ${second} ${faceDown} ${next}`);
-    const before = look(this.#table);
+  /** The first cards of a hand, and whatever happens before the player is asked anything. */
+  #begin(deal: Deal, later: readonly Deal[]): TableEvent[] {
+    const clearing = deal.sameDeck ? this.#cleared() : [];
     const events: TableEvent[] = [];
-    this.#do({ type: 'bet', seat: PLAYER, bet: this.#level.smallestBet }, events);
+    if (!deal.sameDeck) {
+      this.#table = this.#newTable([deal, ...later].flatMap(cardsOf));
+      this.#clearing = [];
+      this.#stage.showNow(look(this.#table));
+      this.#count = newCount();
+    }
+    const isThere = this.#table.seats[OTHER] !== null;
+    if (isThere !== (deal.other !== undefined)) {
+      this.#do(
+        isThere
+          ? { type: 'leave', seat: OTHER }
+          : { type: 'sit', seat: OTHER, cash: CASH * this.#level.smallestBet },
+        events,
+      );
+    }
+    const bet = this.#level.smallestBet;
+    if (deal.other) this.#do({ type: 'bet', seat: OTHER, bet }, events);
+    // Somebody who has just been asked for a bet plays the next hand with it.
+    if (this.bets === 0) this.#do({ type: 'bet', seat: PLAYER, bet }, events);
     this.#do({ type: 'deal' }, events);
-    for (const play of plays) this.#do({ type: play, seat: PLAYER }, events);
-    return { before, events: staysThere(events) };
-  }
-
-  #show(events: TableEvent[], { holds }: Deal): void {
-    const turned = events.findIndex(({ type }) => type === 'dealer-turned-over');
-    const at = holds ? turned + 1 : events.length;
-    this.#later = events.slice(at);
-    this.#stage.play(events.slice(0, at));
+    this.#othersPlay(events);
+    for (const play of deal.plays ?? []) this.#do({ type: play, seat: PLAYER }, events);
+    return [...clearing, ...this.#stays(events)];
   }
 
   #finish(action: Action): void {
     const events: TableEvent[] = [];
     this.#do(action, events);
+    this.#othersPlay(events);
     while (this.#table.step !== 'bets') {
       this.#do({ type: bestPlay(this.#table, null), seat: PLAYER }, events);
     }
-    this.#stage.play(staysThere(events));
+    this.#stage.play(this.#stays(events));
   }
 
-  #newTable(wanted: string): Table {
+  #othersPlay(events: TableEvent[]): void {
+    const table = this.#table;
+    while (table.step !== 'bets' && table.turn?.seat === OTHER) {
+      this.#do(
+        table.waitingFor === 'insurance'
+          ? { type: 'insure', seat: OTHER, take: false }
+          : { type: bestPlay(table, null), seat: OTHER },
+        events,
+      );
+    }
+  }
+
+  /** The cards stay on the table for as long as somebody is talking about them. */
+  #stays(events: TableEvent[]): TableEvent[] {
+    this.#clearing = events.filter(({ type }) => type === 'round-over');
+    return events.filter(({ type }) => type !== 'round-over');
+  }
+
+  #cleared(): TableEvent[] {
+    return this.#clearing.splice(0);
+  }
+
+  #newTable(wanted: readonly Rank[]): Table {
     const { rules, smallestBet } = this.#level;
     const table = openTable(rules, smallestBet);
-    act(table, { type: 'shuffle', shoe: stack(cardsToShuffle(table), ranksIn(wanted)) });
+    act(table, { type: 'shuffle', shoe: stack(cardsToShuffle(table), wanted) });
     act(table, { type: 'sit', seat: PLAYER, cash: CASH * smallestBet });
     return table;
   }
@@ -126,7 +207,11 @@ export class LessonTable {
   }
 }
 
-/** The cards stay on the table for as long as somebody is talking about them. */
-function staysThere(events: TableEvent[]): TableEvent[] {
-  return events.filter(({ type }) => type !== 'round-over');
+/** The cards of a hand in the order they leave the deck. */
+export function cardsOf({ hand, dealer, next, other }: Deal): Rank[] {
+  const two = (text = ''): (Rank | undefined)[] => [ranksIn(text)[0], ranksIn(text)[1]];
+  const [first, second] = [two(other), two(hand)];
+  const [shows, faceDown] = two(dealer);
+  const inOrder = [first[0], second[0], shows, first[1], second[1], faceDown];
+  return [...inOrder.filter((rank) => rank !== undefined), ...ranksIn(next ?? null)];
 }

@@ -138,6 +138,70 @@
   color: #ffb27a;
 }
 
+/* What to bet at each count, one line under the other */
+
+.lesson-bets li {
+  padding-top: 0.1em;
+  border-top: 1px solid rgb(110 87 48 / 0.6);
+}
+
+/* The running count, with the strip or the box from the table */
+
+.lesson-count {
+  display: flex;
+  pointer-events: auto;
+}
+
+.around-phone .lesson-count {
+  flex-direction: column-reverse;
+  gap: 0.35em;
+  align-items: end;
+}
+
+.around-phone .lesson-count > .key {
+  width: 9.5em;
+  min-height: 2.6em;
+}
+
+.lesson-count form {
+  display: grid;
+  grid-template: auto auto / auto 1fr;
+  gap: 0.35em 0.5em;
+  align-items: stretch;
+  width: 100%;
+}
+
+.lesson-count form p {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  color: #ffe6a6;
+  font-size: 1.15em;
+  text-align: center;
+}
+
+.lesson-count form p.problem::before {
+  content: '▲ ';
+}
+
+.lesson-count input {
+  box-sizing: border-box;
+  width: 4em;
+  padding: 0.1em 0.2em;
+  border: 2px solid #b08a45;
+  border-radius: 0.3em;
+  background: #f8f3e6;
+  color: #1c1409;
+  font:
+    600 2.4em/1.2 'Barlow Condensed',
+    sans-serif;
+  text-align: center;
+}
+
+.lesson-count input:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
 /* What there is to press */
 
 .around-phone .asks-next .key,

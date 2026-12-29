@@ -12,7 +12,9 @@ import type { AnyLevel } from '../../progress/levels.ts';
 import type { Area } from '../../table/geometry.ts';
 import type { Placement, TableScreen } from '../../table/table-screen.ts';
 import { signed } from '../../table/words.ts';
-import { HOTKEYS } from '../game/controls.tsx';
+import { CHIPS } from '../../table/chips.ts';
+import { ChipKeys, ClearKey, HOTKEYS } from '../game/controls.tsx';
+import { FlickedAnswer, TypedAnswer, type AnswerProps } from '../game/CountCheck.tsx';
 import { Key } from '../game/Key.tsx';
 import { MuteKey } from '../game/MuteKey.tsx';
 import { PLAYS } from '../game/sitting.ts';
@@ -20,7 +22,7 @@ import { Spot } from '../game/Spot.tsx';
 import { watchTaps } from '../game/taps.ts';
 import { TurnPhone, useUpright } from '../game/TurnPhone.tsx';
 import { useFocus } from '../game/use-focus.ts';
-import { PLAY_DETAILS, PLAY_NAMES } from '../game/wording.ts';
+import { chipsToBetWith, PLAY_DETAILS, PLAY_NAMES } from '../game/wording.ts';
 import { toggleMute, usePlace } from '../sound.ts';
 import { Table } from '../Table.tsx';
 import { CardPicture } from './CardPicture.tsx';
@@ -42,6 +44,9 @@ const WORDS: Readonly<Record<Placement['layout']['name'], Area>> = {
   phone: { x: 14, y: 112, w: 304, h: 278 },
   desktop: { x: 92, y: 250, w: 440, h: 400 },
 };
+
+/** On a phone, the strip needs more room than the corner has. It's below the other player's bet. */
+const STRIP: Area = { x: 525, y: 256, w: 319, h: 134 };
 
 /** What each card can count, in the order that's on the buttons, and the keys that say it. */
 const VALUES = [
@@ -79,13 +84,16 @@ export function TeachingTable({
           rules={level.rules}
           pace={PACE}
           money={level.money}
+          inKitchen={level.place === 'kitchen'}
           reduceMotion={reduceMotion}
           cardValues={view?.cardValues ?? false}
           paused={upright}
           onOpen={(screen) => setOpen({ screen, teaching: onOpen(screen) })}
           onTap={() => open?.teaching.hurry()}
         >
-          {open && view && <Around {...open} view={view} paused={upright} onSkip={onSkip} />}
+          {open && view && (
+            <Around {...open} level={level} view={view} paused={upright} onSkip={onSkip} />
+          )}
         </Table>
       </div>
       {upright && <TurnPhone />}
@@ -96,12 +104,14 @@ export function TeachingTable({
 const never = () => () => {};
 
 function Around({
+  level,
   screen,
   teaching,
   view,
   paused,
   onSkip,
 }: {
+  level: AnyLevel;
   screen: TableScreen;
   teaching: Teaching;
   view: TeachingView;
@@ -114,14 +124,15 @@ function Around({
   useEffect(() => screen.onPlaced(setPlacement), [screen]);
   const { layout, scale } = placement;
   const phone = layout.name === 'phone';
-  const { who, title, part, at, of, words, sign, ready, score } = view;
+  const { who, title, part, at, of, words, sign, ready, score, running, bets } = view;
   // Only the way on is ever gold. When there's none, it's all of them together.
   useFocus(group, 'gold', paused);
-  useKeys(teaching, view, paused, onSkip);
+  useKeys(teaching, view, level, paused, onSkip);
 
   const [corner, column] = layout.keptFree.plays as [Area, Area | undefined];
   const [menu] = layout.keptFree.menu;
-  const pressing = { teaching, view, tell: setNote, letters: !phone };
+  const [aids] = layout.keptFree.aids;
+  const pressing = { level, teaching, view, tell: setNote, letters: !phone };
   return (
     <div
       className={`around around-${layout.name}`}
@@ -133,7 +144,7 @@ function Around({
       <Spot placement={placement} area={WORDS[layout.name]} look="lesson">
         <section className="lesson-words" aria-labelledby="lesson-title">
           <header>
-            <Teacher who={who} waits={!ready} />
+            <Teacher who={who} place={level.place} waits={!ready} />
             <div>
               <h1 id="lesson-title">{title}</h1>
               {part && (
@@ -156,6 +167,15 @@ function Around({
           <div role="status" className="lesson-says" data-sign={sign ?? undefined}>
             <p key={`${at} ${words}`}>{words}</p>
           </div>
+          {bets && (
+            <ul className="lesson-score lesson-bets" aria-label="What to bet at each count">
+              {bets.map(({ count, bet }) => (
+                <li key={count}>
+                  <span>{count}</span> <b>{bet}</b>
+                </li>
+              ))}
+            </ul>
+          )}
           {score && (
             <ul className="lesson-score" aria-label="How each part went">
               {score.map(({ name, right, of }) => (
@@ -183,6 +203,18 @@ function Around({
           </div>
         </Spot>
       )}
+      {running !== null && (
+        // Where it is at the table, and under the same name. On a phone the words are below it.
+        <Spot
+          placement={placement}
+          area={phone ? { ...aids!, h: WORDS.phone.y - 6 - aids!.y } : aids!}
+          look={`${phone ? 'column' : 'row'} plates`}
+        >
+          <p className="plate plate-running-count">
+            <small>Running count</small> <b>{signed(running)}</b>
+          </p>
+        </Spot>
+      )}
       <Spot placement={placement} area={menu!} look="column menu">
         <MuteKey keys={!phone} tell={setNote} />
         {onSkip && (
@@ -204,6 +236,7 @@ function Around({
 }
 
 interface Pressing {
+  level: AnyLevel;
   teaching: Teaching;
   view: TeachingView;
   tell: (text: string | null) => void;
@@ -226,6 +259,31 @@ function PhoneKeys({
 }) {
   const { type } = pressing.view.keys;
   const isPlay = type === 'play';
+  if (type === 'count' || type === 'bet') {
+    return (
+      <div role="group" aria-label="Your move" tabIndex={-1} ref={group} className="moves">
+        {type === 'count' ? (
+          <Spot placement={placement} area={STRIP} look="asks-count">
+            <CountKeys {...pressing} />
+          </Spot>
+        ) : (
+          <>
+            <Spot placement={placement} area={corner} look="row chips">
+              {/* On the narrowest phones only two are big enough for a thumb, as at any table. */}
+              <BetChips
+                {...pressing}
+                count={Math.min(3, Math.max(2, Math.floor((corner.w * placement.scale) / 45)))}
+              />
+            </Spot>
+            <Spot placement={placement} area={column} look="column">
+              <BetClear {...pressing} />
+              <BetKey {...pressing} />
+            </Spot>
+          </>
+        )}
+      </div>
+    );
+  }
   return (
     <div role="group" aria-label="Your move" tabIndex={-1} ref={group} className="moves">
       <Spot placement={placement} area={corner} look={`row ${isPlay ? 'big' : `asks-${type}`}`}>
@@ -240,13 +298,78 @@ function PhoneKeys({
   );
 }
 
-function Keys({
+/** The running count, given the same way as at the table. */
+function CountKeys({ teaching, view: { keys, ready, at }, letters }: Pressing) {
+  // While cards are on their way there's nothing to answer yet.
+  if (keys.type !== 'count' || !ready) return null;
+  const Answer = letters ? TypedAnswer : FlickedAnswer;
+  // Another question starts at 0 again.
+  return <Answering key={at} Answer={Answer} strip={keys.strip} teaching={teaching} />;
+}
+
+function Answering({
+  Answer,
+  strip,
   teaching,
-  view,
-  tell,
-  letters,
-  plays,
-}: Pressing & { plays: readonly Play[] }): ReactNode {
+}: {
+  Answer: (props: AnswerProps) => ReactNode;
+  strip: AnswerProps['strip'];
+  teaching: Teaching;
+}) {
+  const [value, setValue] = useState(0);
+  return (
+    <div className="lesson-count">
+      <Answer
+        question="running count"
+        strip={strip}
+        value={value}
+        onChange={setValue}
+        onAnswer={(answer) => teaching.count(answer)}
+      />
+    </div>
+  );
+}
+
+/** What the chips at the table need to know, from a lesson. */
+function betting({ level, teaching, view: { keys, ready }, tell, letters }: Pressing) {
+  const { bet, most } = keys.type === 'bet' ? keys : { bet: 0, most: 0 };
+  return {
+    sitting: teaching,
+    // Until the table is clear, no chip can be added.
+    view: { bet, most: ready ? most : 0 },
+    smallestBet: level.smallestBet,
+    money: level.money,
+    tell,
+    keys: letters,
+  };
+}
+
+function BetChips({ count, ...props }: Pressing & { count: number }) {
+  return <ChipKeys {...betting(props)} count={count} />;
+}
+
+function BetClear(props: Pressing) {
+  return <ClearKey {...betting(props)} />;
+}
+
+function BetKey({ teaching, view: { keys, ready }, tell, letters }: Pressing) {
+  const isEmpty = keys.type !== 'bet' || keys.bet === 0;
+  return (
+    <Key
+      look="key-gold key-deal"
+      hotkey={letters ? '⏎' : undefined}
+      detail="Bet this much on the next hand."
+      whyNot={ready ? (isEmpty ? 'Put a chip down first.' : null) : ''}
+      tell={tell}
+      onPress={() => teaching.bet()}
+    >
+      Bet
+    </Key>
+  );
+}
+
+function Keys({ plays, ...pressing }: Pressing & { plays: readonly Play[] }): ReactNode {
+  const { teaching, view, tell, letters } = pressing;
   const { keys, ready } = view;
   /** While cards are on their way, nothing says why it can't be pressed. */
   const off = (whyNot: string | null) => (ready ? whyNot : '');
@@ -345,6 +468,16 @@ function Keys({
           {signed(value)}
         </Key>
       ));
+    case 'count':
+      return <CountKeys {...pressing} />;
+    case 'bet':
+      return (
+        <>
+          <BetChips {...pressing} count={4} />
+          <BetClear {...pressing} />
+          <BetKey {...pressing} />
+        </>
+      );
   }
 }
 
@@ -352,6 +485,7 @@ function Keys({
 function useKeys(
   teaching: Teaching,
   view: TeachingView,
+  level: AnyLevel,
   paused: boolean,
   onSkip: (() => void) | null,
 ) {
@@ -396,6 +530,19 @@ function useKeys(
       case 'value': {
         const said = VALUES.find(({ keys }) => (keys as readonly string[]).includes(key));
         if (said) teaching.call(said.value);
+        break;
+      }
+      case 'count':
+        // The box to type in has the focus, and takes these itself.
+        break;
+      case 'bet': {
+        const chip = chipsToBetWith(CHIPS, level.smallestBet, 4)[Number(key) - 1];
+        if (chip) teaching.addChip(chip);
+        else if (key === 'Backspace' || key === 'Delete') teaching.clearBet();
+        else if (enter && !(target as Element).closest('button')) {
+          event.preventDefault();
+          teaching.bet();
+        }
         break;
       }
     }

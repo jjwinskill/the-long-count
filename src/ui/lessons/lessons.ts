@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { findLevel, type AnyLevel } from '../../progress/levels.ts';
 import type { LessonScript } from './script.ts';
 
 /**
@@ -10,3 +11,10 @@ export const LESSONS: ReadonlyMap<string, LessonScript> = new Map(
     import.meta.glob<LessonScript>('./scripts/*.ts', { eager: true, import: 'default' }),
   ).map(([file, script]) => [file.slice('./scripts/'.length, -'.ts'.length), script]),
 );
+
+/** The table that a lesson is taught at: the level's own, or the one in Earl's kitchen. */
+export function tableFor({ kitchen }: Pick<LessonScript, 'kitchen'>, level: AnyLevel): AnyLevel {
+  if (!kitchen) return level;
+  const { smallestBet } = kitchen === 'matchsticks' ? findLevel(1) : level;
+  return { ...level, place: 'kitchen', money: kitchen, smallestBet };
+}

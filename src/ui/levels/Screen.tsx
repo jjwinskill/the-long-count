@@ -1,20 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Place } from '../../progress/levels.ts';
 import { Picture } from '../../story/Picture.tsx';
-import type { PlaceId } from '../../story/art/places/index.ts';
 import { TurnPhone, useUpright } from '../game/TurnPhone.tsx';
+import { PICTURED } from '../pictured.ts';
 import '../../story/fonts.css';
 import '../game/Game.css';
 import './levels.css';
-
-/** The Strip's picture is the street, so a casino there borrows the biggest room there is. */
-const PICTURES: Readonly<Record<Place, PlaceId>> = {
-  kitchen: 'kitchen',
-  club: 'club',
-  reno: 'reno',
-  stripCasino: 'calloways',
-  calloways: 'calloways',
-};
 
 /** What the page is about, for the button that takes the focus as soon as it's there. */
 export const ABOUT = 'screen-title';
@@ -67,7 +58,7 @@ export function Screen({
         inert={upright}
       >
         <div className="screen-picture">
-          <Picture panel={{ place: PICTURES[place], shot: 'wide', move: 'still' }} />
+          <Picture panel={{ place: PICTURED[place], shot: 'wide', move: 'still' }} />
         </div>
         <header className="screen-title" id={ABOUT}>
           <p>{above}</p>

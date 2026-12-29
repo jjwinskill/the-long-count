@@ -21,7 +21,9 @@ export interface TableScreenOptions {
   /** Null follows the computer's own setting, and changes when that does. */
   reduceMotion?: boolean | null;
   /** What's played for. Matchsticks are for a kitchen table. Dollars if left out. */
-  money?: Money;
+  money?: Money | undefined;
+  /** A kitchen table, whatever is played for. */
+  inKitchen?: boolean;
 }
 
 /** Where the layout is on the page: multiply by `scale`, then add `x` and `y`. */
@@ -96,7 +98,7 @@ export class TableScreen {
     this.#renderer = renderer;
     this.#rules = options.rules;
     this.#money = options.money;
-    this.#look = lookFor(options.money);
+    this.#look = lookFor(options.money, options.inKitchen);
     this.#reduceMotion = options.reduceMotion ?? null;
     this.#playback = new Playback(options.pace);
     this.#playback.listen({
@@ -277,7 +279,13 @@ export class TableScreen {
     this.#renderer.resize(width, height);
     this.#clear();
     this.#pictures?.destroy();
-    this.#pictures = drawPictures(layout, this.#rules.decks, this.#look, scale * window.sharpness);
+    this.#pictures = drawPictures(
+      layout,
+      this.#rules.decks,
+      this.#look,
+      this.#money === 'matchsticks',
+      scale * window.sharpness,
+    );
     if (this.#room.texture !== Texture.EMPTY) this.#room.texture.destroy(true);
     this.#room.texture = Texture.from(
       drawRoom(layout, this.#rules, this.#look, window, this.#placement),

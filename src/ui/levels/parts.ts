@@ -52,4 +52,7 @@ export const PARTS: Readonly<
     ],
   },
   2: { before: [{ scene: 'the-talk' }, { lesson: 'low-cards' }, { lesson: 'card-values' }] },
+  3: { before: [{ lesson: 'two-at-a-time' }, { lesson: 'a-whole-hand' }] },
+  4: { before: [{ lesson: 'to-the-shuffle' }] },
+  5: { before: [{ lesson: 'why-bet-more' }, { lesson: 'how-much' }] },
 };

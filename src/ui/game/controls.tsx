@@ -44,6 +44,15 @@ export interface ControlsProps {
   keys: boolean;
 }
 
+/** What it takes to put chips on the next hand, at a table and in a lesson. */
+export interface BettingProps extends Pick<
+  ControlsProps,
+  'smallestBet' | 'money' | 'tell' | 'keys'
+> {
+  sitting: Pick<Sitting, 'addChip' | 'clearBet'>;
+  view: Pick<View, 'bet' | 'most'>;
+}
+
 /** The keys that do the same as the buttons. */
 export const HOTKEYS = {
   hit: 'H',
@@ -116,7 +125,7 @@ export function InsuranceKeys({ sitting, view, money, tell, keys }: ControlsProp
   );
 }
 
-export function ChipKeys({ count, ...props }: { count: number } & ControlsProps) {
+export function ChipKeys({ count, ...props }: { count: number } & BettingProps) {
   const { sitting, view, smallestBet, money, tell, keys } = props;
   const full = view.bet >= view.most;
   return chipsToBetWith(CHIPS, smallestBet, count).map((chip, index) => (
@@ -135,7 +144,12 @@ export function ChipKeys({ count, ...props }: { count: number } & ControlsProps)
   ));
 }
 
-export function ClearKey({ sitting, view, tell, keys }: ControlsProps) {
+export function ClearKey({
+  sitting,
+  view,
+  tell,
+  keys,
+}: Omit<BettingProps, 'smallestBet' | 'money'>) {
   return (
     <Key
       look="key-clear"

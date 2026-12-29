@@ -1,11 +1,17 @@
 import type { Card } from '../../../engine/card.ts';
 import type { Play } from '../../../engine/events.ts';
+import type { Rules } from '../../../engine/rules.ts';
 import { hiLoValue } from '../../../counting/hi-lo.ts';
-import { findLevel } from '../../../progress/levels.ts';
+import { betForCount } from '../../../counting/bets.ts';
+import { findLevel, type AnyLevel } from '../../../progress/levels.ts';
+import { CHIPS } from '../../../table/chips.ts';
 import { describe } from '../../../table/describe.ts';
 import { show, shownFrom, type Shown } from '../../../table/shown.ts';
 import { StandIn } from '../../game/stand-in.ts';
+import { chipsToBetWith } from '../../game/wording.ts';
+import { PARTS } from '../../levels/parts.ts';
 import { Lesson } from '../lesson.ts';
+import { LESSONS, tableFor } from '../lessons.ts';
 import { wordsIn } from '../problems.ts';
 import type { LessonScript } from '../script.ts';
 import type { TeachingView } from '../teaching.ts';
@@ -14,6 +20,9 @@ import type { TeachingView } from '../teaching.ts';
 const FOR_A_WORD = 300;
 /** To see what there is to press, and press it. */
 const TO_PRESS = 900;
+/** To count one card, for somebody who has only just learned it, and to set the number by one. */
+const TO_COUNT = 700;
+const TO_SET = 250;
 const TICK = 20;
 
 /** Somebody who takes a lesson, reads everything, and never makes a mistake unless told to. */
@@ -29,10 +38,20 @@ export class Student {
   firstTouch: number | null = null;
   done = 0;
 
-  constructor(script: LessonScript, from: unknown = null, level = 1) {
-    const { rules, smallestBet } = findLevel(level);
+  readonly level: AnyLevel;
+  /** How many cards they had counted the last time they were asked. */
+  #counted = 0;
+
+  constructor(
+    script: LessonScript,
+    from: unknown = null,
+    level = levelWith(script),
+    /** Somewhere else than at the level's own table. */
+    rules: Rules = findLevel(level).rules,
+  ) {
+    this.level = { ...tableFor(script, findLevel(level)), rules };
     this.lesson = new Lesson(script, this.stage, {
-      level: { rules, smallestBet },
+      level: this.level,
       from,
       onMove: (step) => this.kept.push(step),
       onDone: () => (this.done += 1),
@@ -97,6 +116,27 @@ export class Student {
       case 'value':
         lesson.call(hiLoValue(this.lastCard.rank));
         break;
+      case 'count': {
+        const { running, counted } = this;
+        // Fewer than before means that there's a new deck, so all of them are new.
+        const added = counted < this.#counted ? counted : counted - this.#counted;
+        this.#wait(added * TO_COUNT + Math.abs(running) * TO_SET);
+        this.#counted = counted;
+        lesson.count(running);
+        break;
+      }
+      case 'bet': {
+        const { betTable, smallestBet } = this.level;
+        const right = betForCount(betTable, view.running!, smallestBet);
+        const [chip] = chipsToBetWith(CHIPS, smallestBet, 1);
+        for (let bet = 0; bet < right; bet += smallestBet) {
+          this.#wait(TO_SET);
+          lesson.addChip(chip!);
+        }
+        this.#wait(TO_PRESS);
+        lesson.bet();
+        break;
+      }
     }
   }
 
@@ -104,6 +144,21 @@ export class Student {
   get lastCard(): Card {
     const event = this.stage.given.findLast((event) => 'card' in event);
     return (event as { card: Card }).card;
+  }
+
+  /** The running count of every card since the shuffle, from what has been on the screen. */
+  get running(): number {
+    return this.#seen.reduce((sum, { rank }) => sum + hiLoValue(rank), 0);
+  }
+
+  /** How many cards that is. */
+  get counted(): number {
+    return this.#seen.length;
+  }
+
+  get #seen(): Card[] {
+    const from = this.stage.given.findLastIndex(({ type }) => type === 'shuffled');
+    return this.stage.given.slice(from + 1).flatMap((event) => ('card' in event ? event.card : []));
   }
 
   /** From here to the end of the lesson. */
@@ -130,4 +185,13 @@ export class Student {
   get #script(): LessonScript {
     return this.lesson.script;
   }
+}
+
+/** The level that has this lesson, or the first one for a lesson that no level has. */
+function levelWith(script: LessonScript): number {
+  const [level] =
+    Object.entries(PARTS).find(([, { before = [] }]) =>
+      before.some((part) => 'lesson' in part && LESSONS.get(part.lesson) === script),
+    ) ?? [];
+  return Number(level ?? 1);
 }

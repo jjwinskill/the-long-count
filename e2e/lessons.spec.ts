@@ -248,7 +248,7 @@ test('every lesson can be done to its end by thumb, or with the keyboard alone',
     await expect(title(page)).toHaveText(called);
     for (const [at, step] of steps.entries()) {
       await expect(page.locator('.lesson-parts [aria-current]')).toHaveText(
-        { why: 'Why', show: 'How', try: 'Try it' }[step.part],
+        { why: 'Why', show: 'How', try: 'Try it' }[step.part!],
       );
       if (at === 0) {
         await expect(ready(page).first()).toBeVisible();

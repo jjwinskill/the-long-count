@@ -3,18 +3,20 @@ import { Figure } from '../../story/art/Figure.tsx';
 import type { Drawing } from '../../story/art/drawing.ts';
 import { PEOPLE, type PersonId } from '../../story/art/people/index.ts';
 import { PLACES } from '../../story/art/places/index.ts';
+import type { Place } from '../../progress/levels.ts';
+import { PICTURED } from '../pictured.ts';
 
 /** How somebody sits when they're explaining something. The rest of them just stand there. */
 const POSES: Partial<Record<PersonId, { talks: () => Drawing; is: () => Drawing }>> = {
   earl: { talks: PEOPLE.earl.poses.deal.draw, is: PEOPLE.earl.poses.listen.draw },
 };
 
-/** Whoever is teaching, from the chest up, in the light of the lamp. */
-export function Teacher({ who, waits }: { who: PersonId; waits: boolean }) {
+/** Whoever is teaching, from the chest up, in the light of wherever that is. */
+export function Teacher({ who, place, waits }: { who: PersonId; place: Place; waits: boolean }) {
   const [standing] = Object.values(PEOPLE[who].poses) as { draw: () => Drawing }[];
   const poses = POSES[who];
   const drawing = (waits ? poses?.is : poses?.talks) ?? standing!.draw;
-  const { light, haze } = PLACES.kitchen;
+  const { light, haze } = PLACES[PICTURED[place]];
   const { face } = drawing();
   return (
     <div

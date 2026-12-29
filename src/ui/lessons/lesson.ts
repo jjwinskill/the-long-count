@@ -1,16 +1,24 @@
+import { betForCount, mostToBet } from '../../counting/bets.ts';
 import { hiLoValue } from '../../counting/hi-lo.ts';
 import type { Card } from '../../engine/card.ts';
 import type { Play } from '../../engine/events.ts';
+import type { Cents } from '../../engine/money.ts';
+import type { Table } from '../../engine/table.ts';
+import { stripFor } from '../../progress/count-check.ts';
 import type { AnyLevel } from '../../progress/levels.ts';
-import { PLAYS, type Stage } from '../game/sitting.ts';
+import { PLAYER, PLAYS, type Stage } from '../game/sitting.ts';
 import { whyNotText } from '../game/wording.ts';
+import { betLines } from './bet-lines.ts';
 import { LessonTable } from './lesson-table.ts';
-import type { LessonScript, StepScript } from './script.ts';
+import type { Deal, LessonScript, StepScript } from './script.ts';
 import { TRIED, type Keys, type Teaching, type TeachingView } from './teaching.ts';
+
+/** What a lesson has to know about the level it's for. */
+export type LessonLevel = Pick<AnyLevel, 'rules' | 'smallestBet' | 'betTable' | 'money'>;
 
 /** What a lesson has to tell the page around it. */
 export interface LessonOptions {
-  level: Pick<AnyLevel, 'rules' | 'smallestBet'>;
+  level: LessonLevel;
   /** What `onMove` was last given, or anything else for the beginning. */
   from: unknown;
   onMove: (step: number) => void;
@@ -32,6 +40,8 @@ export class Lesson implements Teaching {
   #tried: (string | number)[] = [];
   /** The step has been answered, so there's only the way on. */
   #answered = false;
+  /** The count was wrong, so every card says what it counts. */
+  #helped = false;
   #words: string;
   #sign: TeachingView['sign'] = null;
   /** What to say once the cards have landed. */
@@ -124,8 +134,69 @@ export class Lesson implements Teaching {
     this.#deal();
   }
 
+  count(answer: number): void {
+    const step = this.#step;
+    if (!this.#canAnswer || step.ask !== 'count') return;
+    if (answer !== this.#table.running) {
+      this.#helped = true;
+      this.#wrong(answer, step.wrong);
+      return;
+    }
+    this.#answered = true;
+    this.#say(step.then, 'right');
+  }
+
+  addChip(chip: Cents): void {
+    if (!this.#canAnswer || this.#step.ask !== 'bet') return;
+    const wish = Math.max(this.#options.level.smallestBet, this.#table.bets + chip);
+    this.#changeBet(Math.min(wish, this.#mostToBet));
+  }
+
+  clearBet(): void {
+    if (this.#canAnswer && this.#step.ask === 'bet') this.#changeBet(0);
+  }
+
+  bet(): void {
+    const step = this.#step;
+    const { bets } = this.#table;
+    if (!this.#canAnswer || step.ask !== 'bet' || bets === 0) return;
+    const right = this.#rightBetAt(this.#countToBetBy);
+    if (bets !== right) {
+      this.#wrong(bets, (bets < right ? step.low : undefined) ?? step.high);
+      return;
+    }
+    this.#answered = true;
+    this.#say(step.then, 'right');
+  }
+
   hurry(): void {
     this.#stage.skip();
+  }
+
+  /** The table as it is, for judging what the player does. */
+  get table(): Readonly<Table> {
+    return this.#table.table;
+  }
+
+  /** What the level's own table says. */
+  #rightBetAt(count: number): Cents {
+    const { betTable, smallestBet } = this.#options.level;
+    return betForCount(betTable, count, smallestBet);
+  }
+
+  get #countToBetBy(): number {
+    const step = this.#step;
+    return (step.ask === 'bet' ? step.count : undefined) ?? this.#table.running;
+  }
+
+  get #mostToBet(): Cents {
+    return mostToBet(this.#table.table.seats[PLAYER]!);
+  }
+
+  /** The chips are there at once. What was said about the last bet stays until the next one is made. */
+  #changeBet(bet: Cents): void {
+    this.#table.bet(bet);
+    this.#publish();
   }
 
   get #step(): StepScript {
@@ -139,23 +210,51 @@ export class Lesson implements Teaching {
   /** Puts everything on the table that was there when the player got to this step. */
   #comeBack(): void {
     const { steps } = this.script;
-    if (this.#step.deal) return;
-    const from = steps.findLastIndex(({ deal }, at) => at < this.#at && deal !== undefined);
+    if (this.#step.deal && !this.#step.deal.sameDeck) return;
+    const from = steps.findLastIndex(
+      ({ deal }, at) => at < this.#at && deal !== undefined && !deal.sameDeck,
+    );
     if (from < 0) return;
-    const step = steps[from]!;
-    const last = step.ask === 'pick' ? step.picks.at(-1) : undefined;
-    this.#table.deal({ ...step.deal!, ...(last?.next && { next: last.next }) });
-    this.#table.goOn();
+    for (let at = from; at < this.#at; at++) this.#redo(at);
     this.#stage.skip();
-    if (step.ask !== 'play') return;
-    if (step.right === 'no insurance') this.#table.turnDownInsurance();
-    else this.#table.play(step.right);
+  }
+
+  /** What came of a step that's been done, all at once. */
+  #redo(at: number): void {
+    const step = this.script.steps[at]!;
+    const { deal } = step;
+    if (step.shuffles) this.#table.shuffle();
     this.#stage.skip();
+    if (deal) {
+      const last = step.ask === 'pick' ? step.picks.at(-1) : undefined;
+      this.#table.deal({ ...deal, ...(last?.next && { next: last.next }) }, this.#sameDeckAs(at));
+      this.#table.goOn();
+    }
+    this.#stage.skip();
+    if (step.ask === 'play') {
+      if (step.right === 'no insurance') this.#table.turnDownInsurance();
+      else this.#table.play(step.right);
+    }
+    if (step.ask === 'bet') {
+      this.#table.clear();
+      this.#table.bet(this.#rightBetAt(step.count ?? this.#table.running));
+    }
+    this.#stage.skip();
+  }
+
+  /** The hands after this one that come from the same deck. All of its cards are chosen at once. */
+  #sameDeckAs(at: number): Deal[] {
+    const deals: Deal[] = [];
+    for (const { deal, shuffles } of this.script.steps.slice(at + 1)) {
+      if (shuffles || (deal && !deal.sameDeck)) break;
+      if (deal) deals.push(deal);
+    }
+    return deals;
   }
 
   /** The first thing that happens in a step: something is said, and cards may be dealt. */
   #begin(): void {
-    const { say, deal, ask } = this.#step;
+    const { say, deal, ask, shuffles } = this.#step;
     this.#tried = [];
     this.#answered = ask === undefined;
     this.#card = null;
@@ -168,8 +267,12 @@ export class Lesson implements Teaching {
       this.#deal();
       return;
     }
-    if (deal) this.#table.deal(deal);
-    else this.#ready = true;
+    this.#helped = false;
+    if (shuffles) this.#table.shuffle();
+    if (deal) this.#table.deal(deal, this.#sameDeckAs(this.#at));
+    const isMoving = shuffles || deal || (ask === 'bet' && this.#table.clear());
+    // With nothing on its way, nobody has to wait for it.
+    if (!isMoving) this.#ready = true;
     this.#publish();
   }
 
@@ -250,6 +353,12 @@ export class Lesson implements Teaching {
         };
       case 'each card':
         return { type: 'value', tried: this.#tried as number[] };
+      case 'count': {
+        const { decks } = this.#options.level.rules;
+        return { type: 'count', strip: stripFor('running count', decks) };
+      }
+      case 'bet':
+        return { type: 'bet', bet: this.#table.bets, most: this.#mostToBet };
     }
   }
 
@@ -260,7 +369,8 @@ export class Lesson implements Teaching {
 
   #look(): TeachingView {
     const { title, who = 'earl', steps } = this.script;
-    const { part, cardValues = false } = this.#step;
+    const step = this.#step;
+    const { part, cardValues = false, betTable = false } = step;
     return {
       who,
       title,
@@ -271,7 +381,9 @@ export class Lesson implements Teaching {
       sign: this.#sign,
       keys: this.#keys,
       ready: this.#ready,
-      cardValues,
+      cardValues: cardValues || this.#helped,
+      running: step.ask === 'bet' ? this.#countToBetBy : null,
+      bets: betTable ? betLines(this.#options.level) : null,
       score: null,
     };
   }

@@ -195,7 +195,12 @@ export class SkipTest implements Teaching {
     else this.#options.onDone(knownBy(this.#answers));
   }
 
+  /** Nobody is asked about any of these here. */
   call(): void {}
+  count(): void {}
+  addChip(): void {}
+  clearBet(): void {}
+  bet(): void {}
 
   hurry(): void {
     this.#stage.skip();
@@ -256,6 +261,8 @@ export class SkipTest implements Teaching {
       keys: this.#keys,
       ready: this.#ready,
       cardValues: false,
+      running: null,
+      bets: null,
       score: done ? scoresOf(this.#answers) : null,
     };
   }

@@ -109,7 +109,7 @@ export function WayOn({
   );
 }
 
-interface AnswerProps {
+export interface AnswerProps {
   question: Question;
   strip: Strip;
   value: number;
@@ -117,7 +117,8 @@ interface AnswerProps {
   onAnswer: (answer: number) => void;
 }
 
-function FlickedAnswer({ question, strip, value, onChange, onAnswer }: AnswerProps) {
+/** For a phone: a strip of numbers, and a button that says which one it is. */
+export function FlickedAnswer({ question, strip, value, onChange, onAnswer }: AnswerProps) {
   return (
     <>
       <NumberStrip question={question} strip={strip} value={value} onChange={onChange} />
@@ -128,7 +129,8 @@ function FlickedAnswer({ question, strip, value, onChange, onAnswer }: AnswerPro
   );
 }
 
-function TypedAnswer({ question, strip, value, onChange, onAnswer }: AnswerProps) {
+/** For a desktop: a box to type in. */
+export function TypedAnswer({ question, strip, value, onChange, onAnswer }: AnswerProps) {
   const [text, setText] = useState(() => written(value));
   const [problem, setProblem] = useState<string | null>(null);
   const touched = useRef(value !== 0);
