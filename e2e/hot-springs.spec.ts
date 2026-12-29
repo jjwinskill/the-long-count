@@ -12,6 +12,7 @@ import { Player, type Robot } from '../src/ui/levels/testing/robot.ts';
 import { meantimeAfter } from '../src/ui/levels/words.ts';
 import { button, cards, hurry, isPhone, press, watchForProblems } from './at-a-table.ts';
 import { LESSONS, through } from './in-a-lesson.ts';
+import { line, moving, nextLine, readScene } from './in-a-scene.ts';
 import { screenshot } from './screenshot.ts';
 
 // As in the other tests at a table: what happens matters here, and not how sharp it looks.
@@ -30,7 +31,6 @@ const DESKTOPS = [
 ];
 
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
-const line = (page: Page) => page.locator('.scene-line');
 const cash = (page: Page) => page.locator('.cash');
 const words = (page: Page) => page.locator('.screen-words');
 const virgil = (page: Page) => page.locator('.dealer-words');
@@ -72,31 +72,6 @@ async function goOn(page: Page, name: string | RegExp): Promise<void> {
   await expect(button(page, name)).toBeVisible();
   await page.waitForTimeout(150);
   await press(page, button(page, name));
-}
-
-/** The next line of a scene, answering whatever is asked with the first reply. */
-async function nextLine(page: Page): Promise<void> {
-  // Null once the scene is over.
-  const now = () => page.evaluate(() => document.querySelector('.scene')?.innerHTML ?? null);
-  const before = await now();
-  await expect(async () => {
-    const replies = page.locator('.scene-replies button');
-    // Without a limit, a click waits for a button that has just gone.
-    if ((await replies.count()) > 0) await replies.first().click({ timeout: 1_000 });
-    else await page.getByRole('button', { name: /^Next/ }).click({ timeout: 1_000 });
-    // A press right after a line has turned up doesn't count. A second one that does would skip one.
-    await expect.poll(now, { intervals: [20], timeout: 400 }).not.toBe(before);
-  }).toPass({ intervals: [40], timeout: 25_000 });
-}
-
-/** Reads a scene to its end, and says everything that was in it. */
-async function readScene(page: Page): Promise<string> {
-  const said: string[] = [];
-  for (let lines = 0; lines < 60 && (await line(page).count()) > 0; lines++) {
-    said.push(await line(page).innerText());
-    await nextLine(page);
-  }
-  return said.join(' ');
 }
 
 const settings = (page: Page) => page.getByRole('dialog');
@@ -297,6 +272,39 @@ test('the whole act can be played from the title to Reno’s door', async ({ pag
   await expect(page.locator('.screen-title')).toContainText('Level 6');
   await expect(page.locator('.screen')).toHaveAttribute('data-place', 'reno');
   await expect(words(page)).toContainText('You need $2,000 to sit down.');
+  expect(problems).toEqual([]);
+});
+
+test('the last line of a scene takes one press, however long the lesson after it takes to come', async ({
+  page,
+}) => {
+  // A busy computer: the page answers nothing for a while. Then a slow line: the lesson isn't there.
+  await page.route(/LessonPage.*\.js/, async (route) => {
+    await page.waitForFunction(() => 'sceneIsOver' in window);
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    let wasThere = false;
+    new MutationObserver((_, observer) => {
+      const isThere = document.querySelector('.scene') !== null;
+      if (wasThere && !isThere) {
+        observer.disconnect();
+        Object.assign(window, { sceneIsOver: true });
+        const until = Date.now() + 1_500;
+        while (Date.now() < until);
+      }
+      wasThere = isThere;
+    }).observe(document, { childList: true, subtree: true });
+  });
+  const problems = await open(page, '?story=4&motion=reduced');
+  await expect(line(page)).toBeVisible();
+  expect(await readScene(page)).toContain('A week later.');
+  // And no press has gone on to the lesson.
+  const script = LESSONS.get('to-the-shuffle')!;
+  await expect(title(page)).toHaveText(script.title);
+  await expect(page.locator('.lesson-at')).toHaveText(`1 of ${script.steps.length}`);
+  await through(page, script, 0);
   expect(problems).toEqual([]);
 });
 
@@ -558,6 +566,19 @@ for (const [number, place] of Object.entries(AT_THE_TABLE)) {
     expect(problems).toEqual([]);
   });
 }
+
+test('with reduce motion on, nothing moves in a word with Earl', async ({ page }) => {
+  const broke = playedTo({ allIn: true }, 3, (one) => one.playToTable('broke'), 41);
+  const start = broke.memory.getItem(GAME)!;
+  await openAt(page, broke, '?story=3&pace=full&motion=full');
+  await expect(line(page)).toBeVisible();
+  // Otherwise there'd be nothing to hold still.
+  expect((await moving(page)).length).toBeGreaterThan(0);
+  await page.evaluate(([key, game]) => localStorage.setItem(key!, game!), [TRIAL, start]);
+  await page.goto('?story=3&pace=full&motion=reduced');
+  await expect(line(page)).toBeVisible();
+  expect(await moving(page)).toEqual([]);
+});
 
 test('going broke again is over in a moment, and can be skipped', async ({ page }) => {
   let times = 0;

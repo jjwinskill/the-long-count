@@ -51,6 +51,8 @@ export interface BettingProps extends Pick<
 > {
   sitting: Pick<Sitting, 'addChip' | 'clearBet'>;
   view: Pick<View, 'bet' | 'most'>;
+  /** The table is still being cleared, so there's no betting yet. That goes without saying. */
+  waits?: boolean;
 }
 
 /** The keys that do the same as the buttons. */
@@ -126,7 +128,7 @@ export function InsuranceKeys({ sitting, view, money, tell, keys }: ControlsProp
 }
 
 export function ChipKeys({ count, ...props }: { count: number } & BettingProps) {
-  const { sitting, view, smallestBet, money, tell, keys } = props;
+  const { sitting, view, waits = false, smallestBet, money, tell, keys } = props;
   const full = view.bet >= view.most;
   return chipsToBetWith(CHIPS, smallestBet, count).map((chip, index) => (
     <Key
@@ -135,7 +137,7 @@ export function ChipKeys({ count, ...props }: { count: number } & BettingProps) 
       name={`Add ${amountText(chip, money)}`}
       hotkey={keys ? String(index + 1) : undefined}
       detail={`Add ${amountText(chip, money)} to your bet.`}
-      whyNot={full ? 'That’s all you have.' : null}
+      whyNot={waits ? '' : full ? 'That’s all you have.' : null}
       tell={tell}
       onPress={() => sitting.addChip(chip)}
     >

@@ -27,6 +27,21 @@ const HOLD = 450;
 /** By now anyone has seen that there's another button, so a tap on it is meant. */
 const SEEN = 1000;
 
+type Tell = KeyProps['tell'];
+
+/**
+ * What each note says now, by the function that shows it. `by` is the ID of the button that said it,
+ * or null when a key on the keyboard was refused.
+ */
+const notes = new WeakMap<Tell, { text: string; by: string | null }>();
+
+/** Shows a note that goes away by itself as soon as it's no longer so. Null takes away what's there. */
+export function note(tell: Tell, text: string | null, by: string | null = null): void {
+  if (text === null) notes.delete(tell);
+  else notes.set(tell, { text, by });
+  tell(text);
+}
+
 /** One of the buttons around the table. */
 export function Key(props: KeyProps) {
   const {
@@ -49,15 +64,27 @@ export function Key(props: KeyProps) {
 
   const since = useSince(!off);
 
+  const say = (text: string | null) => note(tell, text, reason);
+
   // The button can go away under the pointer, and what it said about itself has to go with it.
-  const gone = useEffectEvent(() => tell(null));
+  const gone = useEffectEvent(() => say(null));
   useEffect(() => () => gone(), []);
+
+  // It can also change under the pointer, and a reason must not be there any longer than it's so.
+  const said = useRef(words);
+  const changed = useEffectEvent(() => {
+    const now = notes.get(tell);
+    if (now?.by === reason) say(words);
+    else if (now?.by === null && now.text === said.current && words !== said.current) say(null);
+    said.current = words;
+  });
+  useEffect(() => changed(), [words]);
 
   const letGo = () => {
     clearTimeout(holding.current);
     if (held.current !== Infinity) return;
     held.current = performance.now();
-    tell(null);
+    say(null);
   };
 
   return (
@@ -72,7 +99,7 @@ export function Key(props: KeyProps) {
         // Holding a button only explains it. The click comes right after letting go.
         if (performance.now() - held.current < HOLD) return;
         if (off) {
-          tell(whyNot || null);
+          say(whyNot || null);
           return;
         }
         // A click by keyboard has no count, and is always meant.
@@ -81,7 +108,7 @@ export function Key(props: KeyProps) {
           event.detail === 0 ||
           performance.now() - since.current > SEEN ||
           !beganElsewhere(event.currentTarget);
-        tell(meant ? null : 'Tap once more if you meant it.');
+        say(meant ? null : 'Tap once more if you meant it.');
         if (meant) onPress();
       }}
       onPointerDown={({ pointerType }) => {
@@ -89,15 +116,15 @@ export function Key(props: KeyProps) {
         if (pointerType === 'mouse') return;
         holding.current = window.setTimeout(() => {
           held.current = Infinity;
-          tell(words);
+          say(words);
         }, HOLD);
       }}
       onPointerUp={letGo}
       onPointerCancel={letGo}
-      onPointerEnter={({ pointerType }) => pointerType === 'mouse' && tell(words)}
-      onPointerLeave={({ pointerType }) => (pointerType === 'mouse' ? tell(null) : letGo())}
-      onFocus={({ target }) => target.matches(':focus-visible') && tell(words)}
-      onBlur={() => tell(null)}
+      onPointerEnter={({ pointerType }) => pointerType === 'mouse' && say(words)}
+      onPointerLeave={({ pointerType }) => (pointerType === 'mouse' ? say(null) : letGo())}
+      onFocus={({ target }) => target.matches(':focus-visible') && say(words)}
+      onBlur={() => say(null)}
       onContextMenu={(event) => event.preventDefault()}
     >
       {children}

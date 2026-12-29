@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { RECORDINGS } from '../src/audio/recordings.ts';
 import { PATIENCE } from '../src/audio/sound.ts';
 import { Player } from '../src/ui/levels/testing/robot.ts';
+import { nextLine } from './in-a-scene.ts';
 import { screenshot } from './screenshot.ts';
 
 // What's drawn doesn't matter here, so the pipeline may as well draw it quickly.
@@ -525,16 +526,10 @@ test('each place in a scene brings its own room and music, and the last one goes
   const at = () => new URL(page.url()).searchParams.get('at') ?? '';
   /** Reads on until this picture is up. */
   const readTo = async (picture: number) => {
-    for (let line = 0; line < 30 && !at().startsWith(`${picture}.`); line++) {
+    for (let lines = 0; lines < 30 && !at().startsWith(`${picture}.`); lines++) {
       const now = at();
-      // A new line takes no press for a moment, so press until it does.
-      await expect(async () => {
-        const replies = page.getByRole('group', { name: 'What do you say?' });
-        if (await replies.isVisible())
-          await replies.getByRole('button').first().click({ timeout: 1_000 });
-        else await button(page, /^Next/).click();
-        expect(at()).not.toBe(now);
-      }).toPass();
+      await nextLine(page);
+      await expect.poll(at).not.toBe(now);
     }
   };
   expect(await audio(page)).toBe('none');

@@ -33,7 +33,7 @@ The same three run on every pull request. Each merge to `main` runs `check` agai
 
 `npm run prove` compares with `origin/main`, so run `git fetch` first if it's old. A change to the proof itself makes it prove everything.
 
-**In the pipeline the browser tests run in three parts, side by side,** with Playwright's own `--shard`. A last job, `npm run e2e:join`, puts their reports together and compares them with the list of every test there is. It fails if one failed, if no part ran it, or if a part is missing. If a part comes near its 20 minutes, add a number to `part` under `e2e-part` in `.github/workflows/pull-request.yml`. Nothing else has to change.
+**In the pipeline the browser tests run in three parts, side by side,** with Playwright's own `--shard`. A last job, `npm run e2e:join`, puts their reports together and compares them with the list of every test there is. It fails if one failed, if no part ran it, or if a part is missing. It has `if: ${{ !cancelled() }}`, and so must any other job that waits for parts: without it GitHub skips the job when a part fails, and counts that as passed. `tools/pipeline.test.ts` checks it. If a part comes near its 20 minutes, add a number to `part` under `e2e-part` in `.github/workflows/pull-request.yml`. Nothing else has to change.
 
 **In the pipeline the proof runs in five parts, side by side,** because one computer needs 23 minutes for it. Every file is broken in exactly one part. No part can tell by itself whether a test caught anything, so they only keep their reports. The last job puts those together, looks further for tests that have caught nothing yet, and gives the same verdict as `npm run prove`. It fails if a part is missing, didn't finish, or was made for other code. If a part comes near its 20 minutes, add a number to `part` in `.github/workflows/pull-request.yml`. Nothing else has to change.
 
@@ -55,6 +55,8 @@ The folder table is in [plan.md](plan.md), and `tools/folders.ts` is the copy th
 - **Every other test** needs an entry in the [break log](break-log.md), or `npm run check` fails and names it.
 - **Every core test needs a fixed name.** The proof can't match up tests made with `test.each` or in a loop. Put the cases in a list inside one test.
 - **Browser tests can't count on a quick computer.** The pipeline's draw without a graphics chip, and one can be three times slower than the next. Wait for something to be there, never for a number of seconds: `evaluateAll`, `innerText()` and `isVisible()` read what's there now and don't wait. To try it, `taskpolicy -b npx playwright test --workers 2` uses only a Mac's slow cores.
+- **Look before pressing again.** When a press may not have counted, a test has to press more than once. A busy page can be late with its answer, so look first whether anything has changed. Otherwise the second press skips something, or waits for a button that isn't coming back. `nextLine` in `e2e/in-a-scene.ts` does that for a line of a scene.
+- **A slow test gets two minutes,** from `vitest.config.ts`, because several sessions can share one computer. Most take less than a second.
 - **Give loops in tests a limit.** Broken code may never reach the end of a round, and a test that hangs gets no credit.
 
 ## Using the engine
@@ -279,7 +281,7 @@ sitting.deal();
 | Make a report card | `onNote`. It hears every bet, play, insurance answer and count check with its grade, and every aid that was asked for, in the order they happened |
 | Change the aids or the checks at the table | `setAids` and `setChecks` |
 | Test a table without a page | `StandIn` in `stand-in.ts`, which has the same timing and draws nothing |
-| Add a button | `Key`, which explains itself and keeps the focus while it's off, inside a `Spot` on one of the areas in `layout.keptFree`. Put it in both `PhoneControls.tsx` and `DesktopControls.tsx`, and its letter in `HOTKEYS`. Make it `careful` if it can't be taken back: then quick taps that were meant for whatever was there before don't count |
+| Add a button | `Key`, which explains itself and keeps the focus while it's off. What it says beside the table changes along with the button, so a reason is never there any longer than it's so. Use an empty `whyNot` while cards are moving. It goes inside a `Spot` on one of the areas in `layout.keptFree`. Put it in both `PhoneControls.tsx` and `DesktopControls.tsx`, and its letter in `HOTKEYS`. Make it `careful` if it can't be taken back: then quick taps that were meant for whatever was there before don't count |
 
 **The rules behind it** are in `src/progress/`, without a browser:
 
@@ -577,7 +579,7 @@ Then:
 - **A source for every step:** a heading in [counting-math.md](research/counting-math.md), written as a link to it has it. When one isn't enough, a list of them. Null is for a step that says nothing about the game, and it can't have a number in it.
 - **Only what no chart disagrees with.** Write each rule down as data too, in `teaches`. It's held against every published chart, for one deck to six and with both kinds of dealer. A hand that's asked about has to have one right play in all three towns. The words are read as well, wherever they say "against": "Double it against a 3 through 6" needs a rule in `teaches` with the same cards and the same play, and "only" needs rules for all the other cards too. Say it another way, and nobody checks it but you.
 - **Nothing that gives the player a gender,** as for every other text. See below.
-- **Numbers are worked out.** `testing/numbers.ts` reads every number in every text and works it out again: a count, a total or a bust from the cards that are on the table at that moment, what a card counts from the counting code, a rule from `teaches` and the charts, a bet from the bet table, and how often or how much from the tables in `docs/research/`. Then every number is changed by one, every plus to a minus, and a few words that say which way is good, such as "higher" and "your side". Each of those has to be noticed. The pick that's right is worked out too. When it says "nobody can check the 7", either say it the way another text does, or add a line to `READINGS` that reads yours.
+- **Numbers are worked out.** `testing/numbers.ts` reads every number in every text and works it out again: a count, a total or a bust from the cards that are on the table at that moment, what a card counts from the counting code, a rule from `teaches` and the charts, a bet from the bet table, and how often or how much from the tables in `docs/research/`. Then every number is changed by one, every plus to a minus, and a few words that say which way is good, such as "higher" and "your side", or when a card counts. Each of those has to be noticed. Whatever is said about a face-down card has to be read as well, because turning that rule around touches no number. The pick that's right is worked out too. When it says "nobody can check the 7", either say it the way another text does, or add a line to `READINGS` that reads yours.
 
 **What no test can work out,** so somebody has to read it:
 

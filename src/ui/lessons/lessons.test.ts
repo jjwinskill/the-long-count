@@ -193,12 +193,26 @@ describe('the numbers in every lesson', () => {
           ...turned(/\b(?:your|my)(?= side)/gi, { your: 'my', my: 'your' }),
           ...turned(/\b(?:high|low)(?= counts| card that’s gone)/gi, { high: 'low', low: 'high' }),
           ...turned(/\bin(?= there)/gi, { in: 'out of' }),
+          ...turned(/\b(?:good|bad)(?= news| for you\.)/gi, { good: 'bad', bad: 'good' }),
+          ...turned(/\b(?:low|middle)(?= card[.,])/gi, { low: 'high', middle: 'low' }),
+          ...turned(/\bdoesn’t count(?: yet)?(?=\.)/gi, {
+            'doesn’t count': 'counts',
+            'doesn’t count yet': 'counts too',
+          }),
+          ...turned(/\bcan’t(?= count it)/gi, { 'can’t': 'can' }),
+          ...turned(/\b(?:don’t start over|start again)/gi, {
+            'don’t start over': 'start over',
+            'start again': 'don’t start again',
+          }),
         ];
         return [...numbers, ...signs].map((text): Said & { name: string } => ({ ...one, text }));
       });
     expect(changed.length).toBeGreaterThan(200);
     const missed = changed.filter((one) => wrongNumbers(one, MEASURED).length === 0);
     expect(missed.map(({ name, text }) => `${name}: ${text}`)).toEqual([]);
+    // Another way to say something about the card that's face down has to be read by somebody first.
+    const unread = { ...said[0]!, text: 'Forget about a face-down card.' };
+    expect(wrongNumbers(unread, MEASURED).join()).toContain('nobody can check');
   });
 
   test('make one pick right, and it’s the one that’s marked', () => {

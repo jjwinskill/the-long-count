@@ -52,7 +52,7 @@ const PLAN: Record<string, string[]> = {
   tools: ['src/engine', 'src/counting', 'src/progress', 'src/heat'],
 };
 
-describe('folder imports', { timeout: 30_000 }, () => {
+describe('folder imports', () => {
   test('each folder can import exactly what the plan allows', async () => {
     const allowed: Record<string, string[]> = {};
     for (const from of FOLDERS) {
@@ -102,7 +102,7 @@ describe('folder imports', { timeout: 30_000 }, () => {
   });
 });
 
-describe('core code', { timeout: 30_000 }, () => {
+describe('core code', () => {
   const CORE = ['src/engine', 'src/counting', 'src/progress', 'src/heat'];
 
   /** The lines of code that lint let through, in any core folder. */
@@ -197,7 +197,7 @@ describe('core code', { timeout: 30_000 }, () => {
   });
 });
 
-describe('tests', { timeout: 30_000 }, () => {
+describe('tests', () => {
   test('a skipped test is refused', async () => {
     expect(await complaints('src/ui/a.test.ts', `test.skip('later', () => {});`)).toHaveLength(1);
     expect(await complaints('src/engine/a.test.ts', `it.todo('later');`)).toHaveLength(1);

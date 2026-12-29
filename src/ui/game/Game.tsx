@@ -17,7 +17,7 @@ import { HOTKEYS, type ControlsProps } from './controls.tsx';
 import { CountCheck } from './CountCheck.tsx';
 import { DesktopControls } from './DesktopControls.tsx';
 import { LEVERS } from '../../heat/heat.ts';
-import { Key } from './Key.tsx';
+import { Key, note } from './Key.tsx';
 import { Leaving } from './Pit.tsx';
 import { NOT_NOW_WORDS, type Ending } from './pit-words.ts';
 import { PhoneControls } from './PhoneControls.tsx';
@@ -173,7 +173,7 @@ function Around(props: AroundProps) {
   const { screen, sitting, options, view, pace, paused, onMenu, onAgain, level } = props;
   const { rules, smallestBet, money, cash, boss } = options;
   const [placement, setPlacement] = useState<Placement>(screen.placement);
-  const [note, setNote] = useState<string | null>(null);
+  const [shownNote, setNote] = useState<string | null>(null);
   const [leverNote, setLeverNote] = useState<string | null>(null);
   const group = useRef<HTMLDivElement>(null);
   useEffect(() => screen.onPlaced(setPlacement), [screen]);
@@ -215,7 +215,7 @@ function Around(props: AroundProps) {
     tellAboutLevers: phone ? setNote : setLeverNote,
     keys: !phone,
     placement,
-    note,
+    note: shownNote,
     leverNote,
     group,
   };
@@ -315,7 +315,7 @@ function useKeys(
     for (const lever of LEVERS) {
       const notNow = view.heat?.levers[lever];
       if (letter !== HOTKEYS[lever] || notNow === undefined) continue;
-      to.tellAboutLevers(notNow && NOT_NOW_WORDS[notNow]);
+      note(to.tellAboutLevers, notNow && NOT_NOW_WORDS[notNow]);
       sitting.pull(lever);
     }
     // A button that has the focus gets these itself.
@@ -337,7 +337,7 @@ function useKeys(
       case 'insurance':
         if (letter === HOTKEYS.insure) {
           const { whyNot } = view.insurance!;
-          if (whyNot) to.tell(whyNotText(whyNot));
+          if (whyNot) note(to.tell, whyNotText(whyNot));
           else sitting.insure(true);
         } else if (letter === HOTKEYS.decline) sitting.insure(false);
         break;
@@ -345,7 +345,7 @@ function useKeys(
         for (const play of PLAYS) {
           if (letter !== HOTKEYS[play]) continue;
           const refusal = view.plays![play];
-          to.tell(refusal && whyNotText(refusal));
+          note(to.tell, refusal && whyNotText(refusal));
           sitting.play(play);
         }
         break;

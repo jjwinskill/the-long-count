@@ -57,3 +57,22 @@ export async function press(page: Page, target: Locator): Promise<void> {
   if (isPhone(page)) await target.tap();
   else await target.click();
 }
+
+/** From here on, writes down everything that a note beside the table says. Gives back what it has. */
+export async function listenToNotes(page: Page): Promise<() => Promise<string[]>> {
+  const all = await page.evaluateHandle(() => {
+    const notes: string[] = [];
+    const look = () => {
+      const says = document.querySelector('.note')?.textContent;
+      if (says && says !== notes.at(-1)) notes.push(says);
+    };
+    look();
+    new MutationObserver(look).observe(document, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return notes;
+  });
+  return () => all.jsonValue();
+}

@@ -12,6 +12,8 @@ export interface Facts {
   hands: { cards: Card[]; bets: number; won: number }[];
   /** The dealer's cards that can be seen, in the order they came. */
   mine: Card[];
+  /** How many of the dealer's cards are still face down. */
+  faceDown: number;
   /** All cards on the table that can be seen, whoever has them. */
   all: Card[];
   running: number;
@@ -29,6 +31,8 @@ export interface Said {
   now: Facts;
   asked: Facts;
   level: AnyLevel;
+  /** What the card counts that this is about, when it's said to somebody who has called it wrong. */
+  about?: number;
 }
 
 /** Everything that can be said in a lesson, each with what's on the table then. */
@@ -64,7 +68,15 @@ export function everythingSaid(script: LessonScript, level?: number): Said[] {
       default: {
         const { ask } = step;
         if (ask === 'play' || ask === 'count') say(step.wrong);
-        if (ask === 'each card') Object.values(step.wrong).forEach((text) => say(text));
+        if (ask === 'each card') {
+          const { plus, zero, minus } = step.wrong;
+          for (const [text, about] of [
+            [plus, 1] as const,
+            [zero, 0] as const,
+            [minus, -1] as const,
+          ])
+            said.push({ text, step, now: asked, asked, level: student.level, about });
+        }
         if (ask === 'bet') [step.low, step.high].forEach((text) => text && say(text));
         while (student.view.keys.type !== 'next') {
           student.answer();
@@ -95,6 +107,7 @@ function factsOf(student: Student): Omit<Facts, 'had' | 'since'> {
       won: inBets(net),
     })),
     mine,
+    faceDown: shown.dealer.length - mine.length,
     all: [
       ...shown.seats.flatMap((seat) => (seat?.hands ?? []).flatMap(({ cards }) => faces(cards))),
       ...mine,

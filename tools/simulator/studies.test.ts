@@ -24,7 +24,8 @@ import {
   type TaskName,
 } from './tasks.ts';
 
-const A_MINUTE = 60_000;
+/** What's promised is for the pipeline. Another computer can have a lot more to do at the time. */
+const A_MINUTE = process.env.CI ? 60_000 : 120_000;
 const PAGE = 'docs/research/simulation-results.md';
 const run = promisify(execFile);
 
@@ -204,7 +205,7 @@ describe('the house edge', () => {
     expect(judged).toEqual(['Yes', 'Yes', 'Too close to call', 'Too close to call', 'No', 'No']);
   });
 
-  test('is close to the published one, even in a short run', { timeout: A_MINUTE }, async () => {
+  test('is close to the published one, even in a short run', async () => {
     const crew = new Crew();
     const bench = new Bench(crew, 1964, 'small');
     const off = [];

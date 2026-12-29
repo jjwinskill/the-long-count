@@ -118,6 +118,8 @@ jobs:
   prove:
     name: Prove the tests for changed core code
     needs: prove-part
+    # Without this it would be skipped when a part falls over, and a skipped check counts as passed.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

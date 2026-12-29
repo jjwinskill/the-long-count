@@ -22,7 +22,7 @@ Every claim in a lesson points to [section 10 of counting-math.md](research/coun
 
 | Call | Why |
 |---|---|
-| Levels 3, 4 and 5 are on three Saturdays in a row: March 14, 21 and 28 | The story begins in the first week of March, and every table in town shut after the 28th. So there's a week between two levels in Hot Springs, and the page after a level says "a week of play" there and not "weeks". It pays the same, and it says that a week is mostly luck too: with the same bet every time, nobody wins that much by counting |
+| Levels 3, 4 and 5 are on three Saturdays in a row: March 14, 21 and 28 | The story begins in the first week of March, and every table in town shut after the 28th. So there's a week between two levels in Hot Springs, and the page after a level says "a week of play" there and not "weeks". It pays the same. It says what the week brought in, and not that playing well brings that much: with the same bet every time, nobody wins that much in a week by counting |
 | **After level 5 the money comes from Earl's coffee can.** The last night comes first, then four days, then that page, then Reno | Nobody could play for weeks after the town had shut. Earl has put some of it by every night, and it was never in the club, so nobody there could take it |
 | The last night never says that the player won. Dub has noticed how they bet: up a little, down a little, like a clock | It comes for everybody who passes, and somebody who passes may have lost. Betting by the count is what passing takes, so that's always true |
 | They leave the player every dollar, and Earl says so. "Dub likes to say it's an honest house" | Nobody should have to wonder where their money went |

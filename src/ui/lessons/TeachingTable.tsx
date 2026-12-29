@@ -345,8 +345,8 @@ function betting({ level, teaching, view: { keys, ready }, tell, letters }: Pres
   const { bet, most } = keys.type === 'bet' ? keys : { bet: 0, most: 0 };
   return {
     sitting: teaching,
-    // Until the table is clear, no chip can be added.
-    view: { bet, most: ready ? most : 0 },
+    view: { bet, most },
+    waits: !ready,
     smallestBet: level.smallestBet,
     money: level.money,
     tell,

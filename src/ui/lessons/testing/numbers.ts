@@ -1,4 +1,5 @@
 import { betForCount } from '../../../counting/bets.ts';
+import { follow, newCount } from '../../../counting/count.ts';
 import { hiLoValue } from '../../../counting/hi-lo.ts';
 import { points, RANKS, type Card, type Rank } from '../../../engine/card.ts';
 import { total } from '../../../engine/hand.ts';
@@ -54,6 +55,13 @@ const topBet = ({ level: { betTable, smallestBet } }: Said) =>
   betTable.steps.at(-1)!.bets * smallestBet;
 const betAt = ({ level }: Said, at: number) =>
   betForCount(level.betTable, at, level.smallestBet) / dollars(1);
+
+/** Whether the game's own count goes by a card that's still face down. */
+function countsFaceDown(): boolean {
+  const count = newCount();
+  follow(count, { type: 'dealer-dealt-face-down' });
+  return count.seen.length > 0;
+}
 
 /** The ones above go first, and no number is read twice. */
 const READINGS: readonly [words: string, check: Check][] = [
@@ -116,6 +124,31 @@ const READINGS: readonly [words: string, check: Check][] = [
     ([, which, news]) => (which === 'low') === (news === 'good'),
   ],
   ['you want the kings (in|out of) there', ([, where]) => (where === 'in') === hiLoValue('K') < 0],
+  ['let (good|bad) news send it up', ([, news]) => /good/i.test(news!) === hiLoValue('5') > 0],
+  // What's said about a card that somebody has called wrong, by what it really counts.
+  [
+    'that’s a (low|middle|high) card',
+    ([, which], { about }) => about === { low: 1, middle: 0, high: -1 }[which!.toLowerCase()],
+  ],
+  [
+    'it’s gone. (good|bad) for you',
+    ([, how], { about }) => about === (/good/i.test(how!) ? 1 : -1),
+  ],
+  ['it (doesn’t count|counts)(?=\\.)', ([, how], { about }) => /n’t/i.test(how!) === (about === 0)],
+  [
+    'you wanted that one in the deck. So it’s (good|bad) news',
+    ([, how], { about }) => about === -1 && /bad/i.test(how!),
+  ],
+  // When a card counts, and when the count begins again. There's no number in these either.
+  [
+    'my face-down card (doesn’t count yet|counts)',
+    ([, how], { now }) => now.faceDown === 1 && /n’t/i.test(how!) !== countsFaceDown(),
+  ],
+  [
+    `my ${N} was face down. You (can’t|can) count it till you see it`,
+    ([, n, how], { now }) => now.mine[1]?.rank === n && /n’t/i.test(how!) !== countsFaceDown(),
+  ],
+  ['so (don’t )?start (?:over|again)', ([, not], { now }) => (now.had !== null) === Boolean(not)],
   // The count
   [`^${SIGNED}(?=\\.)`, ([, sign, n], { now }) => now.running === count(sign!, n!)],
   ['^0(?=[.,])', (_, { now }) => now.running === 0],
@@ -322,7 +355,6 @@ const READINGS: readonly [words: string, check: Check][] = [
   [`I’ve got ${N}`, ([, n], { now }) => total(now.mine) === +n!],
   [`(?:that’s|showing) an? ${N}(?: I’m showing)?`, myCard],
   [`(?:look at|count) my ${N}`, myCard],
-  [`my ${N} was face down`, ([, n], { now }) => now.mine[1]?.rank === n],
   [`one sorry ${N} of mine`, myCard],
   [
     `${N} bets riding on my one bad ${N}`,
@@ -486,10 +518,14 @@ export function inDigits(text: string): string {
   );
 }
 
+/** A rule about these can be turned around without touching a number, so they have to be read too. */
+const NEEDS_READING = /face[- ]down/gi;
+
 /** What's wrong with the numbers in one text, or with one that nobody can read. */
 export function wrongNumbers(said: Said, measured: Measured): string[] {
   const text = inDigits(said.text);
   const read = new Set<number>();
+  const spans: [from: number, to: number][] = [];
   const problems: string[] = [];
   const placesIn = (from: number, part: string) =>
     [...part.matchAll(/\d+/g)].map(({ index }) => from + index);
@@ -509,6 +545,7 @@ export function wrongNumbers(said: Said, measured: Measured): string[] {
       const places = placesIn(match.index, match[0]);
       if (places.some((place) => read.has(place))) continue;
       places.forEach((place) => read.add(place));
+      spans.push([match.index, match.index + match[0].length]);
       if (!check([...match], said, measured))
         problems.push(`"${said.text}": "${match[0]}" isn’t so.`);
     }
@@ -517,6 +554,10 @@ export function wrongNumbers(said: Said, measured: Measured): string[] {
   for (const sentence of sentencesIn(text)) {
     from = text.indexOf(sentence, from);
     readAgainst(sentence, from);
+  }
+  for (const { 0: words, index } of text.matchAll(NEEDS_READING)) {
+    if (!spans.some(([from, to]) => from <= index && index < to))
+      problems.push(`"${said.text}": nobody can check what’s said about "${words}".`);
   }
   for (const place of placesIn(0, text)) {
     if (!read.has(place))

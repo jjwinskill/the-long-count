@@ -4,7 +4,15 @@ import { HANDS, type Answer } from '../src/ui/lessons/skip-test.ts';
 import type { StepScript } from '../src/ui/lessons/script.ts';
 import type { Game } from '../src/ui/levels/playthrough.ts';
 import { Player } from '../src/ui/levels/testing/robot.ts';
-import { button, cards, hurry, isPhone, press, watchForProblems } from './at-a-table.ts';
+import {
+  button,
+  cards,
+  hurry,
+  isPhone,
+  listenToNotes,
+  press,
+  watchForProblems,
+} from './at-a-table.ts';
 import {
   give,
   LESSONS,
@@ -16,6 +24,7 @@ import {
   toAnswer,
   words,
 } from './in-a-lesson.ts';
+import { line, nextLine } from './in-a-scene.ts';
 import { screenshot } from './screenshot.ts';
 
 // What happens matters here, and not how sharp it looks.
@@ -68,16 +77,11 @@ test('a new player hears their own name, and goes from the scene to the test and
   await press(page, button(page, 'Pull up a chair'));
   await page.getByRole('textbox').fill('Quillon');
   await press(page, button(page, 'That’s me'));
-  const line = page.locator('.scene-line');
-  await expect(line).toContainText('Hot Springs, Arkansas.');
-  for (let more = 0; more < 12 && !(await line.innerText()).includes('Quillon'); more++) {
-    const before = await line.innerText();
-    await expect(async () => {
-      await page.getByRole('button', { name: /^Next/ }).click({ timeout: 1_000 });
-      await expect(line).not.toHaveText(before, { timeout: 300 });
-    }).toPass();
+  await expect(line(page)).toContainText('Hot Springs, Arkansas.');
+  for (let more = 0; more < 12 && !(await line(page).innerText()).includes('Quillon'); more++) {
+    await nextLine(page);
   }
-  await expect(line).toContainText('Quillon. That’s what you’re going with?');
+  await expect(line(page)).toContainText('Quillon. That’s what you’re going with?');
   await screenshot(page, info, 'opening-with-a-name');
   await press(page, button(page, /^Skip/));
 
@@ -382,6 +386,38 @@ test('every button says what it does, or why it can’t be pressed, and nothing 
   await expect(button(page, 'Next')).toHaveAttribute('aria-disabled', 'true');
   await expect(button(page, 'Next')).toHaveAttribute('aria-disabled', 'false');
   await expect(button(page, 'Next')).toHaveAccessibleDescription('On to what’s next.');
+});
+
+test('a chip under the mouse never says that the money is gone while the table is being cleared', async ({
+  page,
+}) => {
+  test.skip(isPhone(page), 'There’s no mouse on a phone.');
+  const script = LESSONS.get('how-much')!;
+  // At its real speed, so that there's time to see what's there before the table is clear.
+  await open(page, '?lesson=how-much&at=2', 1);
+  const notes = await listenToNotes(page);
+  const chips = moves(page).getByRole('button', { name: /^Add / });
+  for (const [at, bet] of [
+    [2, 10],
+    [3, 5],
+    [4, 20],
+  ] as const) {
+    // The mouse stays where it was, and there's a chip in that place from then on.
+    await button(page, 'Next').click();
+    await expect(words(page)).toHaveText(script.steps[at]!.say);
+    const under = chips.and(page.locator(':hover'));
+    await expect(under).toHaveCount(1);
+    await expect(under).toHaveAttribute('aria-disabled', 'false');
+    const says = (await under.getAttribute('aria-label'))!;
+    await expect(page.locator('.bar .note')).toHaveText(`${says} to your bet.`);
+    for (let dollars = 0; dollars < bet; dollars += 5) await button(page, 'Add $5').click();
+    await button(page, 'Bet').click();
+    await expect(words(page)).toHaveText((script.steps[at] as { then: string }).then);
+  }
+  // It isn't in the list even for a moment.
+  const all = await notes();
+  expect(all.length).toBeGreaterThan(5);
+  expect(all).not.toContain('That’s all you have.');
 });
 
 test('the keyboard ends up on the way on, but never on a play that could be made by mistake', async ({

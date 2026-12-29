@@ -8,6 +8,7 @@ import { StandIn } from '../src/ui/game/stand-in.ts';
 import { Lesson } from '../src/ui/lessons/lesson.ts';
 import type { LessonScript } from '../src/ui/lessons/script.ts';
 import { tableFor } from '../src/ui/lessons/table-for.ts';
+import { signed } from '../src/table/words.ts';
 import { button, cards, isPhone } from './at-a-table.ts';
 
 /** What the browser tests that go through a lesson share. */
@@ -45,15 +46,30 @@ export async function give(page: Page, name: string): Promise<void> {
 
 export const PLAY_NAMES = { hit: 'Hit', stand: 'Stand', double: 'Double', split: 'Split' } as const;
 
-/** The count that's right in a step, or the bet, from the same code as the page. */
-function rightAt(script: LessonScript, at: number): { count: number; bet: number } {
+/**
+ * What's right in a step, from the same code as the page: the count, the bet, and what has to be
+ * there to answer by. `shown` is null for a count that the player has to know.
+ */
+function rightAt(script: LessonScript, at: number) {
   const level = tableFor(script, findLevel(5));
   const stage = new StandIn('full');
   const nothing = () => {};
   const lesson = new Lesson(script, stage, { level, from: at, onMove: nothing, onDone: nothing });
   stage.skip();
-  const count = lesson.view.running ?? lesson.running;
-  return { count, bet: betForCount(level.betTable, count, level.smallestBet) };
+  const { running: shown, bets } = lesson.view;
+  const count = shown ?? lesson.running;
+  return { count, bet: betForCount(level.betTable, count, level.smallestBet), shown, bets };
+}
+
+/** The number to bet by and the bets for each count are on the page, right, exactly when they should be. */
+async function seesWhatToGoBy(page: Page, script: LessonScript, at: number): Promise<void> {
+  const { shown, bets } = rightAt(script, at);
+  const count = page.locator('.plate-running-count');
+  await expect(count).toHaveText(shown === null ? [] : [`Running count ${signed(shown)}`]);
+  const rows = page.getByRole('list', { name: 'What to bet at each count' }).getByRole('listitem');
+  await expect(rows).toHaveText((bets ?? []).map((one) => `${one.count} ${one.bet}`));
+  for (const one of [...(await count.all()), ...(await rows.all())])
+    await expect(one).toBeVisible();
 }
 
 /** Gives a count on the strip or in the box, the way it's done at the table. */
@@ -85,6 +101,7 @@ export async function through(page: Page, script: LessonScript, at: number): Pro
   const step = script.steps[at]!;
   const isLast = at === script.steps.length - 1;
   await expect(words(page)).toHaveText(step.say);
+  await seesWhatToGoBy(page, script, at);
   switch (step.ask) {
     case 'play':
       await give(

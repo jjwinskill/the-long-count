@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { DESKTOP, fit, PHONE } from '../src/table/layout.ts';
-import { button, cards, isPhone, onTheTable, press, sitDown } from './at-a-table.ts';
+import { HOLD_TO_READ } from '../src/ui/game/pit-words.ts';
+import { button, cards, isPhone, listenToNotes, onTheTable, press, sitDown } from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
 
 // These tests are about what happens and not how sharp it looks. The pipeline draws without a
@@ -723,6 +724,59 @@ test('a button explains itself when it is held or pointed at, and says why it is
   else await double.click({ force: true });
   await expect(note).toHaveText('Here you can only double on 10 or 11.');
   await expect(cards(page).last()).toContainText('16, to play');
+});
+
+test('what a button says about itself is never there any longer than it is so', async ({
+  page,
+}) => {
+  const phone = isPhone(page);
+  // At its real speed, to be there while the dealer is playing.
+  const address = '?table&others=0&pace=full&checks=never&heat=closer&cash=100&shoe=10 10 9 7';
+  await sitDown(page, address, 1);
+  const note = page.locator('.note');
+  const chip = button(page, 'Add $25');
+  const [deal, stand] = [page.locator('.key-deal'), page.locator('.key-stand')];
+  if (!phone) {
+    // The mouse stays where it is, and the keyboard does the rest.
+    await page.keyboard.press('Backspace');
+    await expect(note).toHaveText('Put a chip down first.');
+    await page.keyboard.press('1');
+    await expect(note).toHaveText('Deal the next hand.');
+    await chip.hover();
+    await expect(note).toHaveText('Add $25 to your bet.');
+    await page.keyboard.press('2');
+    await expect(note).toHaveText('That’s all you have.');
+    await page.keyboard.press('Backspace');
+    await expect(note).toHaveText('Add $25 to your bet.');
+  }
+  await press(page, chip);
+  await press(page, deal);
+  await press(page, stand);
+  // While the dealer plays, a drink has to wait. After that it doesn't.
+  if (phone) await button(page, /^Drink/).tap({ force: true });
+  else await page.keyboard.press('k');
+  const refusal = page.locator(phone ? '.note' : '.lever-note');
+  await expect(refusal).toHaveText('Only between hands.');
+  await expect(deal).toBeVisible();
+  // Nobody is holding it down any more, so what it does isn't said instead.
+  await expect(refusal).toHaveText(phone ? HOLD_TO_READ : '');
+  if (phone) return;
+
+  // Between two hands, with nothing but a mouse that's already where a chip is about to be.
+  await page.reload();
+  const { x, y, width, height } = (await chip.boundingBox())!;
+  await chip.click();
+  await deal.click();
+  const notes = await listenToNotes(page);
+  await expect(stand).toHaveAttribute('aria-disabled', 'false');
+  await stand.click();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await expect(deal).toBeVisible();
+  // Away from it and back.
+  await page.mouse.move(x + width / 2, y - 60);
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await expect(note).toHaveText('Add $25 to your bet.');
+  expect(await notes()).not.toContain('That’s all you have.');
 });
 
 test('an answer can be flicked or typed, and typing nonsense is not an answer', async ({

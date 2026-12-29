@@ -616,6 +616,11 @@ Five times faster than for a player, except where a test moves the clock itself.
 - **Broke:** two breaks, one at a time, in `src/ui/game/Key.tsx`. Took letting go of a held button for a press. Then said nothing about why a button is off.
 - **Saw:** on the phone, a third card and "26 Bust", where 16 was expected. Then no text in either window. The first break was a real mistake too: this test caught it when a later change brought it in.
 
+### `e2e/play.spec.ts` what a button says about itself is never there any longer than it is so
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/Key.tsx`. Left a note as it was when what’s true about the button had changed, as it was at first. Then did that only for a key on the keyboard that was refused.
+- **Saw:** failed on desktop each time. First “Put a chip down first.” with a chip on the table, where “Deal the next hand.” was expected. Then “Only between hands.” was still there between two hands. It passed in the phone window, where a note always went with the buttons.
+
 ### `e2e/play.spec.ts` an answer can be flicked or typed, and typing nonsense is not an answer
 
 - **Broke:** four breaks, one at a time. In `src/ui/game/NumberStrip.tsx`, ignored that the strip had moved, and had the button for one lower go up. Then in `src/ui/game/CountCheck.tsx`, took nonsense for a 0, and took Enter for an answer before anything had been typed. That last one is how it was at first, and a reviewer noticed it.
@@ -2886,8 +2891,8 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `e2e/lessons.spec.ts` every lesson can be done to its end by thumb, or with the keyboard alone
 
-- **Broke:** four breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, forgot the keys for the plays. Then left out Double on the phone. Then didn’t know the plus on the keyboard. Then made Enter do nothing with a bet.
-- **Saw:** first, failed on desktop only: the lesson about aces stayed at its first question. Then failed in the phone window only: there was no button to double with. Then on desktop, it waited for the next card. The last one wasn’t noticed at first, because the button to bet had the focus and pressed itself. The test now takes the focus away first, and it failed on desktop: “Make your bet” stayed.
+- **Broke:** six breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, forgot the keys for the plays. Then left out Double on the phone. Then didn’t know the plus on the keyboard. Then made Enter do nothing with a bet. Then turned around the count to bet by. Then left out the table of bets.
+- **Saw:** first, failed on desktop only: the lesson about aces stayed at its first question. Then failed in the phone window only: there was no button to double with. Then on desktop, it waited for the next card. The fourth one wasn’t noticed at first, because the button to bet had the focus and pressed itself. The test now takes the focus away first, and it failed on desktop: “Make your bet” stayed. The orchestrator’s check found that nothing noticed the last two. The test now looks at both in every step of every lesson, and it failed in both windows: “Running count −1”, where “+1” was expected, and then an empty list, where four bets were expected.
 
 ### `e2e/lessons.spec.ts` there’s something to answer within 10 seconds of a lesson opening
 
@@ -2903,6 +2908,11 @@ The breaks are made one at a time, each in a copy of the project.
 
 - **Broke:** six breaks, one at a time. In `src/ui/lessons/TeachingTable.tsx`, dealt slowly. Then didn’t listen to a tap on the table. Then said nothing about what a button does. Then told whoever tries the same button twice that they have, on top of what Earl says. Then in `src/ui/lessons/Teacher.tsx`, always drew Earl the same way. Then had him look away from the table.
 - **Saw:** first, failed in both windows: the table said “slow”. Then the buttons were still waiting for the cards. Then nothing, where “Take one more card.” was expected. Then failed in the phone window only: “You tried that one.” was there as well. Then the same drawing while the cards are on their way and after. Then the green shade of his cap was on the wrong side.
+
+### `e2e/lessons.spec.ts` a chip under the mouse never says that the money is gone while the table is being cleared
+
+- **Broke:** in `src/ui/game/controls.tsx`, said that the money is gone while the table is being cleared, as it was at first.
+- **Saw:** failed on desktop, the only window it’s for: “That’s all you have.” was in the list of everything the note had said, at each of the three questions.
 
 ### `e2e/lessons.spec.ts` the keyboard ends up on the way on, but never on a play that could be made by mistake
 
@@ -3012,6 +3022,16 @@ The breaks are made one at a time, each in a copy of the project.
 
 - **Broke:** three breaks, one at a time. In `pull-request.yml`, had the last job wait for something else. Then split the tests into four parts and ran three. Then let the last job be skipped when a part fails.
 - **Saw:** first, failed: the last job wasn’t waiting for the parts. Then the number of parts wasn’t taken from the list of parts any more. Then nothing made the last job run after a part that failed. On a trial branch it was skipped, and that counts as passed.
+
+### `tools/pipeline.test.ts` a job that waits for others gives its verdict when one of them fails, too
+
+- **Broke:** two breaks, one at a time. In `pull-request.yml`, let the verdict on the proof be skipped when a part falls over, as it was at first. Then did the same to the browser tests.
+- **Saw:** first, failed: “prove” in a list that should be empty. Then “e2e” in the same list. The orchestrator’s check found that nothing noticed the first one.
+
+### `tools/pipeline.test.ts` the pipeline runs every part that it splits the proof into, and then asks for the verdict
+
+- **Broke:** two breaks, one at a time. In `pull-request.yml`, left out the fourth part of the proof. Then never asked for the verdict.
+- **Saw:** first, failed: parts 1, 2, 3 and 5, where 1 to 4 was expected. Then the last job had no `--join` in it.
 
 ### `src/ui/game/dealer-words.test.ts` what the dealer says > is for the club, at every level there
 
@@ -3150,13 +3170,13 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `src/ui/lessons/lessons.test.ts` the numbers in every lesson > are what the cards on the table and the game’s own tables come to
 
-- **Broke:** six breaks, one at a time. In the lesson about the count, said that a 2 through 6 is minus 1. Then in the first lesson, said to stand with 12 or more. Then in the one about insurance, said 1 time in 2. Then in the one about bets, let them go up to $25. Then dealt a 4 where Earl says it’s a 5. Then called the biggest bet thirty.
-- **Saw:** first, failed: “A 2 through 6 is minus 1” isn’t so. Then “With 12 or more, stand” isn’t so. Then “it has to win 1 time in 2” isn’t so. Then “up to $25” isn’t so. Then “You drew a 5” isn’t so, and neither is the count after it. Then “Thirty” isn’t so.
+- **Broke:** nine breaks, one at a time. In the lesson about the count, said that a 2 through 6 is minus 1. Then in the first lesson, said to stand with 12 or more. Then in the one about insurance, said 1 time in 2. Then in the one about bets, let them go up to $25. Then dealt a 4 where Earl says it’s a 5. Then called the biggest bet thirty. Then said that the face-down card counts too. Then that it can be counted before it’s seen. Then said to start over in the middle of a deck.
+- **Saw:** first, failed: “A 2 through 6 is minus 1” isn’t so. Then “With 12 or more, stand” isn’t so. Then “it has to win 1 time in 2” isn’t so. Then “up to $25” isn’t so. Then “You drew a 5” isn’t so, and neither is the count after it. Then “Thirty” isn’t so. Then “My face-down card counts” isn’t so, which the orchestrator’s check found that nothing noticed. Then nobody could check what’s said about the card that was face down. Then “so start over” isn’t so.
 
 ### `src/ui/lessons/lessons.test.ts` the numbers in every lesson > can’t be one off anywhere, plus can’t be minus and high can’t be low, without somebody noticing
 
-- **Broke:** three breaks, one at a time. In `testing/numbers.ts`, took any number for “same 16”. Then let a number pass that nobody could read. Then didn’t mind which way is good.
-- **Saw:** first, failed: “Same 17” and “Same 15” went unnoticed. Then 33 numbers went unnoticed when they were one off. Then “The lower the count, the better for you” went unnoticed, and two more like it.
+- **Broke:** five breaks, one at a time. In `testing/numbers.ts`, took any number for “same 16”. Then let a number pass that nobody could read. Then didn’t mind which way is good. Then didn’t mind what’s said about the face-down card. Then let anything be said about it that nobody could read.
+- **Saw:** first, failed: “Same 17” and “Same 15” went unnoticed. Then 33 numbers went unnoticed when they were one off. Then “The lower the count, the better for you” went unnoticed, and two more like it. Then “My face-down card counts too” went unnoticed. Then nobody had to read what’s said about it.
 
 ### `src/ui/lessons/lessons.test.ts` the numbers in every lesson > make one pick right, and it’s the one that’s marked
 
@@ -3318,6 +3338,11 @@ The breaks are made one at a time, each in a copy of the project.
 - **Broke:** two breaks, one at a time. In `src/ui/levels/parts.ts`, left out the last night. Then in `src/ui/levels/words.ts`, paid for weeks of play after the town had shut.
 - **Saw:** first, failed in both windows: “Past two in the morning” never came. Then “Weeks of play”, where “Earl’s coffee can” was expected.
 
+### `e2e/hot-springs.spec.ts` the last line of a scene takes one press, however long the lesson after it takes to come
+
+- **Broke:** in `e2e/in-a-scene.ts`, pressed again without looking whether the last press had counted, as it was at first.
+- **Saw:** failed in both windows: it waited for a “Next” that was never coming back. This is a break in how the tests press, because that’s where the mistake was. The game was right.
+
 ### `e2e/hot-springs.spec.ts` the rule card comes on arrival, one rule at a time, with a hand to try, and only once
 
 - **Broke:** three breaks, one at a time. In `src/ui/levels/RuleCard.tsx`, forgot which rule the player had got to. Then left out why it matters. Then came back to the first hand every time.
@@ -3352,6 +3377,11 @@ The breaks are made one at a time, each in a copy of the project.
 
 - **Broke:** in `src/ui/levels/LevelTable.tsx`, said what was owed before the loan.
 - **Saw:** failed in both windows: “You owe him $0”, where $2,000 was expected.
+
+### `e2e/hot-springs.spec.ts` with reduce motion on, nothing moves in a word with Earl
+
+- **Broke:** in `src/ui/levels/BrokeScene.tsx`, forgot about the setting.
+- **Saw:** failed in both windows: “from-the-left” in a list that should be empty.
 
 ### `e2e/hot-springs.spec.ts` going broke again is over in a moment, and can be skipped
 
