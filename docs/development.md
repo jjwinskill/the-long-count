@@ -142,7 +142,9 @@ for (let hand = 0; hand < level.hands && !game.broke; hand++) game.playRound(wat
 | Bet some other way | Any `BetTable`. `FLAT`, `always(8)` and `waitFor(3, 8)` make the common ones |
 | Seat other players | `others`, from 0 to 4. The player is always in the middle |
 | Look on as a hand is played | The `watch` you hand to `playRound`. It's called just before each bet, play and insurance answer, while `game.running` is the right count and `game.thinks` is the player's |
-| Follow events, for heat | Set `game.events` to a list |
+| Follow events | Set `game.events` to a list |
+| Bet something else for one round, or sit it out | The second argument of `playRound`. 0 sits out |
+| Play visits with a pit boss | `playVisits` in `visit.ts` |
 | Ask a new question | A file in `studies/` and a line in `studies.ts`, with a seed number no other study has. `Bench` spreads the work over the processor cores |
 | Put new results on the page | Add the study's two markers to the page, then run it with `--write` |
 
@@ -153,6 +155,42 @@ for (let hand = 0; hand < level.hands && !game.broke; hand++) game.playRound(wat
 ```bash
 node tools/simulator/cli.ts all --small > tools/simulator/small-results.md
 ```
+
+## Using heat
+
+Everything in `src/heat/heat.ts` is a plain function over one plain object, `Heat`. It never hears about the count or a card. `Sitting` calls it, and so does the simulator, in the same order:
+
+```ts
+const heat = newHeat(); // or what the last table left: leaveTable(heat)
+noticeBet(heat, { bet, last }); // as the hand is dealt. 0 is a hand sat out
+noticeHand(heat, ahead); // after every hand, with what the player has won here in smallest bets
+if (heat.out) {} // thrown out, but only now that the hand is paid
+if (shufflesEarly(heat, table)) act(table, { type: 'call-shuffle' }, events);
+noticeShuffle(heat); // after a shuffle, but not after an early one
+```
+
+| To | Use |
+|---|---|
+| Know what the pit boss is doing | `stageOf(heat)`. **Never show `suspicion`** |
+| Know when it's nearly over | `isNearlyOut(heat)` before a hand, and `isLastHand(heat)` while it's played |
+| Know what still helps by then | `wouldHelp(heat, lever)` |
+| Pull a lever | `tip(heat)` and `drink(heat)`, between hands. Sitting out is a bet of 0, if `mayRest(heat)`. Walking away is `leaveTable(heat)`, and so is coming back after being thrown out |
+| Start at a stage | `heatAt('closer')` |
+| Change a number | The constants at the top of the file, then `npm run simulate heat -- --write`. `tools/simulator/visit.test.ts` holds the parts of "what counts as good" that a small run can show |
+| Try out another way of playing | `Bets` and `Levers` in `tools/simulator/visit.ts`, and a line in `PLAYERS` in `studies/heat.ts` |
+
+At the table, `Sitting` does all of it:
+
+| To | Use |
+|---|---|
+| Put a pit boss at a table | `heat`, `boss` and `chatter` in `SittingOptions`. `chatter` is chance for what the stranger says, and nothing else may use it |
+| Switch heat off and on | `setHeat`. The heat stays as it was, so switching it off is no way to cool down |
+| Show it | `view.heat`: the stage, the words beside the picture, what the stranger says, and why each lever can't be used now. Null when nobody watches |
+| Pull a lever | `pull('tip')`. It does nothing when the view says it can't |
+| Test that something doesn't go by the count | `visitWith` in `testing/same-but-for-the-count.ts`: the same bets and results with a count that climbs past +40, stays level, or falls past −40. Everything that's seen and said has to be the same |
+| Go to the next table | When `view.step` is `'over'`, a new `Sitting` with `brings: view.over.cash` and `remembered: sitting.remembered`, however it ended. `nextTable` in `playing.ts` makes its options, with everything the player has set by then. A new setting needs a line there |
+| Change what's said | `pit-words.ts`. The test beside it stops numbers, and words that give the player a gender. A browser test checks that everything fits |
+| Draw another pit boss | `PitBoss.tsx`: a pose for each stage, and the room they work in |
 
 ## Using the table on the screen
 
@@ -225,7 +263,7 @@ sitting.deal();
 | To | Use |
 |---|---|
 | Set up a table | `SittingOptions`: the rules, the smallest bet, cash, other players, what answers are judged by, aids, count checks, and the two sources of chance |
-| Know what the player can do now | `view.step`: `watch`, `bet`, `insurance`, `play`, `check` or `broke`. `view.plays` says why a play isn't allowed |
+| Know what the player can do now | `view.step`: `watch`, `bet`, `insurance`, `play`, `check`, `broke` or `over`. `view.plays` says why a play isn't allowed |
 | Show anything beside the table | Only what's in `view`. It's made from what has landed, so it can't give anything away. If you add to it, `sitting.test.ts` tries it with shoes that only differ in cards nobody has seen |
 | Make a report card | `onNote`. It hears every bet, play, insurance answer and count check with its grade, and every aid that was asked for, in the order they happened |
 | Change the aids or the checks at the table | `setAids` and `setChecks` |
@@ -257,6 +295,7 @@ Without `hands`, the page is a table to play at. The address can set it up:
 | `level` | The count checks, bet table and judging of that level instead. Nothing else about the level | `level=6` |
 | `shoe` | The first cards after the burned one, without suits. The rest follow in an order that never changes | `shoe=10 6 5 A` |
 | `seed` | Another order for the shoes, and other moments for the count checks | `seed=3` |
+| `heat` | `off`, or where the pit boss starts: `glancing`, `closer`, `at-the-table` or `on-the-phone`. On if left out, except below level 7 | `heat=closer` |
 
 With a `shoe` or a `seed` the same moves always give the same game. Cards are dealt from the first seat, on the right: with nobody else there, the player's first card, the dealer's, the player's second, and the one that's face down.
 

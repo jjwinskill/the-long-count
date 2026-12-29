@@ -175,19 +175,29 @@ It starts three quarters of the way there, so even ignoring the count works near
 
 How suspicious the casino is. It starts in level 7, and can be turned off in settings.
 
-- **It never touches the grades.**
-- **What raises it:** jumping more than one step in bet size, winning for a long time at one table, and always leaving right after a shuffle.
-- **How it shows:** the pit boss glances over, walks closer, stands at the table, then picks up the phone. There's no number or meter.
-- **What it does:** from the third stage the dealer shuffles early. After the fourth, the player is thrown out for the session and keeps their cash.
+- **It never touches the grades**, and it knows nothing about the count. It sees what anybody in the room could: the bets, the chips, the hands sat out, the shuffles.
+- **How it shows:** the pit boss glances over, walks closer, stands at the table, then picks up the phone. They're in a picture of their own beside the table, with a line of words that says the same. There's no number or meter.
+- **What it does:** from the third stage the dealer shuffles early, after half as many cards as usual. On the phone the pit boss needs three hands to say it all, or two the second time. After that the player is thrown out for the session and keeps their cash. When they come back, they're remembered.
+- **They take one step in a hand at the most**, so every stage can be seen, and there's always a moment to do something.
+
+| What raises it | How much |
+|---|---|
+| A bet that jumps: more than twice the last one. The steps of the bet table are doublings, so this is more than one step at once | The more the further it jumps, and the more often. It's compared with the last real bet, so a hand sat out in between hides nothing |
+| Winning for a long time at one table: 15 bets ahead, after 15 hands | It brings the pit boss closer, and never further than that |
+| Always leaving in a hurry: right after a shuffle, or before ten hands | From the second time in a row, at the next table |
+
+**Doubling the bet and no more is always safe**, and still a right bet. A quiet hand cools things a little.
 
 | Lever | What it does | What it costs |
 |---|---|---|
-| Walk away | Ends the session safely | A hot deck |
-| Sit out a hand | Cools things a little | The count still moves, and has to be kept |
-| Tip the dealer | Cools things a little | Chips, and less effect each time |
-| Order a drink | Makes the player look like a tourist | Chatter over the next few hands |
+| Walk away | Ends the session safely. The next table knows half of it | A hot deck |
+| Sit out a hand | Cools things a little, and holds up a phone call. After two, the dealer wants to see three bets for each | The count still moves, and has to be kept |
+| Tip the dealer | Cools things at once | One smallest bet, and less effect each time |
+| Order a drink | Makes the player look like a tourist: a little at once, and a little for each of the next four hands | A stranger talks through those hands, mostly about numbers |
 
-Heat stays only if it's fun. Ejections in the Story happen whether it's on or off.
+Each of them gets the pit boss off the phone the first time, and every one but walking away wears off with use. The last warning names those that still help. The numbers behind this were settled by playing visits out, in [simulation-results.md](research/simulation-results.md#heat).
+
+Heat stays only if it's fun. What to try and what to watch for is in [heat-notes.md](heat-notes.md). Ejections in the Story happen whether it's on or off.
 
 ## Story
 

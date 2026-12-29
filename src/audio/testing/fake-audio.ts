@@ -14,6 +14,8 @@ export interface Played {
   volume: () => number;
   /** The loudest its own volume has been. */
   loudest: () => number;
+  /** Which side it's on, from −1 for all the way left to 1 for all the way right. */
+  side: () => number;
   end: () => void;
 }
 
@@ -206,6 +208,13 @@ export class FakeAudio {
         return volume;
       },
       loudest: () => (source.to as { gain: FakeParam }).gain.loudest,
+      side: () => {
+        type Node = { pan?: FakeParam; to?: unknown };
+        for (let node = source.to as Node | null; node; node = node.to as Node | null) {
+          if (node.pan) return node.pan.value;
+        }
+        return 0;
+      },
       end: () => source.onended?.(),
     };
     return source;

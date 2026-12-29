@@ -4,6 +4,7 @@ import { gradeAll, gradesOf, type Grades } from './grades.ts';
 import { findLevel, LEVELS } from './levels.ts';
 import { barePass, cashAfterMontage, topGrades } from './montage.ts';
 import { taughtBy, type Skill } from './player.ts';
+import { playVisits } from './visit.ts';
 import { seededRandom, type RandomSource } from '../../src/engine/shuffle.ts';
 import type { Cents } from '../../src/engine/money.ts';
 
@@ -11,7 +12,7 @@ import type { Cents } from '../../src/engine/money.ts';
  * The pieces of work that get spread over the processor cores. Each gives the same answer whenever
  * and wherever it's run, because everything it depends on is in its options.
  */
-export const TASKS = { playRounds, playTries, playGraded, playClimbs };
+export const TASKS = { playRounds, playTries, playGraded, playClimbs, playVisits };
 
 export type TaskName = keyof typeof TASKS;
 export type Options<Name extends TaskName> = Parameters<(typeof TASKS)[Name]>[0];

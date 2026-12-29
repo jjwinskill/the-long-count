@@ -63,7 +63,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | `src/story/` | Scenes, script, art kit | `progress` |
 | `src/audio/` | Playback | nothing |
 | `src/ui/` | React screens, both control layouts, and what joins the levels, the story and the sound | all of the above |
-| `tools/` | Simulator, test proof check | `engine`, `counting`, `progress` |
+| `tools/` | Simulator, test proof check | `engine`, `counting`, `progress`, `heat` |
 
 The first four folders are the **core**: no browser code, and covered by automated breaks.
 

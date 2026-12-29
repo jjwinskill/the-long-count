@@ -2,6 +2,7 @@ import { Bench, type Size, type Study, type Workers } from './study.ts';
 import { againstFlat, betTables, betTablesElsewhere } from './studies/bet-tables.ts';
 import { climb, levels, montages } from './studies/climb.ts';
 import { counts } from './studies/counts.ts';
+import { heat, heatElsewhere } from './studies/heat.ts';
 import { houseEdge, houseEdgeOfTheRest } from './studies/house-edge.ts';
 import { lastNight, openingMontage } from './studies/last-night.ts';
 import { missingSkills } from './studies/missing-skills.ts';
@@ -25,6 +26,8 @@ export const STUDIES: readonly Study[] = [
   lastNight,
   missingSkills,
   trueCounts,
+  heat,
+  heatElsewhere,
 ];
 
 export function runStudy(study: Study, crew: Workers, size: Size): Promise<string> {

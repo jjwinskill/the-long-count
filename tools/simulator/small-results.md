@@ -297,3 +297,115 @@
 | Misses 1 card in 100 | 8 | 3.8 | 0 in 50 | 76.3% | 2.0 ± 4.0% | 2.0 ± 4.0% |
 | Misses 1 card in 100 | 9 | 2.2 | 6.0 ± 6.7% | 84.3% | 0 in 50 | 0 in 50 |
 
+## heat
+
+| Player | Level | Glance | Closer | At the table | On the phone | Thrown out | After which hand: middle, soonest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| One step at a time | 7 | 20.0 ± 12.6% | 15.0 ± 11.3% | 0 in 40 | 0 in 40 | 0 in 40 |  |
+| One step at a time | 8 | 25.0 ± 13.7% | 20.0 ± 12.6% | 0 in 40 | 0 in 40 | 0 in 40 |  |
+| One step at a time | 9 | 17.5 ± 12.0% | 10.0 ± 9.5% | 0 in 40 | 0 in 40 | 0 in 40 |  |
+| By the bet table, to the letter | 7 | 97.5 ± 4.9% | 60.0 ± 15.5% | 20.0 ± 12.6% | 5.0 ± 6.9% | 5.0 ± 6.9% | 51, 51 |
+| By the bet table, to the letter | 8 | 97.5 ± 4.9% | 52.5 ± 15.8% | 10.0 ± 9.5% | 2.5 ± 4.9% | 2.5 ± 4.9% | 59, 59 |
+| By the bet table, to the letter | 9 | 40 in 40 | 20.0 ± 12.6% | 2.5 ± 4.9% | 0 in 40 | 0 in 40 |  |
+| To the letter, with levers | 7 | 97.5 ± 4.9% | 60.0 ± 15.5% | 7.5 ± 8.3% | 0 in 40 | 0 in 40 |  |
+| To the letter, with levers | 8 | 97.5 ± 4.9% | 52.5 ± 15.8% | 7.5 ± 8.3% | 0 in 40 | 0 in 40 |  |
+| To the letter, with levers | 9 | 40 in 40 | 20.0 ± 12.6% | 0 in 40 | 0 in 40 | 0 in 40 |  |
+| To the letter, walks when the phone is picked up | 7 | 97.5 ± 4.9% | 60.0 ± 15.5% | 20.0 ± 12.6% | 5.0 ± 6.9% | 0 in 40 |  |
+| To the letter, walks when the phone is picked up | 8 | 97.5 ± 4.9% | 52.5 ± 15.8% | 10.0 ± 9.5% | 2.5 ± 4.9% | 0 in 40 |  |
+| To the letter, walks when the phone is picked up | 9 | 40 in 40 | 20.0 ± 12.6% | 2.5 ± 4.9% | 0 in 40 | 0 in 40 |  |
+| From smallest to eight times, over and over | 7 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 12, 12 |
+| From smallest to eight times, over and over | 8 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 12, 12 |
+| From smallest to eight times, over and over | 9 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 12, 12 |
+| Over and over, with every lever but walking | 7 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 27, 27 |
+| Over and over, with every lever but walking | 8 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 27, 27 |
+| Over and over, with every lever but walking | 9 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 27, 27 |
+| Eight times at good counts, and no bet at bad ones as often as the dealer lets them | 7 | 40 in 40 | 72.5 ± 14.1% | 32.5 ± 14.8% | 17.5 ± 12.0% | 15.0 ± 11.3% | 53, 44 |
+| Eight times at good counts, and no bet at bad ones as often as the dealer lets them | 8 | 40 in 40 | 75.0 ± 13.7% | 35.0 ± 15.1% | 10.0 ± 9.5% | 10.0 ± 9.5% | 45, 41 |
+| Eight times at good counts, and no bet at bad ones as often as the dealer lets them | 9 | 40 in 40 | 52.5 ± 15.8% | 15.0 ± 11.3% | 0 in 40 | 0 in 40 |  |
+| Only at good counts, with levers | 7 | 40 in 40 | 72.5 ± 14.1% | 32.5 ± 14.8% | 2.5 ± 4.9% | 0 in 40 |  |
+| Only at good counts, with levers | 8 | 40 in 40 | 75.0 ± 13.7% | 35.0 ± 15.1% | 5.0 ± 6.9% | 0 in 40 |  |
+| Only at good counts, with levers | 9 | 40 in 40 | 52.5 ± 15.8% | 15.0 ± 11.3% | 0 in 40 | 0 in 40 |  |
+| To the letter, and leaves every table when the count is below 0 | 7 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 18, 12 |
+| To the letter, and leaves every table when the count is below 0 | 8 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 40 in 40 | 18, 12 |
+| To the letter, and leaves every table when the count is below 0 | 9 | 40 in 40 | 95.0 ± 6.9% | 90.0 ± 9.5% | 90.0 ± 9.5% | 87.5 ± 10.5% | 28, 13 |
+| To the letter, and sits out every bad hand the dealer lets them | 7 | 97.5 ± 4.9% | 50.0 ± 15.8% | 12.5 ± 10.5% | 0 in 40 | 0 in 40 |  |
+| To the letter, and sits out every bad hand the dealer lets them | 8 | 97.5 ± 4.9% | 45.0 ± 15.7% | 10.0 ± 9.5% | 2.5 ± 4.9% | 2.5 ± 4.9% | 53, 53 |
+| To the letter, and sits out every bad hand the dealer lets them | 9 | 97.5 ± 4.9% | 10.0 ± 9.5% | 0 in 40 | 0 in 40 | 0 in 40 |  |
+| 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | 7 | 40 in 40 | 95.0 ± 6.9% | 80.0 ± 12.6% | 50.0 ± 15.8% | 47.5 ± 15.8% | 42, 25 |
+| 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | 8 | 40 in 40 | 97.5 ± 4.9% | 77.5 ± 13.2% | 42.5 ± 15.6% | 42.5 ± 15.6% | 44, 23 |
+| 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | 9 | 40 in 40 | 82.5 ± 12.0% | 52.5 ± 15.8% | 10.0 ± 9.5% | 10.0 ± 9.5% | 55, 42 |
+| Always the smallest | 7 | 5.0 ± 6.9% | 0 in 40 | 0 in 40 | 0 in 40 | 0 in 40 |  |
+| Always the smallest | 8 | 10.0 ± 9.5% | 0 in 40 | 0 in 40 | 0 in 40 | 0 in 40 |  |
+| Always the smallest | 9 | 0 in 40 | 0 in 40 | 0 in 40 | 0 in 40 | 0 in 40 |  |
+
+| Player | Level | Wins per 100 hands, tips paid | Jumps in a visit | Hands sat out | Drinks | Tips | Tables left | Early shuffles |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| One step at a time | 7 | -5.23 ± 10.35 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| One step at a time | 8 | -3.88 ± 10.70 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| One step at a time | 9 | -6.71 ± 11.43 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| By the bet table, to the letter | 7 | -2.30 ± 14.69 | 5.23 | 0.00 | 0.00 | 0.00 | 0.00 | 0.48 |
+| By the bet table, to the letter | 8 | -0.21 ± 14.69 | 4.48 | 0.00 | 0.00 | 0.00 | 0.00 | 0.20 |
+| By the bet table, to the letter | 9 | -6.38 ± 13.12 | 2.75 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| To the letter, with levers | 7 | -2.46 ± 13.70 | 5.10 | 2.18 | 0.08 | 0.00 | 0.00 | 0.08 |
+| To the letter, with levers | 8 | -2.19 ± 14.26 | 4.60 | 2.00 | 0.05 | 0.00 | 0.00 | 0.05 |
+| To the letter, with levers | 9 | -9.23 ± 11.85 | 2.63 | 0.85 | 0.00 | 0.00 | 0.00 | 0.00 |
+| To the letter, walks when the phone is picked up | 7 | -2.14 ± 14.73 | 5.23 | 0.00 | 0.00 | 0.00 | 0.00 | 0.43 |
+| To the letter, walks when the phone is picked up | 8 | -0.25 ± 14.69 | 4.48 | 0.00 | 0.00 | 0.00 | 0.00 | 0.18 |
+| To the letter, walks when the phone is picked up | 9 | -6.38 ± 13.12 | 2.75 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| From smallest to eight times, over and over | 7 | -5.63 ± 68.07 | 6.00 | 0.00 | 0.00 | 0.00 | 0.00 | 1.70 |
+| From smallest to eight times, over and over | 8 | -7.71 ± 68.56 | 6.00 | 0.00 | 0.00 | 0.00 | 0.00 | 1.65 |
+| From smallest to eight times, over and over | 9 | -11.25 ± 50.54 | 6.00 | 0.00 | 0.00 | 0.00 | 0.00 | 1.00 |
+| Over and over, with every lever but walking | 7 | -5.51 ± 31.27 | 10.00 | 7.00 | 7.00 | 6.00 | 0.00 | 2.78 |
+| Over and over, with every lever but walking | 8 | -6.48 ± 33.85 | 10.00 | 7.00 | 7.00 | 6.00 | 0.00 | 2.75 |
+| Over and over, with every lever but walking | 9 | -10.23 ± 37.64 | 10.00 | 7.00 | 7.00 | 6.00 | 0.00 | 1.98 |
+| Eight times at good counts, and no bet at bad ones as often as the dealer lets them | 7 | 1.06 ± 23.26 | 5.68 | 15.73 | 0.00 | 0.00 | 0.00 | 0.60 |
+| Eight times at good counts, and no bet at bad ones as often as the dealer lets them | 8 | -2.83 ± 18.06 | 5.68 | 15.65 | 0.00 | 0.00 | 0.00 | 0.80 |
+| Eight times at good counts, and no bet at bad ones as often as the dealer lets them | 9 | -2.10 ± 13.42 | 4.00 | 15.63 | 0.00 | 0.00 | 0.00 | 0.15 |
+| Only at good counts, with levers | 7 | -1.88 ± 21.66 | 5.78 | 15.98 | 0.60 | 0.00 | 0.00 | 0.63 |
+| Only at good counts, with levers | 8 | -2.90 ± 17.90 | 5.88 | 15.93 | 0.63 | 0.00 | 0.00 | 0.63 |
+| Only at good counts, with levers | 9 | -1.40 ± 13.65 | 4.00 | 15.58 | 0.15 | 0.00 | 0.00 | 0.08 |
+| To the letter, and leaves every table when the count is below 0 | 7 | 0.36 ± 26.62 | 2.20 | 0.00 | 0.00 | 0.00 | 6.60 | 0.38 |
+| To the letter, and leaves every table when the count is below 0 | 8 | 8.07 ± 22.24 | 1.90 | 0.00 | 0.00 | 0.00 | 6.68 | 0.40 |
+| To the letter, and leaves every table when the count is below 0 | 9 | 0.39 ± 19.53 | 1.55 | 0.00 | 0.00 | 0.00 | 8.30 | 0.25 |
+| To the letter, and sits out every bad hand the dealer lets them | 7 | -1.38 ± 13.54 | 4.48 | 15.98 | 0.00 | 0.00 | 0.00 | 0.23 |
+| To the letter, and sits out every bad hand the dealer lets them | 8 | -0.48 ± 12.48 | 4.05 | 15.88 | 0.00 | 0.00 | 0.00 | 0.20 |
+| To the letter, and sits out every bad hand the dealer lets them | 9 | -2.15 ± 9.64 | 2.43 | 15.55 | 0.00 | 0.00 | 0.00 | 0.00 |
+| 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | 7 | -7.62 ± 15.96 | 9.33 | 0.00 | 0.00 | 0.00 | 0.00 | 2.13 |
+| 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | 8 | -6.35 ± 18.12 | 9.38 | 0.00 | 0.00 | 0.00 | 0.00 | 2.00 |
+| 1, 3, 7 and 15 instead of 1, 2, 4 and 8 | 9 | -11.37 ± 18.64 | 7.63 | 0.00 | 0.00 | 0.00 | 0.00 | 0.98 |
+| Always the smallest | 7 | -0.17 ± 4.47 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Always the smallest | 8 | 1.27 ± 4.79 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Always the smallest | 9 | -2.29 ± 4.21 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| To the letter, with nobody watching | 7 | -2.60 ± 14.39 | 5.20 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| To the letter, with nobody watching | 8 | 0.88 ± 15.11 | 4.43 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| To the letter, with nobody watching | 9 | -6.38 ± 13.12 | 2.75 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+## heat-elsewhere
+
+| Table | Player | Glance | Closer | At the table | On the phone | Thrown out | After which hand: middle, soonest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| One deck, two others | One step at a time | 30.0 ± 20.5% | 20.0 ± 17.9% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| One deck, two others | By the bet table, to the letter | 20 in 20 | 95.0 ± 9.7% | 75.0 ± 19.4% | 40.0 ± 21.9% | 35.0 ± 21.3% | 54, 43 |
+| One deck, two others | To the letter, with levers | 20 in 20 | 95.0 ± 9.7% | 35.0 ± 21.3% | 0 in 20 | 0 in 20 |  |
+| Two decks, alone | One step at a time | 50.0 ± 22.4% | 50.0 ± 22.4% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| Two decks, alone | By the bet table, to the letter | 85.0 ± 16.0% | 55.0 ± 22.2% | 5.0 ± 9.7% | 0 in 20 | 0 in 20 |  |
+| Two decks, alone | To the letter, with levers | 85.0 ± 16.0% | 55.0 ± 22.2% | 5.0 ± 9.7% | 0 in 20 | 0 in 20 |  |
+| Two decks, two others | One step at a time | 25.0 ± 19.4% | 25.0 ± 19.4% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| Two decks, two others | By the bet table, to the letter | 95.0 ± 9.7% | 45.0 ± 22.2% | 10.0 ± 13.4% | 0 in 20 | 0 in 20 |  |
+| Two decks, two others | To the letter, with levers | 95.0 ± 9.7% | 45.0 ± 22.2% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| Two decks, two others, twice as long | One step at a time | 40.0 ± 21.9% | 35.0 ± 21.3% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| Two decks, two others, twice as long | By the bet table, to the letter | 20 in 20 | 70.0 ± 20.5% | 35.0 ± 21.3% | 5.0 ± 9.7% | 5.0 ± 9.7% | 77, 77 |
+| Two decks, two others, twice as long | To the letter, with levers | 20 in 20 | 70.0 ± 20.5% | 25.0 ± 19.4% | 0 in 20 | 0 in 20 |  |
+| Four decks, alone | One step at a time | 45.0 ± 22.2% | 25.0 ± 19.4% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| Four decks, alone | By the bet table, to the letter | 65.0 ± 21.3% | 30.0 ± 20.5% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| Four decks, alone | To the letter, with levers | 65.0 ± 21.3% | 30.0 ± 20.5% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| Six decks, two others | One step at a time | 10.0 ± 13.4% | 5.0 ± 9.7% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| Six decks, two others | By the bet table, to the letter | 70.0 ± 20.5% | 5.0 ± 9.7% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| Six decks, two others | To the letter, with levers | 70.0 ± 20.5% | 5.0 ± 9.7% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| The last night by the bet table, 160 hands | One step at a time | 60.0 ± 21.9% | 55.0 ± 22.2% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| The last night by the bet table, 160 hands | By the bet table, to the letter | 20 in 20 | 65.0 ± 21.3% | 20.0 ± 17.9% | 5.0 ± 9.7% | 5.0 ± 9.7% | 103, 103 |
+| The last night by the bet table, 160 hands | To the letter, with levers | 20 in 20 | 65.0 ± 21.3% | 5.0 ± 9.7% | 0 in 20 | 0 in 20 |  |
+| The last night with 16 at +5, 90 hands | One step at a time | 60.0 ± 21.9% | 55.0 ± 22.2% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| The last night with 16 at +5, 90 hands | By the bet table, to the letter | 90.0 ± 13.4% | 60.0 ± 21.9% | 10.0 ± 13.4% | 0 in 20 | 0 in 20 |  |
+| The last night with 16 at +5, 90 hands | To the letter, with levers | 90.0 ± 13.4% | 60.0 ± 21.9% | 15.0 ± 16.0% | 0 in 20 | 0 in 20 |  |
+

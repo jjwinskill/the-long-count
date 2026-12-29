@@ -15,6 +15,9 @@ import {
   ValuesPlate,
   type ControlsProps,
 } from './controls.tsx';
+import { LEVERS } from '../../heat/heat.ts';
+import { areUrgent, LeverKeys } from './levers.tsx';
+import { Pit } from './Pit.tsx';
 import { Spot } from './Spot.tsx';
 
 /**
@@ -24,11 +27,13 @@ import { Spot } from './Spot.tsx';
 export function DesktopControls({
   placement,
   note,
+  leverNote,
   group,
   ...props
 }: ControlsProps & {
   placement: Placement;
   note: string | null;
+  leverNote: string | null;
   group: React.Ref<HTMLDivElement>;
 }) {
   const { view, tapping } = props;
@@ -37,6 +42,8 @@ export function DesktopControls({
   const [aids] = keptFree.aids as [Area];
   const [advice] = keptFree.advice as [Area];
   const [cash] = keptFree.cash as [Area];
+  const [levers] = keptFree.levers as [Area];
+  const [pit] = keptFree.notes as [Area];
   return (
     <>
       <Spot placement={placement} area={plays} look="bar">
@@ -73,6 +80,21 @@ export function DesktopControls({
       <Spot placement={placement} area={cash} look="money">
         <Cash {...props} />
       </Spot>
+      {view.heat && (
+        <>
+          <Spot placement={placement} area={pit} look="pit">
+            <Pit heat={view.heat} boss={props.boss} player="left" />
+          </Spot>
+          <Spot
+            placement={placement}
+            area={levers}
+            look={`row levers ${areUrgent(view) ? 'urgent' : ''}`}
+          >
+            <p className="lever-note">{leverNote}</p>
+            <LeverKeys {...props} only={LEVERS} />
+          </Spot>
+        </>
+      )}
     </>
   );
 }

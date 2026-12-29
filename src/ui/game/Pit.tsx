@@ -1,0 +1,54 @@
+import { WayOn } from './CountCheck.tsx';
+import { endingText, type Boss, type Ending } from './pit-words.ts';
+import { PitBoss } from './PitBoss.tsx';
+import type { View } from './sitting.ts';
+
+/** What there is to see and hear from the pit, beside the table. */
+export function Pit({
+  heat,
+  boss,
+  player,
+}: {
+  heat: NonNullable<View['heat']>;
+  boss: Boss;
+  /** Which side of it the player is on. */
+  player: 'left' | 'right';
+}) {
+  const { stage, nearlyOut, words, chatter } = heat;
+  let beside: 'stranger' | 'heavy' | null = null;
+  if (chatter) beside = 'stranger';
+  else if (nearlyOut) beside = 'heavy';
+  return (
+    <>
+      <PitBoss boss={boss} stage={stage} player={player} beside={beside} />
+      <p className={`pit-words ${chatter ? 'pit-chatter' : ''}`}>
+        {chatter ? `“${chatter}”` : words}
+      </p>
+    </>
+  );
+}
+
+/** The end of a sitting, and the way to the next table. */
+export function Leaving({ boss, over, onNext }: { boss: Boss; over: Ending; onNext: () => void }) {
+  const [what, ...rest] = endingText(boss, over);
+  const thrownOut = over.how === 'thrown out';
+  return (
+    <section className={`leaving ${thrownOut ? 'thrown-out' : ''}`} aria-labelledby="leaving-title">
+      {thrownOut && (
+        <div className="leaving-picture">
+          <PitBoss boss={boss} stage="at the table" player="right" beside="heavy" />
+        </div>
+      )}
+      <div className="leaving-words">
+        <h2 id="leaving-title">{thrownOut ? 'You’re out' : 'You walk away'}</h2>
+        <p>{what}</p>
+        {rest.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+        <WayOn focus onClick={onNext}>
+          {thrownOut ? 'Come back another night' : 'Another table'}
+        </WayOn>
+      </div>
+    </section>
+  );
+}

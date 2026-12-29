@@ -14,10 +14,13 @@ import { Table } from '../Table.tsx';
 import { HOTKEYS, type ControlsProps } from './controls.tsx';
 import { CountCheck } from './CountCheck.tsx';
 import { DesktopControls } from './DesktopControls.tsx';
+import { LEVERS } from '../../heat/heat.ts';
 import { Key } from './Key.tsx';
+import { Leaving } from './Pit.tsx';
+import { NOT_NOW_WORDS } from './pit-words.ts';
 import { PhoneControls } from './PhoneControls.tsx';
-import { CHECK_CHOICES, type Game as Setup } from './playing.ts';
-import { Settings, type Chosen } from './Settings.tsx';
+import { CHECK_CHOICES, nextTable, type Chosen, type Game as Setup } from './playing.ts';
+import { Settings } from './Settings.tsx';
 import { PLAYS, Sitting, type View } from './sitting.ts';
 import { Spot } from './Spot.tsx';
 import { watchTaps } from './taps.ts';
@@ -28,11 +31,15 @@ import './Game.css';
 
 /** A table with everything a player needs around it. */
 export function Game({ game }: { game: Setup }) {
-  const { options, reduceMotion } = game;
+  const { reduceMotion } = game;
+  // Another table is the same one again, with what the player brings from the last.
+  const [table, setTable] = useState({ number: 0, options: game.options });
+  const { options } = table;
   const [chosen, setChosen] = useState<Chosen>({
     pace: game.pace,
     aids: options.aids,
     checks: game.checks,
+    heat: options.heat,
   });
   const [open, setOpen] = useState<{ screen: TableScreen; sitting: Sitting } | null>(null);
   const [menu, setMenu] = useState(false);
@@ -45,13 +52,21 @@ export function Game({ game }: { game: Setup }) {
   const change = (next: Chosen) => {
     if (next.aids !== chosen.aids) open?.sitting.setAids(next.aids);
     if (next.checks !== chosen.checks) open?.sitting.setChecks(CHECK_CHOICES[next.checks]);
+    if (next.heat !== chosen.heat) open?.sitting.setHeat(next.heat);
     setChosen(next);
+  };
+
+  const sitDownAgain = ({ view, remembered }: Sitting) => {
+    setOpen(null);
+    const brings = { cash: view.over!.cash, remembered };
+    setTable({ number: table.number + 1, options: nextTable(game, chosen, brings) });
   };
 
   return (
     <>
       <div className={`game ${reduceMotion ? 'game-still' : ''}`} inert={upright}>
         <Table
+          key={table.number}
           rules={options.rules}
           pace={chosen.pace}
           reduceMotion={reduceMotion}
@@ -68,6 +83,7 @@ export function Game({ game }: { game: Setup }) {
               chosen={chosen}
               paused={paused}
               onMenu={() => setMenu(true)}
+              onAgain={() => sitDownAgain(open.sitting)}
             />
           )}
         </Table>
@@ -90,28 +106,33 @@ interface AroundProps {
   chosen: Chosen;
   paused: boolean;
   onMenu: () => void;
+  /** The player has left this table, and wants another. */
+  onAgain: () => void;
 }
 
 /** Everything around the table, in the layout that fits the window. */
-function Around({ screen, sitting, game, view, chosen, paused, onMenu }: AroundProps) {
-  const { rules, smallestBet, cash } = game.options;
+function Around({ screen, sitting, game, view, chosen, paused, onMenu, onAgain }: AroundProps) {
+  const { rules, smallestBet, cash, boss } = game.options;
   const [placement, setPlacement] = useState<Placement>(screen.placement);
   const [note, setNote] = useState<string | null>(null);
+  const [leverNote, setLeverNote] = useState<string | null>(null);
   const group = useRef<HTMLDivElement>(null);
   useEffect(() => screen.onPlaced(setPlacement), [screen]);
+  const { layout, scale } = placement;
+  const phone = layout.name === 'phone';
   useKeys(sitting, view, chosen.pace, paused, {
     next: () => screen.tap(),
     menu: onMenu,
     tell: setNote,
+    tellAboutLevers: phone ? setNote : setLeverNote,
   });
   useFocus(group, view, paused);
 
-  const { layout, scale } = placement;
-  const phone = layout.name === 'phone';
   const [menu] = layout.keptFree.menu;
   const props: ControlsProps & {
     placement: Placement;
     note: string | null;
+    leverNote: string | null;
     group: RefObject<HTMLDivElement | null>;
   } = {
     sitting,
@@ -119,18 +140,23 @@ function Around({ screen, sitting, game, view, chosen, paused, onMenu }: AroundP
     aids: chosen.aids,
     smallestBet,
     stake: cash,
+    boss,
     tapping: chosen.pace === 'tap',
     onNext: () => screen.tap(),
     tell: setNote,
+    tellAboutLevers: phone ? setNote : setLeverNote,
     keys: !phone,
     placement,
     note,
+    leverNote,
     group,
   };
 
   return (
     <div className={`around around-${layout.name}`} style={{ fontSize: 16 * scale }}>
-      {view.check ? (
+      {view.over ? (
+        <Leaving boss={boss} over={view.over} onNext={onAgain} />
+      ) : view.check ? (
         <CountCheck
           sitting={sitting}
           check={view.check}
@@ -173,7 +199,12 @@ function useKeys(
   view: View,
   pace: Pace,
   paused: boolean,
-  to: { next: () => void; menu: () => void; tell: (text: string | null) => void },
+  to: {
+    next: () => void;
+    menu: () => void;
+    tell: (text: string | null) => void;
+    tellAboutLevers: (text: string | null) => void;
+  },
 ) {
   const press = useEffectEvent((event: KeyboardEvent) => {
     const { key, target } = event;
@@ -200,6 +231,12 @@ function useKeys(
     if (view.step === 'check') return;
     for (const aid of view.canAskFor) {
       if (letter === HOTKEYS[aid]) sitting.askFor(aid);
+    }
+    for (const lever of LEVERS) {
+      const notNow = view.heat?.levers[lever];
+      if (letter !== HOTKEYS[lever] || notNow === undefined) continue;
+      to.tellAboutLevers(notNow && NOT_NOW_WORDS[notNow]);
+      sitting.pull(lever);
     }
     // A button that has the focus gets these itself.
     const pressed = enter && !on?.closest('button');

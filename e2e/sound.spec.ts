@@ -167,6 +167,33 @@ test('a card slides and then snaps, chips land, and the dealer sweeps up', async
   }
 });
 
+test('a tip is a chip like any other, and the next table brings its sound along', async ({
+  page,
+}) => {
+  await open(page, A_HAND);
+  await wakeUp(page);
+  const before = (await atTheTable(page)).length;
+  const since = async () => (await atTheTable(page)).slice(before);
+  await press(page, button(page, /^Tip \$25/));
+  await expect.poll(since).toEqual(['chip-lands']);
+
+  await press(page, button(page, /^Walk away/));
+  // A tap right away doesn't count there, so that nobody leaves by accident.
+  await page.waitForTimeout(500);
+  await press(page, button(page, 'Another table'));
+  await press(page, button(page, /^Add \$25/));
+  // The dealer puts one card aside as they sit down, and then there's their chip.
+  const arrived = ['chip-lands', 'card-lands', 'chip-lands'];
+  await expect.poll(since).toEqual(arrived);
+  await press(page, button(page, 'Deal'));
+  const card = ['card-slides', 'card-lands'];
+  // Once each, so the table that was left behind has gone quiet.
+  await expect.poll(since).toEqual([...arrived, ...card, ...card, ...card, ...card]);
+  // It's the same room, so that has just gone on.
+  expect((await heard(page)).filter((file) => file.startsWith('room'))).toEqual(['room-club']);
+  expect(await audio(page)).toBe('running');
+});
+
 test('mute is one tap away, takes effect at once, and is remembered', async ({ page }, info) => {
   await open(page, A_HAND);
   await wakeUp(page);

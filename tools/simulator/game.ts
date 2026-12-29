@@ -124,12 +124,20 @@ export class SimulatedGame {
     this.#counted = 1;
   }
 
-  /** Plays one round and returns the player's bet, before any double or split. */
-  playRound(watch?: Watch): Cents {
-    const { table, seat, skill } = this;
+  /** What the player's bet table says to bet on the next round, going by the count they have. */
+  get wantsToBet(): Cents {
+    return chooseBet(this.skill, this.table, this.seat, this.thinks);
+  }
+
+  /**
+   * Plays one round and returns the player's bet, before any double or split. Give it another bet
+   * for a player who has something else in mind. 0 sits the round out, if somebody else plays.
+   */
+  playRound(watch?: Watch, instead?: Cents): Cents {
+    const { table } = this;
     if (table.waitingFor === 'shuffle' || this.#deck) this.getReady();
-    const bet = chooseBet(skill, table, seat, this.thinks);
-    watch?.bet?.(this, bet);
+    const bet = instead ?? this.wantsToBet;
+    if (bet > 0) watch?.bet?.(this, bet);
     this.#do({ type: 'bet', seat: PLAYER, bet });
     for (const other of OTHER_SEATS) {
       if (table.seats[other]) this.#do({ type: 'bet', seat: other, bet: table.smallestBet });
@@ -140,11 +148,11 @@ export class SimulatedGame {
       if (table.waitingFor === 'shuffle') this.#shuffleInMidRound();
       else if (table.turn!.seat !== PLAYER) this.#playForOther(table.turn!.seat, watch);
       else if (table.waitingFor === 'insurance') {
-        const take = chooseInsurance(skill, table, this.thinks);
+        const take = chooseInsurance(this.skill, table, this.thinks);
         watch?.insurance?.(this, take);
         this.#do({ type: 'insure', seat: PLAYER, take });
       } else {
-        const play = choosePlay(skill, table, this.#chart, this.thinks);
+        const play = choosePlay(this.skill, table, this.#chart, this.thinks);
         watch?.play?.(this, play);
         this.#do({ type: play, seat: PLAYER });
       }

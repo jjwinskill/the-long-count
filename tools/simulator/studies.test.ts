@@ -41,6 +41,7 @@ class OneOfEach implements Workers {
     for (const one of options) {
       let uses = 1;
       if ('tries' in one) uses = one.tries;
+      if ('visits' in one) uses = one.visits;
       // A climb takes seeds from seven places, one for each level.
       if (name === 'playClimbs') {
         expect(uses * options.length).toBeLessThanOrEqual(MOST_CLIMBS);
@@ -49,10 +50,10 @@ class OneOfEach implements Workers {
       this.seeds.push({ first: one.seed, last: one.seed + uses - 1 });
     }
     this.rounds.push(sum(options.map((one) => ('rounds' in one ? one.rounds : 0))));
-    const little = {
-      ...options[0]!,
-      ...('tries' in options[0]! ? { tries: 1 } : { rounds: 2_000 }),
-    };
+    const little = { ...options[0]! };
+    if ('tries' in little) little.tries = 1;
+    else if ('visits' in little) little.visits = 20;
+    else little.rounds = 2_000;
     const result = (TASKS[name] as (options: Options<Name>) => Result<Name>)(little);
     return Promise.resolve(options.map(() => result));
   }

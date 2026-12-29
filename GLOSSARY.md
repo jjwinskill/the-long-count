@@ -129,6 +129,26 @@ _Avoid_: backed off, barred, busted
 How suspicious a casino is of the player, shown by what the pit boss does rather than by a number.
 _Avoid_: suspicion meter, threat level
 
+**Pit boss**:
+Whoever watches the tables for the house: Dub in Hot Springs, Gus in Reno, Mr. Pruitt in Las Vegas.
+_Avoid_: floorman, manager
+
+**Stage**:
+How far the pit boss has come: watching somebody else, glancing over, closer, at the table, on the phone. After the last one the player is thrown out.
+_Avoid_: level, which is a part of the Story
+
+**Lever**:
+One of the four things a player can do about heat: walk away, sit out, tip, or order a drink.
+_Avoid_: power-up, ability
+
+**Jump**:
+A bet more than twice the last one. The steps of the bet table are doublings, so it's more than one step at once.
+_Avoid_: spike, spread
+
+**Sit out**:
+To stay at the table without a bet while the others play a hand. The count still moves.
+_Avoid_: skip, pass
+
 **Bet table**:
 The base guide that matches a bet size to each true count while betting is being learned.
 _Avoid_: bet ladder, ramp, spread

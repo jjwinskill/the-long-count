@@ -15,6 +15,8 @@ import {
   ValuesPlate,
   type ControlsProps,
 } from './controls.tsx';
+import { areUrgent, hintAboutLevers, LeverKeys } from './levers.tsx';
+import { Pit } from './Pit.tsx';
 import { Spot } from './Spot.tsx';
 
 /**
@@ -38,6 +40,8 @@ export function PhoneControls({
   const [aids] = keptFree.aids as [Area];
   const [advice] = keptFree.advice as [Area];
   const [cash] = keptFree.cash as [Area];
+  const [leverColumn, leverCorner] = keptFree.levers as [Area, Area];
+  const [pit] = keptFree.notes as [Area];
   // On the narrowest phones only two are big enough for a thumb.
   const chips = Math.min(3, Math.max(2, Math.floor((corner.w * placement.scale) / 45)));
   const spot = (area: Area, look: string, children: React.ReactNode) => (
@@ -101,8 +105,23 @@ export function PhoneControls({
         'money',
         <>
           <Cash {...props} />
-          <p className="note">{note}</p>
+          <p className="note">{note ?? hintAboutLevers(view)}</p>
         </>,
+      )}
+      {view.heat && (
+        <>
+          {spot(pit, 'pit', <Pit heat={view.heat} boss={props.boss} player="right" />)}
+          {spot(
+            leverColumn,
+            `column levers ${areUrgent(view) ? 'urgent' : ''}`,
+            <LeverKeys {...props} only={['walk away', 'sit out', 'tip']} />,
+          )}
+          {spot(
+            leverCorner,
+            `row levers ${areUrgent(view) ? 'urgent' : ''}`,
+            <LeverKeys {...props} only={['drink']} />,
+          )}
+        </>
       )}
     </>
   );

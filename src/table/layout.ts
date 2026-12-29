@@ -81,7 +81,7 @@ export interface Layout {
   keptFree: Readonly<Record<KeptFree, readonly Area[]>>;
 }
 
-/** What the free parts of the table are for. `advice` and `cash` are beside the plays. */
+/** What the free parts of the table are for. `notes` is for the pit boss. */
 export type KeptFree = 'plays' | 'levers' | 'aids' | 'advice' | 'cash' | 'notes' | 'menu';
 
 const PHONE_SEATS: readonly SeatPlace[] = [
@@ -142,7 +142,7 @@ export const PHONE: Layout = {
     aids: [{ x: 0, y: 0, w: 66, h: 177 }],
     advice: [{ x: 778, y: 119, w: 66, h: 60 }],
     cash: [{ x: 524, y: 332, w: 138, h: 56 }],
-    notes: [],
+    notes: [{ x: 144, y: 329, w: 182, h: 61 }],
     menu: [{ x: 785, y: 0, w: 59, h: 118 }],
   },
 };
@@ -168,7 +168,7 @@ export const DESKTOP: Layout = {
     aids: [{ x: 500, y: 796, w: 324, h: 96 }],
     advice: [{ x: 832, y: 796, w: 116, h: 96 }],
     cash: [{ x: 24, y: 664, w: 210, h: 116 }],
-    notes: [{ x: 1206, y: 664, w: 210, h: 116 }],
+    notes: [{ x: 1192, y: 622, w: 240, h: 160 }],
     menu: [{ x: 1364, y: 8, w: 68, h: 140 }],
   },
 };

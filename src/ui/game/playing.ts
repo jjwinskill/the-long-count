@@ -1,6 +1,6 @@
 import type { PlaceName } from '../../audio/recordings.ts';
 import { RUNNING_COUNT_BETS, TRUE_COUNT_BETS } from '../../counting/bets.ts';
-import { dollars } from '../../engine/money.ts';
+import { dollars, type Cents } from '../../engine/money.ts';
 import { DEALT_BEFORE_SHUFFLE, HOT_SPRINGS, LAS_VEGAS, RENO } from '../../engine/rules.ts';
 import { RANKS, type Card, type Rank } from '../../engine/card.ts';
 import { seededRandom, shuffle } from '../../engine/shuffle.ts';
@@ -9,6 +9,8 @@ import { AID_SETTINGS, AIDS, type Aids, type AidSetting } from '../../progress/a
 import { checksAt, judgingAt, type CheckRules } from '../../progress/count-check.ts';
 import type { PlaysBy } from '../../progress/advice.ts';
 import { PACES, type Pace } from '../../table/pace.ts';
+import { heatAt, STAGES, type Heat } from '../../heat/heat.ts';
+import type { Boss } from './pit-words.ts';
 import type { SittingOptions } from './sitting.ts';
 
 /** How often the count is asked for, as the settings put it. */
@@ -34,11 +36,41 @@ export interface Game {
   place: PlaceName;
 }
 
-const TOWNS: Readonly<Record<string, Rules>> = {
-  'hot-springs': HOT_SPRINGS,
-  reno: RENO,
-  'las-vegas': LAS_VEGAS,
+/** What the player can set while playing. */
+export interface Chosen {
+  pace: Pace;
+  aids: Aids;
+  checks: CheckChoice;
+  heat: boolean;
+}
+
+/**
+ * The table after this one. It's the same again, with what the player brings from the last and
+ * everything they've chosen since.
+ */
+export function nextTable(
+  { options, checks }: Game,
+  chosen: Chosen,
+  brings: { cash: Cents; remembered: Heat },
+): Game['options'] {
+  return {
+    ...options,
+    brings: brings.cash,
+    remembered: brings.remembered,
+    aids: chosen.aids,
+    // A level has checks of its own, which aren't among the choices.
+    checks: chosen.checks === checks ? options.checks : CHECK_CHOICES[chosen.checks],
+    heat: chosen.heat,
+  };
+}
+
+const TOWNS: Readonly<Record<string, { rules: Rules; boss: Boss }>> = {
+  'hot-springs': { rules: HOT_SPRINGS, boss: 'dub' },
+  reno: { rules: RENO, boss: 'gus' },
+  'las-vegas': { rules: LAS_VEGAS, boss: 'pruitt' },
 };
+/** Nobody is watched before this. */
+const FIRST_LEVEL_WITH_HEAT = 7;
 
 const USUAL_AIDS: Aids = {
   'card values': 'always',
@@ -54,7 +86,7 @@ const USUAL_AIDS: Aids = {
  */
 export function gameFrom(search: string, chance: () => number): Game {
   const asked = new URLSearchParams(search);
-  const town = TOWNS[asked.get('town') ?? 'reno'] ?? RENO;
+  const { rules: town, boss } = TOWNS[asked.get('town') ?? 'reno'] ?? TOWNS['reno']!;
   const decks = ([1, 2, 4, 6] as const).find((one) => String(one) === asked.get('decks'));
   const rules = decks ? { ...town, decks, dealtBeforeShuffle: DEALT_BEFORE_SHUFFLE[decks] } : town;
   const level = wholeNumber(asked.get('level'), 8);
@@ -69,6 +101,7 @@ export function gameFrom(search: string, chance: () => number): Game {
       (choice) => choice === asked.get('checks')?.replaceAll('-', ' '),
     ) ?? 'every other hand';
   const motion = asked.get('motion');
+  const heat = asked.get('heat');
   return {
     options: {
       rules,
@@ -86,12 +119,23 @@ export function gameFrom(search: string, chance: () => number): Game {
         return shoes === 1 && chosen.length > 0 ? stack(all, chosen) : shuffle(all, cards);
       },
       random: seededRandom(2 * seed + 1),
+      heat: heat === null ? level >= FIRST_LEVEL_WITH_HEAT : heat !== 'off',
+      boss,
+      remembered: startingHeat(heat),
+      // Below 0, where nothing else takes its numbers from.
+      chatter: seededRandom(-1 - seed),
     },
     pace: PACES.find((known) => known === asked.get('pace')) ?? 'medium',
     checks,
     reduceMotion: motion === null ? null : motion === 'reduced',
     place: PLACES_IN_TOWN[asked.get('town') ?? ''] ?? 'reno',
   };
+}
+
+/** The pit boss at one of their stages from the start, for having a look at it. */
+function startingHeat(asked: string | null): Heat | undefined {
+  const stage = STAGES.find((known) => known.replaceAll(' ', '-') === asked);
+  return stage && heatAt(stage);
 }
 
 /** Level 8 only has advice for the plays it teaches. Playing freely, every hand has some. */

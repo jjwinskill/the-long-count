@@ -1,47 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { DESKTOP, fit, PHONE } from '../src/table/layout.ts';
+import { button, cards, isPhone, onTheTable, press, sitDown } from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
 
 // These tests are about what happens and not how sharp it looks. The pipeline draws without a
 // graphics chip, and three dots for every pixel would take it so long that the page falls behind.
 test.use({ deviceScaleFactor: 1 });
-
-/** How many times faster the clock on the page goes in these tests. Everything on it still happens. */
-const FASTER = 5;
-
-/** Opens a table to play at, and collects anything that goes wrong on the page. */
-async function sitDown(page: Page, address: string, faster = FASTER): Promise<string[]> {
-  if (faster > 1) await page.addInitScript(hurry, faster);
-  const problems: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') problems.push(message.text());
-  });
-  page.on('pageerror', (error) => problems.push(error.message));
-  // A right answer is only there for a moment, so everything that's said about one is kept.
-  await page.addInitScript(() => {
-    const verdicts: string[] = [];
-    Object.assign(window, { verdicts });
-    new MutationObserver(() => {
-      const said = document.querySelector('.verdict')?.textContent;
-      if (said && said !== verdicts.at(-1)) verdicts.push(said);
-    }).observe(document, { childList: true, subtree: true });
-  });
-  await page.goto(address);
-  await expect(button(page, 'Deal')).toBeVisible();
-  return problems;
-}
-
-/** Runs in the page before anything else does. */
-function hurry(faster: number): void {
-  const frame = window.requestAnimationFrame.bind(window);
-  const wait = window.setTimeout.bind(window);
-  window.requestAnimationFrame = (draw) => frame((time) => draw(time * faster));
-  const clock = performance.now.bind(performance);
-  performance.now = () => clock() * faster;
-  Object.assign(window, {
-    setTimeout: (then: () => void, time = 0) => wait(then, time / faster),
-  });
-}
 
 /** Lets time pass on a page with a clock of its own, without drawing every frame in between. */
 async function pass(page: Page, milliseconds: number): Promise<void> {
@@ -64,22 +28,9 @@ async function expectVerdict(page: Page, verdict: string): Promise<void> {
   await expect.poll(last).toBe(verdict);
 }
 
-const isPhone = (page: Page) => page.viewportSize()!.height < 520;
-const button = (page: Page, name: string | RegExp) =>
-  page.getByRole('button', { name, exact: typeof name === 'string' });
-const onTheTable = (page: Page) => page.getByRole('list', { name: 'On the table' });
-const cards = (page: Page) => onTheTable(page).getByRole('listitem');
 const running = (page: Page) => page.locator('.plate-running-count b');
 const trueCount = (page: Page) => page.locator('.plate-true-count b');
 const question = (page: Page) => page.getByRole('heading', { level: 2 });
-
-/** A finger on the middle of a button, or the mouse where there's no touch screen. */
-async function press(page: Page, target: Locator): Promise<void> {
-  await expect(target).toBeVisible();
-  await expect(target).not.toHaveAttribute('aria-disabled', 'true');
-  if (isPhone(page)) await target.tap();
-  else await target.click();
-}
 
 /** Moves the strip of numbers to an answer by tapping the ones that can be seen. */
 async function tapAnswer(page: Page, answer: number): Promise<void> {
@@ -444,6 +395,70 @@ test('the settings take effect at once, and nothing moves while they are open', 
   // And there's a check after the hand, where there wasn't going to be one.
   await press(page, button(page, 'Stand'));
   await expect(question(page)).toHaveText('What’s the running count?');
+});
+
+test('everything in the settings can be reached, and it says so when there is more below', async ({
+  page,
+}, info) => {
+  const windows = isPhone(page)
+    ? [
+        { width: 932, height: 430 },
+        { width: 844, height: 390 },
+        { width: 667, height: 375 },
+        { width: 568, height: 320 },
+      ]
+    : [
+        { width: 1440, height: 900 },
+        { width: 1024, height: 768 },
+        { width: 1024, height: 540 },
+      ];
+  await sitDown(page, '?others=2&seed=3');
+  await press(page, button(page, 'Settings'));
+  const dialog = page.getByRole('dialog');
+  const more = button(page, 'More below: sound');
+  /** The first thing in the settings that a finger can't get at right now, by where it is. */
+  const covered = (what: Locator) =>
+    what.evaluateAll((all) =>
+      all
+        .filter((one) => {
+          const { left, top, width, height } = one.getBoundingClientRect();
+          const there = document.elementFromPoint(left + width / 2, top + height / 2);
+          return !one.contains(there) && !one.closest('label')?.contains(there);
+        })
+        .map((one) => one.closest('label, a, button')!.textContent),
+    );
+  const top = () => dialog.evaluate((one) => one.scrollTo(0, 0));
+  for (const window of windows) {
+    const where = `${window.width} by ${window.height}`;
+    await page.setViewportSize(window);
+    await top();
+    const fits = await dialog.evaluate((one) => one.scrollHeight <= one.clientHeight);
+    await expect(more, where).toHaveCount(fits ? 0 : 1);
+    await screenshot(page, info, `settings-${window.width}`);
+    if (!fits) {
+      expect([where, ...(await covered(more))]).toEqual([where]);
+      // One tap goes to the end, and then there isn't any more.
+      await press(page, more);
+      await expect(more, where).toHaveCount(0);
+      expect([where, ...(await covered(page.getByRole('slider')))]).toEqual([where]);
+      await top();
+      await expect(more, where).toHaveCount(1);
+      // And so does moving it by hand.
+      await page.mouse.move(window.width / 2, window.height / 2);
+      await page.mouse.wheel(0, 2_000);
+      await expect(more, where).toHaveCount(0);
+      await top();
+    }
+    // Every single thing in it, going from one to the next. The way out is always there.
+    const all = dialog.locator('input, a, header button');
+    expect(await all.count()).toBeGreaterThan(30);
+    for (const one of await all.all()) {
+      await one.focus();
+      await expect.poll(() => covered(one), where).toEqual([]);
+      expect([where, ...(await covered(button(page, 'Done')))]).toEqual([where]);
+    }
+    await top();
+  }
 });
 
 test('what each card counts is really drawn on it', async ({ page }) => {

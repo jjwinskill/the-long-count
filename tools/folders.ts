@@ -20,7 +20,7 @@ export const MAY_IMPORT_FROM = {
     'src/story',
     'src/audio',
   ],
-  tools: ['src/engine', 'src/counting', 'src/progress'],
+  tools: ['src/engine', 'src/counting', 'src/progress', 'src/heat'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type Folder = keyof typeof MAY_IMPORT_FROM;

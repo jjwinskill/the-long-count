@@ -28,6 +28,11 @@ export class Announcer {
     this.#parts.push(said);
   }
 
+  /** Takes back something that hasn't been said yet, because it isn't true any more. */
+  forget(said: readonly string[]): void {
+    this.#parts = this.#parts.filter((part) => !said.includes(part));
+  }
+
   /** Everything since last time. */
   take(): string {
     const said = this.#parts.join(' ');

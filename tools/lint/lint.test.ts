@@ -49,7 +49,7 @@ const PLAN: Record<string, string[]> = {
   ],
   'src/story': ['src/progress'],
   'src/audio': [],
-  tools: ['src/engine', 'src/counting', 'src/progress'],
+  tools: ['src/engine', 'src/counting', 'src/progress', 'src/heat'],
 };
 
 describe('folder imports', { timeout: 30_000 }, () => {
