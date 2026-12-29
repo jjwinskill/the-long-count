@@ -124,6 +124,9 @@ async function wakeUp(page: Page): Promise<void> {
   await expect.poll(() => heard(page)).toContainEqual(expect.stringMatching(/^room/));
   // The chip from this very tap may still be in the air.
   await expect(page.getByRole('list', { name: 'On the table' })).toContainText('$25');
+  // Two of the same sound at nearly the same moment are heard as one, and a test is quicker than a
+  // player.
+  await page.waitForTimeout(200);
 }
 
 /** One player who stands on 19, and a dealer who turns over 16, draws a ten and busts. */
