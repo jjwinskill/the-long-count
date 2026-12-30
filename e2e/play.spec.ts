@@ -441,9 +441,11 @@ test('everything in the settings can be reached, and it says so when there is mo
     await screenshot(page, info, `settings-${window.width}`);
     if (!fits) {
       expect([where, ...(await covered(more))]).toEqual([where]);
-      // One tap goes to the end, and then there isn't any more.
-      await press(page, more);
-      await expect(more, where).toHaveCount(0);
+      // A tap or two goes to the end, and then there isn't any more.
+      await expect(async () => {
+        if (await more.isVisible()) await press(page, more);
+        await expect(more, where).toHaveCount(0, { timeout: 300 });
+      }).toPass({ intervals: [50], timeout: 5_000 });
       expect([where, ...(await covered(page.getByRole('slider')))]).toEqual([where]);
       await top();
       await expect(more, where).toHaveCount(1);

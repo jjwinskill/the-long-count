@@ -12,6 +12,9 @@ function notSeen(dialog: HTMLElement): HTMLElement[] {
   );
 }
 
+/** In pixels, a row of the settings on a phone. */
+const LAST_LINE = 44;
+
 /**
  * What's behind the settings button: whatever this table or this page has to set, and then the
  * sound. Each part has a name in `data-part`, for when it's below the edge of the window.
@@ -45,15 +48,22 @@ export function SettingsDialog({
       current!.removeEventListener('scroll', look);
     };
   }, []);
-  /** On to the next part that isn't there yet, with the keyboard too. */
-  const goOn = () => {
+  /**
+   * On to the next part that isn't there yet, with the keyboard too. One that's higher than the
+   * window takes more than one press, because nothing may go by unseen.
+   */
+  const goOn = ({ currentTarget }: { currentTarget: HTMLElement }) => {
     const { current } = dialog;
     const top = current!.querySelector('header')!.getBoundingClientRect().bottom;
-    const parts = notSeen(current!);
-    const next = parts.find((part) => part.getBoundingClientRect().top > top + 8) ?? parts.at(-1);
-    if (!next) return;
-    next.querySelector<HTMLElement>('input:checked, input, button')?.focus({ preventScroll: true });
-    current!.scrollBy({ top: next.getBoundingClientRect().top - top - 4 });
+    const next = notSeen(current!).find((part) => part.getBoundingClientRect().top > top + 8);
+    const toNext = next ? next.getBoundingClientRect().top - top - 4 : Infinity;
+    // The last line stays in sight, so that everybody can see where they were.
+    const allThatsSeen = currentTarget.getBoundingClientRect().top - top - LAST_LINE;
+    if (toNext <= allThatsSeen) {
+      const first = next!.querySelector<HTMLElement>('input:checked, input, button');
+      first?.focus({ preventScroll: true });
+    }
+    current!.scrollBy({ top: Math.min(toNext, allThatsSeen) });
   };
   return (
     <dialog

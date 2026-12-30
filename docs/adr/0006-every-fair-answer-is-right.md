@@ -4,7 +4,7 @@ Some questions at the table have more than one good answer. The published charts
 
 Only two things can make a second answer fair:
 
-- **Another published chart:** the one for exactly this number of decks and this dealer, beside the one the game teaches. It's looked up for the table being played, so a play that's right at one deck is still wrong at four. The same goes for the numbers of the count-based plays. With one deck three of them are different enough to matter, and in between both answers are right.
+- **Another published chart:** the one for exactly this number of decks and this dealer, beside the one the game teaches. It's looked up for the table being played, so a play that's right at one deck is still wrong at four. The same goes for the numbers of the count-based plays. With one deck four of them are different enough to matter, and with two decks one is. In between both answers are right.
 - **Another reading of the tray:** the next half deck, when the real amount is nearly halfway between two. Whatever follows from that reading is right too, for true counts, bets, insurance and plays alike.
 
 ## Considered options

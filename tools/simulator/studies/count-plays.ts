@@ -20,7 +20,7 @@ export const countPlays: Study = {
         const pieces = await bench.weigh({
           setting: { rules, smallestBet: dollars(5), others: 1 },
           rounds: bench.many(60e6, 20_000),
-          orders: 8,
+          orders: 64,
         });
         const plays = COUNT_PLAYS.map(({ total, against }) => `${total} against ${against}`);
         for (const play of [INSURANCE, ...plays]) {

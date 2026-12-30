@@ -223,6 +223,19 @@ test('settings that can’t be kept go for as long as the page is open, and it s
   await expect(chosen(page, 'Pit boss')).toHaveText('Off');
 });
 
+/** Which part of the settings can be seen between the top bar and the bottom one, once it's still. */
+const inSight = (page: Page) =>
+  dialog(page).evaluate(async (all) => {
+    let at = NaN;
+    while (all.scrollTop !== at) {
+      at = all.scrollTop;
+      await new Promise((then) => setTimeout(then, 100));
+    }
+    const edge = (name: string) => all.querySelector(name)?.getBoundingClientRect();
+    const end = edge('.settings-more')?.top ?? all.getBoundingClientRect().bottom;
+    return { from: at + edge('header')!.bottom, to: at + end };
+  });
+
 test('everything in the settings can be reached wherever they’re opened, and what’s below is named', async ({
   page,
 }) => {
@@ -246,11 +259,15 @@ test('everything in the settings can be reached wherever they’re opened, and w
     const more = page.getByRole('button', { name: /^More below/ });
     if (window.height < 520) {
       await expect(more, where).toHaveText('More below: your results, help, settings and sound');
-      // Each press goes on to the next part, until there's nothing left to name.
-      await expect(async () => {
-        if (await more.isVisible()) await more.tap({ timeout: 500 });
-        await expect(more).toHaveCount(0, { timeout: 150 });
-      }).toPass({ intervals: [50], timeout: 20_000 });
+      // Each press goes on until there's nothing left to name, and nothing goes by unseen.
+      let seen = await inSight(page);
+      for (let presses = 1; await more.isVisible(); presses++) {
+        await more.tap();
+        const now = await inSight(page);
+        expect(now.from, `${where}, press ${presses}`).toBeGreaterThan(seen.from);
+        expect(now.from, `${where}, press ${presses}`).toBeLessThan(seen.to);
+        seen = now;
+      }
       await expect(more, where).toHaveCount(0);
     }
     for (const one of await dialog(page).locator('input, a, button').all()) {

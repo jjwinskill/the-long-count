@@ -31,15 +31,16 @@ export interface CountNumbers {
 export const TAUGHT_NUMBERS: CountNumbers = { plays: COUNT_PLAYS, insureFrom: 3 };
 
 /**
- * With one deck, three of them are different enough to matter. Every play was weighed at every count
- * and with every number of decks, by the game's own reading of the shoe: section "The count-based
- * plays, weighed again" of docs/research/simulation-results.md. The published numbers for one deck
- * are all around these, in section 5 of docs/research/counting-math.md. No level has both one deck and these plays,
- * so it only comes up in Free Play.
+ * At some tables the best numbers are different enough to matter. Every play was weighed at every
+ * count and with every number of decks, by the game's own reading of the shoe: section "The
+ * count-based plays, weighed again" of docs/research/simulation-results.md. The published numbers
+ * are in section 5 of docs/research/counting-math.md. No level has one of these tables together
+ * with these plays, so they only come up in Free Play.
  */
 const ONE_DECK: CountNumbers = {
   plays: [
-    { total: 16, against: 10, from: 0 },
+    // At 0 it depends on the cards: two of them hit, and three or more stand.
+    { total: 16, against: 10, from: 1 },
     { total: 15, against: 10, from: 4 },
     { total: 12, against: 3, from: 3 },
     { total: 12, against: 2, from: 5 },
@@ -47,9 +48,18 @@ const ONE_DECK: CountNumbers = {
   insureFrom: 2,
 };
 
-/** The best numbers for exactly this many decks. */
-export function exactNumbers({ decks }: Rules): CountNumbers {
-  return decks === 1 ? ONE_DECK : TAUGHT_NUMBERS;
+/** The best numbers for exactly these rules. */
+export function exactNumbers({ decks, dealerHitsSoft17 }: Rules): CountNumbers {
+  if (decks === 1) return ONE_DECK;
+  return decks === 2 ? twoDecks(dealerHitsSoft17 ? 4 : 5) : TAUGHT_NUMBERS;
+}
+
+/** As taught, but for standing on 12 against a 2, which has to wait for this. */
+function twoDecks(from: number): CountNumbers {
+  const plays = COUNT_PLAYS.map((play) =>
+    play.total === 12 && play.against === 2 ? { ...play, from } : play,
+  );
+  return { ...TAUGHT_NUMBERS, plays };
 }
 
 /** The count-based play for a hard total, whatever the count is right now. */

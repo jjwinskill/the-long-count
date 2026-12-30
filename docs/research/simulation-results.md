@@ -19,7 +19,7 @@ What the game's own rules, chart, count and bets come to when they're played out
 | Does a pass always reach the next level's money? | Yes, by rule. Top grades arrive with 1.6 to 2 times what's needed |
 | Does heat punish right play? | No. One step at a time is never even reported. Followed to the letter, the bet table gets a player thrown out of Reno in 2 to 4 visits of 100, and never with a lever now and then |
 | Can anybody pass without a level's skill? | No. Never raising, never dividing and the chart alone passed 0 of 20,000 tries each, and somebody who gets everything right always passes |
-| Are the bet tables and the count-based plays right at every table in Free Play? | Yes, with two exceptions that Free Play knows about: at 6 to 5 a raise has to wait for a higher count, and with one deck two of the plays wait longer and insurance is right sooner |
+| Are the bet tables and the count-based plays right at every table in Free Play? | Yes, with two exceptions that Free Play knows about: at 6 to 5 a raise has to wait for a higher count, and with one or two decks some of the plays do too, where insurance with one deck comes sooner |
 | What does 6 to 5 cost? | About $34 in 100 hands at $25 each |
 | Is the chance of going broke on the report card right? | Within 2 points of playing it out, on average. A single evening's card is within 6 on 9 evenings of 10 |
 | Can the last night be won? | Yes, about three times in four, but mostly because it starts three quarters of the way there. The grades are what tell a counter from a gambler |
@@ -970,7 +970,7 @@ This is what the warning in Free Play says. It rounds to whole dollars.
 
 ## The count-based plays, weighed again
 
-At which count each of the five count-based plays really becomes right, for every number of decks. Whenever one of those hands came up in the game, with any number of cards in it, the cards nobody had seen were shuffled eight times and the hand was played out both ways. The part that plays it out has its own code and nothing of the game's strategy. The count is the true count as the game reads it: to the nearest half deck, rounded down.
+At which count each of the five count-based plays really becomes right, for every number of decks. Whenever one of those hands came up in the game, with any number of cards in it, the cards nobody had seen were shuffled 64 times and the hand was played out both ways. The part that plays it out has its own code and nothing of the game's strategy. The count is the true count as the game reads it: to the nearest half deck, rounded down.
 
 Above 0 the count's play wins more than the chart's, in percent of the bet. For insurance it's in percent of what the insurance costs.
 
@@ -981,51 +981,54 @@ Above 0 the count's play wins more than the chart's, in percent of the bet. For 
 | Decks | Play | −2 | −1 | 0 | +1 | +2 | +3 | +4 | +5 | +6 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1, H17 | Taking insurance | -7.8 ± 0.0% | -6.1 ± 0.0% | -3.2 ± 0.0% | -1.2 ± 0.0% | +1.0 ± 0.0% | +2.2 ± 0.0% | +5.2 ± 0.0% | +10.2 ± 1.9% | +9.7 ± 0.1% |
-| 1, H17 | Standing on 16 against 10 | -2.1 ± 0.2% | -1.3 ± 0.3% | -0.2 ± 0.2% | +0.5 ± 0.3% | +1.6 ± 0.2% | +2.9 ± 0.6% | +2.8 ± 0.2% | +4.6 ± 1.6% | +4.0 ± 0.3% |
-| 1, H17 | Standing on 15 against 10 | -4.6 ± 0.2% | -4.2 ± 0.3% | -2.6 ± 0.2% | -1.8 ± 0.3% | -0.6 ± 0.2% | +0.1 ± 0.6% | +1.2 ± 0.2% | +3.0 ± 1.6% | +2.9 ± 0.3% |
-| 1, H17 | Standing on 12 against 3 | -7.0 ± 0.5% | -7.6 ± 1.0% | -4.2 ± 0.4% | -2.6 ± 0.6% | -1.5 ± 0.4% | +1.1 ± 0.8% | +0.8 ± 0.4% | +4.0 ± 1.8% | +3.0 ± 0.5% |
-| 1, H17 | Standing on 12 against 2 | -8.2 ± 0.6% | -9.3 ± 1.1% | -5.7 ± 0.4% | -4.3 ± 0.6% | -2.8 ± 0.4% | -0.6 ± 0.8% | -1.0 ± 0.4% | 0.0 ± 1.7% | +1.5 ± 0.5% |
+| 1, H17 | Standing on 16 against 10 | -2.0 ± 0.1% | -1.4 ± 0.1% | -0.2 ± 0.1% | +0.5 ± 0.1% | +1.5 ± 0.1% | +2.6 ± 0.2% | +2.8 ± 0.1% | +4.2 ± 0.6% | +4.0 ± 0.1% |
+| 1, H17 | Standing on 15 against 10 | -4.6 ± 0.1% | -4.2 ± 0.1% | -2.5 ± 0.1% | -1.9 ± 0.1% | -0.6 ± 0.1% | +0.2 ± 0.2% | +1.2 ± 0.1% | +1.3 ± 0.5% | +2.8 ± 0.1% |
+| 1, H17 | Standing on 12 against 3 | -7.0 ± 0.2% | -7.5 ± 0.3% | -4.4 ± 0.1% | -2.7 ± 0.2% | -1.4 ± 0.1% | +1.5 ± 0.3% | +0.8 ± 0.2% | +4.0 ± 0.6% | +3.5 ± 0.2% |
+| 1, H17 | Standing on 12 against 2 | -8.0 ± 0.2% | -8.8 ± 0.4% | -5.7 ± 0.1% | -4.0 ± 0.2% | -3.0 ± 0.1% | -0.2 ± 0.3% | -0.8 ± 0.2% | +1.2 ± 0.6% | +1.4 ± 0.2% |
 | 1, S17 | Taking insurance | -7.8 ± 0.0% | -6.1 ± 0.0% | -3.2 ± 0.0% | -1.2 ± 0.0% | +1.0 ± 0.0% | +2.2 ± 0.0% | +5.2 ± 0.0% | +10.4 ± 1.8% | +9.7 ± 0.1% |
-| 1, S17 | Standing on 16 against 10 | -1.8 ± 0.2% | -1.4 ± 0.3% | -0.2 ± 0.2% | +0.3 ± 0.3% | +1.7 ± 0.2% | +2.5 ± 0.6% | +2.9 ± 0.2% | +3.6 ± 1.6% | +3.8 ± 0.3% |
-| 1, S17 | Standing on 15 against 10 | -4.5 ± 0.2% | -4.2 ± 0.3% | -2.4 ± 0.2% | -1.7 ± 0.3% | -0.7 ± 0.2% | -0.3 ± 0.6% | +1.1 ± 0.2% | +1.3 ± 1.5% | +2.8 ± 0.3% |
-| 1, S17 | Standing on 12 against 3 | -7.6 ± 0.5% | -7.6 ± 1.0% | -4.9 ± 0.4% | -3.3 ± 0.5% | -2.1 ± 0.3% | +1.5 ± 0.8% | +0.6 ± 0.5% | +1.7 ± 1.7% | +2.9 ± 0.6% |
-| 1, S17 | Standing on 12 against 2 | -8.6 ± 0.5% | -9.7 ± 1.1% | -6.8 ± 0.4% | -4.8 ± 0.6% | -3.8 ± 0.4% | -0.7 ± 0.7% | -1.7 ± 0.4% | +0.3 ± 1.8% | +0.7 ± 0.6% |
+| 1, S17 | Standing on 16 against 10 | -2.1 ± 0.1% | -1.4 ± 0.1% | -0.2 ± 0.1% | +0.4 ± 0.1% | +1.5 ± 0.1% | +2.7 ± 0.2% | +2.8 ± 0.1% | +4.1 ± 0.5% | +4.0 ± 0.1% |
+| 1, S17 | Standing on 15 against 10 | -4.5 ± 0.1% | -4.2 ± 0.1% | -2.6 ± 0.1% | -2.0 ± 0.1% | -0.6 ± 0.1% | +0.3 ± 0.2% | +1.2 ± 0.1% | +1.3 ± 0.6% | +2.9 ± 0.1% |
+| 1, S17 | Standing on 12 against 3 | -7.5 ± 0.2% | -7.6 ± 0.3% | -4.9 ± 0.1% | -3.5 ± 0.2% | -2.1 ± 0.1% | +0.9 ± 0.3% | +0.5 ± 0.2% | +3.3 ± 0.7% | +2.7 ± 0.2% |
+| 1, S17 | Standing on 12 against 2 | -8.8 ± 0.2% | -9.7 ± 0.4% | -6.4 ± 0.2% | -4.8 ± 0.2% | -3.7 ± 0.1% | -1.1 ± 0.3% | -1.6 ± 0.2% | +1.0 ± 0.6% | +0.6 ± 0.2% |
 | 2, H17 | Taking insurance | -9.6 ± 0.0% | -7.4 ± 0.0% | -5.1 ± 0.0% | -2.9 ± 0.0% | -0.9 ± 0.0% | +1.6 ± 0.0% | +3.2 ± 0.0% | +6.2 ± 0.1% | +6.9 ± 0.1% |
-| 2, H17 | Standing on 16 against 10 | -1.5 ± 0.2% | -1.0 ± 0.2% | -0.1 ± 0.2% | +0.7 ± 0.2% | +1.4 ± 0.2% | +2.3 ± 0.3% | +2.9 ± 0.3% | +3.3 ± 0.4% | +3.5 ± 0.4% |
-| 2, H17 | Standing on 15 against 10 | -4.8 ± 0.2% | -4.0 ± 0.2% | -3.0 ± 0.1% | -1.9 ± 0.2% | -1.1 ± 0.2% | 0.0 ± 0.3% | +0.6 ± 0.3% | +1.5 ± 0.4% | +1.9 ± 0.4% |
-| 2, H17 | Standing on 12 against 3 | -5.3 ± 0.4% | -4.0 ± 0.5% | -2.1 ± 0.3% | -0.7 ± 0.5% | +0.4 ± 0.4% | +1.6 ± 0.6% | +2.7 ± 0.6% | +4.1 ± 0.9% | +3.8 ± 0.8% |
-| 2, H17 | Standing on 12 against 2 | -6.3 ± 0.5% | -5.5 ± 0.5% | -4.4 ± 0.3% | -2.5 ± 0.4% | -1.9 ± 0.4% | -0.6 ± 0.6% | +0.7 ± 0.5% | +2.3 ± 0.9% | +1.8 ± 0.9% |
+| 2, H17 | Standing on 16 against 10 | -1.5 ± 0.1% | -0.9 ± 0.1% | -0.1 ± 0.1% | +0.8 ± 0.1% | +1.4 ± 0.1% | +2.2 ± 0.1% | +2.8 ± 0.1% | +3.3 ± 0.2% | +3.8 ± 0.1% |
+| 2, H17 | Standing on 15 against 10 | -4.7 ± 0.1% | -4.0 ± 0.1% | -2.9 ± 0.1% | -2.0 ± 0.1% | -1.1 ± 0.1% | 0.0 ± 0.1% | +0.5 ± 0.1% | +1.6 ± 0.2% | +2.0 ± 0.1% |
+| 2, H17 | Standing on 12 against 3 | -5.2 ± 0.2% | -3.9 ± 0.2% | -2.4 ± 0.1% | -0.9 ± 0.1% | +0.4 ± 0.1% | +1.7 ± 0.2% | +2.7 ± 0.2% | +4.1 ± 0.3% | +5.0 ± 0.3% |
+| 2, H17 | Standing on 12 against 2 | -6.7 ± 0.2% | -5.6 ± 0.2% | -4.2 ± 0.1% | -2.8 ± 0.1% | -1.9 ± 0.2% | -0.6 ± 0.2% | +0.2 ± 0.2% | +2.1 ± 0.4% | +2.4 ± 0.3% |
 | 2, S17 | Taking insurance | -9.6 ± 0.0% | -7.4 ± 0.0% | -5.1 ± 0.0% | -2.9 ± 0.0% | -0.9 ± 0.0% | +1.6 ± 0.0% | +3.3 ± 0.0% | +6.2 ± 0.1% | +6.9 ± 0.1% |
-| 2, S17 | Standing on 16 against 10 | -1.5 ± 0.2% | -1.0 ± 0.2% | 0.0 ± 0.2% | +0.9 ± 0.2% | +1.6 ± 0.2% | +2.1 ± 0.3% | +2.7 ± 0.3% | +3.2 ± 0.4% | +3.7 ± 0.4% |
-| 2, S17 | Standing on 15 against 10 | -4.7 ± 0.2% | -4.1 ± 0.2% | -2.9 ± 0.2% | -1.9 ± 0.2% | -1.1 ± 0.2% | -0.2 ± 0.3% | +0.3 ± 0.3% | +1.5 ± 0.5% | +1.8 ± 0.4% |
-| 2, S17 | Standing on 12 against 3 | -5.8 ± 0.5% | -3.9 ± 0.5% | -2.9 ± 0.3% | -1.3 ± 0.4% | 0.0 ± 0.4% | +1.9 ± 0.6% | +2.1 ± 0.6% | +4.0 ± 0.9% | +4.3 ± 0.9% |
-| 2, S17 | Standing on 12 against 2 | -7.4 ± 0.5% | -6.6 ± 0.5% | -4.8 ± 0.3% | -3.5 ± 0.4% | -2.4 ± 0.4% | -0.4 ± 0.6% | -0.3 ± 0.6% | +1.7 ± 0.9% | +1.9 ± 0.8% |
+| 2, S17 | Standing on 16 against 10 | -1.5 ± 0.1% | -0.9 ± 0.1% | 0.0 ± 0.1% | +0.8 ± 0.1% | +1.5 ± 0.1% | +2.2 ± 0.1% | +2.7 ± 0.1% | +3.2 ± 0.2% | +3.8 ± 0.1% |
+| 2, S17 | Standing on 15 against 10 | -4.7 ± 0.1% | -3.9 ± 0.1% | -2.9 ± 0.0% | -2.0 ± 0.1% | -1.1 ± 0.1% | -0.1 ± 0.1% | +0.6 ± 0.1% | +1.6 ± 0.2% | +2.0 ± 0.1% |
+| 2, S17 | Standing on 12 against 3 | -5.8 ± 0.2% | -4.5 ± 0.2% | -2.9 ± 0.1% | -1.5 ± 0.2% | -0.2 ± 0.1% | +1.2 ± 0.2% | +2.0 ± 0.2% | +3.8 ± 0.3% | +4.3 ± 0.3% |
+| 2, S17 | Standing on 12 against 2 | -7.5 ± 0.2% | -6.3 ± 0.2% | -4.9 ± 0.1% | -3.5 ± 0.2% | -2.4 ± 0.2% | -1.4 ± 0.2% | -0.1 ± 0.2% | +1.3 ± 0.3% | +1.9 ± 0.3% |
 | 4, H17 | Taking insurance | -10.4 ± 0.0% | -8.1 ± 0.0% | -5.9 ± 0.0% | -3.7 ± 0.0% | -1.5 ± 0.0% | +0.7 ± 0.0% | +2.9 ± 0.0% | +5.0 ± 0.1% | +7.3 ± 0.1% |
-| 4, H17 | Standing on 16 against 10 | -1.3 ± 0.2% | -0.6 ± 0.2% | +0.1 ± 0.1% | +0.7 ± 0.2% | +1.7 ± 0.2% | +2.6 ± 0.3% | +2.9 ± 0.3% | +3.4 ± 0.5% | +4.0 ± 0.5% |
-| 4, H17 | Standing on 15 against 10 | -4.9 ± 0.2% | -3.9 ± 0.2% | -2.9 ± 0.1% | -2.2 ± 0.2% | -1.1 ± 0.2% | +0.0 ± 0.3% | +0.6 ± 0.3% | +1.4 ± 0.4% | +1.8 ± 0.5% |
-| 4, H17 | Standing on 12 against 3 | -4.3 ± 0.5% | -2.8 ± 0.4% | -1.5 ± 0.3% | -0.2 ± 0.4% | +1.0 ± 0.5% | +2.1 ± 0.7% | +3.5 ± 0.7% | +5.1 ± 1.1% | +7.6 ± 1.1% |
-| 4, H17 | Standing on 12 against 2 | -6.1 ± 0.5% | -4.5 ± 0.4% | -3.3 ± 0.3% | -2.4 ± 0.4% | -1.4 ± 0.4% | +0.3 ± 0.7% | +1.8 ± 0.6% | +2.3 ± 1.1% | +3.5 ± 1.2% |
+| 4, H17 | Standing on 16 against 10 | -1.3 ± 0.1% | -0.6 ± 0.1% | +0.1 ± 0.0% | +0.9 ± 0.1% | +1.6 ± 0.1% | +2.3 ± 0.1% | +2.9 ± 0.1% | +3.3 ± 0.2% | +4.0 ± 0.2% |
+| 4, H17 | Standing on 15 against 10 | -4.9 ± 0.1% | -3.9 ± 0.1% | -3.0 ± 0.0% | -2.1 ± 0.1% | -1.2 ± 0.1% | -0.2 ± 0.1% | +0.6 ± 0.1% | +1.3 ± 0.2% | +2.1 ± 0.2% |
+| 4, H17 | Standing on 12 against 3 | -4.4 ± 0.1% | -2.9 ± 0.1% | -1.5 ± 0.1% | -0.1 ± 0.1% | +1.2 ± 0.2% | +2.4 ± 0.2% | +3.9 ± 0.3% | +5.1 ± 0.4% | +6.6 ± 0.4% |
+| 4, H17 | Standing on 12 against 2 | -6.0 ± 0.2% | -4.7 ± 0.1% | -3.5 ± 0.1% | -2.4 ± 0.1% | -1.2 ± 0.2% | +0.0 ± 0.3% | +1.4 ± 0.3% | +2.3 ± 0.4% | +3.8 ± 0.4% |
 | 4, S17 | Taking insurance | -10.4 ± 0.0% | -8.1 ± 0.0% | -5.9 ± 0.0% | -3.7 ± 0.0% | -1.5 ± 0.0% | +0.7 ± 0.0% | +3.0 ± 0.0% | +5.0 ± 0.1% | +7.3 ± 0.1% |
-| 4, S17 | Standing on 16 against 10 | -1.4 ± 0.2% | -0.5 ± 0.2% | +0.2 ± 0.1% | +0.8 ± 0.2% | +1.6 ± 0.2% | +2.2 ± 0.3% | +2.7 ± 0.4% | +3.2 ± 0.4% | +3.9 ± 0.5% |
-| 4, S17 | Standing on 15 against 10 | -5.0 ± 0.2% | -4.0 ± 0.1% | -3.1 ± 0.1% | -2.1 ± 0.2% | -1.2 ± 0.2% | -0.7 ± 0.3% | +0.6 ± 0.3% | +1.1 ± 0.5% | +2.0 ± 0.6% |
-| 4, S17 | Standing on 12 against 3 | -5.1 ± 0.5% | -3.5 ± 0.4% | -1.7 ± 0.3% | -0.6 ± 0.4% | +0.5 ± 0.5% | +2.2 ± 0.6% | +3.5 ± 0.7% | +5.0 ± 1.1% | +5.6 ± 1.2% |
-| 4, S17 | Standing on 12 against 2 | -6.5 ± 0.4% | -5.5 ± 0.4% | -4.3 ± 0.3% | -2.8 ± 0.4% | -1.8 ± 0.4% | -0.7 ± 0.7% | +0.5 ± 0.7% | +1.6 ± 1.0% | +3.2 ± 1.1% |
+| 4, S17 | Standing on 16 against 10 | -1.4 ± 0.1% | -0.6 ± 0.1% | +0.2 ± 0.1% | +0.9 ± 0.1% | +1.6 ± 0.1% | +2.2 ± 0.1% | +3.0 ± 0.1% | +3.4 ± 0.2% | +4.0 ± 0.2% |
+| 4, S17 | Standing on 15 against 10 | -4.9 ± 0.1% | -4.0 ± 0.1% | -3.1 ± 0.1% | -2.2 ± 0.1% | -1.2 ± 0.1% | -0.3 ± 0.1% | +0.6 ± 0.1% | +1.4 ± 0.2% | +2.1 ± 0.2% |
+| 4, S17 | Standing on 12 against 3 | -4.8 ± 0.2% | -3.5 ± 0.1% | -2.1 ± 0.1% | -0.7 ± 0.1% | +0.6 ± 0.2% | +2.0 ± 0.2% | +3.2 ± 0.3% | +4.5 ± 0.4% | +5.9 ± 0.4% |
+| 4, S17 | Standing on 12 against 2 | -6.6 ± 0.2% | -5.5 ± 0.1% | -4.1 ± 0.1% | -3.1 ± 0.1% | -1.6 ± 0.2% | -0.3 ± 0.2% | +0.7 ± 0.3% | +2.0 ± 0.4% | +3.2 ± 0.4% |
 | 6, H17 | Taking insurance | -10.6 ± 0.0% | -8.3 ± 0.0% | -6.2 ± 0.0% | -3.9 ± 0.0% | -1.7 ± 0.0% | +0.6 ± 0.0% | +2.8 ± 0.0% | +5.1 ± 0.1% | +7.2 ± 0.1% |
-| 6, H17 | Standing on 16 against 10 | -1.4 ± 0.2% | -0.6 ± 0.1% | +0.1 ± 0.1% | +0.8 ± 0.2% | +1.5 ± 0.2% | +2.4 ± 0.3% | +2.7 ± 0.4% | +3.4 ± 0.6% | +4.3 ± 0.7% |
-| 6, H17 | Standing on 15 against 10 | -4.8 ± 0.2% | -4.0 ± 0.1% | -3.1 ± 0.1% | -2.0 ± 0.2% | -1.0 ± 0.2% | -0.7 ± 0.3% | +0.8 ± 0.4% | +1.2 ± 0.5% | +2.1 ± 0.6% |
-| 6, H17 | Standing on 12 against 3 | -3.7 ± 0.4% | -2.4 ± 0.4% | -1.1 ± 0.3% | +0.1 ± 0.4% | +1.5 ± 0.5% | +3.0 ± 0.7% | +4.5 ± 0.8% | +6.3 ± 1.2% | +6.2 ± 1.5% |
-| 6, H17 | Standing on 12 against 2 | -5.8 ± 0.4% | -4.8 ± 0.4% | -3.2 ± 0.3% | -1.8 ± 0.4% | -0.7 ± 0.5% | +0.0 ± 0.7% | +0.9 ± 0.9% | +3.6 ± 1.1% | +4.1 ± 1.5% |
+| 6, H17 | Standing on 16 against 10 | -1.2 ± 0.1% | -0.5 ± 0.1% | +0.2 ± 0.0% | +0.9 ± 0.1% | +1.7 ± 0.1% | +2.2 ± 0.1% | +2.9 ± 0.1% | +3.5 ± 0.2% | +4.0 ± 0.2% |
+| 6, H17 | Standing on 15 against 10 | -5.0 ± 0.1% | -4.0 ± 0.0% | -3.1 ± 0.0% | -2.2 ± 0.1% | -1.2 ± 0.1% | -0.4 ± 0.1% | +0.5 ± 0.1% | +1.4 ± 0.2% | +1.9 ± 0.2% |
+| 6, H17 | Standing on 12 against 3 | -4.0 ± 0.2% | -2.6 ± 0.1% | -1.1 ± 0.1% | +0.2 ± 0.1% | +1.4 ± 0.2% | +2.7 ± 0.3% | +3.9 ± 0.3% | +5.7 ± 0.4% | +7.0 ± 0.5% |
+| 6, H17 | Standing on 12 against 2 | -5.6 ± 0.2% | -4.4 ± 0.1% | -3.1 ± 0.1% | -2.0 ± 0.1% | -0.9 ± 0.2% | +0.5 ± 0.3% | +1.6 ± 0.3% | +2.8 ± 0.4% | +4.2 ± 0.5% |
 | 6, S17 | Taking insurance | -10.6 ± 0.0% | -8.3 ± 0.0% | -6.2 ± 0.0% | -3.9 ± 0.0% | -1.7 ± 0.0% | +0.6 ± 0.0% | +2.8 ± 0.0% | +5.1 ± 0.1% | +7.2 ± 0.1% |
-| 6, S17 | Standing on 16 against 10 | -1.3 ± 0.2% | -0.6 ± 0.1% | +0.3 ± 0.1% | +0.8 ± 0.2% | +1.5 ± 0.2% | +2.1 ± 0.3% | +3.2 ± 0.4% | +3.1 ± 0.5% | +3.5 ± 0.6% |
-| 6, S17 | Standing on 15 against 10 | -4.9 ± 0.2% | -4.1 ± 0.1% | -3.2 ± 0.1% | -2.1 ± 0.2% | -1.0 ± 0.2% | -0.3 ± 0.3% | +0.5 ± 0.4% | +1.2 ± 0.6% | +2.3 ± 0.6% |
-| 6, S17 | Standing on 12 against 3 | -4.2 ± 0.4% | -3.2 ± 0.3% | -1.7 ± 0.3% | -0.6 ± 0.4% | +0.7 ± 0.5% | +2.5 ± 0.6% | +2.8 ± 0.8% | +4.2 ± 1.2% | +7.3 ± 1.3% |
-| 6, S17 | Standing on 12 against 2 | -6.2 ± 0.4% | -4.9 ± 0.4% | -3.7 ± 0.3% | -3.0 ± 0.4% | -1.4 ± 0.5% | -0.6 ± 0.6% | +1.3 ± 0.8% | +2.6 ± 1.3% | +3.5 ± 1.5% |
+| 6, S17 | Standing on 16 against 10 | -1.3 ± 0.1% | -0.5 ± 0.0% | +0.2 ± 0.0% | +0.9 ± 0.1% | +1.6 ± 0.1% | +2.3 ± 0.1% | +3.0 ± 0.1% | +3.6 ± 0.2% | +3.9 ± 0.2% |
+| 6, S17 | Standing on 15 against 10 | -5.0 ± 0.1% | -3.9 ± 0.0% | -3.1 ± 0.0% | -2.2 ± 0.1% | -1.1 ± 0.1% | -0.3 ± 0.1% | +0.5 ± 0.1% | +1.4 ± 0.2% | +2.1 ± 0.2% |
+| 6, S17 | Standing on 12 against 3 | -4.6 ± 0.1% | -3.0 ± 0.1% | -1.7 ± 0.1% | -0.3 ± 0.1% | +1.0 ± 0.2% | +2.2 ± 0.3% | +3.7 ± 0.3% | +5.1 ± 0.4% | +6.4 ± 0.5% |
+| 6, S17 | Standing on 12 against 2 | -6.2 ± 0.1% | -5.0 ± 0.1% | -3.9 ± 0.1% | -2.8 ± 0.1% | -1.4 ± 0.2% | -0.1 ± 0.2% | +1.0 ± 0.3% | +2.6 ± 0.4% | +3.5 ± 0.5% |
 
 <!-- end of count-plays -->
 
-- **With two, four and six decks, the numbers the game teaches are right.** Where the taught number and the best one are a point apart, the two plays are about equally good, within the margin or close to it.
-- **With one deck, three are different.** Insurance is already worth it from +2. Standing on 12 against a 3 costs 1.5 to 2.1% of the bet at +2 and pays from +3, and on 12 against a 2 it doesn't pay before +5. No level has one deck and these plays, so it only comes up in Free Play. There, both answers are right between the taught number and the better one.
-- **16 and 15 against a 10 are right with one deck too.** Section 5 of [counting-math.md](counting-math.md#5-count-based-plays) has them further off, because it looks at two-card hands only. A 16 with more cards in it stands sooner.
+- **With four and six decks, the numbers the game teaches are right.** Where one of them comes a little too soon, it costs 0.3% of the bet at the most.
+- **With two decks, standing on 12 against a 2 should wait.** At +3 it costs 0.6% of the bet where the dealer hits soft 17, and 1.4% where they stand. It's right from +4 and +5. The other four are as good as right.
+- **With one deck, three are different.** Insurance is already worth it from +2. Standing on 12 against a 3 costs 1.4 to 2.1% of the bet at +2 and pays from +3, and on 12 against a 2 it doesn't pay before +5.
+- **A 16 against a 10 with one deck and a count of 0 is a tie** over all of them, and depends on the cards. A second simulator, written by a reviewer who hadn't seen this one, took them apart: with two cards, standing costs 1.6% of the bet, and with three or more it's worth 1.3%. So both are right there. It also gave the same −1.4% for the 12 with two decks.
+- **No level has one or two decks together with these plays,** so all of this only comes up in Free Play. There, both answers are right between the taught number and the better one.
+- **15 against a 10 is right with one deck too.** Section 5 of [counting-math.md](counting-math.md#5-count-based-plays) has it further off, because it looks at two-card hands only.
 
 ## Heat in Free Play
 

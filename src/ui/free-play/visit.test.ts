@@ -281,6 +281,7 @@ describe('help that’s on the table', () => {
     const at = atTable({ ...table, aids: { ...asksForIt, 'card values': 'gone' } });
     const { sitting, visit } = at;
     until(at, 'check');
+    visit.setAids({ ...asksForIt, 'running count': 'always', 'card values': 'gone' });
     visit.setAids({ ...asksForIt, 'running count': 'always', 'card values': 'always' });
     expect(sitting.view.aids.running).toBeNull();
     sitting.answer(-19);

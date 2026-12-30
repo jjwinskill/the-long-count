@@ -402,7 +402,7 @@ describe('grading a play', () => {
 
   test('each count-based play flips at exactly its number', () => {
     const flips = ['hit', 'stand', 'stand'];
-    for (const rules of [RENO, LAS_VEGAS, { ...LAS_VEGAS, decks: 6 } as const]) {
+    for (const rules of [LAS_VEGAS, { ...RENO, decks: 4 }, { ...LAS_VEGAS, decks: 6 }] as const) {
       // Whatever is face down, because nobody knows it. A 5 or a king would move the count.
       for (const faceDown of ['5', '9', 'K']) {
         const at = (hand: string, ...counts: number[]) =>
@@ -415,17 +415,32 @@ describe('grading a play', () => {
     }
   });
 
-  test('with one deck a 12 may wait for a higher count, and nothing else is any different', () => {
+  test('with one deck a 12 may wait for a higher count, and a 16 may hit at 0', () => {
     for (const dealerHitsSoft17 of [true, false]) {
       const rules = { ...HOT_SPRINGS, dealerHitsSoft17 };
       /** With a whole deck left, the running count and the true count are the same. */
       const at = (hand: string, ...counts: number[]) =>
         counts.map((running) => plays(rules, hand, { running, marks: 'half' }, { inShoe: 52 }));
       const [hit, both, stand] = ['hit', 'hit or stand', 'stand'];
-      expect(at('10 6 v 10', -1, 0, 1)).toEqual([hit, stand, stand]);
+      expect(at('10 6 v 10', -1, 0, 1)).toEqual([hit, both, stand]);
       expect(at('10 5 v 10', 3, 4, 5)).toEqual([hit, stand, stand]);
       expect(at('10 2 v 3', 1, 2, 3)).toEqual([hit, both, stand]);
       expect(at('10 2 v 2', 2, 3, 4, 5)).toEqual([hit, both, both, stand]);
+    }
+  });
+
+  test('with two decks only a 12 against a 2 may wait, and longer if the dealer stands on soft 17', () => {
+    const [hit, both, stand] = ['hit', 'hit or stand', 'stand'];
+    for (const [rules, last] of [
+      [RENO, stand],
+      [{ ...LAS_VEGAS, decks: 2 }, both],
+    ] as const) {
+      const at = (hand: string, ...counts: number[]) =>
+        counts.map((count) => plays(rules, hand, atTwoDecks(count)));
+      expect(at('10 6 v 10', -1, 0, 1)).toEqual([hit, stand, stand]);
+      expect(at('10 5 v 10', 3, 4, 5)).toEqual([hit, stand, stand]);
+      expect(at('10 2 v 3', 1, 2, 3)).toEqual([hit, stand, stand]);
+      expect(at('10 2 v 2', 2, 3, 4, 5)).toEqual([hit, both, last, stand]);
     }
   });
 
@@ -481,7 +496,9 @@ describe('grading a play', () => {
   test('either chart can be followed together with the count', () => {
     // Reno plays 6-6 against a 2 as a 12. The two-deck chart splits it.
     expect(plays(RENO, '6 6 v 2', atTwoDecks(2))).toBe('hit or split');
-    expect(plays(RENO, '6 6 v 2', atTwoDecks(3))).toBe('stand or split');
+    // At +3 both ways of playing a 12 are right with two decks, and from +4 only standing is.
+    expect(plays(RENO, '6 6 v 2', atTwoDecks(3))).toBe('hit or stand or split');
+    expect(plays(RENO, '6 6 v 2', atTwoDecks(4))).toBe('stand or split');
   });
 
   test('the best play is the one that’s taught, even where another chart says more', () => {

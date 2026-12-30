@@ -15,9 +15,10 @@ The numbers behind this are in [simulation-results.md](research/simulation-resul
 | **With one deck, bets go by the running count,** 2, 3 and 4 from +1, +2 and +3, as in Hot Springs. With two, four and six they go by the true count, 2, 4 and 8 from +2, +3 and +4 | It's what the Story teaches for each. All 64 sets of rules were played out, 100 million hands each. At 3 to 2 the first raise pays at every one of them |
 | **At 6 to 5 the same bets come later:** from a running count of +3, or a true count of +5 | The payout costs about 1.4 points, and a point of the count is worth half of one. With the usual table, the advice would have told people to raise while they're still behind |
 | One bet table for all rules with the same decks and payout, so with the best rules a raise would pay a point sooner than it says | The Story does the same on the Strip. A number for each of 64 tables is nothing anybody could learn |
-| With one deck, insurance is right from +2 as well as from +3. Standing on 12 against a 3 may wait until +3, and on 12 against a 2 until +5 | We weighed all five plays at every count. With two decks or more the taught numbers hold. With one deck these three don't, and marking somebody wrong for the better play would be a lie |
+| With one deck, insurance is right from +2 as well as from +3. Standing on 12 against a 3 may wait until +3, on 12 against a 2 until +5, and on 16 against a 10 until +1 | We weighed all five plays at every count. With four and six decks the taught numbers hold. Marking somebody wrong for the better play would be a lie |
+| With two decks, standing on 12 against a 2 may wait until +4, or until +5 where the dealer stands on soft 17 | A reviewer with a simulator of their own found it. The first run of ours was too rough to see it. It shuffles each hand 64 times now instead of 8, and agrees |
 | The advice still names the taught play first there, and the other one with it | Nobody should learn other numbers in Free Play than in the Story |
-| Nothing about the judging in the Story has changed | No level has both one deck and these plays |
+| Nothing about the judging in the Story has changed | No level has one or two decks together with these plays |
 | The chart is the same at 6 to 5 | Whoever has a blackjack has nothing to decide, and nobody else is paid by it |
 | With one deck only the running count is asked for | It's all that the bets there go by, and all that Hot Springs asks |
 
