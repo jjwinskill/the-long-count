@@ -143,7 +143,9 @@ Same everywhere: blackjack pays 3 to 2, insurance is offered, no surrender, pair
 | Reno | 2 | About 65% | Hits | 10 or 11 only | No |
 | Las Vegas | 4 | About 75% | Stands | Any first two cards | Yes |
 
-**On arriving in each town**, the player gets a **rule card**: the rules in plain words, what changed since the last town, why it matters, and one quick hand to try it. The rules stay a tap away at the table.
+**On arriving in each town**, the player gets a **rule card**: what changed since the last town, the rules in plain words, why each matters, and one quick hand to try it. It's one rule at a time, each with two short sentences at the most, and it comes only once. The rules stay a tap away at the table, on top behind the settings button.
+
+**Hot Springs plays by the same rules as Earl's kitchen**, and the card says so. What's new there is real money, somebody else at the table, and cards that don't wait for a tap.
 
 Cards are dealt face up, with a discard tray tipped toward the player.
 
@@ -172,10 +174,10 @@ Every lesson follows **why, show, try**, for people with very short attention sp
 | 10 | $10,000 | $200,000 | | |
 
 - **At the table**, wins and losses are real and stay with the player.
-- **After a pass**, a montage covers weeks of play, and the grades set what it pays. A bare pass, with every grade exactly on its line, earns the step from this level's minimum cash to the next one's. Top grades, all at 100%, earn twice that. In between, it goes by how far each grade is from its pass mark to 100%, averaged over the grades that count at that level.
+- **After a pass**, a montage covers weeks of play, and the grades set what it pays. In Hot Springs it's one week, because levels 3, 4 and 5 are on three Saturdays in a row: March 14, 21 and 28. After the last one every table in town is shut, so there it's money that Earl has put by. A bare pass, with every grade exactly on its line, earns the step from this level's minimum cash to the next one's. Top grades, all at 100%, earn twice that. In between, it goes by how far each grade is from its pass mark to 100%, averaged over the grades that count at that level.
 - **A pass always reaches the next minimum.** If a bad night at the table leaves the player short of it, the montage makes up the difference.
 - **The player starts with $200 of their own**, which stays in their pocket until level 3.
-- **Going broke** means having less than the smallest bet. It brings a short scene and a small stake from Earl, 40 smallest bets, added to what the player owes him. The level goes on from there. The player settles up with Earl at the end.
+- **Going broke** means having less than the smallest bet. It brings a short scene and a small stake from Earl, 40 smallest bets, added to what the player owes him. The level goes on from there, at the same table with the same shoe and the same count. The second time in one try it's two lines, the third time one, and so on in turn. In Las Vegas it's out on the street, because no casino there lets Earl in. The player settles up with Earl at the end.
 - **Restarting** a level, or trying again after failing it, gives the player its minimum cash. Whatever they were short of is a loan from Earl too, so starting again never undoes a loss. Whoever has more keeps it.
 - **Matchsticks** aren't money. Everyone sits down with 200, a blackjack pays three on two, and a box that runs out is filled up for nothing.
 - **The Finale** opens with a montage that takes the player from $200,000 to $750,000. Everyone sits down with exactly $750,000, and anything they had above $200,000 is added to what they leave with. The last night is played live for the final $250,000. It can be retried freely, and needs the money and passing grades. It ends as soon as the money's there, and is graded on whatever was played, with no minimum (draft).
@@ -232,6 +234,7 @@ Gritty, dry and about PG-13. Second person. The player types a name, is never sh
 | **Lorraine Voss** | Partner, and an old flame. Quick, proud and funny. The best counter Earl knows |
 | **Royce Calloway** | Owns the casino in Las Vegas. Charming until he's losing |
 | **Dub Hensley** (draft) | Pit boss, Hot Springs. Friendly in a way that isn't |
+| **Virgil Toomey** (draft) | Dealer, Hot Springs. Friendly in a way that is, and never quiet |
 | **Gus Lindqvist** (draft) | Pit boss, Reno. Has seen everything |
 | **Mr. Pruitt** (draft) | Pit boss, Las Vegas. Calloway's man, who set up you and Lorraine |
 
@@ -239,9 +242,9 @@ Gritty, dry and about PG-13. Second person. The player types a name, is never sh
 |---|---|
 | 1 | Early March 1964. Earl wants to see if you can play before he wastes his time |
 | 2 | He explains the count, which he picked up from an engineer's talk in Las Vegas in November 1963 |
-| 3 | Your first night in a real club. Nobody notices you, which is the point |
-| 4 | You last a whole deck. Earl starts to believe it |
-| 5 | March 28, the last night before the town shuts. You win too steadily and get beaten up behind the club. Days later, Las Vegas announces tougher rules, and Earl laughs for the first time |
+| 3 | March 14. Your first night in a real club. Nobody notices you, which is the point |
+| 4 | March 21. You count down a whole deck and know what the last card is. Earl starts to believe it |
+| 5 | March 28, the last night before the town shuts. You bet too steadily, whatever you win, and get beaten up behind the club. Nobody takes your money. Four days later, Las Vegas announces tougher rules, and Earl laughs for the first time |
 | 6 | Reno. Earl introduces the best counter he knows. It's Lorraine, and neither of you is pleased |
 | 7 | She trains you, coldly. You learn to watch the pit boss, and each other |
 | 8 | A truce, then the second ejection. She could have left you there, and didn't |
@@ -251,6 +254,8 @@ Gritty, dry and about PG-13. Second person. The player types a name, is never sh
 Some replies can be chosen. They change the banter, never the outcome.
 
 **Why "The Long Count":** Earl remembers the 1927 Dempsey and Tunney fight that made the phrase famous. He uses it for what the long run does for a patient player.
+
+**The dealer in Hot Springs talks,** in about six hands of ten, in the place where the pit boss is at later tables. It's never about the game, it's never waited for, and it's the same whatever the count is. There are no numbers in it at level 3, and more from level 4 on, because counting through it is part of what these levels practice.
 
 ## Free Play
 

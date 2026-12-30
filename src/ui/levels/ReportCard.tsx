@@ -19,6 +19,7 @@ import {
   failedText,
   FIRST_FEW,
   GRADE_NAMES,
+  meantimeAfter,
   moneyAfter,
   notCountedText,
   percent,
@@ -42,7 +43,7 @@ export function ReportCard({
   const passed = isPassed(card, level);
   const pays = passed ? montageFor(story) : 0;
   const why = passed
-    ? [pays > 0 ? `The weeks after this bring you ${amountText(pays)}.` : 'On to the next level.']
+    ? [pays > 0 ? meantimeAfter(level.level).brings(amountText(pays)) : 'On to the next level.']
     : failedText(card, level);
   const wrong = <WentWrong story={story} />;
   return (

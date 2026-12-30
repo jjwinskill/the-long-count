@@ -15,6 +15,9 @@ interface Month {
 }
 
 const MARCH: Month = { name: 'MARCH 1964', days: 31, first: 0, crossed: 4 };
+/** The days that a scene is on: Saturday the 21st, and Saturday the 28th. */
+const MID_MARCH: Month = { ...MARCH, crossed: 20 };
+const LATE_MARCH: Month = { ...MARCH, crossed: 27 };
 const APRIL: Month = { name: 'APRIL 1964', days: 30, first: 3, crossed: 0 };
 
 function Calendar({ x, y, month }: { x: number; y: number; month: Month }) {
@@ -232,7 +235,7 @@ function Front({ month }: { month: Month }) {
       </g>
       <path d="M150,452H1450" stroke={RIM} strokeWidth={4} />
       {/* The cards, and the stakes: matchsticks. By April they've moved on. */}
-      {month === MARCH && (
+      {month !== APRIL && (
         <>
           <Card x={640} y={478} turn={-14} rank="5" light="#fff0cd" dark={DARK} />
           <Card x={694} y={486} turn={9} rank="6" red light="#fff0cd" dark={DARK} />
@@ -304,6 +307,18 @@ export const kitchen: Place = {
   table: true,
   front: () => <Front month={MARCH} />,
   crowd: [],
+};
+
+/** The same room two weeks on, and three. Nothing but the calendar has changed. */
+export const kitchenInMidMarch: Place = {
+  ...kitchen,
+  name: 'Earl’s kitchen, two weeks later',
+  back: () => <Back month={MID_MARCH} />,
+};
+export const kitchenInLateMarch: Place = {
+  ...kitchen,
+  name: 'Earl’s kitchen, at the end of March',
+  back: () => <Back month={LATE_MARCH} />,
 };
 
 /** The same room a few weeks on, with another calendar and nothing on the table. */

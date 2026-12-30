@@ -1,5 +1,6 @@
 import type { Rank } from '../../engine/card.ts';
 import type { Play } from '../../engine/events.ts';
+import type { Money } from '../../progress/levels.ts';
 import type { PersonId } from '../../story/art/people/index.ts';
 
 /**
@@ -11,6 +12,11 @@ export interface LessonScript {
   title: string;
   /** Who's teaching. Earl if left out. */
   who?: PersonId;
+  /**
+   * At Earl's kitchen table, before going out, and what's played for there. At the level's own table
+   * if left out.
+   */
+  kitchen?: Money;
   steps: readonly StepScript[];
 }
 
@@ -19,7 +25,8 @@ export const PARTS = ['why', 'show', 'try'] as const;
 export type Part = (typeof PARTS)[number];
 
 interface Words {
-  part: Part;
+  /** Null outside a lesson, such as for the hand to try on a rule card. */
+  part: Part | null;
   /** Two short sentences at the most. That goes for everything that's said in a lesson. */
   say: string;
   /**
@@ -34,8 +41,12 @@ interface Words {
   teaches?: readonly Rule[];
   /** Deals a new hand. Without it, whatever is on the table stays there. */
   deal?: Deal;
+  /** The dealer clears the table and shuffles. */
+  shuffles?: true;
   /** Writes on every card what it counts. */
   cardValues?: true;
+  /** Shows what to bet at each count, from the level's own table. */
+  betTable?: true;
 }
 
 /** Cards by their ranks, in the order they're dealt. */
@@ -44,15 +55,20 @@ export interface Deal {
   hand: string;
   /** The dealer's: the one that shows, then the one that's face down. */
   dealer: string;
-  /** Every card after that. */
+  /** Every card after that, for everybody. */
   next?: string;
+  /** Somebody beside the player, by their first two cards. They go first, and play by the chart. */
+  other?: string;
+  /** From what's left of the deck after the hand before this one. So the count goes on. */
+  sameDeck?: true;
   /** What the player does before anybody is asked anything. */
   plays?: readonly Play[];
   /** Stops right before the dealer takes a card, for the player to say which. */
   holds?: true;
 }
 
-export type StepScript = TellScript | PlayScript | PickScript | CallScript;
+export type StepScript =
+  TellScript | PlayScript | PickScript | CallScript | CountScript | BetScript;
 
 /** Something to know, and a button to go on. */
 export type TellScript = Words & { ask?: undefined };
@@ -91,6 +107,32 @@ export type CallScript = Words & {
   ask: 'each card';
   /** After a wrong answer, by what the card counts. */
   wrong: { plus: string; zero: string; minus: string };
+  then: string;
+};
+
+/**
+ * The running count, on the number strip or typed, as at the table. What's right isn't written here:
+ * it's what the cards come to that have been seen since the shuffle. After a wrong answer, every card
+ * says what it counts.
+ */
+export type CountScript = Words & {
+  ask: 'count';
+  wrong: string;
+  then: string;
+};
+
+/**
+ * A bet on the next hand, with chips. What's right isn't written here either: it's what the level's
+ * bet table says at the count that's shown.
+ */
+export type BetScript = Words & {
+  ask: 'bet';
+  /** The count to bet at. The one that the cards so far come to if left out. */
+  count?: number;
+  /** After a bet that's too small. Left out where the smallest is right. */
+  low?: string;
+  /** After one that's too big. */
+  high: string;
   then: string;
 };
 

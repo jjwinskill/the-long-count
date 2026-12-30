@@ -95,15 +95,16 @@ describe('the hands', () => {
 });
 
 describe('who passes', () => {
-  /** The exact chance of getting at least the pass mark right, from the chance of each hand. */
-  const chanceOf = (each: number[]): number => {
-    let ways = [1];
-    for (const chance of each) {
-      ways = [...ways, 0].map(
-        (stay, right) => stay * (1 - chance) + (right > 0 ? ways[right - 1]! * chance : 0),
-      );
+  /** The exact chance that this comes true, over every way there is to get each hand right or wrong. */
+  const chanceOf = (each: number[], isTrue: (answers: Answer[]) => boolean): number => {
+    let sum = 0;
+    for (let way = 0; way < 2 ** each.length; way++) {
+      const isRight = each.map((_, at) => Boolean(way & (2 ** at)));
+      const answers = RIGHT.map((right, at) => (isRight[at] ? right : other(right)));
+      if (!isTrue(answers)) continue;
+      sum += each.reduce((all, chance, at) => all * (isRight[at] ? chance : 1 - chance), 1);
     }
-    return ways.slice(PASS_MARK).reduce((sum, chance) => sum + chance, 0);
+    return sum;
   };
   const guessing = HANDS.map(({ hand, dealer, right }) => {
     if (right === 'no insurance') return 1 / 2;
@@ -122,9 +123,12 @@ describe('who passes', () => {
   const isStiff = (total: number) => total >= 12 && total <= 16;
 
   test('hardly anybody who guesses, and nobody who only knows to hit below 17', () => {
-    // 1 in 2,500 for the ten right alone, as docs/decisions-log.md says.
-    expect(chanceOf(guessing)).toBeLessThan(1 / 2_000);
-    expect(chanceOf(guessing)).toBeGreaterThan(1 / 4_000);
+    // Ten right alone would let 1 in 2,025 through. With the rule about hitting it's 1 in 2,509,
+    // which is the 1 in 2,500 in docs/decisions-log.md.
+    const oneIn = (isTrue: (answers: Answer[]) => boolean) =>
+      Math.round(1 / chanceOf(guessing, isTrue));
+    expect(oneIn((answers) => rightIn(answers) >= PASS_MARK)).toBe(2_025);
+    expect(oneIn(isPassed)).toBe(2_509);
     const below17 = except((total) => (total < 17 ? 'hit' : 'stand'));
     expect([rightIn(below17), isPassed(below17)]).toEqual([6, false]);
     const neverBusts = except((total) => (total < 12 ? 'hit' : 'stand'));

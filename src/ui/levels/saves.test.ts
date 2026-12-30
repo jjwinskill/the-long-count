@@ -19,23 +19,19 @@ describe('a game that was saved by any version so far', () => {
     expect([...new Set(versions)].toSorted((one, other) => one - other)).toEqual(all);
   });
 
-  test(
-    'still opens at the table, and can be played on to the next level',
-    { timeout: 60_000 },
-    () => {
-      for (const file of SAVES) {
-        const player = new Player({}, 1, 1);
-        player.load(readFileSync(`${FOLDER}/${file}`, 'utf8'));
-        const { story } = player;
-        expect([file, story.step, story.level, story.from]).toEqual([file, 'table', 8, 8]);
-        const { hands } = story.card;
-        player.playTo('report card');
-        expect(player.story.card.hands).toBeGreaterThan(hands + 50);
-        player.playTo('lesson');
-        expect(player.story.tables).toBeGreaterThan(0);
-      }
-    },
-  );
+  test('still opens at the table, and can be played on to the next level', () => {
+    for (const file of SAVES) {
+      const player = new Player({}, 1, 1);
+      player.load(readFileSync(`${FOLDER}/${file}`, 'utf8'));
+      const { story } = player;
+      expect([file, story.step, story.level, story.from]).toEqual([file, 'table', 8, 8]);
+      const { hands } = story.card;
+      player.playTo('report card');
+      expect(player.story.card.hands).toBeGreaterThan(hands + 50);
+      player.playTo('lesson');
+      expect(player.story.tables).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe('the saves of version 1', () => {

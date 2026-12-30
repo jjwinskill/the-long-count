@@ -8,6 +8,8 @@ import type { PlaceId } from './art/places/index.ts';
 export interface SceneScript {
   /** For the list of scenes. Players never see it. */
   title: string;
+  /** Earl lends money in it. Lines can then say `{stake}`, and `{owed}` for all that he's owed. */
+  lends?: true;
   panels: readonly PanelScript[];
 }
 
@@ -56,6 +58,11 @@ export interface LineScript {
   voice?: string;
   /** What's said. `{name}` is the player's name. */
   say: string;
+  /**
+   * What's said instead when the dealer has just shuffled, so that the count has started again. Only
+   * where Earl lends money, because only then is somebody in the middle of a count.
+   */
+  shuffled?: string;
   /** What people do while this one line is up. They go back to their pose after it. */
   doing?: { readonly [Who in PersonId]?: PoseOf<Who> };
   /**

@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { moving } from './in-a-scene.ts';
 import { screenshot } from './screenshot.ts';
 
 /** Longer than a new line, or a question, needs before it takes a press. */
@@ -242,12 +243,12 @@ test('a screen reader gets every line, who says it, and what the picture shows',
     - button "Skip scene"
   `);
   await expect(page.locator('[aria-live=polite]', { has: said(page) })).toHaveCount(1);
-  await page.goto('?scene=last-night&at=7.3');
+  await page.goto('?scene=last-night&at=7.4');
   await expect(said(page)).toHaveText(/^The radio: Las Vegas hotels/);
   await page.goto('?scene=last-night&at=5.1');
   await expect(said(page)).toHaveText('Narrator: One.');
   // When somebody moves, so does the description.
-  await page.goto('?scene=last-night&at=3.1');
+  await page.goto('?scene=last-night&at=3.2');
   await expect(page.getByText('Dub Hensley stands with his thumbs')).toBeAttached();
   await page.waitForTimeout(A_MOMENT);
   await page.getByRole('button', { name: 'Next' }).click();
@@ -389,29 +390,19 @@ test('the title opens without waiting for the table, or fetching any of it', asy
 });
 
 test('with reduce motion on, or asked for by the computer, nothing moves', async ({ page }) => {
-  /** Everything on the page that's moving, or that would if it were given time. */
-  const moving = () =>
-    page.evaluate(() =>
-      document.getAnimations().flatMap((animation) => {
-        const frames = (animation.effect as KeyframeEffect).getKeyframes();
-        const moves = frames.some((frame) => 'transform' in frame || 'translate' in frame);
-        const { iterations } = animation.effect!.getTiming();
-        return moves || iterations === Infinity ? [(animation as CSSAnimation).animationName] : [];
-      }),
-    );
   for (const screen of ['title', 'name', 'opening', 'last-night&at=4.1', 'reno-meeting']) {
     await page.goto(`?scene=${screen}&motion=full`);
     await expect(page.getByRole('main')).toBeVisible();
-    expect((await moving()).length, `${screen}, moving`).toBeGreaterThan(0);
+    expect((await moving(page)).length, `${screen}, moving`).toBeGreaterThan(0);
 
     await page.goto(`?scene=${screen}&motion=reduced`);
     await expect(page.getByRole('main')).toBeVisible();
-    expect(await moving(), `${screen}, with the setting`).toEqual([]);
+    expect(await moving(page), `${screen}, with the setting`).toEqual([]);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`?scene=${screen}`);
     await expect(page.getByRole('main')).toBeVisible();
-    expect(await moving(), `${screen}, with the computer’s setting`).toEqual([]);
+    expect(await moving(page), `${screen}, with the computer’s setting`).toEqual([]);
     await page.emulateMedia({ reducedMotion: null });
   }
 });

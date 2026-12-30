@@ -22,6 +22,7 @@ import {
   type Left,
   type Story,
 } from '../../progress/story.ts';
+import { TALK } from '../game/dealer-words.ts';
 import type { Boss } from '../game/pit-words.ts';
 import {
   cashAt,
@@ -175,6 +176,7 @@ export class Playthrough {
     const level = levelOf(story);
     const { rules, smallestBet, money, others, judging, betTable, checks, watched } = level;
     const chance = chanceAt(story.seed, story.tables, story.seat?.drawn);
+    const talk = TALK[level.level];
     const aids = () => aidsAt(level, story.broughtBack, story.card.dealt);
     return {
       rules,
@@ -197,6 +199,9 @@ export class Playthrough {
       chatter: chance.chatter,
       heat: watched && story.settings.heat,
       boss: this.boss,
+      ...(talk && {
+        dealer: { ...talk, hello: story.triesBefore > 0 ? talk.again : talk.hello },
+      }),
       ...(story.heat && { remembered: story.heat }),
       handsToGo: story.handsToGo,
       ...(story.seat && { saved: story.seat.sitting }),

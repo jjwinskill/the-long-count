@@ -17,7 +17,7 @@ import { HOTKEYS, type ControlsProps } from './controls.tsx';
 import { CountCheck } from './CountCheck.tsx';
 import { DesktopControls } from './DesktopControls.tsx';
 import { LEVERS } from '../../heat/heat.ts';
-import { Key } from './Key.tsx';
+import { Key, note } from './Key.tsx';
 import { Leaving } from './Pit.tsx';
 import { NOT_NOW_WORDS, type Ending } from './pit-words.ts';
 import { PhoneControls } from './PhoneControls.tsx';
@@ -28,6 +28,7 @@ import { Spot } from './Spot.tsx';
 import { watchTaps } from './taps.ts';
 import { TurnPhone, useUpright } from './TurnPhone.tsx';
 import { useFocus } from './use-focus.ts';
+import { useLeftoverPresses } from './use-leftover-presses.ts';
 import { chipsToBetWith, newsText, whyNotText } from './wording.ts';
 import { MuteKey } from './MuteKey.tsx';
 import './Game.css';
@@ -75,6 +76,8 @@ export interface AroundLevel {
   warning: string | null;
   /** Instead of a button that only gives more chips. */
   broke: (sitting: Sitting) => ReactNode;
+  /** The same, but it has the whole window, and the table waits under it. Null if there's no such thing. */
+  brokeScene: ((sitting: Sitting) => ReactNode) | null;
   /** Once the player has left the table: what's on the button, and what that means for the level. */
   next: (over: Ending) => { button: string; note: string | null };
 }
@@ -106,12 +109,18 @@ export function Seated({
   const upright = useUpright();
   const view = useSyncExternalStore(open?.sitting.subscribe ?? never, () => open?.sitting.view);
   const paused = showsMenu || upright;
+  const scene = open && view?.step === 'broke' ? level?.brokeScene?.(open.sitting) : null;
+  useLeftoverPresses(Boolean(scene));
   useEffect(() => watchTaps(), []);
   usePlace(place);
 
   return (
     <>
-      <div className={`game ${reduceMotion ? 'game-still' : ''}`} data-pace={pace} inert={upright}>
+      <div
+        className={`game ${reduceMotion ? 'game-still' : ''}`}
+        data-pace={pace}
+        inert={upright || Boolean(scene)}
+      >
         <Table
           rules={options.rules}
           pace={pace}
@@ -128,7 +137,7 @@ export function Seated({
               options={options}
               view={view}
               pace={pace}
-              paused={paused}
+              paused={paused || Boolean(scene)}
               onMenu={() => setShowsMenu(true)}
               onAgain={() => onAgain(open.sitting)}
               level={level}
@@ -137,7 +146,9 @@ export function Seated({
         </Table>
         {showsMenu && !upright && menu(() => setShowsMenu(false))}
       </div>
-      {upright && <TurnPhone />}
+      {scene}
+      {/* A scene has a cover of its own. */}
+      {upright && !scene && <TurnPhone />}
     </>
   );
 }
@@ -162,7 +173,7 @@ function Around(props: AroundProps) {
   const { screen, sitting, options, view, pace, paused, onMenu, onAgain, level } = props;
   const { rules, smallestBet, money, cash, boss } = options;
   const [placement, setPlacement] = useState<Placement>(screen.placement);
-  const [note, setNote] = useState<string | null>(null);
+  const [shownNote, setNote] = useState<string | null>(null);
   const [leverNote, setLeverNote] = useState<string | null>(null);
   const group = useRef<HTMLDivElement>(null);
   useEffect(() => screen.onPlaced(setPlacement), [screen]);
@@ -204,7 +215,7 @@ function Around(props: AroundProps) {
     tellAboutLevers: phone ? setNote : setLeverNote,
     keys: !phone,
     placement,
-    note,
+    note: shownNote,
     leverNote,
     group,
   };
@@ -220,7 +231,9 @@ function Around(props: AroundProps) {
           onNext={onAgain}
         />
       ) : level && view.step === 'broke' ? (
-        level.broke(sitting)
+        level.brokeScene ? null : (
+          level.broke(sitting)
+        )
       ) : view.check ? (
         <CountCheck
           sitting={sitting}
@@ -238,7 +251,7 @@ function Around(props: AroundProps) {
       <Spot placement={placement} area={menu!} look="column menu">
         <Key
           name="Settings"
-          detail={`${level ? 'This level' : 'Dealing speed, aids and count checks'}${phone ? '' : ` (${HOTKEYS.menu})`}.`}
+          detail={`${level ? 'This level, its rules and the sound' : 'Dealing speed, aids and count checks'}${phone ? '' : ` (${HOTKEYS.menu})`}.`}
           tell={setNote}
           onPress={onMenu}
         >
@@ -302,7 +315,7 @@ function useKeys(
     for (const lever of LEVERS) {
       const notNow = view.heat?.levers[lever];
       if (letter !== HOTKEYS[lever] || notNow === undefined) continue;
-      to.tellAboutLevers(notNow && NOT_NOW_WORDS[notNow]);
+      note(to.tellAboutLevers, notNow && NOT_NOW_WORDS[notNow]);
       sitting.pull(lever);
     }
     // A button that has the focus gets these itself.
@@ -324,7 +337,7 @@ function useKeys(
       case 'insurance':
         if (letter === HOTKEYS.insure) {
           const { whyNot } = view.insurance!;
-          if (whyNot) to.tell(whyNotText(whyNot));
+          if (whyNot) note(to.tell, whyNotText(whyNot));
           else sitting.insure(true);
         } else if (letter === HOTKEYS.decline) sitting.insure(false);
         break;
@@ -332,7 +345,7 @@ function useKeys(
         for (const play of PLAYS) {
           if (letter !== HOTKEYS[play]) continue;
           const refusal = view.plays![play];
-          to.tell(refusal && whyNotText(refusal));
+          note(to.tell, refusal && whyNotText(refusal));
           sitting.play(play);
         }
         break;

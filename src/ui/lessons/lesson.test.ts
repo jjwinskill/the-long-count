@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
+import { findLevel } from '../../progress/levels.ts';
 import { LESSONS } from './lessons.ts';
+import { tableFor } from './table-for.ts';
 import type { LessonScript } from './script.ts';
 import { TRIED } from './teaching.ts';
 import { Student } from './testing/student.ts';
@@ -67,10 +69,65 @@ const SHORT: LessonScript = {
   ],
 };
 
+/** Two hands from one deck, a shuffle and two bets. */
+const COUNTED: LessonScript = {
+  title: 'Counted',
+  kitchen: 'dollars',
+  steps: [
+    {
+      part: 'why',
+      deal: { other: 'K 8', hand: '10 9', dealer: '6 5', plays: ['stand'], next: '4 2' },
+      say: 'What’s the count?',
+      ask: 'count',
+      wrong: 'Look again.',
+      then: 'That’s it.',
+      source: null,
+    },
+    {
+      part: 'show',
+      deal: { sameDeck: true, hand: 'Q 8', dealer: '9 6', next: '7' },
+      say: 'And now?',
+      ask: 'play',
+      right: 'stand',
+      wrong: 'No.',
+      then: 'Yes.',
+      source: null,
+    },
+    { part: 'show', say: 'Like this.', betTable: true, source: null },
+    {
+      part: 'try',
+      say: 'Bet.',
+      ask: 'bet',
+      low: 'Too little.',
+      high: 'Too much.',
+      then: 'Good bet.',
+      source: null,
+    },
+    {
+      part: 'try',
+      say: 'Bet less.',
+      ask: 'bet',
+      count: -4,
+      high: 'Less.',
+      then: 'Good.',
+      source: null,
+    },
+    {
+      part: 'try',
+      shuffles: true,
+      say: 'After the shuffle?',
+      ask: 'count',
+      wrong: 'Start over.',
+      then: 'Right.',
+      source: null,
+    },
+  ],
+};
+
 describe('coming back in the middle of a lesson', () => {
   test('finds the same words, buttons and cards at every step of every lesson', () => {
     let steps = 0;
-    for (const [name, script] of [...all, ['a test', SHORT] as const]) {
+    for (const [name, script] of [...all, ['a test', SHORT], ['counted', COUNTED]] as const) {
       for (let step = 1; step < script.steps.length; step++) {
         const stayed = new Student(script).goTo(step);
         const back = new Student(script, stayed.kept.at(-1));
@@ -230,6 +287,118 @@ test('calling cards asks about each one that can be seen, and waits for the righ
 test('card values are on the table only in the steps that ask for them', () => {
   const values = SHORT.steps.map((_, step) => new Student(SHORT, step).view.cardValues);
   expect(values).toEqual([false, true, false, false, false, false]);
+});
+
+describe('a step that asks for the count', () => {
+  test('wants what the cards come to, and after a wrong answer every card says what it counts', () => {
+    const student = new Student(COUNTED, null, 5);
+    student.lesson.count(2);
+    // Not before they've all landed.
+    expect(student.view).toMatchObject({ words: 'What’s the count?', ready: false });
+    student.look();
+    expect(student.view.keys).toEqual({ type: 'count', strip: { low: -20, high: 20, step: 1 } });
+    // Nothing says what it is.
+    expect(student.view).toMatchObject({ cardValues: false, running: null });
+    for (const wrong of [0, -2, 3]) {
+      student.lesson.count(wrong);
+      expect(student.view).toMatchObject({ words: 'Look again.', sign: 'wrong', cardValues: true });
+      expect(student.view.keys.type).toBe('count');
+    }
+    student.lesson.count(2);
+    expect(student.view).toMatchObject({ words: 'That’s it.', sign: 'right' });
+    expect(student.view.keys).toEqual({ type: 'next', name: 'Next' });
+    student.lesson.count(0);
+    expect(student.view.words).toBe('That’s it.');
+    student.lesson.next();
+    expect(student.view.cardValues).toBe(false);
+  });
+
+  test('goes on with the next hand from the same deck, and starts over after a shuffle', () => {
+    const student = new Student(COUNTED, null, 5).goTo(1);
+    expect(student.table).toHaveLength(2);
+    expect(student.lesson.running).toBe(1);
+    student.goTo(3);
+    // Another low card, and one that counts nothing.
+    expect(student.lesson.running).toBe(2);
+    student.goTo(5);
+    expect([student.lesson.running, student.table]).toEqual([0, []]);
+    student.lesson.count(2);
+    expect(student.view.words).toBe('Start over.');
+    student.lesson.count(0);
+    expect(student.view.words).toBe('Right.');
+  });
+});
+
+describe('a step that asks for a bet', () => {
+  test('goes by the level’s own bet table at the count that’s shown, with chips on a clear table', () => {
+    const student = new Student(COUNTED, null, 5).goTo(3);
+    expect(student.table).toEqual([]);
+    expect(student.view).toMatchObject({ running: 2, bets: null });
+    expect(student.view.keys).toEqual({ type: 'bet', bet: 0, most: expect.any(Number) as number });
+    const { lesson } = student;
+    // Nothing's down yet.
+    lesson.bet();
+    expect(student.view.words).toBe('Bet.');
+    const tries = [
+      [1, 'Too little.'],
+      [2, 'Too little.'],
+      [4, 'Too much.'],
+      [3, 'Good bet.'],
+    ] as const;
+    for (const [chips, words] of tries) {
+      lesson.clearBet();
+      for (let chip = 0; chip < chips; chip++) lesson.addChip(500);
+      expect(student.view.keys).toMatchObject({ bet: chips * 500 });
+      lesson.bet();
+      expect(student.view).toMatchObject({ words, sign: chips === 3 ? 'right' : 'wrong' });
+    }
+    expect(student.table).toEqual(['Seat 3: bet $15']);
+    // Once it's right, it stays.
+    lesson.clearBet();
+    lesson.addChip(500);
+    expect(student.table).toEqual(['Seat 3: bet $15']);
+  });
+
+  test('can have a count of its own, takes the last bet back, and the first chip is enough for one', () => {
+    const student = new Student(COUNTED, null, 5).goTo(4);
+    expect(student.view).toMatchObject({ running: -4, keys: { bet: 0 } });
+    expect(student.table).toEqual([]);
+    student.lesson.addChip(2_500);
+    student.lesson.bet();
+    expect(student.view.words).toBe('Less.');
+    student.lesson.clearBet();
+    student.lesson.addChip(100);
+    expect(student.view.keys).toMatchObject({ bet: 500 });
+    // And never more than there is.
+    for (let chip = 0; chip < 9; chip++) student.lesson.addChip(10_000);
+    const { keys } = student.view;
+    expect(keys.type === 'bet' && keys.bet === keys.most).toBe(true);
+    student.lesson.clearBet();
+    student.lesson.addChip(100);
+    student.lesson.bet();
+    expect(student.view).toMatchObject({ words: 'Good.', sign: 'right' });
+  });
+
+  test('comes after the table that says what’s right, which is only there in its own step', () => {
+    const tables = COUNTED.steps.map((_, step) => new Student(COUNTED, step, 5).view.bets?.length);
+    expect(tables).toEqual([undefined, undefined, 4, undefined, undefined, undefined]);
+  });
+});
+
+test('Earl teaches at his own table, for matchsticks or for the level’s stakes', () => {
+  const level = findLevel(5);
+  expect(tableFor({}, level)).toBe(level);
+  expect(tableFor({ kitchen: 'dollars' }, level)).toMatchObject({
+    place: 'kitchen',
+    money: 'dollars',
+    smallestBet: 500,
+    betTable: level.betTable,
+  });
+  expect(tableFor({ kitchen: 'matchsticks' }, level)).toMatchObject({
+    place: 'kitchen',
+    money: 'matchsticks',
+    smallestBet: findLevel(2).smallestBet,
+  });
 });
 
 test('it says where it is, and who’s talking', () => {

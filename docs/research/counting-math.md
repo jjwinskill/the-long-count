@@ -485,6 +485,40 @@ From the same chart:
 - **Published:** it starts at zero when the cards are shuffled, and every card that's revealed is added to it ([Wizard of Odds](https://wizardofodds.com/games/blackjack/card-counting/high-low/)). A shuffle sets it back ([Wikipedia](https://en.wikipedia.org/wiki/Card_counting)).
 - **It follows from that,** though neither page says so in as many words, that it goes on from one hand to the next, that it doesn't matter who a card was dealt to, and that the dealer's face-down card isn't counted until it's turned over.
 
+### Counting two cards at once
+
+- **Published:** most people count the cards in pairs, starting when the second card is dealt to each hand, and a high card and a low card in one hand cancel each other out ([Modern Blackjack, page 77](https://www.qfit.com/book/ModernBlackjackPage77.htm)). [Page 78](https://www.qfit.com/book/ModernBlackjackPage78.htm) says to practice two cards at a time. The book teaches a system called REKO there. It counts a 7 as +1, and every other card as Hi-Lo does, so nothing changes for a low card and a high one.
+- A practice site says the same about Hi-Lo itself: [Black Jack Training](https://black-jack-training.com/learn/hi-lo-system).
+- **Arithmetic:** +1 and −1 make 0, whoever has the two cards. So any low card cancels any high one on the table, and a 7, 8 or 9 can be skipped anyway.
+
+### What a count is worth
+
+Our simulation, with this game's own rules in Hot Springs and the taught chart. It's from [simulation-results.md](simulation-results.md#what-each-count-is-worth), where every count from −8 to +8 is:
+
+| Running count before the hand | Player's edge | Out of every $100 bet |
+|---|---|---|
+| −3 | -2.20 ± 0.07% | About $2 lost |
+| 0 | 0.04 ± 0.03% | About even |
+| +1 | 0.84 ± 0.05% | |
+| +3 | 2.17 ± 0.07% | About $2 won |
+
+- **Published:** the rule of thumb is half a percent for each point of the *true* count ([section 2](#2-edge-per-true-count-point)). At one deck a running count of +3 is a true count of 4 to 6, so the two agree.
+- **On average, and not every time.** Even a flawless player is behind after 100 hands almost half the time ([section 9](#9-how-often-a-perfect-counter-loses)).
+- **Over 100 hands of level 5,** the bet table wins 1.26 smallest bets, which is $6.30. The smallest bet every time loses 0.08 of one, which is 40 cents ([against flat bets](simulation-results.md#the-bet-tables-against-flat-bets)). So a lesson may say "about $6", and "about breaks even".
+
+### The bets at level 5
+
+| Running count | Bet |
+|---|---|
+| 0 or lower | $5 |
+| +1 | $10 |
+| +2 | $15 |
+| +3 or higher | $20 |
+
+- Decision 56. It's the one-deck plan in [section 4](#a-starter-bet-plan). The 98% there is with count-based plays, and at level 5 nobody plays by the count yet. What it wins without them is in the simulation above.
+- **Why it stops at $20:** a bigger bet wins more on average, and goes broke more often. With the $1,000 that the level takes, somebody who bets by this table is hardly ever broke by the end of it ([going broke at a level](simulation-results.md#going-broke-at-a-level)).
+- **After a shuffle** the count is 0, so the bet is $5.
+
 ### Why low cards leaving helps
 
 Published reasons, mostly from the [Wizard of Odds](https://wizardofodds.com/games/blackjack/card-counting/introduction/):

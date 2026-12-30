@@ -109,6 +109,10 @@ _Avoid_: tutorial (reserved for a possible later "how to play blackjack" introdu
 One thing in a lesson: something that's said, and usually something to do.
 _Avoid_: slide, page, screen
 
+**Cancel**:
+What a low card and a high one do when they're out together: plus 1 and minus 1 make zero, so both can be skipped.
+_Avoid_: pair, which is two cards of the same rank
+
 **Skip test**:
 Twelve hands before the first lesson. Whoever knows the chart goes straight to level 2, and anybody else to the lessons they need.
 _Avoid_: exam, quiz, placement test
@@ -192,7 +196,7 @@ A report card with every grade at 100%.
 _Avoid_: perfect score, full marks
 
 **Montage**:
-The short scene after a passed level that covers weeks of play and pays the player according to their grades.
+The page after a passed level that says what the time until the next one brought in, by the player's grades. That's weeks of play, a week of it in Hot Springs, and Earl's coffee can after the last night there.
 
 **Stake**:
 Money Earl lends the player to get back in the game after going broke.
@@ -203,7 +207,14 @@ The least a table accepts, and the unit every bet is measured against. There is 
 _Avoid_: base bet, unit, minimum
 
 **Rule card**:
-What the player is shown on arriving in a town: its table rules, and what changed since the last one.
+What the player is shown once, on arriving in a town: what's new there, its table rules one at a time, and a hand to try.
+
+**House rules**:
+The rules of the table the player sits at, behind the settings button from the first rule card on.
+
+**Table talk**:
+What a dealer says while dealing. It's never about the game, nobody has to wait for it, and counting through it is part of the practice.
+_Avoid_: chatter, which is what a stranger says who comes with a drink
 
 **Finale**:
 The last level, at four decks, and the only one won by beating the house for money.

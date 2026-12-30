@@ -44,6 +44,17 @@ export interface ControlsProps {
   keys: boolean;
 }
 
+/** What it takes to put chips on the next hand, at a table and in a lesson. */
+export interface BettingProps extends Pick<
+  ControlsProps,
+  'smallestBet' | 'money' | 'tell' | 'keys'
+> {
+  sitting: Pick<Sitting, 'addChip' | 'clearBet'>;
+  view: Pick<View, 'bet' | 'most'>;
+  /** The table is still being cleared, so there's no betting yet. That goes without saying. */
+  waits?: boolean;
+}
+
 /** The keys that do the same as the buttons. */
 export const HOTKEYS = {
   hit: 'H',
@@ -116,8 +127,8 @@ export function InsuranceKeys({ sitting, view, money, tell, keys }: ControlsProp
   );
 }
 
-export function ChipKeys({ count, ...props }: { count: number } & ControlsProps) {
-  const { sitting, view, smallestBet, money, tell, keys } = props;
+export function ChipKeys({ count, ...props }: { count: number } & BettingProps) {
+  const { sitting, view, waits = false, smallestBet, money, tell, keys } = props;
   const full = view.bet >= view.most;
   return chipsToBetWith(CHIPS, smallestBet, count).map((chip, index) => (
     <Key
@@ -126,7 +137,7 @@ export function ChipKeys({ count, ...props }: { count: number } & ControlsProps)
       name={`Add ${amountText(chip, money)}`}
       hotkey={keys ? String(index + 1) : undefined}
       detail={`Add ${amountText(chip, money)} to your bet.`}
-      whyNot={full ? 'That’s all you have.' : null}
+      whyNot={waits ? '' : full ? 'That’s all you have.' : null}
       tell={tell}
       onPress={() => sitting.addChip(chip)}
     >
@@ -135,7 +146,12 @@ export function ChipKeys({ count, ...props }: { count: number } & ControlsProps)
   ));
 }
 
-export function ClearKey({ sitting, view, tell, keys }: ControlsProps) {
+export function ClearKey({
+  sitting,
+  view,
+  tell,
+  keys,
+}: Omit<BettingProps, 'smallestBet' | 'money'>) {
   return (
     <Key
       look="key-clear"

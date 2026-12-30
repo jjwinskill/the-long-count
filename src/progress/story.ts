@@ -32,7 +32,10 @@ export interface Story<Seat = unknown> {
   from: number;
   level: number;
   step: Step;
-  /** How far the player is in what this step shows: which part of it, and where in that part. */
+  /**
+   * How far the player is in what this step shows: which part of it, and where in that part. At the
+   * table, where they are in the scene for going broke.
+   */
   at: { part: number; bookmark: unknown };
   /** Lessons before this level that the player has shown they can do without, by name. */
   known: string[];
@@ -142,6 +145,8 @@ export function stakeAt({ money, smallestBet }: Level): Cents {
 export function note(story: Story, what: Note): void {
   const level = levelOf(story);
   if (what.type === 'bought-in') {
+    // Whatever was said about it has been said. The next time begins at its beginning.
+    story.at = { part: 0, bookmark: null };
     story.lent += what.cash;
     if (level.money === 'dollars') story.owes += what.cash;
   }

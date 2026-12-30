@@ -20,7 +20,7 @@ function build(basePath: string) {
   );
 }
 
-describe('BASE_PATH', { timeout: 30_000 }, () => {
+describe('BASE_PATH', () => {
   test('moves every file the page loads to another address', async () => {
     await build('/skill/the-long-count/');
     const page = readFileSync(path.join(out, 'index.html'), 'utf8');

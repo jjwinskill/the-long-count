@@ -3,9 +3,9 @@ import type { Story } from '../../progress/story.ts';
 import { amountText } from '../../table/words.ts';
 import { WayOn } from '../game/CountCheck.tsx';
 import { ABOUT, Screen } from './Screen.tsx';
-import { PLACE_NAMES } from './words.ts';
+import { meantimeAfter, PLACE_NAMES } from './words.ts';
 
-/** The weeks after a passed level, until there's a scene for them. The next level has begun. */
+/** What a passed level pays, and where that comes from. The next level has begun. */
 export function Montage({
   story,
   onNext,
@@ -17,11 +17,13 @@ export function Montage({
 }) {
   const { level, paid, cash } = story;
   const next = level === LAST_NIGHT.level ? LAST_NIGHT : findLevel(level);
+  const { title, picture, lines } = meantimeAfter(level - 1);
   return (
     <Screen
       place={findLevel(level - 1).place}
+      picture={picture}
       above={`After level ${level - 1}`}
-      title="Weeks of play"
+      title={title}
       reduceMotion={reduceMotion}
       next={
         <WayOn focus about={ABOUT} onClick={onNext}>
@@ -31,7 +33,9 @@ export function Montage({
     >
       <section>
         <p className="paid">+{amountText(paid)}</p>
-        <p>One night is mostly luck. This is what weeks of playing like that bring in.</p>
+        {lines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
         <p>The better your grades, the more it is.</p>
         <p>
           You have {amountText(cash)}. {PLACE_NAMES[next.place]} takes{' '}

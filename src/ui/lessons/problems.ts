@@ -17,7 +17,8 @@ export function problemsIn(
   const problems: string[] = [];
   if (title.length > 14) problems.push(`"${title}" is too long for one line on a phone.`);
 
-  const parts = steps.map(({ part }) => PARTS.indexOf(part));
+  const parts = steps.map(({ part }) => PARTS.indexOf(part!));
+  if (parts.includes(-1)) problems.push('Every step is a part of it: why, show or try.');
   if (parts.some((part, at) => at > 0 && part < parts[at - 1]!)) {
     problems.push('Why comes first, then show, then try.');
   }
@@ -31,6 +32,13 @@ export function problemsIn(
     problems.push('There’s nothing to try in "try".');
   }
   if (!steps[0]?.deal) problems.push('The first step has to deal a hand.');
+  steps.forEach(({ deal, shuffles, ask }, at) => {
+    const before = steps.slice(0, at).findLast((step) => step.deal || step.shuffles);
+    if (deal?.sameDeck && (!before || before.shuffles || shuffles)) {
+      problems.push(`Step ${at + 1}: There’s no hand before it to go on from.`);
+    }
+    if (deal && ask === 'bet') problems.push(`Step ${at + 1}: A bet comes before its hand.`);
+  });
   steps.forEach((step, at) => {
     for (const problem of problemsInStep(step, sources))
       problems.push(`Step ${at + 1}: ${problem}`);
@@ -69,6 +77,9 @@ function problemsInStep(step: StepScript, sources: ReadonlySet<string>): string[
   }
   for (const sentence of texts.flatMap(sentencesIn)) {
     problems.push(...unprovenIn(sentence, step.teaches ?? []));
+  }
+  if (step.deal?.sameDeck && step.deal.holds) {
+    problems.push('A hand that holds is dealt again, so it needs a new deck.');
   }
   if (step.ask === 'pick') {
     const right = step.picks.filter((pick) => pick.right).length;
@@ -170,6 +181,10 @@ export function textsIn(step: StepScript): string[] {
       ];
     case 'each card':
       return [step.say, ...Object.values(step.wrong), step.then];
+    case 'count':
+      return [step.say, step.wrong, step.then];
+    case 'bet':
+      return [step.say, ...(step.low ? [step.low] : []), step.high, step.then];
   }
 }
 

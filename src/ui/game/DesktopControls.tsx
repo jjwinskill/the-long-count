@@ -17,6 +17,7 @@ import {
 } from './controls.tsx';
 import { LEVERS } from '../../heat/heat.ts';
 import { areUrgent, LeverKeys } from './levers.tsx';
+import { Dealer } from './Dealer.tsx';
 import { Pit } from './Pit.tsx';
 import { Spot } from './Spot.tsx';
 
@@ -80,6 +81,11 @@ export function DesktopControls({
       <Spot placement={placement} area={cash} look="money">
         <Cash {...props} />
       </Spot>
+      {view.dealer && (
+        <Spot placement={placement} area={pit} look="pit">
+          <Dealer {...view.dealer} />
+        </Spot>
+      )}
       {view.heat && (
         <>
           <Spot placement={placement} area={pit} look="pit">

@@ -26,13 +26,15 @@ import {
   askedText,
   backText,
   brokeChanceText,
-  brokeText,
   failedText,
   goesOnText,
   helpText,
+  loanText,
   marksText,
+  meantimeAfter,
   moneyAfter,
   moneyBefore,
+  moreMatchesText,
   notCountedText,
   percent,
   placeText,
@@ -182,13 +184,34 @@ describe('in the middle of a level', () => {
   });
 
   test('going broke says what’s lent and what’s owed then, and matchsticks cost nothing', () => {
-    expect(brokeText(findLevel(6), dollars(1_000), dollars(500))).toEqual([
-      'Earl lends you $1,000, and the level goes on. Your grades stay as they are.',
-      'You’ll owe him $1,500.',
-    ]);
-    expect(brokeText(findLevel(1), dollars(200), 0)).toEqual([
+    expect(loanText(dollars(1_000), dollars(1_500))).toBe(
+      'Earl lent you $1,000. You owe him $1,500, and your grades stay as they are.',
+    );
+    expect(moreMatchesText(dollars(200))).toBe(
       'Here are 200 matchsticks more. They cost you nothing.',
+    );
+  });
+
+  test('what comes after a level fits the calendar: a week at a time, until every table is shut', () => {
+    const titles = LEVELS.slice(2).map(({ level }) => [level, meantimeAfter(level).title]);
+    expect(titles).toEqual([
+      [3, 'A week of play'],
+      [4, 'A week of play'],
+      [5, 'Earl’s coffee can'],
+      [6, 'Weeks of play'],
+      [7, 'Weeks of play'],
+      [8, 'Weeks of play'],
+      [9, 'Weeks of play'],
     ]);
+    expect([3, 5, 6].map((level) => meantimeAfter(level).brings('$600'))).toEqual([
+      'The week after this brings you $600.',
+      'Earl has put something by for you: $600.',
+      'The weeks after this bring you $600.',
+    ]);
+    // Nobody plays in Hot Springs after the 28th, so that page is in April and says nothing of it.
+    const after5 = meantimeAfter(5);
+    expect([after5.picture, ...after5.lines].join(' ')).toMatch(/^kitchenInApril You played here/);
+    expect(meantimeAfter(4).picture).toBeUndefined();
   });
 });
 
@@ -491,7 +514,10 @@ test('nothing that’s said around a level gives the player a gender', () => {
       ...helpText(level, all),
       ...moneyBefore(level, 100, 100, 100),
       ...moneyAfter(level, { won: -100, lent: 100, has: 100, owes: 100 }),
-      ...brokeText(level, 100, 100),
+      loanText(100, 100),
+      moreMatchesText(100),
+      ...meantimeAfter(level.level).lines,
+      meantimeAfter(level.level).brings('$100'),
       ...failedText({ ...card, bets: { right: 0, asked: 9 } }, level),
       ...backText(level, all),
     ]),
@@ -505,6 +531,6 @@ test('nothing that’s said around a level gives the player a gender', () => {
   // The only one who's ever "him" is Earl, right after he's been named.
   const his = said.filter((text) => genderedWords(text).length > 0);
   expect(new Set(his.map((text) => text.replace(/[\d$,.]+/g, '')))).toEqual(
-    new Set(['You’ll owe him ']),
+    new Set(['Earl lent you  You owe him  and your grades stay as they are']),
   );
 });

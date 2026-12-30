@@ -176,14 +176,55 @@ export function goesOnText(lost: number): string {
   return `${goesOn}, but for ${last}: from a shoe you leave, only mistakes count.`;
 }
 
-/** Going broke at the table. */
-export function brokeText(level: AnyLevel, stake: Cents, owes: Cents): string[] {
-  const has = amountText(stake, level.money);
-  if (level.money === 'matchsticks') return [`Here are ${has} more. They cost you nothing.`];
-  return [
-    `Earl lends you ${has}, and the level goes on. Your grades stay as they are.`,
-    `You’ll owe him ${amountText(owes + stake)}.`,
-  ];
+/** Running out in the kitchen. */
+export function moreMatchesText(stake: Cents): string {
+  return `Here are ${amountText(stake, 'matchsticks')} more. They cost you nothing.`;
+}
+
+/** What Earl has just lent. `owed` is with that. It's there for whoever skipped the scene, too. */
+export function loanText(stake: Cents, owed: Cents): string {
+  return `Earl lent you ${amountText(stake)}. You owe him ${amountText(owed)}, and your grades stay as they are.`;
+}
+
+/**
+ * What a passed level brings in besides the night itself, and how that's told: over the page after
+ * it, and as one line on the report card. In Hot Springs the calendar has only three weeks: the
+ * second Saturday in March, the third, and the 28th. After that every table in town is shut, so what
+ * comes then is money that's been there all along.
+ */
+export interface Meantime {
+  title: string;
+  /** The picture, if it isn't where the level was played. */
+  picture?: 'kitchenInApril';
+  lines: readonly string[];
+  /** On the report card, with the amount. */
+  brings: (paid: string) => string;
+}
+
+const WEEKS: Meantime = {
+  title: 'Weeks of play',
+  lines: ['One night is mostly luck. This is what weeks of playing like that bring in.'],
+  brings: (paid) => `The weeks after this bring you ${paid}.`,
+};
+const A_WEEK: Meantime = {
+  title: 'A week of play',
+  lines: ['One night is mostly luck. Here’s what the week after it brought in.'],
+  brings: (paid) => `The week after this brings you ${paid}.`,
+};
+const COFFEE_CAN: Meantime = {
+  title: 'Earl’s coffee can',
+  picture: 'kitchenInApril',
+  lines: [
+    'You played here for two weeks, and Earl put some of it by every night.',
+    'Not a word about it until now.',
+  ],
+  brings: (paid) => `Earl has put something by for you: ${paid}.`,
+};
+
+/** By the level that was passed. */
+export function meantimeAfter(level: number): Meantime {
+  if (level === 5) return COFFEE_CAN;
+  return level < 5 ? A_WEEK : WEEKS;
 }
 
 /** Under a grade: "20 right, 2 wrong, 1 asked for". */

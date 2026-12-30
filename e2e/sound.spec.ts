@@ -1,6 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { RECORDINGS } from '../src/audio/recordings.ts';
 import { PATIENCE } from '../src/audio/sound.ts';
+import { Player } from '../src/ui/levels/testing/robot.ts';
+import { nextLine } from './in-a-scene.ts';
 import { screenshot } from './screenshot.ts';
 
 // What's drawn doesn't matter here, so the pipeline may as well draw it quickly.
@@ -181,8 +183,8 @@ test('a tip is a chip like any other, and the next table brings its sound along'
   page,
 }) => {
   // The chosen cards are only for the first table. At the next one a blackjack would end the hand
-  // right away, and that sounds different.
-  await open(page, `${A_HAND}&seed=1`);
+  // right away, and that sounds different. With this seed the player has 13 there, against an 8.
+  await open(page, `${A_HAND}&seed=2`);
   await wakeUp(page);
   const before = (await atTheTable(page)).length;
   const since = async () => (await atTheTable(page)).slice(before);
@@ -198,9 +200,11 @@ test('a tip is a chip like any other, and the next table brings its sound along'
   const arrived = ['chip-lands', 'card-lands', 'chip-lands'];
   await expect.poll(since).toEqual(arrived);
   await press(page, button(page, 'Deal'));
+  // Nothing more comes until the player does something.
+  await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false');
   const card = ['card-slides', 'card-lands'];
   // Once each, so the table that was left behind has gone quiet.
-  await expect.poll(since).toEqual([...arrived, ...card, ...card, ...card, ...card]);
+  expect(await since()).toEqual([...arrived, ...card, ...card, ...card, ...card]);
   // It's the same room, so that has just gone on.
   expect((await heard(page)).filter((file) => file.startsWith('room'))).toEqual(['room-club']);
   expect(await audio(page)).toBe('running');
@@ -524,16 +528,10 @@ test('each place in a scene brings its own room and music, and the last one goes
   const at = () => new URL(page.url()).searchParams.get('at') ?? '';
   /** Reads on until this picture is up. */
   const readTo = async (picture: number) => {
-    for (let line = 0; line < 30 && !at().startsWith(`${picture}.`); line++) {
+    for (let lines = 0; lines < 30 && !at().startsWith(`${picture}.`); lines++) {
       const now = at();
-      // A new line takes no press for a moment, so press until it does.
-      await expect(async () => {
-        const replies = page.getByRole('group', { name: 'What do you say?' });
-        if (await replies.isVisible())
-          await replies.getByRole('button').first().click({ timeout: 1_000 });
-        else await button(page, /^Next/).click();
-        expect(at()).not.toBe(now);
-      }).toPass();
+      await nextLine(page);
+      await expect.poll(at).not.toBe(now);
     }
   };
   expect(await audio(page)).toBe('none');
@@ -549,6 +547,28 @@ test('each place in a scene brings its own room and music, and the last one goes
   await expect.poll(() => heard(page)).toEqual(['room-street', 'room-kitchen', 'music-kitchen']);
   await press(page, button(page, 'Mute the sound'));
   await expect.poll(() => audio(page)).toBe('suspended');
+  expect(problems).toEqual([]);
+});
+
+test('a word with Earl on the street sounds like the street, and then the casino is back', async ({
+  page,
+}) => {
+  // Somebody who has just lost everything at level 9.
+  const broke = new Player({ allIn: true }, 9, 41);
+  broke.playToTable('broke');
+  await page.addInitScript(
+    (saved) => localStorage.setItem('the-long-count.trial', saved),
+    [...broke.memory.texts.values()][0],
+  );
+  const problems = await open(page, '?story=9&pace=full&motion=reduced');
+  const rooms = async () => (await heard(page)).filter((file) => file.startsWith('room'));
+  await expect(page.locator('.scene-line')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.locator('.scene').click({ position: { x: 300, y: 150 } });
+  await expect.poll(rooms).toEqual(['room-street']);
+  await press(page, button(page, /^Skip/));
+  await expect(page.locator('.cash')).toHaveText('Cash $2,000');
+  await expect.poll(rooms).toEqual(['room-street', 'room-casino']);
   expect(problems).toEqual([]);
 });
 

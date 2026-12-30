@@ -3,6 +3,7 @@ import { levelOf } from '../../progress/story.ts';
 import type { PartProps } from '../levels/parts.ts';
 import { Lesson } from './lesson.ts';
 import { LESSONS } from './lessons.ts';
+import { tableFor } from './table-for.ts';
 import { SkipTest } from './skip-test.ts';
 import { TeachingTable } from './TeachingTable.tsx';
 
@@ -12,13 +13,14 @@ export function LessonPage({ lesson, ...props }: PartProps & { lesson: string })
   const script = LESSONS.get(lesson);
   if (!script) throw new Error(`There’s no lesson called ${lesson}.`);
   const [from] = useState(bookmark);
+  const table = tableFor(script, levelOf({ level }));
   return (
     <TeachingTable
-      level={levelOf({ level })}
+      level={table}
       reduceMotion={reduceMotion}
       onOpen={(screen) =>
         new Lesson(script, screen, {
-          level: levelOf({ level }),
+          level: table,
           from,
           onMove,
           onDone: () => onDone(),

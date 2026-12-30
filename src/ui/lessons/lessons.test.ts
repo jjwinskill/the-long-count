@@ -9,13 +9,15 @@ import { HOT_SPRINGS, LAS_VEGAS, RENO } from '../../engine/rules.ts';
 import { seededRandom, shuffle } from '../../engine/shuffle.ts';
 import { cardsToShuffle, openTable, type Table } from '../../engine/table.ts';
 import { whyNot } from '../../engine/why-not.ts';
-import { StandIn } from '../game/stand-in.ts';
+import { LEVELS } from '../../progress/levels.ts';
 import { PARTS as AROUND } from '../levels/parts.ts';
-import { LessonTable } from './lesson-table.ts';
+import { RULE_HANDS } from '../levels/rule-hands.ts';
 import { LESSONS } from './lessons.ts';
 import { cardsAgainst, notSo, problemsIn, range, sentencesIn, wordsIn } from './problems.ts';
-import type { LessonScript, Rule, StepScript } from './script.ts';
+import type { LessonScript, PickScript, Rule, StepScript } from './script.ts';
+import { inDigits, rightPick, wrongNumbers, wrongPicks, type Measured } from './testing/numbers.ts';
 import { Student } from './testing/student.ts';
+import { everythingSaid, type Said } from './testing/table-talk.ts';
 
 const MATH = readFileSync('docs/research/counting-math.md', 'utf8');
 /** Every heading, the way a link to it is written. */
@@ -63,25 +65,167 @@ describe('every lesson', () => {
   });
 
   test('asks for a play that’s the only right one in all three towns, and refuses the others', () => {
-    const asked = all.flatMap(([name, { steps }]) =>
-      steps.flatMap((step) => (step.ask === 'play' ? [{ name, step }] : [])),
+    const asked = all.flatMap(([name, lesson]) =>
+      lesson.steps.flatMap((step, at) => (step.ask === 'play' ? [{ name, lesson, step, at }] : [])),
     );
     expect(asked.length).toBeGreaterThan(12);
-    for (const { name, step } of asked) {
+    for (const { name, lesson, step, at } of asked) {
       for (const rules of [
         HOT_SPRINGS,
         { ...RENO, doubleOn: 'any-two-cards' as const },
         LAS_VEGAS,
       ]) {
-        const table = new LessonTable({ rules, smallestBet: 200 }, new StandIn());
-        table.deal(step.deal!);
+        const { table } = new Student(lesson, at, undefined, rules).lesson;
         const where = `${name}: ${step.say}`;
         if (step.right === 'no insurance') {
-          expect(gradeInsurance(table.table, false, null), where).toMatchObject({ best: false });
+          expect(gradeInsurance(table, false, null), where).toMatchObject({ best: false });
         } else {
-          expect(gradePlay(table.table, step.right, null).rightPlays, where).toEqual([step.right]);
+          expect(gradePlay(table, step.right, null).rightPlays, where).toEqual([step.right]);
         }
       }
+    }
+  });
+});
+
+/** Texts with a number that no test can work out, and why it's right. */
+const NOT_WORKED_OUT: readonly string[] = [
+  // From a simulation that's written up in counting-math.md: 414 bets ahead, give or take 120.
+  'Right play, wrong card. Do that a thousand times, and you’re way ahead.',
+];
+
+/** The rows of a table in docs/research/, each as its cells, from the line after this text on. */
+function rowsAfter(page: string, text: string): string[][] {
+  const [, rest] = page.split(text) as [string, string];
+  const lines = rest.split('\n');
+  const from = lines.findIndex((line) => line.startsWith('|'));
+  const to = lines.findIndex((line, at) => at > from && !line.startsWith('|'));
+  return lines.slice(from, to).map((line) =>
+    line
+      .split('|')
+      .slice(1, -1)
+      .map((cell) => cell.trim()),
+  );
+}
+
+const RESULTS = readFileSync('docs/research/simulation-results.md', 'utf8');
+const [cards, busts] = [0, 2].map((row) => rowsAfter(MATH, '### How often the dealer busts')[row]!);
+const [, , level5] = rowsAfter(RESULTS, '<!-- against-flat -->');
+const MEASURED: Measured = {
+  busts: new Map(
+    cards!.slice(1).map((card, at) => [card === 'Ace' ? 11 : +card, parseInt(busts![at + 1]!)]),
+  ),
+  edges: new Map(
+    rowsAfter(RESULTS, '**Hot Springs**\n\n| Running count |')
+      .concat(rowsAfter(RESULTS, '<!-- counts -->\n\n**Hot Springs**'))
+      .filter(([count]) => /^[+-]?\d+$/.test(count!))
+      .map(([count, , edge]) => [Number(count), parseFloat(edge!)]),
+  ),
+  flat: parseFloat(level5![1]!),
+  byTheTable: parseFloat(level5![2]!),
+};
+
+/** The hand to try on each rule card is read like any lesson, at the first level in its town. */
+const RULE_CARDS = Object.entries(RULE_HANDS).map(([place, script]) => {
+  const { level } = LEVELS.find((one) => one.place === place)!;
+  return { name: `the hand on the rule card (${place})`, script: script, level };
+});
+
+describe('the hand on a rule card', () => {
+  test('is short, has a source for everything, and says no more than two sentences at a time', () => {
+    expect(RULE_CARDS.length).toBeGreaterThan(0);
+    for (const { name, script, level } of RULE_CARDS) {
+      // It isn't a lesson, so it has no parts. That's all it may do without.
+      const steps = script.steps.map((step) => ({ ...step, part: 'why' as const }));
+      const problems = problemsIn({ ...script, steps }, SOURCES);
+      const expected = [
+        'It has no "show".',
+        'It has no "try".',
+        'There’s nothing to try in "try".',
+      ];
+      expect([name, ...problems]).toEqual([name, ...expected]);
+      expect(new Student(script, null, level).finish().time).toBeLessThan(35_000);
+    }
+  });
+});
+
+describe('the numbers in every lesson', () => {
+  const said = [
+    ...all.flatMap(([name, lesson]) => everythingSaid(lesson).map((one) => ({ ...one, name }))),
+    ...RULE_CARDS.flatMap(({ name, script, level }) =>
+      everythingSaid(script, level).map((one) => ({ ...one, name })),
+    ),
+  ];
+
+  test('are what the cards on the table and the game’s own tables come to', () => {
+    // Otherwise there's nothing to compare with.
+    expect([MEASURED.busts.get(6), MEASURED.busts.get(11)]).toEqual([44, 20]);
+    expect([MEASURED.edges.get(3), MEASURED.edges.get(-3)]).toEqual([2.17, -2.2]);
+    expect([level5![0], MEASURED.flat, MEASURED.byTheTable]).toEqual(['Level 5', -0.08, 1.26]);
+    expect(said.length).toBeGreaterThan(100);
+    const problems = said
+      .filter(({ text }) => !NOT_WORKED_OUT.includes(text))
+      .flatMap((one) => wrongNumbers(one, MEASURED).map((problem) => `${one.name}: ${problem}`));
+    expect(problems).toEqual([]);
+    expect(NOT_WORKED_OUT.filter((text) => !said.some((one) => one.text === text))).toEqual([]);
+  });
+
+  test('can’t be one off anywhere, plus can’t be minus and high can’t be low, without somebody noticing', () => {
+    const changed = said
+      .filter(({ text }) => !NOT_WORKED_OUT.includes(text))
+      .flatMap((one) => {
+        const text = inDigits(one.text);
+        const numbers = [...text.matchAll(/\d+/g)].flatMap(({ 0: number, index }) =>
+          [1, -1].map(
+            (by) => text.slice(0, index) + (+number + by) + text.slice(index + number.length),
+          ),
+        );
+        const turned = (from: RegExp, words: Readonly<Record<string, string>>) =>
+          [...text.matchAll(from)].map(
+            ({ 0: word, index }) =>
+              text.slice(0, index) + words[word.toLowerCase()]! + text.slice(index + word.length),
+          );
+        const signs = [
+          ...turned(/\b(?:plus|minus)\b/gi, { plus: 'minus', minus: 'plus' }),
+          ...turned(/\b(?:higher|lower)(?= it goes| the count)/gi, {
+            higher: 'lower',
+            lower: 'higher',
+          }),
+          ...turned(/\b(?:your|my)(?= side)/gi, { your: 'my', my: 'your' }),
+          ...turned(/\b(?:high|low)(?= counts| card that’s gone)/gi, { high: 'low', low: 'high' }),
+          ...turned(/\bin(?= there)/gi, { in: 'out of' }),
+          ...turned(/\b(?:good|bad)(?= news| for you\.)/gi, { good: 'bad', bad: 'good' }),
+          ...turned(/\b(?:low|middle)(?= card[.,])/gi, { low: 'high', middle: 'low' }),
+          ...turned(/\bdoesn’t count(?: yet)?(?=\.)/gi, {
+            'doesn’t count': 'counts',
+            'doesn’t count yet': 'counts too',
+          }),
+          ...turned(/\bcan’t(?= count it)/gi, { 'can’t': 'can' }),
+          ...turned(/\b(?:don’t start over|start again)/gi, {
+            'don’t start over': 'start over',
+            'start again': 'don’t start again',
+          }),
+        ];
+        return [...numbers, ...signs].map((text): Said & { name: string } => ({ ...one, text }));
+      });
+    expect(changed.length).toBeGreaterThan(200);
+    const missed = changed.filter((one) => wrongNumbers(one, MEASURED).length === 0);
+    expect(missed.map(({ name, text }) => `${name}: ${text}`)).toEqual([]);
+    // Another way to say something about the card that's face down has to be read by somebody first.
+    const unread = { ...said[0]!, text: 'Forget about a face-down card.' };
+    expect(wrongNumbers(unread, MEASURED).join()).toContain('nobody can check');
+  });
+
+  test('make one pick right, and it’s the one that’s marked', () => {
+    const asked = said.filter(
+      ({ step, text }) => step.ask === 'pick' && !step.all && text === step.say,
+    );
+    expect(asked.length).toBeGreaterThan(5);
+    for (const one of asked) {
+      const step = one.step as PickScript;
+      const marked = step.picks.find(({ right }) => right)!.name;
+      expect([one.text, rightPick(step, one, MEASURED)]).toEqual([one.text, marked]);
+      // And what's said about each of the others is so.
+      expect(wrongPicks(step, MEASURED)).toEqual([]);
     }
   });
 });
@@ -316,6 +460,35 @@ describe('the check on lessons', () => {
       { hands: 'hard 12', against: '7-11', play: 'hit' },
     ];
     expect(says('Stand on 12 only against a 4, 5 or 6.', ...twelve)).toEqual([]);
+  });
+
+  test('wants a hand to go on from, a bet that comes before its hand, and words for every way to be wrong', () => {
+    const from = { hand: '10 9', dealer: '9 8' };
+    const count = { ...show, say: 'Well?', ask: 'count', wrong: 'No.', then: 'Yes.' };
+    const more = { ...count, deal: { ...from, sameDeck: true } };
+    expect(problems(why, more, tries)).toEqual([]);
+    expect(problems(why, { ...more, shuffles: true }, tries).join()).toContain('to go on from');
+    expect(problems(why, { ...count, shuffles: true }, more, tries).join()).toContain(
+      'to go on from',
+    );
+    expect(problems({ ...why, deal: { ...from, sameDeck: true } }, show, tries).join()).toContain(
+      'to go on from',
+    );
+    const bet = { ...show, say: 'Bet.', ask: 'bet', high: 'Less.', then: 'Yes.' };
+    expect(problems(why, bet, tries)).toEqual([]);
+    expect(problems(why, { ...bet, deal: from }, tries).join()).toContain('before its hand');
+    const three = 'One. Two! Three?';
+    const saysThree = [
+      { ...count, wrong: three },
+      { ...count, then: three },
+      { ...bet, low: three },
+      { ...bet, high: three },
+      { ...bet, then: three },
+    ];
+    expect(saysThree.map((step) => problems(why, step, tries).length)).toEqual([1, 1, 1, 1, 1]);
+    const holds = { ...tries, deal: { ...from, sameDeck: true, holds: true, plays: ['stand'] } };
+    expect(problems(why, show, holds).join()).toContain('needs a new deck');
+    expect(problems(why, { ...show, part: null }, show, tries).join()).toContain('a part of it');
   });
 
   test('wants one right pick, room for each, and cards to come only for a hand that holds', () => {

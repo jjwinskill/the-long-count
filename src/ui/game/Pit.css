@@ -242,3 +242,34 @@
   min-width: 11em;
   padding: 0.3em 1em;
 }
+
+/* A dealer who talks, in the same place */
+
+.around .pit .dealer-picture {
+  --lamp: calc(100% - 2.8em);
+}
+
+.dealer-words b {
+  color: #f2d48a;
+  font-size: 1.15em;
+}
+
+.dealer-words span {
+  animation: dealer-says 240ms ease-out;
+}
+
+@keyframes dealer-says {
+  from {
+    opacity: 0;
+  }
+}
+
+.game-still .dealer-words span {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dealer-words span {
+    animation: none;
+  }
+}

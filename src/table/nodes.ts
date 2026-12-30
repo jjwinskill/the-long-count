@@ -151,7 +151,7 @@ class PileNode implements Node {
     chips.forEach((chip, index) => {
       // Nobody stacks chips perfectly straight.
       const off = (((index * 7) % 5) - 2) * size * 0.008;
-      chip.angle = this.#kit.pictures.look === 'kitchen' ? droppedAt(index) : 0;
+      chip.angle = this.#kit.pictures.matches ? droppedAt(index) : 0;
       chip.setSize(size, size * (1 + CHIP_THICKNESS));
       chip.position.set(off, -index * step - size * (CHIP_THICKNESS / 2 + lift * 0.35));
       chip.tint = tint;

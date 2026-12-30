@@ -1,13 +1,31 @@
 import { expect, test, type Page } from '@playwright/test';
-import { readdirSync } from 'node:fs';
-import type { Rank } from '../src/engine/card.ts';
-import { hiLoValue } from '../src/counting/hi-lo.ts';
 import { bestPlay } from '../src/counting/strategy.ts';
 import { HANDS, type Answer } from '../src/ui/lessons/skip-test.ts';
-import type { LessonScript, StepScript } from '../src/ui/lessons/script.ts';
+import type { StepScript } from '../src/ui/lessons/script.ts';
 import type { Game } from '../src/ui/levels/playthrough.ts';
 import { Player } from '../src/ui/levels/testing/robot.ts';
-import { button, cards, hurry, isPhone, press, watchForProblems } from './at-a-table.ts';
+import {
+  button,
+  cards,
+  hurry,
+  isPhone,
+  listenToNotes,
+  press,
+  resizeTo,
+  watchForProblems,
+} from './at-a-table.ts';
+import {
+  give,
+  LESSONS,
+  moves,
+  PLAY_NAMES,
+  ready,
+  through,
+  title,
+  toAnswer,
+  words,
+} from './in-a-lesson.ts';
+import { line, nextLine } from './in-a-scene.ts';
 import { screenshot } from './screenshot.ts';
 
 // What happens matters here, and not how sharp it looks.
@@ -23,21 +41,6 @@ const DESKTOPS = [
   { width: 1024, height: 768 },
 ];
 
-/** Every lesson there is, in no order that matters. */
-const LESSONS = new Map<string, LessonScript>();
-for (const file of readdirSync('src/ui/lessons/scripts').sort()) {
-  const { default: script } = (await import(`../src/ui/lessons/scripts/${file}`)) as {
-    default: LessonScript;
-  };
-  LESSONS.set(file.replace(/\.ts$/, ''), script);
-}
-
-const words = (page: Page) => page.locator('.lesson-says');
-const title = (page: Page) => page.getByRole('heading', { level: 1 });
-const moves = (page: Page) => page.getByRole('group', { name: 'Your move' });
-/** The buttons that can be pressed now. */
-const ready = (page: Page) => moves(page).locator('button[aria-disabled="false"]');
-
 async function open(page: Page, address: string, faster = 5): Promise<string[]> {
   if (faster > 1) await page.addInitScript(hurry, faster);
   const problems = watchForProblems(page);
@@ -45,63 +48,11 @@ async function open(page: Page, address: string, faster = 5): Promise<string[]> 
   return problems;
 }
 
-/** A finger on a button, or the key that's written on it. Never the mouse. */
-async function give(page: Page, name: string): Promise<void> {
-  const one = button(page, name);
-  await expect(one).toHaveAttribute('aria-disabled', 'false');
-  if (isPhone(page)) {
-    // A quick second tap in the same place isn't taken for the button that has come there since.
-    await page.waitForTimeout(220);
-    await one.tap();
-    return;
-  }
-  const key = await one.getAttribute('aria-keyshortcuts');
-  await page.keyboard.press(key === '⏎' ? 'Enter' : key!.replace('−', '-'));
-}
-
 /** A press right after a page has turned up doesn't count, on purpose. */
 async function sitDownSoon(page: Page): Promise<void> {
   await expect(button(page, 'Sit down')).toBeVisible();
   await page.waitForTimeout(150);
   await press(page, button(page, 'Sit down'));
-}
-
-const PLAY_NAMES = { hit: 'Hit', stand: 'Stand', double: 'Double', split: 'Split' } as const;
-
-/** Goes through one step the way somebody would who gets everything right, up to the next one. */
-async function through(page: Page, step: StepScript, isLast = false): Promise<void> {
-  await expect(words(page)).toHaveText(step.say);
-  switch (step.ask) {
-    case 'play':
-      await give(
-        page,
-        step.right === 'no insurance' ? 'No insurance' : PLAY_NAMES[step.right as 'hit'],
-      );
-      await expect(words(page)).toHaveText(step.then);
-      break;
-    case 'pick': {
-      const right = step.all ? step.picks : step.picks.filter((pick) => pick.right);
-      for (const { name, say } of right) {
-        await give(page, name);
-        await expect(words(page)).toContainText(say);
-      }
-      break;
-    }
-    case 'each card': {
-      const { hand, dealer, next = '' } = step.deal!;
-      const [one, two] = hand.split(' ');
-      const [shows, faceDown] = dealer.split(' ');
-      const seen = [one, shows, two, faceDown, ...next.split(' ').filter(Boolean)] as Rank[];
-      for (const rank of seen) {
-        const value = hiLoValue(rank);
-        await give(page, value > 0 ? '+1' : value < 0 ? '−1' : '0');
-      }
-      await expect(words(page)).toHaveText(step.then);
-      break;
-    }
-    case undefined:
-  }
-  await give(page, isLast ? 'Got it' : 'Next');
 }
 
 test('the plain address is the game, and the table to try things at has one of its own', async ({
@@ -127,16 +78,11 @@ test('a new player hears their own name, and goes from the scene to the test and
   await press(page, button(page, 'Pull up a chair'));
   await page.getByRole('textbox').fill('Quillon');
   await press(page, button(page, 'That’s me'));
-  const line = page.locator('.scene-line');
-  await expect(line).toContainText('Hot Springs, Arkansas.');
-  for (let more = 0; more < 12 && !(await line.innerText()).includes('Quillon'); more++) {
-    const before = await line.innerText();
-    await expect(async () => {
-      await page.getByRole('button', { name: /^Next/ }).click({ timeout: 1_000 });
-      await expect(line).not.toHaveText(before, { timeout: 300 });
-    }).toPass();
+  await expect(line(page)).toContainText('Hot Springs, Arkansas.');
+  for (let more = 0; more < 12 && !(await line(page).innerText()).includes('Quillon'); more++) {
+    await nextLine(page);
   }
-  await expect(line).toContainText('Quillon. That’s what you’re going with?');
+  await expect(line(page)).toContainText('Quillon. That’s what you’re going with?');
   await screenshot(page, info, 'opening-with-a-name');
   await press(page, button(page, /^Skip/));
 
@@ -145,10 +91,10 @@ test('a new player hears their own name, and goes from the scene to the test and
   await give(page, 'Teach me');
   await expect(title(page)).toHaveText('Hit or stand');
   await expect(button(page, 'Skip this lesson')).toHaveCount(0);
-  const [first, second] = LESSONS.get('hit-or-stand')!.steps as [StepScript, StepScript];
+  const [, second] = LESSONS.get('hit-or-stand')!.steps as [StepScript, StepScript];
   // At the level's own table, which is for matchsticks. For money it would say $2.
   await expect(cards(page).filter({ hasText: /^Seat 3/ })).toHaveText(/; bet 2$/);
-  await through(page, first);
+  await through(page, LESSONS.get('hit-or-stand')!, 0);
   await expect(words(page)).toHaveText(second.say);
 
   // Closing the page in the middle of it comes back to the same place, with the same cards.
@@ -200,7 +146,8 @@ test('passing the test goes to level 2, and failing it says what to work on', as
   expect(signs).toEqual(['✓', '✕', '✕', '✓', '✓']);
   // It fits on every phone, with all of its lines.
   for (const size of isPhone(page) ? [...PHONES].reverse() : DESKTOPS.toReversed()) {
-    await page.setViewportSize(size);
+    // Each window is bigger than the one before. Everything fits until it's drawn for the new one.
+    await resizeTo(page, size);
     const isCutOff = () =>
       page.locator('.lesson-words').evaluate((panel) => {
         const { bottom } = panel.getBoundingClientRect();
@@ -211,9 +158,9 @@ test('passing the test goes to level 2, and failing it says what to work on', as
   await give(page, 'Show me');
   // Only the two lessons that it takes, and then the table.
   for (const name of ['doubling', 'aces']) {
-    const { title: called, steps } = LESSONS.get(name)!;
-    await expect(title(page)).toHaveText(called);
-    for (const [at, step] of steps.entries()) await through(page, step, at === steps.length - 1);
+    const script = LESSONS.get(name)!;
+    await expect(title(page)).toHaveText(script.title);
+    for (const at of script.steps.keys()) await through(page, script, at);
   }
   await expect(page.locator('.screen-title')).toContainText('Level 1');
 
@@ -243,18 +190,19 @@ test('every lesson can be done to its end by thumb, or with the keyboard alone',
   test.slow();
   const problems = await open(page, '?lesson');
   await expect(page.getByRole('listitem')).toHaveCount(LESSONS.size + 1);
-  for (const [name, { title: called, steps }] of LESSONS) {
+  for (const [name, script] of LESSONS) {
+    const { title: called, steps } = script;
     await page.goto(`?lesson=${name}`);
     await expect(title(page)).toHaveText(called);
     for (const [at, step] of steps.entries()) {
       await expect(page.locator('.lesson-parts [aria-current]')).toHaveText(
-        { why: 'Why', show: 'How', try: 'Try it' }[step.part],
+        { why: 'Why', show: 'How', try: 'Try it' }[step.part!],
       );
       if (at === 0) {
-        await expect(ready(page).first()).toBeVisible();
+        await expect(toAnswer(page).first()).toBeVisible();
         await screenshot(page, info, `lesson-${name}`);
       }
-      await through(page, step, at === steps.length - 1);
+      await through(page, script, at);
     }
     // By itself, a lesson starts over when it's done.
     await expect(words(page)).toHaveText(steps[0]!.say);
@@ -269,12 +217,14 @@ test('there’s something to answer within 10 seconds of a lesson opening', asyn
     await open(page, `?lesson=${name}`, 1);
     await expect(words(page)).toHaveText(steps[0]!.say);
     const opened = Date.now();
-    await expect(ready(page).first()).toBeVisible();
+    await expect(toAnswer(page).first()).toBeVisible();
     const cardsTook = Date.now() - opened;
     // A slow reader, at 200 words a minute.
     const reading = steps[0]!.say.split(' ').length * 300;
     expect([name, Math.max(cardsTook, reading) < 10_000]).toEqual([name, true]);
-    expect(await ready(page).count()).toBeGreaterThan(1);
+    // Buttons to choose from, or a box that takes any number.
+    const isBox = (await page.getByRole('textbox').count()) > 0;
+    expect(isBox || (await ready(page).count()) > 1).toBe(true);
   }
 });
 
@@ -290,7 +240,7 @@ test('in every step of every lesson the words fit, and nothing is on top of the 
       await expect(words(page)).toHaveText(steps[at]!.say);
       // The longest thing that's ever said in this step.
       const said = JSON.stringify(steps[at]).match(
-        /"(?:say|then|wrong|plus|zero|minus)":"(.*?)"/g,
+        /"(?:say|then|wrong|plus|zero|minus|low|high)":"(.*?)"/g,
       )!;
       const longest = said
         .map((one) => one.replace(/^".*?":"|"$/g, ''))
@@ -321,19 +271,31 @@ test('in every step of every lesson the words fit, and nothing is on top of the 
             if (place.right > free.right || place.top < free.top) {
               found.push('the words are on top of something');
             }
+            const isUnder = ({ left, top, right, bottom }: DOMRect) =>
+              left < place.right && right > place.left && top < place.bottom && bottom > place.top;
+            for (const plate of document.querySelectorAll('.around .plate')) {
+              if (isUnder(box(plate))) found.push(`${plate.textContent} is under the words`);
+            }
+            // The numbers beside the one in the middle can be read, with their minus.
+            const strip = document.querySelector('.strip-window');
+            const middle = strip?.querySelector('.chosen');
+            for (const beside of [middle?.previousElementSibling, middle?.nextElementSibling]) {
+              if (!strip || !beside) continue;
+              const text = document.createRange();
+              text.selectNodeContents(beside);
+              const { left, right } = text.getBoundingClientRect();
+              if (left < box(strip).left - 4 || right > box(strip).right + 4) {
+                found.push(`${beside.textContent} is cut off`);
+              }
+            }
             for (const key of document.querySelectorAll('.around button')) {
-              const { left, top, right, bottom, width, height } = box(key);
+              const { right, bottom, width, height } = box(key);
               const called = key.getAttribute('aria-label') ?? key.firstChild?.textContent;
               if (width < 44 || height < 44) found.push(`${called} is ${width} by ${height}`);
               if (right > innerWidth + 1 || bottom > innerHeight + 1) {
                 found.push(`${called} is outside the window`);
               }
-              const isUnder =
-                left < place.right &&
-                right > place.left &&
-                top < place.bottom &&
-                bottom > place.top;
-              if (isUnder) found.push(`${called} is under the words`);
+              if (isUnder(box(key))) found.push(`${called} is under the words`);
               if (key.scrollWidth > key.clientWidth + 1) {
                 found.push(`${called} is too long for its button`);
               }
@@ -428,6 +390,39 @@ test('every button says what it does, or why it can’t be pressed, and nothing 
   await expect(button(page, 'Next')).toHaveAccessibleDescription('On to what’s next.');
 });
 
+test('a chip under the mouse never says that the money is gone while the table is being cleared', async ({
+  page,
+}) => {
+  test.skip(isPhone(page), 'There’s no mouse on a phone.');
+  const script = LESSONS.get('how-much')!;
+  // At its real speed, so that there's time to see what's there before the table is clear.
+  await open(page, '?lesson=how-much&at=2', 1);
+  const notes = await listenToNotes(page);
+  const chips = moves(page).getByRole('button', { name: /^Add / });
+  const right: string[] = [];
+  for (const [at, bet] of [
+    [2, 10],
+    [3, 5],
+    [4, 20],
+  ] as const) {
+    // The mouse stays where it was, and there's a chip in that place from then on.
+    await button(page, 'Next').click();
+    await expect(words(page)).toHaveText(script.steps[at]!.say);
+    const under = chips.and(page.locator(':hover'));
+    await expect(under).toHaveCount(1);
+    await expect(under).toHaveAttribute('aria-disabled', 'false');
+    right.push(`${(await under.getAttribute('aria-label'))!} to your bet.`);
+    await expect(page.locator('.bar .note')).toHaveText(right.at(-1)!);
+    for (let dollars = 0; dollars < bet; dollars += 5) await button(page, 'Add $5').click();
+    await button(page, 'Bet').click();
+    await expect(words(page)).toHaveText((script.steps[at] as { then: string }).then);
+  }
+  // The list has everything that was there, and not that, even for a moment.
+  const all = await notes();
+  expect(all).toEqual(expect.arrayContaining(right));
+  expect(all).not.toContain('That’s all you have.');
+});
+
 test('the keyboard ends up on the way on, but never on a play that could be made by mistake', async ({
   page,
 }) => {
@@ -502,18 +497,22 @@ test('with reduce motion on, no card flies across a lesson’s table', async ({ 
   // On the way from the deck to the player's cards.
   const middle = isPhone(page) ? { x: 500, y: 128 } : { x: 862, y: 282 };
   const clip = { x: middle.x - 14, y: middle.y - 14, width: 28, height: 28 };
-  // Four times as slow, so that a busy computer sees every card on its way too.
-  await page.addInitScript(hurry, 1 / 4);
+  /** How many different pictures there are of that place, from the first card until the last. */
   const looks = async (motion: string) => {
     await page.goto(`?lesson=hit-or-stand&motion=${motion}`);
-    await expect(cards(page)).not.toHaveCount(0);
+    await expect(cards(page)).not.toHaveCount(0, { timeout: 60_000 });
     const seen = new Set<string>();
     while ((await ready(page).count()) === 0) {
       seen.add((await page.screenshot({ clip })).toString('base64'));
+      if (motion === 'full' && seen.size > 1) break;
     }
     return seen.size;
   };
+  await page.addInitScript(hurry, 1 / 4);
   expect(await looks('reduced')).toBe(1);
+  // Slower again, because a picture can take a slow computer longer than a card is on its way. It
+  // happened in the pipeline.
+  await page.addInitScript(hurry, 1 / 6);
   expect(await looks('full')).toBeGreaterThan(1);
 });
 
@@ -611,8 +610,8 @@ test('with reduce motion on, and with the sound off, a lesson is the same lesson
     await page.keyboard.press('q');
     await expect(button(page, 'Mute the sound')).toBeVisible();
   }
-  const { steps } = LESSONS.get('low-cards')!;
-  for (const [at, step] of steps.entries()) await through(page, step, at === steps.length - 1);
+  const script = LESSONS.get('low-cards')!;
+  for (const at of script.steps.keys()) await through(page, script, at);
 });
 
 test('holding a key down never goes past something that hasn’t been read', async ({ page }) => {
@@ -816,6 +815,7 @@ for (const { level, passes, ...how } of ENDINGS) {
       await expect(title(page)).toHaveText(LESSONS.get(first)!.title);
       await expect(button(page, 'Skip this lesson')).toBeVisible();
     } else if (level === 1) await expect(page.locator('.scene-line')).toBeVisible();
-    else await expect(page.locator('.screen-title')).toContainText('Level 3');
+    // One more thing at Earl's, and then the first night out.
+    else await expect(title(page)).toHaveText(LESSONS.get('two-at-a-time')!.title);
   });
 }

@@ -16,6 +16,7 @@ import {
   type ControlsProps,
 } from './controls.tsx';
 import { areUrgent, hintAboutLevers, LeverKeys } from './levers.tsx';
+import { Dealer } from './Dealer.tsx';
 import { Pit } from './Pit.tsx';
 import { Spot } from './Spot.tsx';
 
@@ -108,6 +109,7 @@ export function PhoneControls({
           <p className="note">{note ?? hintAboutLevers(view)}</p>
         </>,
       )}
+      {view.dealer && spot(pit, 'pit', <Dealer {...view.dealer} />)}
       {view.heat && (
         <>
           {spot(pit, 'pit', <Pit heat={view.heat} boss={props.boss} player="right" />)}

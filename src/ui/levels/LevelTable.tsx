@@ -5,7 +5,19 @@ import { WayOn } from '../game/CountCheck.tsx';
 import { Seated } from '../game/Game.tsx';
 import { SettingsDialog, WatchingChoice } from '../game/Settings.tsx';
 import type { Playthrough } from './playthrough.ts';
-import { brokeText, goesOnText, helpText, marksText, NOT_SAVED, progressText } from './words.ts';
+import { amountText } from '../../table/words.ts';
+import { brokeScene } from './broke.ts';
+import { BrokeScene } from './BrokeScene.tsx';
+import { allRules } from './rules.ts';
+import {
+  goesOnText,
+  helpText,
+  loanText,
+  marksText,
+  moreMatchesText,
+  NOT_SAVED,
+  progressText,
+} from './words.ts';
 import '../App.css';
 import './levels.css';
 
@@ -30,6 +42,10 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
   const { story } = through;
   const level = levelOf(story);
   const stake = stakeAt(level);
+  /** What Earl has just lent, until the next hand is dealt. */
+  const [loan, setLoan] = useState<{ text: string; dealt: number } | null>(null);
+  const isNews = loan !== null && loan.dealt === story.card.dealt;
+  const scene = brokeScene(level.place, story.lent / stake);
   return (
     <main className="app">
       <Seated
@@ -41,7 +57,7 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
         onAgain={() => through.getUp()}
         menu={(close) => <LevelMenu {...{ through, leaving, onLeave }} onClose={close} />}
         level={{
-          warning: through.kept === 'not kept' ? NOT_SAVED : null,
+          warning: through.kept === 'not kept' ? NOT_SAVED : isNews ? loan.text : null,
           next: ({ how }) => {
             const { isLevelOver, lost } = through.leaving;
             if (isLevelOver) return { button: 'See how you did', note: null };
@@ -51,18 +67,39 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
           broke: (sitting) => (
             <section className="leaving" aria-labelledby="broke-title">
               <div className="leaving-words">
-                <h2 id="broke-title">
-                  {level.money === 'matchsticks' ? 'You’re out of matchsticks' : 'You’re broke'}
-                </h2>
-                {brokeText(level, stake, story.owes).map((line) => (
-                  <p key={line}>{line}</p>
-                ))}
+                <h2 id="broke-title">You’re out of matchsticks</h2>
+                <p>{moreMatchesText(stake)}</p>
                 <WayOn focus onClick={() => sitting.buyIn()}>
                   Play on
                 </WayOn>
               </div>
             </section>
           ),
+          brokeScene:
+            scene === null
+              ? null
+              : (sitting) => {
+                  const owed = story.owes + stake;
+                  return (
+                    <BrokeScene
+                      scene={scene}
+                      place={level.place}
+                      loan={{
+                        stake: amountText(stake),
+                        owed: amountText(owed),
+                        shuffled: sitting.isFreshDeck,
+                      }}
+                      name={story.name}
+                      from={story.at.bookmark}
+                      onMove={(bookmark) => through.setPlace(0, bookmark)}
+                      onDone={() => {
+                        setLoan({ text: loanText(stake, owed), dealt: story.card.dealt });
+                        sitting.buyIn();
+                      }}
+                      reduceMotion={reduceMotion}
+                    />
+                  );
+                },
         }}
       />
       <h1 className="level-name">Level {level.level}</h1>
@@ -103,6 +140,17 @@ function LevelMenu({
         </ul>
       </div>
       <div className="settings-table">
+        {/* From the first rule card on, they're one tap away, on top on every phone. */}
+        {level.money === 'dollars' && (
+          <div className="level-takes house-rules">
+            <h3>The house rules</h3>
+            <ul>
+              {allRules(level).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         {level.watched && (
           <WatchingChoice
             watching={story.settings.heat}

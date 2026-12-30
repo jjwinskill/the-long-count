@@ -283,8 +283,10 @@ test('a table in the middle of a game belongs to that game, and so does what’s
       owes: dollars(700),
     },
   );
-  await expect(page.locator('.leaving')).toContainText('Earl lends you $1,000');
-  await expect(page.locator('.leaving')).toContainText('You’ll owe him $1,700.');
+  await press(page, button(page, /^Skip/));
+  await expect(page.locator('.news')).toHaveText(
+    'Earl lent you $1,000. You owe him $1,700, and your grades stay as they are.',
+  );
   await openChanged(
     page,
     playedTo(allIn, 1, (one) => one.playToTable('broke')),
@@ -311,13 +313,13 @@ test('reduce motion goes for every page there is, from the title to a second tab
   await press(page, button(page, 'Pull up a chair'));
   await expect(page.getByRole('textbox')).toBeVisible();
   await isStill();
-  await page.goto('?story=3&before=opening&motion=reduced');
+  await page.goto('?story=6&before=opening&motion=reduced');
   await expect(page.locator('.scene-line')).toBeVisible();
   await isStill();
   await press(page, button(page, /^Skip/));
   await expect(page.locator('.screen-still')).toBeVisible();
   const other = await context.newPage();
-  await other.goto('?story=3&motion=reduced');
+  await other.goto('?story=6&motion=reduced');
   await expect(title(page)).toHaveText('You’re playing somewhere else');
   await expect(page.locator('.screen-still')).toBeVisible();
 });
@@ -337,7 +339,8 @@ test('every level has a table of its own: how fast, with whom, and for how much'
 }) => {
   const tables = [
     { level: 1, pace: 'tap', others: 0, chip: '1 matchstick', cash: 'Matchsticks 200' },
-    { level: 3, pace: 'slow', others: 1, chip: '$5', cash: 'Cash $200' },
+    // Nobody's watching here, but somebody talks.
+    { level: 3, pace: 'slow', others: 1, chip: '$5', cash: 'Cash $200', boss: /It’s a condition/ },
     { level: 7, pace: 'medium', others: 3, chip: '$25', cash: 'Cash $5,000', boss: /^Gus/ },
     { level: 9, pace: 'full', others: 4, chip: '$25', cash: 'Cash $20,000', boss: /^Mr\. Pruitt/ },
   ] as const;
@@ -351,8 +354,10 @@ test('every level has a table of its own: how fast, with whom, and for how much'
     await expect(page.getByRole('button', { name: /^Add / }).first()).toHaveAccessibleName(
       `Add ${table.chip}`,
     );
-    // The others have put down their bets by now.
-    await expect(cards(page).filter({ hasText: /^Seat \d: bet/ })).toHaveCount(table.others);
+    // The others bet first, one after another. Once the player's chip is there, so is each of theirs.
+    await press(page, page.getByRole('button', { name: /^Add / }).first());
+    await expect(cards(page).filter({ hasText: /^Seat 3: bet/ })).toHaveCount(1);
+    await expect(cards(page).filter({ hasText: /^Seat \d: bet/ })).toHaveCount(table.others + 1);
     const boss = page.locator('.pit-words');
     if ('boss' in table) await expect(boss).toHaveText(table.boss);
     else await expect(boss).toHaveCount(0);
@@ -662,25 +667,6 @@ test('an aid that goes away says so, and what asking for it costs', async ({ pag
   await expect(news).toHaveCount(0);
 });
 
-test('going broke in the middle of a level says so, and Earl’s loan gets it going again', async ({
-  page,
-}, info) => {
-  const player = playedTo({ allIn: true }, 6, (one) => one.playToTable('broke'));
-  const problems = await openAt(page, player, '?story=6&pace=full');
-  const broke = page.getByRole('region', { name: 'You’re broke' });
-  await expect(broke).toContainText('Earl lends you $1,000');
-  await screenshot(page, info, 'level-broke');
-  // Enter anywhere else isn't an answer. There's something to read first.
-  await goOn(page, 'Play on');
-  await expect(cash(page)).toHaveText('Cash $1,000');
-  await press(page, button(page, /^Add \$25/));
-  await press(page, button(page, 'Deal'));
-  await expect(cards(page)).not.toHaveCount(0);
-  await page.reload();
-  await expect(cash(page)).toHaveText('Cash $975');
-  expect(problems).toEqual([]);
-});
-
 test('a game that’s opened in another tab stops in the first, and can be taken back', async ({
   page,
   context,
@@ -770,7 +756,7 @@ test('a browser that saves nothing still plays, and says that it doesn’t', asy
       },
     });
   });
-  const problems = await open(page, '?story=3&pace=full&seed=1');
+  const problems = await open(page, '?story=3&straight&pace=full&seed=1');
   await expect(page.getByText('This browser isn’t saving your game.')).toBeVisible();
   await goOn(page, 'Sit down');
   await expect(cash(page)).toHaveText('Cash $200');
@@ -933,7 +919,7 @@ test('leaving a level for the title loses nothing', async ({ page }) => {
 test('a scene can come before a level, and goes on at the same line after closing the page', async ({
   page,
 }) => {
-  await open(page, '?story=3&before=opening&motion=reduced');
+  await open(page, '?story=6&before=opening&motion=reduced');
   const line = page.locator('.scene-line');
   await expect(line).toBeVisible();
   const first = await line.innerText();
@@ -944,11 +930,11 @@ test('a scene can come before a level, and goes on at the same line after closin
   await page.reload();
   await expect(line).toHaveText(second);
   await press(page, button(page, /^Skip/));
-  await expect(title(page)).toHaveText('The running count through a hand');
+  await expect(title(page)).toHaveText('The true count');
   await page.reload();
-  await expect(title(page)).toHaveText('The running count through a hand');
+  await expect(title(page)).toHaveText('The true count');
   // It's only for the level that was asked for, and only the first time.
-  const later = playedTo({ always: 9 }, 3, (one) => {
+  const later = playedTo({ always: 99 }, 6, (one) => {
     one.playTo('report card');
     one.playTo('lesson');
   });
@@ -956,10 +942,10 @@ test('a scene can come before a level, and goes on at the same line after closin
     ([key, saved]) => localStorage.setItem(key!, saved!),
     [TRIAL, later.memory.getItem(GAME)!],
   );
-  await page.goto('?story=3&before=opening&motion=reduced');
-  await expect(page.locator('.screen-title')).toContainText('Level 3, try 2');
+  await page.goto('?story=6&before=opening&motion=reduced');
+  await expect(page.locator('.screen-title')).toContainText('Level 6, try 2');
   // Whoever has got further since then still begins again at the level they asked for.
-  const further = playedTo({}, 3, (one) => {
+  const further = playedTo({}, 6, (one) => {
     one.playTo('report card');
     one.playTo('lesson');
     one.playTo('table');
@@ -968,10 +954,10 @@ test('a scene can come before a level, and goes on at the same line after closin
     ([key, saved]) => localStorage.setItem(key!, saved!),
     [TRIAL, further.memory.getItem(GAME)!],
   );
-  await page.goto('?story=3&before=opening&motion=reduced');
-  await expect(title(page)).toHaveText('Level 4');
+  await page.goto('?story=6&before=opening&motion=reduced');
+  await expect(title(page)).toHaveText('Level 7');
   await press(page, button(page, 'Settings'));
-  await press(page, button(page, 'Begin again at level 3'));
+  await press(page, button(page, 'Begin again at level 6'));
   await press(page, button(page, 'Yes, start over'));
   await expect(line).toHaveText(first);
 });
@@ -1052,7 +1038,7 @@ test('every page around a level fits, scrolls when it has to, and has a way on t
 });
 
 test('a phone held upright is asked to turn, between the tables too', async ({ page }) => {
-  await open(page, '?story=3');
+  await open(page, '?story=6');
   await expect(title(page)).toBeVisible();
   await expect(page.getByText('Turn your phone sideways')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -1061,5 +1047,5 @@ test('a phone held upright is asked to turn, between the tables too', async ({ p
   await page.waitForTimeout(500);
   await page.keyboard.press('Enter');
   await page.setViewportSize({ width: 844, height: 390 });
-  await expect(title(page)).toHaveText('The running count through a hand');
+  await expect(title(page)).toHaveText('The true count');
 });

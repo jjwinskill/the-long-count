@@ -1,6 +1,9 @@
 import type { SceneScript } from '../script.ts';
 
-/** After level 5. A draft: session 11 has the last word. */
+/**
+ * After level 5, for everybody who passes it. It never says whether the player won or lost, because
+ * it could be either. What gives them away is how they bet, and that's what passing takes.
+ */
 export default {
   title: 'The last night in Hot Springs',
   panels: [
@@ -12,10 +15,8 @@ export default {
         { who: 'dub', pose: 'stand', at: 86, facing: 'left', enters: 'right' },
       ],
       steps: [
-        { say: 'Saturday, March 28th. One last night, and then every table in town goes dark.' },
-        {
-          say: 'You’ve played it by the book since nine o’clock. Somebody has been reading along.',
-        },
+        { say: 'Past two in the morning. One more hour, and every table in town goes dark.' },
+        { say: 'You’ve played it by the book all night. Somebody has been reading along.' },
       ],
     },
     {
@@ -24,13 +25,17 @@ export default {
       people: [{ who: 'dub', pose: 'loom', at: 44, facing: 'right' }],
       steps: [
         { who: 'dub', say: 'Evening, {name}. Everybody treating you right?' },
-        { who: 'dub', say: 'You play real steady. Most folks have a drink and hand it all back.' },
+        {
+          who: 'dub',
+          say: 'Most folks bet big when they’re mad, or sorry, or on their fourth drink.',
+        },
+        { who: 'dub', say: 'Not you. Up a little, down a little, all night. Like a clock.' },
         {
           replies: [
             {
               say: 'Beginner’s luck.',
               then: [
-                { who: 'dub', say: 'Luck goes up and down, friend. I’ve been watching yours.' },
+                { who: 'dub', say: 'Luck goes up and down, friend. Your bets get there first.' },
               ],
             },
             {
@@ -53,6 +58,10 @@ export default {
       steps: [
         { say: 'You look around. The band has gone home. So has everybody else.' },
         {
+          say: 'Virgil is pulling a sheet over your table. For once he isn’t talking.',
+          about: 'dealer',
+        },
+        {
           who: 'dub',
           say: 'Let me show you out the back. It’s quieter.',
           doing: { dub: 'door' },
@@ -70,7 +79,7 @@ export default {
         { who: 'dub', say: 'Nothing personal. Town’s closing, and I like to leave a place tidy.' },
         {
           who: 'dub',
-          say: 'I hear you’re a counter, {name}. So count.',
+          say: 'You do like to count, {name}. So count.',
           doing: { heavy: 'swing' },
         },
       ],
@@ -91,10 +100,14 @@ export default {
       people: [{ who: 'earl', pose: 'listen', at: 60, facing: 'left' }],
       steps: [
         { say: 'Four days later. You can nearly bend.' },
-        { who: 'earl', say: 'You look like a dropped pie. Hush. Listen to this.' },
+        { who: 'earl', say: 'They left you every dollar. Dub likes to say it’s an honest house.' },
+        {
+          who: 'earl',
+          say: 'You’ve looked worse. Day before yesterday. Hush, and listen to this.',
+        },
         {
           voice: 'The radio',
-          say: 'Las Vegas hotels say they’ll limit splitting and doubling at blackjack. The trouble, they say, is too many winners.',
+          say: 'Las Vegas hotels say they’ll limit splitting and doubling at blackjack, and shuffle more often.',
         },
         { who: 'earl', say: 'Well? What do you make of that?' },
         {
@@ -113,7 +126,11 @@ export default {
           say: 'It takes you a moment to place the noise. Earl is laughing.',
           doing: { earl: 'laugh' },
         },
-        { who: 'earl', say: 'Pack a bag, {name}. Reno hasn’t heard the news yet.' },
+        { who: 'earl', say: 'Pack a bag, {name}. Reno isn’t scared yet.' },
+        {
+          who: 'earl',
+          say: 'And hand me that coffee can. The one that doesn’t have coffee in it.',
+        },
       ],
     },
   ],

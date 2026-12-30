@@ -1,4 +1,6 @@
 import { lazy, type ComponentType } from 'react';
+import type { Story } from '../../progress/story.ts';
+import type { Asked } from './address.ts';
 import { NoTable } from './NoTable.tsx';
 
 /**
@@ -32,6 +34,14 @@ const SkipTest = lazy(() =>
   ),
 );
 
+/** The rules of a town, for whoever has just arrived there. */
+const RuleCard = lazy(() =>
+  import('./RuleCard.tsx').then(
+    ({ RuleCard }) => ({ default: RuleCard }),
+    () => ({ default: NoTable }),
+  ),
+);
+
 /**
  * By level: what comes before it, and what comes after it's been passed, along with the montage.
  * Before another try at a level there are only its lessons, because nobody wants to see a scene or a
@@ -52,4 +62,32 @@ export const PARTS: Readonly<
     ],
   },
   2: { before: [{ scene: 'the-talk' }, { lesson: 'low-cards' }, { lesson: 'card-values' }] },
+  3: {
+    before: [
+      { lesson: 'two-at-a-time' },
+      { lesson: 'a-whole-hand' },
+      { scene: 'the-club' },
+      { screen: RuleCard },
+    ],
+  },
+  4: { before: [{ scene: 'the-whole-deck' }, { lesson: 'to-the-shuffle' }] },
+  5: {
+    before: [{ scene: 'closing-time' }, { lesson: 'why-bet-more' }, { lesson: 'how-much' }],
+    // For everybody who passes, whatever they won or lost.
+    after: [{ scene: 'last-night' }],
+  },
 };
+
+/** What there is to see at this step before its own page, for somebody who's got this far. */
+export function partsFor(
+  story: Pick<Story, 'step' | 'level' | 'from' | 'triesBefore' | 'known'>,
+  asked: Pick<Asked, 'straight' | 'before' | 'from'>,
+): readonly Part[] {
+  if (story.step === 'montage') return PARTS[story.level - 1]?.after ?? [];
+  if (story.step !== 'lesson') return [];
+  const all = asked.straight ? [] : (PARTS[story.level]?.before ?? []);
+  if (story.triesBefore > 0) return all.filter((part) => 'lesson' in part);
+  const needed = all.filter((part) => !('lesson' in part && story.known.includes(part.lesson)));
+  const isAsked = asked.before && story.level === asked.from;
+  return isAsked ? [...needed, { scene: asked.before! }] : needed;
+}

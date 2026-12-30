@@ -325,6 +325,15 @@ describe('Earl', () => {
     expect(wonAt(story)).toBe(dollars(-2_500));
   });
 
+  test('is paid once for each scene, so the next one begins at its beginning', () => {
+    const story = newStory(SAM, 3);
+    goOn(story);
+    // Somewhere in the middle of a word with Earl.
+    story.at = { part: 0, bookmark: { scene: 'broke-club', panel: 0, step: 2 } };
+    note(story, { type: 'bought-in', cash: dollars(200) });
+    expect(story).toMatchObject({ step: 'table', at: { part: 0, bookmark: null }, lent: 200_00 });
+  });
+
   test('stakes 40 smallest bets, which is never more than the level asks for', () => {
     const stakes = LEVELS.map((level) => stakeAt(level) / 100);
     expect(stakes).toEqual([200, 200, 200, 200, 200, 1_000, 1_000, 1_000, 2_000]);
