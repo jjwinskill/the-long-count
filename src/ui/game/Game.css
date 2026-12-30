@@ -75,8 +75,8 @@
 }
 
 /* On a phone the plays are in two places, so the ring goes around each. */
-.moves:focus-visible .spot,
-.around-desktop .moves:focus-visible {
+.moves:focus-visible .spot:has(*),
+.around-desktop .moves:focus-visible:has(*) {
   outline: 3px solid #fff;
   outline-offset: 1px;
   border-radius: 10px;
@@ -349,6 +349,17 @@ kbd[data-sign]::before {
 }
 
 .around-desktop .plates,
+/* Two lines on it, and the sign of its key above them. */
+.around-desktop .key-deal:has(small) {
+  justify-content: end;
+  padding-bottom: 0.1em;
+}
+
+.around-desktop .key-deal small {
+  font-size: 0.74em;
+  white-space: nowrap;
+}
+
 .around-desktop .advice {
   gap: 0.45em;
 }
@@ -607,7 +618,8 @@ kbd[data-sign]::before {
 }
 
 .around-desktop .again {
-  max-height: 14.4em;
+  /* Three rows, which is a whole deck but for a few cards. */
+  max-height: 15.3em;
 }
 
 .again li {

@@ -89,7 +89,7 @@ test('a new player hears their own name, and goes from the scene to the test and
   await screenshot(page, info, 'opening-with-a-name');
   await press(page, button(page, /^Skip/));
 
-  await expect(words(page)).toContainText('Know the chart?');
+  await expect(words(page)).toContainText('Know when to hit and when to stand?');
   await screenshot(page, info, 'skip-test-offer');
   await give(page, 'Teach me');
   await expect(title(page)).toHaveText('Hit or stand');
@@ -542,6 +542,42 @@ test('a wrong answer says why, costs nothing, and the right one is still there',
   await give(page, 'Stand');
   await expect(words(page)).toHaveText(step.then);
   expect(await sign()).toBe('✓');
+});
+
+test('after a wrong count in a lesson the next one takes its place in the box', async ({
+  page,
+}) => {
+  await open(page, '?lesson=a-whole-hand&motion=reduced');
+  if (isPhone(page)) {
+    // There it's a strip, and nothing to type over.
+    await expect(page.getByRole('slider')).toBeVisible();
+    return;
+  }
+  const box = page.getByRole('textbox');
+  await expect(box).toBeFocused();
+  await page.keyboard.type('9');
+  await page.keyboard.press('Enter');
+  await expect(words(page)).toHaveAttribute('data-sign', 'wrong');
+  await page.keyboard.type('-7');
+  await expect(box).toHaveValue('-7');
+});
+
+test('a card that has to be called is named, because two or three lie there by then', async ({
+  page,
+}) => {
+  await open(page, '?lesson=card-values&at=4&motion=reduced');
+  const named = page.locator('.lesson-card');
+  const seen: string[] = [];
+  for (const value of ['+1', '+1', '−1']) {
+    await expect(named).toHaveText(/^The \w+ of \w+$/);
+    const card = (await named.innerText()).slice(4);
+    // It's the last one that has landed, whoever it went to.
+    await expect(cards(page).filter({ hasText: card })).toHaveCount(1);
+    seen.push(card.split(' ')[0]!);
+    await give(page, value);
+    await expect(named).not.toHaveText(`The ${card}`);
+  }
+  expect(seen).toEqual(['3', '6', '10']);
 });
 
 test('another try at a level has its lessons again, to skip, and not its scene or its test', async ({

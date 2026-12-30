@@ -119,7 +119,8 @@ test('reduce motion in the settings counts for more than the computer, and then 
     await settings(page, { 'Reduce motion': choice });
     await page.evaluate(() => localStorage.removeItem('the-long-count.trial'));
     await page.goto('?story=1&straight&seed=3');
-    await expect(button(page, 'Sit down')).toBeVisible();
+    // Once it has the focus, it has begun to wait until a press on it can be meant.
+    await expect(button(page, 'Sit down')).toBeFocused();
     await page.clock.runFor(1_000);
     await press(page, button(page, 'Sit down'));
     await press(page, page.locator('.key-chip').first());

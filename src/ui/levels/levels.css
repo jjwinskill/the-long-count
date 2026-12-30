@@ -96,6 +96,11 @@
   overflow: auto;
 }
 
+/* Right after the last word, and not a gap further down, where there's nothing left to see. */
+.screen-end {
+  margin-top: -12px;
+}
+
 .screen-words:focus-visible {
   outline: 3px solid #fff;
   outline-offset: -4px;
@@ -512,6 +517,10 @@
   .screen-words {
     gap: 26px;
     padding: 44px 56px 30px;
+  }
+
+  .screen-end {
+    margin-top: -26px;
   }
 
   .grades {

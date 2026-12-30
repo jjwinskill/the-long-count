@@ -55,6 +55,12 @@ test('whoever plays on after the last level that’s finished comes to what’s 
   // It's paid first, and the button promises nothing that isn't there.
   await expect(page.locator('.paid')).toBeVisible();
   await expect(button(page, /^On to level/)).toHaveCount(0);
+  // By then the next level has begun, and nobody should hear about one that isn't there.
+  await page.reload();
+  await press(page, button(page, 'Start over'));
+  await expect(words(page)).toContainText('You’ve played all there is so far.');
+  await goOn(page, 'Keep my game');
+  await press(page, button(page, 'Carry on, Sam'));
   await goOn(page, 'Go on');
   await expect(title(page)).toHaveText('Next stop: Reno');
   const { cash } = storyIn(await saved(page));
@@ -163,7 +169,8 @@ test('whatever the first release left in a browser opens on this page, right whe
   await expect(page.locator('.screen-still')).toBeVisible();
   await expect(button(page, 'Turn the sound on')).toBeVisible();
   await page.goto('?free-play');
-  await expect(page.locator('.setup-summary')).toContainText('six decks');
+  await expect(page.locator('.setup-summary')).toContainText('in the middle of a hand');
+  await expect(page.getByRole('radiogroup', { name: 'Decks' }).getByLabel('6')).toBeChecked();
   await goOn(page, 'Back to my table');
   await expect(cards(page).filter({ hasText: /^Seat 3/ })).toContainText('bet $100');
   await expect(page.locator('.game')).toHaveAttribute('data-pace', 'brisk');

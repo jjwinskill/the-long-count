@@ -329,7 +329,8 @@ function Beginning({
                   found.game.level,
                   cashIn(found.game),
                   found.game.owes,
-                  isWaiting(found.game, asked.finished),
+                  // Once the next level has begun, whether or not its page has been read.
+                  isWaiting({ ...found.game, step: 'lesson' }, asked.finished),
                 )
               : 'There’s a game here that this page can’t read. A new one takes its place.'}
           </p>

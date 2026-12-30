@@ -970,6 +970,59 @@ test('a scene can come before a level, and goes on at the same line after closin
   await expect(line).toHaveText(first);
 });
 
+test('a deck’s worth of cards that come again after a wrong count is there whole, on a desktop', async ({
+  page,
+}) => {
+  const player = playedTo({}, 5, (one) =>
+    one.playUntil(
+      () => one.isAt('check') && [24, 25, 26].includes(one.sitting!.saved.count.seen.length),
+    ),
+  );
+  await openAt(page, player, '?story=5&motion=reduced');
+  await answerZero(page);
+  await press(page, button(page, 'Show them all'));
+  const again = page.locator('.again');
+  await expect(again.locator('.again-last')).toBeVisible();
+  // A phone has no room for that many, so there the last ones are in sight.
+  await expect(again.locator('.again-last')).toBeInViewport({ ratio: 1 });
+  if (isPhone(page)) return;
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(() => again.evaluate((one) => [one.scrollTop, one.scrollHeight - one.clientHeight]))
+      .toEqual([0, 0]);
+    await expect(button(page, 'Next hand')).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('the keys that scroll a page scroll its words, and nothing says “More below” once the end is there', async ({
+  page,
+}) => {
+  await page.setViewportSize(isPhone(page) ? PHONES[2]! : { width: 1024, height: 768 });
+  const player = playedTo({ always: 3 }, 4, (one) => one.playTo('report card'));
+  await openAt(page, player, '?story=4&motion=reduced');
+  const at = () => words(page).evaluate((one) => one.scrollTop);
+  await expect(button(page, 'Try again')).toBeFocused();
+  await expect(button(page, 'More below')).toBeVisible();
+  await page.keyboard.press('PageDown');
+  await expect.poll(at).toBeGreaterThan(20);
+  await page.keyboard.press('Home');
+  await expect.poll(at).toBe(0);
+  await page.keyboard.press('End');
+  await expect(button(page, 'More below')).toHaveCount(0);
+  await expect(button(page, 'Try again')).toBeFocused();
+  // Two lines short of the end there's something to see. A few empty pixels short of it there isn't.
+  const end = await at();
+  const scroll = (by: number) => words(page).evaluate((one, to) => (one.scrollTop = to), end - by);
+  await scroll(60);
+  await expect(button(page, 'More below')).toBeVisible();
+  await scroll(10);
+  await expect(button(page, 'More below')).toHaveCount(0);
+});
+
 test('every page around a level fits, scrolls when it has to, and has a way on that’s big enough', async ({
   page,
 }) => {

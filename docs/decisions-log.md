@@ -35,6 +35,22 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | The play advice says "stand from true 0", where it said "stand from 0" | There are two counts on the table, and it means the true one. There's no room for more |
 | Wherever the true count is explained, it says that it's rounded down | "−5 divided by 4" is −1.25, and most people would say −1. It was marked wrong, and only then explained |
 
+| A new table says beforehand what stays at the last one: "You start with $2,500, and the $4,875 at your last table stays there" | New chips at a new table is how it is on purpose. But whoever had won money, or had been told "You keep your chips" at the door, only found out once they'd sat down |
+| After a table is over the two buttons are "Another table like this" and "Pick another table", with a line that says the first keeps the chips | They said "Another table" and "Pick another table" |
+| Help that's picked on the setup screen goes along to the table that's waiting, and only something else makes it another table | It was dropped without a word, and changing only the help offered new chips instead of the way back |
+
+**For somebody who sits down for the first time**
+
+| Call | Why |
+|---|---|
+| The first hand at a table says "Tap a matchstick to bet", and then that there's a Deal. After that hand it's gone | The lessons put every bet down for the player. At the first real table nothing said what to do, and nothing about a chip says that it's a button |
+| Where every card has to be called, the lesson names the one that's meant: "The 6 of hearts" | Two or three lie there by then, and the question stays the same |
+| The test before level 1 asks "Know when to hit and when to stand?" and not "Know the chart?" | Nobody has mentioned a chart by then |
+| Three of Earl's replies to a wrong answer now fit every wrong answer there is | One said "One bet is plenty" to somebody who had only stood |
+| In the smallest windows, 568 by 320, the buttons begin further down, so that none lies on another | "Double" lay on the top of "Hit", and a press there doubled the bet |
+| **A wrong play still gets no word at the table, not even in the kitchen. Worth a look** | It's on the report card, hand by hand, and the first 20 hands have the advice beside them. A word at once would teach faster. It would also be a new thing in every level's design, so it's the owner's call |
+| In the smallest windows the words on the aids are 8 to 10 pixels high, and betting everything takes many presses, because only two chips fit. **Left alone** | There's no more room there. Phones that small are ten years old, and on every other one it's fine |
+
 **Without a connection, and other dead ends**
 
 | Call | Why |

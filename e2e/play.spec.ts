@@ -9,6 +9,7 @@ import {
   listenToNotes,
   onTheTable,
   press,
+  resizeTo,
   sitDown,
   tab,
   wheel,
@@ -424,6 +425,59 @@ test('the settings take effect at once, and nothing moves while they are open', 
   await expect(question(page)).toHaveText('What’s the running count?');
 });
 
+test('the sign of a key lies beside what’s written on its button, and never on it', async ({
+  page,
+}) => {
+  await sitDown(page, '?table&others=0&pace=full&checks=never&shoe=10 10 9 7&cash=9000');
+  const signs = page.locator('.key kbd');
+  if (isPhone(page)) {
+    // Nobody has those keys there.
+    await expect(signs).toHaveCount(0);
+    return;
+  }
+  /** The buttons whose sign lies on their own words, in every window. */
+  const covered = async () => {
+    const all: string[] = [];
+    for (const window of [
+      { width: 1024, height: 768 },
+      { width: 1440, height: 900 },
+    ]) {
+      await resizeTo(page, window);
+      all.push(
+        ...(await signs.evaluateAll((all) =>
+          all.flatMap((sign) => {
+            const button = sign.closest('button')!;
+            const on = sign.getBoundingClientRect();
+            const texts = [...button.querySelectorAll('*'), button].flatMap((one) =>
+              [...one.childNodes].filter((node) => node.nodeType === 3 && !one.closest('[hidden]')),
+            );
+            const isOn = texts.some((text) => {
+              const range = document.createRange();
+              range.selectNodeContents(text);
+              return [...range.getClientRects()].some(
+                (at) =>
+                  Math.min(at.right, on.right) - Math.max(at.left, on.left) > 1 &&
+                  // The letters don't fill the height of their line.
+                  Math.min(at.bottom, on.bottom) - Math.max(at.top + 0.2 * at.height, on.top) > 1,
+              );
+            });
+            return isOn ? [button.textContent] : [];
+          }),
+        )),
+      );
+    }
+    return all;
+  };
+  expect(await signs.count()).toBeGreaterThan(4);
+  await press(page, button(page, 'Add $1,000'));
+  await press(page, button(page, 'Deal'));
+  await expect(button(page, 'Stand')).toHaveAttribute('aria-disabled', 'false');
+  expect(await covered()).toEqual([]);
+  await press(page, button(page, 'Stand'));
+  await expect(button(page, /^Same bet/)).toBeVisible();
+  expect(await covered()).toEqual([]);
+});
+
 test('everything in the settings can be reached, and it says so when there is more below', async ({
   page,
 }, info) => {
@@ -729,7 +783,8 @@ test('a button explains itself when it is held or pointed at, and says why it is
       // Nothing can hold a finger down there, so the button is told what it would hear.
       const finger = { pointerType: 'touch', bubbles: true };
       await button(page, name).dispatchEvent('pointerdown', finger);
-      await expect(note).not.toBeEmpty();
+      // Nobody lets go until this has been read, however slow the page is.
+      await expect(note).toHaveText('Take one more card.');
       await button(page, name).dispatchEvent('pointerup', finger);
       await button(page, name).dispatchEvent('click');
       return;
@@ -741,7 +796,7 @@ test('a button explains itself when it is held or pointed at, and says why it is
     await expect(note).not.toBeEmpty();
     await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   };
-  if (isPhone(page)) {
+  if (isPhone(page) && !isWebKit(page)) {
     // It's gone again once the finger is, so it has to be read while it's there.
     const seen = page.waitForFunction(
       () => document.querySelector('.note')?.textContent === 'Take one more card.',
@@ -750,7 +805,7 @@ test('a button explains itself when it is held or pointed at, and says why it is
     await seen;
   } else {
     await ask('Hit');
-    await expect(note).toHaveText('Take one more card.');
+    if (!isPhone(page)) await expect(note).toHaveText('Take one more card.');
   }
   // It was only explained, and not played.
   await page.waitForTimeout(500);

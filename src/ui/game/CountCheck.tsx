@@ -170,7 +170,11 @@ export function TypedAnswer({ question, strip, value, onChange, onAnswer }: Answ
         const stray = !touched.current && document.activeElement === box.current;
         if (stray) setProblem('Type your answer first. If it’s 0, type 0.');
         else if (answer === null) setProblem(howTo(question));
-        else onAnswer(answer);
+        else {
+          onAnswer(answer);
+          // In a lesson it's asked again, and the next answer takes the place of this one.
+          box.current?.select();
+        }
       }}
     >
       <input

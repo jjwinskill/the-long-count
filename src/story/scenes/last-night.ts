@@ -58,7 +58,7 @@ export default {
       steps: [
         { say: 'You look around. The band has gone home. So has everybody else.' },
         {
-          say: 'Virgil is pulling a sheet over your table. For once he isn’t talking.',
+          say: 'Behind you Virgil pulls a sheet over the table. For once he isn’t talking.',
           about: 'dealer',
         },
         {
