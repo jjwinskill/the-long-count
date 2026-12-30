@@ -397,6 +397,7 @@ test('a chip under the mouse never says that the money is gone while the table i
   await open(page, '?lesson=how-much&at=2', 1);
   const notes = await listenToNotes(page);
   const chips = moves(page).getByRole('button', { name: /^Add / });
+  const right: string[] = [];
   for (const [at, bet] of [
     [2, 10],
     [3, 5],
@@ -408,15 +409,15 @@ test('a chip under the mouse never says that the money is gone while the table i
     const under = chips.and(page.locator(':hover'));
     await expect(under).toHaveCount(1);
     await expect(under).toHaveAttribute('aria-disabled', 'false');
-    const says = (await under.getAttribute('aria-label'))!;
-    await expect(page.locator('.bar .note')).toHaveText(`${says} to your bet.`);
+    right.push(`${(await under.getAttribute('aria-label'))!} to your bet.`);
+    await expect(page.locator('.bar .note')).toHaveText(right.at(-1)!);
     for (let dollars = 0; dollars < bet; dollars += 5) await button(page, 'Add $5').click();
     await button(page, 'Bet').click();
     await expect(words(page)).toHaveText((script.steps[at] as { then: string }).then);
   }
-  // It isn't in the list even for a moment.
+  // The list has everything that was there, and not that, even for a moment.
   const all = await notes();
-  expect(all.length).toBeGreaterThan(5);
+  expect(all).toEqual(expect.arrayContaining(right));
   expect(all).not.toContain('That’s all you have.');
 });
 

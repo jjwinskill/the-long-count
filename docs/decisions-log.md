@@ -77,7 +77,7 @@ Every claim in a lesson points to [section 10 of counting-math.md](research/coun
 
 | Call | Why |
 |---|---|
-| The browser tests run in three parts, and a last job compares them with the list of all tests | No part can tell that another one left something out |
+| The browser tests run in four parts, and a last job compares them with the list of all tests | No part can tell that another one left something out |
 | A robot plays the middle of each level in the test of the whole act, in the player's own saved game. The page plays the lessons, the scenes, and the last hands of every level | Every hand of four levels would take the pipeline far too long |
 
 ## Session 10: levels 1 and 2, 2026-12-29

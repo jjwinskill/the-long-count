@@ -776,7 +776,9 @@ test('what a button says about itself is never there any longer than it is so', 
   await page.mouse.move(x + width / 2, y - 60);
   await page.mouse.move(x + width / 2, y + height / 2);
   await expect(note).toHaveText('Add $25 to your bet.');
-  expect(await notes()).not.toContain('That’s all you have.');
+  const all = await notes();
+  expect(all).toContain('Add $25 to your bet.');
+  expect(all).not.toContain('That’s all you have.');
 });
 
 test('an answer can be flicked or typed, and typing nonsense is not an answer', async ({

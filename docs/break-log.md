@@ -619,7 +619,7 @@ Five times faster than for a player, except where a test moves the clock itself.
 ### `e2e/play.spec.ts` what a button says about itself is never there any longer than it is so
 
 - **Broke:** two breaks, one at a time, in `src/ui/game/Key.tsx`. Left a note as it was when what’s true about the button had changed, as it was at first. Then did that only for a key on the keyboard that was refused.
-- **Saw:** failed on desktop each time. First “Put a chip down first.” with a chip on the table, where “Deal the next hand.” was expected. Then “Only between hands.” was still there between two hands. It passed in the phone window, where a note always went with the buttons.
+- **Saw:** failed on desktop each time. First “Add $25 to your bet.” with everything on the table already, where “That’s all you have.” was expected. Then “Only between hands.” was still there between two hands. It passed in the phone window, where a note always went with the buttons.
 
 ### `e2e/play.spec.ts` an answer can be flicked or typed, and typing nonsense is not an answer
 
@@ -3020,7 +3020,7 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `tools/browser-parts/join.test.ts` the pipeline runs every part that it splits the browser tests into, and then joins them
 
-- **Broke:** two breaks, one at a time. In `pull-request.yml`, had the last job wait for something else. Then split the tests into four parts and ran three.
+- **Broke:** two breaks, one at a time. In `pull-request.yml`, had the last job wait for something else. Then split the tests into five parts and ran four.
 - **Saw:** first, failed: the last job wasn’t waiting for the parts. Then the number of parts wasn’t taken from the list of parts any more.
 
 ### `tools/pipeline.test.ts` a job that waits for others gives its verdict when one of them fails, too
