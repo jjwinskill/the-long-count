@@ -4014,3 +4014,47 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 
 - **Broke:** in `src/ui/game/Game.css`, left both lines in the middle of the button, as before. Phones have no such signs, so this is for the desktops.
 - **Saw:** the sign lay on "Same bet".
+
+## Small things that only breaks showed
+
+42 breaks were made in the components around the table, each run against every browser test that could notice. Twelve of them were things a player sees that no test looked at, and the tests below are for those. How the breaks are made is in [development.md](development.md#breaks-around-the-table).
+
+### `e2e/details.spec.ts` the cards that come again after a wrong count wait behind the settings, and look like themselves
+
+- **Broke:** three breaks, one at a time, in `src/ui/game/CountCheck.tsx`. Went on through the cards behind the settings. Then didn't say what the player had answered. Then made every card black.
+- **Saw:** more cards than before. Then no "You said −9." Then a list of hearts and diamonds that don't look red.
+
+### `e2e/details.spec.ts` an answer can be changed with the keys, and stays what it is when the window changes
+
+- **Broke:** three breaks, one at a time. In `src/ui/game/CountCheck.tsx`, turned the arrow keys around, which is for the desktops. In `NumberStrip.tsx`, for the phones, had Page Up do nothing, and then forgot where the strip was when the window changes.
+- **Saw:** "−2" where "2" was expected. Then 0 where 5 was. Then another number in the middle than the answer.
+
+### `e2e/details.spec.ts` the question about the true count says which way to round, on a desktop
+
+- **Broke:** in `src/ui/game/CountCheck.tsx`, didn't say which way.
+- **Saw:** "Type a whole number, like 3 or −2."
+
+### `e2e/details.spec.ts` every chip to bet with has a picture of its own
+
+- **Broke:** in `src/ui/game/ChipPicture.tsx`, drew the same one on every button.
+- **Saw:** 1 picture, where as many as there are buttons were expected.
+
+### `e2e/details.spec.ts` the same bet again is never more than there is
+
+- **Broke:** in `src/ui/game/controls.tsx`, offered the last bet whatever is left.
+- **Saw:** "Same bet $75" where $25 was expected.
+
+### `e2e/details.spec.ts` the play advice says which count it goes by
+
+- **Broke:** in `src/ui/game/controls.tsx`, didn't say which.
+- **Saw:** "stand from 0" where "stand from true 0" was expected.
+
+### `e2e/free-play.spec.ts` Enter sits down from any of the choices, and on a phone the arrow keys go from group to group
+
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/Setup.tsx`. Had Enter do nothing. Then, for the phones, the arrow keys.
+- **Saw:** no table. Then the keyboard was still on "Table".
+
+### `e2e/free-play.spec.ts` the results are this visit’s in one column and all of them in the other, and say what’s different about plays here
+
+- **Broke:** two breaks, one at a time. In `src/ui/free-play/NumbersTable.tsx`, swapped the two columns. Then in `FreePlayPage.tsx`, left out the line about the plays.
+- **Saw:** 3,456 hands where 12 were expected. Then no line about insurance.

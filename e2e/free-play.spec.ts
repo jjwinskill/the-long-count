@@ -695,6 +695,50 @@ test('a damaged table is started fresh and says so, and one from a newer page is
   await expect(cash(page)).toHaveText('Cash $2,500');
 });
 
+test('Enter sits down from any of the choices, and on a phone the arrow keys go from group to group', async ({
+  page,
+}) => {
+  await open(page, '?free-play&seed=31&motion=reduced');
+  await expect(button(page, 'Sit down')).toBeVisible();
+  if (isPhone(page)) {
+    await page.getByRole('tab', { name: 'Table' }).focus();
+    for (const name of ['Rules', 'Help', 'Table']) {
+      await page.keyboard.press('ArrowDown');
+      await expect(page.getByRole('tab', { name })).toBeFocused();
+      await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+    }
+    await page.keyboard.press('ArrowUp');
+    await expect(page.getByRole('tab', { name: 'Help' })).toBeFocused();
+    await expect(group(page, 'Bet advice')).toBeVisible();
+    await goTo(page, 'Table');
+  }
+  await page.waitForTimeout(150);
+  await group(page, 'Decks').locator('input:checked').focus();
+  await page.keyboard.press('Enter');
+  await expect(cash(page)).toHaveText('Cash $2,500');
+});
+
+test('the results are this visit’s in one column and all of them in the other, and say what’s different about plays here', async ({
+  page,
+}) => {
+  await open(page, '?free-play');
+  const memory = new Memory();
+  const slot = new SaveSlot<Free>(memory, 'free-play', 'before', FREE_PLAY_UPGRADES);
+  const free = pickTable(USUAL_TABLE, 7, null);
+  free.visit = { ...free.visit, hands: 12, won: dollars(50) };
+  free.altogether = { ...free.altogether, hands: 3_456, won: dollars(-200) };
+  slot.take(free);
+  await comeBackTo(page, memory.getItem(FREE)!);
+  await press(page, button(page, 'Your results'));
+  const row = (name: string) => page.getByRole('row', { name });
+  await expect(page.getByRole('columnheader')).toHaveText(['This visit', 'Altogether']);
+  await expect(row('Hands').getByRole('cell')).toHaveText(['12', '3,456']);
+  await expect(row('Won or lost').getByRole('cell')).toHaveText(['+$50', '−$200']);
+  await expect(page.locator('.screen-words')).toContainText(
+    'Here the count decides on insurance and four other plays. The Story teaches them later.',
+  );
+});
+
 test('help that’s picked goes along to the table that waits, and anything else is for a new one', async ({
   page,
 }) => {
