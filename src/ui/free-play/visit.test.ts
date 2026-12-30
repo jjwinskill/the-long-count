@@ -335,7 +335,9 @@ test('clearing the results in the middle of a hand keeps that hand with its mone
 });
 
 test('help that’s changed before going back to a table is there, and what was picked for another one isn’t', () => {
-  const first = atTable({ ...USUAL_TABLE, asks: 'never' });
+  const first = atTable({ ...USUAL_TABLE, asks: 'now and then' });
+  // The next question is still some hands away.
+  expect(first.sitting.saved.checks.handsToGo).toBeGreaterThan(1);
   first.sitting.addChip(dollars(25));
   first.sitting.deal();
   first.stage.playback.advance(60_000);
@@ -357,7 +359,7 @@ test('help that’s changed before going back to a table is there, and what was 
     if (sitting.view.step === 'play') sitting.play('stand');
     stage.playback.advance(60_000);
   }
-  // Nobody was asked for the count at this table until now.
+  // It comes after this very hand now.
   expect(sitting.view.step).toBe('check');
   // It's the same table whatever help is picked, and another one with other rules.
   expect(isSameTable(again.free.choice, USUAL_TABLE)).toBe(true);
