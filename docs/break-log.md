@@ -3674,8 +3674,8 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 
 ### `e2e/free-play.spec.ts` a browser that keeps nothing still plays, and says so before anything is lost
 
-- **Broke:** three breaks, one at a time. In `src/ui/free-play/FreeTable.tsx`, didn't say at the table that it isn't kept. In `src/ui/levels/LevelsPage.tsx`, didn't say it on the title. In `FreePlayPage.tsx`, forgot the table as soon as somebody left for the title.
-- **Saw:** no warning, at the table and on the title. With the third there was none on the title either, because there was nothing left to warn about.
+- **Broke:** four breaks, one at a time. In `src/ui/free-play/FreeTable.tsx`, didn't say at the table that it isn't kept. In `src/ui/levels/LevelsPage.tsx`, didn't say it on the title. In `FreePlayPage.tsx`, forgot the table as soon as somebody left for the title. Then went on warning after there was room again.
+- **Saw:** no warning, at the table and on the title. With the third there was none on the title either, because there was nothing left to warn about. Then "This browser isn’t keeping your table.", where "Your table is still there." was expected.
 
 ### `e2e/free-play.spec.ts` a damaged table is started fresh and says so, and one from a newer page isn’t written over unasked
 
@@ -3734,5 +3734,5 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 
 ### `e2e/settings.spec.ts` everything in the settings can be reached wherever they’re opened, and what’s below is named
 
-- **Broke:** four breaks, one at a time. In `Game.css`, left everything under the edges of the window when the keyboard gets to it, and then only the buttons. In `src/ui/SettingsDialog.tsx`, only named the sound. Then jumped past a part that's higher than the window.
-- **Saw:** "Clear these results" was covered. The last three only show on the phone, where the most is below: first the same button, then "More below: sound", and then the first press went 510 pixels down, where 334 can be seen. The game itself did that until then, and the first version of this test didn't notice.
+- **Broke:** six breaks, one at a time. In `Game.css`, left everything under the edges of the window when the keyboard gets to it, and then only the buttons. In `src/ui/SettingsDialog.tsx`, only named the sound. Then jumped past a part that's higher than the window. Then took the part that's being looked at for the next one. Then lost the keyboard's place at the end.
+- **Saw:** "Clear these results" was covered, twice. Then, on the phone only, "More below: sound", where four parts were expected. Then the first press went 510 pixels down, where 334 can be seen. The game itself did that until then, and the first version of this test didn't notice. With the last two the keyboard was on something that can't be seen, or on nothing. The first repair did that too, and a reviewer found it.
