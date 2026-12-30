@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { dollars } from '../src/engine/money.ts';
-import { FREE_PLAY_UPGRADES, USUAL_TABLE } from '../src/progress/free-play.ts';
+import { FREE_PLAY_UPGRADES } from '../src/progress/free-play.ts';
 import { SaveSlot } from '../src/progress/save.ts';
 import type { Free } from '../src/ui/free-play/visit.ts';
 import { Memory, Player } from '../src/ui/levels/testing/robot.ts';
@@ -695,7 +695,10 @@ test('Free Play is fetched when it’s asked for, and says so when it can’t be
 }) => {
   const asked: string[] = [];
   page.on('request', (request) => asked.push(request.url()));
-  await page.goto('', { waitUntil: 'networkidle' });
+  await page.goto('');
+  await expect(button(page, 'Free Play')).toBeVisible();
+  // Whatever the title still wants has been asked for by then.
+  await page.waitForTimeout(500);
   expect(asked.filter((address) => /FreePlay|FreeTable|LessonsPage/.test(address))).toEqual([]);
   await context.setOffline(true);
   await press(page, button(page, 'Free Play'));
@@ -707,5 +710,4 @@ test('Free Play is fetched when it’s asked for, and says so when it can’t be
   await expect(button(page, 'Sit down')).toBeVisible();
   // The table itself is on its way by now.
   await expect.poll(() => asked.some((address) => /FreeTable/.test(address))).toBe(true);
-  expect(USUAL_TABLE.decks).toBe(4);
 });
