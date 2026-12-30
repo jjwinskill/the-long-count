@@ -27,15 +27,16 @@ export async function sitDown(page: Page, address: string, faster = FASTER): Pro
 /** A list that anything that goes wrong on the page is added to. */
 export function watchForProblems(page: Page): string[] {
   const problems: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') problems.push(message.text());
-  });
-  page.on('pageerror', ({ message }) => {
+  const add = (problem: string) => {
     // Safari's engine says this when somebody leaves while something is still being fetched ahead of
     // time, and there's nobody left to hear it. Where it matters, the page says it didn't load.
-    if (isWebKit(page) && message === 'Importing a module script failed.') return;
-    problems.push(message);
+    if (isWebKit(page) && problem.endsWith('Importing a module script failed.')) return;
+    problems.push(problem);
+  };
+  page.on('console', (message) => {
+    if (message.type() === 'error') add(message.text());
   });
+  page.on('pageerror', ({ message }) => add(message));
   return problems;
 }
 
