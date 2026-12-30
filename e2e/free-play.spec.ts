@@ -1,8 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
 import { dollars } from '../src/engine/money.ts';
-import { FREE_PLAY_UPGRADES } from '../src/progress/free-play.ts';
+import {
+  DECKS,
+  FREE_PLAY_UPGRADES,
+  OTHERS,
+  RULES_FROM,
+  USUAL_TABLE,
+  type TableChoice,
+} from '../src/progress/free-play.ts';
 import { SaveSlot } from '../src/progress/save.ts';
-import type { Free } from '../src/ui/free-play/visit.ts';
+import { isInHand, losesBet, pickTable, Visit, type Free } from '../src/ui/free-play/visit.ts';
+import { backText, LEAVES_A_BET, PLAYED_OUT } from '../src/ui/free-play/words.ts';
+import { StandIn } from '../src/ui/game/stand-in.ts';
 import { Memory, Player } from '../src/ui/levels/testing/robot.ts';
 import { button, cards, hurry, isPhone, press, resizeTo, watchForProblems } from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
@@ -108,6 +117,75 @@ async function intoAHand(page: Page): Promise<void> {
     if (await no.isVisible()) await no.dispatchEvent('click', {}, { timeout: 200 });
     expect(await isPlaying(page)()).toBe(true);
   }).toPass({ intervals: [80], timeout: 60_000 });
+}
+
+/** The page as it is for somebody who comes back to this. */
+async function comeBackTo(page: Page, saved: string): Promise<void> {
+  await page.goto('about:blank');
+  await page.goto('?scene');
+  await page.evaluate(([key, text]) => localStorage.setItem(key!, text!), [FREE, saved]);
+  await page.goto('?free-play');
+}
+
+/** What's kept of a table that was left on the player's turn, or while the last cards were coming. */
+function leftDuring(moment: 'their turn' | 'the last cards', choice: TableChoice): string {
+  for (let seed = 1; seed < 100; seed++) {
+    const memory = new Memory();
+    const slot = new SaveSlot<Free>(memory, 'free-play', 'before', FREE_PLAY_UPGRADES);
+    const visit = new Visit(slot, pickTable(choice, seed, null), () => ({
+      heat: true,
+      talk: true,
+    }));
+    const stage = new StandIn();
+    const sitting = visit.sitAt(stage);
+    sitting.addChip(choice.smallestBet);
+    sitting.deal();
+    stage.playback.advance(60_000);
+    if (sitting.view.step === 'insurance') sitting.insure(false);
+    if (sitting.view.step !== 'play') continue;
+    if (moment === 'the last cards') sitting.play('stand');
+    if (isInHand(visit.free) && losesBet(visit.free) === (moment === 'their turn')) {
+      return memory.getItem(FREE)!;
+    }
+  }
+  throw new Error(`Nobody can be found during ${moment}.`);
+}
+
+/** Whether every word beside the buttons can be read, and nothing is on top of anything else. */
+async function isAllInSight(page: Page): Promise<void> {
+  const before = page.viewportSize()!;
+  for (const window of isPhone(page) ? PHONES : DESKTOPS) {
+    await page.setViewportSize(window);
+    const look = () =>
+      page.locator('.setup').evaluate((setup) => {
+        const words = document.createRange();
+        const summary = setup.querySelector('.setup-summary')!;
+        words.selectNodeContents(summary);
+        // The middle of each side, because the corners of a button are round.
+        const isThere = (one: Element, { left, top, right, bottom }: DOMRect) => {
+          const [x, y] = [(left + right) / 2, (top + bottom) / 2];
+          const sides = [
+            [left + 2, y],
+            [right - 2, y],
+            [x, top + 2],
+            [x, bottom - 2],
+          ] as const;
+          return sides.every((side) => one.contains(document.elementFromPoint(...side)));
+        };
+        // One box for each line.
+        const lines = [...words.getClientRects()];
+        const buttons = [...setup.querySelectorAll('footer button, .setup-tabs button')];
+        return {
+          linesOutOfSight: lines.filter((line) => !isThere(summary, line)).length,
+          buttonsOutOfSight: buttons
+            .filter((one) => !isThere(one, one.getBoundingClientRect()))
+            .map((one) => one.textContent),
+        };
+      });
+    const what = `${window.width} by ${window.height}: ${await summary(page).innerText()}`;
+    await expect.poll(look, what).toEqual({ linesOutOfSight: 0, buttonsOutOfSight: [] });
+  }
+  await page.setViewportSize(before);
 }
 
 test('a new visitor can bet at a table after two taps, or with nothing but the Enter key', async ({
@@ -541,6 +619,7 @@ test('a browser that keeps nothing still plays, and says so before anything is l
   // As long as the page is open, it's still there.
   await press(page, button(page, 'Free Play'));
   await expect(summary(page)).toContainText(warning);
+  await isAllInSight(page);
   await goOn(page, 'Back to my table');
   await expect(cash(page)).toHaveText(has);
   // As soon as something could be kept, nobody is warned any more.
@@ -564,14 +643,9 @@ test('a damaged table is started fresh and says so, and one from a newer page is
   await open(page, '?free-play&seed=26');
   await sitDown(page);
   const good = (await kept(page, FREE))!;
-  const put = async (text: string) => {
-    await page.goto('about:blank');
-    await page.goto('?scene');
-    await page.evaluate(([key, saved]) => localStorage.setItem(key!, saved!), [FREE, text]);
-    await page.goto('?free-play');
-  };
-  await put(good.replace('"cash":250000', '"cash":990000'));
+  await comeBackTo(page, good.replace('"cash":250000', '"cash":990000'));
   await expect(summary(page)).toHaveText(/^Your last table was damaged and can’t be read\./);
+  await isAllInSight(page);
   await sitDown(page);
   await expect(cash(page)).toHaveText('Cash $2,500');
 
@@ -584,10 +658,12 @@ test('a damaged table is started fresh and says so, and one from a newer page is
     FREE_PLAY_UPGRADES,
   ).look() as { game: Free };
   new SaveSlot<Free>(newer, 'free-play', 'later', later).take(game);
-  await put(newer.getItem(FREE)!);
+  await comeBackTo(page, newer.getItem(FREE)!);
   await expect(summary(page)).toHaveText(/newer version of this page/);
+  await isAllInSight(page);
   await goOn(page, 'Sit down');
   await expect(summary(page)).toHaveText(/that this page can’t read\. A new one takes its place/);
+  await isAllInSight(page);
   await goOn(page, 'No, wait');
   expect(await kept(page, FREE)).toBe(newer.getItem(FREE));
   await goOn(page, 'Sit down');
@@ -687,6 +763,32 @@ test('every choice fits in every window, is big enough for a thumb, and says whe
       expect(box.x + box.width).toBeLessThanOrEqual(window.width);
     }
   }
+});
+
+test('what’s said beside the way on can be read to the last word in every window', async ({
+  page,
+}, info) => {
+  const tables = RULES_FROM.flatMap((rulesFrom) =>
+    DECKS.flatMap((decks) =>
+      OTHERS.map((others): TableChoice => ({ ...USUAL_TABLE, rulesFrom, decks, others })),
+    ),
+  );
+  const says = (choice: TableChoice) => backText(choice, true);
+  const club: TableChoice = { ...USUAL_TABLE, rulesFrom: 'hot springs', decks: 1 };
+  const longest = tables.toSorted((one, other) => says(other).length - says(one).length)[0]!;
+  for (const [name, choice] of Object.entries({ club, longest })) {
+    await comeBackTo(page, leftDuring('their turn', choice));
+    await expect(summary(page)).toHaveText(says(choice));
+    await isAllInSight(page);
+    await screenshot(page, info, `setup-comes-back-${name}`);
+  }
+  await goOn(page, 'New table');
+  await expect(summary(page)).toHaveText(LEAVES_A_BET);
+  await isAllInSight(page);
+  await comeBackTo(page, leftDuring('the last cards', longest));
+  await goOn(page, 'New table');
+  await expect(summary(page)).toHaveText(PLAYED_OUT);
+  await isAllInSight(page);
 });
 
 test('Free Play is fetched when it’s asked for, and says so when it can’t be', async ({

@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { betForCount } from '../../src/counting/bets.ts';
 import { dollars } from '../../src/engine/money.ts';
 import { Crew } from './crew.ts';
@@ -24,8 +24,6 @@ import {
   type TaskName,
 } from './tasks.ts';
 
-/** What's promised is for the pipeline. Another computer can have a lot more to do at the time. */
-const A_MINUTE = process.env.CI ? 60_000 : 120_000;
 const PAGE = 'docs/research/simulation-results.md';
 const run = promisify(execFile);
 
@@ -66,21 +64,29 @@ function headings(text: string): string[] {
 }
 
 describe('the small version of every study', () => {
+  // One crew for all of them, because starting one takes a while on a slow computer.
+  let crew: Crew;
+  beforeAll(() => {
+    crew = new Crew();
+  });
+  afterAll(() => crew.close());
+
   // After a change that's meant to change the numbers, write them down again with
   //   node tools/simulator/cli.ts all --small > tools/simulator/small-results.md
   // and run the full studies again too.
-  test(
-    'gives the same numbers on every computer, within a minute',
-    { timeout: A_MINUTE },
-    async () => {
-      const crew = new Crew();
-      let output = '';
-      for (const study of STUDIES)
-        output += `${printed(study, await runStudy(study, crew, 'small'))}\n`;
-      await crew.close();
-      expect(output).toBe(readFileSync('tools/simulator/small-results.md', 'utf8'));
-    },
-  );
+  const written = readFileSync('tools/simulator/small-results.md', 'utf8').split(/^(?=## )/m);
+  const heading = ({ name }: { name: string }) => `## ${name}\n`;
+
+  // Each has a test, and so a time limit, of its own. One test for them all took over a minute on
+  // a slow computer, and every new study made that worse.
+  test.each(STUDIES)('gives the same numbers on every computer: $name', async (study) => {
+    const result = `${printed(study, await runStudy(study, crew, 'small'))}\n`;
+    expect(result).toBe(written.find((one) => one.startsWith(heading(study))));
+  });
+
+  test('is written down once, in the order of the studies, with nothing else around it', () => {
+    expect(written.map((one) => one.slice(0, one.indexOf('\n') + 1))).toEqual(STUDIES.map(heading));
+  });
 
   test('is dealt cards that no other study gets', () => {
     expect(new Set(STUDIES.map(({ seed }) => seed)).size).toBe(STUDIES.length);

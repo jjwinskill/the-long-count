@@ -1143,10 +1143,15 @@ Each break was made in a copy of the project, one at a time.
 - **Broke:** three breaks, one at a time. In `tools/simulator/study.ts`, gave each piece a seed by its own number instead of its first try's. Then in `tools/simulator/tasks.ts`, gave every graded visit in a piece the same seed, and then every climb.
 - **Saw:** many tries lasted another number of rounds. Then report cards, and then amounts of cash, that repeated the ones before them.
 
-### `tools/simulator/studies.test.ts` the small version of every study > gives the same numbers on every computer, within a minute
+### `tools/simulator/studies.test.ts` the small version of every study > gives the same numbers on every computer: $name
 
-- **Broke:** in `src/counting/bets.ts`, changed the highest bet from 8 to 6.
-- **Saw:** the tables that use the bet table didn't match the ones written down.
+- **Broke:** 24 breaks, one at a time. In each study's own file in `tools/simulator/studies/`, changed its seed by 100, such as from 3 to 103 for `towns`.
+- **Saw:** that study's own test failed each time, for all 24. In `towns`, the player's edge in Hot Springs by the chart alone was -0.40 ± 2.14%, where -2.37 ± 2.44% was expected. A margin alone is enough: in `six-to-five` the first difference was 1.386 ± 0.089, where 1.386 ± 0.094 was expected.
+
+### `tools/simulator/studies.test.ts` the small version of every study > is written down once, in the order of the studies, with nothing else around it
+
+- **Broke:** three breaks, one at a time. In `tools/simulator/small-results.md`, misspelled a study's name. Then in `tools/simulator/studies.ts`, swapped two studies, and then left one out.
+- **Saw:** "## count" where "## counts" was expected, then "towns" before "one-chart", and then a heading in the file that belongs to no study.
 
 ### `tools/simulator/studies.test.ts` the small version of every study > is dealt cards that no other study gets
 
@@ -3696,6 +3701,11 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 
 - **Broke:** two breaks, one at a time. In `free-play.css`, gave the choices too little room. Then in `Setup.tsx`, didn't say that there's more below.
 - **Saw:** "Casino" couldn't be reached at 667 by 375. Then nothing that says there's more, on the phone only, because on a desktop it all fits.
+
+### `e2e/free-play.spec.ts` what’s said beside the way on can be read to the last word in every window
+
+- **Broke:** three breaks, one at a time. In `free-play.css`, left the words between the buttons in a window of 568 by 320, as they were before. Then gave them more room than there is. Then in `Setup.tsx`, gave the two questions room for one line.
+- **Saw:** two lines out of sight at 568 by 320, on the phone only, 3 times in 3. Then "New table" and "Back to my table" out of sight, in both windows. Then two lines of "You're in the middle of a hand at your last table" out of sight, in both.
 
 ### `e2e/free-play.spec.ts` Free Play is fetched when it’s asked for, and says so when it can’t be
 

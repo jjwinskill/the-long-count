@@ -4,6 +4,15 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Repairs after session 12, 2026-12-30
+
+| Call | Why |
+|---|---|
+| **Every study of the simulator has a test of its own,** with the usual time limit. They were all in one before, with a minute for all of them together | The job that updates the live page failed on that minute, on a slow computer. What's compared is the same, digit for digit. A new study brings its own time along now, instead of using up everybody's |
+| Nothing holds the small run as a whole to a minute any more. It takes about that long on a slow computer, and 4 seconds on a fast one | A clock in a test says more about the computer than about the studies |
+| In a window narrower than 660, what's said on the setup screen goes above the buttons for somebody with a table to go back to. The choices get 16 pixels less there, and scroll as before | Between four buttons there was room for two words in a line, and the last lines were cut off. Smaller letters or fewer words would have cost everybody something |
+| The tests hold the taught chart as well as the taught numbers when the tray can be read two ways | Only the numbers were asked about, but the chart had the same gap: standing on two sixes against a 2 at level 8 could have been marked wrong without a test noticing |
+
 ## Session 12: Free Play and settings, 2026-12-29
 
 The numbers behind this are in [simulation-results.md](research/simulation-results.md#every-table-in-free-play), from there on down to "Heat in Free Play".
