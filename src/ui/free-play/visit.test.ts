@@ -374,7 +374,7 @@ test('Virgil goes quiet at once, and a table that’s played somewhere else hear
   visit.follow({ heat: false, talk: true });
   expect(sitting.view.dealer).not.toBeNull();
   // From here on it belongs to another page.
-  open(structuredClone(visit.free) as Free, 'another');
+  open(structuredClone(visit.free), 'another');
   const before = memory.getItem(PLACE);
   visit.follow({ heat: true, talk: false });
   expect(sitting.view.dealer).not.toBeNull();
