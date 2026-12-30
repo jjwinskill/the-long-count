@@ -13,8 +13,8 @@ const GAME = 'the-long-count.game';
 const FREE_PLAY = 'the-long-count.free-play';
 const TABLE = 'src/ui/free-play/testing/saves/version-1-in-a-hand.txt';
 
-/** Everything that an automated check finds on the page now that keeps somebody out, or nearly. */
-async function serious(page: Page): Promise<string[]> {
+/** Everything that an automated check finds on the page now, however small. */
+async function problemsOn(page: Page): Promise<string[]> {
   // Whatever fades in is faint until it's there, and that's no fault of its colors.
   await page.evaluate(() =>
     Promise.all(
@@ -25,11 +25,11 @@ async function serious(page: Page): Promise<string[]> {
     ),
   );
   const { violations } = await new AxeBuilder({ page }).analyze();
-  return violations
-    .filter(({ impact }) => impact === 'serious' || impact === 'critical')
-    .flatMap(({ id, nodes }) =>
-      nodes.map(({ html, any }) => `${id}: ${html.slice(0, 160)} ${any[0]?.message ?? ''}`),
-    );
+  return violations.flatMap(({ id, impact, nodes }) =>
+    nodes.map(({ html, any }) => {
+      return `${impact} ${id}: ${html.slice(0, 160)} ${any[0]?.message ?? ''}`;
+    }),
+  );
 }
 
 /** Opens the page with this in the browser's storage, five times as fast as usual. */
@@ -59,7 +59,7 @@ class Checked {
   }
   async look(name: string): Promise<void> {
     this.looked.push(name);
-    for (const one of await serious(this.#page)) this.found.push(`${name}: ${one}`);
+    for (const one of await problemsOn(this.#page)) this.found.push(`${name}: ${one}`);
   }
 }
 
@@ -253,6 +253,10 @@ test('nothing keeps anybody out of Free Play', async ({ page }) => {
   await press(page, button(page, 'Settings'));
   await expect(settings(page)).toBeVisible();
   await checked.look('the settings there');
+  await press(page, button(page, 'Done'));
+  await press(page, button(page, /^Walk away/));
+  await expect(page.locator('.leaving')).toBeVisible();
+  await checked.look('after walking away');
 
   await openWith(page, '?free-play&motion=reduced&pace=full', {
     [FREE_PLAY]: readFileSync(TABLE, 'utf8'),
@@ -270,5 +274,5 @@ test('nothing keeps anybody out of Free Play', async ({ page }) => {
   await expect(cards(page).first()).toBeVisible();
   await checked.look('a hand with the pit boss there');
   expect(checked.found).toEqual([]);
-  expect(checked.looked.length).toBe(isPhone(page) ? 8 : 6);
+  expect(checked.looked.length).toBe(isPhone(page) ? 9 : 7);
 });

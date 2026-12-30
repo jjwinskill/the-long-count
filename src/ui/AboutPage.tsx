@@ -41,8 +41,8 @@ export function AboutPage() {
           <h2 id="about-edge">Counting wins slowly, and not every time</h2>
           <p>
             It gives you a small edge over a very long run. Somebody who never makes a mistake is
-            still behind after 100 hands almost half the time. After 10,000 hands it’s still about
-            one time in four.
+            still behind after 100 hands almost half the time. After 10,000 hands it’s still one
+            time in four at the best tables, and more than one in three with six decks.
           </p>
           <p>It’s a skill to enjoy, and no way to pay the rent.</p>
         </section>

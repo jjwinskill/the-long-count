@@ -25,7 +25,8 @@ jobs:
       - run: npm ci
       - run: npm run check
 
-  # Several computers share these too. One alone took 13 minutes, and every session adds a few.
+  # Several computers share these too. Every test runs in two windows, and each of those in Chromium
+  # and in WebKit, the engine behind Safari.
   e2e-part:
     name: Browser tests, part ${{ matrix.part }}
     runs-on: ubuntu-latest
@@ -34,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -42,7 +43,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install chromium --only-shell
+      # WebKit needs a few of the system's own packages too.
+      - run: npx playwright install --with-deps --only-shell chromium webkit
       - run: npm run e2e -- --shard=${{ matrix.part }}/${{ strategy.job-total }} --add-reporter=json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: reports/e2e-parts/part-${{ matrix.part }}.json
@@ -66,7 +68,7 @@ jobs:
 
   # No part can tell whether another one left something out. This compares them with the whole list.
   e2e:
-    name: Browser tests, phone and desktop
+    name: Browser tests, phone and desktop, Chromium and WebKit
     needs: e2e-part
     # Without this it would be skipped when a part fails, and a skipped check counts as passed.
     if: ${{ !cancelled() }}

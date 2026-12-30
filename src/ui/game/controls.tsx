@@ -293,7 +293,7 @@ export function TruePlate(props: ControlsProps) {
       {...props}
       aid="true count"
       name="True count"
-      detail="The running count divided by the decks left."
+      detail="The running count divided by the decks left, rounded down."
     >
       {trueCount === null ? null : <b>{signed(trueCount)}</b>}
     </Plate>
@@ -331,7 +331,7 @@ function playAdvice({ step, aids: { play, insurance } }: View): ReactNode {
       <b>{adviceText(play)}</b>
       {countPlay && (
         <small>
-          {countPlay.total} against {countPlay.against}: stand from {signed(countPlay.from)}
+          {countPlay.total} against {countPlay.against}: stand from true {signed(countPlay.from)}
         </small>
       )}
     </>

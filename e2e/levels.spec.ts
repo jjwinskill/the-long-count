@@ -276,7 +276,7 @@ test('a table in the middle of a game belongs to that game, and so does what’s
   await expect(settings).toContainText('Level 3: The running count through a hand');
   await expect(button(page, 'Leave, and carry on later')).toBeVisible();
   await expect(boss.getByRole('radio', { name: 'Off' })).toBeChecked();
-  await expect(boss).toContainText('From level 7 on, and in Free Play');
+  await expect(boss).toContainText('In Free Play, and later in the Story');
   await expect(settings).toContainText('Dealing speed: Slow');
 
   // What's lent now comes on top of what they owe already.

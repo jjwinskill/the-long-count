@@ -306,7 +306,7 @@ function RulesChoices({ choice, onChange }: SetupProps) {
           )}
           <Choice
             name="Dealer on soft 17"
-            about="That’s a 17 with an ace in it. Standing is better for you"
+            about="That’s a 17 with an ace that counts as 11. Standing is better for you"
             choices={YES_NO}
             names={SOFT_17}
             value={own.dealerHitsSoft17 ? 'yes' : 'no'}

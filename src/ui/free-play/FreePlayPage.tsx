@@ -23,6 +23,7 @@ import { Setup } from './Setup.tsx';
 import { isInHand, losesBet, pickTable, Visit, type Free } from './visit.ts';
 import {
   ABOUT_NUMBERS,
+  ABOUT_PLAYS,
   backText,
   CLEARING,
   DAMAGED,
@@ -146,6 +147,7 @@ export function FreePlayPage(props: FreePlayPageProps) {
         >
           <NumbersTable visit={last?.visit ?? null} altogether={last?.altogether ?? noNumbers()} />
           <p>{ABOUT_NUMBERS}</p>
+          <p>{ABOUT_PLAYS}</p>
           {last && (
             <Careful
               {...CLEARING}

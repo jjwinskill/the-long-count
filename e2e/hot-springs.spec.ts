@@ -252,7 +252,7 @@ test('the whole act can be played from the title to what’s next', async ({ pag
   await lesson('why-bet-more');
   await lesson('how-much');
   await play(5);
-  await expect(page.locator('.outcome')).toContainText('Earl has put something by for you: $');
+  await expect(page.locator('.outcome')).toContainText('The night isn’t over yet.');
   const before = storyIn(await saved(page, GAME)).cash;
   await goOn(page, 'Go on');
   await expect(line(page)).toContainText('Past two in the morning.');

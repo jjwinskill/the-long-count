@@ -208,9 +208,14 @@ function written(answer: number): string {
 }
 
 function howTo(question: Question): string {
-  return question === 'decks left'
-    ? 'Type whole or half decks, like 1.5. The discard tray is still there to look at.'
-    : 'Type a whole number, like 3 or −2.';
+  switch (question) {
+    case 'decks left':
+      return 'Type whole or half decks, like 1.5. The discard tray is still there to look at.';
+    case 'true count':
+      return 'Type a whole number. Round down: 2.5 is 2, and −1.5 is −2.';
+    case 'running count':
+      return 'Type a whole number, like 3 or −2.';
+  }
 }
 
 /** A long shoe goes faster, so that it never takes much more than this to see it all. */

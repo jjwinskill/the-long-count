@@ -93,6 +93,10 @@ export const CLEARING = {
 export const ABOUT_NUMBERS =
   'An answer that had help on the table is counted apart. A visit begins when you pick a table, and lasts until you pick another.';
 
+/** Whoever comes from Hot Springs has learned never to insure, and is marked wrong for it here. */
+export const ABOUT_PLAYS =
+  'Here the count decides on insurance and four other plays. The Story teaches them later.';
+
 /** The table from the last time, for somebody who's on their way back to it. */
 export function backText(choice: TableChoice, isInHand: boolean): string {
   const table = summaryText(choice).split('. ')[0]!;

@@ -275,7 +275,7 @@ export interface Meantime {
   /** The picture, if it isn't where the level was played. */
   picture?: 'kitchenInApril';
   lines: readonly string[];
-  /** On the report card, with the amount. */
+  /** On the report card, with the amount, unless that would give something away. */
   brings: (paid: string) => string;
 }
 
@@ -293,10 +293,11 @@ const COFFEE_CAN: Meantime = {
   title: 'Earl’s coffee can',
   picture: 'kitchenInApril',
   lines: [
-    'You played here for two weeks, and Earl put some of it by every night.',
+    'You played here for two weeks, and Earl put a little money by every night.',
     'Not a word about it until now.',
   ],
-  brings: (paid) => `Earl has put something by for you: ${paid}.`,
+  // It's a surprise, and it comes after the last scene.
+  brings: () => 'That was the last level here. The night isn’t over yet.',
 };
 
 /** By the level that was passed. */

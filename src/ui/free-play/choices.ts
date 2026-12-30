@@ -14,9 +14,9 @@ export const AID_NAMES: Readonly<Record<Aid, string>> = {
 export const AIDS_ABOUT: Readonly<Record<Aid, string>> = {
   'card values': 'What each card adds to the count',
   'running count': 'Low cards +1, high ones −1. A high count is good for you',
-  'true count': 'The running count divided by the decks left',
+  'true count': 'The running count divided by the decks left, rounded down',
   'bet advice': 'How much to bet at this count',
-  'play advice': 'Whether to hit, stand, double or split',
+  'play advice': 'What to do with a hand. A few plays go by the count',
 };
 
 export const SETTING_NAMES = {

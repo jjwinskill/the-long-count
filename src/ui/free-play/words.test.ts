@@ -14,8 +14,11 @@ import {
 } from '../../progress/free-play.ts';
 import { ranksIn, stack } from '../game/playing.ts';
 import { sentencesIn, wordsIn } from '../lessons/problems.ts';
+import { TAUGHT_NUMBERS } from '../../counting/count-plays.ts';
+import { findLevel, FINISHED_LEVEL } from '../../progress/levels.ts';
 import {
   ABOUT_NUMBERS,
+  ABOUT_PLAYS,
   backText,
   CLEARING,
   costText,
@@ -165,6 +168,7 @@ test('nothing that’s said in one place is longer than two short sentences', ()
       costText(choice) ?? '',
     ]),
     ABOUT_NUMBERS,
+    ABOUT_PLAYS,
     CLEARING.loses,
     DAMAGED,
     LEAVES_A_BET,
@@ -178,4 +182,11 @@ test('nothing that’s said in one place is longer than two short sentences', ()
     const long = sentencesIn(words).filter((sentence) => wordsIn(sentence) > 17);
     expect(long).toEqual([]);
   }
+});
+
+test('whoever comes from the Story is told that the count decides on some plays here, as long as it hasn’t taught them', () => {
+  expect(ABOUT_PLAYS).toContain('insurance and four other plays');
+  expect(TAUGHT_NUMBERS.plays).toHaveLength(4);
+  // Once a level that has them is finished, this has to be said another way.
+  expect(findLevel(FINISHED_LEVEL).playsBy).toBe('chart');
 });

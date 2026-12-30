@@ -251,7 +251,7 @@ describe('in the middle of a level', () => {
     ]);
     expect([3, 5, 6].map((level) => meantimeAfter(level).brings('$600'))).toEqual([
       'The week after this brings you $600.',
-      'Earl has put something by for you: $600.',
+      'That was the last level here. The night isn’t over yet.',
       'The weeks after this bring you $600.',
     ]);
     // Nobody plays in Hot Springs after the 28th, so that page is in April and says nothing of it.
