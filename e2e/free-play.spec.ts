@@ -265,6 +265,9 @@ test('everything can be chosen in this window’s own way, and the table is as i
       ['Count checks', 'Every hand'],
     ],
   } as const;
+  // On a desktop the page takes the focus there a moment after it can be seen. Before that, the first
+  // arrow keys would go to this button.
+  if (!isPhone(page)) await expect(button(page, 'Sit down')).toBeFocused();
   /** With the arrow keys, from wherever the choice is now. */
   const byKeyboard = async (name: string, choice: string) => {
     await group(page, name).locator('input:checked').focus();
@@ -711,8 +714,10 @@ test('Enter sits down from any of the choices, and on a phone the arrow keys go 
     await expect(page.getByRole('tab', { name: 'Help' })).toBeFocused();
     await expect(group(page, 'Bet advice')).toBeVisible();
     await goTo(page, 'Table');
+  } else {
+    // Not before the page has taken the focus to the button, or Enter would only have pressed that.
+    await expect(button(page, 'Sit down')).toBeFocused();
   }
-  await page.waitForTimeout(150);
   await group(page, 'Decks').locator('input:checked').focus();
   await page.keyboard.press('Enter');
   await expect(cash(page)).toHaveText('Cash $2,500');
