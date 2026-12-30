@@ -18,9 +18,9 @@ For the owner, 2026-12-29. The orchestrator writes this. Current state is the st
 
 **To look at:** [everything in the story so far](https://jjwinskill.github.io/the-long-count/?scene). Do Earl, Lorraine and Calloway look the way you pictured them, and do the lines sound right? Everything up to the last night in Hot Springs is in the game. Reno is a draft.
 
-**Building now:** session 12: Free Play, where you choose the table yourself, the settings, and a list of the lessons to take again. After it comes the first release on joshua.win.
+**Next:** session 12: Free Play, where you choose the table yourself, the settings, and a list of the lessons to take again. After it comes the first release on joshua.win.
 
-**Waiting on you:** nothing. Remote Control is off for this build, so each session can start after the last without you. If it ever goes quiet, "Carry on with the build." picks it up. Switching Remote Control back on is fine for a look, but the next session then waits for a message from you.
+**Waiting on you: one click.** The app didn't let the orchestrator start session 12 by itself this time. Its card is in the orchestrator's session, ready to start, or say "Carry on with the build." there. After that it goes on by itself for as long as the app lets it. Switching Remote Control back on is fine for a look, but the next session then waits for a message from you.
 
 **Two things to decide**, whenever you like. Each is one line to change, at any time:
 
