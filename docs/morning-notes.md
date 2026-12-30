@@ -1,6 +1,6 @@
 # Morning notes
 
-For the owner, 2026-12-29. The orchestrator writes this. Current state is the status table in [plan.md](plan.md).
+For the owner, 2026-12-30. The orchestrator writes this. Current state is the status table in [plan.md](plan.md).
 
 **Finished:** sessions 1 to 11 and 13 of 19. The whole of Hot Springs is there: levels 1 to 5, with their scenes and lessons, up to the night you're thrown out of town. After that the game goes on to the door of Calloway's casino, still without lessons and most of its story.
 
@@ -18,7 +18,7 @@ For the owner, 2026-12-29. The orchestrator writes this. Current state is the st
 
 **To look at:** [everything in the story so far](https://jjwinskill.github.io/the-long-count/?scene). Do Earl, Lorraine and Calloway look the way you pictured them, and do the lines sound right? Everything up to the last night in Hot Springs is in the game. Reno is a draft.
 
-**Being built now:** session 12: Free Play, where you choose the table yourself, the settings, and a list of the lessons to take again. After it comes the first release on joshua.win.
+**New, and live already:** [Free Play](https://jjwinskill.github.io/the-long-count/?free-play), from session 12. Pick any table and play, with nothing locked. The title also has the settings now, and a list of the lessons once you have a game. Three small repairs are still being made. The one that matters: a test runs out of time on GitHub's slower computers, which can hold up an update of the live page. After that comes the first release on joshua.win.
 
 **Waiting on you:** nothing. If the app refuses to let the orchestrator start the next session by itself, as it did after session 11, this line will say so, and "Carry on with the build." is enough. Switching Remote Control back on is fine for a look, but the next session then waits for a message from you.
 

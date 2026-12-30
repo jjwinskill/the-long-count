@@ -24,7 +24,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 9 | Story scenes and art kit | 1 | done | [#7](https://github.com/jjwinskill/the-long-count/pull/7) |
 | 10 | Levels 1 and 2 | 8, 9 | done | [#12](https://github.com/jjwinskill/the-long-count/pull/12) |
 | 11 | Levels 3 to 5 | 10 | done | [#13](https://github.com/jjwinskill/the-long-count/pull/13) |
-| 12 | Free Play and settings | 7, 8 | building | |
+| 12 | Free Play and settings | 7, 8 | checking | [#14](https://github.com/jjwinskill/the-long-count/pull/14) |
 | 13 | Sound | 5, 9 | done | [#9](https://github.com/jjwinskill/the-long-count/pull/9) |
 | 14 | First release | 11, 12, 13 | waiting | |
 | | **Phase 3: Reno** | | | |
