@@ -1,11 +1,12 @@
 import { createServer } from 'node:net';
-import { defineConfig } from '@playwright/test';
+import { defineConfig, type Project } from '@playwright/test';
 
 // A free port each time, so that sessions working side by side never test each other's page.
 // Playwright's worker processes load this file again and inherit the choice.
 process.env.E2E_PORT ??= String(await freePort());
 const port = process.env.E2E_PORT;
-const site = 'reports/e2e-site';
+// Two runs at once need a folder each, or one empties what the other is serving.
+const site = process.env.E2E_SITE ?? 'reports/e2e-site';
 const address = `http://localhost:${port}/the-long-count/`;
 
 export default defineConfig({
@@ -20,18 +21,11 @@ export default defineConfig({
   // others. That mustn't turn a test red, so there's plenty of time for everything.
   timeout: 120_000,
   expect: { timeout: 25_000 },
-  use: { baseURL: address, browserName: 'chromium', screenshot: 'only-on-failure' },
+  use: { baseURL: address, screenshot: 'only-on-failure' },
   projects: [
-    {
-      name: 'phone',
-      use: {
-        viewport: { width: 844, height: 390 },
-        deviceScaleFactor: 3,
-        isMobile: true,
-        hasTouch: true,
-      },
-    },
-    { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
+    ...windows('', 'chromium'),
+    // The engine behind Safari, and behind every browser on an iPhone.
+    ...windows('-webkit', 'webkit'),
   ],
   webServer: {
     // The real build, served from the same path as on GitHub Pages. It has a folder of its own, so
@@ -42,6 +36,23 @@ export default defineConfig({
     reuseExistingServer: false,
   },
 });
+
+/** The two layouts there are, in one browser. */
+function windows(suffix: string, browserName: 'chromium' | 'webkit'): Project[] {
+  return [
+    {
+      name: `phone${suffix}`,
+      use: {
+        browserName,
+        viewport: { width: 844, height: 390 },
+        deviceScaleFactor: 3,
+        isMobile: true,
+        hasTouch: true,
+      },
+    },
+    { name: `desktop${suffix}`, use: { browserName, viewport: { width: 1440, height: 900 } } },
+  ];
+}
 
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {

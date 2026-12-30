@@ -13,7 +13,16 @@ import { isInHand, losesBet, pickTable, Visit, type Free } from '../src/ui/free-
 import { backText, LEAVES_A_BET, PLAYED_OUT } from '../src/ui/free-play/words.ts';
 import { StandIn } from '../src/ui/game/stand-in.ts';
 import { Memory, Player } from '../src/ui/levels/testing/robot.ts';
-import { button, cards, hurry, isPhone, press, resizeTo, watchForProblems } from './at-a-table.ts';
+import {
+  button,
+  cards,
+  hurry,
+  isPhone,
+  press,
+  resizeTo,
+  tab,
+  watchForProblems,
+} from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
 
 // As in the other tests at a table: what happens matters here, and not how sharp it looks.
@@ -203,7 +212,7 @@ test('a new visitor can bet at a table after two taps, or with nothing but the E
     await button(page, 'Sit down').tap();
   } else {
     await expect(button(page, 'Pull up a chair')).toBeFocused();
-    await page.keyboard.press('Tab');
+    await tab(page);
     await expect(button(page, 'Free Play')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(button(page, 'Sit down')).toBeFocused();
@@ -253,8 +262,11 @@ test('everything can be chosen in this window’s own way, and the table is as i
   const byKeyboard = async (name: string, choice: string) => {
     await group(page, name).locator('input:checked').focus();
     const wanted = group(page, name).getByLabel(choice, { exact: true });
-    for (let key = 0; key < 5 && !(await wanted.isChecked()); key++) {
-      await page.keyboard.press('ArrowRight');
+    // Up to the last one and then back: in Safari the arrow keys don't go around.
+    for (const arrow of ['ArrowRight', 'ArrowLeft']) {
+      for (let key = 0; key < 5 && !(await wanted.isChecked()); key++) {
+        await page.keyboard.press(arrow);
+      }
     }
     await expect(wanted).toBeChecked();
   };
@@ -519,7 +531,7 @@ test('the Story is the same to the letter after an evening of Free Play, in two 
     },
     [GAME, saved],
   );
-  await open(page, '');
+  await open(page, '?finished=10');
   await press(page, button(page, 'Free Play'));
   await sitDown(page);
   for (let hand = 0; hand < 3; hand++) {
@@ -530,7 +542,7 @@ test('the Story is the same to the letter after an evening of Free Play, in two 
 
   // Now with that very hand of the Story open in another tab, where it waits.
   const story = await context.newPage();
-  await open(story, '');
+  await open(story, '?finished=10');
   await press(story, button(story, 'Carry on, Sam'));
   await expect(button(story, 'Stand')).toHaveAttribute('aria-disabled', 'false');
   const opened = await kept(page, GAME);

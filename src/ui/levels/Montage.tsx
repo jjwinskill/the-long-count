@@ -8,10 +8,13 @@ import { meantimeAfter, PLACE_NAMES } from './words.ts';
 /** What a passed level pays, and where that comes from. The next level has begun. */
 export function Montage({
   story,
+  isLast,
   onNext,
   reduceMotion,
 }: {
   story: Readonly<Story>;
+  /** There's no level after this one yet, so nothing may promise one. */
+  isLast: boolean;
   onNext: () => void;
   reduceMotion: boolean | null;
 }) {
@@ -27,7 +30,7 @@ export function Montage({
       reduceMotion={reduceMotion}
       next={
         <WayOn focus about={ABOUT} onClick={onNext}>
-          {level === LAST_NIGHT.level ? 'Go on' : `On to level ${level}`}
+          {isLast || level === LAST_NIGHT.level ? 'Go on' : `On to level ${level}`}
         </WayOn>
       }
     >

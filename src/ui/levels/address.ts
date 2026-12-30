@@ -1,4 +1,4 @@
-import { LEVELS } from '../../progress/levels.ts';
+import { FINISHED_LEVEL, LAST_NIGHT, LEVELS } from '../../progress/levels.ts';
 import { PACES, type Pace } from '../../table/pace.ts';
 import { ranksIn, stack } from '../game/playing.ts';
 import type { Arrange } from './playthrough.ts';
@@ -20,6 +20,8 @@ export interface Asked {
   straight: boolean;
   /** Straight to Free Play, without the title before it. */
   freePlay: boolean;
+  /** The level that the story goes to. Whoever tries out a level gets to see all there is. */
+  finished: number;
 }
 
 /** The plain address is the game, and `?story=6` begins at level 6. docs/development.md has the others. */
@@ -29,8 +31,10 @@ export function readAsked(search: string): Asked {
   const seed = asked.get('seed');
   const wanted = ranksIn(asked.get('shoe'));
   const motion = asked.get('motion');
+  const from = LEVELS.some((one) => one.level === level) ? level : null;
+  const finished = /^\d{1,2}$/.exec(asked.get('finished') ?? '');
   return {
-    from: LEVELS.some((one) => one.level === level) ? level : null,
+    from,
     seed: seed !== null && /^\d{1,9}$/.test(seed) ? Number(seed) : null,
     firstShoe: wanted.length > 0 ? (cards) => stack(cards, wanted) : null,
     pace: PACES.find((pace) => pace === asked.get('pace')) ?? null,
@@ -38,5 +42,6 @@ export function readAsked(search: string): Asked {
     before: asked.get('before'),
     straight: asked.has('straight'),
     freePlay: asked.has('free-play'),
+    finished: from !== null ? LAST_NIGHT.level : finished ? Number(finished[0]) : FINISHED_LEVEL,
   };
 }

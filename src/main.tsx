@@ -31,6 +31,9 @@ try {
   } else if (asked.has('sounds')) {
     const { SoundsPage } = await import('./ui/SoundsPage.tsx');
     show(<SoundsPage />);
+  } else if (asked.has('about')) {
+    const { AboutPage } = await import('./ui/AboutPage.tsx');
+    show(<AboutPage />);
   } else if (asked.has('table') || asked.has('hands')) {
     const { App } = await import('./ui/App.tsx');
     show(<App />);
@@ -50,6 +53,11 @@ try {
       {ours ? error.message : 'The game didn’t load. Check your connection, then try again.'}
     </p>,
   );
+  // Whoever left before it was all there, and came back, gets another go at it: Safari keeps a page
+  // as it was, with what was still on its way given up.
+  window.addEventListener('pageshow', ({ persisted }) => {
+    if (persisted) location.reload();
+  });
   throw error;
 }
 

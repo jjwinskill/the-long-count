@@ -4,6 +4,7 @@ import type { Cents } from '../../engine/money.ts';
 import { AIDS, type Aid } from '../../progress/aids.ts';
 import {
   GRADES,
+  FINISHED_LEVEL,
   LEVELS,
   type AnyLevel,
   type GradeName,
@@ -144,12 +145,87 @@ export function helpText(level: AnyLevel, broughtBack: readonly Aid[]): string[]
   return lines.length > 0 ? lines : ['None. It’s only you and the cards.'];
 }
 
-/** What would be gone with the old game. */
-export function startOverText(level: number, cash: Cents, owes: Cents): string {
+/** What would be gone with the old game. `isWaiting` is for somebody who has played all there is. */
+export function startOverText(level: number, cash: Cents, owes: Cents, isWaiting = false): string {
   const debt = owes > 0 ? `, and you owe Earl ${amountText(owes)}` : '';
   const at = Math.min(level, LEVELS.length);
-  return `You’re at level ${at} with ${amountText(cash)}${debt}. A new game takes its place.`;
+  const where = isWaiting
+    ? 'You’ve played all there is so far. You have'
+    : `You’re at level ${at} with`;
+  return `${where} ${amountText(cash)}${debt}. A new game takes its place.`;
 }
+
+/** What comes after the part of the story that's finished, told to somebody who has played all of it. */
+export interface Coming {
+  title: string;
+  lines: readonly string[];
+  /** Where the button leads once it's there, as in "Once Reno is open". */
+  once: string;
+  /** What there is to do until then. */
+  meanwhile: string;
+}
+
+const MORE_OF_RENO: Coming = {
+  title: 'More of Reno to come',
+  lines: ['The next part of the story is still being built.', 'You’re not done with this casino.'],
+  once: 'Once it’s there',
+  meanwhile: 'In Free Play you can sit down at any table. Pick Reno’s rules for the one you know.',
+};
+
+/** By the last level that's finished. The picture is the way to wherever that is. */
+const COMING: Readonly<Record<number, Coming>> = {
+  5: {
+    title: 'Next stop: Reno',
+    lines: [
+      'Every table in Hot Springs is shut, and you’ve learned all there is to learn there.',
+      'Reno is still being built. It has two decks, a bigger room, and somebody Earl wants you to meet.',
+    ],
+    once: 'Once Reno is open',
+    meanwhile:
+      'In Free Play you can sit down at any table. Pick Hot Springs rules for the one you know.',
+  },
+  6: MORE_OF_RENO,
+  7: MORE_OF_RENO,
+  8: {
+    title: 'Next stop: Las Vegas',
+    lines: [
+      'There’s nothing left to learn in Reno.',
+      'Las Vegas is still being built. It has four decks, and nobody there deals slowly.',
+    ],
+    once: 'Once Las Vegas is open',
+    meanwhile:
+      'In Free Play you can sit down at any table. Las Vegas rules are there already, for practice.',
+  },
+  9: {
+    title: 'One night left',
+    lines: [
+      'There’s nothing left to learn at all.',
+      'The last night, at Calloway’s, is still being built.',
+    ],
+    once: 'Once Calloway’s is open',
+    meanwhile:
+      'In Free Play you can sit down at any table. Four decks at casino speed is what’s coming.',
+  },
+};
+
+/** What to tell somebody who has played a story that's finished up to this level. */
+export function comingAfter(finished: number): Coming {
+  return COMING[finished] ?? COMING[FINISHED_LEVEL]!;
+}
+
+/** Where the game is while it waits. `forgets` is for a browser that clears it after a while. */
+export function waitingText(coming: Coming, cash: Cents, owes: Cents, forgets: boolean): string[] {
+  const debt = owes > 0 ? `, and you owe Earl ${amountText(owes)}` : '';
+  const lines = [
+    `It’s saved in this browser. You have ${amountText(cash)}${debt}.`,
+    `${coming.once}, “Carry on” on the title takes you there.`,
+  ];
+  return forgets ? [...lines, FORGETS] : lines;
+}
+
+/** For Safari, and for every other browser on an iPhone. `docs/research/saved-games.md` has the source. */
+export const FORGETS =
+  'This browser clears a page you haven’t opened for a week, and your game goes with it. Look in now and then.';
 
 /** When the browser has no room, or no wish, to keep the game. There may still be an older one. */
 export const NOT_SAVED =

@@ -61,7 +61,7 @@ export function Screen({
         data-place={place}
         inert={upright}
       >
-        <div className="screen-picture">
+        <div className="screen-picture" data-picture={picture}>
           <Picture panel={{ place: picture, shot: 'wide', move: 'still' }} />
         </div>
         <header className="screen-title" id={ABOUT}>

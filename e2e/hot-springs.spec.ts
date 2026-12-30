@@ -168,7 +168,7 @@ async function answer(page: Page, count: number): Promise<void> {
   await button(page, /^That’s it/).click();
 }
 
-test('the whole act can be played from the title to Reno’s door', async ({ page }, info) => {
+test('the whole act can be played from the title to what’s next', async ({ page }, info) => {
   test.slow();
   const address = '?seed=1964&pace=full&motion=reduced';
   // Everything on the page still happens, but there's a lot of it.
@@ -214,7 +214,8 @@ test('the whole act can be played from the title to Reno’s door', async ({ pag
     await expect(title(page)).toHaveText(meantimeAfter(level).title);
     await expect(words(page)).toContainText(meantimeAfter(level).lines[0]!);
     await expect(page.locator('.paid')).toHaveText(/^\+\$[\d,.]+$/);
-    await goOn(page, `On to level ${level + 1}`);
+    // After the last one there's no other level to go on to yet.
+    await goOn(page, level < 5 ? `On to level ${level + 1}` : 'Go on');
   };
 
   await press(page, button(page, /^Skip/));
@@ -268,10 +269,9 @@ test('the whole act can be played from the title to Reno’s door', async ({ pag
   expect(after - before).toBe(brought);
   await paid(5);
 
-  // And that's Reno's door.
-  await expect(page.locator('.screen-title')).toContainText('Level 6');
-  await expect(page.locator('.screen')).toHaveAttribute('data-place', 'reno');
-  await expect(words(page)).toContainText('You need $2,000 to sit down.');
+  // And that's all there is so far.
+  await expect(title(page)).toHaveText('Next stop: Reno');
+  await expect(words(page)).toContainText('Reno is still being built.');
   expect(problems).toEqual([]);
 });
 
@@ -542,7 +542,7 @@ for (const [number, place] of Object.entries(AT_THE_TABLE)) {
     }
     await nextLine(page);
     await nextLine(page);
-    const here = await line(page).innerText();
+    const here = (await line(page).textContent())!;
 
     // Closing the page in the middle of it changes nothing.
     await page.reload();
@@ -674,7 +674,7 @@ test('turning the phone upright in a word with Earl holds it, and nothing behind
   await page.setViewportSize({ width: 844, height: 390 });
   await openAt(page, broke, '?story=3&pace=full&motion=reduced');
   await expect(line(page)).toBeVisible();
-  const here = await line(page).innerText();
+  const here = (await line(page).textContent())!;
   // The scene has a cover of its own, and it's always there. So this can only be counted once the
   // table behind it knows about the turn too, because that's where a second one would come from.
   await resizeTo(page, { width: 390, height: 844 });

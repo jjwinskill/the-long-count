@@ -8,7 +8,7 @@ import { levelOf } from '../src/progress/story.ts';
 import type { Game } from '../src/ui/levels/playthrough.ts';
 import { Memory, Player, type Robot } from '../src/ui/levels/testing/robot.ts';
 import { brokeChanceText, failedText, wrongText } from '../src/ui/levels/words.ts';
-import { button, cards, isPhone, press, watchForProblems, hurry } from './at-a-table.ts';
+import { button, cards, isPhone, press, watchForProblems, wheel, hurry } from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
 
 // As in the other tests at a table: what happens matters here, and not how sharp it looks.
@@ -59,7 +59,8 @@ async function openChanged(page: Page, player: Player, change: Partial<Game>): P
     ([key, saved]) => localStorage.setItem(key!, saved!),
     [GAME, memory.getItem(GAME)!],
   );
-  await page.goto('?motion=reduced');
+  // Whichever level it's at: the rest of the story is there for these tests, finished or not.
+  await page.goto('?motion=reduced&finished=10');
   await press(page, button(page, 'Carry on, Sam'));
   await expect(page.locator(story.step === 'table' ? '.around' : '.screen')).toBeVisible();
   return story;
@@ -731,7 +732,7 @@ test('starting over asks first, and keeping the game keeps all of it', async ({ 
   // Somebody with a game that has gone on for a while.
   Object.assign(player.story, { cash: dollars(4_321), owes: dollars(650) });
   player.through.setPlace(0, null);
-  await openAt(page, player, '');
+  await openAt(page, player, '?finished=10');
   await press(page, button(page, 'Start over'));
   await expect(words(page)).toHaveText(
     'You’re at level 7 with $4,321, and you owe Earl $650. A new game takes its place.',
@@ -774,7 +775,7 @@ test('an old tab with the title never writes over a game that was begun since', 
   page,
   context,
 }) => {
-  await open(page, '');
+  await open(page, '?finished=10');
   await press(page, button(page, 'Pull up a chair'));
   await expect(page.getByRole('textbox')).toBeVisible();
 
@@ -784,7 +785,7 @@ test('an old tab with the title never writes over a game that was begun since', 
     key: GAME,
     saved: player.memory.getItem(GAME)!,
   });
-  await other.goto('');
+  await other.goto('?finished=10');
   await press(other, button(other, 'Carry on, Sam'));
   await expect(title(other)).toHaveText('Weeks of play');
 
@@ -816,7 +817,7 @@ test('a browser that’s full plays on, says so at the table, and isn’t taken 
     },
     { key: GAME, saved: player.memory.getItem(GAME)! },
   );
-  await open(page, '');
+  await open(page, '?finished=10');
   await press(page, button(page, 'Carry on, Sam'));
   await expect(cash(page)).toHaveText('Cash $2,000');
   await expect(page.locator('.news')).toContainText('This browser isn’t saving your game.');
@@ -926,11 +927,11 @@ test('a scene can come before a level, and goes on at the same line after closin
   await open(page, '?story=6&before=opening&motion=reduced');
   const line = page.locator('.scene-line');
   await expect(line).toBeVisible();
-  const first = await line.innerText();
+  const first = (await line.textContent())!;
   await page.waitForTimeout(500);
   await page.getByRole('main').click({ position: { x: 300, y: 150 } });
   await expect(line).not.toHaveText(first);
-  const second = await line.innerText();
+  const second = (await line.textContent())!;
   await page.reload();
   await expect(line).toHaveText(second);
   await press(page, button(page, /^Skip/));
@@ -1020,8 +1021,7 @@ test('every page around a level fits, scrolls when it has to, and has a way on t
       if (await last.evaluate((end) => end.getBoundingClientRect().bottom > innerHeight)) {
         await expect(more).toBeVisible();
         // It isn't only the button that gets there.
-        await words(page).hover();
-        await page.mouse.wheel(0, 40);
+        await wheel(page, words(page), 40);
         await expect
           .poll(() => words(page).evaluate((place) => place.scrollTop), { timeout: 3_000 })
           .toBeGreaterThan(0);

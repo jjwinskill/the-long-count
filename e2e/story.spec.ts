@@ -23,7 +23,7 @@ async function open(page: Page, address: string): Promise<string[]> {
 /** The line that's up, with who says it, as a screen reader has it. */
 const said = (page: Page) => page.locator('.scene-line');
 const replies = (page: Page) => page.getByRole('group', { name: 'What do you say?' });
-const isPhone = (info: TestInfo) => info.project.name === 'phone';
+const isPhone = (info: TestInfo) => info.project.name.startsWith('phone');
 
 /** Waits until whatever fades in has done so, and a new size has been taken in. */
 const settled = (page: Page) =>
@@ -83,6 +83,8 @@ test('a scene can be skipped whole', async ({ page }, info) => {
   await expect(said(page)).toContainText('Hot Springs');
   if (isPhone(info)) await page.getByRole('button', { name: /Skip scene/ }).tap();
   else {
+    // The words are there a moment before anything listens.
+    await expect(page.getByRole('button', { name: /^Next/ })).toBeFocused();
     // Once is a slip of the finger, and going on forgets it.
     await page.keyboard.press('Escape');
     await expect(page.getByRole('status')).toHaveText('Press Escape again to skip the scene.');

@@ -26,6 +26,10 @@ export function openSound(keeper: Keeper | null = storage()): Sound {
   window.addEventListener('storage', ({ key }) => {
     if (key === KEPT_AS) sound.readAgain();
   });
+  // This page was asleep while that happened: the browser kept it, and Back brought it up again.
+  window.addEventListener('pageshow', ({ persisted }) => {
+    if (persisted) sound.readAgain();
+  });
   const hidden = () => sound.hold(HIDDEN, document.hidden);
   document.addEventListener('visibilitychange', hidden);
   hidden();

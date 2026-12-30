@@ -4,7 +4,10 @@ import { beganElsewhere } from './taps.ts';
 interface KeyProps {
   children: ReactNode;
   onPress: () => void;
-  /** Shown in the corner on a desktop. The key itself is handled in `Game.tsx`. */
+  /**
+   * Shown in the corner on a desktop, with its sign if it has one. The name is what a screen reader
+   * says, so it's never the sign. The key itself is handled in `Game.tsx`.
+   */
   hotkey?: string;
   /**
    * Why it can't be pressed now, or an empty text when that goes without saying. It can still have
@@ -26,6 +29,20 @@ const HOLD = 450;
 
 /** By now anyone has seen that there's another button, so a tap on it is meant. */
 const SEEN = 1000;
+
+/** What's printed on the keys that aren't a letter or a number, by their names in ARIA. */
+const SIGNS: Readonly<Record<string, string>> = {
+  Enter: '⏎',
+  Backspace: '⌫',
+  Escape: 'Esc',
+  Plus: '+',
+  '-': '−',
+};
+
+/** The sign of a key, for those who see it. Its button says the name. */
+export function KeySign({ of }: { of: string }) {
+  return <kbd aria-hidden="true">{SIGNS[of] ?? of}</kbd>;
+}
 
 type Tell = KeyProps['tell'];
 
@@ -128,7 +145,7 @@ export function Key(props: KeyProps) {
       onContextMenu={(event) => event.preventDefault()}
     >
       {children}
-      {hotkey && <kbd aria-hidden="true">{hotkey}</kbd>}
+      {hotkey && <KeySign of={hotkey} />}
       <span id={reason} hidden>
         {words}
       </span>

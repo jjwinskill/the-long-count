@@ -14,4 +14,6 @@ export default defineConfig({
   // Missing files answer "not found", as they do on GitHub Pages, instead of the game's page.
   appType: 'mpa',
   plugins: [react(), soundCredits()],
+  // What's built from other people's code goes out with their licenses, as those ask.
+  build: { license: { fileName: 'licenses.md' } },
 });

@@ -1,7 +1,19 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { DESKTOP, fit, PHONE } from '../src/table/layout.ts';
 import { HOLD_TO_READ } from '../src/ui/game/pit-words.ts';
-import { button, cards, isPhone, listenToNotes, onTheTable, press, sitDown } from './at-a-table.ts';
+import {
+  button,
+  cards,
+  isPhone,
+  isWebKit,
+  listenToNotes,
+  onTheTable,
+  press,
+  sitDown,
+  tab,
+  wheel,
+} from './at-a-table.ts';
+import { difference } from './pictures.ts';
 import { screenshot } from './screenshot.ts';
 
 // These tests are about what happens and not how sharp it looks. The pipeline draws without a
@@ -176,7 +188,8 @@ test('a whole shoe can be played with only the controls of this window', async (
         plays += 1;
         if (plays !== 2) return key(keys[name]);
         // Once without the letters, for someone who goes from button to button.
-        await key('Tab');
+        await tab(page);
+        expect(await focusRing(page)).toBe('shown');
         await expect(target).toBeFocused();
         await key('Enter');
       },
@@ -450,8 +463,7 @@ test('everything in the settings can be reached, and it says so when there is mo
       await top();
       await expect(more, where).toHaveCount(1);
       // And so does moving it by hand.
-      await page.mouse.move(window.width / 2, window.height / 2);
-      await page.mouse.wheel(0, 2_000);
+      await wheel(page, dialog, 2_000);
       await expect(more, where).toHaveCount(0);
       await top();
     }
@@ -483,8 +495,10 @@ test('what each card counts is really drawn on it', async ({ page }) => {
     await picture('g,g,g,g,g'),
     await picture('a,g,g,g,g'),
   ];
-  expect(without.equals(again)).toBe(true);
-  expect(without.equals(withValues)).toBe(false);
+  // Safari's engine never draws quite the same twice, so it's by how many dots are different.
+  const drawnTwice = await difference(page, without, again);
+  expect(drawnTwice).toBeLessThan(0.0005);
+  expect(await difference(page, without, withValues)).toBeGreaterThan(0.002);
   await expect(cards(page).first()).toContainText('10 of hearts (−1), a face-down card');
 });
 
@@ -499,9 +513,12 @@ test('a tap on a button does not reach the table under it', async ({ page }) => 
   await pass(page, 1500);
   await expect(running(page)).toHaveText('0');
   await expect(trueCount(page)).toHaveText('0');
-  // The one that did it is gone now, and with it the focus. It's somewhere sensible again.
+  // The one that did it is gone now, and with it the focus. It's somewhere sensible again. In Safari
+  // a press never gives a button the focus, so there it had none to lose.
   await page.keyboard.press('Shift');
-  expect(await page.evaluate(() => document.activeElement?.className)).toMatch(/moves|key/);
+  if (!isWebKit(page)) {
+    expect(await page.evaluate(() => document.activeElement?.className)).toMatch(/moves|key/);
+  }
   // One on the button for it is, once.
   await press(page, button(page, 'Next'));
   await pass(page, 1500);
@@ -635,8 +652,8 @@ test('Tab goes to every button, and all the way around', async ({ page }) => {
       .evaluateAll((every) => every.map((one) => one.textContent));
     const reached = new Set<string | null>();
     // Twice around, with room for the page itself in between.
-    for (let tab = 0; tab < all.length * 2 + 4; tab++) {
-      await page.keyboard.press('Tab');
+    for (let step = 0; step < all.length * 2 + 4; step++) {
+      await tab(page);
       reached.add(await page.evaluate(() => document.activeElement?.textContent ?? null));
     }
     expect(all.filter((one) => !reached.has(one))).toEqual([]);
@@ -645,9 +662,9 @@ test('Tab goes to every button, and all the way around', async ({ page }) => {
   const press = async (name: string | RegExp) => {
     const target = page.getByRole('button', { name });
     await expect(target).toHaveAttribute('aria-disabled', 'false');
-    for (let tab = 0; tab < 30; tab++) {
+    for (let step = 0; step < 30; step++) {
       if (await target.evaluate((one) => one === document.activeElement)) break;
-      await page.keyboard.press('Tab');
+      await tab(page);
     }
     await page.keyboard.press('Enter');
   };
@@ -698,6 +715,15 @@ test('a button explains itself when it is held or pointed at, and says why it is
   const note = page.locator('.note');
   const ask = async (name: string) => {
     if (!isPhone(page)) return button(page, name).hover();
+    if (isWebKit(page)) {
+      // Nothing can hold a finger down there, so the button is told what it would hear.
+      const finger = { pointerType: 'touch', bubbles: true };
+      await button(page, name).dispatchEvent('pointerdown', finger);
+      await expect(note).not.toBeEmpty();
+      await button(page, name).dispatchEvent('pointerup', finger);
+      await button(page, name).dispatchEvent('click');
+      return;
+    }
     const { x, y, width, height } = (await button(page, name).boundingBox())!;
     const finger = await page.context().newCDPSession(page);
     const at = [{ x: x + width / 2, y: y + height / 2 }];
@@ -800,18 +826,23 @@ test('an answer can be flicked or typed, and typing nonsense is not an answer', 
       return seen;
     });
     // A finger that pulls the strip two numbers to the right, and lets go.
-    const finger = await page.context().newCDPSession(page);
-    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', by = 0) =>
-      finger.send('Input.dispatchTouchEvent', {
-        type,
-        touchPoints: type === 'touchEnd' ? [] : [{ x: x + width / 2 + by, y: y + height / 2 }],
-      });
-    await touch('touchStart');
-    for (let by = 10; by <= 130; by += 10) {
-      await touch('touchMove', by);
-      await page.waitForTimeout(16);
+    if (isWebKit(page)) {
+      // No finger there either. The strip still has to stop at a number by itself.
+      await strip.evaluate((row) => row.scrollBy({ left: -130, behavior: 'smooth' }));
+    } else {
+      const finger = await page.context().newCDPSession(page);
+      const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', by = 0) =>
+        finger.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: type === 'touchEnd' ? [] : [{ x: x + width / 2 + by, y: y + height / 2 }],
+        });
+      await touch('touchStart');
+      for (let by = 10; by <= 130; by += 10) {
+        await touch('touchMove', by);
+        await page.waitForTimeout(16);
+      }
+      await touch('touchEnd');
     }
-    await touch('touchEnd');
     // It goes on by itself for a bit, and then stops with a number exactly in the middle.
     await expect
       .poll(async () => [

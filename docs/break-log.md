@@ -3333,7 +3333,7 @@ The breaks are made one at a time, each in a copy of the project.
 - **Broke:** in `src/ui/levels/words.ts`, had more weeks of play in Hot Springs after everything had shut.
 - **Saw:** failed: “Weeks of play” after level 5, where Earl’s coffee can was expected.
 
-### `e2e/hot-springs.spec.ts` the whole act can be played from the title to Reno’s door
+### `e2e/hot-springs.spec.ts` the whole act can be played from the title to what’s next
 
 - **Broke:** two breaks, one at a time. In `src/ui/levels/parts.ts`, left out the last night. Then in `src/ui/levels/words.ts`, paid for weeks of play after the town had shut.
 - **Saw:** first, failed in both windows: “Past two in the morning” never came. Then “Weeks of play”, where “Earl’s coffee can” was expected.

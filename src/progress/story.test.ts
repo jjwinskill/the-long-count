@@ -2,11 +2,12 @@ import { describe, expect, test } from 'vitest';
 import { dollars } from '../engine/money.ts';
 import { seededRandom } from '../engine/shuffle.ts';
 import type { Aid } from './aids.ts';
-import { findLevel, LAST_NIGHT, LEVELS, type Level } from './levels.ts';
+import { findLevel, FINISHED_LEVEL, LAST_NIGHT, LEVELS, type Level } from './levels.ts';
 import { newReportCard, type ReportCard } from './report-card.ts';
 import {
   getUp,
   goOn,
+  isWaiting,
   levelOf,
   MATCHSTICKS,
   montageFor,
@@ -101,6 +102,35 @@ describe('the steps', () => {
     goOn(story);
     expect(story.step).toBe('the end for now');
     expect(levelOf(story).level).toBe(9);
+  });
+
+  test('wait for the rest of the story once everything that’s finished has been played, and are paid first', () => {
+    const story = newStory(SAM, 1);
+    const waits: string[] = [];
+    for (let step = 0; step < 60 && story.step !== 'the end for now'; step++) {
+      if (isWaiting(story, 7)) waits.push(`${story.level} ${story.step}`);
+      if (story.step === 'table') {
+        story.card = finished(levelOf(story));
+        getUp(story, { cash: purseOf(story), heat: null, handsToGo: null, midShoe: false });
+      } else goOn(story);
+    }
+    // Level 8's montage is for level 7, which is finished. The next one belongs to a level that isn't.
+    expect(waits).toEqual([
+      '8 lesson',
+      '8 table',
+      '8 report card',
+      '9 montage',
+      '9 lesson',
+      '9 table',
+      '9 report card',
+      '10 montage',
+    ]);
+    expect(isWaiting(story, 9)).toBe(true);
+    expect(isWaiting(story, 10)).toBe(false);
+    // Where nobody says how far it's finished, it's as far as the released story goes.
+    const next = { level: FINISHED_LEVEL + 1, step: 'lesson' } as const;
+    expect([isWaiting(next), isWaiting({ ...next, level: FINISHED_LEVEL })]).toEqual([true, false]);
+    expect(isWaiting({ ...next, step: 'montage' })).toBe(false);
   });
 
   test('only leave the table by getting up from it', () => {

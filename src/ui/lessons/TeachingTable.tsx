@@ -51,9 +51,9 @@ const STRIP: Area = { x: 525, y: 256, w: 319, h: 134 };
 
 /** What each card can count, in the order that's on the buttons, and the keys that say it. */
 const VALUES = [
-  { value: -1, hotkey: '−', keys: ['-', '−', '_'] },
+  { value: -1, hotkey: '-', keys: ['-', '−', '_'] },
   { value: 0, hotkey: '0', keys: ['0'] },
-  { value: 1, hotkey: '+', keys: ['+', '='] },
+  { value: 1, hotkey: 'Plus', keys: ['+', '='] },
 ] as const;
 
 interface SkipWords {
@@ -248,7 +248,7 @@ function Around({
             name={skip.name}
             detail={skip.detail}
             look="key-skip"
-            hotkey={phone ? undefined : 'Esc'}
+            hotkey={phone ? undefined : 'Escape'}
             tell={setNote}
             onPress={onSkip}
           >
@@ -392,7 +392,7 @@ function BetKey({ teaching, view: { keys, ready }, tell, letters }: Pressing) {
   return (
     <Key
       look="key-gold key-deal"
-      hotkey={letters ? '⏎' : undefined}
+      hotkey={letters ? HOTKEYS.deal : undefined}
       detail="Bet this much on the next hand."
       whyNot={ready ? (isEmpty ? 'Put a chip down first.' : null) : ''}
       tell={tell}
@@ -414,7 +414,7 @@ function Keys({ plays, ...pressing }: Pressing & { plays: readonly Play[] }): Re
         <Key
           careful
           look="key-gold key-next"
-          hotkey={letters ? '⏎' : undefined}
+          hotkey={letters ? HOTKEYS.deal : undefined}
           detail="On to what’s next."
           whyNot={off(null)}
           tell={tell}
@@ -572,6 +572,8 @@ function useKeys(
         break;
       case 'bet': {
         const chip = chipsToBetWith(CHIPS, level.smallestBet, 4)[Number(key) - 1];
+        // In some browsers it would also go back a page.
+        if (key === 'Backspace') event.preventDefault();
         if (chip) teaching.addChip(chip);
         else if (key === 'Backspace' || key === 'Delete') teaching.clearBet();
         else if (enter && !(target as Element).closest('button')) {

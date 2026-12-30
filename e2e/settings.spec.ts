@@ -1,6 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { button, cards, hurry, isPhone, press, watchForProblems } from './at-a-table.ts';
+import {
+  button,
+  cards,
+  hurry,
+  isPhone,
+  isWebKit,
+  press,
+  watchForProblems,
+} from './at-a-table.ts';
 import { difference } from './pictures.ts';
 import { screenshot } from './screenshot.ts';
 
@@ -186,7 +194,7 @@ test('somebody who had switched the pit boss off in an older game doesn’t have
     },
     [GAME, saved],
   );
-  await open(page, '');
+  await open(page, '?finished=10');
   await press(page, button(page, /^Carry on/));
   await expect(page.locator('.cash')).toBeVisible();
   await expect(page.locator('.pit')).toHaveCount(0);
@@ -281,7 +289,9 @@ test('everything in the settings can be reached wherever they’re opened, and w
       const press = `${where}, press ${presses}`;
       expect(now.from, press).toBeGreaterThan(seen.from + 9);
       expect(now.from, press).toBeLessThan(seen.to);
-      expect([press, await focusIsSeen(page)]).toEqual([press, true]);
+      // A finger gives nothing the focus in Safari, and somebody who taps isn't looking for it.
+      const isKeyboard = !(isPhone(page) && isWebKit(page));
+      if (isKeyboard) expect([press, await focusIsSeen(page)]).toEqual([press, true]);
       seen = now;
     }
     await expect(more, where).toHaveCount(0);

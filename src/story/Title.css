@@ -69,8 +69,34 @@
   background: rgb(12 8 9 / 0.88);
 }
 
-.title .title-settings:hover {
+.title .title-settings:hover,
+.title-about:hover {
   border-color: var(--gold);
+}
+
+/* The third in that row. */
+.title-about {
+  position: fixed;
+  z-index: 1;
+  top: max(10px, env(safe-area-inset-top));
+  left: calc(max(14px, env(safe-area-inset-left)) + 108px);
+  display: grid;
+  align-content: center;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1.5px solid rgb(240 189 98 / 0.3);
+  border-radius: 6px;
+  background: rgb(12 8 9 / 0.88);
+  color: var(--paper);
+  font:
+    600 18px/1 'Barlow Condensed',
+    sans-serif;
+  text-decoration: none;
+}
+
+.title-about:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
 }
 
 .title-settings svg {
@@ -168,6 +194,11 @@
   .title .title-settings {
     top: 24px;
     left: 86px;
+  }
+
+  .title-about {
+    top: 24px;
+    left: 140px;
   }
 
   @media (orientation: portrait) {

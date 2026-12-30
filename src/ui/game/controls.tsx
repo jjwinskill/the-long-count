@@ -155,7 +155,7 @@ export function ClearKey({
   return (
     <Key
       look="key-clear"
-      hotkey={keys ? '⌫' : undefined}
+      hotkey={keys ? HOTKEYS.clear : undefined}
       detail="Take your bet back."
       whyNot={view.bet > 0 ? null : ''}
       tell={tell}
@@ -173,7 +173,7 @@ export function DealKey({ sitting, view, money, tell, keys }: ControlsProps) {
   return (
     <Key
       look="key-gold key-deal"
-      hotkey={keys ? '⏎' : undefined}
+      hotkey={keys ? HOTKEYS.deal : undefined}
       detail={same ? 'Bet the same as last time.' : 'Deal the next hand.'}
       whyNot={view.bet === 0 && !same ? 'Put a chip down first.' : null}
       tell={tell}

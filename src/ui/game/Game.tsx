@@ -320,6 +320,8 @@ function useKeys(
       to.menu();
       return;
     }
+    // It takes a bet back. In some browsers it would also go back a page, and away from the table.
+    if (key === 'Backspace') event.preventDefault();
     if (view.step === 'check') return;
     for (const aid of view.canAskFor) {
       if (letter === HOTKEYS[aid]) sitting.askFor(aid);

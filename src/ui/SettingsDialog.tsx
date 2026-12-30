@@ -94,6 +94,15 @@ export function SettingsDialog({
         {children}
         <div className="settings-sound" data-part="sound">
           <SoundSettings />
+          {/* In tabs of their own, so that nobody loses their table. */}
+          <p className="settings-links">
+            <a href="?sounds" target="_blank" rel="noreferrer">
+              Who made these sounds
+            </a>
+            <a href="?about" target="_blank" rel="noreferrer">
+              About this game
+            </a>
+          </p>
         </div>
         {below.length > 0 && (
           <button type="button" className="settings-more" onClick={goOn}>

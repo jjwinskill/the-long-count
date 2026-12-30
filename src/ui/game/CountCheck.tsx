@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'rea
 import type { Rules } from '../../engine/rules.ts';
 import type { Again, Question, Strip, Verdict } from '../../progress/count-check.ts';
 import { signed } from '../../table/words.ts';
-import { useSince } from './Key.tsx';
+import { KeySign, useSince } from './Key.tsx';
 import { NumberStrip } from './NumberStrip.tsx';
 import type { Sitting, View } from './sitting.ts';
 import { answerText, questionText, typedAnswer, verdictText } from './wording.ts';
@@ -194,7 +194,7 @@ export function TypedAnswer({ question, strip, value, onChange, onAnswer }: Answ
         }}
       />
       <button type="submit" className="key key-gold">
-        That’s it <kbd aria-hidden="true">⏎</kbd>
+        That’s it <KeySign of="Enter" />
       </button>
       <p id="check-how" className={problem ? 'problem' : ''}>
         {problem ?? howTo(question)}
