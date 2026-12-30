@@ -25,7 +25,7 @@ How many decks are still in the shoe, judged to the nearest half deck. Cards tha
 _Avoid_: remaining decks, penetration
 
 **Good count**:
-A count high enough to raise the bet: a running count of +1 at one deck, and a true count of +2 after that. Any other count is a bad one.
+A count high enough to raise the bet: a running count of +1 at one deck, and a true count of +2 after that. Where a blackjack pays 6 to 5 it's +3 and +5. Any other count is a bad one.
 _Avoid_: hot, positive count
 
 **Count-based play**:
@@ -210,7 +210,7 @@ _Avoid_: base bet, unit, minimum
 What the player is shown once, on arriving in a town: what's new there, its table rules one at a time, and a hand to try.
 
 **House rules**:
-The rules of the table the player sits at, behind the settings button from the first rule card on.
+The rules of the table the player sits at, behind the settings button from the first rule card on. In Free Play they're a town's, or the player's own.
 
 **Table talk**:
 What a dealer says while dealing. It's never about the game, nobody has to wait for it, and counting through it is part of the practice.
@@ -220,8 +220,24 @@ _Avoid_: chatter, which is what a stranger says who comes with a drink
 The last level, at four decks, and the only one won by beating the house for money.
 
 **Free Play**:
-Blackjack with no lessons and no Story, on 1, 2, 4 or 6 decks.
+Blackjack with no lessons and no Story, on 1, 2, 4 or 6 decks, at a table that the player picks.
 _Avoid_: sandbox, endless mode, practice mode
+
+**Visit**:
+Free Play from picking a table until picking another one, however many tables like it that takes. It begins with new chips.
+_Avoid_: session, which is a step of building the game; sitting, which ends when the player gets up
+
+**Numbers**:
+How somebody has done in Free Play: hands, money, and how often their counts, bets and plays were right.
+_Avoid_: statistics, stats, score
+
+**With help**:
+Said of an answer in Free Play when an aid that makes it easier was on the table since the last hand. It's counted apart.
+_Avoid_: assisted, cheated
+
+**Settings**:
+What the player has set for the whole game: the sound, reduce motion, the pit boss, Virgil, and the dealing speed in Free Play. What's picked for one table isn't a setting.
+_Avoid_: options, preferences, configuration
 
 ## Sound
 

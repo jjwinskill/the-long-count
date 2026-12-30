@@ -1,12 +1,6 @@
 import { betTableFor, type BetTable } from '../counting/bets.ts';
 import { dollars, type Cents } from '../engine/money.ts';
-import {
-  DEALT_BEFORE_SHUFFLE,
-  HOT_SPRINGS,
-  LAS_VEGAS,
-  RENO,
-  type Rules,
-} from '../engine/rules.ts';
+import { DEALT_BEFORE_SHUFFLE, HOT_SPRINGS, LAS_VEGAS, RENO, type Rules } from '../engine/rules.ts';
 import type { Heat } from '../heat/heat.ts';
 import type { PlaysBy } from './advice.ts';
 import type { Aid, Aids } from './aids.ts';

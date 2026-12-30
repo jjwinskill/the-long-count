@@ -185,7 +185,10 @@ describe('a dealer who talks', () => {
         }
       }
       const { table: cards, count, checks: asked } = sitting.saved;
-      return { said: said.filter(Boolean).length, same: { cards, count, asked, notes, all: stage.given } };
+      return {
+        said: said.filter(Boolean).length,
+        same: { cards, count, asked, notes, all: stage.given },
+      };
     };
     const [never, halfway, always] = (['never', 'halfway', 'always'] as const).map(evening);
     expect(never!.said).toBeGreaterThan(30);

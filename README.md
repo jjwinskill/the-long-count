@@ -10,14 +10,14 @@ It's 1964. A retired dealer with a grudge teaches you to count at his kitchen ta
 
 ## Status
 
-**Building is under way.** The first act can be played in the [test version](https://jjwinskill.github.io/the-long-count/): five levels in Hot Springs, with their lessons and scenes, from the kitchen table to the night the casinos shut. The levels after that are there too, still without theirs. The [implementation plan](docs/plan.md) has a status table that's updated as each piece is done.
+**Building is under way.** Two things can be played in the [test version](https://jjwinskill.github.io/the-long-count/): the first act, five levels in Hot Springs with their lessons and scenes, and Free Play, where you pick the table yourself. The levels after Hot Springs are there too, still without their lessons and scenes. The [implementation plan](docs/plan.md) has a status table that's updated as each piece is done.
 
 ## What it will do
 
 - **Teach the real thing.** Basic strategy, the Hi-Lo count, betting with the count, the true count, and the plays that change with it.
 - **Take away the training wheels.** You start with everything shown and finish with nothing.
 - **Show you where you slipped.** Get the count wrong and the cards replay one at a time.
-- **Let you just play.** Free Play is open from the start, with one to six decks.
+- **Let you just play.** Free Play is open from the start, with one to six decks and any rules you like, and it tells you what 6 to 5 costs.
 
 ## How it's being built
 

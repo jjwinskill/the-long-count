@@ -29,6 +29,8 @@ const BY_THE_COUNT = [
   { sum: 12, against: 3, from: 2, withOneDeck: 3 },
   { sum: 12, against: 2, from: 3, withOneDeck: 5 },
 ];
+/** The one chart that the game teaches. */
+const TAUGHT = { decks: 4, dealerHitsSoft17: true } as const;
 const INSURANCE = { from: 3, withOneDeck: 2 };
 
 interface OwnHand {
@@ -55,7 +57,7 @@ export class Referee {
   #hand = 0;
   /** What didn't fit, in words. */
   readonly problems: string[] = [];
-  /** What the last finished hand left, and everything ever brought. */
+  /** Everything they've sat down with here, and taken since. */
   brought: number;
   /** A shuffle comes before the next hand. */
   shuffleDue = false;
@@ -190,7 +192,8 @@ export class Referee {
     const house = this.dealer.length === 2 && theirs === 21;
     let won: number;
     if (mine > 21) won = -bet;
-    else if (natural) won = house ? 0 : this.rules.blackjackPays === '3-to-2' ? 1.5 * bet : 1.2 * bet;
+    else if (natural)
+      won = house ? 0 : this.rules.blackjackPays === '3-to-2' ? 1.5 * bet : 1.2 * bet;
     else if (house) won = -bet;
     else won = theirs > 21 || mine > theirs ? bet : mine === theirs ? 0 : -bet;
     this.#expect('a hand', net, Math.round(won));
@@ -266,6 +269,10 @@ export class Referee {
 
   /** Every play that a chart or the count calls for with the hand that's being played. */
   get rightPlays(): Set<Play> {
+    return this.#playsBy([TAUGHT, this.rules]);
+  }
+
+  #playsBy(charts: readonly Pick<Rules, 'decks' | 'dealerHitsSoft17'>[]): Set<Play> {
     const { ranks, bet, split } = this.hands[this.#hand]!;
     const { rules } = this;
     const dealer = worth(this.dealer[0]!);
@@ -281,10 +288,8 @@ export class Referee {
     const aces = ranks[0] === 'A';
     const maySplit = pair && canPay && this.#splits < 3 && !(split && aces);
     const plays = new Set<Play>();
-    for (const chart of [
-      publishedChart({ ...rules, decks: 4, dealerHitsSoft17: true }),
-      publishedChart(rules),
-    ]) {
+    for (const { decks, dealerHitsSoft17 } of charts) {
+      const chart = publishedChart({ ...rules, decks, dealerHitsSoft17 });
       const says = (kind: 'hard' | 'soft' | 'pair', value: number) => {
         const square = chart.find(
           (one) => one.kind === kind && one.value === value && one.dealer === dealer,
@@ -313,7 +318,9 @@ export class Referee {
 
   /** What the chart says, unless one of the plays that go by the count comes first. */
   #byTheCount(plays: Set<Play>, sum: number, soft: boolean, dealer: number, chart: Play): void {
-    const play = soft ? undefined : BY_THE_COUNT.find((one) => one.sum === sum && one.against === dealer);
+    const play = soft
+      ? undefined
+      : BY_THE_COUNT.find((one) => one.sum === sum && one.against === dealer);
     if (!play) {
       plays.add(chart);
       return;
@@ -338,8 +345,17 @@ export class Referee {
     const { ranks } = this.hands[this.#hand]!;
     const { sum, soft } = add(ranks);
     const dealer = worth(this.dealer[0]!);
-    if (soft || !BY_THE_COUNT.some((one) => one.sum === sum && one.against === dealer)) return false;
-    return !this.rightPlays.has('split');
+    if (soft || !BY_THE_COUNT.some((one) => one.sum === sum && one.against === dealer))
+      return false;
+    // Unless it's a pair that the taught chart splits, whatever the count is.
+    return !this.#playsBy([TAUGHT]).has('split');
+  }
+
+  /** The hand that's being played, in words. */
+  get scene(): string {
+    const { ranks } = this.hands[this.#hand]!;
+    const count = `${this.running}, ${this.trueCounts.join(' or ')}`;
+    return `${ranks.join(' ')} against ${this.dealer.join(' ')} at ${count}`;
   }
 
   /** A round is going on, from the deal until the cards are gone. */

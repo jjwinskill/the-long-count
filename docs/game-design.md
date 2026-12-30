@@ -158,6 +158,7 @@ Every lesson follows **why, show, try**, for people with very short attention sp
 - 2 to 3 minutes in total, skippable on a replay.
 - Splitting, doubling and insurance each get their own short lesson, including when to use them. Insurance is "never" until level 8 explains when it becomes right.
 - Level 1 opens with a quick test. Passing it skips to level 2.
+- Every lesson of the levels so far can be taken again at any time, from the title. That goes for the ones that were skipped too, and nothing in the Story changes by it.
 
 ## Money
 
@@ -198,7 +199,7 @@ It starts three quarters of the way there, so even ignoring the count works near
 
 ## Heat
 
-How suspicious the casino is. It starts in level 7, and can be turned off in settings.
+How suspicious the casino is. It starts in level 7, and can be turned off in the settings. Free Play has it at every table, also with one deck, where the bets go by the running count and jump more often than anywhere else. That's said before anybody sits down.
 
 - **It never touches the grades**, and it knows nothing about the count. It sees what anybody in the room could: the bets, the chips, the hands sat out, the shuffles.
 - **How it shows:** the pit boss glances over, walks closer, stands at the table, then picks up the phone. They're in a picture of their own beside the table, with a line of words that says the same. There's no number or meter.
@@ -259,14 +260,47 @@ Some replies can be chosen. They change the banter, never the outcome.
 
 ## Free Play
 
-Open from the first visit, with nothing locked. The player chooses:
+Open from the title on the first visit, with nothing locked. One screen with a good table already picked, and three groups of choices: the table, the rules and the help. A phone shows one group at a time, and a desktop all three.
 
-- 1, 2, 4 or 6 decks
-- 0 to 4 other players
-- Dealing speed
-- Heat on or off
-- Each aid on or off
-- Town rules, or their own, including the 6 to 5 payout common today, with a plain warning about what it costs
+| Choice | What there is | To begin with |
+|---|---|---|
+| Decks | 1, 2, 4 or 6 | 4 |
+| Other players | 0 to 4 | 2 |
+| Smallest bet | $5, $25 or $100. The player sits down with 100 of them, and there's no largest bet | $25 |
+| House rules | One of the three towns', or the player's own: soft 17, doubling, doubling after a split, and what a blackjack pays | Las Vegas |
+| Each aid | Always, on request or off | Card values and running count always, the others on request |
+| How often the count is asked for | Never, every hand, every other hand, or by surprise | Never |
+| Dealing speed, and the pit boss | Settings, and the same ones as everywhere else | Medium, and watching |
+
+- **It remembers** the last table, and that table is there again after closing the page: the same cards to come, the same count, in the middle of a hand too.
+- **6 to 5 comes with a plain warning** of what it costs in dollars at the smallest bet that's picked. It isn't forbidden.
+- **Out of chips** means taking 100 smallest bets more. Nobody lends them.
+- **Leaving in the middle of a hand** for another table leaves the bet there. The player is asked first.
+- **It never changes the Story,** and the Story never changes it.
+
+**What's right there** is judged as in the Story from level 8 on, with the bets and plays that fit the table:
+
+| | One deck | Two, four and six decks |
+|---|---|---|
+| Bets | By the running count, as in Hot Springs: 2, 3 and 4 smallest bets from +1, +2 and +3 | By the true count, as from level 6: 2, 4 and 8 from +2, +3 and +4 |
+| The same at 6 to 5 | From +3, +4 and +5 | From +5, +6 and +7 |
+| Asked for | The running count | The running count, the true count and the decks left |
+| Count-based plays | The same five. Insurance is right from +2 too, 12 against a 3 may wait until +3, and 12 against a 2 until +5 | The same five |
+| The chart | The one that's taught, and the published one for exactly these rules | The same |
+
+**The numbers:** hands, money won or lost, and how often the counts, bets and plays were right, for this visit and altogether. They say how many answers that's from. An answer that had help on the table is counted apart, so that it never looks like skill. They can be cleared.
+
+## Settings
+
+One place, behind the same button on the title, at every table and in Free Play. A setting that's changed anywhere is the same everywhere, in every tab, and still is after the page was closed.
+
+| Setting | To begin with |
+|---|---|
+| The pit boss: watching or off, wherever a table has one | Watching |
+| Virgil: talks or quiet. The cards, the grades and the count checks are the same without him | Talks |
+| Reduce motion: like the device, on or off | Like the device |
+| The dealing speed in Free Play. In the Story it belongs to the level, because full speed is what level 9 is about | Medium |
+| Mute, and the volume of cards and chips, the room and the music | On, and 7 of 10 |
 
 ## Look and sound
 

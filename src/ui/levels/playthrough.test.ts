@@ -119,13 +119,19 @@ describe('the table of a level', () => {
   /** Sits down at a level, in a game with these changes: before the level, and right at its table. */
   const sitDownAt = (
     level: number,
-    { heat = true, ...change }: Omit<Partial<Game>, 'heat'> & { heat?: Game['heat'] | boolean } = {},
+    {
+      heat = true,
+      ...change
+    }: Omit<Partial<Game>, 'heat'> & { heat?: Game['heat'] | boolean } = {},
     atTheTable: (story: Game) => void = () => {},
   ) => {
     const story = { ...newStory({ name: 'Sam', seed: 5 }, level), ...change } as Game;
     if (typeof heat === 'object') story.heat = heat;
     const slot = new SaveSlot<Game>(new Memory(), 'game', 'one');
-    const through = new Playthrough(slot, story, null, () => ({ heat: heat !== false, talk: true }));
+    const through = new Playthrough(slot, story, null, () => ({
+      heat: heat !== false,
+      talk: true,
+    }));
     through.goOn();
     atTheTable(story);
     const stage = new StandIn();
@@ -382,17 +388,10 @@ describe('the pit boss', () => {
 
   test('can be switched off and on without a letter of the saved game changing', () => {
     const { memory, settings, through } = withSettings(7);
-    const stage = new StandIn();
-    const sitting = through.sitAt(stage);
-    // A bet that jumps, so that there's something to see in the pit.
-    for (const chip of [25, 500]) {
-      sitting.addChip(dollars(chip));
-      sitting.deal();
-      for (let move = 0; move < 20 && sitting.view.step !== 'bet'; move++) {
-        stage.playback.advance(60_000);
-        anything(sitting, seededRandom(move))?.();
-      }
-    }
+    const sitting = through.sitAt(new StandIn());
+    // So that there's something to see in the pit, which is over once nobody's watching any more.
+    sitting.pull('tip');
+    expect(through.story.seat!.sitting.pit.happened).toBe('tip');
     const before = memory.getItem('the-long-count.game');
     for (const heat of [false, true]) {
       through.follow({ ...settings, heat, talk: heat });

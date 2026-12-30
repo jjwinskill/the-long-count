@@ -58,7 +58,7 @@ Published, from [Wizard of Odds, Appendix 15](https://wizardofodds.com/games/bla
 | 4 | 0.90% | 0.77% | 0.68% | 0.55% |
 | 6 | 0.94% | 0.82% | 0.72% | 0.60% |
 
-**6:5 adds about 1.4 points to the house edge**: 1.39 ([Wizard of Odds](https://wizardofodds.com/games/blackjack/rule-variations/)) or 1.36 to 1.40 ([Modern Blackjack, page 47](https://www.qfit.com/book/ModernBlackjackPage47.htm)). The arithmetic agrees. At one deck the player gets an untied blackjack on 4.65% of hands, and loses 0.3 of a bet each time: 4.65% × 0.3 = 1.40%.
+**6:5 adds about 1.4 points to the house edge**: 1.39 ([Wizard of Odds](https://wizardofodds.com/games/blackjack/rule-variations/), for eight decks) or 1.36 to 1.40 ([Modern Blackjack, page 47](https://www.qfit.com/book/ModernBlackjackPage47.htm)). By number of decks the second one has 1.37 for one deck, 1.367 for two, 1.360 for four and 1.358 for six, all dealt to a cut card. Both pages were opened again in December 2026. Our own simulator gives the same, within 0.02: see [Six to five](simulation-results.md#six-to-five). The arithmetic agrees. At one deck the player gets an untied blackjack on 4.65% of hands, and loses 0.3 of a bet each time: 4.65% × 0.3 = 1.40%.
 
 **Where sources conflict**
 
@@ -262,6 +262,18 @@ Each play is made when the true count is at its number or higher. Published thre
 **Do thresholds change by deck count?** Yes, but it rarely matters. Insurance is the clear case, and a [published derivation](https://www.lasvegasadvisor.com/gambling-with-an-edge/algebraic-indices-for-unbalanced-count-systems/) gives the same figures: 1.42, 2.38, 2.85 and 3.01 for 1, 2, 4 and 6 decks. Using the six-deck numbers for all five plays cost about 2% of SCORE at one deck, and nothing we could measure at two.
 
 **Do they change by soft 17 rule?** A little. The 12s move by about half a point. The biggest change is 11 against an ace: H17 basic strategy already doubles it, so the count-based play (+1) exists only under S17 with four or more decks.
+
+**With one deck, published numbers disagree with each other.** Read in December 2026, for one deck:
+
+| Play | [Snyder](https://www.lasvegasadvisor.com/gambling-with-an-edge/algebraic-approximation-of-optimum-blackjack-strategy-for-card-counters-revised/), S17, from a formula | [cardcounter.com in 2005](https://web.archive.org/web/20050205124422/http://www.cardcounter.com/indices/-11111100-1.htm), H17 | [blackjackstrategy.io](https://blackjackstrategy.io/strategy/single-deck), two cards only |
+|---|---|---|---|
+| Take insurance | 1.42 ([exact](https://www.lasvegasadvisor.com/gambling-with-an-edge/algebraic-indices-for-unbalanced-count-systems/)) | 1 | 1.4 |
+| Stand on 16 against 10 | 0.0 | 1 | 3 |
+| Stand on 15 against 10 | 4.2 | 5 | 3 |
+| Stand on 12 against 3 | 2.7 | 2 | 3 |
+| Stand on 12 against 2 | 4.5 | 4 | 5 |
+
+So we weighed every one of them ourselves, over hands of any number of cards and by the count as the game reads it: [The count-based plays, weighed again](simulation-results.md#the-count-based-plays-weighed-again). With two decks or more the taught numbers hold. With one deck insurance is right from +2, 12 against a 3 stands from +3, and 12 against a 2 from +5. The other two stay. That agrees with the published ones as far as they agree with each other.
 
 **At one deck, running-count thresholds work just as well**: insurance at +1, 16 against 10 at +1, 15 against 10 at +2, 12 against 3 at +2, 12 against 2 at +3. In our runs these matched the true-count versions.
 

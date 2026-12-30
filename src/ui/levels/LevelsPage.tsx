@@ -1,11 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { LAST_NIGHT } from '../../progress/levels.ts';
 import { SaveSlot, type Found } from '../../progress/save.ts';
 import { levelOf, newStory } from '../../progress/story.ts';
@@ -246,11 +239,7 @@ function Beginning({
   if (screen === 'lessons' && found.kind === 'game') {
     return (
       <Suspense fallback={<main className="screen" aria-busy="true" />}>
-        <LessonsPage
-          reached={found.game.level}
-          reduceMotion={reduceMotion}
-          onDone={toTheTitle}
-        />
+        <LessonsPage reached={found.game.level} reduceMotion={reduceMotion} onDone={toTheTitle} />
       </Suspense>
     );
   }

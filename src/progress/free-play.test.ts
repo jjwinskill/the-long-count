@@ -123,7 +123,11 @@ describe('how often the count is asked for', () => {
     for (const decks of [2, 4, 6] as const) {
       expect(checksFor('every hand', decks)).toMatchObject({ trueCount, decksLeft });
     }
-    expect(checksFor('every hand', 1)).toMatchObject({ trueCount: null, decksLeft: null, every: 1 });
+    expect(checksFor('every hand', 1)).toMatchObject({
+      trueCount: null,
+      decksLeft: null,
+      every: 1,
+    });
     expect(checksFor('never', 1)).toBeNull();
   });
 });

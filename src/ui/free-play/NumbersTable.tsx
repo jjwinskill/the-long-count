@@ -7,7 +7,13 @@ const NAMES = { counts: 'Counts right', bets: 'Bets right', plays: 'Plays right'
  * How it's gone: this visit, and altogether. Every share says how many answers it's from, and those
  * that had help on the table are on a line of their own.
  */
-export function NumbersTable({ visit, altogether }: { visit: Numbers | null; altogether: Numbers }) {
+export function NumbersTable({
+  visit,
+  altogether,
+}: {
+  visit: Numbers | null;
+  altogether: Numbers;
+}) {
   const columns = visit ? [visit, altogether] : [altogether];
   return (
     <table className="numbers">

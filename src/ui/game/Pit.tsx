@@ -69,7 +69,11 @@ export function Leaving({
         <WayOn focus onClick={onNext}>
           {button ?? (thrownOut ? 'Come back another night' : 'Another table')}
         </WayOn>
-        {elsewhere && <WayOn quiet onClick={elsewhere.onPress}>{elsewhere.button}</WayOn>}
+        {elsewhere && (
+          <WayOn quiet onClick={elsewhere.onPress}>
+            {elsewhere.button}
+          </WayOn>
+        )}
       </div>
     </section>
   );

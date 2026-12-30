@@ -134,7 +134,7 @@ function LevelMenu({
   const level = levelOf(story);
   return (
     <SettingsDialog title={`Level ${level.level}: ${level.skill}`} onClose={onClose}>
-      <div className="settings-aids level-takes">
+      <div className="settings-aids level-takes" data-part="help">
         <p>{progressText(story.card, level)}</p>
         <h3>To pass</h3>
         <ul>

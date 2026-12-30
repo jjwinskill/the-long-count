@@ -67,9 +67,7 @@ export interface FreePlayPageProps {
 /** Free Play from the title and back to it: picking a table, playing there, and how it's gone. */
 export function FreePlayPage(props: FreePlayPageProps) {
   const { me, memory, onMemory, seed, firstShoe, pace, reduceMotion, onLeave } = props;
-  const [slot] = useState(
-    () => new SaveSlot<Free>(storage(), 'free-play', me, FREE_PLAY_UPGRADES),
-  );
+  const [slot] = useState(() => new SaveSlot<Free>(storage(), 'free-play', me, FREE_PLAY_UPGRADES));
   const look = (): Found<Free> =>
     memory.unsaved ? { kind: 'game', game: memory.unsaved } : slot.look();
   const [found, setFound] = useState(look);
@@ -141,10 +139,7 @@ export function FreePlayPage(props: FreePlayPageProps) {
             </WayOn>
           }
         >
-          <NumbersTable
-            visit={last?.visit ?? null}
-            altogether={last?.altogether ?? noNumbers()}
-          />
+          <NumbersTable visit={last?.visit ?? null} altogether={last?.altogether ?? noNumbers()} />
           <p>{ABOUT_NUMBERS}</p>
           {last && (
             <Careful

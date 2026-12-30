@@ -94,7 +94,8 @@ function FreeMenu({
           />
         ))}
         <Choice
-          name="Ask me"
+          name="Ask me for the count"
+          wide
           choices={ASKS}
           names={ASK_NAMES}
           value={choice.asks}

@@ -25,12 +25,13 @@ describe('the player’s settings', () => {
     const first = new PlayerSettings(drawer);
     expect(first.all).toEqual({ reduceMotion: null, heat: true, talk: true, pace: 'medium' });
     expect(first.has('heat')).toBe(false);
-    for (const [name, value] of Object.entries(OTHERS)) {
-      first.set({ [name]: value } as Partial<Settings>);
+    for (const name of ['reduceMotion', 'heat', 'talk', 'pace'] as const) {
+      const value = OTHERS[name];
+      first.set({ [name]: value });
       const next = new PlayerSettings(drawer);
       expect(next.all).toEqual(first.all);
-      expect([name, next.has(name as keyof Settings)]).toEqual([name, true]);
-      expect(next.all[name as keyof Settings]).toBe(value);
+      expect([name, next.has(name)]).toEqual([name, true]);
+      expect(next.all[name]).toBe(value);
     }
     expect(first.all).toEqual(OTHERS);
     // Following the computer again is a choice too.

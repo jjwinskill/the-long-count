@@ -51,7 +51,6 @@ export class Regulars {
   /** How often each question came, and how often something was right or wrong. */
   readonly asked = { 'running count': 0, 'true count': 0, 'decks left': 0 };
   readonly judged = { right: 0, wrong: 0 };
-  last = '';
   #stage = new StandIn();
   readonly #how: Regular;
   readonly #random: RandomSource;
@@ -63,6 +62,8 @@ export class Regulars {
   /** What the referee had seen the player win at this table when it was last written down. */
   #written = 0;
   #isInHand = false;
+  /** The last play, for saying what went wrong. */
+  #last = 'the first move';
 
   constructor(
     choice: TableChoice,
@@ -143,7 +144,9 @@ export class Regulars {
   checkNumbers(): void {
     const { visit, altogether } = this.visit.free;
     if (JSON.stringify({ visit, altogether }) === JSON.stringify(this.numbers)) return;
-    this.#say(`numbers: ${JSON.stringify(visit)}, not ${JSON.stringify(this.numbers.visit)}, after ${this.last}`);
+    const [is, should] = [visit, this.numbers.visit].map((one) => JSON.stringify(one));
+    this.#say(`numbers: ${is}, not ${should}, after ${this.#last}`);
+    // Or the same thing would be said after every move from here on.
     Object.assign(this.numbers, structuredClone({ visit, altogether }));
   }
 
@@ -255,7 +258,9 @@ export class Regulars {
         }
         const { smallestBet } = referee;
         const wanted = [1, 2, 3, 4, 8, 20].map((bets) => bets * smallestBet);
-        const right = wanted.filter((bet) => referee.isRightBet(Math.min(bet, view.most), view.most));
+        const right = wanted.filter((bet) =>
+          referee.isRightBet(Math.min(bet, view.most), view.most),
+        );
         const bet = pick(right.length > 0 && random() < knows ? right : wanted);
         sitting.clearBet();
         sitting.addChip(Math.min(bet, view.most));
@@ -274,9 +279,9 @@ export class Regulars {
         const may = PLAYS.filter((play) => view.plays![play] === null);
         const right = referee.rightPlays;
         const illegal = [...right].filter((play) => !may.includes(play));
-        if (illegal.length > 0) this.#say(`can’t ${illegal.join(' or ')}, which is right: ${JSON.stringify(referee.hands)} against ${referee.dealer.join(' ')}`);
+        if (illegal.length > 0) this.#say(`can’t ${illegal.join(' or ')}, with ${referee.scene}`);
         const play = pick(random() < knows ? may.filter((one) => right.has(one)) : may);
-        this.last = `${play} with ${JSON.stringify(referee.hands)} against ${referee.dealer.join(' ')} at ${referee.running}, ${referee.trueCounts.join('/')}: ${[...right].join(' or ')}`;
+        this.#last = `${play} with ${referee.scene}, where it’s ${[...right].join(' or ')}`;
         this.#judged('plays', right.has(play), Referee.helps('play', referee.goesByCount));
         sitting.play(play);
         return;

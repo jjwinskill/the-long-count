@@ -2,12 +2,7 @@ import { points } from '../engine/card.ts';
 import { isSoft, total } from '../engine/hand.ts';
 import { whoseTurn, whyNot, type Refusal } from '../engine/why-not.ts';
 import { TAUGHT_CHART, type Chart, type PairCell } from './chart.ts';
-import {
-  countPlayFor,
-  TAUGHT_NUMBERS,
-  type CountNumbers,
-  type CountPlay,
-} from './count-plays.ts';
+import { countPlayFor, TAUGHT_NUMBERS, type CountNumbers, type CountPlay } from './count-plays.ts';
 import type { Play } from '../engine/events.ts';
 import type { Table } from '../engine/table.ts';
 

@@ -19,6 +19,8 @@ What the game's own rules, chart, count and bets come to when they're played out
 | Does a pass always reach the next level's money? | Yes, by rule. Top grades arrive with 1.6 to 2 times what's needed |
 | Does heat punish right play? | No. One step at a time is never even reported. Followed to the letter, the bet table gets a player thrown out of Reno in 2 to 4 visits of 100, and never with a lever now and then |
 | Can anybody pass without a level's skill? | No. Never raising, never dividing and the chart alone passed 0 of 20,000 tries each, and somebody who gets everything right always passes |
+| Are the bet tables and the count-based plays right at every table in Free Play? | Yes, with two exceptions that Free Play knows about: at 6 to 5 a raise has to wait for a higher count, and with one deck three of the plays do too |
+| What does 6 to 5 cost? | About $34 in 100 hands at $25 each |
 | Is the chance of going broke on the report card right? | Within 2 points of playing it out, on average. A single evening's card is within 6 on 9 evenings of 10 |
 | Can the last night be won? | Yes, about three times in four, but mostly because it starts three quarters of the way there. The grades are what tell a counter from a gambler |
 
@@ -861,7 +863,7 @@ A 5 is worth the most and an 8 nothing at all, which is what makes 2 through 6, 
 
 ## Every table in Free Play
 
-ABOUT-EVERY
+What each count is worth at every table that can be picked in Free Play, to somebody who plays by the chart and the count, alone at the table and always with the same bet. Free Play's bet tables go by this. With one deck it's the running count, as in Hot Springs.
 
 `npm run simulate every-table -- --write`
 
@@ -871,7 +873,9 @@ ABOUT-EVERY
 
 ## Six to five
 
-ABOUT-SIX
+What it costs when a blackjack pays 6 to 5 instead of 3 to 2, for somebody who bets the same on every hand. Both tables were dealt the same cards, to the cut card and with one player, so nothing is left between them but what the blackjacks pay. That's why the margin is so small. The published figures are from [Modern Blackjack, page 47](https://www.qfit.com/book/ModernBlackjackPage47.htm), and [section 1 of counting-math.md](counting-math.md#1-house-edge-with-basic-strategy) has another source.
+
+This is what the warning in Free Play says. It rounds to whole dollars.
 
 `npm run simulate six-to-five -- --write`
 
@@ -888,7 +892,9 @@ ABOUT-SIX
 
 ## The count-based plays, weighed again
 
-ABOUT-PLAYS
+At which count each of the five count-based plays really becomes right, for every number of decks. Whenever one of those hands came up in the game, with any number of cards in it, the cards nobody had seen were shuffled eight times and the hand was played out both ways. The part that plays it out has its own code and nothing of the game's strategy. The count is the true count as the game reads it: to the nearest half deck, rounded down.
+
+Above 0 the count's play wins more than the chart's, in percent of the bet. For insurance it's in percent of what the insurance costs.
 
 `npm run simulate count-plays -- --write`
 
@@ -939,9 +945,13 @@ ABOUT-PLAYS
 
 <!-- end of count-plays -->
 
+- **With two, four and six decks, the numbers the game teaches are right.** Where the taught number and the best one are a point apart, the two plays are about equally good, within the margin or close to it.
+- **With one deck, three are different.** Insurance is already worth it from +2. Standing on 12 against a 3 costs 1.5 to 2.1% of the bet at +2 and pays from +3, and on 12 against a 2 it doesn't pay before +5. No level has one deck and these plays, so it only comes up in Free Play. There, both answers are right between the taught number and the better one.
+- **16 and 15 against a 10 are right with one deck too.** Section 5 of [counting-math.md](counting-math.md#5-count-based-plays) has them further off, because it looks at two-card hands only. A 16 with more cards in it stands sooner.
+
 ## Heat in Free Play
 
-ABOUT-HEAT
+The same three players as above, with the bets that the game goes by in Free Play: by the running count with one deck, as in Hot Springs, and by the true count with more. A visit is 60 hands. 40,000 visits for each row.
 
 `npm run simulate heat-in-free-play -- --write`
 
@@ -1011,6 +1021,11 @@ ABOUT-HEAT
 | 6 | 4 | To the letter, with levers | 75.5 ± 0.4% | 18.2 ± 0.4% | 19 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
 
 <!-- end of heat-in-free-play -->
+
+- **One deck is far fairer this way.** With the true count's bets it ended at the door 1 time in 4 without a lever. With the running count's it's 1 time in 15 at the most, with two other players, and 1 in 250 alone at the table. The bets go up to 4 and not to 8, and the count they go by doesn't double when half a deck is left.
+- **With a lever now and then it's never**, in 800,000 visits at any of these tables.
+- **It's still more than anywhere else**, so Free Play says so before anybody sits down at one deck.
+- **Doubling the last bet and no more** never even gets the pit boss to the table, with any number of decks.
 
 ## How it was done
 

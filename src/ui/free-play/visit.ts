@@ -107,9 +107,7 @@ export class Visit extends KeptGame<Free> {
     const sitting = this.#sitting;
     if (!sitting?.view.over) return;
     this.#sitting = null;
-    this.change((free) =>
-      nextTable(free, { cash: sitting.cashInHand, heat: sitting.remembered }),
-    );
+    this.change((free) => nextTable(free, { cash: sitting.cashInHand, heat: sitting.remembered }));
   }
 
   #options(heat: boolean, talks: boolean): SittingOptions {
@@ -166,11 +164,7 @@ function wonAt(sitting: SavedSitting): number | null {
  * Picks another table. Whatever is still bet at the last one stays there, as it would in a casino,
  * so nobody can get out of losing a hand by leaving it.
  */
-export function pickTable(
-  choice: TableChoice,
-  seed: number,
-  last: Readonly<Free> | null,
-): Free {
+export function pickTable(choice: TableChoice, seed: number, last: Readonly<Free> | null): Free {
   if (!last) return beginVisit(choice, seed);
   const before = structuredClone(last) as Free;
   const sitting = before.seat?.sitting;

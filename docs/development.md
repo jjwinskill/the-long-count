@@ -26,14 +26,14 @@ The second line downloads the browser the browser tests use, and is needed once.
 | `npm run prove:all` | The same for all core code. Run it at the end of each phase |
 | `npm run format` | Fixes the formatting |
 | `npm run simulate` | Lists the simulator's studies. Add a name, such as `npm run simulate last-night`, to run one |
-| `node e2e/keep-a-save.ts` | Plays the real page and keeps what it saved, for later versions to load. Once for each version of what's saved |
+| `node e2e/keep-a-save.ts` | Plays the real page and keeps what it saved, for later versions to load. Once for each version of what's saved. Add `free-play` for a table in Free Play |
 | `node e2e/smoothness.ts` | Measures how smoothly the table deals to five players, in a real Chrome window. Needs Google Chrome, and takes about a minute |
 
 The same three run on every pull request. Each merge to `main` runs `check` again and updates [the test version](https://jjwinskill.github.io/the-long-count/).
 
 `npm run prove` compares with `origin/main`, so run `git fetch` first if it's old. A change to the proof itself makes it prove everything.
 
-**In the pipeline the browser tests run in four parts, side by side,** with Playwright's own `--shard`. A last job, `npm run e2e:join`, puts their reports together and compares them with the list of every test there is. It fails if one failed, if no part ran it, or if a part is missing. It has `if: ${{ !cancelled() }}`, and so must any other job that waits for parts: without it GitHub skips the job when a part fails, and counts that as passed. `tools/pipeline.test.ts` checks it. If a part comes near its 20 minutes, add a number to `part` under `e2e-part` in `.github/workflows/pull-request.yml`. Nothing else has to change.
+**In the pipeline the browser tests run in five parts, side by side,** with Playwright's own `--shard`. A last job, `npm run e2e:join`, puts their reports together and compares them with the list of every test there is. It fails if one failed, if no part ran it, or if a part is missing. It has `if: ${{ !cancelled() }}`, and so must any other job that waits for parts: without it GitHub skips the job when a part fails, and counts that as passed. `tools/pipeline.test.ts` checks it. If a part comes near its 20 minutes, add a number to `part` under `e2e-part` in `.github/workflows/pull-request.yml`. Nothing else has to change.
 
 **In the pipeline the proof runs in five parts, side by side,** because one computer needs 23 minutes for it. Every file is broken in exactly one part. No part can tell by itself whether a test caught anything, so they only keep their reports. The last job puts those together, looks further for tests that have caught nothing yet, and gives the same verdict as `npm run prove`. It fails if a part is missing, didn't finish, or was made for other code. If a part comes near its 20 minutes, add a number to `part` in `.github/workflows/pull-request.yml`. Nothing else has to change.
 
@@ -114,6 +114,8 @@ const check = gradeTrueCount(answer, now, cardsLeft(table), 0);
 | Advise a play, when `table.waitingFor` is `'play'` | `bestPlay(table, trueCount)`, or `bestPlay(table, null)` before level 8. It's always one the rules allow |
 | Advise on insurance, when `table.waitingFor` is `'insurance'` | `shouldInsure(table, trueCount)`, or `null` before level 8. Never for a player who can't pay for it |
 | Tell whether a hand has a count-based play | `countPlayNow(table)`, which is null for every other hand |
+| Know which bet table goes with a set of rules | `betTableFor(rules)`: by the running count with one deck, by the true count with more, and later at 6 to 5 |
+| Play by the best numbers for exactly this many decks | The last argument of `bestPlay` and `shouldInsure`, with `exactNumbers(table.rules)`. They only differ from the taught ones with one deck. The grades accept both |
 | Play the published chart for exactly these rules | `bestPlay(table, trueCount, exactChart(table.rules))` |
 | Grade an answer | `gradeRunningCount`, `gradeTrueCount`, `gradeDecksLeft`, `gradeBet`, `gradeInsurance`, `gradePlay`. Each returns `right`, `answer`, `best`, and what else was right |
 | Know how many cards are left, for a count check | `cardsLeft(table)` |
@@ -155,6 +157,7 @@ isPassed(card, level);
 | Follow events | Set `game.events` to a list |
 | Bet something else for one round, or sit it out | The second argument of `playRound`. 0 sits out |
 | Play visits with a pit boss | `playVisits` in `visit.ts` |
+| See what a count-based play is worth at each count | `weighPlays` in `weigh.ts`, which plays the hand out both ways with rules of its own |
 | Ask a new question | A file in `studies/` and a line in `studies.ts`, with a seed number no other study has. `Bench` spreads the work over the processor cores |
 | Put new results on the page | Add the study's two markers to the page, then run it with `--write` |
 
@@ -194,7 +197,7 @@ At the table, `Sitting` does all of it:
 | To | Use |
 |---|---|
 | Put a pit boss at a table | `heat`, `boss` and `chatter` in `SittingOptions`. `chatter` is chance for what the stranger says, and nothing else may use it |
-| Switch heat off and on | `setHeat`. The heat stays as it was, so switching it off is no way to cool down |
+| Switch heat off and on | `setHeat`. The heat stays as it was, so switching it off is no way to cool down. On the page it's a setting: see [Using the settings](#using-the-settings) |
 | Show it | `view.heat`: the stage, the words beside the picture, what the stranger says, and why each lever can't be used now. Null when nobody watches |
 | Pull a lever | `pull('tip')`. It does nothing when the view says it can't |
 | Test that something doesn't go by the count | `visitWith` in `testing/same-but-for-the-count.ts`: the same bets and results with a count that climbs past +40, stays level, or falls past −40. Everything that's seen and said has to be the same |
@@ -327,7 +330,7 @@ note(story, what); // whatever the player does at the table
 getUp(story, { cash, heat, handsToGo, midShoe }); // another table, or the report card if that's enough
 ```
 
-On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Sitting` and saves both after every change. Why it's built this way is in [ADR (architecture decision record) 0009](adr/0009-a-saved-game-holds-what-comes-next.md).
+On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Sitting` and saves both after every change. What it shares with Free Play is in `KeptGame`: saving, and noticing that another tab has the game now. Why it's built this way is in [ADR (architecture decision record) 0009](adr/0009-a-saved-game-holds-what-comes-next.md).
 
 | To | Use |
 |---|---|
@@ -342,7 +345,7 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 | **Give a town its rule card** | `{ screen: RuleCard }` in the town's first level. The rules come from `mainRules` in `rules.ts`, which are made from the engine's own and played out by `rules.test.ts`. What's new there is a line in `WHATS_NEW`, and the hand to try is one in `RULE_HANDS`, written like a lesson with `part: null` |
 | Say what the time after a level brought in | `meantimeAfter` in `words.ts` |
 | Change the scene for going broke, or give another place one | `BROKE` in `broke.ts`: one for the first time in a try, and two short ones that take turns. Such a scene has `lends: true`, and its lines can say `{stake}` and `{owed}`. The line about the count needs a `shuffled` beside its `say`: that's what's said when the dealer has just shuffled. Where the player is in it is kept in `story.at`, which nothing else uses at the table |
-| Have a dealer talk | `TALK` in `src/ui/game/dealer-words.ts`, by level. `dealer-words.test.ts` keeps it off the game: no cards, bets, counts, or whether anything was right. What's said right after a shuffle comes soon after a count check, so read it as an answer to one |
+| Have a dealer talk | `TALK` in `src/ui/game/dealer-words.ts`, by level, and `TALK_IN_FREE_PLAY`. `setTalk` quiets one at once. `dealer-words.test.ts` keeps it off the game: no cards, bets, counts, or whether anything was right. What's said right after a shuffle comes soon after a count check, so read it as an answer to one |
 | Make another page between two tables | `Screen` in `Screen.tsx`, with the way on in `next` |
 | Test a whole level without a page | `Player` in `testing/robot.ts` plays levels card by card, with any skill missing, and can leave the table or close the page at any moment. `playTo('report card')` gets you there |
 | Open the page at some moment | The same robot, and `openAt` in `e2e/levels.spec.ts` |
@@ -352,6 +355,7 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 1. Add an upgrade to the end of `UPGRADES`, in `src/progress/save.ts`. It gets a game as the last version saved it, and gives it back as this one does.
 2. Run `node e2e/keep-a-save.ts`, and commit the new files in `src/ui/levels/testing/saves/`. Never change the old ones.
 3. `saves.test.ts` then loads every version there has been, and plays on.
+4. **A table in Free Play is saved the same way, in a place and with a version of its own.** So a new field in `SavedSitting` needs an upgrade in `FREE_PLAY_UPGRADES` too, in `src/progress/free-play.ts`, and `node e2e/keep-a-save.ts free-play`. One in `Story` doesn't, and one in `FreePlay` needs only that.
 
 Every merge goes out to the test version, and somebody may be in the middle of a game there. So only when a version hasn't been merged yet is it enough to run the script again with `--again`.
 
@@ -366,7 +370,34 @@ Every merge goes out to the test version, and somebody may be in the middle of a
 | `shoe` | The first cards after the burned one, at the first table | `shoe=10 6 5 A` |
 | `before` | A scene before the first table | `before=opening` |
 
-Coming back to the same address carries on. "Begin again at level 6", behind the settings button, doesn't. The saved games are `the-long-count.game` and `the-long-count.trial` in the browser's storage, and the volumes are apart from both.
+Coming back to the same address carries on. "Begin again at level 6", behind the settings button, doesn't. The saved games are `the-long-count.game` and `the-long-count.trial` in the browser's storage. The volumes, the settings and Free Play are apart from both.
+
+## Using Free Play
+
+A table of the player's own is a `TableChoice`, and everything about it follows from that in `src/progress/free-play.ts`, without a browser: `rulesOf`, `placeOf`, `checksFor` and `judgedBy`. `FreePlay` is what's kept: that choice, the table with its chance, and the numbers for this visit and altogether. `Visit` in `src/ui/free-play/visit.ts` joins it to a `Sitting`, as `Playthrough` does for the Story.
+
+| To | Use |
+|---|---|
+| Add something to pick | A field in `TableChoice` and `USUAL_TABLE`, a row in `Setup.tsx`, and what it does in the functions above. Then add it to `every-table.test.ts` |
+| Pick another table | `pickTable(choice, seed, last)`. What's still bet at the last one stays there, and the sum of all the numbers comes along |
+| Count something else | `Numbers` and `noteInFreePlay`. `helpWith` says which aids make an answer easier, and `seen` which of them were on the table since the last hand |
+| Say something there | `words.ts`, which a test holds to two short sentences |
+| Prove that every table is right | `every-table.test.ts`. Somebody plays at all 640 mixes of decks, seats, rules and heat, gets a lot wrong and closes the page, while `Referee` works out every cent, count and judgment again from the cards that were shown. It uses nothing of the game's own. `HANDS=200` in front of the command plays that many hands at each |
+
+- **Money in the numbers is only written down between two hands,** when everything has been shown. The table knows sooner how a hand ends, and that would give it away.
+- **`?free-play`** opens the screen where a table is picked. `seed`, `shoe`, `pace` and `motion` work there too. It's the same Free Play as from the title, and not one to try things at.
+
+## Using the settings
+
+`settings` in `src/ui/settings.ts` is the one place for everything that goes for the whole game: `reduceMotion`, `heat`, `talk`, and `pace` for Free Play. The sound has its own, with the same idea. Why it's apart from every game is in [ADR (architecture decision record) 0010](adr/0010-settings-belong-to-the-player.md).
+
+| To | Use |
+|---|---|
+| Read one in a component | `useSettings()`. It changes with whatever is set anywhere, in another tab too |
+| Set one | `settings.set({ heat: false })` |
+| Add one | A field in `Settings`, its usual value and what it may be, in `src/progress/settings.ts`. Then a row in `PlayerSettings.tsx`, and it's everywhere that settings can be opened |
+| Show them somewhere new | `<SettingsDialog title="…"><PlayerSettings /></SettingsDialog>`. Mute and the volumes come by themselves. A part with a `data-part` is named at the edge of the window for as long as it's below it |
+| Have a table follow them | `follow` of `Playthrough` or `Visit`. It never saves a game of the Story |
 
 ## Using the sound
 

@@ -32,7 +32,9 @@ export const countPlays: Study = {
         }
       }
     }
-    const counts = COUNTS.map((count) => (count > 0 ? `+${count}` : String(count).replace('-', '−')));
+    const counts = COUNTS.map((count) =>
+      count > 0 ? `+${count}` : String(count).replace('-', '−'),
+    );
     return table(['Decks', 'Play', ...counts], rows);
   },
 };

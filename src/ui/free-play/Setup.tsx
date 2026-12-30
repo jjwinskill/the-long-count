@@ -93,7 +93,12 @@ export function Setup(props: SetupProps) {
         </div>
         <header>
           <h1 id="setup-title">Free Play</h1>
-          <button type="button" className="key setup-icon" aria-label="Settings" onClick={onSettings}>
+          <button
+            type="button"
+            className="key setup-icon"
+            aria-label="Settings"
+            onClick={onSettings}
+          >
             <SettingsIcon />
           </button>
         </header>
@@ -246,7 +251,7 @@ function TableChoices({ choice, onChange }: SetupProps) {
         about={`You start with ${amountText(CHIPS_TO_BEGIN * smallestBet)}, and can bet more`}
         choices={SMALLEST_BETS}
         names={BET_NAMES}
-        value={smallestBet as (typeof SMALLEST_BETS)[number]}
+        value={smallestBet}
         onChange={(next) => onChange({ ...choice, smallestBet: next })}
       />
       <PaceChoice about="Tap: every card waits for you" />
@@ -255,9 +260,10 @@ function TableChoices({ choice, onChange }: SetupProps) {
   );
 }
 
-const BET_NAMES = Object.fromEntries(
-  SMALLEST_BETS.map((bet) => [bet, amountText(bet)]),
-) as Record<(typeof SMALLEST_BETS)[number], string>;
+const BET_NAMES = Object.fromEntries(SMALLEST_BETS.map((bet) => [bet, amountText(bet)])) as Record<
+  (typeof SMALLEST_BETS)[number],
+  string
+>;
 
 function RulesChoices({ choice, onChange }: SetupProps) {
   const { rulesFrom, own } = choice;

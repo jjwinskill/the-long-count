@@ -225,6 +225,12 @@
   outline-offset: 2px;
 }
 
+.lessons-of ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
 .broke-chance {
   color: #fff;
 }

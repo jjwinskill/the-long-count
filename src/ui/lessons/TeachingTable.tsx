@@ -109,7 +109,14 @@ export function TeachingTable({
           onTap={() => open?.teaching.hurry()}
         >
           {open && view && (
-            <Around {...open} level={level} view={view} paused={upright} onSkip={onSkip} skip={skip} />
+            <Around
+              {...open}
+              level={level}
+              view={view}
+              paused={upright}
+              onSkip={onSkip}
+              skip={skip}
+            />
           )}
         </Table>
       </div>

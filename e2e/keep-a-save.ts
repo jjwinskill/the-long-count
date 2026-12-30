@@ -1,19 +1,26 @@
 /**
- * node e2e/keep-a-save.ts
+ * node e2e/keep-a-save.ts              the Story
+ * node e2e/keep-a-save.ts free-play    Free Play
  *
- * Plays the real page for a while and keeps what it saved, in src/ui/levels/testing/saves/, so that
- * later versions can prove that they still load it. Run it once for each version of what's saved,
- * when that version is finished. It never touches the saves of earlier versions.
+ * Plays the real page for a while and keeps what it saved, in a folder called `testing/saves`, so
+ * that later versions can prove that they still load it. The Story's is in src/ui/levels/ and Free
+ * Play's in src/ui/free-play/. Run it once for each version of what's saved, when that version is
+ * finished. It never touches the saves of earlier versions.
  */
 import { chromium, type Page } from '@playwright/test';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { build, preview } from 'vite';
+import { FREE_PLAY_UPGRADES } from '../src/progress/free-play.ts';
 import { UPGRADES } from '../src/progress/save.ts';
 import { hurry } from './at-a-table.ts';
 
 const SITE = 'reports/saves-site';
-const FOLDER = 'src/ui/levels/testing/saves';
-const version = UPGRADES.length + 1;
+const isFree = process.argv.includes('free-play');
+const FOLDER = `src/ui/${isFree ? 'free-play' : 'levels'}/testing/saves`;
+const PLACE = `the-long-count.${isFree ? 'free-play' : 'trial'}`;
+const version = (isFree ? FREE_PLAY_UPGRADES : UPGRADES).length + 1;
+/** Level 8, or a table where as much can happen. */
+const START = isFree ? 'free-play' : 'story=8';
 
 process.env.BASE_PATH = '/the-long-count/';
 await build({ logLevel: 'warn', build: { outDir: SITE, emptyOutDir: true } });
@@ -21,7 +28,7 @@ const server = await preview({ build: { outDir: SITE }, preview: { port: 0 } });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await page.addInitScript(hurry, 4);
-await page.goto(`${server.resolvedUrls!.local[0]!}?story=8&seed=1964&pace=full&motion=reduced`);
+await page.goto(`${server.resolvedUrls!.local[0]!}?${START}&seed=1964&pace=full&motion=reduced`);
 
 const button = (name: string | RegExp) =>
   page.getByRole('button', { name, exact: typeof name === 'string' });
@@ -40,13 +47,23 @@ const keep = async (name: string) => {
       `${file} is there already. If nobody has played this version yet, add --again.`,
     );
   }
-  const text = await page.evaluate(() => localStorage.getItem('the-long-count.trial'));
+  const text = await page.evaluate((place) => localStorage.getItem(place), PLACE);
+  mkdirSync(FOLDER, { recursive: true });
   writeFileSync(file, text!);
   console.log(`${file}, ${text!.length} letters`);
 };
 
 // A press right after a page has turned up doesn't count.
 await page.waitForTimeout(500);
+if (isFree) {
+  // Rules of their own, with 6 to 5, and somebody who's asked for the count after every hand.
+  const pick = (name: string, choice: string) =>
+    page.getByRole('radiogroup', { name }).getByLabel(choice, { exact: true }).check();
+  await pick('House rules', 'My own');
+  await pick('Blackjack pays', '6 to 5');
+  await pick('Decks', '2');
+  await pick('Ask me for the count', 'Every hand');
+}
 await button('Sit down').click();
 let hands = 0;
 let inTheAir = false;

@@ -14,7 +14,7 @@
   position: absolute;
   inset: auto 0 0;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template: 1fr auto / minmax(0, 1fr) auto;
   align-items: end;
   box-sizing: border-box;
   background: linear-gradient(transparent, rgb(8 4 5 / 0.8) 46%);
@@ -93,7 +93,7 @@
 
 /* The ones that aren't a way to play share a line, above the others. */
 .title-choices .title-other {
-  flex: 1 1 40%;
+  flex: 1 1 0;
   order: 1;
 }
 
@@ -142,8 +142,9 @@
     padding: 120px clamp(36px, 5vw, 90px) clamp(36px, 6vh, 64px);
   }
 
+  /* Never so big that it reaches the buttons beside it. */
   .title-words h1 {
-    font-size: clamp(52px, 8.6vw, 176px);
+    font-size: clamp(52px, min(8.6vw, (100vw - 450px) / 8.6), 176px);
   }
 
   .title-words p {
@@ -154,7 +155,7 @@
   .title-choices {
     flex-wrap: wrap-reverse;
     gap: 14px;
-    width: 264px;
+    width: 256px;
   }
 
   .title .title-settings {
@@ -185,8 +186,14 @@
 
   .title-choices button {
     min-height: 58px;
-    padding: 0 30px;
+    padding: 0 20px;
     font-size: 24px;
+  }
+
+  .title-choices .title-other {
+    min-height: 48px;
+    padding: 0 6px;
+    font-size: 20px;
   }
 
   .naming-card {
@@ -236,7 +243,7 @@
   }
 
   .title-words h1 {
-    font-size: clamp(42px, 7.6vw, 72px);
+    font-size: clamp(30px, min(7.6vw, (100vw - 236px) / 8.6), 72px);
   }
 
   .title-words p {
@@ -248,13 +255,18 @@
   .title-choices {
     flex-wrap: wrap-reverse;
     gap: 8px;
-    width: 204px;
+    width: clamp(164px, 26vw, 204px);
   }
 
   .title-choices button {
     min-height: 48px;
-    padding: 0 20px;
+    padding: 0 10px;
     font-size: 19px;
+  }
+
+  .title-choices .title-other {
+    padding: 0 4px;
+    font-size: 17px;
   }
 
   .naming-card {

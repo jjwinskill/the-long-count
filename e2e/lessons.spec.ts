@@ -31,6 +31,8 @@ import { screenshot } from './screenshot.ts';
 // What happens matters here, and not how sharp it looks.
 test.use({ deviceScaleFactor: 1 });
 
+const GAME = 'the-long-count.game';
+
 const PHONES = [
   { width: 844, height: 390 },
   { width: 667, height: 375 },
@@ -819,3 +821,51 @@ for (const { level, passes, ...how } of ENDINGS) {
     else await expect(title(page)).toHaveText(LESSONS.get('two-at-a-time')!.title);
   });
 }
+
+test('every lesson of the levels so far can be taken again from the title, and the Story stays as it is', async ({
+  page,
+}, info) => {
+  // Somebody who tested out of level 1, and is in the middle of a hand at level 4.
+  const player = new Player({}, 4, 12);
+  player.playToTable('play');
+  const saved = player.memory.getItem(GAME)!;
+  await page.goto('?scene');
+  await page.evaluate(([key, text]) => localStorage.setItem(key!, text!), [GAME, saved]);
+  await open(page, '');
+  await press(page, button(page, 'Lessons'));
+  const lessons = page.locator('.lessons-of button');
+  const reached = [
+    ...['hit-or-stand', 'doubling', 'aces', 'splitting', 'insurance'],
+    ...['low-cards', 'card-values', 'two-at-a-time', 'a-whole-hand', 'to-the-shuffle'],
+  ];
+  const titles = reached.map((lesson) => LESSONS.get(lesson)!.title);
+  await expect(lessons).toHaveText(titles);
+  await expect(page.locator('.lessons-of h2').last()).toHaveText(/^Level 4: /);
+  await screenshot(page, info, 'lessons');
+
+  // Each of them opens, and can be left again at any moment.
+  for (const name of titles) {
+    await press(page, page.getByRole('button', { name, exact: true }));
+    await expect(title(page)).toHaveText(name);
+    await expect(button(page, 'Back to the lessons')).toBeVisible();
+    await press(page, button(page, 'Back to the lessons'));
+    await expect(lessons).toHaveCount(titles.length);
+    if (!isPhone(page)) await expect(button(page, name)).toBeFocused();
+  }
+  // One of them to its end, which leads back here.
+  const last = LESSONS.get(reached.at(-1)!)!;
+  await press(page, button(page, last.title));
+  for (let at = 0; at < last.steps.length; at++) await through(page, last, at);
+  await expect(lessons).toHaveCount(titles.length);
+  await page.waitForTimeout(150);
+  await press(page, button(page, 'Back to the title'));
+  expect(await page.evaluate((key) => localStorage.getItem(key), GAME)).toBe(saved);
+  await press(page, button(page, 'Carry on, Sam'));
+  await expect(button(page, 'Stand')).toHaveAttribute('aria-disabled', 'false');
+
+  // For somebody who has never played, there's nothing to take again.
+  await page.evaluate((key) => localStorage.removeItem(key), GAME);
+  await page.goto('');
+  await expect(button(page, 'Pull up a chair')).toBeVisible();
+  await expect(button(page, 'Lessons')).toHaveCount(0);
+});
