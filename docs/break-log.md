@@ -573,7 +573,7 @@ Five times faster than for a player, except where a test moves the clock itself.
 
 ### `e2e/play.spec.ts` everything in the settings can be reached, and it says so when there is more below
 
-- **Broke:** five breaks, one at a time. In `src/ui/game/Settings.tsx`, left out "More below: sound". Then had it go nowhere. Then in `Game.css`, let the line with "Done" scroll away. Then let what has the focus end up under that line or under the one at the bottom. Then made scrolling by hand impossible.
+- **Broke:** five breaks, one at a time. In `src/ui/SettingsDialog.tsx`, left out "More below: sound". Then had it go nowhere. Then in `Game.css`, let the line with "Done" scroll away. Then let what has the focus end up under that line or under the one at the bottom. Then made scrolling by hand impossible.
 - **Saw:** failed on the phone each time, because on a desktop it all fits. First nothing that says there's more. Then it was still there after a tap. Then "Done" couldn't be reached. Then "Mute everything" was covered. Then the end couldn't be reached.
 
 ### `e2e/play.spec.ts` what each card counts is really drawn on it
@@ -2492,8 +2492,8 @@ This one is new. The first test only compared a count below −9 with one just a
 
 ### `e2e/levels.spec.ts` a table in the middle of a game belongs to that game, and so does what’s behind its settings
 
-- **Broke:** six breaks, one at a time, in `src/ui/levels/LevelTable.tsx`. Named the level where the game began. Forgot the help that had come back. Showed the pit boss as watching when switched off. Offered to switch them off at level 3. Left out what was owed before. Then put Dub into every pit.
-- **Saw:** "Level 1" at level 7. Then no bet advice in the list. Then "Off" wasn't chosen. Then it was there at level 3. Then "You’ll owe him $1,000", where $1,700 was expected. Then Dub hung up instead of Mr. Pruitt.
+- **Broke:** six breaks, one at a time, in `src/ui/levels/LevelTable.tsx`. Named the level where the game began. Forgot the help that had come back. Let the speed of a level be changed. Left out what was owed before. Put Dub into every pit. Then in `LevelsPage.tsx`, showed the pit boss as watching when an older game had switched them off.
+- **Saw:** "Level 1" at level 7. Then no bet advice in the list. Then no "Dealing speed: Slow". Then "You’ll owe him $1,000", where $1,700 was expected. Then Dub hung up instead of Mr. Pruitt. Then "Off" wasn't chosen.
 
 ### `e2e/levels.spec.ts` no two new games are dealt the same cards, unless somebody asks for that
 
@@ -2597,8 +2597,8 @@ This one is new. The first test only compared a count below −9 with one just a
 
 ### `e2e/levels.spec.ts` the settings at a level switch off the pit boss for good, and start it over
 
-- **Broke:** three breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, made the switch do nothing, and then "Start this level over" too. Then in `playthrough.ts`, didn't look at the setting.
-- **Saw:** first, the switch didn't move. Then "try 2" was missing. Then the pit boss was back.
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, made "Start this level over" do nothing. Then in `src/ui/settings.ts`, kept no setting after the page was closed.
+- **Saw:** "try 2" was missing. Then the pit boss was back.
 
 ### `e2e/levels.spec.ts` leaving a level for the title loses nothing
 
@@ -3409,7 +3409,7 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 
 ### `src/ui/free-play/every-table.test.ts` every mix of decks, seats, rules and heat can be played, with every cent, count and answer right
 
-- **Broke:** nine breaks, one at a time. In `src/engine/money.ts`, paid 7 to 5. In `src/counting/hi-lo.ts`, counted a 7 as +1. In `src/counting/count-plays.ts`, had one deck stand on 12 against a 2 from +4, and then marked insurance wrong at +2 there. In `src/counting/bets.ts`, had the bets at 6 to 5 begin at +4, and then bet by the true count with one deck. In `src/ui/free-play/visit.ts`, wrote down nothing won in the middle of every hand. In `src/ui/game/sitting.ts`, only told of help that was asked for, and not of what's always there. In `src/progress/free-play.ts`, left insurance out of the plays.
+- **Broke:** eleven breaks, one at a time. In `src/engine/money.ts`, paid 7 to 5. In `src/counting/hi-lo.ts`, counted a 7 as +1. In `src/counting/count-plays.ts`, had one deck stand on 12 against a 2 from +4, then marked insurance wrong at +2 there, and then hitting a 16 against a 10 at 0. In `src/counting/bets.ts`, had the bets at 6 to 5 begin at +4, and then bet by the true count with one deck. In `src/ui/free-play/visit.ts`, wrote down nothing won in the middle of every hand. In `src/ui/game/sitting.ts`, only told of help that was asked for, and not of what's always there. Then forgot what was asked for while the last cards were coming. In `src/progress/free-play.ts`, left insurance out of the plays.
 - **Saw:** each time a list of what didn't fit, with the table and the hand, where an empty one was expected. First "a hand: 700, and it should be 600". Then another running count than the referee's. After that, always the results that are kept, beside what the referee had added up.
 
 ### `src/ui/free-play/saves.test.ts` a table that was saved by any version so far > is kept here for every version
@@ -3452,6 +3452,11 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 - **Broke:** in `src/ui/free-play/visit.ts`, let somebody out of a hand by picking another table.
 - **Saw:** nothing lost, where $500 was expected.
 
+### `src/ui/free-play/visit.test.ts` picking another table > while the last cards are coming counts that hand the way it ends
+
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/visit.ts`. Said that the bet is lost when only the last cards are missing. Then wrote the result down before they were there.
+- **Saw:** "true", where "false" was expected. Then $100 won, with the dealer's cards still to come.
+
 ### `src/ui/free-play/visit.test.ts` picking another table > says that nobody’s in a hand when they sit this one out
 
 - **Broke:** in `src/ui/free-play/visit.ts`, took a hand that's sat out for one with a bet.
@@ -3477,10 +3482,25 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 - **Broke:** in `src/ui/free-play/visit.ts`, opened a table with the new setting and the old words.
 - **Saw:** Virgil said "Two, four, six, eight. What comes after eight?", which is the stranger's.
 
+### `src/ui/free-play/visit.test.ts` help that’s on the table > counts for the next bet when it was asked for while the last cards were coming
+
+- **Broke:** in `src/ui/game/sitting.ts`, forgot what was asked for then. The game itself did that until then.
+- **Saw:** no bet with help, where 1 was expected.
+
+### `src/ui/free-play/visit.test.ts` help that’s on the table > is no help with a count check that it wasn’t there for
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Took an aid for help that was switched on during the question. Then did the same as soon as a second one is.
+- **Saw:** both times an answer with help, where one without was expected.
+
 ### `src/ui/free-play/visit.test.ts` Virgil > deals where it’s Hot Springs, and nowhere else
 
 - **Broke:** two breaks, one at a time, in `src/ui/free-play/visit.ts`. Had him deal everywhere. Then had him talk to somebody who wants him quiet.
 - **Saw:** Virgil at four tables, where two were expected. Then he was there, where nobody was expected.
+
+### `src/ui/free-play/visit.test.ts` clearing the results in the middle of a hand keeps that hand with its money
+
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/visit.ts`. Left the hand out and its money in. Then said "1 hand" between two hands too.
+- **Saw:** 0 hands, where 1 was expected. Then 1, where 0 was.
 
 ### `src/ui/free-play/visit.test.ts` the next table is the same again, with the chips, the count checks and what the pit has heard
 
@@ -3514,8 +3534,8 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 
 ### `src/ui/free-play/words.test.ts` a table in words > says beforehand that one deck gets right bets noticed
 
-- **Broke:** in `src/ui/free-play/words.ts`, said the same about one deck as about the others.
-- **Saw:** nothing about one deck in it.
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/words.ts`. Said the same about one deck as about the others. Then said it at 6 to 5 too, where right bets hardly ever jump.
+- **Saw:** nothing about one deck in it. Then "With one deck, right bets jump often", where the usual words were expected.
 
 ### `src/ui/free-play/words.test.ts` a table in words > that’s still there says so, and whether there’s a hand going on
 
@@ -3587,14 +3607,132 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 - **Broke:** two breaks, one at a time, in `src/counting/count-plays.ts`. Had one deck stand on 12 against a 2 from +3. Then had it wait for +3 with insurance.
 - **Saw:** "Standing on 12 against 2: too soon". Then "Taking insurance: too late". The first version of this test only looked at the number itself, and missed the first break.
 
-### `tools/simulator/free-play.test.ts` the numbers for the count-based plays > that are taught are clearly wrong for three plays with one deck, and for no others
+### `tools/simulator/free-play.test.ts` the numbers for the count-based plays > that are taught are clearly wrong for three plays with one deck, one with two, and no others
 
 - **Broke:** in `src/counting/count-plays.ts`, taught standing on 16 against a 10 from −2.
-- **Saw:** 16 against a 10 in the list for every number of decks, where only two plays with one deck were expected.
+- **Saw:** 16 against a 10 in the list for every number of decks, where only two plays with one deck and one with two were expected.
 
 ### `tools/simulator/free-play.test.ts` what 6 to 5 costs is what was measured, and that’s what’s published
 
 - **Broke:** in `src/progress/six-to-five.ts`, wrote the published number for one deck instead of our own.
 - **Saw:** 1.37, where 1.384 was expected.
 
-@@E2E@@
+### `e2e/free-play.spec.ts` a new visitor can bet at a table after two taps, or with nothing but the Enter key
+
+- **Broke:** three breaks, one at a time. In `src/ui/free-play/Setup.tsx`, didn't give "Sit down" the focus. Then asked everybody whether they're sure. Then in `src/ui/levels/LevelsPage.tsx`, left Free Play out of the title.
+- **Saw:** first, on the desktop only, a button that Enter would have nothing to do with. Then no table after the second tap. Then nothing to tap.
+
+### `e2e/free-play.spec.ts` everything can be chosen in this window’s own way, and the table is as it was chosen
+
+- **Broke:** three breaks, one at a time. In `src/ui/free-play/FreeTable.tsx`, dealt at medium speed whatever was chosen. In `Setup.tsx`, made one of the choices do nothing. In `FreePlayPage.tsx`, forgot what was chosen the last time.
+- **Saw:** "medium", where "full" was expected. Then a choice that wasn't chosen. Then the same for the decks, after coming back.
+
+### `e2e/free-play.spec.ts` 6 to 5 says what it costs, in dollars and at the bet that’s been chosen
+
+- **Broke:** two breaks, one at a time. In `src/ui/free-play/Setup.tsx`, left the warning out. Then in `free-play.css`, put it where nobody sees it.
+- **Saw:** nothing, where "A blackjack on $25 pays $30 instead of $37.50." was expected. Then "viewport ratio 0". The first version of the second break changed nothing, because another rule undid it.
+
+### `e2e/free-play.spec.ts` one deck says beforehand that right bets get noticed there
+
+- **Broke:** in `src/ui/free-play/Setup.tsx`, said nothing about the pit boss.
+- **Saw:** nothing, where "More than doubling your bet, again and again, gets you thrown out." was expected.
+
+### `e2e/free-play.spec.ts` a table that’s closed in the middle of a hand is there again, with the same cards to come
+
+- **Broke:** in `src/ui/free-play/visit.ts`, dealt a new table to somebody who comes back.
+- **Saw:** nothing to stand on, where the same hand was expected.
+
+### `e2e/free-play.spec.ts` picking another table in the middle of a hand asks first, and then the bet stays there
+
+- **Broke:** two breaks, one at a time. In `src/ui/free-play/FreePlayPage.tsx`, let go of the hand without a word. Then in `visit.ts`, gave the bet back.
+- **Saw:** no question. Then nothing lost, where $25 was expected. Before that the test itself was wrong now and then: a second chip went down when the first press on "Deal" came too early.
+
+### `e2e/free-play.spec.ts` the numbers say how it’s gone, what they’re based on and what had help, and can be cleared
+
+- **Broke:** three breaks, one at a time. In `src/ui/free-play/NumbersTable.tsx`, left out the answers that had help. Then showed other numbers in one of the columns. Then in `FreePlayPage.tsx`, cleared nothing.
+- **Saw:** "With help: 100% of 1" was missing. Then "None yet", where "100% of 2" was expected. Then "0% of 3", where "None yet" was.
+
+### `e2e/free-play.spec.ts` somebody who loses everything takes more chips, and nobody lends them any
+
+- **Broke:** two breaks, one at a time. In `src/ui/free-play/FreeTable.tsx`, said that there's less to take than there is. Then in `src/ui/game/sitting.ts`, took new chips for winnings.
+- **Saw:** "Take $1,250", where "Take $2,500" was expected. Then nothing lost, where it was $2,500.
+
+### `e2e/free-play.spec.ts` the Story is the same to the letter after an evening of Free Play, in two tabs too
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/playthrough.ts`, saved the Story when a setting was changed in Free Play. Then in `LevelsPage.tsx`, kept Free Play in the place of the Story.
+- **Saw:** another text than before. Then the Story couldn't be carried on.
+
+### `e2e/free-play.spec.ts` a table that’s open in two tabs is played in one, and can be taken back
+
+- **Broke:** three breaks, one at a time, in `src/ui/free-play/FreePlayPage.tsx`. Didn't look whether another tab has the table. Then didn't let anybody take it back. Then did nothing when there was nothing to take back any more.
+- **Saw:** "Free Play", where "You’re playing somewhere else" was expected. Then no table. Then no word about the damaged one.
+
+### `e2e/free-play.spec.ts` a hand that ends in another tab is nothing to be asked about any more
+
+- **Broke:** in `src/ui/free-play/Setup.tsx`, went on asking about a hand that's over.
+- **Saw:** no words at all beside "Leave it", where "Your table is still there." was expected.
+
+### `e2e/free-play.spec.ts` a browser that keeps nothing still plays, and says so before anything is lost
+
+- **Broke:** three breaks, one at a time. In `src/ui/free-play/FreeTable.tsx`, didn't say at the table that it isn't kept. In `src/ui/levels/LevelsPage.tsx`, didn't say it on the title. In `FreePlayPage.tsx`, forgot the table as soon as somebody left for the title.
+- **Saw:** no warning, at the table and on the title. With the third there was none on the title either, because there was nothing left to warn about.
+
+### `e2e/free-play.spec.ts` a damaged table is started fresh and says so, and one from a newer page isn’t written over unasked
+
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/FreePlayPage.tsx`. Said nothing about a damaged table. Then wrote over a newer one without asking.
+- **Saw:** "Las Vegas rules, four decks…", where "Your last table was damaged" was expected. Then no question.
+
+### `e2e/free-play.spec.ts` being thrown out leads to another table, or to a different one
+
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/FreeTable.tsx`. Gave the same table again to somebody who wanted another one. Then didn't go on to the next table.
+- **Saw:** no choice of decks. Then no table.
+
+### `e2e/free-play.spec.ts` the rules are one tap away while playing, in sight at once in every window
+
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/FreeTable.tsx`. Left out what a blackjack pays. Then put the results above the rules.
+- **Saw:** 5 rules, where 6 were expected. Then, on the phone only, rules below the edge of the window.
+
+### `e2e/free-play.spec.ts` every choice fits in every window, is big enough for a thumb, and says when there’s more below
+
+- **Broke:** two breaks, one at a time. In `free-play.css`, gave the choices too little room. Then in `Setup.tsx`, didn't say that there's more below.
+- **Saw:** "Casino" couldn't be reached at 667 by 375. Then nothing that says there's more, on the phone only, because on a desktop it all fits.
+
+### `e2e/free-play.spec.ts` Free Play is fetched when it’s asked for, and says so when it can’t be
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Fetched Free Play along with the title. Then showed nothing at all when it can't be fetched.
+- **Saw:** its file among the ones that were fetched. Then nothing, where "This didn’t load" was expected.
+
+### `e2e/lessons.spec.ts` every lesson of the levels so far can be taken again from the title, and the Story stays as it is
+
+- **Broke:** three breaks, one at a time. In `src/ui/levels/LessonsPage.tsx`, left out the level the player is at. Then in `LevelsPage.tsx`, changed the saved game when the list is opened. Then lost the keyboard's place in the list.
+- **Saw:** "To the shuffle" was missing. Then another text than before. Then, on the desktop only, a lesson that didn't have the focus.
+
+### `e2e/settings.spec.ts` a setting is the same everywhere: at the title, in Free Play, at every table and in another tab
+
+- **Broke:** four breaks, one at a time. In `src/ui/settings.ts`, didn't listen to another tab. In `src/progress/settings.ts`, kept nothing. In `src/ui/levels/LevelsPage.tsx`, only went by the address for reduce motion. In `LevelTable.tsx`, dealt a level at the speed of Free Play.
+- **Saw:** the pit boss wasn't back in the other tab. Then they were gone after opening the page again. Then "full", where "reduced" was expected. Then "slow", where "medium" was.
+
+### `e2e/settings.spec.ts` reduce motion in the settings counts for more than the computer, and then no card flies
+
+- **Broke:** in `src/ui/Table.tsx`, never told the table.
+- **Saw:** nothing that fades, where at least a little was expected.
+
+### `e2e/settings.spec.ts` Virgil can be told to be quiet, and the hand he was dealing is the same hand
+
+- **Broke:** two breaks, one at a time. In `src/ui/game/sitting.ts`, had him go on talking. Then in `src/ui/levels/playthrough.ts`, had him talk again at the next table.
+- **Saw:** both times a line from him, where none was expected.
+
+### `e2e/settings.spec.ts` somebody who had switched the pit boss off in an older game doesn’t have to do it again
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Didn't look at the older game. Then went by it every time.
+- **Saw:** the pit boss was there. Then they weren't, after being switched on again.
+
+### `e2e/settings.spec.ts` settings that can’t be kept go for as long as the page is open, and it says so
+
+- **Broke:** two breaks, one at a time. In `src/ui/PlayerSettings.tsx`, didn't say that they won't last. Then in `src/progress/settings.ts`, forgot them when they couldn't be kept.
+- **Saw:** no "This browser doesn’t keep your settings." Then a choice that went back by itself.
+
+### `e2e/settings.spec.ts` everything in the settings can be reached wherever they’re opened, and what’s below is named
+
+- **Broke:** four breaks, one at a time. In `Game.css`, left everything under the edges of the window when the keyboard gets to it, and then only the buttons. In `src/ui/SettingsDialog.tsx`, only named the sound. Then jumped past a part that's higher than the window.
+- **Saw:** "Clear these results" was covered. The last three only show on the phone, where the most is below: first the same button, then "More below: sound", and then the first press went 510 pixels down, where 334 can be seen. The game itself did that until then, and the first version of this test didn't notice.
