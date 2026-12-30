@@ -29,7 +29,8 @@ async function use(page: Page, name: string | RegExp, key: string): Promise<void
   if (isPhone(page)) await target.tap();
   else {
     // The letter on the button is the one that works.
-    if (key.length === 1) await expect(target.locator('kbd')).toHaveText(key.toUpperCase());
+    if (key.length === 1)
+      await expect(target.locator('kbd')).toHaveAttribute('data-sign', key.toUpperCase());
     await page.keyboard.press(key);
   }
 }

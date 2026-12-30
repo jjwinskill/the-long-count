@@ -157,6 +157,10 @@
   background: linear-gradient(#d3a850, #e8c97e);
 }
 
+kbd[data-sign]::before {
+  content: attr(data-sign);
+}
+
 .key kbd {
   position: absolute;
   top: 0.3em;

@@ -371,7 +371,10 @@ test('every button says what it does, or why it can’t be pressed, and nothing 
     await expect(page.locator('.lesson-note')).toHaveCount(0);
   } else {
     expect([hit.x < stand.x, stand.x < double.x, double.x < split.x]).toEqual([true, true, true]);
-    await expect(button(page, 'Skip this lesson').locator('kbd')).toHaveText('Esc');
+    await expect(button(page, 'Skip this lesson').locator('kbd')).toHaveAttribute(
+      'data-sign',
+      'Esc',
+    );
     await button(page, 'Double').hover();
     await expect(page.locator('.bar .note')).toHaveText(
       'Double your bet for exactly one more card.',

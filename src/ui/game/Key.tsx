@@ -39,9 +39,12 @@ const SIGNS: Readonly<Record<string, string>> = {
   '-': '−',
 };
 
-/** The sign of a key, for those who see it. Its button says the name. */
+/**
+ * The sign of a key, for those who see it. The style draws it, so that it's no part of what's written
+ * on the button: somebody who works the page by voice says what's written there.
+ */
 export function KeySign({ of }: { of: string }) {
-  return <kbd aria-hidden="true">{SIGNS[of] ?? of}</kbd>;
+  return <kbd aria-hidden="true" data-sign={SIGNS[of] ?? of} />;
 }
 
 type Tell = KeyProps['tell'];

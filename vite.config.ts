@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { firstScreen } from './tools/site/first-screen.ts';
 import { soundCredits } from './tools/sound-credits/plugin.ts';
 
 // Where the site is served from. GitHub Pages uses the default. Another host sets
@@ -13,7 +14,7 @@ export default defineConfig({
   base,
   // Missing files answer "not found", as they do on GitHub Pages, instead of the game's page.
   appType: 'mpa',
-  plugins: [react(), soundCredits()],
+  plugins: [react(), soundCredits(), firstScreen()],
   // What's built from other people's code goes out with their licenses, as those ask.
   build: { license: { fileName: 'licenses.md' } },
 });

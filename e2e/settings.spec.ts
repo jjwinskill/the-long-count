@@ -1,14 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import {
-  button,
-  cards,
-  hurry,
-  isPhone,
-  isWebKit,
-  press,
-  watchForProblems,
-} from './at-a-table.ts';
+import { button, cards, hurry, isPhone, isWebKit, press, watchForProblems } from './at-a-table.ts';
 import { difference } from './pictures.ts';
 import { screenshot } from './screenshot.ts';
 

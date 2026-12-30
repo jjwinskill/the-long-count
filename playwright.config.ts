@@ -7,7 +7,10 @@ process.env.E2E_PORT ??= String(await freePort());
 const port = process.env.E2E_PORT;
 // Two runs at once need a folder each, or one empties what the other is serving.
 const site = process.env.E2E_SITE ?? 'reports/e2e-site';
-const address = `http://localhost:${port}/the-long-count/`;
+// Where the released game is served from. The test version on GitHub Pages is one folder higher, so
+// anything that only works in one place fails here.
+const base = '/skill/the-long-count/';
+const address = `http://localhost:${port}${base}`;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -28,10 +31,10 @@ export default defineConfig({
     ...windows('-webkit', 'webkit'),
   ],
   webServer: {
-    // The real build, served from the same path as on GitHub Pages. It has a folder of its own, so
+    // The real build, served from the same path as the release. It has a folder of its own, so
     // it can skip Vite's lock and run beside `npm run check`, which is building too.
     command: `npx vite build --outDir ${site} --emptyOutDir --bypass-lock --logLevel warn && npx vite preview --outDir ${site} --port ${port} --strictPort --bypass-lock`,
-    env: { BASE_PATH: '/the-long-count/' },
+    env: { BASE_PATH: base },
     url: address,
     reuseExistingServer: false,
   },

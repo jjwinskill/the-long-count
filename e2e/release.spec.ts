@@ -1,0 +1,285 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { FINISHED_LEVEL } from '../src/progress/levels.ts';
+import { Player } from '../src/ui/levels/testing/robot.ts';
+import { button, cards, hurry, isPhone, press, watchForProblems } from './at-a-table.ts';
+import { screenshot } from './screenshot.ts';
+
+// What happens matters here, and not how sharp it looks.
+test.use({ deviceScaleFactor: 1 });
+
+const GAME = 'the-long-count.game';
+const title = (page: Page) => page.getByRole('heading', { level: 1 });
+const words = (page: Page) => page.locator('.screen-words');
+
+/** Presses a button that has just turned up. A press right away doesn't count, on purpose. */
+async function goOn(page: Page, name: string | RegExp): Promise<void> {
+  await expect(button(page, name)).toBeVisible();
+  await page.waitForTimeout(150);
+  await press(page, button(page, name));
+}
+
+/** Somebody who has passed the last level there is, at the moment they look at their report card. */
+function passedTheLast(): Player {
+  const player = new Player({}, FINISHED_LEVEL, 5);
+  player.playTo('report card');
+  return player;
+}
+
+async function openWith(page: Page, player: Player, address: string): Promise<string[]> {
+  const saved = player.memory.getItem(GAME)!;
+  await page.addInitScript(
+    ([key, saved]) => {
+      if (!localStorage.getItem(key!)) localStorage.setItem(key!, saved!);
+    },
+    [GAME, saved],
+  );
+  await page.addInitScript(hurry, 5);
+  const problems = watchForProblems(page);
+  await page.goto(address);
+  return problems;
+}
+
+const saved = (page: Page) => page.evaluate((key) => localStorage.getItem(key)!, GAME);
+const storyIn = (text: string) =>
+  JSON.parse(text.split('\n')[1]!) as { level: number; step: string; cash: number };
+
+test('whoever plays on after the last level that’s finished comes to what’s next, and never to another table', async ({
+  page,
+}, info) => {
+  const problems = await openWith(page, passedTheLast(), '?motion=reduced');
+  await press(page, button(page, 'Carry on, Sam'));
+  await expect(title(page)).toHaveText('You passed');
+  await goOn(page, 'Go on');
+  await press(page, button(page, /^Skip/));
+  // It's paid first, and the button promises nothing that isn't there.
+  await expect(page.locator('.paid')).toBeVisible();
+  await expect(button(page, /^On to level/)).toHaveCount(0);
+  await goOn(page, 'Go on');
+  await expect(title(page)).toHaveText('Next stop: Reno');
+  const { cash } = storyIn(await saved(page));
+  await expect(words(page)).toContainText(`You have $${(cash / 100).toLocaleString('en-US')}`);
+  await expect(words(page)).toContainText('“Carry on” on the title takes you there.');
+  await screenshot(page, info, 'whats-next');
+
+  // Nothing on the page is cut off, in any window, and both ways on are there.
+  const sizes = isPhone(page)
+    ? [
+        { width: 568, height: 320 },
+        { width: 667, height: 375 },
+        { width: 844, height: 390 },
+      ]
+    : [
+        { width: 1024, height: 768 },
+        { width: 1440, height: 900 },
+      ];
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    for (const name of ['To the title', 'Free Play']) {
+      await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+      expect((await button(page, name).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    const wide = await words(page).evaluate((one) => one.scrollWidth - one.clientWidth);
+    expect([size.width, wide]).toEqual([size.width, 0]);
+  }
+
+  // It's the same page the next time, from the title, and the game is still as it was.
+  const kept = storyIn(await saved(page));
+  await goOn(page, 'To the title');
+  await press(page, button(page, 'Carry on, Sam'));
+  await expect(title(page)).toHaveText('Next stop: Reno');
+  await page.reload();
+  await press(page, button(page, 'Start over'));
+  await expect(words(page)).toContainText('You’ve played all there is so far.');
+  await goOn(page, 'Keep my game');
+  expect(storyIn(await saved(page))).toEqual(kept);
+
+  // And Free Play is one press away, with the title behind it.
+  await press(page, button(page, 'Carry on, Sam'));
+  await goOn(page, 'Free Play');
+  await expect(page.getByRole('heading', { name: 'Free Play' })).toBeVisible();
+  await goOn(page, 'To the title');
+  await expect(button(page, 'Carry on, Sam')).toBeVisible();
+  expect(storyIn(await saved(page))).toEqual(kept);
+  expect(problems).toEqual([]);
+});
+
+test('a game that waits for the rest of the story goes on by itself once that’s there', async ({
+  page,
+}) => {
+  const player = passedTheLast();
+  player.through.goOn();
+  player.through.goOn();
+  const problems = await openWith(page, player, '?motion=reduced');
+  await press(page, button(page, 'Carry on, Sam'));
+  await expect(title(page)).toHaveText('Next stop: Reno');
+  const before = storyIn(await saved(page));
+
+  // The same page with one more level finished.
+  await page.goto(`?motion=reduced&straight&finished=${FINISHED_LEVEL + 1}`);
+  await press(page, button(page, 'Carry on, Sam'));
+  await expect(page.locator('.screen-title')).toContainText(`Level ${FINISHED_LEVEL + 1}`);
+  expect(storyIn(await saved(page))).toEqual(before);
+  await goOn(page, 'Sit down');
+  await expect(page.locator('.cash')).toHaveText(
+    `Cash $${(before.cash / 100).toLocaleString('en-US')}`,
+  );
+  await press(page, button(page, /^Add \$25/));
+  await press(page, button(page, 'Deal'));
+  await expect(cards(page)).not.toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('a level that’s tried out by its address goes on past the finished story', async ({
+  page,
+}) => {
+  const problems = await openWith(page, passedTheLast(), `?story=${FINISHED_LEVEL + 1}`);
+  await expect(page.locator('.screen-title')).toContainText(`Level ${FINISHED_LEVEL + 1}`);
+  await goOn(page, 'Sit down');
+  await expect(button(page, 'Deal')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('Safari, which clears what’s saved after a week, says so, and other browsers don’t', async ({
+  page,
+}) => {
+  const player = passedTheLast();
+  player.through.goOn();
+  player.through.goOn();
+  for (const [vendor, says] of [
+    ['Apple Computer, Inc.', 1],
+    ['Google Inc.', 0],
+  ] as const) {
+    await page.addInitScript((vendor) => {
+      Object.defineProperty(navigator, 'vendor', { get: () => vendor, configurable: true });
+    }, vendor);
+    await openWith(page, player, '?motion=reduced');
+    await press(page, button(page, 'Carry on, Sam'));
+    await expect(title(page)).toHaveText('Next stop: Reno');
+    const forgets = page.getByText('This browser clears a page you haven’t opened for a week');
+    await expect(forgets).toHaveCount(says);
+    await page.goto('?about');
+    await expect(page.getByRole('heading', { name: 'Your game' })).toBeVisible();
+    await expect(forgets).toHaveCount(says);
+  }
+});
+
+test('the page about the game is one press from the title and from any table, and has what it has to say', async ({
+  page,
+  context,
+}, info) => {
+  await page.addInitScript(hurry, 5);
+  const problems = watchForProblems(page);
+  await page.goto('');
+  await press(page, page.getByRole('link', { name: 'About' }));
+  await expect(title(page)).toHaveText('About this game');
+  await screenshot(page, info, 'about');
+  const about = page.locator('.about');
+  await expect(about).toContainText('Nothing here can be won, lost or bought.');
+  await expect(about).toContainText('a small edge over a very long run');
+  await expect(about.getByRole('link', { name: '1-800-MY-RESET' })).toHaveAttribute(
+    'href',
+    'tel:+18006973738',
+  );
+  await expect(about).toContainText('Besley');
+  await expect(about).toContainText('Barlow Condensed');
+  // Its end can be reached, and the way back is always there.
+  await about.getByRole('link').last().scrollIntoViewIfNeeded();
+  await expect(about.getByRole('link').last()).toBeInViewport();
+  await press(page, page.getByRole('link', { name: 'To the title' }));
+  await expect(button(page, 'Pull up a chair')).toBeVisible();
+
+  // At a table it opens beside the game, so that nobody loses their hand.
+  await page.goto('?story=3&straight&motion=reduced');
+  await goOn(page, 'Sit down');
+  await press(page, button(page, 'Settings'));
+  const link = page.getByRole('dialog').getByRole('link', { name: 'About this game' });
+  await link.scrollIntoViewIfNeeded();
+  const [other] = await Promise.all([context.waitForEvent('page'), press(page, link)]);
+  await expect(title(other)).toHaveText('About this game');
+  await expect(page.locator('.cash')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('every link on the pages about the game leads somewhere, and the licenses are all there', async ({
+  page,
+  request,
+}) => {
+  const links = new Set<string>();
+  for (const address of ['?about', '?sounds']) {
+    await page.goto(address);
+    await expect(title(page)).toBeVisible();
+    for (const link of await page.getByRole('link').all()) {
+      links.add(await link.evaluate((one) => (one as HTMLAnchorElement).href));
+    }
+  }
+  const own = [...links].filter((link) => link.startsWith(new URL('.', page.url()).href));
+  for (const link of own) expect([link, (await request.get(link)).status()]).toEqual([link, 200]);
+  const file = async (name: string) => (await request.get(name)).text();
+  // Every author and every license, and not only a page that opens.
+  expect(await file('sounds/credits.md')).toBe(readFileSync('docs/audio-credits.md', 'utf8'));
+  expect(await file('sounds/README.txt')).toBe(readFileSync('public/sounds/README.txt', 'utf8'));
+  expect(await file('font-licenses.txt')).toBe(readFileSync('public/font-licenses.txt', 'utf8'));
+  const licenses = await file('licenses.md');
+  for (const name of ['react', 'react-dom', 'pixi.js', 'scheduler', 'earcut']) {
+    expect(licenses).toContain(`## ${name} - `);
+  }
+  for (const name of ['font-licenses.txt', 'licenses.md', 'sounds/credits.md', '?sounds']) {
+    expect(
+      own.some((link) => link.endsWith(name)),
+      name,
+    ).toBe(true);
+  }
+});
+
+test('every page has all that it asks for, and asks for nothing from anywhere else', async ({
+  page,
+}) => {
+  const base = new URL('.', test.info().project.use.baseURL!).href;
+  const wrong: string[] = [];
+  const asked = new Set<string>();
+  page.on('response', (response) => {
+    const address = response.url();
+    if (!address.startsWith('http')) return;
+    asked.add(address.slice(base.length));
+    // 304 is a file that the browser has already.
+    const isThere = response.ok() || response.status() === 304;
+    if (!address.startsWith(base) || !isThere) wrong.push(`${response.status()} ${address}`);
+  });
+  const there: Record<string, string> = {
+    '': '.title',
+    '?about': '.about',
+    '?sounds': '.sounds',
+    '?free-play': '.setup',
+    '?story=3&straight': '.screen',
+    '?scene': 'main',
+    '?scene=last-night': '.scene-line',
+    '?lesson=how-much': 'canvas',
+    '?table': 'canvas',
+    '?hands=As Jh,,8d 8s&still': 'canvas',
+  };
+  for (const [address, what] of Object.entries(there)) {
+    await page.goto(address);
+    await expect(page.locator(what).first()).toBeVisible();
+    // Whatever is fetched a moment later counts too.
+    await page.waitForLoadState('networkidle');
+  }
+  expect(wrong).toEqual([]);
+  const kinds = [...asked].map((address) => /\.(\w+)$/.exec(address)?.[1]);
+  for (const kind of ['js', 'css', 'woff2', 'mp3']) expect(kinds).toContain(kind);
+});
+
+test('the whole build is there, file by file', async ({ request }) => {
+  const wrong: string[] = [];
+  const site = process.env.E2E_SITE ?? 'reports/e2e-site';
+  const files = readdirSync(site, { recursive: true })
+    .map(String)
+    .filter((file) => statSync(`${site}/${file}`).isFile());
+  expect(files.length).toBeGreaterThan(100);
+  for (const file of files) {
+    const answer = await request.get(file.split('/').map(encodeURIComponent).join('/'));
+    const isWhole = (await answer.body()).length === statSync(`${site}/${file}`).size;
+    if (!answer.ok() || !isWhole) wrong.push(`${answer.status()} ${file}`);
+  }
+  expect(wrong).toEqual([]);
+});
