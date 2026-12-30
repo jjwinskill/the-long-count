@@ -3020,13 +3020,13 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `tools/browser-parts/join.test.ts` the pipeline runs every part that it splits the browser tests into, and then joins them
 
-- **Broke:** three breaks, one at a time. In `pull-request.yml`, had the last job wait for something else. Then split the tests into four parts and ran three. Then let the last job be skipped when a part fails.
-- **Saw:** first, failed: the last job wasn’t waiting for the parts. Then the number of parts wasn’t taken from the list of parts any more. Then nothing made the last job run after a part that failed. On a trial branch it was skipped, and that counts as passed.
+- **Broke:** two breaks, one at a time. In `pull-request.yml`, had the last job wait for something else. Then split the tests into four parts and ran three.
+- **Saw:** first, failed: the last job wasn’t waiting for the parts. Then the number of parts wasn’t taken from the list of parts any more.
 
 ### `tools/pipeline.test.ts` a job that waits for others gives its verdict when one of them fails, too
 
 - **Broke:** two breaks, one at a time. In `pull-request.yml`, let the verdict on the proof be skipped when a part falls over, as it was at first. Then did the same to the browser tests.
-- **Saw:** first, failed: “prove” in a list that should be empty. Then “e2e” in the same list. The orchestrator’s check found that nothing noticed the first one.
+- **Saw:** first, failed: “prove” in a list that should be empty. The orchestrator’s check found that nothing noticed it. Then “e2e” in the same list. On a trial branch that job was skipped, and that counts as passed.
 
 ### `tools/pipeline.test.ts` the pipeline runs every part that it splits the proof into, and then asks for the verdict
 

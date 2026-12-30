@@ -76,10 +76,7 @@ test('the pipeline runs every part that it splits the browser tests into, and th
   expect(pipeline).toContain('--shard=${{ matrix.part }}/${{ strategy.job-total }}');
   // One part that fails doesn't stop the others, and the last job waits for all of them.
   expect(pipeline).toMatch(/e2e-part:[^]*?fail-fast: false[^]*?\n {2}e2e:\n[^]*?needs: e2e-part/);
-  // Also when one of them failed. It would be skipped otherwise, and that counts as passed.
-  expect(pipeline).toMatch(
-    /needs: e2e-part\n[^]*?\n {4}if: \$\{\{ !cancelled\(\) \}\}\n {4}runs-on/,
-  );
+  // `tools/pipeline.test.ts` checks that it does so when one of them failed, too.
   expect(pipeline).toMatch(/if: \$\{\{ !cancelled\(\) \}\}\n {8}with:\n {10}name: e2e-part-/);
   expect(pipeline).toContain('npm run e2e:join');
   expect(pipeline).not.toContain('continue-on-error');
