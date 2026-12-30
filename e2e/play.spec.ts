@@ -278,7 +278,7 @@ test('buttons are big enough for a thumb, and stay off the cards', async ({ page
         if (!inOne && window.width > 600) wrong.push(`${where} is over the table`);
       }
     }
-    await page.setViewportSize(windows[0]!);
+    await resizeTo(page, windows[0]!);
   };
   // Everything on request, so that every aid is a button too.
   await sitDown(page, '?table&others=4&pace=full&aids=o,o,o,o,o&shoe=9 8 8 9 9 A 8 7 8 9 7 6');

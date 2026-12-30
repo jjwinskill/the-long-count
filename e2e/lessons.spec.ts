@@ -620,6 +620,8 @@ test('a lesson holds still while the phone is upright, and goes on from there', 
   await page.keyboard.press('-');
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(page.getByText('Turn your phone sideways')).toHaveCount(0);
+  // Until everything is in its new place, a press can begin on a button and end beside it.
+  await expect(page.locator('canvas').first()).toHaveCSS('width', '844px');
   // Nothing has been answered, and the first card is still the one that's asked about.
   await expect(words(page)).toHaveText(LESSONS.get('card-values')!.steps[3]!.say);
   await expect(cards(page).filter({ hasText: /^Dealer/ })).toHaveCount(0);

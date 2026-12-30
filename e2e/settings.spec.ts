@@ -1,6 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { button, cards, hurry, isPhone, isWebKit, press, watchForProblems } from './at-a-table.ts';
+import {
+  button,
+  cards,
+  hurry,
+  isPhone,
+  isWebKit,
+  press,
+  resizeTo,
+  watchForProblems,
+} from './at-a-table.ts';
 import { difference } from './pictures.ts';
 import { screenshot } from './screenshot.ts';
 
@@ -272,9 +281,10 @@ test('everything in the settings can be reached wherever they’re opened, and w
   await goOn(page, 'Sit down');
   await expect(button(page, 'Deal')).toBeVisible();
   for (const window of windows) {
-    await page.setViewportSize(window);
+    await resizeTo(page, window);
     const where = `${window.width} by ${window.height}`;
     await press(page, button(page, 'Settings'));
+    await expect(dialog(page), where).toBeVisible();
     const more = page.getByRole('button', { name: /^More below/ });
     if (window.height < 520) {
       await expect(more, where).toHaveText('More below: your results, help, settings and sound');

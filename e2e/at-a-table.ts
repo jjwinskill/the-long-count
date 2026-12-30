@@ -86,7 +86,8 @@ export async function press(page: Page, target: Locator): Promise<void> {
 
 /**
  * Changes the window, and waits until the table and all that's around it have been drawn for it.
- * That comes a moment later, and until then everything is still where it was in the last window.
+ * That comes a moment later, and until then everything is still where it was in the last window. A
+ * press that comes in between begins on a button and ends beside it, and does nothing.
  */
 export async function resizeTo(page: Page, window: { width: number; height: number }) {
   await page.setViewportSize(window);
