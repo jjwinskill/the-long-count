@@ -262,31 +262,31 @@
 | Misses 1 card in 100 | 5 | 88.1% |  |  | 99.6% | 100.0% | 30.0 ± 13.0% | 30.0 ± 13.0% |
 | Misses 1 card in 100 | 6 | 83.8% | 99.2% |  | 99.6% | 100.0% | 20.0 ± 11.3% | 20.0 ± 11.3% |
 | Misses 1 card in 100 | 7 | 75.1% | 100.0% | 100.0% | 99.3% | 100.0% | 16.0 ± 10.4% | 16.0 ± 10.4% |
-| Misses 1 card in 100 | 8 | 74.8% | 78.2% | 100.0% | 98.9% | 99.9% | 2.0 ± 4.0% | 2.0 ± 4.0% |
+| Misses 1 card in 100 | 8 | 74.6% | 78.0% | 100.0% | 98.9% | 99.9% | 2.0 ± 4.0% | 2.0 ± 4.0% |
 | Misses 1 card in 100 | 9 | 61.6% | 88.6% | 100.0% | 99.0% | 99.9% | 0 in 50 | 0 in 50 |
 | Never raises the bet | 5 | 100.0% |  |  | 72.8% | 100.0% | 2.0 ± 4.0% | 0 in 50 |
 | Never raises the bet | 6 | 100.0% | 100.0% |  | 80.2% | 100.0% | 26.0 ± 12.4% | 0 in 50 |
 | Never raises the bet | 7 | 100.0% | 100.0% | 100.0% | 80.8% | 100.0% | 32.0 ± 13.2% | 0 in 50 |
-| Never raises the bet | 8 | 100.0% | 100.0% | 100.0% | 80.1% | 100.0% | 0 in 50 | 0 in 50 |
+| Never raises the bet | 8 | 100.0% | 100.0% | 100.0% | 80.2% | 100.0% | 0 in 50 | 0 in 50 |
 | Never raises the bet | 9 | 100.0% | 100.0% | 100.0% | 83.3% | 100.0% | 6.0 ± 6.7% | 0 in 50 |
 | Never divides | 6 | 100.0% | 0.0% |  | 98.7% | 100.0% | 64.0 ± 13.6% | 0 in 50 |
 | Never divides | 7 | 100.0% | 0.0% | 100.0% | 98.3% | 100.0% | 80.0 ± 11.3% | 0 in 50 |
-| Never divides | 8 | 100.0% | 0.0% | 100.0% | 96.9% | 99.8% | 2.0 ± 4.0% | 0 in 50 |
+| Never divides | 8 | 100.0% | 0.0% | 100.0% | 97.0% | 99.8% | 2.0 ± 4.0% | 0 in 50 |
 | Never divides | 9 | 100.0% | 0.0% | 100.0% | 86.0% | 98.5% | 2.0 ± 4.0% | 0 in 50 |
 | Takes every shoe for one deck | 7 | 100.0% | 0.0% | 61.6% | 98.3% | 100.0% | 0 in 50 | 0 in 50 |
-| Takes every shoe for one deck | 8 | 100.0% | 0.0% | 54.3% | 96.9% | 99.8% | 0 in 50 | 0 in 50 |
+| Takes every shoe for one deck | 8 | 100.0% | 0.0% | 54.3% | 97.0% | 99.8% | 0 in 50 | 0 in 50 |
 | Takes every shoe for one deck | 9 | 100.0% | 0.0% | 10.1% | 86.0% | 98.5% | 0 in 50 | 0 in 50 |
 | Never looks at the tray, and divides by one and a half | 7 | 100.0% | 100.0% | 61.6% | 98.5% | 100.0% | 28.0 ± 12.7% | 0 in 50 |
-| Never looks at the tray, and divides by one and a half | 8 | 100.0% | 32.3% | 51.7% | 98.3% | 99.7% | 0 in 50 | 0 in 50 |
+| Never looks at the tray, and divides by one and a half | 8 | 100.0% | 32.7% | 51.0% | 98.3% | 99.6% | 0 in 50 | 0 in 50 |
 | Never looks at the tray, and divides by one and a half | 9 | 100.0% | 28.9% | 10.2% | 91.2% | 99.4% | 0 in 50 | 0 in 50 |
 | The same, but guesses when asked how many decks are left | 7 | 100.0% | 100.0% | 50.5% | 98.5% | 100.0% | 6.0 ± 6.7% | 6.0 ± 6.7% |
-| The same, but guesses when asked how many decks are left | 8 | 100.0% | 32.3% | 59.9% | 98.3% | 99.7% | 2.0 ± 4.0% | 2.0 ± 4.0% |
+| The same, but guesses when asked how many decks are left | 8 | 100.0% | 32.7% | 59.4% | 98.3% | 99.6% | 2.0 ± 4.0% | 2.0 ± 4.0% |
 | The same, but guesses when asked how many decks are left | 9 | 100.0% | 28.9% | 18.9% | 91.2% | 99.4% | 0 in 50 | 0 in 50 |
-| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.6% | 42.0 ± 14.0% | 0 in 50 |
+| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.5% | 42.0 ± 14.0% | 0 in 50 |
 | Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 98.1% | 52.0 ± 14.1% | 0 in 50 |
-| The same, but always stands on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.5% | 36.0 ± 13.6% | 0 in 50 |
+| The same, but always stands on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.4% | 36.0 ± 13.6% | 0 in 50 |
 | The same, but always stands on 16 against a 10 | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.9% | 50.0 ± 14.1% | 0 in 50 |
-| The same, but guesses on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.6% | 34.0 ± 13.4% | 12.0 ± 9.2% |
+| The same, but guesses on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.5% | 34.0 ± 13.4% | 12.0 ± 9.2% |
 | The same, but guesses on 16 against a 10 | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 98.0% | 50.0 ± 14.1% | 10.0 ± 8.5% |
 
 **How many hands a level takes, for somebody who gets everything right**
