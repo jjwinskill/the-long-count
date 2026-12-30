@@ -275,7 +275,7 @@ Open from the title on the first visit, with nothing locked. One screen with a g
 - **It remembers** the last table, and that table is there again after closing the page: the same cards to come, the same count, in the middle of a hand too.
 - **6 to 5 comes with a plain warning** of what it costs in dollars at the smallest bet that's picked. It isn't forbidden.
 - **Out of chips** means taking 100 smallest bets more. Nobody lends them.
-- **Leaving in the middle of a hand** for another table leaves the bet there. The player is asked first.
+- **Leaving in the middle of a hand** for another table leaves the bet there. The player is asked first. If only the last cards were missing, the hand counts the way it ends.
 - **It never changes the Story,** and the Story never changes it.
 
 **What's right there** is judged as in the Story from level 8 on, with the bets and plays that fit the table:
@@ -285,7 +285,7 @@ Open from the title on the first visit, with nothing locked. One screen with a g
 | Bets | By the running count, as in Hot Springs: 2, 3 and 4 smallest bets from +1, +2 and +3 | By the true count, as from level 6: 2, 4 and 8 from +2, +3 and +4 |
 | The same at 6 to 5 | From +3, +4 and +5 | From +5, +6 and +7 |
 | Asked for | The running count | The running count, the true count and the decks left |
-| Count-based plays | The same five. Insurance is right from +2 too, 12 against a 3 may wait until +3, and 12 against a 2 until +5 | The same five |
+| Count-based plays | The same five. Insurance is right from +2 too. Standing on 16 against a 10 may wait until +1, 12 against a 3 until +3, and 12 against a 2 until +5 | The same five. With two decks and a dealer who stands on soft 17, 12 against a 2 may wait until +5 |
 | The chart | The one that's taught, and the published one for exactly these rules | The same |
 
 **The results:** hands, money won or lost, and how often the counts, bets and plays were right, for this visit and altogether. They say how many answers that's from. An answer that had help on the table is counted apart, so that it never looks like skill. They can be cleared.
