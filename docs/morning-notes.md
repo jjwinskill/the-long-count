@@ -20,7 +20,7 @@ For the owner, 2026-12-30. The orchestrator writes this. Current state is the st
 
 **New: [Free Play](https://jjwinskill.github.io/the-long-count/?free-play).** Pick any table and play, with nothing locked. Is the table that's there to begin with a good one? It has four decks, two others and Las Vegas rules, with the count always in sight and nobody asking for it. Try 6 to 5 under "My own" rules once, to see what it says. The title also has the settings now, the same ones everywhere, and a list of the lessons once you have a game.
 
-**Next:** session 14, the first release: a full playthrough, Safari's browser engine, an About page, and then the game on joshua.win. It'll be at `joshua.win/skill/the-long-count/`, with no link to it from the site. A link is your call.
+**Being built now:** session 14, the first release: a full playthrough, Safari's browser engine, an About page, and then the game on joshua.win. It'll be at `joshua.win/skill/the-long-count/`, with no link to it from the site. A link is your call.
 
 **Waiting on you:** nothing. If the app refuses to let the orchestrator start the next session by itself, as it did after session 11, this line will say so, and "Carry on with the build." is enough. Switching Remote Control back on is fine for a look, but the next session then waits for a message from you.
 
