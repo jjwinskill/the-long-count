@@ -1564,8 +1564,8 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 ### `e2e/sound.spec.ts` a tip is a chip like any other, and the next table brings its sound along
 
-- **Broke:** two breaks, one at a time. In `src/ui/Table.tsx`, only gave the first table its sounds. Then in `src/ui/table-sounds.ts`, left out the tip.
-- **Saw:** failed in both windows each time. First nothing after the tip, where a card and a chip were expected at the next table. Then nothing for the tip.
+- **Broke:** three breaks, one at a time. In `src/ui/Table.tsx`, only gave the first table its sounds. Then in `src/ui/table-sounds.ts`, left out the tip. Then in `src/ui/game/playing.ts`, dealt a blackjack at the second table.
+- **Saw:** failed in both windows each time. First nothing after the tip, where a card and a chip were expected at the next table. Then nothing for the tip. Then the player never had a turn. The seed dealt that blackjack at first, and the test only passed because it had looked before the chips were paid. In the pipeline it once looked later.
 
 ### `e2e/sound.spec.ts` mute is one tap away, takes effect at once, and is remembered
 

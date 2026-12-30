@@ -183,8 +183,8 @@ test('a tip is a chip like any other, and the next table brings its sound along'
   page,
 }) => {
   // The chosen cards are only for the first table. At the next one a blackjack would end the hand
-  // right away, and that sounds different.
-  await open(page, `${A_HAND}&seed=1`);
+  // right away, and that sounds different. With this seed the player has 13 there, against an 8.
+  await open(page, `${A_HAND}&seed=2`);
   await wakeUp(page);
   const before = (await atTheTable(page)).length;
   const since = async () => (await atTheTable(page)).slice(before);
@@ -200,9 +200,11 @@ test('a tip is a chip like any other, and the next table brings its sound along'
   const arrived = ['chip-lands', 'card-lands', 'chip-lands'];
   await expect.poll(since).toEqual(arrived);
   await press(page, button(page, 'Deal'));
+  // Nothing more comes until the player does something.
+  await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false');
   const card = ['card-slides', 'card-lands'];
   // Once each, so the table that was left behind has gone quiet.
-  await expect.poll(since).toEqual([...arrived, ...card, ...card, ...card, ...card]);
+  expect(await since()).toEqual([...arrived, ...card, ...card, ...card, ...card]);
   // It's the same room, so that has just gone on.
   expect((await heard(page)).filter((file) => file.startsWith('room'))).toEqual(['room-club']);
   expect(await audio(page)).toBe('running');
