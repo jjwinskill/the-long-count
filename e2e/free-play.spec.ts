@@ -157,11 +157,11 @@ test('everything can be chosen in this window’s own way, and the table is as i
     ],
     Help: [
       ['Card values', 'Off'],
-      ['Running count', 'Ask'],
+      ['Running count', 'When I ask'],
       ['True count', 'Always'],
       ['Bet advice', 'Always'],
       ['Play advice', 'Off'],
-      ['Ask me for the count', 'Every hand'],
+      ['Count checks', 'Every hand'],
     ],
   } as const;
   /** With the arrow keys, from wherever the choice is now. */
@@ -204,10 +204,10 @@ test('everything can be chosen in this window’s own way, and the table is as i
     'The dealer hits soft 17.',
     'Double only on 10 or 11, and never after a split.',
     'Split up to four hands. Aces split once, one card each.',
-    'Six decks, shuffled once about three quarters is out.',
+    'Six decks, shuffled when about three quarters is out.',
     'Bet $100 or more. There’s no limit.',
-    'Bet more from a true count of +5.',
   ]);
+  await expect(menu(page)).toContainText('At this table, bet more from a true count of +5.');
   await press(page, button(page, 'Done'));
   await deal(page);
   // There's a question after the very first hand, where there wouldn't have been one.
@@ -239,7 +239,7 @@ test('6 to 5 says what it costs, in dollars and at the bet that’s been chosen'
   };
   await choose(page, 'Blackjack pays', '6 to 5');
   await says(
-    'A blackjack on $25 pays $30 instead of $37.50. Even if you never bet more, that’s about $34 gone in 100 hands.',
+    'A blackjack on $25 pays $30 instead of $37.50. Over 100 hands that’s about $34 less for you, and more if you bet more.',
   );
   await screenshot(page, info, 'free-play-6-to-5');
   await goTo(page, 'Table');
@@ -247,7 +247,7 @@ test('6 to 5 says what it costs, in dollars and at the bet that’s been chosen'
   await choose(page, 'Decks', '1');
   await goTo(page, 'Rules');
   await says(
-    'A blackjack on $100 pays $120 instead of $150. Even if you never bet more, that’s about $138 gone in 100 hands.',
+    'A blackjack on $100 pays $120 instead of $150. Over 100 hands that’s about $138 less for you, and more if you bet more.',
   );
   await choose(page, 'House rules', 'Las Vegas');
   await expect(cost).toHaveCount(0);
@@ -256,10 +256,12 @@ test('6 to 5 says what it costs, in dollars and at the bet that’s been chosen'
 test('one deck says beforehand that right bets get noticed there', async ({ page }) => {
   await open(page, '?free-play');
   const boss = group(page, 'Pit boss').locator('small');
-  await expect(boss).toHaveText('Notices bets that jump. More than double the last one is a jump');
+  await expect(boss).toHaveText(
+    'More than doubling your bet, again and again, gets you thrown out. You keep your chips',
+  );
   await choose(page, 'Decks', '1');
   await expect(boss).toHaveText(
-    'With one deck, right bets jump often, and that gets noticed. A tip or a drink helps',
+    'With one deck, right bets jump often, and that can get you thrown out. A tip or a drink helps',
   );
   await expect(boss).toBeInViewport({ ratio: 1 });
 });
@@ -324,7 +326,7 @@ test('the numbers say how it’s gone, what they’re based on and what had help
   await choose(page, 'Card values', 'Off');
   await choose(page, 'Running count', 'Off');
   await choose(page, 'True count', 'Off');
-  await choose(page, 'Ask me for the count', 'Every hand');
+  await choose(page, 'Count checks', 'Every hand');
   await sitDown(page);
   /** A row of the numbers, with what's in each column. */
   const row = (name: string) =>
@@ -372,13 +374,13 @@ test('the numbers say how it’s gone, what they’re based on and what had help
 
   // The same on a page of their own, and from there they can go.
   await press(page, button(page, 'Pick another table'));
-  await press(page, button(page, 'Your numbers'));
+  await press(page, button(page, 'Your results'));
   expect(await seen()).toEqual(is);
   await screenshot(page, info, 'free-play-numbers');
-  await press(page, button(page, 'Clear these numbers'));
+  await press(page, button(page, 'Clear these results'));
   await press(page, button(page, 'No, keep them'));
   expect(await seen()).toEqual(is);
-  await press(page, button(page, 'Clear these numbers'));
+  await press(page, button(page, 'Clear these results'));
   await press(page, button(page, 'Yes, clear them'));
   const none = { hands: twice('0'), won: twice('Even'), counts: twice('None yet') };
   await expect.poll(seen).toMatchObject(none);
@@ -570,9 +572,9 @@ test('the rules are one tap away while playing, in sight at once in every window
     await resizeTo(page, window);
     await press(page, button(page, 'Settings'));
     const rules = menu(page).locator('.house-rules li');
-    await expect(rules).toHaveCount(7);
+    await expect(rules).toHaveCount(6);
     // The last ones take a scroll on the very smallest phones, as in the Story.
-    const first = window.height < 350 ? 4 : 7;
+    const first = window.height < 350 ? 4 : 6;
     for (const rule of (await rules.all()).slice(0, first)) {
       await expect(rule).toBeInViewport({ ratio: 1 });
       const covered = await rule.evaluate((one) => {

@@ -12,18 +12,22 @@ export const AID_NAMES: Readonly<Record<Aid, string>> = {
 };
 
 export const AIDS_ABOUT: Readonly<Record<Aid, string>> = {
-  'card values': 'What each card counts, written on it',
-  'running count': 'All the cards so far, added up',
-  'true count': 'That, divided by the decks left',
+  'card values': 'What each card adds to the count',
+  'running count': 'Low cards +1, high ones −1. A high count is good for you',
+  'true count': 'The running count divided by the decks left',
   'bet advice': 'How much to bet at this count',
-  'play advice': 'The best play for your hand',
+  'play advice': 'Whether to hit, stand, double or split',
 };
 
-export const SETTING_NAMES = { always: 'Always', 'on request': 'Ask', gone: 'Off' } as const;
+export const SETTING_NAMES = {
+  always: 'Always',
+  'on request': 'When I ask',
+  gone: 'Off',
+} as const;
 
 export const ASK_NAMES: Readonly<Record<Asks, string>> = {
   never: 'Never',
   'every hand': 'Every hand',
-  'every other hand': 'Every other',
-  'now and then': 'Surprise',
+  'every other hand': 'Every other hand',
+  'now and then': 'At random',
 };

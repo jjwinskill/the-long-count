@@ -43,28 +43,27 @@ export function costText(choice: TableChoice): string | null {
   const { smallestBet } = choice;
   const pays = (what: Rules['blackjackPays']) => amountText(blackjackWins(smallestBet, what));
   const cost = Math.round((sixToFiveCosts(decks) * smallestBet) / 100) * 100;
-  return `A blackjack on ${amountText(smallestBet)} pays ${pays('6-to-5')} instead of ${pays('3-to-2')}. Even if you never bet more, that’s about ${amountText(cost)} gone in 100 hands.`;
+  return `A blackjack on ${amountText(smallestBet)} pays ${pays('6-to-5')} instead of ${pays('3-to-2')}. Over 100 hands that’s about ${amountText(cost)} less for you, and more if you bet more.`;
 }
 
 /** What to know about the pit boss at this table, before sitting down. */
 export function watchingText({ decks }: TableChoice): string {
-  if (decks > 1) return 'Notices bets that jump. More than double the last one is a jump';
-  return 'With one deck, right bets jump often, and that gets noticed. A tip or a drink helps';
+  if (decks === 1) {
+    return 'With one deck, right bets jump often, and that can get you thrown out. A tip or a drink helps';
+  }
+  return 'More than doubling your bet, again and again, gets you thrown out. You keep your chips';
 }
 
 /** What a good count is here, for whoever wants to bet by it. */
 export function goodCountText(choice: TableChoice): string {
   const { by, steps } = judgedBy(choice).betTable;
-  return `Bet more from a ${by} count of ${signed(steps[1]!.from)}.`;
+  return `At this table, bet more from a ${by} count of ${signed(steps[1]!.from)}`;
 }
 
-/** The rules of the house and when to bet more, a line each. */
+/** The rules of the house, a line each. */
 export function rulesText(choice: TableChoice): string[] {
   const rules = rulesOf(choice);
-  return [
-    ...allRules({ rules, smallestBet: choice.smallestBet, money: 'dollars' }),
-    goodCountText(choice),
-  ];
+  return allRules({ rules, smallestBet: choice.smallestBet, money: 'dollars' });
 }
 
 /** Such as "90% of 20", so that nobody takes two right answers for skill. */
@@ -79,11 +78,11 @@ export function wonText(won: Cents): string {
 
 /** When the browser has no room, or no wish, to keep the table. */
 export const TABLE_NOT_KEPT =
-  'This browser isn’t keeping your table. If you close the page, it’s gone, and so are your numbers.';
+  'This browser isn’t keeping your table. If you close the page, it’s gone, and so are your results.';
 
 /** Before the numbers are cleared. */
 export const CLEARING = {
-  name: 'Clear these numbers',
+  name: 'Clear these results',
   loses: 'All of them go back to nothing. Your table stays as it is.',
   yes: 'Yes, clear them',
   no: 'No, keep them',
@@ -104,8 +103,8 @@ export const LEAVES_A_BET =
   'You’re in the middle of a hand at your last table. If you leave it, what you’ve bet stays there.';
 
 export const DAMAGED =
-  'Your last table was damaged and can’t be read. Your numbers begin again, too.';
+  'Your last table was damaged and can’t be read. Your results begin again, too.';
 export const NEWER =
   'Your table was saved by a newer version of this page. Reload the page to get back to it.';
 export const OVER_A_NEWER_ONE =
-  'There’s a table here that this page can’t read. A new one takes its place, and its numbers too.';
+  'There’s a table here that this page can’t read. A new one takes its place, and its results too.';

@@ -13,7 +13,7 @@ const CHECK_NAMES: Readonly<Record<CheckChoice, string>> = {
   never: 'Off',
   'every hand': 'Every hand',
   'every other hand': 'Every other',
-  'now and then': 'Surprise',
+  'now and then': 'At random',
 };
 
 /** The pace, each aid and the count checks, at the table to try things at. */

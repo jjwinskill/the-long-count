@@ -91,6 +91,13 @@
   white-space: nowrap;
 }
 
+.title-choices small {
+  display: block;
+  padding-top: 1px;
+  font-size: 0.72em;
+  font-weight: 500;
+}
+
 /* The ones that aren't a way to play share a line, above the others. */
 .title-choices .title-other {
   flex: 1 1 0;

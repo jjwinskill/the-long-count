@@ -101,12 +101,11 @@ describe('a table in words', () => {
     expect(new Set(own16.map(summaryText)).size).toBe(own16.length);
   });
 
-  test('has its rules in a line each, with when to bet more', () => {
+  test('has its rules in a line each, and says when to bet more', () => {
     for (const choice of EVERY) {
       const list = rulesText(choice);
-      expect(list).toHaveLength(7);
+      expect(list).toHaveLength(6);
       expect(Math.max(...list.map((line) => line.length))).toBeLessThan(56);
-      expect(list.at(-1)).toBe(goodCountText(choice));
     }
     const good = [
       at({ decks: 1 }),
@@ -115,16 +114,18 @@ describe('a table in words', () => {
       at({ decks: 2 }, true),
     ];
     expect(good.map(goodCountText)).toEqual([
-      'Bet more from a running count of +1.',
-      'Bet more from a true count of +2.',
-      'Bet more from a running count of +3.',
-      'Bet more from a true count of +5.',
+      'At this table, bet more from a running count of +1',
+      'At this table, bet more from a true count of +2',
+      'At this table, bet more from a running count of +3',
+      'At this table, bet more from a true count of +5',
     ]);
   });
 
   test('says beforehand that one deck gets right bets noticed', () => {
     const said = DECKS.map((decks) => watchingText(at({ decks })));
-    expect(said[0]).toContain('With one deck, right bets jump often, and that gets noticed');
+    expect(said[0]).toContain(
+      'With one deck, right bets jump often, and that can get you thrown out',
+    );
     expect(new Set(said.slice(1)).size).toBe(1);
     expect(said[1]).not.toContain('one deck');
   });

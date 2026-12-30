@@ -227,9 +227,9 @@ _Avoid_: sandbox, endless mode, practice mode
 Free Play from picking a table until picking another one, however many tables like it that takes. It begins with new chips.
 _Avoid_: session, which is a step of building the game; sitting, which ends when the player gets up
 
-**Numbers**:
+**Results**:
 How somebody has done in Free Play: hands, money, and how often their counts, bets and plays were right.
-_Avoid_: statistics, stats, score
+_Avoid_: statistics, stats, score, and numbers, which could be the counts
 
 **With help**:
 Said of an answer in Free Play when an aid that makes it easier was on the table since the last hand. It's counted apart.

@@ -288,7 +288,7 @@ Open from the title on the first visit, with nothing locked. One screen with a g
 | Count-based plays | The same five. Insurance is right from +2 too, 12 against a 3 may wait until +3, and 12 against a 2 until +5 | The same five |
 | The chart | The one that's taught, and the published one for exactly these rules | The same |
 
-**The numbers:** hands, money won or lost, and how often the counts, bets and plays were right, for this visit and altogether. They say how many answers that's from. An answer that had help on the table is counted apart, so that it never looks like skill. They can be cleared.
+**The results:** hands, money won or lost, and how often the counts, bets and plays were right, for this visit and altogether. They say how many answers that's from. An answer that had help on the table is counted apart, so that it never looks like skill. They can be cleared.
 
 ## Settings
 

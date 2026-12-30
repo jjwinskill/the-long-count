@@ -88,8 +88,13 @@ export function FreePlayPage(props: FreePlayPageProps) {
     setVisit(new Visit(slot, free, () => settings.all, firstShoe));
   };
   const sitDown = () => {
-    // What's there now, and not what was there when this page was opened.
+    // What's there now, and not what was there when this page was opened. If that's something to be
+    // asked about first, and it wasn't when the button was drawn, the page says so now.
     const now = look();
+    if (losesBy(now) !== losesBy(found)) {
+      setFound(now);
+      return;
+    }
     // Chance enters here and nowhere else.
     const chance = seed ?? Math.floor(Math.random() * 2 ** 31);
     open(pickTable(choice, chance, now.kind === 'game' ? now.game : null));
@@ -131,7 +136,7 @@ export function FreePlayPage(props: FreePlayPageProps) {
         <Screen
           place={placeOf(choice)}
           above="Free Play"
-          title="Your numbers"
+          title="Your results"
           reduceMotion={reduceMotion}
           next={
             <WayOn focus about={ABOUT} onClick={() => setScreen('setup')}>
@@ -162,9 +167,6 @@ export function FreePlayPage(props: FreePlayPageProps) {
   const summaries = { nothing: null, game: null, damaged: DAMAGED, newer: NEWER };
   const isPicked = memory.picked !== null;
   const here = last && !isPicked ? backText(last.choice, isInHand(last)) : summaryText(choice);
-  let loses: string | null = null;
-  if (last && isInHand(last)) loses = LEAVES_A_BET;
-  else if (found.kind === 'newer') loses = OVER_A_NEWER_ONE;
   return (
     <>
       <Setup
@@ -174,7 +176,7 @@ export function FreePlayPage(props: FreePlayPageProps) {
         onBack={last ? goBack : null}
         isPicked={isPicked}
         summary={memory.unsaved ? TABLE_NOT_KEPT : (summaries[found.kind] ?? here)}
-        loses={loses}
+        loses={losesBy(found)}
         onNumbers={() => setScreen('numbers')}
         onSettings={() => setShowsSettings(true)}
         onLeave={onLeave}
@@ -188,6 +190,12 @@ export function FreePlayPage(props: FreePlayPageProps) {
       <StorySound place={placeOf(choice)} />
     </>
   );
+}
+
+/** What sitting down at another table would take away, or null if that's nothing. */
+function losesBy(found: Found<Free>): string | null {
+  if (found.kind === 'newer') return OVER_A_NEWER_ONE;
+  return found.kind === 'game' && isInHand(found.game) ? LEAVES_A_BET : null;
 }
 
 /** At the table, for as long as no other tab has taken it over. */

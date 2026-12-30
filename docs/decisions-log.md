@@ -25,7 +25,7 @@ The numbers behind this are in [simulation-results.md](research/simulation-resul
 
 | Call | Why |
 |---|---|
-| It's fairer now, and said beforehand too: "With one deck, right bets jump often, and that gets noticed. A tip or a drink helps" | With the running count's bets it ends at the door 1 time in 15 at the most, and 1 in 250 for somebody alone, where it was 1 in 4. With a lever now and then it's never, in 800,000 visits. Two other players at one deck is still a bit over the 1 in 20 that session 7 set itself |
+| It's fairer now, and said beforehand too: "With one deck, right bets jump often, and that can get you thrown out. A tip or a drink helps" | With the running count's bets it ends at the door 1 time in 15 at the most, and 1 in 250 for somebody alone, where it was 1 in 4. With a lever now and then it's never, in 800,000 visits. Two other players at one deck is still a bit over the 1 in 20 that session 7 set itself |
 | A table with the player's own rules gets its room and its pit boss by its decks: Dub at one, Gus at two, Mr. Pruitt at four and six | It has to be somewhere |
 
 **Picking a table**
@@ -37,10 +37,12 @@ The numbers behind this are in [simulation-results.md](research/simulation-resul
 | The smallest bet is $5, $25 or $100, and the player sits down with 100 of them | Enough for an evening, and enough to raise |
 | Another table means new chips. Another one like it, after walking away or being thrown out, takes the chips along, and so does what the pit boss knows | Otherwise somebody could walk away from a loss |
 | What's bet on a hand that isn't over stays at the table when somebody picks another one. They're asked first | The numbers would be worth nothing if a bad hand could be left behind |
-| Warnings: 6 to 5 says what it costs at the smallest bet, with "even if you never bet more" | Whoever bets more loses more by it, and that's better than one number for everybody |
+| 6 to 5 says what it costs over 100 hands at the smallest bet, "and more if you bet more" | It's the least it can cost, and it's a number somebody can picture |
+| "When I ask" for an aid that's on request, "Count checks", and "Your results" | Fresh readers took "Ask" for the game asking them, and "numbers" for the count. Four of them read the screen, two before and two after the rewrite. The last two could start in two taps and say what every choice does |
+| Under "Pull up a chair" the title now says "The story, with lessons", and under "Free Play" "Any table you like" | With two buttons, nobody could tell which one was the story |
 | The way back to the last table comes first, and a new one second, until something else is picked | Most people who come back want to go on |
 
-**The numbers**
+**The results**
 
 | Call | Why |
 |---|---|

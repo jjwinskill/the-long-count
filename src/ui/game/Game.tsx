@@ -210,7 +210,7 @@ function Around(props: AroundProps) {
   const [menu] = layout.keptFree.menu;
   let menuDetail = 'Dealing speed, aids and count checks';
   if (level) menuDetail = 'This level, its rules and your settings';
-  else if (freePlay) menuDetail = 'The rules, your numbers, help and settings';
+  else if (freePlay) menuDetail = 'The rules, your results, help and settings';
   const news = newsText(view) ?? (view.step === 'bet' ? (level ?? freePlay)?.warning : null);
   const shared: ControlsProps & {
     placement: Placement;

@@ -59,13 +59,22 @@ export function Title({
             type="button"
             className={carryOn ? 'title-other' : 'main-choice'}
             autoFocus={keyboard && !carryOn}
+            aria-describedby={onFreePlay && !carryOn ? 'title-story' : undefined}
             onClick={onBegin}
           >
             {carryOn ? 'Start over' : 'Pull up a chair'}
+            {onFreePlay && !carryOn && (
+              <small id="title-story" aria-hidden="true">
+                The story, with lessons
+              </small>
+            )}
           </button>
           {onFreePlay && (
-            <button type="button" onClick={onFreePlay}>
+            <button type="button" aria-describedby="title-free" onClick={onFreePlay}>
               Free Play
+              <small id="title-free" aria-hidden="true">
+                Any table you like
+              </small>
             </button>
           )}
           {onLessons && (

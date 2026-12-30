@@ -62,7 +62,7 @@ if (isFree) {
   await pick('House rules', 'My own');
   await pick('Blackjack pays', '6 to 5');
   await pick('Decks', '2');
-  await pick('Ask me for the count', 'Every hand');
+  await pick('Count checks', 'Every hand');
 }
 await button('Sit down').click();
 let hands = 0;

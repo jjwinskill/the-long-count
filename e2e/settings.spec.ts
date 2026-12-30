@@ -245,7 +245,7 @@ test('everything in the settings can be reached wherever they’re opened, and w
     await press(page, button(page, 'Settings'));
     const more = page.getByRole('button', { name: /^More below/ });
     if (window.height < 520) {
-      await expect(more, where).toHaveText('More below: your numbers, help, settings and sound');
+      await expect(more, where).toHaveText('More below: your results, help, settings and sound');
       // Each press goes on to the next part, until there's nothing left to name.
       await expect(async () => {
         if (await more.isVisible()) await more.tap({ timeout: 500 });

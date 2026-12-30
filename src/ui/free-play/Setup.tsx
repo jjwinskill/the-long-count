@@ -22,7 +22,7 @@ import { SettingsIcon } from '../SettingsIcon.tsx';
 import { PaceChoice, WatchingChoice } from '../PlayerSettings.tsx';
 import { PICTURED } from '../pictured.ts';
 import { AID_NAMES, AIDS_ABOUT, ASK_NAMES, SETTING_NAMES } from './choices.ts';
-import { costText, RULES_NAMES, rulesText, watchingText } from './words.ts';
+import { costText, goodCountText, RULES_NAMES, rulesText, watchingText } from './words.ts';
 import '../../story/fonts.css';
 import '../game/Game.css';
 import '../levels/levels.css';
@@ -74,6 +74,7 @@ export function Setup(props: SetupProps) {
   // Going on where they were is what most people want, until they've picked something else.
   const goesBack = onBack !== null && (asks || !isPicked);
   const sitDown = () => (loses && !asks ? setAsks(true) : onSitDown());
+  const goOn = goesBack ? onBack : sitDown;
   const upright = useUpright();
   const phone = usePhone();
   const panels: Record<Group, ReactNode> = {
@@ -87,6 +88,10 @@ export function Setup(props: SetupProps) {
         className={`setup ${phone ? 'setup-phone' : 'setup-desktop'} ${reduceMotion ? 'screen-still' : ''}`}
         data-place={placeOf(choice)}
         inert={upright}
+        // From any of the choices, because none of them has a use for it.
+        onKeyDown={({ key, target, repeat }) => {
+          if (key === 'Enter' && !repeat && target instanceof HTMLInputElement) goOn();
+        }}
       >
         <div className="setup-picture">
           <Picture panel={{ place: PICTURED[placeOf(choice)], shot: 'wide', move: 'still' }} />
@@ -120,10 +125,10 @@ export function Setup(props: SetupProps) {
         <footer>
           <nav>
             <button type="button" className="key" onClick={onLeave}>
-              Title
+              To the title
             </button>
             <button type="button" className="key" onClick={onNumbers}>
-              Your numbers
+              Your results
             </button>
           </nav>
           <p className="setup-summary" id="setup-summary" role="status">
@@ -143,9 +148,10 @@ export function Setup(props: SetupProps) {
             key={`on ${goesBack} ${asks}`}
             focus={!phone}
             about="setup-title setup-summary"
-            onClick={goesBack ? onBack : sitDown}
+            onClick={goOn}
           >
             {goesBack ? 'Back to my table' : asks ? 'Sit down anyway' : 'Sit down'}
+            {!phone && <kbd aria-hidden="true">⏎</kbd>}
           </WayOn>
         </footer>
       </main>
@@ -248,13 +254,13 @@ function TableChoices({ choice, onChange }: SetupProps) {
       />
       <Choice
         name="Smallest bet"
-        about={`You start with ${amountText(CHIPS_TO_BEGIN * smallestBet)}, and can bet more`}
+        about={`You start with ${amountText(CHIPS_TO_BEGIN * smallestBet)}. There’s no maximum`}
         choices={SMALLEST_BETS}
         names={BET_NAMES}
         value={smallestBet}
         onChange={(next) => onChange({ ...choice, smallestBet: next })}
       />
-      <PaceChoice about="Tap: every card waits for you" />
+      <PaceChoice about="Casino is the fastest. Tap waits for you" />
       <WatchingChoice about={watchingText(choice)} />
     </>
   );
@@ -273,7 +279,7 @@ function RulesChoices({ choice, onChange }: SetupProps) {
     <>
       <Choice
         name="House rules"
-        about="As in one of the Story’s towns, or as you like"
+        about="A town’s rules and number of decks, or your own"
         choices={RULES_FROM}
         names={RULES_NAMES}
         value={rulesFrom}
@@ -297,7 +303,7 @@ function RulesChoices({ choice, onChange }: SetupProps) {
           )}
           <Choice
             name="Dealer on soft 17"
-            about="Standing is better for you"
+            about="That’s a 17 with an ace in it. Standing is better for you"
             choices={YES_NO}
             names={SOFT_17}
             value={own.dealerHitsSoft17 ? 'yes' : 'no'}
@@ -305,7 +311,7 @@ function RulesChoices({ choice, onChange }: SetupProps) {
           />
           <Choice
             name="Doubling"
-            about="What you can double your bet on"
+            about="On anything, or only on a total of 10 or 11"
             choices={DOUBLE_ON}
             names={DOUBLE_NAMES}
             value={own.doubleOn}
@@ -339,7 +345,7 @@ function HelpChoices({ choice, onChange }: SetupProps) {
         <Choice
           key={aid}
           name={AID_NAMES[aid]}
-          about={AIDS_ABOUT[aid]}
+          about={aid === 'bet advice' ? goodCountText(choice) : AIDS_ABOUT[aid]}
           choices={AID_SETTINGS}
           names={SETTING_NAMES}
           value={aids[aid]}
@@ -347,8 +353,8 @@ function HelpChoices({ choice, onChange }: SetupProps) {
         />
       ))}
       <Choice
-        name="Ask me for the count"
-        about="Between two hands"
+        name="Count checks"
+        about="Between two hands: what’s the count?"
         choices={ASKS}
         names={ASK_NAMES}
         value={asks}

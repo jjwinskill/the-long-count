@@ -12,7 +12,7 @@ import { useSettings } from '../settings.ts';
 import { AID_NAMES, ASK_NAMES, SETTING_NAMES } from './choices.ts';
 import { NumbersTable } from './NumbersTable.tsx';
 import type { Visit } from './visit.ts';
-import { CLEARING, rulesText, TABLE_NOT_KEPT } from './words.ts';
+import { CLEARING, goodCountText, rulesText, TABLE_NOT_KEPT } from './words.ts';
 import '../App.css';
 import '../levels/levels.css';
 import './free-play.css';
@@ -70,7 +70,7 @@ function FreeMenu({
   const { choice } = free;
   return (
     <SettingsDialog title="At this table" onClose={onClose}>
-      <div className="settings-table level-takes" data-part="your numbers">
+      <div className="settings-table level-takes" data-part="your results">
         <div className="house-rules">
           <h3>The house rules</h3>
           <ul>
@@ -78,6 +78,7 @@ function FreeMenu({
               <li key={line}>{line}</li>
             ))}
           </ul>
+          <p>{goodCountText(choice)}.</p>
         </div>
         <NumbersTable visit={free.visit} altogether={free.altogether} />
         <Careful {...CLEARING} onSure={() => visit.clearNumbers()} />
@@ -94,7 +95,7 @@ function FreeMenu({
           />
         ))}
         <Choice
-          name="Ask me for the count"
+          name="Count checks"
           wide
           choices={ASKS}
           names={ASK_NAMES}

@@ -46,7 +46,7 @@ export function mainRules({ rules, smallestBet, money }: RuledTable): HouseRule[
     },
     {
       rule: DECKS[decks],
-      why: `It’s shuffled once ${howFar(rules)} is out. Then your count starts at zero again.`,
+      why: `It’s shuffled when ${howFar(rules)} is out. Then your count starts at zero again.`,
     },
   ];
 }
@@ -60,7 +60,7 @@ export function allRules(table: RuledTable): string[] {
     `${soft17!.rule}.`,
     `${double!.rule}, ${rules.doubleAfterSplit ? 'after a split too' : 'and never after a split'}.`,
     'Split up to four hands. Aces split once, one card each.',
-    `${DECKS[rules.decks]}, shuffled once ${howFar(rules)} is out.`,
+    `${DECKS[rules.decks]}, shuffled when ${howFar(rules)} is out.`,
     `Bet ${moneyText(smallestBet, money)} or more. There’s no limit.`,
   ];
 }
