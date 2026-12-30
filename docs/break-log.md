@@ -550,6 +550,8 @@ Five times faster than for a player, except where a test moves the clock itself.
 
 - **Broke:** two breaks, one at a time. In `src/ui/game/Spot.tsx`, made every group of buttons a tenth wider than its place. Then in `src/ui/game/Game.css` and `src/table/layout.ts`, let buttons be lower, and gave the aids and the settings less room.
 - **Saw:** failed in both windows: "Add $500 to your bet. before a bet, at 844 by 390 is over the table". Then "Card values… at 667 by 375 is 49.65625 by 37".
+- **Broke, since the first release:** in `src/ui/game/Spot.tsx`, had them begin where the table's layout says, which is how it was. Until then this test only asked how big they are.
+- **Saw:** on the phones, twelve pairs that lie on each other at 568 by 320, such as "Hit" and "Double" by 9 pixels.
 
 ### `e2e/play.spec.ts` a count check hides every aid, starts at 0, and stays off the discard tray
 
@@ -620,6 +622,8 @@ Five times faster than for a player, except where a test moves the clock itself.
 
 - **Broke:** two breaks, one at a time, in `src/ui/game/Key.tsx`. Left a note as it was when what’s true about the button had changed, as it was at first. Then did that only for a key on the keyboard that was refused.
 - **Saw:** failed on desktop each time. First “Add $25 to your bet.” with everything on the table already, where “That’s all you have.” was expected. Then “Only between hands.” was still there between two hands. It passed in the phone window, where a note always went with the buttons.
+- **Broke, since the first release:** in `src/ui/game/Game.tsx`, let Backspace go back a page as well. That's how it was until the tests ran in WebKit.
+- **Saw:** on a desktop in WebKit, the table was gone.
 
 ### `e2e/play.spec.ts` an answer can be flicked or typed, and typing nonsense is not an answer
 
@@ -3544,8 +3548,8 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 
 ### `src/ui/free-play/words.test.ts` a table in words > that’s still there says so, with what’s there, and whether there’s a hand going on
 
-- **Broke:** in `src/ui/free-play/words.ts`, left out that there's a hand going on.
-- **Saw:** "Your table is still there. Las Vegas…", without the hand.
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/words.ts`. Left out that there's a hand going on. Then told somebody who had walked away that the table is still there.
+- **Saw:** "Your table is still there, with $4,875.", without the hand. Then the same, where "You’ve left your last table" was expected.
 
 ### `src/ui/free-play/words.test.ts` the numbers in words > never round up, and say what they’re based on
 
@@ -3689,8 +3693,8 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 
 ### `e2e/free-play.spec.ts` being thrown out leads to another table, or to a different one
 
-- **Broke:** two breaks, one at a time, in `src/ui/free-play/FreeTable.tsx`. Gave the same table again to somebody who wanted another one. Then didn't go on to the next table.
-- **Saw:** no choice of decks. Then no table.
+- **Broke:** three breaks, one at a time, in `src/ui/free-play/FreeTable.tsx`. Gave the same table again to somebody who wanted another one. Then didn't go on to the next table. Then didn't say which of the two buttons keeps the chips.
+- **Saw:** no choice of decks. Then no table. Then no line about the chips.
 
 ### `e2e/free-play.spec.ts` the rules are one tap away while playing, in sight at once in every window
 
@@ -3746,3 +3750,257 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 
 - **Broke:** six breaks, one at a time. In `Game.css`, left everything under the edges of the window when the keyboard gets to it, and then only the buttons. In `src/ui/SettingsDialog.tsx`, only named the sound. Then jumped past a part that's higher than the window. Then took the part that's being looked at for the next one. Then lost the keyboard's place at the end.
 - **Saw:** "Clear these results" was covered, twice. Then, on the phone only, "More below: sound", where four parts were expected. Then the first press went 510 pixels down, where 334 can be seen. The game itself did that until then, and the first version of this test didn't notice. With the last two the keyboard was on something that can't be seen, or on nothing. The first repair did that too, and a reviewer found it.
+
+## The first release
+
+All browser tests run in four windows from here on: a phone and a desktop, each in Chromium and in WebKit. Each break below was seen three times in three in every window that it's for.
+
+### `src/ui/levels/address.test.ts` the story goes as far as it’s finished, or as far as the address says, and a level that’s tried out goes to the end
+
+- **Broke:** three breaks, one at a time, in `src/ui/levels/address.ts`. Ended a level that's tried out where the finished story ends. Then let the story go to level 6, whatever `FINISHED_LEVEL` says. Then took "-1" for 1.
+- **Saw:** three times 5, where 10 was expected. Then 6 where 5 was. Then 1 where 5 was.
+
+### `src/ui/levels/words.test.ts` when there’s no more of the story yet > it says what’s next, wherever the story ends by then, and never promises when
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Had nothing to say after level 8. Then said that Las Vegas is coming soon.
+- **Saw:** "Next stop: Reno" where "Next stop: Las Vegas" was expected. Then the word "soon", which isn't allowed.
+
+### `src/ui/levels/words.test.ts` when there’s no more of the story yet > it says where the game is, what’s in it, and that some browsers clear it
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Said nothing about a browser that forgets. Then left out what Earl is owed.
+- **Saw:** the line about "Carry on" came last, where the one about a week was expected. Then "You have $2,050." without the $200.
+
+### `src/ui/levels/parts.test.ts` before a level everything comes in its order, and before another try only the lessons
+
+- **Broke:** in `src/ui/levels/parts.ts`, brought the scenes again before another try.
+- **Saw:** the scene at the club, where only the two lessons were expected.
+
+### `src/ui/levels/parts.test.ts` a lesson that somebody has shown they can do without is left out, and nothing else is
+
+- **Broke:** in `src/ui/levels/parts.ts`, left none of them out.
+- **Saw:** "doubling" was there.
+
+### `src/ui/levels/parts.test.ts` after a level there’s its last scene, once, and nothing at any other moment
+
+- **Broke:** in `src/ui/levels/parts.ts`, looked at the wrong level.
+- **Saw:** nothing, where the last night was expected.
+
+### `src/ui/levels/parts.test.ts` a scene that’s asked for by the address comes last, at that level and at no other
+
+- **Broke:** in `src/ui/levels/parts.ts`, brought it before every level.
+- **Saw:** it was there at level 5 too.
+
+### `src/ui/levels/parts.test.ts` the list has the lessons of every level so far, and no level without any
+
+- **Broke:** in `src/ui/levels/parts.ts`, left out the level that somebody is at.
+- **Saw:** an empty list, where level 1 was expected.
+
+### `src/ui/testing/releases.test.ts` whatever a released version left in a browser > opens at the same moment, with the same money and grades
+
+- **Broke:** two breaks, one at a time, in `src/progress/save.ts`. Added an upgrade that forgets what Earl is owed. Then kept saved games under another name.
+- **Saw:** 0 where $3,900 was expected. Then a new game at level 1 every time.
+
+### `src/ui/testing/releases.test.ts` whatever a released version left in a browser > can be played on to the end of the finished story
+
+- **Broke:** in `src/ui/levels/playthrough.ts`, lost the count checks of a table that's opened again.
+- **Saw:** the table fell over: "Cannot read properties of undefined (reading 'handsToGo')".
+
+### `src/ui/testing/releases.test.ts` whatever a released version left in a browser > goes on with the next level when it had come to the end, with every dollar
+
+- **Broke:** two breaks, one at a time, in `src/progress/story.ts`. Had every game wait after level 5 for good. Then began level 6 with the least that it takes.
+- **Saw:** it still waited with level 6 finished. Then $2,000 where $3,062.50 was expected.
+
+### `src/ui/testing/releases.test.ts` whatever a released version left in a browser > has the table of an evening in Free Play in it, with its results, and that can be played on
+
+- **Broke:** in `src/progress/free-play.ts`, added an upgrade that loses the results.
+- **Saw:** 0 hands, where at least 6 were expected.
+
+### `src/ui/testing/releases.test.ts` whatever a released version left in a browser > has everything set the way it was
+
+- **Broke:** two breaks, one at a time. Kept the settings under another name, in `src/progress/settings.ts`. Then the volumes, in `src/audio/volumes.ts`.
+- **Saw:** the usual settings, and then the usual volumes with the sound on.
+
+### `src/ui/free-play/words.test.ts` whoever comes from the Story is told that the count decides on some plays here, as long as it hasn’t taught them
+
+- **Broke:** two breaks, one at a time. In `src/ui/free-play/words.ts`, said that it's five plays. Then in `src/progress/levels.ts`, finished the story up to level 8, which teaches them.
+- **Saw:** "insurance and five other plays". Then that the last finished level goes by the count.
+
+### `src/ui/free-play/words.test.ts` a table in words > is what somebody would leave behind by sitting down at another one
+
+- **Broke:** in `src/ui/free-play/words.ts`, didn't say what stays behind, which is how it was.
+- **Saw:** "You start with $2,500." and nothing about the $4,875.
+
+### `src/ui/free-play/visit.test.ts` help that’s changed before going back to a table is there, and what was picked for another one isn’t
+
+- **Broke:** three breaks, one at a time, in `src/ui/free-play/visit.ts`. Didn't tell the table about the help. Then not how often to ask. Then took other help for another table.
+- **Saw:** the running count was still there. Then the next hand came where the count should have been asked for. That one wasn't noticed at first, because the table never asked before. Now it asks now and then, and the next question is a few hands away. Then false, where the same table was expected.
+
+### `src/ui/free-play/visit.test.ts` Virgil goes quiet at once, and a table that’s played somewhere else hears nothing
+
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/visit.ts`. Didn't tell the table that he was quieted. Then told a table that's played somewhere else. The automatic breaks had shown that nobody noticed either.
+- **Saw:** he was still there. Then he was gone from a table that belongs to another page.
+
+### `src/ui/free-play/visit.test.ts` whoever loses everything gets as many chips again as they began with, at every size of bet
+
+- **Broke:** in `src/ui/free-play/visit.ts`, gave everybody $2,500.
+- **Saw:** $2,500 where $500 was expected.
+
+### `src/ui/free-play/visit.test.ts` what waits at a table is the money that’s there, and whether anybody still sits at it
+
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/visit.ts`. Forgot that somebody has left. Then said what they had brought.
+- **Saw:** that they still sit there. Then $2,500 in the middle of a hand, where $2,400 was expected.
+
+### `src/ui/game/spoken.test.ts` what a screen reader says > says that a bet is taken back, and nothing about what the others bet
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/spoken.ts`. Said nothing about a bet that's taken back. Then read out what the others bet. The automatic breaks had shown both.
+- **Saw:** "Bet: $25." alone. Then "Bet: $25. Bet: $100. No bet."
+
+### `src/ui/game/spoken.test.ts` what a screen reader says > calls every card by its name, with the right little word before it
+
+- **Broke:** in `src/ui/game/spoken.ts`, said "a ace".
+- **Saw:** "The dealer turns over a ace."
+
+### `src/ui/game/wording.test.ts` somebody who has just sat down is told how to bet, in the words of that table, and nobody else is
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/wording.ts`. Went on saying it after the first hand. Then called matchsticks chips.
+- **Saw:** "Tap a chip to bet." where nothing was expected. Then the same, where "Tap a matchstick to bet." was.
+
+### `e2e/release.spec.ts` whoever plays on after the last level that’s finished comes to what’s next, and never to another table
+
+- **Broke:** four breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, went on to level 6 as before. In `Montage.tsx`, promised level 6 on the button. In `levels.css`, made both buttons so wide that one leaves a small window. In `LevelsPage.tsx`, led to the title when Free Play was pressed.
+- **Saw:** "The true count" where "Next stop: Reno" was expected. Then a button "On to level 6". Then, on the phones, 0.39 of a button in the window. Then no "Free Play" to read.
+
+### `e2e/release.spec.ts` a game that waits for the rest of the story goes on by itself once that’s there
+
+- **Broke:** in `src/progress/story.ts`, had every game wait after level 5 for good.
+- **Saw:** "More of Reno to come" where "Level 6" was expected.
+
+### `e2e/release.spec.ts` whatever the first release left in a browser opens on this page, right where it was
+
+- **Broke:** two breaks, one at a time. In `src/progress/save.ts`, kept saved games under another name. Then in `src/ui/settings.ts`, read no settings.
+- **Saw:** no "Carry on, Sam". Then a page that moves, where somebody had switched that off.
+
+### `e2e/release.spec.ts` a page that the browser kept in memory hears what was changed while it was asleep
+
+- **Broke:** two breaks, one at a time. In `src/audio/open.ts`, didn't look again when the page comes back, which is how it was. Then the same in `src/ui/settings.ts`.
+- **Saw:** the button still said "Mute the sound". Then "full", where "reduced" was expected. The Mac's own WebKit does keep pages: a small program around it showed that both work there for real, with a table, a second tab and a hand played on after Back.
+
+### `e2e/release.spec.ts` whoever left before the game was there gets it when they come back
+
+- **Broke:** in `src/main.tsx`, left the page as it was.
+- **Saw:** no title.
+
+### `e2e/release.spec.ts` a level that’s tried out by its address goes on past the finished story
+
+- **Broke:** in `src/ui/levels/address.ts`, ended it where the finished story ends.
+- **Saw:** "Next stop: Reno" where "Level 6" was expected.
+
+### `e2e/release.spec.ts` Safari, which clears what’s saved after a week, says so, and other browsers don’t
+
+- **Broke:** two breaks, one at a time, in `src/ui/forgets.ts`. Never said so. Then said so in every browser.
+- **Saw:** 0 lines where 1 was expected, and then the other way around.
+
+### `e2e/release.spec.ts` the page about the game is one press from the title and from any table, and has what it has to say
+
+- **Broke:** three breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, left the link out of the title. In `src/ui/SettingsDialog.tsx`, opened it in the place of the table. In `src/ui/AboutPage.tsx`, had the old number behind the new one.
+- **Saw:** no link. Then no second tab ever came. Then "tel:+18005224700".
+
+### `e2e/release.spec.ts` every link on the pages about the game leads somewhere, and the licenses are all there
+
+- **Broke:** two breaks, one at a time. In `src/ui/AboutPage.tsx`, linked to the typefaces' license at the top of the site. Then in `vite.config.ts`, left out the licenses of the libraries.
+- **Saw:** no link to it under the game's own address. Then 404 for `licenses.md`.
+
+### `e2e/release.spec.ts` every page has all that it asks for, and asks for nothing from anywhere else
+
+- **Broke:** in `src/audio/open.ts`, fetched the sounds from where the test version is.
+- **Saw:** "404 …/the-long-count/sounds/card-slides-1.mp3", and all the others.
+
+### `e2e/release.spec.ts` the whole build is there, file by file
+
+- **Broke:** in the test itself, asked for every file by a name with one letter more. No server that leaves a file out can be made from here.
+- **Saw:** a 404 for each of them.
+
+### `e2e/release.spec.ts` a connection that’s gone just before the first table is said to be gone, and nothing is lost by it
+
+- **Broke:** two breaks, one at a time. In `src/ui/Table.tsx`, blamed the browser, which is how it was. Then in `src/ui/try-again.ts`, loaded the page again without a connection. The second is for Chromium: Safari's engine stays where it is by itself.
+- **Saw:** no "The table didn’t load". Then no "There’s still no connection.", because the browser had put its own page there.
+
+### `e2e/release.spec.ts` without a connection, something from the title that didn’t load leads back to it
+
+- **Broke:** in `src/ui/levels/LevelsPage.tsx`, had a way back that does nothing.
+- **Saw:** no title.
+
+### `e2e/release.spec.ts` whoever starts over can still change their mind at the name, and is asked again the next time
+
+- **Broke:** three breaks, one at a time. In `src/story/NameScreen.tsx`, left the button out. In `src/ui/levels/LevelsPage.tsx`, didn't ask again the next time. In `src/story/Title.css`, put the button on top of the one that mutes the sound.
+- **Saw:** the button never came. Then "What do they call you?" where "From the very beginning?" was expected. Then that it isn't clear of the other one.
+
+### `e2e/release.spec.ts` the page about the game opens beside a game that this browser can’t keep
+
+- **Broke:** in `src/ui/levels/LevelsPage.tsx`, always opened it in this tab.
+- **Saw:** no second tab ever came.
+
+### `e2e/first-screen.spec.ts` the title needs little enough for a slow phone, and asks for all of it at once
+
+- **Broke:** three breaks, one at a time. In `tools/site/first-screen.ts`, left out `crossorigin`. The first version did that too, and the tests of the sound found it in the pipeline. In `vite.config.ts`, left the names of the scripts out of the page. In `src/ui/levels/LevelsPage.tsx`, had the title fetch all of PixiJS.
+- **Saw:** every style fetched twice. Then a list of scripts that the page doesn't name. Then 519 kilobytes, where less than 280 was expected.
+
+### `e2e/first-screen.spec.ts` the pages that aren’t the game don’t fetch it
+
+- **Broke:** in `tools/site/first-screen.ts`, left the table to try things at out of the list.
+- **Saw:** the game's script was fetched there too. At first the test took its list from the same place, and noticed nothing.
+
+### `e2e/page.spec.ts` the link has a picture of its own when somebody sends it, and the tab has one too
+
+- **Broke:** two breaks, one at a time. In `tools/site/link-preview.ts`, gave only the picture's name. Then in `index.html`, named an icon that isn't there.
+- **Saw:** "Invalid URL". Then "text/plain" where a picture was expected.
+
+### `e2e/accessibility.spec.ts` nothing keeps anybody out of the pages around the game
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/levels.css`, made the words on every page between tables too dark to read. Then in `src/story/Title.tsx`, left the name off the settings button.
+- **Saw:** a list of texts without enough contrast. Then no button called "Settings". Making the line under the title too dark was never noticed: on top of a picture this check can't tell, so there somebody has to look.
+
+### `e2e/accessibility.spec.ts` nothing keeps anybody out of a lesson
+
+- **Broke:** in `src/ui/game/NumberStrip.tsx` and `CountCheck.tsx`, left the name off the strip and the box.
+- **Saw:** "critical", for a field without a name.
+
+### `e2e/accessibility.spec.ts` nothing keeps anybody out of a level
+
+- **Broke:** in `src/ui/levels/ReportCard.tsx`, misspelled the attribute that names the list of grades.
+- **Saw:** "critical aria-valid-attr", for a passed level and for a failed one.
+
+### `e2e/accessibility.spec.ts` nothing keeps anybody out of Free Play
+
+- **Broke:** two breaks, one at a time. In `src/ui/game/Key.tsx`, wrote the sign of each key on its button, which is how it was. Then in `src/ui/Choice.tsx`, misspelled what a row of choices is.
+- **Saw:** on the desktops, "label-content-name-mismatch" for every chip. Then "critical aria-roles" for every row, in all four.
+
+### `e2e/free-play.spec.ts` help that’s picked goes along to the table that waits, and anything else is for a new one
+
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/FreePlayPage.tsx`. Dropped it, which is how it was. Then took it for another table.
+- **Saw:** no button to ask for the running count. Then "Las Vegas rules, four decks, …" where the table that waits was expected.
+
+### `e2e/lessons.spec.ts` after a wrong count in a lesson the next one takes its place in the box
+
+- **Broke:** in `src/ui/game/CountCheck.tsx`, left the wrong answer where it was, as before. A phone has a strip there, so this is for the desktops.
+- **Saw:** "9-7" where "-7" was expected.
+
+### `e2e/lessons.spec.ts` a card that has to be called is named, because two or three lie there by then
+
+- **Broke:** in `src/ui/lessons/lesson.ts`, didn't say which.
+- **Saw:** "The card", where something like "The 3 of hearts" was expected.
+
+### `e2e/levels.spec.ts` a deck’s worth of cards that come again after a wrong count is there whole, on a desktop
+
+- **Broke:** in `src/ui/game/Game.css`, left the box as high as it was.
+- **Saw:** it was scrolled down, and the first row was cut off.
+
+### `e2e/levels.spec.ts` the keys that scroll a page scroll its words, and nothing says “More below” once the end is there
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/Screen.tsx`, left the keys to the browser. Then in `levels.css`, had the end a gap below the last word. Both are how it was.
+- **Saw:** Page Down did nothing. Then "More below" was still there, with only empty space under it. The first version of the test looked in the wrong place, and didn't notice that.
+
+### `e2e/play.spec.ts` the sign of a key lies beside what’s written on its button, and never on it
+
+- **Broke:** in `src/ui/game/Game.css`, left both lines in the middle of the button, as before. Phones have no such signs, so this is for the desktops.
+- **Saw:** the sign lay on "Same bet".
