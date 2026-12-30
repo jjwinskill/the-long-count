@@ -246,6 +246,10 @@ describe('storage that doesn’t work', () => {
     now.take(unsaved);
     expect(now.lookPast(unsaved)).toEqual({ kind: 'game', game: unsaved });
     expect(now.lookPast(null)).toEqual({ kind: 'game', game: GAME });
+    // Somebody else has it open, and hasn't done anything yet.
+    slot(memory, 'tab3').take(GAME);
+    expect(now.isTaken).toBe(true);
+    expect(now.lookPast(unsaved)).toEqual({ kind: 'game', game: unsaved });
     slot(memory, 'tab3').take({ ...GAME, cash: 2 });
     expect(now.lookPast(unsaved)).toEqual({ kind: 'game', game: { ...GAME, cash: 2 } });
   });

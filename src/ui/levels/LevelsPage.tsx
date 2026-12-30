@@ -148,8 +148,8 @@ export function LevelsPage({ asked }: { asked: Asked }) {
         freePlay={freePlay}
         onFreePlay={setFreePlay}
         look={look}
-        isAt={(key) => slot.isAt(key)}
-        isSaved={unsaved === null || slot.isTaken}
+        isAt={(key) => slot.isAt(key) || freeSlot.isAt(key)}
+        unsaved={unsaved}
         reduceMotion={reduceMotion}
         onCarryOn={() => {
           setUnsaved(null);
@@ -187,7 +187,7 @@ function Beginning({
   onFreePlay,
   look,
   isAt,
-  isSaved,
+  unsaved,
   reduceMotion,
   onCarryOn,
   onName,
@@ -199,8 +199,8 @@ function Beginning({
   onFreePlay: (memory: Memory) => void;
   look: () => Found<Game>;
   isAt: (key: string | null) => boolean;
-  /** Whether the game that's there would still be there after closing the page. */
-  isSaved: boolean;
+  /** The game that would be gone after closing the page, unless somebody has played on elsewhere. */
+  unsaved: Game | null;
   reduceMotion: boolean | null;
   onCarryOn: () => void;
   onName: (name: string) => void;
@@ -302,6 +302,15 @@ function Beginning({
       </>
     );
   }
+  const free = freeSlot.lookPast(freePlay.unsaved);
+  const isIt = <One,>(there: Found<One>, one: One | null) =>
+    one !== null && there.kind === 'game' && there.game === one;
+  // One of them is enough: it's the same browser, and there's little room here.
+  const notKept = isIt(found, unsaved)
+    ? NOT_SAVED
+    : isIt(free, freePlay.unsaved)
+      ? FREE_PLAY_NOT_SAVED
+      : null;
   return (
     <>
       <Title
@@ -321,10 +330,9 @@ function Beginning({
           },
         })}
       >
-        {/* One of them is enough: it's the same browser, and there's little room here. */}
-        {(!isSaved || freePlay.unsaved) && (
+        {notKept && (
           <p className="title-note" role="status">
-            {isSaved ? FREE_PLAY_NOT_SAVED : NOT_SAVED}
+            {notKept}
           </p>
         )}
         {found.kind === 'damaged' && (

@@ -15,6 +15,11 @@ function notSeen(dialog: HTMLElement): HTMLElement[] {
 /** In pixels, a row of the settings on a phone. */
 const LAST_LINE = 44;
 
+function isBetween(what: HTMLElement, from: number, to: number): boolean {
+  const { top, bottom } = what.getBoundingClientRect();
+  return top >= from && bottom <= to;
+}
+
 /**
  * What's behind the settings button: whatever this table or this page has to set, and then the
  * sound. Each part has a name in `data-part`, for when it's below the edge of the window.
@@ -55,15 +60,16 @@ export function SettingsDialog({
   const goOn = ({ currentTarget }: { currentTarget: HTMLElement }) => {
     const { current } = dialog;
     const top = current!.querySelector('header')!.getBoundingClientRect().bottom;
-    const next = notSeen(current!).find((part) => part.getBoundingClientRect().top > top + 8);
-    const toNext = next ? next.getBoundingClientRect().top - top - 4 : Infinity;
+    const end = currentTarget.getBoundingClientRect().top;
+    // One that begins right under the top is the one that's being looked at.
+    const starts = (part: HTMLElement) => part.getBoundingClientRect().top - top;
+    const next = notSeen(current!).find((part) => starts(part) > LAST_LINE);
     // The last line stays in sight, so that everybody can see where they were.
-    const allThatsSeen = currentTarget.getBoundingClientRect().top - top - LAST_LINE;
-    if (toNext <= allThatsSeen) {
-      const first = next!.querySelector<HTMLElement>('input:checked, input, button');
-      first?.focus({ preventScroll: true });
-    }
-    current!.scrollBy({ top: Math.min(toNext, allThatsSeen) });
+    const by = Math.min(next ? starts(next) - 4 : Infinity, end - top - LAST_LINE);
+    current!.scrollBy({ top: by });
+    // The button goes away at the end, and the keyboard's place would go with it.
+    const first = next?.querySelector<HTMLElement>('input:checked, input, button');
+    if (first && isBetween(first, top, end)) first.focus({ preventScroll: true });
   };
   return (
     <dialog

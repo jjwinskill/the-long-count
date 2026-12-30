@@ -115,7 +115,7 @@ const check = gradeTrueCount(answer, now, cardsLeft(table), 0);
 | Advise on insurance, when `table.waitingFor` is `'insurance'` | `shouldInsure(table, trueCount)`, or `null` before level 8. Never for a player who can't pay for it |
 | Tell whether a hand has a count-based play | `countPlayNow(table)`, which is null for every other hand |
 | Know which bet table goes with a set of rules | `betTableFor(rules)`: by the running count with one deck, by the true count with more, and later at 6 to 5 |
-| Play by the best numbers for exactly these rules | The last argument of `bestPlay` and `shouldInsure`, with `exactNumbers(table.rules)`. They only differ from the taught ones with one deck and with two. The grades accept both |
+| Play by the best numbers for exactly these rules | The last argument of `bestPlay` and `shouldInsure`, with `exactNumbers(table.rules)`. They only differ from the taught ones with one deck, and with two where the dealer stands on soft 17. The grades accept both |
 | Play the published chart for exactly these rules | `bestPlay(table, trueCount, exactChart(table.rules))` |
 | Grade an answer | `gradeRunningCount`, `gradeTrueCount`, `gradeDecksLeft`, `gradeBet`, `gradeInsurance`, `gradePlay`. Each returns `right`, `answer`, `best`, and what else was right |
 | Know how many cards are left, for a count check | `cardsLeft(table)` |

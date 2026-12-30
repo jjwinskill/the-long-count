@@ -89,10 +89,17 @@ export class SaveSlot<Game> {
 
   /**
    * What to go on with. A game that this page couldn't save is newer than the one that's there,
-   * unless somebody has played on with that somewhere else since.
+   * unless somebody has played on with that somewhere else since. Only opening it isn't enough.
    */
   lookPast(unsaved: Game | null): Found<Game> {
-    return unsaved !== null && !this.isTaken ? { kind: 'game', game: unsaved } : this.look();
+    const isNewer = unsaved !== null && (!this.isTaken || this.#isAsItWas);
+    return isNewer ? { kind: 'game', game: unsaved } : this.look();
+  }
+
+  /** Whether the game that's there is the one from when there was no room, whoever has it now. */
+  get #isAsItWas(): boolean {
+    const [now, then] = [this.#read(), this.#leftover].map((text) => text && parse(text)?.body);
+    return now === then;
   }
 
   /** Saves a game that this page has just begun or taken over, whoever had the last one. */

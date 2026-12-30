@@ -236,6 +236,16 @@ const inSight = (page: Page) =>
     return { from: at + edge('header')!.bottom, to: at + end };
   });
 
+/** Whether the keyboard is somewhere in the settings, and nothing covers that. */
+const focusIsSeen = (page: Page) =>
+  dialog(page).evaluate((all) => {
+    const at = document.activeElement!;
+    const { left, top, width, height } = at.getBoundingClientRect();
+    const there = document.elementFromPoint(left + width / 2, top + height / 2);
+    const isSeen = at.contains(there) || at.closest('label')?.contains(there);
+    return all !== at && all.contains(at) && Boolean(isSeen);
+  });
+
 test('everything in the settings can be reached wherever they’re opened, and what’s below is named', async ({
   page,
 }) => {
@@ -248,6 +258,7 @@ test('everything in the settings can be reached wherever they’re opened, and w
     : [
         { width: 1440, height: 900 },
         { width: 1366, height: 650 },
+        { width: 1024, height: 540 },
       ];
   await open(page, '?free-play&seed=3');
   await goOn(page, 'Sit down');
@@ -259,17 +270,21 @@ test('everything in the settings can be reached wherever they’re opened, and w
     const more = page.getByRole('button', { name: /^More below/ });
     if (window.height < 520) {
       await expect(more, where).toHaveText('More below: your results, help, settings and sound');
-      // Each press goes on until there's nothing left to name, and nothing goes by unseen.
-      let seen = await inSight(page);
-      for (let presses = 1; await more.isVisible(); presses++) {
-        await more.tap();
-        const now = await inSight(page);
-        expect(now.from, `${where}, press ${presses}`).toBeGreaterThan(seen.from);
-        expect(now.from, `${where}, press ${presses}`).toBeLessThan(seen.to);
-        seen = now;
-      }
-      await expect(more, where).toHaveCount(0);
     }
+    // Each press goes on until there's nothing left to name, and nothing goes by unseen. The keyboard
+    // keeps its place, on something that can be seen.
+    let seen = await inSight(page);
+    for (let presses = 1; await more.isVisible(); presses++) {
+      if (isPhone(page)) await more.tap();
+      else await more.press('Enter');
+      const now = await inSight(page);
+      const press = `${where}, press ${presses}`;
+      expect(now.from, press).toBeGreaterThan(seen.from + 9);
+      expect(now.from, press).toBeLessThan(seen.to);
+      expect([press, await focusIsSeen(page)]).toEqual([press, true]);
+      seen = now;
+    }
+    await expect(more, where).toHaveCount(0);
     for (const one of await dialog(page).locator('input, a, button').all()) {
       if (!(await one.isVisible())) continue;
       await one.focus();

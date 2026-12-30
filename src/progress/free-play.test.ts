@@ -84,6 +84,14 @@ describe('the rules of a table', () => {
 test('the table that’s there for whoever doesn’t choose one', () => {
   expect(rulesOf(USUAL_TABLE)).toEqual(LAS_VEGAS);
   expect(USUAL_TABLE).toMatchObject({ others: 2, smallestBet: dollars(25), asks: 'never' });
+  // What to look at is there, and what to do only when somebody asks.
+  expect(USUAL_TABLE.aids).toEqual({
+    'card values': 'always',
+    'running count': 'always',
+    'true count': 'on request',
+    'bet advice': 'on request',
+    'play advice': 'on request',
+  });
 });
 
 describe('what answers are judged by', () => {

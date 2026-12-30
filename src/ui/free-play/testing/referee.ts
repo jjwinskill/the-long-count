@@ -23,14 +23,14 @@ function add(ranks: readonly Rank[]): { sum: number; soft: boolean } {
 }
 
 /**
- * Stand on this from this true count on. With one deck, and with two, waiting until the other is
- * right too. The last is for a dealer who stands on all 17s.
+ * Stand on this from this true count on. With one deck, waiting until the other is right too, and so
+ * it is with two decks where the dealer stands on all 17s.
  */
 const BY_THE_COUNT = [
-  { sum: 16, against: 10, from: 0, withOne: 1, withTwo: 0, whoStands: 0 },
-  { sum: 15, against: 10, from: 4, withOne: 4, withTwo: 4, whoStands: 4 },
-  { sum: 12, against: 3, from: 2, withOne: 3, withTwo: 2, whoStands: 2 },
-  { sum: 12, against: 2, from: 3, withOne: 5, withTwo: 4, whoStands: 5 },
+  { sum: 16, against: 10, from: 0, withOne: 1, withTwo: 0 },
+  { sum: 15, against: 10, from: 4, withOne: 4, withTwo: 4 },
+  { sum: 12, against: 3, from: 2, withOne: 3, withTwo: 2 },
+  { sum: 12, against: 2, from: 3, withOne: 5, withTwo: 5 },
 ];
 /** The one chart that the game teaches. */
 const TAUGHT = { decks: 4, dealerHitsSoft17: true } as const;
@@ -331,7 +331,7 @@ export class Referee {
     const { decks, dealerHitsSoft17 } = this.rules;
     const numbers = [play.from];
     if (decks === 1) numbers.push(play.withOne);
-    if (decks === 2) numbers.push(dealerHitsSoft17 ? play.withTwo : play.whoStands);
+    if (decks === 2 && !dealerHitsSoft17) numbers.push(play.withTwo);
     for (const count of this.trueCounts) {
       for (const from of numbers) plays.add(count >= from ? 'stand' : chart);
     }

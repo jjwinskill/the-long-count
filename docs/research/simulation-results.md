@@ -1024,10 +1024,10 @@ Above 0 the count's play wins more than the chart's, in percent of the bet. For 
 <!-- end of count-plays -->
 
 - **With four and six decks, the numbers the game teaches are right.** Where one of them comes a little too soon, it costs 0.3% of the bet at the most.
-- **With two decks, standing on 12 against a 2 should wait.** At +3 it costs 0.6% of the bet where the dealer hits soft 17, and 1.4% where they stand. It's right from +4 and +5. The other four are as good as right.
+- **With two decks, standing on 12 against a 2 should wait.** At +3 it costs 1.4% of the bet where the dealer stands on soft 17, and it's right from +5. Where they hit it costs 0.6%, once in about 1,700 hands, and it's right from +4. The other four are as good as right.
 - **With one deck, three are different.** Insurance is already worth it from +2. Standing on 12 against a 3 costs 1.4 to 2.1% of the bet at +2 and pays from +3, and on 12 against a 2 it doesn't pay before +5.
 - **A 16 against a 10 with one deck and a count of 0 is a tie** over all of them, and depends on the cards. A second simulator, written by a reviewer who hadn't seen this one, took them apart: with two cards, standing costs 1.6% of the bet, and with three or more it's worth 1.3%. So both are right there. It also gave the same −1.4% for the 12 with two decks.
-- **No level has one or two decks together with these plays,** so all of this only comes up in Free Play. There, both answers are right between the taught number and the better one.
+- **Both answers are right between the taught number and the better one,** with one deck, and with two where the dealer stands. No level has those together with these plays, so that only comes up in Free Play. Level 8 is in Reno, with two decks and a dealer who hits soft 17. It teaches +3, which is also the published number, and Free Play goes by the same.
 - **15 against a 10 is right with one deck too.** Section 5 of [counting-math.md](counting-math.md#5-count-based-plays) has it further off, because it looks at two-card hands only.
 
 ## Heat in Free Play

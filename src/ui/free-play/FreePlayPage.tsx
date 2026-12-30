@@ -154,7 +154,7 @@ export function FreePlayPage(props: FreePlayPageProps) {
                 if (now.kind !== 'game') return;
                 clearNumbers(now.game, isInHand(now.game));
                 const kept = slot.take(now.game);
-                if (kept === 'not kept') onMemory({ ...memory, unsaved: now.game });
+                onMemory({ ...memory, unsaved: kept === 'not kept' ? now.game : null });
                 setFound(now);
               }}
             />

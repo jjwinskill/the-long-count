@@ -273,7 +273,7 @@ Each play is made when the true count is at its number or higher. Published thre
 | Stand on 12 against 3 | 2.7 | 2 | 3 |
 | Stand on 12 against 2 | 4.5 | 4 | 5 |
 
-So we weighed every one of them ourselves, over hands of any number of cards and by the count as the game reads it: [The count-based plays, weighed again](simulation-results.md#the-count-based-plays-weighed-again). With four and six decks the taught numbers hold. With two decks 12 against a 2 waits until +4, or +5 where the dealer stands on soft 17, which the table above says too. With one deck insurance is right from +2, 12 against a 3 stands from +3, 12 against a 2 from +5, and 16 against a 10 can go either way at 0. That agrees with the published ones as far as they agree with each other.
+So we weighed every one of them ourselves, over hands of any number of cards and by the count as the game reads it: [The count-based plays, weighed again](simulation-results.md#the-count-based-plays-weighed-again). With four and six decks the taught numbers hold. With two decks 12 against a 2 waits until +5 where the dealer stands on soft 17, and until +4 where they hit, which the table above says too. With one deck insurance is right from +2, 12 against a 3 stands from +3, 12 against a 2 from +5, and 16 against a 10 can go either way at 0. That agrees with the published ones as far as they agree with each other.
 
 **At one deck, running-count thresholds work just as well**: insurance at +1, 16 against 10 at +1, 15 against 10 at +2, 12 against 3 at +2, 12 against 2 at +3. In our runs these matched the true-count versions.
 

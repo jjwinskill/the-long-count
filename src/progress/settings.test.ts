@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { PlayerSettings, SETTINGS_KEPT_AS, USUAL_SETTINGS, type Settings } from './settings.ts';
+import { PlayerSettings, USUAL_SETTINGS, type Settings } from './settings.ts';
+
+/** Where everybody's are, from the first release on. Another name would lose them all. */
+const PLACE = 'the-long-count.settings';
 
 /** The browser's storage, which can be full. */
 class Drawer {
@@ -9,11 +12,11 @@ class Drawer {
     this.text = text;
   }
   getItem(key: string): string | null {
-    return key === SETTINGS_KEPT_AS ? this.text : null;
+    return key === PLACE ? this.text : null;
   }
   setItem(key: string, text: string): void {
     if (this.full) throw new Error('There’s no room.');
-    if (key === SETTINGS_KEPT_AS) this.text = text;
+    if (key === PLACE) this.text = text;
   }
 }
 

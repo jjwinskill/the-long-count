@@ -70,12 +70,12 @@ export function Setup(props: SetupProps) {
   const { choice, onSitDown, onBack, summary, isPicked, loses } = props;
   const { onNumbers, onSettings, onLeave, reduceMotion } = props;
   const [group, setGroup] = useState<Group>('Table');
-  const [asked, setAsked] = useState(false);
+  const [asks, setAsks] = useState(false);
   // What would be lost can be over by now, in another tab. Then there's nothing left to ask.
-  const asks = asked && loses !== null;
+  if (asks && loses === null) setAsks(false);
   // Going on where they were is what most people want, until they've picked something else.
   const goesBack = onBack !== null && (asks || !isPicked);
-  const sitDown = () => (loses && !asks ? setAsked(true) : onSitDown());
+  const sitDown = () => (loses && !asks ? setAsks(true) : onSitDown());
   const goOn = goesBack ? onBack : sitDown;
   const upright = useUpright();
   const phone = usePhone();
@@ -142,7 +142,7 @@ export function Setup(props: SetupProps) {
             </WayOn>
           )}
           {!onBack && asks && (
-            <WayOn quiet onClick={() => setAsked(false)}>
+            <WayOn quiet onClick={() => setAsks(false)}>
               No, wait
             </WayOn>
           )}

@@ -35,7 +35,7 @@ export const TAUGHT_NUMBERS: CountNumbers = { plays: COUNT_PLAYS, insureFrom: 3 
  * count and with every number of decks, by the game's own reading of the shoe: section "The
  * count-based plays, weighed again" of docs/research/simulation-results.md. The published numbers
  * are in section 5 of docs/research/counting-math.md. No level has one of these tables together
- * with these plays, so they only come up in Free Play.
+ * with these plays, so they only come up in Free Play. `levels.test.ts` holds that.
  */
 const ONE_DECK: CountNumbers = {
   plays: [
@@ -48,18 +48,18 @@ const ONE_DECK: CountNumbers = {
   insureFrom: 2,
 };
 
+/** For a dealer who stands on soft 17. Where they hit, +3 is what's taught at level 8. */
+const TWO_DECKS: CountNumbers = {
+  ...TAUGHT_NUMBERS,
+  plays: COUNT_PLAYS.map((play) =>
+    play.total === 12 && play.against === 2 ? { ...play, from: 5 } : play,
+  ),
+};
+
 /** The best numbers for exactly these rules. */
 export function exactNumbers({ decks, dealerHitsSoft17 }: Rules): CountNumbers {
   if (decks === 1) return ONE_DECK;
-  return decks === 2 ? twoDecks(dealerHitsSoft17 ? 4 : 5) : TAUGHT_NUMBERS;
-}
-
-/** As taught, but for standing on 12 against a 2, which has to wait for this. */
-function twoDecks(from: number): CountNumbers {
-  const plays = COUNT_PLAYS.map((play) =>
-    play.total === 12 && play.against === 2 ? { ...play, from } : play,
-  );
-  return { ...TAUGHT_NUMBERS, plays };
+  return decks === 2 && !dealerHitsSoft17 ? TWO_DECKS : TAUGHT_NUMBERS;
 }
 
 /** The count-based play for a hard total, whatever the count is right now. */

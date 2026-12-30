@@ -516,8 +516,10 @@ test('a browser that keeps nothing still plays, and says so before anything is l
   page,
 }, info) => {
   await page.addInitScript(() => {
-    Storage.prototype.setItem = () => {
-      throw new DOMException('There’s no room.', 'QuotaExceededError');
+    const keep = Reflect.get(Storage.prototype, 'setItem') as (...what: string[]) => void;
+    Storage.prototype.setItem = function (...what) {
+      if (document.title === 'There’s room again') keep.apply(this, what);
+      else throw new DOMException('There’s no room.', 'QuotaExceededError');
     };
   });
   const problems = await open(page, '?free-play&seed=25');
@@ -541,6 +543,18 @@ test('a browser that keeps nothing still plays, and says so before anything is l
   await expect(summary(page)).toContainText(warning);
   await goOn(page, 'Back to my table');
   await expect(cash(page)).toHaveText(has);
+  // As soon as something could be kept, nobody is warned any more.
+  await press(page, button(page, 'Settings'));
+  await press(page, button(page, 'Pick another table'));
+  await page.evaluate(() => (document.title = 'There’s room again'));
+  await press(page, button(page, 'Your results'));
+  await press(page, button(page, 'Clear these results'));
+  await press(page, button(page, 'Yes, clear them'));
+  await goOn(page, 'Done');
+  await expect(summary(page)).toHaveText(/^Your table is still there\./);
+  await press(page, button(page, 'To the title'));
+  await expect(button(page, 'Free Play')).toBeVisible();
+  await expect(page.locator('.title-note')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 
