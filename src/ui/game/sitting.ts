@@ -151,12 +151,17 @@ export interface SittingOptions {
   chatter: RandomSource;
   /** What the dealer has to say. One who's left out deals and says nothing. */
   dealer?: Talk;
+  /** Whether the player wants to hear it. Yes, if left out. */
+  talks?: boolean;
   /** Hands until the next count check, from the table before this one. */
   handsToGo?: number | null;
   /** Carries on with this table, exactly where it was. */
   saved?: SavedSitting;
-  /** Hears everything a report card needs, in order. */
-  onNote?: (note: Note) => void;
+  /**
+   * Hears everything a report card needs, in order. `seen` is every aid that has been on the table
+   * since the last hand was over, whether or not it's still there.
+   */
+  onNote?: (note: Note, seen: readonly Aid[]) => void;
   /** The player has seen the dealer shuffle, so the last shoe is over. */
   onShuffled?: () => void;
   /** Now is a moment to save: whatever just happened has happened altogether. */
@@ -312,6 +317,8 @@ export class Sitting {
   /** Kept while nobody's watching, so that switching it off and on again is no way to cool down. */
   readonly #heat: Heat;
   #watched: boolean;
+  /** Whether a dealer who has something to say may say it. */
+  #talks: boolean;
   #pit: Pit;
   #chatter: string | null = null;
   /** What a screen reader hears from the pit, as long as it may not have been said yet. */
@@ -337,6 +344,7 @@ export class Sitting {
     this.#stage = stage;
     this.#announcer = new Announcer(PLAYER, options.money);
     this.#watched = options.heat;
+    this.#talks = options.talks ?? true;
     this.#checkRules = checks;
     if (saved) {
       // A copy, because everything in it is going to change.
@@ -362,7 +370,8 @@ export class Sitting {
       this.#leaving = kept.leaving;
       this.#check = kept.check;
       this.#heat = kept.heat;
-      this.#pit = kept.pit;
+      // It may have been switched off somewhere else since. Then what the pit boss saw last is over.
+      this.#pit = options.heat ? kept.pit : { happened: null, moved: null };
       this.#chatter = kept.chatter;
       this.#unsaid = kept.unsaid;
       this.#won = kept.won;
@@ -691,6 +700,7 @@ export class Sitting {
 
   /** Takes effect at once. */
   setHeat(watched: boolean): void {
+    if (watched === this.#watched) return;
     this.#atOnce(() => {
       this.#watched = watched;
       // How suspicious they are stays, but what they saw last is over.
@@ -702,9 +712,25 @@ export class Sitting {
     });
   }
 
+  /** A dealer who talks can be told not to. Takes effect at once, and changes nothing else. */
+  setTalk(talks: boolean): void {
+    if (talks === this.#talks) return;
+    this.#atOnce(() => {
+      this.#talks = talks;
+      // While somebody watches, what's being said is the stranger's.
+      if (!this.#watched) this.#chatter = null;
+      this.#publish();
+    });
+  }
+
   setAids(aids: Aids): void {
-    this.#help.aids = aids;
-    this.#publish();
+    this.#atOnce(() => {
+      // What's been on the table until now has helped with this hand, even if it's gone from here on.
+      const seen = this.#aidsSeen;
+      this.#help.aids = aids;
+      this.#asked = seen;
+      this.#publish();
+    });
   }
 
   setChecks(rules: CheckRules | null): void {
@@ -795,7 +821,7 @@ export class Sitting {
 
   /** With the pit boss at the table, a dealer has nothing to say. */
   get #dealer(): Talk | null {
-    return this.#watched ? null : (this.#options.dealer ?? null);
+    return this.#watched || !this.#talks ? null : (this.#options.dealer ?? null);
   }
 
   #dealerSays(line: string): void {
@@ -1080,6 +1106,11 @@ export class Sitting {
     );
   }
 
+  /** Every aid that's been there since the last hand was over. */
+  get #aidsSeen(): Aid[] {
+    return AIDS.filter((aid) => this.#help.aids[aid] === 'always' || this.#asked.includes(aid));
+  }
+
   /** Whether an aid is on the table while the player answers what it's about. */
   #aided(aid: Aid, asked: readonly Aid[] = this.#help.asked): Aided {
     if (this.#help.aids[aid] === 'always') return 'always there';
@@ -1098,7 +1129,7 @@ export class Sitting {
   }
 
   #note(note: Note): void {
-    this.#options.onNote?.(note);
+    this.#options.onNote?.(note, this.#aidsSeen);
   }
 
   #countForPlays() {

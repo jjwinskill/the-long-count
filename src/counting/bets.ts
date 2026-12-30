@@ -1,5 +1,6 @@
 import { dollars, type Cents } from '../engine/money.ts';
 import { cardsLeft, trueCount } from './true-count.ts';
+import type { Rules } from '../engine/rules.ts';
 import type { Seat, Table } from '../engine/table.ts';
 
 /** How much to bet at each count, in smallest bets. */
@@ -37,6 +38,26 @@ export const TRUE_COUNT_BETS: BetTable = {
     { from: 4, bets: 8 },
   ],
 };
+
+/** Where a blackjack only pays 6 to 5, the player is behind for longer. */
+export const RUNNING_COUNT_BETS_AT_6_TO_5: BetTable = later(RUNNING_COUNT_BETS, 2);
+export const TRUE_COUNT_BETS_AT_6_TO_5: BetTable = later(TRUE_COUNT_BETS, 3);
+
+/** The same bets, each at a count that's this much higher. */
+function later({ by, steps }: BetTable, more: number): BetTable {
+  return { by, steps: steps.map(({ from, bets }) => ({ from: from + more, bets })) };
+}
+
+/**
+ * The bet table for a set of rules: by the running count with one deck, as in Hot Springs, and by
+ * the true count with more. Every set of rules was played out for this. What each count is worth
+ * there is in docs/research/simulation-results.md, "What each count is worth at any table".
+ */
+export function betTableFor({ decks, blackjackPays }: Rules): BetTable {
+  const early = blackjackPays === '3-to-2';
+  if (decks === 1) return early ? RUNNING_COUNT_BETS : RUNNING_COUNT_BETS_AT_6_TO_5;
+  return early ? TRUE_COUNT_BETS : TRUE_COUNT_BETS_AT_6_TO_5;
+}
 
 /** The step of the bet table that a count is on, from 0. Any step after that is for a good count. */
 export function stepForCount(betTable: BetTable, count: number): number {

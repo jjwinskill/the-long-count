@@ -9,7 +9,8 @@ import {
   playsByAt,
   walkOut,
 } from '../../progress/report-card.ts';
-import type { Kept, SaveSlot } from '../../progress/save.ts';
+import type { SaveSlot } from '../../progress/save.ts';
+import { USUAL_SETTINGS, type Settings } from '../../progress/settings.ts';
 import {
   getUp,
   goOn,
@@ -31,6 +32,7 @@ import {
   type SittingOptions,
   type Stage,
 } from '../game/sitting.ts';
+import { KeptGame } from './kept-game.ts';
 
 /** A table in a saved game: everything about it, and how far along its chance is. */
 export interface SavedSeat {
@@ -43,7 +45,11 @@ export type Game = Story<SavedSeat>;
 /** Another order for a shoe, for trying a level with chosen cards. */
 export type Arrange = SittingOptions['shuffle'];
 
-const BOSSES: Readonly<Record<Place, Boss>> = {
+/** The settings that a table goes by. */
+export type TableSettings = Pick<Settings, 'heat' | 'talk'>;
+
+/** Who's in the pit in each place. */
+export const BOSSES: Readonly<Record<Place, Boss>> = {
   // Nobody's watching in the kitchen.
   kitchen: 'dub',
   club: 'dub',
@@ -57,56 +63,41 @@ const BOSSES: Readonly<Record<Place, Boss>> = {
  * together after everything that happens, so there's never a moment when closing the page changes
  * anything.
  */
-export class Playthrough {
-  static #count = 0;
-  /** Another one has another number, even for the same game. */
-  readonly id = (Playthrough.#count += 1);
-  readonly #slot: SaveSlot<Game>;
-  readonly #story: Game;
+export class Playthrough extends KeptGame<Game> {
   readonly #firstShoe: Arrange | null;
-  readonly #listeners = new Set<() => void>();
-  #kept: Kept;
+  readonly #settings: () => TableSettings;
   #sitting: Sitting | null = null;
-  /** Goes up with every change, because the story itself stays the same object. */
-  #changes = 0;
+  /** Only a setting is being changed. */
+  #isFollowing = false;
 
-  /** From here on the game belongs to this page. */
-  constructor(slot: SaveSlot<Game>, story: Game, firstShoe: Arrange | null = null) {
-    this.#slot = slot;
-    this.#story = story;
+  constructor(
+    slot: SaveSlot<Game>,
+    story: Game,
+    firstShoe: Arrange | null = null,
+    settings: () => TableSettings = () => USUAL_SETTINGS,
+  ) {
+    super(slot, story);
     this.#firstShoe = firstShoe;
-    this.#kept = slot.take(story);
+    this.#settings = settings;
   }
 
   get story(): Readonly<Game> {
-    return this.#story;
+    return this.game;
   }
-
-  /** What came of saving it the last time. */
-  get kept(): Kept {
-    return this.#kept;
-  }
-
-  readonly subscribe = (listener: () => void): (() => void) => {
-    this.#listeners.add(listener);
-    return () => this.#listeners.delete(listener);
-  };
-
-  readonly changes = (): number => this.#changes;
 
   /** Who's in the pit at this level. */
   get boss(): Boss {
-    return BOSSES[levelOf(this.#story).place];
+    return BOSSES[levelOf(this.game).place];
   }
 
   /** The player wants to go on from this step. */
   goOn(): void {
-    this.#change(goOn);
+    this.change(goOn);
   }
 
   /** On to the next part of what this step shows, without the lessons that the player knows. */
   finishPart(part: number, known: readonly string[] = []): void {
-    this.#change((story) => {
+    this.change((story) => {
       story.at = { part: part + 1, bookmark: null };
       if (known.length > 0) story.known = [...known];
     });
@@ -114,21 +105,27 @@ export class Playthrough {
 
   /** The player knows what this level teaches, and goes on to the next one. */
   skipLevel(): void {
-    this.#change(skipLevel);
+    this.change(skipLevel);
   }
 
   /** Where the player is in what this step shows, so that they can carry on from there. */
   setPlace(part: number, bookmark: unknown): void {
-    this.#change((story) => {
+    this.change((story) => {
       story.at = { part, bookmark };
     });
   }
 
-  setHeat(heat: boolean): void {
-    this.#change((story) => {
-      story.settings.heat = heat;
-      if (levelOf(story).watched) this.#sitting?.setHeat(heat);
-    });
+  /**
+   * The player has changed a setting, here or anywhere else. That's no part of the game, so nothing
+   * is saved by it: whatever somebody does in Free Play, the saved game stays as it was.
+   */
+  follow({ heat, talk }: TableSettings): void {
+    this.look();
+    if (this.kept === 'taken') return;
+    this.#isFollowing = true;
+    if (levelOf(this.game).watched) this.#sitting?.setHeat(heat);
+    this.#sitting?.setTalk(talk);
+    this.#isFollowing = false;
   }
 
   /** Puts the player at the table: a new one, or the one they left when they closed the page. */
@@ -142,7 +139,7 @@ export class Playthrough {
     const sitting = this.#sitting;
     if (!sitting?.view.over) return;
     this.#sitting = null;
-    this.#change((story) => getUp(story, leftBy(sitting)));
+    this.change((story) => getUp(story, leftBy(sitting)));
   }
 
   /** Back to before this level, in the middle of it. */
@@ -150,7 +147,7 @@ export class Playthrough {
     const sitting = this.#sitting;
     if (!sitting) return;
     this.#sitting = null;
-    this.#change((story) => startLevelOver(story, leftBy(sitting)));
+    this.change((story) => startLevelOver(story, leftBy(sitting)));
   }
 
   /**
@@ -158,21 +155,15 @@ export class Playthrough {
    * don't count because the player has left in the middle of a shoe.
    */
   get leaving(): { isLevelOver: boolean; lost: number } {
-    const card = structuredClone(this.#story.card);
+    const card = structuredClone(this.game.card);
     const lost = this.#sitting?.midShoe ? card.shoe.hands : 0;
     if (lost > 0) walkOut(card);
-    return { isLevelOver: isLongEnough(card, levelOf(this.#story)), lost };
-  }
-
-  /** Another page may have taken the game over in the meantime. */
-  look(): void {
-    if (this.#kept === 'taken' || !this.#slot.isTaken) return;
-    this.#kept = 'taken';
-    this.#tell();
+    return { isLevelOver: isLongEnough(card, levelOf(this.game)), lost };
   }
 
   #options(): SittingOptions {
-    const story = this.#story;
+    const story = this.game;
+    const settings = this.#settings();
     const level = levelOf(story);
     const { rules, smallestBet, money, others, judging, betTable, checks, watched } = level;
     const chance = chanceAt(story.seed, story.tables, story.seat?.drawn);
@@ -197,7 +188,8 @@ export class Playthrough {
       },
       random: chance.moments,
       chatter: chance.chatter,
-      heat: watched && story.settings.heat,
+      heat: watched && settings.heat,
+      talks: settings.talk,
       boss: this.boss,
       ...(talk && {
         dealer: { ...talk, hello: story.triesBefore > 0 ? talk.again : talk.hello },
@@ -210,29 +202,9 @@ export class Playthrough {
       onShuffled: () => finishShoe(story.card),
       onKeep: (sitting) => {
         story.seat = { sitting, drawn: chance.drawn };
-        this.#keep();
+        if (!this.#isFollowing) this.keep();
       },
     };
-  }
-
-  #change(change: (story: Game) => void): void {
-    // Whoever has the game now may be somewhere else entirely by this time.
-    this.look();
-    if (this.#kept === 'taken') return;
-    change(this.#story);
-    this.#keep();
-    this.#tell();
-  }
-
-  #keep(): void {
-    const before = this.#kept;
-    this.#kept = this.#slot.keep(this.#story);
-    if (this.#kept !== before) this.#tell();
-  }
-
-  #tell(): void {
-    this.#changes += 1;
-    for (const listener of [...this.#listeners]) listener();
   }
 }
 

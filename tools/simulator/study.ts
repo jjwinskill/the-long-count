@@ -16,6 +16,7 @@ import type {
 } from './tasks.ts';
 import type { ReportCard } from '../../src/progress/report-card.ts';
 import type { VisitOptions, Visits } from './visit.ts';
+import type { WeighedPlays, WeighOptions } from './weigh.ts';
 
 /** One question, answered by playing it out. */
 export interface Study {
@@ -74,6 +75,19 @@ export class Bench {
     const rounds = options.rounds / CHUNKS;
     return this.#crew.run(
       'playMoves',
+      Array.from({ length: CHUNKS }, (_, chunk) => ({
+        ...options,
+        rounds,
+        seed: this.#seed + chunk,
+      })),
+    );
+  }
+
+  /** What each count-based play is worth at each count. */
+  weigh(options: Omit<WeighOptions, 'seed'>): Promise<WeighedPlays[]> {
+    const rounds = options.rounds / CHUNKS;
+    return this.#crew.run(
+      'weighPlays',
       Array.from({ length: CHUNKS }, (_, chunk) => ({
         ...options,
         rounds,

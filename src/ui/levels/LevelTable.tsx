@@ -1,9 +1,8 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { levelOf, stakeAt } from '../../progress/story.ts';
 import type { LevelPace } from '../../progress/levels.ts';
 import { WayOn } from '../game/CountCheck.tsx';
 import { Seated } from '../game/Game.tsx';
-import { SettingsDialog, WatchingChoice } from '../game/Settings.tsx';
 import type { Playthrough } from './playthrough.ts';
 import { amountText } from '../../table/words.ts';
 import { brokeScene } from './broke.ts';
@@ -18,6 +17,10 @@ import {
   NOT_SAVED,
   progressText,
 } from './words.ts';
+import { Careful } from '../Careful.tsx';
+import { PlayerSettings } from '../PlayerSettings.tsx';
+import { SettingsDialog } from '../SettingsDialog.tsx';
+import { useSettings } from '../settings.ts';
 import '../App.css';
 import './levels.css';
 
@@ -46,6 +49,9 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
   const [loan, setLoan] = useState<{ text: string; dealt: number } | null>(null);
   const isNews = loan !== null && loan.dealt === story.card.dealt;
   const scene = brokeScene(level.place, story.lent / stake);
+  // Wherever it's changed: behind the button here, or in another tab.
+  const { heat, talk } = useSettings();
+  useEffect(() => through.follow({ heat, talk }), [through, heat, talk]);
   return (
     <main className="app">
       <Seated
@@ -55,7 +61,9 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
         reduceMotion={reduceMotion}
         onOpen={(screen) => through.sitAt(screen)}
         onAgain={() => through.getUp()}
-        menu={(close) => <LevelMenu {...{ through, leaving, onLeave }} onClose={close} />}
+        menu={(close) => (
+          <LevelMenu {...{ through, leaving, onLeave }} pace={pace ?? level.pace} onClose={close} />
+        )}
         level={{
           warning: through.kept === 'not kept' ? NOT_SAVED : isNews ? loan.text : null,
           next: ({ how }) => {
@@ -110,11 +118,13 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
 /** Behind the settings button: what the level takes, how far it is, and the ways out of it. */
 function LevelMenu({
   through,
+  pace,
   leaving,
   onClose,
   onLeave,
 }: {
   through: Playthrough;
+  pace: LevelPace;
   leaving: Leaving;
   onClose: () => void;
   onLeave: () => void;
@@ -151,12 +161,6 @@ function LevelMenu({
             </ul>
           </div>
         )}
-        {level.watched && (
-          <WatchingChoice
-            watching={story.settings.heat}
-            onChange={(heat) => through.setHeat(heat)}
-          />
-        )}
         {leaving.loses ? (
           <Careful name={leaving.name} loses={leaving.loses} onSure={onLeave} />
         ) : (
@@ -170,29 +174,7 @@ function LevelMenu({
           onSure={() => through.startLevelOver()}
         />
       </div>
+      <PlayerSettings levelPace={pace} />
     </SettingsDialog>
-  );
-}
-
-/** A button that asks before it does anything. */
-function Careful({ name, loses, onSure }: { name: string; loses: string; onSure: () => void }) {
-  const [asks, setAsks] = useState(false);
-  if (!asks) {
-    return (
-      <button type="button" className="key" onClick={() => setAsks(true)}>
-        {name}
-      </button>
-    );
-  }
-  return (
-    <div className="sure" role="group" aria-label={`${name}?`}>
-      <p>{loses}</p>
-      <button type="button" className="key" autoFocus onClick={() => setAsks(false)}>
-        No, play on
-      </button>
-      <button type="button" className="key" onClick={onSure}>
-        Yes, start over
-      </button>
-    </div>
   );
 }

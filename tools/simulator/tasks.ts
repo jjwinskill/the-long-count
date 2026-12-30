@@ -3,6 +3,7 @@ import { ENDLESS, SimulatedGame, type Setting, type Watch } from './game.ts';
 import { gradeAll, levelNumbered } from './grades.ts';
 import { FLAT, taughtBy, type Skill } from './player.ts';
 import { playVisits } from './visit.ts';
+import { weighPlays } from './weigh.ts';
 import { seededRandom, type RandomSource } from '../../src/engine/shuffle.ts';
 import { findLevel, MONEY_LEVELS } from '../../src/progress/levels.ts';
 import { barePass, cashAfterMontage, topGrades } from '../../src/progress/montage.ts';
@@ -23,6 +24,7 @@ export const TASKS = {
   playVisits,
   playMoves,
   sayChances,
+  weighPlays,
 };
 
 export type TaskName = keyof typeof TASKS;

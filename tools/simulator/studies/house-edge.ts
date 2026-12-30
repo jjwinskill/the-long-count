@@ -103,7 +103,8 @@ export function verdict(off: number, margin: number): string {
   return Math.abs(off) - margin > CLOSE_ENOUGH ? 'No' : 'Too close to call';
 }
 
-function describe({ decks, dealerHitsSoft17, doubleAfterSplit, doubleOn }: Rules): string {
+/** A set of rules, the way the published tables name them. */
+export function describe({ decks, dealerHitsSoft17, doubleAfterSplit, doubleOn }: Rules): string {
   return [
     decks === 1 ? '1 deck' : `${decks} decks`,
     dealerHitsSoft17 ? 'H17' : 'S17',

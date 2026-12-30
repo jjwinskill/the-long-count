@@ -54,9 +54,47 @@
   flex-wrap: wrap;
 }
 
+/* Beside the button that mutes the sound. */
+.title .title-settings {
+  position: fixed;
+  z-index: 1;
+  top: max(10px, env(safe-area-inset-top));
+  left: calc(max(14px, env(safe-area-inset-left)) + 54px);
+  display: grid;
+  place-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-color: rgb(240 189 98 / 0.3);
+  background: rgb(12 8 9 / 0.88);
+}
+
+.title .title-settings:hover {
+  border-color: var(--gold);
+}
+
+.title-settings svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.title-settings circle {
+  fill: #0c0809;
+}
+
 .title-choices button {
-  max-width: 44vw;
+  flex: 1 1 100%;
   white-space: nowrap;
+}
+
+/* The ones that aren't a way to play share a line, above the others. */
+.title-choices .title-other {
+  flex: 1 1 40%;
+  order: 1;
 }
 
 /* A name may take three lines, and gets smaller after that. */
@@ -114,8 +152,14 @@
   }
 
   .title-choices {
-    flex-direction: column-reverse;
+    flex-wrap: wrap-reverse;
     gap: 14px;
+    width: 264px;
+  }
+
+  .title .title-settings {
+    top: 24px;
+    left: 86px;
   }
 
   @media (orientation: portrait) {
@@ -126,6 +170,7 @@
 
     .title-choices {
       flex-direction: row;
+      width: auto;
       grid-column: 1;
       grid-row: auto;
       justify-self: start;
@@ -201,8 +246,9 @@
 
   /* Under the right thumb. */
   .title-choices {
-    flex-direction: column-reverse;
+    flex-wrap: wrap-reverse;
     gap: 8px;
+    width: 204px;
   }
 
   .title-choices button {

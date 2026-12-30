@@ -451,6 +451,32 @@ describe('an aid', () => {
     expect(sitting.view.canAskFor).toEqual(['true count']);
   });
 
+  test('are remembered until the next hand, for whoever counts what had help', () => {
+    const seen: [what: string, aids: readonly string[]][] = [];
+    const { sitting, bet, settle } = dealt('10 10 2 7 3 5 9 4 4', {
+      aids: aids('gone', { 'running count': 'always', 'play advice': 'on request' }),
+      onNote: ({ type }, aids) => seen.push([type, aids]),
+    });
+    bet();
+    sitting.askFor('play advice');
+    sitting.play('hit');
+    settle();
+    // Switching it off right before an answer doesn't mean that it wasn't there.
+    sitting.setAids(aids('gone', { 'card values': 'always' }));
+    expect(sitting.view.aids.running).toBeNull();
+    sitting.play('stand');
+    settle();
+    bet();
+    const running = 'running count';
+    expect(seen).toEqual([
+      ['bet', [running]],
+      ['aid-asked-for', [running, 'play advice']],
+      ['play', [running, 'play advice']],
+      ['play', ['card values', running, 'play advice']],
+      ['bet', ['card values']],
+    ]);
+  });
+
   test('says what to bet by the bet table', () => {
     // Seven low cards and nothing else. 96 cards are left, which is two decks, so 7 becomes 3.
     const { sitting, bet, settle } = dealt('5 6 4 6 2 3 3');

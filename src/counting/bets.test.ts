@@ -3,6 +3,7 @@ import { dollars } from '../engine/money.ts';
 import {
   bestBet,
   betForCount,
+  betTableFor,
   leastRaise,
   mostToBet,
   RUNNING_COUNT_BETS,
@@ -10,7 +11,7 @@ import {
   stepForCount,
   TRUE_COUNT_BETS,
 } from './bets.ts';
-import { RENO } from '../engine/rules.ts';
+import { HOT_SPRINGS, LAS_VEGAS, RENO, type Rules } from '../engine/rules.ts';
 import { between, callShuffle, placeBet } from './testing/decision.ts';
 import type { Hand, Seat } from '../engine/table.ts';
 
@@ -46,6 +47,32 @@ describe('the bet tables', () => {
   test('nobody is told to bet more than they have, or less than the smallest bet', () => {
     const advice = (most: number) => betForCount(TRUE_COUNT_BETS, 4, FIVE, dollars(most));
     expect([40, 39, 6, 5, 3].map(advice)).toEqual([40, 39, 6, 5, 5].map(dollars));
+  });
+});
+
+describe('the bet table for a set of rules', () => {
+  /** What it says to bet at each count, in smallest bets. */
+  const bets = (rules: Rules, from: number, to: number) => {
+    const table = betTableFor(rules);
+    const counts = Array.from({ length: to - from + 1 }, (_, at) => from + at);
+    return [table.by, ...counts.map((count) => betForCount(table, count, 1))].join(' ');
+  };
+
+  test('goes by the running count with one deck, and by the true count with more', () => {
+    for (const town of [HOT_SPRINGS, RENO, LAS_VEGAS]) {
+      expect(bets({ ...town, decks: 1 }, 0, 4)).toBe('running 1 2 3 4 4');
+      for (const decks of [2, 4, 6] as const) {
+        expect(bets({ ...town, decks }, 1, 5)).toBe('true 1 2 4 8 8');
+      }
+    }
+  });
+
+  test('has the same bets at 6 to 5, for a count that makes up for it', () => {
+    const at = (decks: Rules['decks']): Rules => ({ ...RENO, decks, blackjackPays: '6-to-5' });
+    expect(bets(at(1), 2, 6)).toBe('running 1 2 3 4 4');
+    for (const decks of [2, 4, 6] as const) expect(bets(at(decks), 4, 8)).toBe('true 1 2 4 8 8');
+    // However low the count is, there's always a bet.
+    expect(bets(at(2), -9, -9)).toBe('true 1');
   });
 });
 

@@ -19,7 +19,7 @@ import {
   type Marks,
   type Range,
 } from './true-count.ts';
-import type { CountPlay } from './count-plays.ts';
+import { exactNumbers, TAUGHT_NUMBERS, type CountPlay } from './count-plays.ts';
 import type { Card } from '../engine/card.ts';
 import type { Play } from '../engine/events.ts';
 import type { Cents } from '../engine/money.ts';
@@ -154,8 +154,10 @@ export function gradeInsurance(
 ): InsuranceGrade {
   const { best: now, fair } = countsToJudgeBy(table, count);
   const best = shouldInsure(table, now);
-  const eitherIsRight =
-    shouldInsure(table, fair?.low ?? null) !== shouldInsure(table, fair?.high ?? null);
+  const answers = [TAUGHT_NUMBERS, exactNumbers(table.rules)].flatMap((numbers) =>
+    [fair?.low ?? null, fair?.high ?? null].map((count) => shouldInsure(table, count, numbers)),
+  );
+  const eitherIsRight = answers.includes(true) && answers.includes(false);
   return {
     right: eitherIsRight || take === best,
     answer: take,
@@ -187,7 +189,7 @@ export interface PlayGrade extends Grade<Play> {
  * matters.
  *
  * The chart that's taught is always right. So is the published chart for exactly these rules, where
- * it differs. And if two readings of the discard tray put the count on both sides of a count-based
+ * it differs, and so are the best numbers for the count-based plays with exactly this many decks. And if two readings of the discard tray put the count on both sides of a count-based
  * play, both plays are right.
  */
 export function gradePlay(table: Table, play: Play, count: CountNow | null): PlayGrade {
@@ -197,8 +199,10 @@ export function gradePlay(table: Table, play: Play, count: CountNow | null): Pla
   const best = bestPlay(table, now);
   const rightPlays = new Set([best]);
   for (const chart of [TAUGHT_CHART, exactChart(table.rules)]) {
-    for (const trueCount of fair ? [fair.low, fair.high] : [null]) {
-      rightPlays.add(bestPlay(table, trueCount, chart));
+    for (const numbers of [TAUGHT_NUMBERS, exactNumbers(table.rules)]) {
+      for (const trueCount of fair ? [fair.low, fair.high] : [null]) {
+        rightPlays.add(bestPlay(table, trueCount, chart, undefined, numbers));
+      }
     }
   }
   const wish = bestPlay(table, now, TAUGHT_CHART, () => true);

@@ -1,0 +1,486 @@
+/*
+ * Picking a table. On a phone there's one group of choices at a time, with the groups under the left
+ * thumb and the way on under the right one. On a desktop all three are side by side.
+ */
+.setup {
+  --gold: #f2d48a;
+  --paper: #f6ecd3;
+  --dim: #cbbf9f;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  overflow: hidden;
+  background: #120b07;
+  color: var(--paper);
+  font:
+    600 17px/1.2 'Barlow Condensed',
+    'Arial Narrow',
+    sans-serif;
+  touch-action: manipulation;
+}
+
+.setup h1,
+.setup h2,
+.setup p,
+.setup ul {
+  margin: 0;
+  padding: 0;
+}
+
+.setup h1 {
+  color: var(--gold);
+  font:
+    700 25px/1.05 'Besley',
+    Georgia,
+    serif;
+}
+
+.setup h2 {
+  color: var(--gold);
+  font:
+    700 27px/1.1 'Besley',
+    Georgia,
+    serif;
+}
+
+.setup-picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.setup-picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(14 9 6 / 0.72);
+}
+
+.setup > :not(.setup-picture) {
+  position: relative;
+}
+
+.setup header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-icon {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.settings-icon circle {
+  fill: #21150c;
+}
+
+.setup-panel {
+  display: grid;
+  align-content: start;
+  border-radius: 12px;
+  background: rgb(29 19 12 / 0.94);
+}
+
+/* One line for each choice: what it is on the left, and what there is on the right. */
+.setup .choice-name {
+  display: grid;
+  gap: 1px;
+  color: var(--paper);
+}
+
+.setup .choice-name small {
+  color: var(--dim);
+  font-weight: 500;
+}
+
+.setup-rules {
+  display: grid;
+  color: var(--paper);
+  list-style: none;
+}
+
+.setup-cost {
+  border: 1.5px solid #ffb27a;
+  border-radius: 9px;
+  background: #2b160c;
+  color: #ffe3cd;
+}
+
+.setup footer {
+  display: flex;
+  align-items: center;
+  border-top: 1.5px solid #6e5730;
+  background: #1d130c;
+}
+
+.setup nav {
+  display: flex;
+}
+
+.setup-summary {
+  flex: 1;
+  min-width: 0;
+  color: var(--paper);
+  text-align: right;
+  text-wrap: balance;
+}
+
+.setup footer .key {
+  white-space: nowrap;
+}
+
+.setup-panel input {
+  scroll-margin: 12px 0 52px;
+}
+
+.setup-end {
+  height: 1px;
+  margin-top: -1px;
+}
+
+/* Over the last line that can be seen, and gone once there's nothing below it. */
+.setup-more {
+  position: sticky;
+  bottom: -8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  margin: -44px -12px -8px;
+  border: 0;
+  border-top: 1.5px solid #6e5730;
+  background: #1d130c;
+  color: var(--gold);
+  font: inherit;
+  cursor: pointer;
+}
+
+.setup-more svg {
+  width: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.setup-more:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+}
+
+/* The phone's layout */
+
+.setup-phone {
+  grid-template: auto 1fr auto / 112px 1fr;
+  padding-left: env(safe-area-inset-left, 0px);
+  font-size: 16px;
+}
+
+.setup-phone header {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 6px;
+  /* The button that mutes the sound is above it. */
+  padding: 62px 0 4px 12px;
+}
+
+.setup-phone h1 {
+  font-size: 21px;
+}
+
+.setup-phone .setup-icon {
+  position: absolute;
+  top: 10px;
+  left: 66px;
+  width: 44px;
+}
+
+.setup-tabs {
+  grid-area: 2 / 1;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 4px 0 6px 10px;
+}
+
+.setup-tabs button {
+  min-height: 46px;
+  padding: 0 0 0 12px;
+  border: 1.5px solid #6e5730;
+  border-right: 0;
+  border-radius: 9px 0 0 9px;
+  background: #1d130c;
+  color: var(--paper);
+  font: inherit;
+  font-size: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.setup-tabs button[aria-selected='true'] {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #231703;
+}
+
+.setup-tabs button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+}
+
+.setup-phone .setup-panel {
+  grid-area: 1 / 2 / 3 / 3;
+  gap: 5px;
+  padding: 8px calc(12px + env(safe-area-inset-right, 0px)) 8px 12px;
+  overflow: auto;
+  border-radius: 0;
+}
+
+.setup-phone .choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.setup-phone .choice-name small {
+  font-size: 13.5px;
+  line-height: 1.1;
+}
+
+.setup-phone .setup-rules {
+  gap: 5px;
+  padding: 6px 2px;
+  font-size: 17px;
+}
+
+.setup-phone .setup-cost {
+  padding: 6px 12px 7px;
+}
+
+.setup-phone footer {
+  grid-area: 3 / 1 / 4 / 3;
+  gap: 8px;
+  padding: 6px calc(12px + env(safe-area-inset-right, 0px)) 8px 10px;
+}
+
+.setup-phone nav {
+  gap: 6px;
+}
+
+.setup-phone .setup-summary {
+  font-size: 14.5px;
+  line-height: 1.12;
+}
+
+.setup-phone footer .key {
+  padding: 0 12px;
+  font-size: 17px;
+}
+
+.setup-phone footer .key-gold {
+  min-width: 7.4em;
+  font-size: 20px;
+}
+
+/* The smallest phones */
+@media (max-height: 345px) {
+  .setup-phone header {
+    padding: 58px 0 2px 12px;
+  }
+
+  .setup-phone h1 {
+    font-size: 18px;
+  }
+
+  .setup-tabs {
+    gap: 4px;
+    padding: 2px 0 4px 10px;
+  }
+
+  .setup-tabs button {
+    min-height: 44px;
+  }
+}
+
+/* The desktop's layout */
+
+.setup-desktop {
+  grid-template: auto 1fr auto / repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  font-size: 20px;
+}
+
+.setup-desktop header {
+  grid-column: 1 / -1;
+  justify-content: start;
+  gap: 18px;
+  padding: 26px 40px 0 96px;
+}
+
+.setup-desktop h1 {
+  font-size: 44px;
+}
+
+.setup-desktop .setup-panel {
+  gap: 15px;
+  padding: 20px 24px 22px;
+  overflow: auto;
+}
+
+.setup-desktop .setup-panel:nth-of-type(1) {
+  margin-left: 36px;
+}
+
+.setup-desktop .setup-panel:nth-of-type(3) {
+  margin-right: 36px;
+}
+
+.setup-desktop .choice-name {
+  padding-bottom: 5px;
+}
+
+/* Two or three short choices each, so they fit beside what they're for. */
+.setup-desktop :is(.panel-help, .panel-rules) .choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.setup-desktop .choice.choice-wide {
+  display: block;
+}
+
+.setup-desktop .setup-more {
+  bottom: -22px;
+  margin: -44px -24px -22px;
+}
+
+.setup-desktop .choice-name small {
+  font-size: 17px;
+}
+
+.setup-desktop .setup-rules {
+  gap: 12px;
+}
+
+.setup-desktop .setup-cost {
+  padding: 10px 16px 12px;
+}
+
+.setup-desktop footer {
+  grid-column: 1 / -1;
+  gap: 18px;
+  padding: 16px 36px 20px;
+}
+
+.setup-desktop nav {
+  gap: 12px;
+}
+
+.setup-desktop footer .key {
+  min-height: 56px;
+  padding: 0 24px;
+  font-size: 23px;
+}
+
+.setup-desktop footer .key-gold {
+  min-width: 9em;
+  font-size: 26px;
+}
+
+/* On a low screen, such as a small laptop's */
+@media (min-width: 520px) and (min-height: 520px) and (max-height: 799px) {
+  .setup-desktop {
+    gap: 10px;
+    font-size: 18px;
+  }
+
+  .setup-desktop header {
+    padding: 22px 40px 0 96px;
+  }
+
+  .setup-desktop h1 {
+    font-size: 36px;
+  }
+
+  .setup-desktop .setup-panel {
+    gap: 9px;
+    padding: 12px 18px;
+  }
+
+  .setup-desktop .choice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    align-items: center;
+    gap: 10px;
+  }
+
+  .setup-desktop .choice-name {
+    padding: 0 0 3px;
+  }
+
+  .setup-desktop .choice-name small {
+    font-size: 14.5px;
+    line-height: 1.1;
+  }
+
+  .setup-desktop .setup-rules {
+    gap: 7px;
+  }
+
+  .setup-desktop footer {
+    padding: 8px 36px 10px;
+  }
+
+  .setup-desktop footer .key {
+    min-height: 50px;
+  }
+
+  .setup-desktop .setup-more {
+    bottom: -12px;
+    margin: -44px -18px -12px;
+  }
+}
+
+/* How it's gone */
+
+.numbers {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.numbers th {
+  color: #cbbf9f;
+  font-weight: 600;
+}
+
+.numbers thead th {
+  color: #f2d48a;
+}
+
+.numbers :is(th, td) {
+  padding: 4px 8px 4px 0;
+  vertical-align: baseline;
+}
+
+.numbers tbody tr {
+  border-top: 1px solid #4a3a20;
+}
+
+.numbers small {
+  display: block;
+  color: #cbbf9f;
+  font-size: 0.86em;
+  font-weight: 500;
+}

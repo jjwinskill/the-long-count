@@ -1,7 +1,8 @@
-import { TRUE_COUNT_BETS } from '../../../src/counting/bets.ts';
+import { betTableFor, TRUE_COUNT_BETS } from '../../../src/counting/bets.ts';
 import { DEALT_BEFORE_SHUFFLE, HOT_SPRINGS, LAS_VEGAS, RENO } from '../../../src/engine/rules.ts';
 import { dollars } from '../../../src/engine/money.ts';
 import type { Setting } from '../game.ts';
+import { rulesOf, USUAL_TABLE } from '../../../src/progress/free-play.ts';
 import { findLevel, LAST_NIGHT } from '../../../src/progress/levels.ts';
 import { taughtBy, type Skill } from '../player.ts';
 import { chance, number, show, table, type Bench, type Study } from '../study.ts';
@@ -230,5 +231,36 @@ export const heatElsewhere: Study = {
       }
     }
     return table(['Table', 'Player', ...STAGE_HEADINGS], rows);
+  },
+};
+
+/**
+ * Tables in Free Play, each with the bet table that the game goes by there: by the running count with
+ * one deck, and by the true count with more.
+ */
+export const heatInFreePlay: Study = {
+  name: 'heat-in-free-play',
+  seed: 24,
+  run: async (bench: Bench) => {
+    const rows: string[][] = [];
+    const { oneStep, letter, letterAndLevers } = PLAYERS;
+    for (const decks of [1, 2, 4, 6] as const) {
+      for (const others of [0, 1, 2, 3, 4]) {
+        const rules = rulesOf({ ...USUAL_TABLE, decks });
+        for (const { name: who, bets, levers } of [oneStep, letter, letterAndLevers]) {
+          const pieces = await bench.visits({
+            setting: { rules, smallestBet: dollars(25), others },
+            skill: { ...taughtBy(9), bets: betTableFor(rules) },
+            bets,
+            levers,
+            heat: true,
+            hands: HANDS,
+            visits: bench.many(40_000, 20),
+          });
+          rows.push([String(decks), String(others), who, ...stagesOf(pieces)]);
+        }
+      }
+    }
+    return table(['Decks', 'Other players', 'Player', ...STAGE_HEADINGS], rows);
   },
 };

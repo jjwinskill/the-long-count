@@ -91,3 +91,12 @@ export function partsFor(
   const isAsked = asked.before && story.level === asked.from;
   return isAsked ? [...needed, { scene: asked.before! }] : needed;
 }
+
+/** The lessons of every level up to this one, for somebody who wants to take one again. */
+export function lessonsUpTo(reached: number): { level: number; lessons: string[] }[] {
+  return Object.entries(PARTS).flatMap(([number, { before = [] }]) => {
+    const level = Number(number);
+    const lessons = before.flatMap((part) => ('lesson' in part ? [part.lesson] : []));
+    return level <= reached && lessons.length > 0 ? [{ level, lessons }] : [];
+  });
+}

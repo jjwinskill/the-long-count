@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { LEVELS } from '../../progress/levels.ts';
-import { LONGEST_TALK, TALK, type Talk } from './dealer-words.ts';
+import { LONGEST_TALK, TALK, TALK_IN_FREE_PLAY, type Talk } from './dealer-words.ts';
 
 const all = Object.entries(TALK).map(([level, talk]) => [Number(level), talk!] as const);
 const everything = ({ hello, again, lines, shuffling }: Talk) => [
@@ -48,5 +48,15 @@ describe('what the dealer says', () => {
       expect([level, new Set(said).size]).toEqual([level, said.length]);
       expect(talk.lines.length).toBeGreaterThanOrEqual(16);
     }
+  });
+
+  test('is about no night in particular in Free Play, and it’s Virgil’s own words', () => {
+    const said = everything(TALK_IN_FREE_PLAY);
+    expect(TALK_IN_FREE_PLAY.name).toBe('Virgil');
+    expect(new Set(said).size).toBe(said.length);
+    expect(TALK_IN_FREE_PLAY.lines.length).toBeGreaterThanOrEqual(32);
+    const once = [...everything(TALK[3]!), ...everything(TALK[4]!)];
+    expect(said.filter((line) => !once.includes(line))).toEqual([]);
+    expect(said.filter((line) => /tomorrow|last night|town|first/i.test(line))).toEqual([]);
   });
 });

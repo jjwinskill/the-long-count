@@ -11,13 +11,26 @@ interface TitleProps {
   onBegin: () => void;
   /** There's a game to carry on with, and whose it is. */
   carryOn?: { name: string; onCarryOn: () => void };
-  /** More buttons, such as Free Play. */
+  /** Straight to a table, without any story. */
+  onFreePlay?: () => void;
+  /** The lessons so far, for somebody who has had any. */
+  onLessons?: () => void;
+  onSettings?: () => void;
+  /** Something that has to be known before going on. */
   children?: ReactNode;
   reduceMotion?: boolean | null;
 }
 
 /** The first thing anybody sees. It needs nothing but itself: the table may still be loading. */
-export function Title({ onBegin, carryOn, children, reduceMotion = null }: TitleProps) {
+export function Title({
+  onBegin,
+  carryOn,
+  onFreePlay,
+  onLessons,
+  onSettings,
+  children,
+  reduceMotion = null,
+}: TitleProps) {
   const still = useReducedMotion(reduceMotion);
   // Enter is all it takes to start. A finger has no use for that, or for the outline it brings.
   const [keyboard] = useState(() => !window.matchMedia('(pointer: coarse)').matches);
@@ -44,16 +57,43 @@ export function Title({ onBegin, carryOn, children, reduceMotion = null }: Title
           )}
           <button
             type="button"
-            className={carryOn ? undefined : 'main-choice'}
+            className={carryOn ? 'title-other' : 'main-choice'}
             autoFocus={keyboard && !carryOn}
             onClick={onBegin}
           >
             {carryOn ? 'Start over' : 'Pull up a chair'}
           </button>
+          {onFreePlay && (
+            <button type="button" onClick={onFreePlay}>
+              Free Play
+            </button>
+          )}
+          {onLessons && (
+            <button type="button" className="title-other" onClick={onLessons}>
+              Lessons
+            </button>
+          )}
           {children}
         </div>
       </div>
+      {onSettings && (
+        <button type="button" className="title-settings" aria-label="Settings" onClick={onSettings}>
+          <SettingsIcon />
+        </button>
+      )}
       <TurnYourPhone />
     </main>
+  );
+}
+
+/** The same three sliders as at the table. */
+function SettingsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h9m5 0h2M4 12h2m5 0h9M4 17h7m5 0h4" />
+      <circle cx="15.5" cy="7" r="2.2" />
+      <circle cx="8.5" cy="12" r="2.2" />
+      <circle cx="13.5" cy="17" r="2.2" />
+    </svg>
   );
 }

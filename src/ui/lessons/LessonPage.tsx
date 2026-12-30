@@ -8,7 +8,15 @@ import { SkipTest } from './skip-test.ts';
 import { TeachingTable } from './TeachingTable.tsx';
 
 /** One lesson, by the name of its file in `scripts/`. */
-export function LessonPage({ lesson, ...props }: PartProps & { lesson: string }) {
+export function LessonPage({
+  lesson,
+  fromTheList = false,
+  ...props
+}: PartProps & {
+  lesson: string;
+  /** Somebody picked it from the list of lessons, so they can go back there at any moment. */
+  fromTheList?: boolean;
+}) {
   const { level, bookmark, onMove, onDone, triesBefore, reduceMotion } = props;
   const script = LESSONS.get(lesson);
   if (!script) throw new Error(`There’s no lesson called ${lesson}.`);
@@ -26,10 +34,17 @@ export function LessonPage({ lesson, ...props }: PartProps & { lesson: string })
           onDone: () => onDone(),
         })
       }
-      onSkip={triesBefore > 0 ? () => onDone() : null}
+      onSkip={triesBefore > 0 || fromTheList ? () => onDone() : null}
+      {...(fromTheList && { skip: BACK_TO_THE_LIST })}
     />
   );
 }
+
+const BACK_TO_THE_LIST = {
+  name: 'Back to the lessons',
+  detail: 'Leave this one here.',
+  text: 'Back',
+};
 
 /** The test before the first lesson. */
 export function SkipTestPage({

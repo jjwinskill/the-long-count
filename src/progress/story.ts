@@ -60,6 +60,10 @@ export interface Story<Seat = unknown> {
   /** What this table gets from the last one: hands until the next count check, and suspicion. */
   handsToGo: number | null;
   heat: Heat | null;
+  /**
+   * From before there were settings for the whole game. `settings.ts` has them now, and this is only
+   * looked at once, for somebody who had switched the pit boss off by then.
+   */
   settings: { heat: boolean };
   /** Settles everything that's left to chance, together with how many tables there have been. */
   seed: number;

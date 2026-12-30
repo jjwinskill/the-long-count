@@ -248,6 +248,17 @@ describe('grading insurance', () => {
     }
   });
 
+  test('with one deck, taking it is right from +2 on too, and never before', () => {
+    const table = decision(HOT_SPRINGS, { hand: '10 9', dealer: 'A', insurance: true, inShoe: 52 });
+    const grades = [1, 2, 3].map((running) => answers(table, { running, marks: 'half' }));
+    expect(grades).toEqual([[false], [true, false], [true]]);
+    // The game's own answer is what's taught.
+    expect(gradeInsurance(table, true, { running: 2, marks: 'half' })).toMatchObject({
+      best: false,
+      eitherIsRight: true,
+    });
+  });
+
   test('half a point short of +3 is not enough', () => {
     expect(answers(asked('10 9'), { running: 5, marks: 'half' })).toEqual([false]);
   });
@@ -391,7 +402,7 @@ describe('grading a play', () => {
 
   test('each count-based play flips at exactly its number', () => {
     const flips = ['hit', 'stand', 'stand'];
-    for (const rules of [HOT_SPRINGS, RENO, LAS_VEGAS]) {
+    for (const rules of [RENO, LAS_VEGAS, { ...LAS_VEGAS, decks: 6 } as const]) {
       // Whatever is face down, because nobody knows it. A 5 or a king would move the count.
       for (const faceDown of ['5', '9', 'K']) {
         const at = (hand: string, ...counts: number[]) =>
@@ -401,6 +412,20 @@ describe('grading a play', () => {
         expect(at('10 2 v 3', 1, 2, 3)).toEqual(flips);
         expect(at('10 2 v 2', 2, 3, 4)).toEqual(flips);
       }
+    }
+  });
+
+  test('with one deck a 12 may wait for a higher count, and nothing else is any different', () => {
+    for (const dealerHitsSoft17 of [true, false]) {
+      const rules = { ...HOT_SPRINGS, dealerHitsSoft17 };
+      /** With a whole deck left, the running count and the true count are the same. */
+      const at = (hand: string, ...counts: number[]) =>
+        counts.map((running) => plays(rules, hand, { running, marks: 'half' }, { inShoe: 52 }));
+      const [hit, both, stand] = ['hit', 'hit or stand', 'stand'];
+      expect(at('10 6 v 10', -1, 0, 1)).toEqual([hit, stand, stand]);
+      expect(at('10 5 v 10', 3, 4, 5)).toEqual([hit, stand, stand]);
+      expect(at('10 2 v 3', 1, 2, 3)).toEqual([hit, both, stand]);
+      expect(at('10 2 v 2', 2, 3, 4, 5)).toEqual([hit, both, both, stand]);
     }
   });
 

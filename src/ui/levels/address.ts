@@ -18,6 +18,8 @@ export interface Asked {
   before: string | null;
   /** Straight to the tables, without the scenes and lessons before them. */
   straight: boolean;
+  /** Straight to Free Play, without the title before it. */
+  freePlay: boolean;
 }
 
 /** The plain address is the game, and `?story=6` begins at level 6. docs/development.md has the others. */
@@ -35,5 +37,6 @@ export function readAsked(search: string): Asked {
     reduceMotion: motion === null ? null : motion === 'reduced',
     before: asked.get('before'),
     straight: asked.has('straight'),
+    freePlay: asked.has('free-play'),
   };
 }

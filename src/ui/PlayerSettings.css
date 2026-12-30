@@ -1,0 +1,30 @@
+/* The settings that go for the whole game */
+
+.settings-player .choice-name {
+  display: grid;
+  gap: 1px;
+  padding-bottom: 5px;
+  color: #f6ecd3;
+}
+
+.settings-player {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px;
+  align-items: end;
+  margin-top: 8px;
+}
+
+.settings-player .choice-name small {
+  color: #cbbf9f;
+  font-weight: 500;
+}
+
+.settings-fixed {
+  align-self: start;
+}
+
+.settings-not-kept {
+  grid-column: 1 / -1;
+}
