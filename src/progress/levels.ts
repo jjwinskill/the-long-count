@@ -310,6 +310,13 @@ export const LAST_NIGHT: LastNight = {
   goal: dollars(1_000_000),
 };
 
+/**
+ * The last level of the finished story. Whoever has passed it comes to a page that says what's next,
+ * and their game waits there. It carries on by itself once this is higher, so that's all that has to
+ * change when another level gets its lessons and scenes.
+ */
+export const FINISHED_LEVEL = 5;
+
 /** The ones that aren't for matchsticks. */
 export const MONEY_LEVELS = LEVELS.filter(({ money }) => money === 'dollars');
 

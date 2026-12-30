@@ -36,7 +36,8 @@ export type Keys =
   | { type: 'play'; whyNot: Readonly<Record<Play, string | null>> }
   | { type: 'insurance'; whyNot: string | null }
   | { type: 'pick'; picks: readonly PickKey[] }
-  | { type: 'value'; tried: readonly number[] }
+  /** The card that's asked about, such as "The 6 of hearts". */
+  | { type: 'value'; card: string; tried: readonly number[] }
   | { type: 'count'; strip: Strip }
   /** What's on the table for the next hand, and the most that can be. */
   | { type: 'bet'; bet: Cents; most: Cents };

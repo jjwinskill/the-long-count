@@ -14,8 +14,11 @@ import {
 } from '../../progress/free-play.ts';
 import { ranksIn, stack } from '../game/playing.ts';
 import { sentencesIn, wordsIn } from '../lessons/problems.ts';
+import { TAUGHT_NUMBERS } from '../../counting/count-plays.ts';
+import { findLevel, FINISHED_LEVEL } from '../../progress/levels.ts';
 import {
   ABOUT_NUMBERS,
+  ABOUT_PLAYS,
   backText,
   CLEARING,
   costText,
@@ -99,7 +102,7 @@ describe('a table in words', () => {
     );
     // Nothing that differs is left out.
     const own16 = EVERY.filter(({ rulesFrom }) => rulesFrom !== 'own');
-    expect(new Set(own16.map(summaryText)).size).toBe(own16.length);
+    expect(new Set(own16.map((choice) => summaryText(choice))).size).toBe(own16.length);
   });
 
   test('has its rules in a line each, and says when to bet more', () => {
@@ -129,17 +132,35 @@ describe('a table in words', () => {
     );
     expect(new Set(said.slice(1)).size).toBe(1);
     expect(said[1]).not.toContain('one deck');
+    expect(said[1]).toContain('gets you thrown out. You keep your chips');
     // At 6 to 5 a raise is rare there too.
     expect(watchingText(at({ decks: 1 }, true))).toBe(said[1]);
   });
 
-  test('that’s still there says so, and whether there’s a hand going on', () => {
-    expect(backText(USUAL_TABLE, false)).toBe(
-      'Your table is still there. Las Vegas rules, four decks, two others at the table.',
+  test('that’s still there says so, with what’s there, and whether there’s a hand going on', () => {
+    const waits = { cash: dollars(4_875), isOver: false };
+    expect(backText(USUAL_TABLE, waits)).toBe(
+      'Your table is still there, with $4,875. Another one starts with $2,500.',
     );
-    expect(backText(USUAL_TABLE, true)).toMatch(
-      /^Your table is still there, in the middle of a hand\. /,
+    // In the middle of a hand nobody knows yet how much that will be.
+    expect(backText(at({ smallestBet: dollars(5) }), { cash: null, isOver: false })).toBe(
+      'Your table is still there, in the middle of a hand. Another one starts with $500.',
     );
+    expect(backText(USUAL_TABLE, { ...waits, isOver: true })).toBe(
+      'You’ve left your last table, with $4,875. Another one starts with $2,500.',
+    );
+  });
+
+  test('is what somebody would leave behind by sitting down at another one', () => {
+    const waits = { cash: dollars(4_875), isOver: false };
+    expect(summaryText(USUAL_TABLE, waits)).toBe(
+      'Las Vegas rules, four decks, two others at the table. You start with $2,500, and the $4,875 at your last table stays there.',
+    );
+    expect(summaryText(USUAL_TABLE, { ...waits, cash: null })).toBe(
+      'Las Vegas rules, four decks, two others at the table. You start with $2,500, and what you have at your last table stays there.',
+    );
+    // Somebody who has nothing left there leaves nothing behind.
+    expect(summaryText(USUAL_TABLE, { ...waits, cash: 0 })).toBe(summaryText(USUAL_TABLE));
   });
 });
 
@@ -160,11 +181,15 @@ test('nothing that’s said in one place is longer than two short sentences', ()
   const said = [
     ...EVERY.flatMap((choice) => [
       summaryText(choice),
-      backText(choice, true),
+      summaryText(choice, { cash: dollars(100), isOver: false }),
+      summaryText(choice, { cash: null, isOver: false }),
+      backText(choice, { cash: dollars(100), isOver: true }),
+      backText(choice, { cash: null, isOver: false }),
       watchingText(choice),
       costText(choice) ?? '',
     ]),
     ABOUT_NUMBERS,
+    ABOUT_PLAYS,
     CLEARING.loses,
     DAMAGED,
     LEAVES_A_BET,
@@ -178,4 +203,11 @@ test('nothing that’s said in one place is longer than two short sentences', ()
     const long = sentencesIn(words).filter((sentence) => wordsIn(sentence) > 17);
     expect(long).toEqual([]);
   }
+});
+
+test('whoever comes from the Story is told that the count decides on some plays here, as long as it hasn’t taught them', () => {
+  expect(ABOUT_PLAYS).toContain('insurance and four other plays');
+  expect(TAUGHT_NUMBERS.plays).toHaveLength(4);
+  // Once a level that has them is finished, this has to be said another way.
+  expect(findLevel(FINISHED_LEVEL).playsBy).toBe('chart');
 });

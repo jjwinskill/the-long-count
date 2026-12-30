@@ -14,20 +14,18 @@ const LessonPage = lazy(() =>
   ),
 );
 
-/**
- * Every lesson of the levels that the player has reached, to take as often as they like, whether or
- * not they've had it. None of it touches the game: it's only told how far that is.
- */
-export function LessonsPage({
-  reached,
-  reduceMotion,
-  onDone,
-}: {
+export interface LessonsPageProps {
   /** The level that the player is at. */
   reached: number;
   reduceMotion: boolean | null;
   onDone: () => void;
-}) {
+}
+
+/**
+ * Every lesson of the levels that the player has reached, to take as often as they like, whether or
+ * not they've had it. None of it touches the game: it's only told how far that is.
+ */
+export function LessonsPage({ reached, reduceMotion, onDone }: LessonsPageProps) {
   const [open, setOpen] = useState<{ level: number; lesson: string } | null>(null);
   /** The one they've just come back from, so that a keyboard is where it was. */
   const [last, setLast] = useState<string | null>(null);

@@ -4,6 +4,101 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 14: the first release, 2026-12-30
+
+**After Hot Springs**
+
+| Call | Why |
+|---|---|
+| Whoever has passed level 5 gets the last night, the coffee can, and then "Next stop: Reno": what's next, that their game waits, and the way to Free Play | The page has the road out of town on it, so it looks like a chapter that ends and not like something that's missing. It never says when |
+| It doesn't say when Reno is coming, only that it's still being built | Nobody knows |
+| How far the story goes is one number, `FINISHED_LEVEL`. A game that waits is an ordinary saved game at the beginning of level 6, so it carries on by itself once the number is higher | Nothing about a saved game changes, and later sessions have one thing to move |
+| Somebody who had got to level 6 or later on the test version sees that page now too. Their game stays exactly as it is, and goes on from there one day | There's no lesson for those levels yet. On joshua.win nobody has been that far |
+| Levels that are tried out by their address, such as `?story=6`, go on to the end as before | They're for trying things out |
+| **Safari clears a saved game after a week without a visit, and the page says so there. Worth a look** | It's Safari's rule for every page, on an iPhone in every browser, and the game can't change it. Whoever waits for Reno for a month there loses their game. A code to take along would help, or an offer to begin in Reno. Both are bigger than this session. [saved-games.md](research/saved-games.md) |
+
+**The About page**
+
+| Call | Why |
+|---|---|
+| It's on the title as a word, and behind every settings button as a link. From a table it opens in a tab of its own | An "i" would have to be explained. Nobody should lose their hand over it |
+| It says how often a perfect player is behind: almost half the time after 100 hands, and after 10,000 still one time in four at the best tables, and more than one in three with six decks | The numbers are the most honest warning there is. The first version only had the best tables, and a reviewer noticed |
+| "It's a skill to enjoy, and no way to pay the rent" | One plain sentence instead of a legal text |
+| Outside the United States it names Gambling Therapy | It's the only one we read about that says it's for people anywhere, and free |
+| It doesn't say who made the game, only where its code is | The rest is the owner's to write. **Worth a look** |
+
+**Telling the truth in Free Play**
+
+| Call | Why |
+|---|---|
+| Free Play says that insurance and four other plays go by the count there, beside the results and at the play advice | Earl teaches never to insure and always to hit 16 against a 10, and Free Play marked both wrong without a word. A reviewer who came from Hot Springs found it. What's right there hasn't changed |
+| The play advice says "stand from true 0", where it said "stand from 0" | There are two counts on the table, and it means the true one. There's no room for more |
+| Wherever the true count is explained, it says that it's rounded down | "−5 divided by 4" is −1.25, and most people would say −1. It was marked wrong, and only then explained |
+| A new table says beforehand what stays at the last one: "You start with $2,500, and the $4,875 at your last table stays there" | New chips at a new table is how it is on purpose. But whoever had won money, or had been told "You keep your chips" at the door, only found out once they'd sat down |
+| After a table is over the two buttons are "Another table like this" and "Pick another table", with a line that says the first keeps the chips | They said "Another table" and "Pick another table" |
+| In the middle of a hand it no longer says how much is at the table, only that there's a hand going on | Whoever left while the last cards were on their way could read there whether they had won. With everything bet it said "$0" |
+| "Back to my table" leads somebody who had walked away to the next table like it, with their chips | It led to the page that says how they had left, and only from there to a table |
+| Help that's picked on the setup screen goes along to the table that's waiting, and only something else makes it another table | It was dropped without a word, and changing only the help offered new chips instead of the way back |
+
+**For somebody who sits down for the first time**
+
+| Call | Why |
+|---|---|
+| The first hand at a table says "Tap a matchstick to bet", and then that there's a Deal. After that hand it's gone | The lessons put every bet down for the player. At the first real table nothing said what to do, and nothing about a chip says that it's a button |
+| On a phone, why the play advice says what it says stands below the player's cash: "12 against 2: stand from true +3" | On the advice itself it lay on the button to split, just when the advice was to split |
+| A button that turns up under a mouse that isn't moving stays silent, and after a click on a chip Enter deals | Whoever clicked "Sit down" read "Take your bet back." instead of how to begin. And Enter, which is written on "Deal", put down another chip |
+| Where every card has to be called, the lesson names the one that's meant: "The 6 of hearts" | Two or three lie there by then, and the question stays the same |
+| The test before level 1 asks "Know when to hit and when to stand?" and not "Know the chart?" | Nobody has mentioned a chart by then |
+| Three of Earl's replies to a wrong answer now fit every wrong answer there is | One said "One bet is plenty" to somebody who had only stood |
+| In the smallest windows, 568 by 320, the buttons begin further down, so that none lies on another | "Double" lay on the top of "Hit", and a press there doubled the bet |
+| **A wrong play still gets no word at the table, not even in the kitchen. Worth a look** | It's on the report card, hand by hand, and the first 20 hands have the advice beside them. A word at once would teach faster. It would also be a new thing in every level's design, so it's the owner's call |
+| In the smallest windows the words on the aids are 8 to 10 pixels high, and betting everything takes many presses, because only two chips fit. **Left alone** | There's no more room there. Phones that small are ten years old, and on every other one it's fine |
+
+**Without a connection, and other dead ends**
+
+| Call | Why |
+|---|---|
+| When what draws the table can't be fetched, it says that the table didn't load, with a button to try again | It said "This browser can't draw the table", which wasn't so, and there was no way on |
+| A browser that can't draw the table is told so, that a newer one might, and has only the way back to the title | "Try again" can never help there. The two are told apart by where it went wrong: while the code was being fetched, or once it began to draw. For a while everything counted as a missing connection |
+| `src/table/renderers/open.ts` picks what the table is drawn with, in the order that PixiJS would | PixiJS throws the same kind of error for both of those, and doesn't say which it was |
+| A game whose style sheet didn't arrive says "The game didn't load" too, with "Try again" | It showed a line for programmers, and no button |
+| Each of these pages leads back to the title too | At a table that hadn't loaded, "Try again" was the only button |
+| Trying again without a connection stays on the page and says so | The browser would have put its own error page in its place |
+| Once something hasn't loaded, its button on the title leads to the same page again, also when the connection is back, until "Try again" is pressed. **Left alone** | It's one press, and then everything is there. A page that loads itself again could do so forever |
+| Those pages say "What's saved is right where you left it" | They promised that nothing is lost, and in a browser that saves nothing that wasn't true |
+| The name can be left again, with "Keep my game" for whoever was starting over | Until a name is typed the old game is still there, and nothing said so |
+| From the first scene to the first table there's still nothing that leads back to the title. **Left alone** | Closing the page or loading it again is safe at every moment, and a button on every scene would cover the pictures. If players ask for it, it could go beside the mute button |
+
+**Small things that were wrong or could be misunderstood**
+
+| Call | Why |
+|---|---|
+| Backspace takes a bet back and does nothing else | In some browsers it would also have gone back a page |
+| Earl says "So far it didn't matter what you bet" before level 5, where he said "So far you've bet the same every time" | Anybody can bet more at levels 3 and 4, and whoever went broke there had |
+| The report card of level 5 says "The night isn't over yet", and not how much is in the coffee can | It gave the surprise away, and the next page then said "Not a word about it until now" |
+| The settings say "In Free Play, and later in the Story" for the pit boss | It said "From level 7 on", and nobody can get there yet |
+| Doubling an 11 against an ace still isn't mentioned in the lesson. **Left alone** | "Double when that's more than mine" could be read as a no, and in Hot Springs it's a yes. It depends on the town, and saying so takes the lessons of level 1 over the three minutes. The play advice at the table has it right |
+| The page with every sound no longer asks to say which one to take out | That was for the owner, and players get there from the About page. It's in development.md |
+| The note that this browser isn't saving the game is the first thing to read on every page between two tables, and scrolls with the rest | It lay on top of the page, on the grades or on the first lines, and couldn't be moved out of the way |
+
+**At the bigger tables of levels 3 to 5**
+
+| Call | Why |
+|---|---|
+| **Levels 4 and 5 take about 24 minutes, and the design says 15 to 20. Worth a look** | With three others at the table a hand takes about 36 seconds, count checks and all. The pace is a setting, and fewer hands would make the grade say less. Play one before anything changes |
+| A page that's longer than the window can be scrolled with the keys from the start, and says "More below" where the last thing isn't in sight | On a low desktop window nothing showed that a report card went on |
+| Every way to break the page's parts that a player could notice has a test: 42 by hand | Fourteen of them went by at first. They're in the break log |
+
+**How it's tested from here on**
+
+| Call | Why |
+|---|---|
+| Every browser test runs in WebKit too, in the same two windows, and at the address of the release | Two real problems turned up in the first run. It's twice the tests, in eighteen parts instead of five |
+| The browser tests run in Playwright's own image in the pipeline | It has both browsers on it. Fetching WebKit's 150 packages one by one took 18 of the 20 minutes once, on a slow day of the server they come from |
+| The accessibility check holds everything it finds, and not only what's serious | It found nothing at all in the end, and the site that will serve the game wants none |
+| The first screen is held by its weight, and not by a clock | It's 239 kilobytes, and may be 280. The time was measured by hand, 2.0 seconds, and is in development.md |
+| What the released version leaves in a browser is kept whole: the game, Free Play, the settings and the volumes together, at six moments | That's what a later version finds. Each of these has to open for good |
+
 ## Orchestrator, after session 12, 2026-12-30
 
 | Call | Why |

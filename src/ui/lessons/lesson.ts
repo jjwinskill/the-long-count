@@ -6,6 +6,7 @@ import type { Cents } from '../../engine/money.ts';
 import type { Table } from '../../engine/table.ts';
 import { stripFor } from '../../progress/count-check.ts';
 import type { AnyLevel } from '../../progress/levels.ts';
+import { cardText } from '../../table/describe.ts';
 import { PLAYER, PLAYS, type Stage } from '../game/sitting.ts';
 import { whyNotText } from '../game/wording.ts';
 import { betLines } from './bet-lines.ts';
@@ -357,7 +358,11 @@ export class Lesson implements Teaching {
           })),
         };
       case 'each card':
-        return { type: 'value', tried: this.#tried as number[] };
+        return {
+          type: 'value',
+          card: this.#card ? `The ${cardText(this.#card)}` : '',
+          tried: this.#tried as number[],
+        };
       case 'count': {
         const { decks } = this.#options.level.rules;
         return { type: 'count', strip: stripFor('running count', decks) };

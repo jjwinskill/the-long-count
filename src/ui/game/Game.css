@@ -75,8 +75,8 @@
 }
 
 /* On a phone the plays are in two places, so the ring goes around each. */
-.moves:focus-visible .spot,
-.around-desktop .moves:focus-visible {
+.moves:focus-visible .spot:has(*),
+.around-desktop .moves:focus-visible:has(*) {
   outline: 3px solid #fff;
   outline-offset: 1px;
   border-radius: 10px;
@@ -155,6 +155,10 @@
 
 .key-gold:active:not([aria-disabled='true']) {
   background: linear-gradient(#d3a850, #e8c97e);
+}
+
+kbd[data-sign]::before {
+  content: attr(data-sign);
 }
 
 .key kbd {
@@ -270,6 +274,16 @@
   font-size: 1.35em;
 }
 
+/* Two lines of it have to fit above the button to split. */
+.around-phone .advice .plate {
+  gap: 0;
+}
+
+.around-phone .advice .plate b {
+  font-size: 1.25em;
+  line-height: 0.95;
+}
+
 /* The one piece of advice that's a sentence. */
 .around-phone .advice .plate span {
   font-size: 0.82em;
@@ -342,6 +356,17 @@
   right: 0;
   background: #1a120c;
   opacity: 1;
+}
+
+/* Two lines on it, and the sign of its key above them. */
+.around-desktop .key-deal:has(small) {
+  justify-content: end;
+  padding-bottom: 0.1em;
+}
+
+.around-desktop .key-deal small {
+  font-size: 0.74em;
+  white-space: nowrap;
 }
 
 .around-desktop .plates,
@@ -603,7 +628,8 @@
 }
 
 .around-desktop .again {
-  max-height: 14.4em;
+  /* Three rows, which is a whole deck but for a few cards. */
+  max-height: 15.3em;
 }
 
 .again li {
@@ -879,6 +905,14 @@
   left: 50%;
   font-size: 7px;
   transform: translateX(-50%);
+}
+
+/* Where a name takes two lines, there has to be room for the mark above it. */
+@media (max-width: 600px) {
+  .choices span {
+    padding: 8px 4px 1px;
+    line-height: 1;
+  }
 }
 
 .choices input:focus-visible + span {

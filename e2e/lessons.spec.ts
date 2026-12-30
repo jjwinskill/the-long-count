@@ -13,6 +13,7 @@ import {
   press,
   resizeTo,
   watchForProblems,
+  tab,
 } from './at-a-table.ts';
 import {
   give,
@@ -88,7 +89,7 @@ test('a new player hears their own name, and goes from the scene to the test and
   await screenshot(page, info, 'opening-with-a-name');
   await press(page, button(page, /^Skip/));
 
-  await expect(words(page)).toContainText('Know the chart?');
+  await expect(words(page)).toContainText('Know when to hit and when to stand?');
   await screenshot(page, info, 'skip-test-offer');
   await give(page, 'Teach me');
   await expect(title(page)).toHaveText('Hit or stand');
@@ -370,7 +371,10 @@ test('every button says what it does, or why it can’t be pressed, and nothing 
     await expect(page.locator('.lesson-note')).toHaveCount(0);
   } else {
     expect([hit.x < stand.x, stand.x < double.x, double.x < split.x]).toEqual([true, true, true]);
-    await expect(button(page, 'Skip this lesson').locator('kbd')).toHaveText('Esc');
+    await expect(button(page, 'Skip this lesson').locator('kbd')).toHaveAttribute(
+      'data-sign',
+      'Esc',
+    );
     await button(page, 'Double').hover();
     await expect(page.locator('.bar .note')).toHaveText(
       'Double your bet for exactly one more card.',
@@ -412,6 +416,9 @@ test('a chip under the mouse never says that the money is gone while the table i
     await expect(words(page)).toHaveText(script.steps[at]!.say);
     const under = chips.and(page.locator(':hover'));
     await expect(under).toHaveCount(1);
+    // It says what it does as soon as the mouse moves on it, while the table is still being cleared.
+    const { x, y, width, height } = (await under.boundingBox())!;
+    await page.mouse.move(x + width / 2 + (at % 2 ? 4 : -4), y + height / 2);
     await expect(under).toHaveAttribute('aria-disabled', 'false');
     right.push(`${(await under.getAttribute('aria-label'))!} to your bet.`);
     await expect(page.locator('.bar .note')).toHaveText(right.at(-1)!);
@@ -540,6 +547,42 @@ test('a wrong answer says why, costs nothing, and the right one is still there',
   expect(await sign()).toBe('✓');
 });
 
+test('after a wrong count in a lesson the next one takes its place in the box', async ({
+  page,
+}) => {
+  await open(page, '?lesson=a-whole-hand&motion=reduced');
+  if (isPhone(page)) {
+    // There it's a strip, and nothing to type over.
+    await expect(page.getByRole('slider')).toBeVisible();
+    return;
+  }
+  const box = page.getByRole('textbox');
+  await expect(box).toBeFocused();
+  await page.keyboard.type('9');
+  await page.keyboard.press('Enter');
+  await expect(words(page)).toHaveAttribute('data-sign', 'wrong');
+  await page.keyboard.type('-7');
+  await expect(box).toHaveValue('-7');
+});
+
+test('a card that has to be called is named, because two or three lie there by then', async ({
+  page,
+}) => {
+  await open(page, '?lesson=card-values&at=4&motion=reduced');
+  const named = page.locator('.lesson-card');
+  const seen: string[] = [];
+  for (const value of ['+1', '+1', '−1']) {
+    await expect(named).toHaveText(/^The \w+ of \w+$/);
+    const card = (await named.innerText()).slice(4);
+    // It's the last one that has landed, whoever it went to.
+    await expect(cards(page).filter({ hasText: card })).toHaveCount(1);
+    seen.push(card.split(' ')[0]!);
+    await give(page, value);
+    await expect(named).not.toHaveText(`The ${card}`);
+  }
+  expect(seen).toEqual(['3', '6', '10']);
+});
+
 test('another try at a level has its lessons again, to skip, and not its scene or its test', async ({
   page,
 }) => {
@@ -570,13 +613,15 @@ test('a lesson holds still while the phone is upright, and goes on from there', 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByText('Turn your phone sideways')).toBeVisible();
   // Nothing behind the cover can be reached, not even by going from button to button.
-  await page.keyboard.press('Tab');
+  await tab(page);
   expect(await page.evaluate(() => document.activeElement?.closest('.game') ?? null)).toBeNull();
   await expect(page.locator('.game')).toHaveAttribute('inert', '');
   // A wrong answer, which would be answered at once.
   await page.keyboard.press('-');
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(page.getByText('Turn your phone sideways')).toHaveCount(0);
+  // Until everything is in its new place, a press can begin on a button and end beside it.
+  await expect(page.locator('canvas').first()).toHaveCSS('width', '844px');
   // Nothing has been answered, and the first card is still the one that's asked about.
   await expect(words(page)).toHaveText(LESSONS.get('card-values')!.steps[3]!.say);
   await expect(cards(page).filter({ hasText: /^Dealer/ })).toHaveCount(0);

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { levelOf, shortOf, type Story } from '../../progress/story.ts';
 import { WayOn } from '../game/CountCheck.tsx';
 import { ABOUT, Lines, Screen } from './Screen.tsx';
@@ -6,10 +7,13 @@ import { helpText, marksText, moneyBefore, placeText } from './words.ts';
 /** The last thing before the table: what this level takes, what help there is, and the money. */
 export function BeforeLevel({
   story,
+  note,
   onNext,
   reduceMotion,
 }: {
   story: Readonly<Story>;
+  /** That the game can't be saved, when it can't. */
+  note: ReactNode;
   onNext: () => void;
   reduceMotion: boolean | null;
 }) {
@@ -23,6 +27,7 @@ export function BeforeLevel({
       title={level.skill}
       sum={<p>{placeText(level)}</p>}
       reduceMotion={reduceMotion}
+      note={note}
       next={
         <WayOn focus about={ABOUT} onClick={onNext}>
           Sit down

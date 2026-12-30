@@ -216,6 +216,10 @@ The rules of the table the player sits at, behind the settings button from the f
 What a dealer says while dealing. It's never about the game, nobody has to wait for it, and counting through it is part of the practice.
 _Avoid_: chatter, which is what a stranger says who comes with a drink
 
+**Finished story**:
+The levels that have their lessons and scenes. Whoever has passed the last of them comes to a page that says what's next, and their game waits there until there's more.
+_Avoid_: released levels, demo, end of content
+
 **Finale**:
 The last level, at four decks, and the only one won by beating the house for money.
 

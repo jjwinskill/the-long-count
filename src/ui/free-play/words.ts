@@ -28,12 +28,17 @@ export const RULES_NAMES: Readonly<Record<RulesFrom, string>> = {
 const DECKS = { 1: 'one deck', 2: 'two decks', 4: 'four decks', 6: 'six decks' } as const;
 const OTHERS = ['nobody else', 'one other', 'two others', 'three others', 'four others'];
 
-/** The whole table in a line, so that it's clear what the button leads to. */
-export function summaryText(choice: TableChoice): string {
+/**
+ * The whole table in a line, so that it's clear what the button leads to. Whatever somebody has at
+ * another table, they don't take along.
+ */
+export function summaryText(choice: TableChoice, waiting: Waiting | null = null): string {
   const { decks, others, rulesFrom, smallestBet } = choice;
   const whose = rulesFrom === 'own' ? 'Your own rules' : `${RULES_NAMES[rulesFrom]} rules`;
   const chips = amountText(CHIPS_TO_BEGIN * smallestBet);
-  return `${whose}, ${DECKS[decks]}, ${OTHERS[others]} at the table. You start with ${chips}.`;
+  const left = waiting?.cash === null ? 'what you have' : `the ${amountText(waiting?.cash ?? 0)}`;
+  const stays = waiting && waiting.cash !== 0 ? `, and ${left} at your last table stays there` : '';
+  return `${whose}, ${DECKS[decks]}, ${OTHERS[others]} at the table. You start with ${chips}${stays}.`;
 }
 
 /** What 6 to 5 costs, in dollars, or null at a table that pays 3 to 2. */
@@ -90,15 +95,37 @@ export const CLEARING = {
   no: 'No, keep them',
 };
 
-export const ABOUT_NUMBERS =
-  'An answer that had help on the table is counted apart. A visit begins when you pick a table, and lasts until you pick another.';
+export const ABOUT_HELP = 'An answer that had help on the table is counted apart.';
+export const ABOUT_NUMBERS = `${ABOUT_HELP} A visit begins when you pick a table, and lasts until you pick another.`;
 
-/** The table from the last time, for somebody who's on their way back to it. */
-export function backText(choice: TableChoice, isInHand: boolean): string {
-  const table = summaryText(choice).split('. ')[0]!;
-  const where = isInHand ? ', in the middle of a hand' : '';
-  return `Your table is still there${where}. ${table}.`;
+/** Whoever comes from Hot Springs has learned never to insure, and is marked wrong for it here. */
+export const ABOUT_PLAYS =
+  'Here the count decides on insurance and four other plays. The Story teaches them later.';
+
+/** What's still at the table from the last time. */
+export interface Waiting {
+  /** Null in the middle of a hand. */
+  cash: Cents | null;
+  /** They've walked away from it, or were thrown out, and haven't gone on to the next one yet. */
+  isOver: boolean;
 }
+
+/**
+ * For somebody who can go back to a table, with what they have there. Another one means new chips,
+ * whatever they've won, and nobody should only find that out once they've sat down.
+ */
+export function backText({ smallestBet }: TableChoice, { cash, isOver }: Waiting): string {
+  const there = isOver ? 'You’ve left your last table' : 'Your table is still there';
+  const how = cash === null ? 'in the middle of a hand' : `with ${amountText(cash)}`;
+  return `${there}, ${how}. Another one starts with ${amountText(CHIPS_TO_BEGIN * smallestBet)}.`;
+}
+
+/** Once somebody has left a table: on to one just like it, or to pick a different one. */
+export const NEXT_TABLES = {
+  same: 'Another table like this',
+  other: 'Pick another table',
+  note: 'At a table like this one you go on with your chips.',
+};
 
 /** Before sitting down at another table. */
 export const LEAVES_A_BET =

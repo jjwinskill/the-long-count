@@ -59,9 +59,12 @@ export function SoundsPage() {
     <main className="sounds">
       <h1>Every sound in The Long Count</h1>
       <p>
-        Press one to hear it by itself. If you don’t like it, say its name, such as{' '}
-        <code>{RECORDINGS[0]?.file}</code>, and it’s taken out. The others that play at the same
-        moment take over.
+        All of it was recorded by the people named here, who let everybody use it. Press one to hear
+        it by itself. The same list is a file of its own, <a href="sounds/credits.md">credits.md</a>
+        .
+      </p>
+      <p>
+        <a href="./">To the game</a> <a href="?about">About it</a>
       </p>
       <fieldset>
         <legend>How loud</legend>

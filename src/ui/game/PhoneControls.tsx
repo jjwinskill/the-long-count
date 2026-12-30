@@ -6,6 +6,7 @@ import {
   Cash,
   ChipKeys,
   ClearKey,
+  countPlayText,
   DealKey,
   InsuranceKeys,
   NextKey,
@@ -17,8 +18,9 @@ import {
 } from './controls.tsx';
 import { areUrgent, hintAboutLevers, LeverKeys } from './levers.tsx';
 import { Dealer } from './Dealer.tsx';
+import { hintToBet } from './wording.ts';
 import { Pit } from './Pit.tsx';
-import { Spot } from './Spot.tsx';
+import { NO_HIGHER, Spot } from './Spot.tsx';
 
 /**
  * For a phone held sideways. The plays are under the right thumb, with the two that are used most
@@ -45,8 +47,14 @@ export function PhoneControls({
   const [pit] = keptFree.notes as [Area];
   // On the narrowest phones only two are big enough for a thumb.
   const chips = Math.min(3, Math.max(2, Math.floor((corner.w * placement.scale) / 45)));
+  const least = new Map<Area, number>([
+    [advice, NO_HIGHER.advice],
+    [column, NO_HIGHER.column],
+    [corner, NO_HIGHER.corner],
+    [leverColumn, NO_HIGHER.levers],
+  ]);
   const spot = (area: Area, look: string, children: React.ReactNode) => (
-    <Spot placement={placement} area={area} look={look}>
+    <Spot placement={placement} area={area} look={look} noHigher={least.get(area) ?? 0}>
       {children}
     </Spot>
   );
@@ -106,7 +114,12 @@ export function PhoneControls({
         'money',
         <>
           <Cash {...props} />
-          <p className="note">{note ?? hintAboutLevers(view)}</p>
+          <p className="note">
+            {note ??
+              hintAboutLevers(view) ??
+              hintToBet(view, props.money, true) ??
+              countPlayText(view)}
+          </p>
         </>,
       )}
       {view.dealer && spot(pit, 'pit', <Dealer {...view.dealer} />)}

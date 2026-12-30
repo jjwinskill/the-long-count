@@ -15,3 +15,14 @@ body {
   text-align: center;
   white-space: pre-line;
 }
+
+.did-not-load button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #f2d48a;
+  color: #1c0c08;
+  font: inherit;
+  cursor: pointer;
+}

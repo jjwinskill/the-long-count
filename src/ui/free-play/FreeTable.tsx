@@ -12,7 +12,14 @@ import { useSettings } from '../settings.ts';
 import { AID_NAMES, ASK_NAMES, SETTING_NAMES } from './choices.ts';
 import { NumbersTable } from './NumbersTable.tsx';
 import type { Visit } from './visit.ts';
-import { CLEARING, goodCountText, rulesText, TABLE_NOT_KEPT } from './words.ts';
+import {
+  ABOUT_HELP,
+  CLEARING,
+  goodCountText,
+  NEXT_TABLES,
+  rulesText,
+  TABLE_NOT_KEPT,
+} from './words.ts';
 import '../App.css';
 import '../levels/levels.css';
 import './free-play.css';
@@ -50,7 +57,11 @@ export function FreeTable({ visit, pace, reduceMotion, onPick, onLeave }: FreeTa
         menu={(close) => <FreeMenu {...{ visit, onPick, onLeave }} onClose={close} />}
         freePlay={{
           warning: visit.kept === 'not kept' ? TABLE_NOT_KEPT : null,
-          elsewhere: { button: 'Pick another table', onPress: onPick },
+          again: ({ how }) => ({
+            button: how === 'thrown out' ? 'Come back another night' : NEXT_TABLES.same,
+            note: NEXT_TABLES.note,
+          }),
+          elsewhere: { button: NEXT_TABLES.other, onPress: onPick },
         }}
       />
       <h1 className="level-name">Free Play</h1>
@@ -81,6 +92,7 @@ function FreeMenu({
           <p>{goodCountText(choice)}.</p>
         </div>
         <NumbersTable visit={free.visit} altogether={free.altogether} />
+        <p>{ABOUT_HELP}</p>
         <Careful {...CLEARING} onSure={() => visit.clearNumbers()} />
       </div>
       <div className="settings-aids" data-part="help">
@@ -103,7 +115,7 @@ function FreeMenu({
           onChange={(asks) => visit.setAsks(asks)}
         />
         <button type="button" className="key" onClick={onPick}>
-          Pick another table
+          {NEXT_TABLES.other}
         </button>
         <button type="button" className="key" onClick={onLeave}>
           Leave, and carry on later

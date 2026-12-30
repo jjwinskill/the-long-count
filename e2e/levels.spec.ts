@@ -8,7 +8,7 @@ import { levelOf } from '../src/progress/story.ts';
 import type { Game } from '../src/ui/levels/playthrough.ts';
 import { Memory, Player, type Robot } from '../src/ui/levels/testing/robot.ts';
 import { brokeChanceText, failedText, wrongText } from '../src/ui/levels/words.ts';
-import { button, cards, isPhone, press, watchForProblems, hurry } from './at-a-table.ts';
+import { button, cards, isPhone, press, watchForProblems, wheel, hurry } from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
 
 // As in the other tests at a table: what happens matters here, and not how sharp it looks.
@@ -59,7 +59,8 @@ async function openChanged(page: Page, player: Player, change: Partial<Game>): P
     ([key, saved]) => localStorage.setItem(key!, saved!),
     [GAME, memory.getItem(GAME)!],
   );
-  await page.goto('?motion=reduced');
+  // Whichever level it's at: the rest of the story is there for these tests, finished or not.
+  await page.goto('?motion=reduced&finished=10');
   await press(page, button(page, 'Carry on, Sam'));
   await expect(page.locator(story.step === 'table' ? '.around' : '.screen')).toBeVisible();
   return story;
@@ -275,7 +276,7 @@ test('a table in the middle of a game belongs to that game, and so does what’s
   await expect(settings).toContainText('Level 3: The running count through a hand');
   await expect(button(page, 'Leave, and carry on later')).toBeVisible();
   await expect(boss.getByRole('radio', { name: 'Off' })).toBeChecked();
-  await expect(boss).toContainText('From level 7 on, and in Free Play');
+  await expect(boss).toContainText('In Free Play, and later in the Story');
   await expect(settings).toContainText('Dealing speed: Slow');
 
   // What's lent now comes on top of what they owe already.
@@ -731,7 +732,7 @@ test('starting over asks first, and keeping the game keeps all of it', async ({ 
   // Somebody with a game that has gone on for a while.
   Object.assign(player.story, { cash: dollars(4_321), owes: dollars(650) });
   player.through.setPlace(0, null);
-  await openAt(page, player, '');
+  await openAt(page, player, '?finished=10');
   await press(page, button(page, 'Start over'));
   await expect(words(page)).toHaveText(
     'You’re at level 7 with $4,321, and you owe Earl $650. A new game takes its place.',
@@ -774,7 +775,7 @@ test('an old tab with the title never writes over a game that was begun since', 
   page,
   context,
 }) => {
-  await open(page, '');
+  await open(page, '?finished=10');
   await press(page, button(page, 'Pull up a chair'));
   await expect(page.getByRole('textbox')).toBeVisible();
 
@@ -784,7 +785,7 @@ test('an old tab with the title never writes over a game that was begun since', 
     key: GAME,
     saved: player.memory.getItem(GAME)!,
   });
-  await other.goto('');
+  await other.goto('?finished=10');
   await press(other, button(other, 'Carry on, Sam'));
   await expect(title(other)).toHaveText('Weeks of play');
 
@@ -816,7 +817,7 @@ test('a browser that’s full plays on, says so at the table, and isn’t taken 
     },
     { key: GAME, saved: player.memory.getItem(GAME)! },
   );
-  await open(page, '');
+  await open(page, '?finished=10');
   await press(page, button(page, 'Carry on, Sam'));
   await expect(cash(page)).toHaveText('Cash $2,000');
   await expect(page.locator('.news')).toContainText('This browser isn’t saving your game.');
@@ -839,14 +840,17 @@ test('a game from a newer version isn’t written over by one that was open all 
   const memory = new Memory();
   new SaveSlot(memory, 'trial', 'later', [...UPGRADES, (game) => game]).take({ level: 7 });
   const newer = memory.getItem(TRIAL)!;
-  await page.evaluate(
-    ({ key, newer }) => {
-      localStorage.setItem(key, newer);
-      window.dispatchEvent(new StorageEvent('storage', { key }));
-    },
-    { key: TRIAL, newer },
-  );
-  await expect(title(page)).toHaveText('You’re playing somewhere else');
+  // The title is there a moment before the page listens.
+  await expect(async () => {
+    await page.evaluate(
+      ({ key, newer }) => {
+        localStorage.setItem(key, newer);
+        window.dispatchEvent(new StorageEvent('storage', { key }));
+      },
+      { key: TRIAL, newer },
+    );
+    await expect(title(page)).toHaveText('You’re playing somewhere else', { timeout: 500 });
+  }).toPass();
   await goOn(page, 'Play here instead');
   await expect(page.getByText('Your game was saved by a newer version')).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), TRIAL)).toBe(newer);
@@ -926,11 +930,11 @@ test('a scene can come before a level, and goes on at the same line after closin
   await open(page, '?story=6&before=opening&motion=reduced');
   const line = page.locator('.scene-line');
   await expect(line).toBeVisible();
-  const first = await line.innerText();
+  const first = (await line.textContent())!;
   await page.waitForTimeout(500);
   await page.getByRole('main').click({ position: { x: 300, y: 150 } });
   await expect(line).not.toHaveText(first);
-  const second = await line.innerText();
+  const second = (await line.textContent())!;
   await page.reload();
   await expect(line).toHaveText(second);
   await press(page, button(page, /^Skip/));
@@ -964,6 +968,63 @@ test('a scene can come before a level, and goes on at the same line after closin
   await press(page, button(page, 'Begin again at level 6'));
   await press(page, button(page, 'Yes, start over'));
   await expect(line).toHaveText(first);
+});
+
+test('a deck’s worth of cards that come again after a wrong count is there whole, on a desktop', async ({
+  page,
+}) => {
+  const player = playedTo({}, 5, (one) =>
+    one.playUntil(
+      () => one.isAt('check') && [24, 25, 26].includes(one.sitting!.saved.count.seen.length),
+    ),
+  );
+  await openAt(page, player, '?story=5&motion=reduced');
+  await answerZero(page);
+  await press(page, button(page, 'Show them all'));
+  const again = page.locator('.again');
+  await expect(again.locator('.again-last')).toBeVisible();
+  // A phone has no room for that many, so there the last ones are in sight.
+  await expect(again.locator('.again-last')).toBeInViewport({ ratio: 1 });
+  if (isPhone(page)) return;
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(() => again.evaluate((one) => [one.scrollTop, one.scrollHeight - one.clientHeight]))
+      .toEqual([0, 0]);
+    await expect(button(page, 'Next hand')).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('the keys that scroll a page scroll its words, and nothing says “More below” once the end is there', async ({
+  page,
+}) => {
+  await page.setViewportSize(isPhone(page) ? PHONES[2]! : { width: 1024, height: 768 });
+  const player = playedTo({ always: 3 }, 4, (one) => one.playTo('report card'));
+  await openAt(page, player, '?story=4&motion=reduced');
+  const at = () => words(page).evaluate((one) => one.scrollTop);
+  await expect(button(page, 'Try again')).toBeFocused();
+  await expect(button(page, 'More below')).toBeVisible();
+  await page.keyboard.press('PageDown');
+  await expect.poll(at).toBeGreaterThan(20);
+  await page.keyboard.press('Home');
+  await expect.poll(at).toBe(0);
+  await page.keyboard.press('End');
+  await expect(button(page, 'More below')).toHaveCount(0);
+  await expect(button(page, 'Try again')).toBeFocused();
+  /** Scrolls until the last word is this far from the edge that it would go out of sight at. */
+  const leave = (room: number) =>
+    words(page).evaluate((one, room) => {
+      const last = [...one.children].at(-2)!.getBoundingClientRect();
+      one.scrollTop += last.bottom + room - one.getBoundingClientRect().bottom;
+    }, room);
+  await leave(-40);
+  await expect(button(page, 'More below')).toBeVisible();
+  // All of it can be read now, so whatever is below that is empty.
+  await leave(4);
+  await expect(button(page, 'More below')).toHaveCount(0);
 });
 
 test('every page around a level fits, scrolls when it has to, and has a way on that’s big enough', async ({
@@ -1020,8 +1081,7 @@ test('every page around a level fits, scrolls when it has to, and has a way on t
       if (await last.evaluate((end) => end.getBoundingClientRect().bottom > innerHeight)) {
         await expect(more).toBeVisible();
         // It isn't only the button that gets there.
-        await words(page).hover();
-        await page.mouse.wheel(0, 40);
+        await wheel(page, words(page), 40);
         await expect
           .poll(() => words(page).evaluate((place) => place.scrollTop), { timeout: 3_000 })
           .toBeGreaterThan(0);

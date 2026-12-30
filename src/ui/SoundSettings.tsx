@@ -49,10 +49,6 @@ export function SoundSettings() {
           <output>{volumes[kind] === 0 ? 'Off' : volumes[kind]}</output>
         </label>
       ))}
-      {/* In a tab of its own, so that nobody loses their table. */}
-      <a href="?sounds" target="_blank" rel="noreferrer">
-        Who made these sounds
-      </a>
     </fieldset>
   );
 }

@@ -1,6 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { button, cards, hurry, isPhone, press, watchForProblems } from './at-a-table.ts';
+import {
+  button,
+  cards,
+  hurry,
+  isPhone,
+  isWebKit,
+  press,
+  resizeTo,
+  watchForProblems,
+} from './at-a-table.ts';
 import { difference } from './pictures.ts';
 import { screenshot } from './screenshot.ts';
 
@@ -119,7 +128,8 @@ test('reduce motion in the settings counts for more than the computer, and then 
     await settings(page, { 'Reduce motion': choice });
     await page.evaluate(() => localStorage.removeItem('the-long-count.trial'));
     await page.goto('?story=1&straight&seed=3');
-    await expect(button(page, 'Sit down')).toBeVisible();
+    // Once it has the focus, it has begun to wait until a press on it can be meant.
+    await expect(button(page, 'Sit down')).toBeFocused();
     await page.clock.runFor(1_000);
     await press(page, button(page, 'Sit down'));
     await press(page, page.locator('.key-chip').first());
@@ -186,7 +196,7 @@ test('somebody who had switched the pit boss off in an older game doesn’t have
     },
     [GAME, saved],
   );
-  await open(page, '');
+  await open(page, '?finished=10');
   await press(page, button(page, /^Carry on/));
   await expect(page.locator('.cash')).toBeVisible();
   await expect(page.locator('.pit')).toHaveCount(0);
@@ -223,12 +233,19 @@ test('settings that can’t be kept go for as long as the page is open, and it s
   await expect(chosen(page, 'Pit boss')).toHaveText('Off');
 });
 
-/** Which part of the settings can be seen between the top bar and the bottom one, once it's still. */
+/**
+ * Which part of the settings can be seen between the top bar and the bottom one, once it's still.
+ * A browser says that it has scrolled when it next draws, and a slow one can take a while over that.
+ * Until then the button is still there, and a press on it at the very end would do nothing.
+ */
 const inSight = (page: Page) =>
   dialog(page).evaluate(async (all) => {
+    const drawn = () => new Promise((then) => requestAnimationFrame(then));
     let at = NaN;
     while (all.scrollTop !== at) {
       at = all.scrollTop;
+      await drawn();
+      await drawn();
       await new Promise((then) => setTimeout(then, 100));
     }
     const edge = (name: string) => all.querySelector(name)?.getBoundingClientRect();
@@ -264,9 +281,10 @@ test('everything in the settings can be reached wherever they’re opened, and w
   await goOn(page, 'Sit down');
   await expect(button(page, 'Deal')).toBeVisible();
   for (const window of windows) {
-    await page.setViewportSize(window);
+    await resizeTo(page, window);
     const where = `${window.width} by ${window.height}`;
     await press(page, button(page, 'Settings'));
+    await expect(dialog(page), where).toBeVisible();
     const more = page.getByRole('button', { name: /^More below/ });
     if (window.height < 520) {
       await expect(more, where).toHaveText('More below: your results, help, settings and sound');
@@ -281,7 +299,9 @@ test('everything in the settings can be reached wherever they’re opened, and w
       const press = `${where}, press ${presses}`;
       expect(now.from, press).toBeGreaterThan(seen.from + 9);
       expect(now.from, press).toBeLessThan(seen.to);
-      expect([press, await focusIsSeen(page)]).toEqual([press, true]);
+      // A finger gives nothing the focus in Safari, and somebody who taps isn't looking for it.
+      const isKeyboard = !(isPhone(page) && isWebKit(page));
+      if (isKeyboard) expect([press, await focusIsSeen(page)]).toEqual([press, true]);
       seen = now;
     }
     await expect(more, where).toHaveCount(0);

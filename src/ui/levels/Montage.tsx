@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { findLevel, LAST_NIGHT } from '../../progress/levels.ts';
 import type { Story } from '../../progress/story.ts';
 import { amountText } from '../../table/words.ts';
@@ -8,10 +9,16 @@ import { meantimeAfter, PLACE_NAMES } from './words.ts';
 /** What a passed level pays, and where that comes from. The next level has begun. */
 export function Montage({
   story,
+  isLast,
+  note,
   onNext,
   reduceMotion,
 }: {
   story: Readonly<Story>;
+  /** There's no level after this one yet, so nothing may promise one. */
+  isLast: boolean;
+  /** That the game can't be saved, when it can't. */
+  note: ReactNode;
   onNext: () => void;
   reduceMotion: boolean | null;
 }) {
@@ -25,9 +32,10 @@ export function Montage({
       above={`After level ${level - 1}`}
       title={title}
       reduceMotion={reduceMotion}
+      note={note}
       next={
         <WayOn focus about={ABOUT} onClick={onNext}>
-          {level === LAST_NIGHT.level ? 'Go on' : `On to level ${level}`}
+          {isLast || level === LAST_NIGHT.level ? 'Go on' : `On to level ${level}`}
         </WayOn>
       }
     >

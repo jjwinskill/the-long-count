@@ -9,11 +9,27 @@ import {
   type TableChoice,
 } from '../src/progress/free-play.ts';
 import { SaveSlot } from '../src/progress/save.ts';
-import { isInHand, losesBet, pickTable, Visit, type Free } from '../src/ui/free-play/visit.ts';
-import { backText, LEAVES_A_BET, PLAYED_OUT } from '../src/ui/free-play/words.ts';
+import {
+  isInHand,
+  losesBet,
+  pickTable,
+  Visit,
+  waitingAt,
+  type Free,
+} from '../src/ui/free-play/visit.ts';
+import { backText, LEAVES_A_BET, PLAYED_OUT, summaryText } from '../src/ui/free-play/words.ts';
 import { StandIn } from '../src/ui/game/stand-in.ts';
 import { Memory, Player } from '../src/ui/levels/testing/robot.ts';
-import { button, cards, hurry, isPhone, press, resizeTo, watchForProblems } from './at-a-table.ts';
+import {
+  button,
+  cards,
+  hurry,
+  isPhone,
+  press,
+  resizeTo,
+  tab,
+  watchForProblems,
+} from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
 
 // As in the other tests at a table: what happens matters here, and not how sharp it looks.
@@ -203,7 +219,7 @@ test('a new visitor can bet at a table after two taps, or with nothing but the E
     await button(page, 'Sit down').tap();
   } else {
     await expect(button(page, 'Pull up a chair')).toBeFocused();
-    await page.keyboard.press('Tab');
+    await tab(page);
     await expect(button(page, 'Free Play')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(button(page, 'Sit down')).toBeFocused();
@@ -249,12 +265,18 @@ test('everything can be chosen in this window’s own way, and the table is as i
       ['Count checks', 'Every hand'],
     ],
   } as const;
+  // On a desktop the page takes the focus there a moment after it can be seen. Before that, the first
+  // arrow keys would go to this button.
+  if (!isPhone(page)) await expect(button(page, 'Sit down')).toBeFocused();
   /** With the arrow keys, from wherever the choice is now. */
   const byKeyboard = async (name: string, choice: string) => {
     await group(page, name).locator('input:checked').focus();
     const wanted = group(page, name).getByLabel(choice, { exact: true });
-    for (let key = 0; key < 5 && !(await wanted.isChecked()); key++) {
-      await page.keyboard.press('ArrowRight');
+    // Up to the last one and then back: in Safari the arrow keys don't go around.
+    for (const arrow of ['ArrowRight', 'ArrowLeft']) {
+      for (let key = 0; key < 5 && !(await wanted.isChecked()); key++) {
+        await page.keyboard.press(arrow);
+      }
     }
     await expect(wanted).toBeChecked();
   };
@@ -363,7 +385,9 @@ test('a table that’s closed in the middle of a hand is there again, with the s
   await page.goto('about:blank');
   await page.goto('');
   await press(page, button(page, 'Free Play'));
-  await expect(summary(page)).toHaveText(/^Your table is still there, in the middle of a hand\./);
+  await expect(summary(page)).toHaveText(
+    'Your table is still there, in the middle of a hand. Another one starts with $2,500.',
+  );
   await goOn(page, 'Back to my table');
   await expect(button(page, 'Stand')).toHaveAttribute('aria-disabled', 'false');
   expect(await cards(page).allInnerTexts()).toEqual(before);
@@ -519,7 +543,7 @@ test('the Story is the same to the letter after an evening of Free Play, in two 
     },
     [GAME, saved],
   );
-  await open(page, '');
+  await open(page, '?finished=10');
   await press(page, button(page, 'Free Play'));
   await sitDown(page);
   for (let hand = 0; hand < 3; hand++) {
@@ -530,7 +554,7 @@ test('the Story is the same to the letter after an evening of Free Play, in two 
 
   // Now with that very hand of the Story open in another tab, where it waits.
   const story = await context.newPage();
-  await open(story, '');
+  await open(story, '?finished=10');
   await press(story, button(story, 'Carry on, Sam'));
   await expect(button(story, 'Stand')).toHaveAttribute('aria-disabled', 'false');
   const opened = await kept(page, GAME);
@@ -588,7 +612,7 @@ test('a hand that ends in another tab is nothing to be asked about any more', as
   await expect(summary(other)).toHaveText(/what you’ve bet stays there/);
   await expect(button(other, 'Leave it')).toBeVisible();
   await standUntil(page, isBetting(page));
-  await expect(summary(other)).toHaveText(/^Your table is still there\. /);
+  await expect(summary(other)).toHaveText(/^Your table is still there, with \$/);
   await expect(button(other, 'Leave it')).toHaveCount(0);
   await expect(button(other, 'New table')).toBeVisible();
 });
@@ -633,7 +657,7 @@ test('a browser that keeps nothing still plays, and says so before anything is l
   await press(page, button(page, 'Clear these results'));
   await press(page, button(page, 'Yes, clear them'));
   await goOn(page, 'Done');
-  await expect(summary(page)).toHaveText(/^Your table is still there\./);
+  await expect(summary(page)).toHaveText(/^Your table is still there, with \$/);
   await press(page, button(page, 'To the title'));
   await expect(button(page, 'Free Play')).toBeVisible();
   await expect(page.locator('.title-note')).toHaveCount(0);
@@ -674,6 +698,75 @@ test('a damaged table is started fresh and says so, and one from a newer page is
   await expect(cash(page)).toHaveText('Cash $2,500');
 });
 
+test('Enter sits down from any of the choices, and on a phone the arrow keys go from group to group', async ({
+  page,
+}) => {
+  await open(page, '?free-play&seed=31&motion=reduced');
+  await expect(button(page, 'Sit down')).toBeVisible();
+  if (isPhone(page)) {
+    await page.getByRole('tab', { name: 'Table' }).focus();
+    for (const name of ['Rules', 'Help', 'Table']) {
+      await page.keyboard.press('ArrowDown');
+      await expect(page.getByRole('tab', { name })).toBeFocused();
+      await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+    }
+    await page.keyboard.press('ArrowUp');
+    await expect(page.getByRole('tab', { name: 'Help' })).toBeFocused();
+    await expect(group(page, 'Bet advice')).toBeVisible();
+    await goTo(page, 'Table');
+  } else {
+    // Not before the page has taken the focus to the button, or Enter would only have pressed that.
+    await expect(button(page, 'Sit down')).toBeFocused();
+  }
+  await group(page, 'Decks').locator('input:checked').focus();
+  await page.keyboard.press('Enter');
+  await expect(cash(page)).toHaveText('Cash $2,500');
+});
+
+test('the results are this visit’s in one column and all of them in the other, and say what’s different about plays here', async ({
+  page,
+}) => {
+  await open(page, '?free-play');
+  const memory = new Memory();
+  const slot = new SaveSlot<Free>(memory, 'free-play', 'before', FREE_PLAY_UPGRADES);
+  const free = pickTable(USUAL_TABLE, 7, null);
+  free.visit = { ...free.visit, hands: 12, won: dollars(50) };
+  free.altogether = { ...free.altogether, hands: 3_456, won: dollars(-200) };
+  slot.take(free);
+  await comeBackTo(page, memory.getItem(FREE)!);
+  await press(page, button(page, 'Your results'));
+  const row = (name: string) => page.getByRole('row', { name });
+  await expect(page.getByRole('columnheader')).toHaveText(['This visit', 'Altogether']);
+  await expect(row('Hands').getByRole('cell')).toHaveText(['12', '3,456']);
+  await expect(row('Won or lost').getByRole('cell')).toHaveText(['+$50', '−$200']);
+  await expect(page.locator('.screen-words')).toContainText(
+    'Here the count decides on insurance and four other plays. The Story teaches them later.',
+  );
+});
+
+test('help that’s picked goes along to the table that waits, and anything else is for a new one', async ({
+  page,
+}) => {
+  await open(page, '?free-play&seed=30&motion=reduced');
+  await sitDown(page);
+  await expect(page.locator('.plate-running-count')).toBeVisible();
+  await press(page, button(page, 'Settings'));
+  await press(page, button(page, 'Pick another table'));
+  await goTo(page, 'Help');
+  await choose(page, 'Running count', 'When I ask');
+  await choose(page, 'Card values', 'Off');
+  // It's still the same table, so going back to it is still what's offered first.
+  await expect(summary(page)).toHaveText(
+    'Your table is still there, with $2,500. Another one starts with $2,500.',
+  );
+  await expect(page.locator('.setup .key-gold')).toHaveText(/Back to my table/);
+  await goOn(page, 'Back to my table');
+  await expect(button(page, 'Show running count')).toBeVisible();
+  await expect(page.locator('.plate-card-values')).toHaveCount(0);
+  const { choice } = await freePlay(page);
+  expect(choice).toMatchObject({ decks: 4, aids: { 'running count': 'on request' } });
+});
+
 test('being thrown out leads to another table, or to a different one', async ({ page }) => {
   await open(page, '?free-play&seed=27&pace=full');
   await choose(page, 'Decks', '1');
@@ -681,13 +774,38 @@ test('being thrown out leads to another table, or to a different one', async ({ 
   await press(page, button(page, /^Walk away/));
   const ending = page.locator('.leaving');
   await expect(ending).toBeVisible();
-  await goOn(page, 'Another table');
+  // One of them goes on with the chips, and the other begins with new ones.
+  await expect(ending).toContainText('At a table like this one you go on with your chips.');
+  await goOn(page, 'Another table like this');
   await expect(cash(page)).toHaveText('Cash $2,500');
   expect((await freePlay(page)).tables).toBe(1);
   await press(page, button(page, /^Walk away/));
   await goOn(page, 'Pick another table');
   await expect(group(page, 'Decks').getByLabel('1', { exact: true })).toBeChecked();
   await expect(button(page, 'Sit down').or(button(page, 'New table'))).toBeVisible();
+});
+
+test('somebody who had walked away comes back to a table to play at, with their chips', async ({
+  page,
+}) => {
+  await open(page, '?free-play&seed=3&pace=full&shoe=10 6 10 10 10 5');
+  await goTo(page, 'Table');
+  await choose(page, 'Other players', '0');
+  await sitDown(page);
+  await deal(page);
+  await press(page, button(page, 'Stand'));
+  await expect(button(page, 'Deal').or(button(page, /^Same bet/))).toBeVisible();
+  await expect(cash(page)).toHaveText('Cash $2,525');
+  await press(page, button(page, /^Walk away/));
+  await goOn(page, 'Pick another table');
+  await expect(summary(page)).toHaveText(
+    'You’ve left your last table, with $2,525. Another one starts with $2,500.',
+  );
+  await goOn(page, 'Back to my table');
+  await expect(button(page, 'Deal')).toBeVisible();
+  await expect(cash(page)).toHaveText('Cash $2,525');
+  await expect(page.locator('.leaving')).toHaveCount(0);
+  expect((await freePlay(page)).tables).toBe(1);
 });
 
 test('the rules are one tap away while playing, in sight at once in every window', async ({
@@ -776,15 +894,31 @@ test('what’s said beside the way on can be read to the last word in every wind
       OTHERS.map((others): TableChoice => ({ ...USUAL_TABLE, rulesFrom, decks, others })),
     ),
   );
-  const says = (choice: TableChoice) => backText(choice, true);
-  const club: TableChoice = { ...USUAL_TABLE, rulesFrom: 'hot springs', decks: 1 };
+  /** What's waiting at a table that was left like that. */
+  const waits = (saved: string) => {
+    const memory = new Memory();
+    memory.setItem(FREE, saved);
+    const found = new SaveSlot<Free>(memory, 'free-play', 'test', FREE_PLAY_UPGRADES).look();
+    if (found.kind !== 'game') throw new Error(`Free Play is ${found.kind}`);
+    return waitingAt(found.game);
+  };
+  const says = (choice: TableChoice) => summaryText(choice);
   const longest = tables.toSorted((one, other) => says(other).length - says(one).length)[0]!;
   const problems = await open(page, '?free-play');
-  for (const [name, choice] of Object.entries({ club, longest })) {
-    await comeBackTo(page, leftDuring('their turn', choice));
-    await expect(summary(page)).toHaveText(says(choice));
+  for (const [name, smallestBet] of Object.entries({ little: 5, much: 100 })) {
+    const choice: TableChoice = { ...longest, smallestBet: dollars(smallestBet) };
+    const saved = leftDuring('their turn', choice);
+    await comeBackTo(page, saved);
+    await expect(summary(page)).toHaveText(backText(choice, waits(saved)));
     await isAllInSight(page);
     await screenshot(page, info, `setup-comes-back-${name}`);
+    // Whatever somebody has there stays there, and it says so before they sit down somewhere else.
+    await goTo(page, 'Table');
+    const others = choice.others === 3 ? 4 : 3;
+    await choose(page, 'Other players', String(others));
+    await expect(summary(page)).toHaveText(summaryText({ ...choice, others }, waits(saved)));
+    await isAllInSight(page);
+    await comeBackTo(page, saved);
   }
   await goOn(page, 'New table');
   await expect(summary(page)).toHaveText(LEAVES_A_BET);

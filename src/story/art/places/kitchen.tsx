@@ -312,7 +312,7 @@ export const kitchen: Place = {
 /** The same room two weeks on, and three. Nothing but the calendar has changed. */
 export const kitchenInMidMarch: Place = {
   ...kitchen,
-  name: 'Earl’s kitchen, two weeks later',
+  name: 'Earl’s kitchen, in the middle of March',
   back: () => <Back month={MID_MARCH} />,
 };
 export const kitchenInLateMarch: Place = {

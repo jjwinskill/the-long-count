@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { dollars } from '../../engine/money.ts';
 import { AIDS, type Aid } from '../../progress/aids.ts';
-import { findLevel, LAST_NIGHT, LEVELS, type SkillLine } from '../../progress/levels.ts';
+import {
+  findLevel,
+  FINISHED_LEVEL,
+  LAST_NIGHT,
+  LEVELS,
+  type SkillLine,
+} from '../../progress/levels.ts';
 import {
   addNote,
   gradesOf,
@@ -26,6 +32,7 @@ import {
   askedText,
   backText,
   brokeChanceText,
+  comingAfter,
   failedText,
   goesOnText,
   helpText,
@@ -41,6 +48,7 @@ import {
   progressText,
   startOverText,
   tallyText,
+  waitingText,
   wrongText,
 } from './words.ts';
 
@@ -144,6 +152,44 @@ test('starting over says what would be lost, and what the player owes only if th
   expect(startOverText(10, dollars(200_613), 0)).toBe(
     'You’re at level 9 with $200,613. A new game takes its place.',
   );
+  // Nobody should read about a level that isn't there yet.
+  expect(startOverText(6, dollars(2_050), dollars(200), true)).toBe(
+    'You’ve played all there is so far. You have $2,050, and you owe Earl $200. A new game takes its place.',
+  );
+});
+
+describe('when there’s no more of the story yet', () => {
+  test('it says what’s next, wherever the story ends by then, and never promises when', () => {
+    const next = [5, 6, 7, 8, 9].map((finished) => comingAfter(finished).title);
+    expect(next).toEqual([
+      'Next stop: Reno',
+      'More of Reno to come',
+      'More of Reno to come',
+      'Next stop: Las Vegas',
+      'One night left',
+    ]);
+    expect(comingAfter(FINISHED_LEVEL).title).toBe(next[FINISHED_LEVEL - 5]);
+    for (const finished of [5, 6, 7, 8, 9]) {
+      const { lines, once, meanwhile } = comingAfter(finished);
+      expect(lines.join(' ')).toContain('is still being built.');
+      expect(meanwhile).toContain('In Free Play');
+      for (const text of [...lines, once, meanwhile]) {
+        expect(text.split(/(?<=[.?!])\s/).length, text).toBeLessThanOrEqual(2);
+        expect(text).not.toMatch(/soon|next week|next month|20\d\d/i);
+      }
+    }
+  });
+
+  test('it says where the game is, what’s in it, and that some browsers clear it', () => {
+    const coming = comingAfter(5);
+    expect(waitingText(coming, dollars(2_050), 0, false)).toEqual([
+      'It’s saved in this browser. You have $2,050.',
+      'Once Reno is open, “Carry on” on the title takes you there.',
+    ]);
+    const lines = waitingText(coming, dollars(2_050), dollars(200), true);
+    expect(lines[0]).toBe('It’s saved in this browser. You have $2,050, and you owe Earl $200.');
+    expect(lines.at(-1)).toMatch(/clears a page you haven’t opened for a week/);
+  });
 });
 
 describe('in the middle of a level', () => {
@@ -205,7 +251,7 @@ describe('in the middle of a level', () => {
     ]);
     expect([3, 5, 6].map((level) => meantimeAfter(level).brings('$600'))).toEqual([
       'The week after this brings you $600.',
-      'Earl has put something by for you: $600.',
+      'That was the last level here. The night isn’t over yet.',
       'The weeks after this bring you $600.',
     ]);
     // Nobody plays in Hot Springs after the 28th, so that page is in April and says nothing of it.
@@ -521,6 +567,14 @@ test('nothing that’s said around a level gives the player a gender', () => {
       ...failedText({ ...card, bets: { right: 0, asked: 9 } }, level),
       ...backText(level, all),
     ]),
+    ...[5, 6, 7, 8, 9]
+      .map(comingAfter)
+      .flatMap((coming) => [
+        coming.title,
+        ...coming.lines,
+        coming.meanwhile,
+        ...waitingText(coming, 100, 100, true),
+      ]),
     ...askedText(card),
     goesOnText(0),
     goesOnText(2),

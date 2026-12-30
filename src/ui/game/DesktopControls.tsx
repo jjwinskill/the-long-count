@@ -18,6 +18,7 @@ import {
 import { LEVERS } from '../../heat/heat.ts';
 import { areUrgent, LeverKeys } from './levers.tsx';
 import { Dealer } from './Dealer.tsx';
+import { hintToBet } from './wording.ts';
 import { Pit } from './Pit.tsx';
 import { Spot } from './Spot.tsx';
 
@@ -48,7 +49,7 @@ export function DesktopControls({
   return (
     <>
       <Spot placement={placement} area={plays} look="bar">
-        <p className="note">{note}</p>
+        <p className="note">{note ?? hintToBet(view, props.money, false)}</p>
         <div role="group" aria-label="Your move" tabIndex={-1} ref={group} className="moves row">
           {view.step === 'bet' && (
             <>

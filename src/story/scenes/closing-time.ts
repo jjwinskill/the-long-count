@@ -40,7 +40,7 @@ export default {
             },
           ],
         },
-        { who: 'earl', say: 'So far you’ve bet the same every time. That was practice.' },
+        { who: 'earl', say: 'So far it didn’t matter what you bet. That was practice.' },
         {
           who: 'earl',
           say: 'Tonight the count says how much. Sit down a minute. I borrowed some chips.',

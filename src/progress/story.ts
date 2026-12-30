@@ -1,7 +1,7 @@
 import { dollars, type Cents } from '../engine/money.ts';
 import type { Heat } from '../heat/heat.ts';
 import { AIDS, type Aid } from './aids.ts';
-import { findLevel, LAST_NIGHT, LEVELS, type Level } from './levels.ts';
+import { findLevel, FINISHED_LEVEL, LAST_NIGHT, LEVELS, type Level } from './levels.ts';
 import { cashAfterMontage, type Shares } from './montage.ts';
 import type { Note } from './note.ts';
 import {
@@ -108,6 +108,19 @@ export function newStory<Seat>(
 /** The level that the player is at. After the last one there is that's still the one. */
 export function levelOf({ level }: Pick<Story, 'level'>): Level {
   return findLevel(Math.min(level, LEVELS.length));
+}
+
+/**
+ * Whether the player has done everything there is, in a story that's finished up to this level. What
+ * the last level paid is part of that level, so it comes first. Nothing about the game changes while
+ * it waits: it's at the beginning of the next level.
+ */
+export function isWaiting(
+  { level, step }: Pick<Story, 'level' | 'step'>,
+  finished = FINISHED_LEVEL,
+): boolean {
+  const isPaid = step !== 'montage' || level > finished + 1;
+  return level > finished && isPaid;
 }
 
 /** What the player has to play with at this level: money, or matchsticks. */

@@ -32,6 +32,37 @@ test('the page asks search engines not to list it', async ({ page }) => {
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /\bnoindex\b/);
 });
 
+test('the link has a picture of its own when somebody sends it, and the tab has one too', async ({
+  page,
+  request,
+}) => {
+  await page.goto('');
+  const says = (property: string) =>
+    page.locator(`meta[property="og:${property}"]`).getAttribute('content');
+  expect(await says('title')).toBe('The Long Count');
+  // A whole address, because whoever shows the preview isn't on the page.
+  const picture = new URL((await says('image'))!);
+  expect(picture.protocol).toBe('https:');
+  expect(picture.pathname).toBe(`${new URL(page.url()).pathname}preview.jpg`);
+  expect((await says('url'))!).toBe(new URL('.', picture).href);
+  const sizeOf = (address: string) =>
+    page.evaluate(async (address) => {
+      const image = new Image();
+      image.src = address;
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight].map(String);
+    }, address);
+  expect(await sizeOf('preview.jpg')).toEqual([
+    await says('image:width'),
+    await says('image:height'),
+  ]);
+  for (const icon of await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').all()) {
+    const address = await icon.evaluate((one) => (one as HTMLLinkElement).href);
+    expect((await request.get(address)).headers()['content-type']).toMatch(/^image\//);
+    expect(await sizeOf(address)).not.toContain('0');
+  }
+});
+
 test('there is no robots.txt', async ({ request }) => {
   expect((await request.get('robots.txt')).status()).toBe(404);
 });

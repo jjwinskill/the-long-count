@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'rea
 import type { Rules } from '../../engine/rules.ts';
 import type { Again, Question, Strip, Verdict } from '../../progress/count-check.ts';
 import { signed } from '../../table/words.ts';
-import { useSince } from './Key.tsx';
+import { KeySign, useSince } from './Key.tsx';
 import { NumberStrip } from './NumberStrip.tsx';
 import type { Sitting, View } from './sitting.ts';
 import { answerText, questionText, typedAnswer, verdictText } from './wording.ts';
@@ -170,7 +170,11 @@ export function TypedAnswer({ question, strip, value, onChange, onAnswer }: Answ
         const stray = !touched.current && document.activeElement === box.current;
         if (stray) setProblem('Type your answer first. If it’s 0, type 0.');
         else if (answer === null) setProblem(howTo(question));
-        else onAnswer(answer);
+        else {
+          onAnswer(answer);
+          // In a lesson it's asked again, and the next answer takes the place of this one.
+          box.current?.select();
+        }
       }}
     >
       <input
@@ -194,7 +198,7 @@ export function TypedAnswer({ question, strip, value, onChange, onAnswer }: Answ
         }}
       />
       <button type="submit" className="key key-gold">
-        That’s it <kbd aria-hidden="true">⏎</kbd>
+        That’s it <KeySign of="Enter" />
       </button>
       <p id="check-how" className={problem ? 'problem' : ''}>
         {problem ?? howTo(question)}
@@ -208,9 +212,14 @@ function written(answer: number): string {
 }
 
 function howTo(question: Question): string {
-  return question === 'decks left'
-    ? 'Type whole or half decks, like 1.5. The discard tray is still there to look at.'
-    : 'Type a whole number, like 3 or −2.';
+  switch (question) {
+    case 'decks left':
+      return 'Type whole or half decks, like 1.5. The discard tray is still there to look at.';
+    case 'true count':
+      return 'Type a whole number. Round down: 2.5 is 2, and −1.5 is −2.';
+    case 'running count':
+      return 'Type a whole number, like 3 or −2.';
+  }
 }
 
 /** A long shoe goes faster, so that it never takes much more than this to see it all. */

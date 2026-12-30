@@ -17,6 +17,7 @@ import { Picture } from '../../story/Picture.tsx';
 import { amountText } from '../../table/words.ts';
 import { Choice } from '../Choice.tsx';
 import { WayOn } from '../game/CountCheck.tsx';
+import { KeySign } from '../game/Key.tsx';
 import { TurnPhone, useUpright } from '../game/TurnPhone.tsx';
 import { SettingsIcon } from '../SettingsIcon.tsx';
 import { PaceChoice, WatchingChoice } from '../PlayerSettings.tsx';
@@ -153,7 +154,7 @@ export function Setup(props: SetupProps) {
             onClick={goOn}
           >
             {goesBack ? 'Back to my table' : asks ? 'Sit down anyway' : 'Sit down'}
-            {!phone && <kbd aria-hidden="true">⏎</kbd>}
+            {!phone && <KeySign of="Enter" />}
           </WayOn>
         </footer>
       </main>
@@ -305,7 +306,7 @@ function RulesChoices({ choice, onChange }: SetupProps) {
           )}
           <Choice
             name="Dealer on soft 17"
-            about="That’s a 17 with an ace in it. Standing is better for you"
+            about="That’s a 17 with an ace that counts as 11. Standing is better for you"
             choices={YES_NO}
             names={SOFT_17}
             value={own.dealerHitsSoft17 ? 'yes' : 'no'}

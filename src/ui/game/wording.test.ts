@@ -8,9 +8,12 @@ import {
   adviceText,
   answerText,
   chipsToBetWith,
+  hintToBet,
   newsText,
+  nothingBet,
   typedAnswer,
   verdictText,
+  whyNotText,
 } from './wording.ts';
 
 test('a typed count can be written in every way people write numbers', () => {
@@ -18,18 +21,18 @@ test('a typed count can be written in every way people write numbers', () => {
   const typed = ['3', '+3', '-2', '−2', '–2', ' 0 ', '-0', '007'];
   expect(typed.map((text) => typedAnswer(text, strip))).toEqual([3, 3, -2, -2, -2, 0, 0, 7]);
   // Half a count is never an answer, so it's asked again instead of marked wrong.
-  for (const nonsense of ['', '-', 'three', '1.5', '2½', '1-', '--2', '1e3', '1,000']) {
+  for (const nonsense of ['', '-', 'three', '1.5', '2½', '1-', '1+2', '--2', '1e3', '1,000']) {
     expect([nonsense, typedAnswer(nonsense, strip)]).toEqual([nonsense, null]);
   }
 });
 
 test('typed decks can be halves, in every way people write those', () => {
   const strip = stripFor('decks left', 2);
-  const typed = ['1.5', '1,5', '1½', '1 ½', '½', '.5', '2', '2.0'];
+  const typed = ['1.5', '1,5', '1½', '1 ½', '½', '.5', '2', '2.0', '1.50', '.50'];
   expect(typed.map((text) => typedAnswer(text, strip))).toEqual([
-    1.5, 1.5, 1.5, 1.5, 0.5, 0.5, 2, 2,
+    1.5, 1.5, 1.5, 1.5, 0.5, 0.5, 2, 2, 1.5, 0.5,
   ]);
-  for (const nonsense of ['1.25', '-1', '1.3']) {
+  for (const nonsense of ['1.25', '-1', '1.3', '½ deck', 'x1½']) {
     expect([nonsense, typedAnswer(nonsense, strip)]).toEqual([nonsense, null]);
   }
 });
@@ -110,4 +113,41 @@ test('an aid that goes away is named, and nothing is said when none does', () =>
   expect(newsText({ nowOnRequest: ['running count', 'bet advice'] })).toBe(
     'The running count and bet advice are hidden now. You can ask for them, and each time counts as a wrong answer.',
   );
+});
+
+test('somebody who has just sat down is told how to bet, in the words of that table, and nobody else is', () => {
+  const says = (step: string, bet: number, lastBet: number, money?: 'matchsticks') =>
+    [true, false].map((isPhone) => hintToBet({ step, bet, lastBet }, money, isPhone));
+  expect(says('bet', 0, 0, 'matchsticks')).toEqual([
+    'Tap a matchstick to bet.',
+    'To bet, click a matchstick or press 1.',
+  ]);
+  expect(says('bet', 0, 0)).toEqual(['Tap a chip to bet.', 'To bet, click a chip or press 1.']);
+  expect(says('bet', 500, 0)).toEqual(['More of them, or Deal.', 'Add another, or deal.']);
+  // After the first hand they know, and while it's played there's nothing to bet.
+  expect(says('bet', 0, 500)).toEqual([null, null]);
+  expect(says('play', 500, 0)).toEqual([null, null]);
+  expect([nothingBet('matchsticks'), nothingBet('dollars'), nothingBet(undefined)]).toEqual([
+    'Put a matchstick down first.',
+    'Put a chip down first.',
+    'Put a chip down first.',
+  ]);
+});
+
+test('every reason why a play isn’t allowed is its own, and says what the rule is', () => {
+  const reasons = {
+    'not-enough-cash': /cash/,
+    'only-on-two-cards': /first two cards/,
+    'not-after-a-split': /after a split/,
+    'only-on-10-or-11': /10 or 11/,
+    'not-a-pair': /pair/,
+    'no-more-splits': /Four hands/,
+  } as const;
+  const said = Object.entries(reasons).map(([refusal, what]) => {
+    const words = whyNotText(refusal as keyof typeof reasons);
+    expect(words).toMatch(what);
+    return words;
+  });
+  expect(new Set(said).size).toBe(6);
+  expect(whyNotText('not-now')).toBe('Not right now.');
 });

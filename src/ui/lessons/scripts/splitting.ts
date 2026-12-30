@@ -43,7 +43,7 @@ export default {
       say: 'A pair of 2s, 3s, 6s, 7s or 9s? Split it against a 4, 5 or 6.',
       ask: 'play',
       right: 'split',
-      wrong: 'I’m showing a 5. Get more matchsticks out here.',
+      wrong: 'I’m showing a 5. Split them, so there’s more out here.',
       then: 'Two hands of yours against one sorry 5 of mine.',
       source: 'when-to-double-and-when-to-split',
       teaches: [

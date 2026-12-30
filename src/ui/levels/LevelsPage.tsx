@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } fro
 import { FREE_PLAY_UPGRADES } from '../../progress/free-play.ts';
 import { LAST_NIGHT } from '../../progress/levels.ts';
 import { SaveSlot, type Found } from '../../progress/save.ts';
-import { levelOf, newStory } from '../../progress/story.ts';
+import { isWaiting, levelOf, newStory } from '../../progress/story.ts';
 import { look, resume } from '../../story/reader.ts';
 import { ScenePlayer } from '../../story/ScenePlayer.tsx';
 import { SCENES } from '../../story/scenes.ts';
@@ -10,14 +10,18 @@ import { NameScreen } from '../../story/NameScreen.tsx';
 import { Title } from '../../story/Title.tsx';
 import { amountText } from '../../table/words.ts';
 import { WayOn } from '../game/CountCheck.tsx';
-import type { Memory } from '../free-play/FreePlayPage.tsx';
+import type { FreePlayPageProps, Memory } from '../free-play/FreePlayPage.tsx';
 import type { Free } from '../free-play/visit.ts';
 import { PlayerSettings } from '../PlayerSettings.tsx';
 import { settings, storage, useSettings } from '../settings.ts';
 import { SettingsDialog } from '../SettingsDialog.tsx';
 import { StorySound } from '../StorySound.tsx';
+import { ToTitle } from '../to-title.ts';
+import { TryAgain } from '../TryAgain.tsx';
 import type { Asked } from './address.ts';
 import { BeforeLevel } from './BeforeLevel.tsx';
+import { ComingNext } from './ComingNext.tsx';
+import type { LessonsPageProps } from './LessonsPage.tsx';
 import type { LevelTableProps } from './LevelTable.tsx';
 import { Montage } from './Montage.tsx';
 import { NoTable } from './NoTable.tsx';
@@ -47,14 +51,18 @@ const LessonPage = lazy(() =>
 const FreePlayPage = lazy(() =>
   import('../free-play/FreePlayPage.tsx').then(
     ({ FreePlayPage }) => ({ default: FreePlayPage }),
-    () => ({ default: NotThere }),
+    () => ({
+      default: ({ reduceMotion }: FreePlayPageProps) => <NotThere reduceMotion={reduceMotion} />,
+    }),
   ),
 );
 
 const LessonsPage = lazy(() =>
   import('./LessonsPage.tsx').then(
     ({ LessonsPage }) => ({ default: LessonsPage }),
-    () => ({ default: NotThere }),
+    () => ({
+      default: ({ reduceMotion }: LessonsPageProps) => <NotThere reduceMotion={reduceMotion} />,
+    }),
   ),
 );
 
@@ -70,13 +78,9 @@ function NotThere({ reduceMotion }: { reduceMotion: boolean | null }) {
       above="The Long Count"
       title="This didn’t load"
       reduceMotion={reduceMotion}
-      next={
-        <WayOn focus about={ABOUT} onClick={() => location.reload()}>
-          Try again
-        </WayOn>
-      }
+      next={<TryAgain about={ABOUT} />}
     >
-      <p>Check your connection. Nothing you’ve played is lost.</p>
+      <p>Check your connection. What’s saved is right where you left it.</p>
     </Screen>
   );
 }
@@ -132,8 +136,13 @@ export function LevelsPage({ asked }: { asked: Asked }) {
     const same = found.kind === 'game' && found.game.from === asked.from;
     return same ? carryOn() : begin(NOBODY);
   });
-  /** Back to the title. Somebody who's trying out a level begins it again. */
-  const leave = () => {
+  /** Where a page without a game begins. */
+  const [opensAt, setOpensAt] = useState<'title' | 'free play'>(
+    asked.freePlay ? 'free play' : 'title',
+  );
+  /** Back to the title, or on to Free Play. Somebody who's trying out a level begins it again. */
+  const leave = (to: 'title' | 'free play' = 'title') => {
+    setOpensAt(to);
     setUnsaved(through?.kept === 'not kept' ? structuredClone(through.story) : null);
     // One from a newer version is never written over without asking.
     const isThere = slot.look().kind === 'newer';
@@ -144,6 +153,7 @@ export function LevelsPage({ asked }: { asked: Asked }) {
     return (
       <Beginning
         asked={asked}
+        opensAt={opensAt}
         freeSlot={freeSlot}
         freePlay={freePlay}
         onFreePlay={setFreePlay}
@@ -163,25 +173,30 @@ export function LevelsPage({ asked }: { asked: Asked }) {
     );
   }
   return (
-    <Playing
-      // Another game, or the same one after somebody else has played it, starts everything again.
-      key={through.id}
-      through={through}
-      asked={{ ...asked, reduceMotion }}
-      isAt={(key) => slot.isAt(key)}
-      onTakeBack={() => {
-        const back = carryOn();
-        if (back) setThrough(back);
-        else leave();
-      }}
-      onLeave={leave}
-    />
+    // Somebody who's trying out a level has no title to go to.
+    <ToTitle value={asked.from === null ? () => leave() : null}>
+      <Playing
+        // Another game, or the same one after somebody else has played it, starts everything again.
+        key={through.id}
+        through={through}
+        asked={{ ...asked, reduceMotion }}
+        isAt={(key) => slot.isAt(key)}
+        onTakeBack={() => {
+          const back = carryOn();
+          if (back) setThrough(back);
+          else leave();
+        }}
+        onLeave={() => leave()}
+        onFreePlay={() => leave('free play')}
+      />
+    </ToTitle>
   );
 }
 
 /** Before a game: the title, a last question before an old one is gone, and the name. */
 function Beginning({
   asked,
+  opensAt,
   freeSlot,
   freePlay,
   onFreePlay,
@@ -193,6 +208,7 @@ function Beginning({
   onName,
 }: {
   asked: Asked;
+  opensAt: 'title' | 'free play';
   freeSlot: SaveSlot<Free>;
   /** What's kept of Free Play while the player is somewhere else. */
   freePlay: Memory;
@@ -207,7 +223,7 @@ function Beginning({
 }) {
   const [found, setFound] = useState(look);
   const [screen, setScreen] = useState<'title' | 'sure' | 'name' | 'free play' | 'lessons'>(
-    asked.freePlay ? 'free play' : 'title',
+    opensAt,
   );
   const [showsSettings, setShowsSettings] = useState(false);
   const [typed, setTyped] = useState('');
@@ -230,25 +246,29 @@ function Beginning({
   };
   if (screen === 'free play') {
     return (
-      <Suspense fallback={<main className="screen" aria-busy="true" />}>
-        <FreePlayPage
-          slot={freeSlot}
-          memory={freePlay}
-          onMemory={onFreePlay}
-          seed={asked.seed}
-          firstShoe={asked.firstShoe}
-          pace={asked.pace}
-          reduceMotion={reduceMotion}
-          onLeave={toTheTitle}
-        />
-      </Suspense>
+      <ToTitle value={toTheTitle}>
+        <Suspense fallback={<main className="screen" aria-busy="true" />}>
+          <FreePlayPage
+            slot={freeSlot}
+            memory={freePlay}
+            onMemory={onFreePlay}
+            seed={asked.seed}
+            firstShoe={asked.firstShoe}
+            pace={asked.pace}
+            reduceMotion={reduceMotion}
+            onLeave={toTheTitle}
+          />
+        </Suspense>
+      </ToTitle>
     );
   }
   if (screen === 'lessons' && found.kind === 'game') {
     return (
-      <Suspense fallback={<main className="screen" aria-busy="true" />}>
-        <LessonsPage reached={found.game.level} reduceMotion={reduceMotion} onDone={toTheTitle} />
-      </Suspense>
+      <ToTitle value={toTheTitle}>
+        <Suspense fallback={<main className="screen" aria-busy="true" />}>
+          <LessonsPage reached={found.game.level} reduceMotion={reduceMotion} onDone={toTheTitle} />
+        </Suspense>
+      </ToTitle>
     );
   }
   if (screen === 'name') {
@@ -256,6 +276,14 @@ function Beginning({
       <>
         <NameScreen
           name={typed}
+          // Until there's a name, nothing has changed, and nobody should have to guess that.
+          back={{
+            name: found.kind === 'game' || found.kind === 'newer' ? 'Keep my game' : 'To the title',
+            onBack: () => {
+              agreed.current = null;
+              toTheTitle();
+            },
+          }}
           reduceMotion={reduceMotion}
           onName={(name) => {
             setTyped(name);
@@ -294,7 +322,13 @@ function Beginning({
         >
           <p>
             {found.kind === 'game'
-              ? startOverText(found.game.level, cashIn(found.game), found.game.owes)
+              ? startOverText(
+                  found.game.level,
+                  cashIn(found.game),
+                  found.game.owes,
+                  // Once the next level has begun, whether or not its page has been read.
+                  isWaiting({ ...found.game, step: 'lesson' }, asked.finished),
+                )
               : 'There’s a game here that this page can’t read. A new one takes its place.'}
           </p>
         </Screen>
@@ -318,6 +352,8 @@ function Beginning({
         onBegin={() => startOver(() => setScreen('name'))}
         onFreePlay={() => setScreen('free play')}
         onSettings={() => setShowsSettings(true)}
+        // Going there and back would lose whatever only this page has.
+        about={{ address: '?about', beside: notKept !== null }}
         {...(found.kind === 'game' && { onLessons: () => setScreen('lessons') })}
         {...(found.kind === 'game' && {
           carryOn: {
@@ -362,6 +398,7 @@ function Playing({
   isAt,
   onTakeBack,
   onLeave,
+  onFreePlay,
 }: {
   through: Playthrough;
   asked: Asked;
@@ -369,6 +406,7 @@ function Playing({
   onTakeBack: () => void;
   /** To the title, or to the beginning for somebody who's only trying out a level. */
   onLeave: () => void;
+  onFreePlay: () => void;
 }) {
   useSyncExternalStore(through.subscribe, through.changes);
   useOthers(isAt, () => through.look());
@@ -376,7 +414,8 @@ function Playing({
   const { story, kept } = through;
   const { reduceMotion } = asked;
   const { place } = levelOf(story);
-  const common = { story, reduceMotion, onNext: () => through.goOn() };
+  const note = kept === 'not kept' && <NotKept />;
+  const common = { story, reduceMotion, note, onNext: () => through.goOn() };
   if (kept === 'taken') {
     return (
       <Screen
@@ -392,6 +431,22 @@ function Playing({
       >
         <p>This game is open in another tab or window. It can only be played in one at a time.</p>
       </Screen>
+    );
+  }
+  if (isWaiting(story, asked.finished)) {
+    return (
+      <>
+        <ComingNext
+          story={story}
+          finished={asked.finished}
+          kept={kept}
+          note={note}
+          reduceMotion={reduceMotion}
+          onFreePlay={onFreePlay}
+          onLeave={onLeave}
+        />
+        <StorySound place="road" />
+      </>
     );
   }
   if (story.step === 'table') {
@@ -423,13 +478,16 @@ function Playing({
     <>
       {story.step === 'lesson' && <BeforeLevel {...common} />}
       {story.step === 'report card' && <ReportCard {...common} />}
-      {story.step === 'montage' && <Montage {...common} />}
+      {story.step === 'montage' && (
+        <Montage {...common} isLast={isWaiting({ ...story, step: 'lesson' }, asked.finished)} />
+      )}
       {story.step === 'the end for now' && (
         <Screen
           place={LAST_NIGHT.place}
           above="Calloway’s"
           title="That’s all for now"
           reduceMotion={reduceMotion}
+          note={note}
           next={
             <WayOn focus about={ABOUT} onClick={onLeave}>
               {asked.from === null ? 'Back to the title' : 'From the top'}
@@ -443,13 +501,16 @@ function Playing({
           </p>
         </Screen>
       )}
-      {kept === 'not kept' && (
-        <p className="not-kept" role="status">
-          {NOT_SAVED}
-        </p>
-      )}
       <StorySound place={place} />
     </>
+  );
+}
+
+function NotKept() {
+  return (
+    <p className="not-kept" role="status">
+      {NOT_SAVED}
+    </p>
   );
 }
 

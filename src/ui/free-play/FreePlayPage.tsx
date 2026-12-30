@@ -17,12 +17,23 @@ import { PlayerSettings } from '../PlayerSettings.tsx';
 import { SettingsDialog } from '../SettingsDialog.tsx';
 import { settings } from '../settings.ts';
 import { StorySound } from '../StorySound.tsx';
+import { ToTitle } from '../to-title.ts';
+import { TryAgain } from '../TryAgain.tsx';
 import type { FreeTableProps } from './FreeTable.tsx';
 import { NumbersTable } from './NumbersTable.tsx';
 import { Setup } from './Setup.tsx';
-import { isInHand, losesBet, pickTable, Visit, type Free } from './visit.ts';
+import {
+  isInHand,
+  isSameTable,
+  losesBet,
+  pickTable,
+  Visit,
+  waitingAt,
+  type Free,
+} from './visit.ts';
 import {
   ABOUT_NUMBERS,
+  ABOUT_PLAYS,
   backText,
   CLEARING,
   DAMAGED,
@@ -83,7 +94,9 @@ export function FreePlayPage(props: FreePlayPageProps) {
 
   const open = (free: Free) => {
     onMemory({ unsaved: null, picked: null });
-    setVisit(new Visit(slot, free, () => settings.all, firstShoe));
+    const next = new Visit(slot, free, () => settings.all, firstShoe);
+    setVisit(next);
+    return next;
   };
   const sitDown = () => {
     // What's there now, and not what was there when this page was opened. If that's something to be
@@ -100,7 +113,13 @@ export function FreePlayPage(props: FreePlayPageProps) {
   const goBack = () => {
     const now = look();
     setFound(now);
-    if (now.kind === 'game') open(now.game);
+    if (now.kind === 'game') {
+      const back = open(now.game);
+      // What was picked in the meantime is for another table, but for the help. That goes along.
+      if (memory.picked) back.setHelp(memory.picked);
+      // One that they had left already is behind them. It's the next one like it, with their chips.
+      back.getUp();
+    }
     // It can't be read any more, or it's gone. The setup screen says so, and has a way on.
     else setVisit(null);
   };
@@ -114,20 +133,23 @@ export function FreePlayPage(props: FreePlayPageProps) {
   };
 
   if (visit) {
+    const leave = () => {
+      getUp();
+      onLeave();
+    };
     return (
-      <Playing
-        key={visit.id}
-        visit={visit}
-        isAt={(key) => slot.isAt(key)}
-        pace={pace}
-        reduceMotion={reduceMotion}
-        onTakeBack={goBack}
-        onPick={getUp}
-        onLeave={() => {
-          getUp();
-          onLeave();
-        }}
-      />
+      <ToTitle value={leave}>
+        <Playing
+          key={visit.id}
+          visit={visit}
+          isAt={(key) => slot.isAt(key)}
+          pace={pace}
+          reduceMotion={reduceMotion}
+          onTakeBack={goBack}
+          onPick={getUp}
+          onLeave={leave}
+        />
+      </ToTitle>
     );
   }
   if (screen === 'numbers') {
@@ -146,6 +168,7 @@ export function FreePlayPage(props: FreePlayPageProps) {
         >
           <NumbersTable visit={last?.visit ?? null} altogether={last?.altogether ?? noNumbers()} />
           <p>{ABOUT_NUMBERS}</p>
+          <p>{ABOUT_PLAYS}</p>
           {last && (
             <Careful
               {...CLEARING}
@@ -165,8 +188,9 @@ export function FreePlayPage(props: FreePlayPageProps) {
     );
   }
   const summaries = { nothing: null, game: null, damaged: DAMAGED, newer: NEWER };
-  const isPicked = memory.picked !== null;
-  const here = last && !isPicked ? backText(last.choice, isInHand(last)) : summaryText(choice);
+  const isPicked = memory.picked !== null && !(last && isSameTable(memory.picked, last.choice));
+  const waiting = last && waitingAt(last);
+  const here = waiting && !isPicked ? backText(choice, waiting) : summaryText(choice, waiting);
   return (
     <>
       <Setup
@@ -240,13 +264,9 @@ function TableNotThere({ visit, reduceMotion }: FreeTableProps) {
       above="Free Play"
       title="The table didn’t load"
       reduceMotion={reduceMotion}
-      next={
-        <WayOn focus about={ABOUT} onClick={() => location.reload()}>
-          Try again
-        </WayOn>
-      }
+      next={<TryAgain about={ABOUT} />}
     >
-      <p>Check your connection. Your table is right where you left it.</p>
+      <p>Check your connection. What’s saved is right where you left it.</p>
     </Screen>
   );
 }

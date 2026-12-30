@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { decksOf } from '../../engine/card.ts';
+import { FINISHED_LEVEL } from '../../progress/levels.ts';
 import { readAsked } from './address.ts';
 
 test('an address with only the story in it is the game itself, and with a number it’s that level', () => {
@@ -12,6 +13,7 @@ test('an address with only the story in it is the game itself, and with a number
     before: null,
     straight: false,
     freePlay: false,
+    finished: FINISHED_LEVEL,
   });
   const from = ['1', '6', '9', '0', '10', '-1', '1.5', 'six', ''].map(
     (level) => readAsked(`?story=${level}`).from,
@@ -35,4 +37,20 @@ test('the rest of it sets up a level to try out', () => {
     (seed) => readAsked(`?story=6&seed=${seed}`).seed,
   );
   expect(seeds).toEqual([0, 1964, null, null, null, null, null]);
+});
+
+test('the story goes as far as it’s finished, or as far as the address says, and a level that’s tried out goes to the end', () => {
+  const finished = [
+    '',
+    '?finished=6',
+    '?finished=10',
+    '?finished=six',
+    '?finished',
+    '?finished=-1',
+  ].map((address) => readAsked(address).finished);
+  const now = FINISHED_LEVEL;
+  expect(finished).toEqual([now, 6, 10, now, now, now]);
+  expect(
+    ['?story=6', '?story=1', '?story=9&finished=5'].map((one) => readAsked(one).finished),
+  ).toEqual([10, 10, 10]);
 });

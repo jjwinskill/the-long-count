@@ -139,3 +139,28 @@ test('turning or resizing the window draws the layout that fits', async ({ page 
   const canvas = (await page.locator('canvas').boundingBox())!;
   expect(canvas).toMatchObject({ width: 1440, height: 900 });
 });
+
+test('a browser that has no graphics chip to offer draws the same table without one', async ({
+  page,
+}) => {
+  const picture = async () => {
+    await open(page, '?hands=As Jh,,10d 6s&bets=25,25,100&dealer=6c 10h&still');
+    await expect(onTheTable(page)).toContainText('Seat 3');
+    return page.locator('canvas').screenshot();
+  };
+  const usual = await picture();
+  await page.addInitScript(() => {
+    const { prototype } = HTMLCanvasElement;
+    const there = Object.getOwnPropertyDescriptor(prototype, 'getContext')!;
+    const real = there.value as (...how: unknown[]) => unknown;
+    Object.defineProperty(prototype, 'getContext', {
+      value(this: HTMLCanvasElement, ...how: unknown[]) {
+        return how[0] === '2d' ? Reflect.apply(real, this, how) : null;
+      },
+    });
+    Object.defineProperty(navigator, 'gpu', { get: () => undefined });
+  });
+  const without = await picture();
+  // The edges come out a little different, and nothing else does.
+  expect(await difference(page, usual, without)).toBeLessThan(0.01);
+});

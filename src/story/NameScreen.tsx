@@ -9,13 +9,15 @@ import './Title.css';
 interface NameScreenProps {
   /** A name to start from, when it's being changed. */
   name?: string;
+  /** For somebody who has changed their mind. */
+  back?: { name: string; onBack: () => void };
   /** Called with a name that's ready to be shown and kept. */
   onName: (name: string) => void;
   reduceMotion?: boolean | null;
 }
 
 /** Earl asks what to call you. It's all the game ever asks. */
-export function NameScreen({ name = '', onName, reduceMotion = null }: NameScreenProps) {
+export function NameScreen({ name = '', back, onName, reduceMotion = null }: NameScreenProps) {
   const [typed, setTyped] = useState(name);
   const [problem, setProblem] = useState<string | null>(null);
   const still = useReducedMotion(reduceMotion);
@@ -87,6 +89,11 @@ export function NameScreen({ name = '', onName, reduceMotion = null }: NameScree
           )}
         </p>
       </form>
+      {back && (
+        <button type="button" className="naming-back" onClick={back.onBack}>
+          {back.name}
+        </button>
+      )}
       <TurnYourPhone />
     </main>
   );

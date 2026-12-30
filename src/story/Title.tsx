@@ -16,6 +16,8 @@ interface TitleProps {
   /** The lessons so far, for somebody who has had any. */
   onLessons?: () => void;
   onSettings?: () => void;
+  /** The page about the game, and whether it opens in a tab of its own, so that this one stays. */
+  about?: { address: string; beside: boolean };
   /** Something that has to be known before going on. */
   children?: ReactNode;
   reduceMotion?: boolean | null;
@@ -28,6 +30,7 @@ export function Title({
   onFreePlay,
   onLessons,
   onSettings,
+  about,
   children,
   reduceMotion = null,
 }: TitleProps) {
@@ -89,6 +92,15 @@ export function Title({
         <button type="button" className="title-settings" aria-label="Settings" onClick={onSettings}>
           <SettingsIcon />
         </button>
+      )}
+      {about && (
+        <a
+          className="title-about"
+          href={about.address}
+          {...(about.beside && { target: '_blank', rel: 'noreferrer' })}
+        >
+          About
+        </a>
       )}
       <TurnYourPhone />
     </main>

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { findLevel } from '../../progress/levels.ts';
+import { cardText } from '../../table/describe.ts';
 import { LESSONS } from './lessons.ts';
 import { tableFor } from './table-for.ts';
 import type { LessonScript } from './script.ts';
@@ -270,10 +271,12 @@ test('calling cards asks about each one that can be seen, and waits for the righ
   ] as const) {
     student.look();
     asked.push(student.lastCard.rank);
-    expect(student.view.keys).toEqual({ type: 'value', tried: [] });
+    // Nothing else on the table says which one it is.
+    const card = `The ${cardText(student.lastCard)}`;
+    expect(student.view.keys).toEqual({ type: 'value', card, tried: [] });
     student.lesson.call(wrong);
     said.push(student.view.words);
-    expect(student.view.keys).toEqual({ type: 'value', tried: [wrong] });
+    expect(student.view.keys).toEqual({ type: 'value', card, tried: [wrong] });
     student.lesson.call(value);
     expect(student.view).toMatchObject({ sign: 'right', ready: false, words: 'Call each card.' });
   }

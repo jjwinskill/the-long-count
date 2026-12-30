@@ -44,15 +44,21 @@
   cursor: pointer;
 }
 
+.settings-links :focus-visible,
 .sound-settings :focus-visible {
   outline: 3px solid #fff;
   outline-offset: 1px;
   border-radius: 6px;
 }
 
-.sound-settings a {
-  grid-column: 1 / -1;
-  justify-self: start;
+.settings-links {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+
+.settings-links a {
   display: grid;
   align-content: center;
   min-height: 44px;

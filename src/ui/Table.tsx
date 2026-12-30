@@ -1,12 +1,16 @@
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
+import { use, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import type { Rules } from '../engine/rules.ts';
 import type { Money } from '../progress/levels.ts';
 import { describe } from '../table/describe.ts';
 import type { Pace } from '../table/pace.ts';
+import { NotFetched } from '../table/renderers/open.ts';
 import type { Shown } from '../table/shown.ts';
 import { TableScreen } from '../table/table-screen.ts';
+import { WayOn } from './game/CountCheck.tsx';
 import { sound, useHold } from './sound.ts';
 import { playTable } from './table-sounds.ts';
+import { ToTitle } from './to-title.ts';
+import { TryAgain } from './TryAgain.tsx';
 import './Table.css';
 
 interface TableProps {
@@ -39,7 +43,7 @@ export function Table(props: TableProps) {
   const [screen, setScreen] = useState<TableScreen | null>(null);
   // A copy, because the screen's own is ahead of what has landed while a card is moving.
   const [landed, setLanded] = useState<Shown | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<'not drawn' | 'not there' | null>(null);
 
   const opened = useEffectEvent((open: TableScreen) => {
     open.setPace(pace);
@@ -67,8 +71,10 @@ export function Table(props: TableProps) {
         opened(made);
       },
       (error: unknown) => {
-        console.error(error);
-        if (!gone) setProblem('This browser can’t draw the table.');
+        const isNotThere = error instanceof NotFetched;
+        // In the browser's own words, which say what file it was.
+        console.error(isNotThere ? error.cause : error);
+        if (!gone) setProblem(isNotThere ? 'not there' : 'not drawn');
       },
     );
     return () => {
@@ -106,8 +112,38 @@ export function Table(props: TableProps) {
           <li key={line.split(':')[0]}>{line}</li>
         ))}
       </ul>
-      {problem && <p className="table-problem">{problem}</p>}
+      {problem && (
+        <div className="table-problem">{problem === 'not there' ? <NotThere /> : <NotDrawn />}</div>
+      )}
       {children}
     </div>
+  );
+}
+
+function NotThere() {
+  return (
+    <>
+      <h2>The table didn’t load</h2>
+      <p>Check your connection. What’s saved is right where you left it.</p>
+      <TryAgain />
+    </>
+  );
+}
+
+/** Nothing on this page can help with that, so there's only the way back. */
+function NotDrawn() {
+  const toTitle = use(ToTitle);
+  return (
+    <>
+      <h2>This browser can’t draw the table</h2>
+      <p>
+        A newer version of it might, or another browser. What’s saved is right where you left it.
+      </p>
+      {toTitle && (
+        <WayOn focus onClick={toTitle}>
+          To the title
+        </WayOn>
+      )}
+    </>
   );
 }

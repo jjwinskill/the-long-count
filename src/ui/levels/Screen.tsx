@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { Place } from '../../progress/levels.ts';
 import { Picture } from '../../story/Picture.tsx';
 import { TurnPhone, useUpright } from '../game/TurnPhone.tsx';
@@ -21,6 +21,7 @@ export function Screen({
   above,
   title,
   sum,
+  note,
   children,
   next,
   reduceMotion,
@@ -33,6 +34,8 @@ export function Screen({
   title: string;
   /** Under the title: the few things that matter most. */
   sum?: ReactNode;
+  /** A word about the game itself, before everything else. It scrolls along, so it's never in the way. */
+  note?: ReactNode;
   children: ReactNode;
   /** The way on. */
   next: ReactNode;
@@ -50,6 +53,20 @@ export function Screen({
     seen.observe(end.current!);
     return () => seen.disconnect();
   }, []);
+  /**
+   * The button has the focus and not the words, so the keys that scroll a page have to be told where.
+   * Whoever is in the words already has them from the browser.
+   */
+  const byKey = (event: KeyboardEvent) => {
+    const { current } = words;
+    const page = 0.8 * current!.clientHeight;
+    const by = { PageDown: page, PageUp: -page, ArrowDown: 40, ArrowUp: -40, End: 1e6, Home: -1e6 }[
+      event.key
+    ];
+    if (by === undefined || current!.contains(event.target as Node)) return;
+    event.preventDefault();
+    current!.scrollBy({ top: by });
+  };
   const further = () => {
     const { current } = words;
     current!.scrollBy({ top: 0.8 * current!.clientHeight });
@@ -60,8 +77,9 @@ export function Screen({
         className={`screen ${reduceMotion ? 'screen-still' : ''}`}
         data-place={place}
         inert={upright}
+        onKeyDown={byKey}
       >
-        <div className="screen-picture">
+        <div className="screen-picture" data-picture={picture}>
           <Picture panel={{ place: picture, shot: 'wide', move: 'still' }} />
         </div>
         <header className="screen-title" id={ABOUT}>
@@ -71,8 +89,9 @@ export function Screen({
         </header>
         {/* It scrolls when there's a lot in it, so it can have the focus. */}
         <div className="screen-words" ref={words} tabIndex={0} role="region" aria-label={title}>
+          {note}
           {children}
-          <div ref={end} />
+          <div ref={end} className="screen-end" />
         </div>
         <footer className="screen-next">
           {more && (

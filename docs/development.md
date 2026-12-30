@@ -8,11 +8,11 @@ You need [Node](https://nodejs.org) 26, the version in `.nvmrc`.
 
 ```bash
 npm ci
-npx playwright install chromium --only-shell
+npx playwright install --only-shell chromium webkit
 npm run dev
 ```
 
-The second line downloads the browser the browser tests use, and is needed once.
+The second line downloads the two browsers that the browser tests use, and is needed once.
 
 ## Commands
 
@@ -20,22 +20,43 @@ The second line downloads the browser the browser tests use, and is needed once.
 |---|---|
 | `npm run dev` | Serves the game while you work on it |
 | `npm run check` | Types, lint, formatting, unit tests, build, the break log, and the credits for the sound, all at once |
-| `npm run e2e` | Browser tests, against the real build, in a phone-sized and a desktop-sized window |
+| `npm run e2e` | Browser tests, against the real build, in a phone-sized and a desktop-sized window, in Chromium and in WebKit. `-- --project=phone` runs one of the four: `phone`, `desktop`, `phone-webkit`, `desktop-webkit` |
 | `npm run prove` | Breaks the core code that changed since `main`, and fails if a test caught nothing |
 | `npm run prove -- --part 2/5` | Does the second fifth of that work, and gives no verdict. `npm run prove -- --join` puts the parts together and gives it |
 | `npm run prove:all` | The same for all core code. Run it at the end of each phase |
+| `npm run break:ui` | Breaks the page's own code that needs no browser, and lists what no test noticed: see [Breaks around the table](#breaks-around-the-table). It gives no verdict, and takes about an hour and a quarter |
 | `npm run format` | Fixes the formatting |
 | `npm run simulate` | Lists the simulator's studies. Add a name, such as `npm run simulate last-night`, to run one |
 | `node e2e/keep-a-save.ts` | Plays the real page and keeps what it saved, for later versions to load. Once for each version of what's saved. Add `free-play` for a table in Free Play |
+| `node e2e/keep-the-release.ts <name>` | Plays the real page and keeps everything it leaves in a browser, for later versions to open. Once for each release on joshua.win |
+| `node tools/site/pictures.ts` | Makes the pictures that aren't in the game: the preview of a link, the icons, and the ones in the README |
 | `node e2e/smoothness.ts` | Measures how smoothly the table deals to five players, in a real Chrome window. Needs Google Chrome, and takes about a minute |
 
 The same three run on every pull request. Each merge to `main` runs `check` again and updates [the test version](https://jjwinskill.github.io/the-long-count/).
 
 `npm run prove` compares with `origin/main`, so run `git fetch` first if it's old. A change to the proof itself makes it prove everything.
 
-**In the pipeline the browser tests run in five parts, side by side,** with Playwright's own `--shard`. A last job, `npm run e2e:join`, puts their reports together and compares them with the list of every test there is. It fails if one failed, if no part ran it, or if a part is missing. It has `if: ${{ !cancelled() }}`, and so must any other job that waits for parts: without it GitHub skips the job when a part fails, and counts that as passed. `tools/pipeline.test.ts` checks it. If a part comes near its 20 minutes, add a number to `part` under `e2e-part` in `.github/workflows/pull-request.yml`. Nothing else has to change.
+**In the pipeline the browser tests run in eighteen parts, side by side,** with Playwright's own `--shard`. A last job, `npm run e2e:join`, puts their reports together and compares them with the list of every test there is. It fails if one failed, if no part ran it, or if a part is missing. It has `if: ${{ !cancelled() }}`, and so must any other job that waits for parts: without it GitHub skips the job when a part fails, and counts that as passed. `tools/pipeline.test.ts` checks it. If a part comes near its 20 minutes, add a number to `part` under `e2e-part` in `.github/workflows/pull-request.yml`. Nothing else has to change. They run in Playwright's own image, which has both browsers on it. When Playwright gets a new version, `container` there has to get the same one, and `tools/pipeline.test.ts` says so.
 
 **In the pipeline the proof runs in five parts, side by side,** because one computer needs 23 minutes for it. Every file is broken in exactly one part. No part can tell by itself whether a test caught anything, so they only keep their reports. The last job puts those together, looks further for tests that have caught nothing yet, and gives the same verdict as `npm run prove`. It fails if a part is missing, didn't finish, or was made for other code. If a part comes near its 20 minutes, add a number to `part` in `.github/workflows/pull-request.yml`. Nothing else has to change.
+
+## Two browsers
+
+Every browser test runs in Chromium and in WebKit, the engine behind Safari and behind every browser on an iPhone. These are the differences that have come up, and what a test does about them. The helpers are in `e2e/at-a-table.ts`.
+
+| In Safari | So |
+|---|---|
+| Tab skips every button on a Mac, unless Option is held down too | Use `tab(page)`, not `press('Tab')` |
+| A click or a tap never gives a button the focus | A test about the focus has to use the keyboard |
+| The arrow keys don't go around in a row of choices | Try both directions |
+| Backspace goes back a page in some browsers | Prevent it wherever it does something of ours |
+| A page that somebody leaves is kept as it was, and comes back on Back. Nothing reaches it in between, not even a change in another tab | Look again at `pageshow`, as `settings.ts`, `open.ts` and `use-others.ts` do. Playwright's WebKit never keeps a page, so `release.spec.ts` imitates it |
+| Whatever is being fetched when somebody leaves is an error, which nobody sees | `watchForProblems` leaves that one out |
+| The same picture is never drawn quite the same twice | Compare with `difference`, not dot for dot |
+| Playwright can't hold a finger down there, or turn a wheel on a phone | `isWebKit`, `wheel`, and events that the page would hear |
+| What's saved is gone after a week without a visit: [saved-games.md](research/saved-games.md) | The page says so, by `src/ui/forgets.ts` |
+
+**What only a real iPhone can show:** the notch, the keyboard over the name, the first tap that starts the sound and the switch on the side, a phone call in the middle of a hand, how it feels to flick the strip of numbers, and how fast it is.
 
 ## Where code goes
 
@@ -59,6 +80,16 @@ The folder table is in [plan.md](plan.md), and `tools/folders.ts` is the copy th
 - **"There's only one" and "there's none" are true before anything has happened.** `toHaveCount(1)` and `toHaveCount(0)` are content the first time they look, so first wait for something that's only there once the thing you want to catch would be too. `resizeTo` in `e2e/at-a-table.ts` does that after a change of window: until the table is drawn again, everything is where it was. The same goes for a list that's still growing: look at it once nothing more can come, such as when it's the player's turn. To see whether a test can miss it, run it several times with the feature broken: `--repeat-each=6`.
 - **A slow test gets two minutes,** from `vitest.config.ts`, because several sessions can share one computer. Most take less than a second.
 - **Give loops in tests a limit.** Broken code may never reach the end of a round, and a test that hangs gets no credit.
+
+### Breaks around the table
+
+`npm run prove` only judges the core. For the rest, `npm run break:ui` breaks `src/ui/game/`, `src/ui/levels/` and `src/ui/free-play/` in every way Stryker knows, as far as they need no browser, and lists what no test noticed. Do it before a release, in parts if it takes too long:
+
+```bash
+UI_PART=1/3 npm run break:ui
+```
+
+Read the list, and write a test for each break that a player would notice. Many of the others change nothing: a limit that's never reached, or an order that doesn't matter. The components (`.tsx`) aren't in it, because only a browser test can see those. Break them by hand, with a copy of the project for each and only the browser tests that could notice. For the first release that was 42 breaks.
 
 ## Using the engine
 
@@ -207,7 +238,7 @@ At the table, `Sitting` does all of it:
 
 ## Using the table on the screen
 
-`TableScreen` in `src/table/table-screen.ts` draws the table and plays events back at the dealer's pace. `<Table>` in `src/ui/Table.tsx` puts one on the page, and writes out what's on it for screen readers and tests. Reasons are in [ADR (architecture decision record) 0007](adr/0007-the-screen-follows-the-events-and-remembers-nothing-else.md).
+`TableScreen` in `src/table/table-screen.ts` draws the table and plays events back at the dealer's pace. `<Table>` in `src/ui/Table.tsx` puts one on the page, and writes out what's on it for screen readers and tests. What it's drawn with, with the graphics chip or without, is picked in `src/table/renderers/open.ts`. Reasons are in [ADR (architecture decision record) 0007](adr/0007-the-screen-follows-the-events-and-remembers-nothing-else.md).
 
 ```tsx
 <Table rules={RENO} pace="slow" onOpen={(screen) => {
@@ -342,6 +373,7 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 | Know which aids there are right now | `aidsAt(level, broughtBack, hands)` |
 | Work out the chance of going broke | `chanceOfGoingBroke` in `going-broke.ts`. For a new town, `npm run simulate count-facts` measures what it needs |
 | Say something around a level | `words.ts` in `src/ui/levels/`, which a test checks for words that give the player a gender |
+| **Say how far the finished story goes** | `FINISHED_LEVEL` in `src/progress/levels.ts`, and nothing else. Whoever has passed that level comes to a page that says what's next (`ComingNext.tsx`), and carries on from there by themselves once the number is higher. What it says for each level is in `COMING` in `words.ts`. A level that's tried out by its address (`?story=6`) goes on past it |
 | **Give a town its rule card** | `{ screen: RuleCard }` in the town's first level. The rules come from `mainRules` in `rules.ts`, which are made from the engine's own and played out by `rules.test.ts`. What's new there is a line in `WHATS_NEW`, and the hand to try is one in `RULE_HANDS`, written like a lesson with `part: null` |
 | Say what the time after a level brought in | `meantimeAfter` in `words.ts` |
 | Change the scene for going broke, or give another place one | `BROKE` in `broke.ts`: one for the first time in a try, and two short ones that take turns. Such a scene has `lends: true`, and its lines can say `{stake}` and `{owed}`. The line about the count needs a `shuffled` beside its `say`: that's what's said when the dealer has just shuffled. Where the player is in it is kept in `story.at`, which nothing else uses at the table |
@@ -369,6 +401,7 @@ Every merge goes out to the test version, and somebody may be in the middle of a
 | `seed` | Settles every shoe and every question | `seed=3` |
 | `shoe` | The first cards after the burned one, at the first table | `shoe=10 6 5 A` |
 | `before` | A scene before the first table | `before=opening` |
+| `finished` | The player's own game, with the story finished up to that level | `finished=6` |
 
 Coming back to the same address carries on. "Begin again at level 6", behind the settings button, doesn't. The saved games are `the-long-count.game` and `the-long-count.trial` in the browser's storage. The volumes, the settings and Free Play are apart from both.
 
@@ -401,7 +434,7 @@ A table of the player's own is a `TableChoice`, and everything about it follows 
 
 ## Using the sound
 
-Everything that can be heard is one of the recordings in `public/sounds/`. `RECORDINGS` in `src/audio/recordings.ts` lists them, one to a line, with what each is for. Open the page at `?sounds` to hear every one by itself, with its credit, and a button that plays only the join of a room.
+Everything that can be heard is one of the recordings in `public/sounds/`. `RECORDINGS` in `src/audio/recordings.ts` lists them, one to a line, with what each is for. Open the page at `?sounds` to hear every one by itself, with its credit, and a button that plays only the join of a room. If you don't like one, its name there is all it takes to have it taken out.
 
 ### Taking a sound out, or swapping it
 
@@ -641,10 +674,33 @@ The links keep working after the merge, and the squash leaves no images on `main
 
 ## Serving it somewhere else
 
-The build expects to be served from `/the-long-count/`. For another address, set `BASE_PATH`, with a slash at both ends:
+The build expects to be served from `/the-long-count/`. For another address, set `BASE_PATH`, with a slash at both ends. The preview of a link needs a whole address, so say which site it's on, too:
 
 ```bash
-BASE_PATH=/skill/the-long-count/ npm run build
+BASE_PATH=/skill/the-long-count/ SITE_ORIGIN=https://joshua.win npm run build
 ```
 
-The finished site is in `dist/`.
+The finished site is in `dist/`. The browser tests run at that address, `/skill/the-long-count/`, so that anything which only works one folder higher fails there.
+
+**The licenses go along by themselves:** `sounds/credits.md`, `sounds/README.txt`, `font-licenses.txt`, and `licenses.md` with those of the libraries. The About page at `?about` links to all of them.
+
+## A release
+
+joshua.win builds a pinned commit of `main`, as [orchestrator.md](orchestrator.md#publishing-to-joshuawin) says. Before that:
+
+1. `npm run check`, `npm run e2e`, `npm run prove:all` and `npm run break:ui`.
+2. Read the helpline's own page again, and [gambling-help.md](research/gambling-help.md) with it.
+3. `node e2e/keep-the-release.ts <name>`, and a line for it in `src/ui/testing/releases.test.ts` and `e2e/release.spec.ts`. From then on these saved games have to open, for good.
+4. `node tools/site/pictures.ts`, if the title or the table looks different.
+
+### How long the first screen takes
+
+`e2e/first-screen.spec.ts` holds how much has to be fetched before the title is there, and that the page itself names all of it (`tools/site/first-screen.ts`). It doesn't measure time, because that says more about the computer. Measured by hand on December 30, 2026, until the title can be pressed, with 1.6 megabits a second and 150 milliseconds there and back, which is how Lighthouse imitates a mid-range phone:
+
+| Processor | Before | With everything named in the page |
+|---|---|---|
+| 4 times slower than a Mac's, as Lighthouse has it | 2.6 seconds | 2.0 |
+| 6 times | 2.7 | 2.1 |
+| 10 times | 2.9 | 2.4 |
+
+Every 20 kilobytes more take a tenth of a second.

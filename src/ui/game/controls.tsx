@@ -13,6 +13,7 @@ import {
   adviceText,
   ASKING_COSTS,
   chipsToBetWith,
+  nothingBet,
   PLAY_DETAILS,
   PLAY_NAMES,
   whyNotText,
@@ -42,6 +43,13 @@ export interface ControlsProps {
   tellAboutLevers: (text: string | null) => void;
   /** The letters are only written on the buttons where there's a keyboard. */
   keys: boolean;
+}
+
+/** Where a play that goes by the count turns, or null for every other one. */
+export function countPlayText({ aids: { play } }: View): string | null {
+  if (!play || play === 'by the chart' || !play.countPlay) return null;
+  const { total, against, from } = play.countPlay;
+  return `${total} against ${against}: stand from true ${signed(from)}`;
 }
 
 /** What it takes to put chips on the next hand, at a table and in a lesson. */
@@ -155,7 +163,7 @@ export function ClearKey({
   return (
     <Key
       look="key-clear"
-      hotkey={keys ? '⌫' : undefined}
+      hotkey={keys ? HOTKEYS.clear : undefined}
       detail="Take your bet back."
       whyNot={view.bet > 0 ? null : ''}
       tell={tell}
@@ -173,9 +181,9 @@ export function DealKey({ sitting, view, money, tell, keys }: ControlsProps) {
   return (
     <Key
       look="key-gold key-deal"
-      hotkey={keys ? '⏎' : undefined}
+      hotkey={keys ? HOTKEYS.deal : undefined}
       detail={same ? 'Bet the same as last time.' : 'Deal the next hand.'}
-      whyNot={view.bet === 0 && !same ? 'Put a chip down first.' : null}
+      whyNot={view.bet === 0 && !same ? nothingBet(money) : null}
       tell={tell}
       onPress={() => (same ? sitting.betTheSame() : sitting.deal())}
     >
@@ -293,7 +301,7 @@ export function TruePlate(props: ControlsProps) {
       {...props}
       aid="true count"
       name="True count"
-      detail="The running count divided by the decks left."
+      detail="The running count divided by the decks left, rounded down."
     >
       {trueCount === null ? null : <b>{signed(trueCount)}</b>}
     </Plate>
@@ -313,27 +321,26 @@ export function AdvicePlate(props: ControlsProps) {
   }
   return (
     <Plate {...props} aid="play advice" name="Play advice" detail="What to do with this hand.">
-      {playAdvice(props.view)}
+      {playAdvice(props.view, props.keys)}
     </Plate>
   );
 }
 
-function playAdvice({ step, aids: { play, insurance } }: View): ReactNode {
+function playAdvice(view: View, hasRoom: boolean): ReactNode {
+  const { step, aids } = view;
+  const { play, insurance } = aids;
   if (insurance) {
     const words = insurance.eitherIsRight ? 'Either way' : insurance.best ? 'Insure' : 'No';
     return <b>{words}</b>;
   }
   if (play === 'by the chart') return <span>This one goes by the chart</span>;
   if (!play) return step === 'watch' ? '' : null;
-  const { countPlay } = play;
+  // On a phone the reason goes beside the player's cash. Here it would lie on the button to split.
+  const why = hasRoom && countPlayText(view);
   return (
     <>
       <b>{adviceText(play)}</b>
-      {countPlay && (
-        <small>
-          {countPlay.total} against {countPlay.against}: stand from {signed(countPlay.from)}
-        </small>
-      )}
+      {why && <small>{why}</small>}
     </>
   );
 }

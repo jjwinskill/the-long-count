@@ -326,4 +326,6 @@ These are two layouts over one table. Neither is a resized copy of the other. Ho
 - English only. No ads, tracking, accounts, server or real money. Progress saves in the browser, after everything that happens, and the player's name never leaves it.
 - Color is never the only signal, and there's a reduce-motion setting.
 - Works with a keyboard alone on desktop.
-- The About page says what the game is, and where to get help with gambling.
+- The About page says what the game is, that there's no real money in it, how often even a perfect counter is behind, where to get help with gambling, and who made the sounds, the typefaces and the code. It's one press away on the title and behind every settings button.
+- While the story isn't finished, whoever has passed its last finished level comes to a page that says what's next and leads to Free Play. Their game waits there, and goes on by itself once there's more. Nobody ever comes to a level that has no lessons yet.
+- Without a connection, whatever can't be fetched says so and can be tried again.

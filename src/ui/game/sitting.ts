@@ -660,6 +660,9 @@ export class Sitting {
       this.#pay(cash);
       this.#broughtIn += cash;
       this.#step = 'bet';
+      // Until now a screen reader has only heard that there are no chips left.
+      this.#view = this.#look();
+      this.#say(...this.#whereThingsStand());
       this.#publish();
     });
   }

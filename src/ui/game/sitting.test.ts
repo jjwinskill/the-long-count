@@ -321,6 +321,8 @@ describe('a bet', () => {
     expect(sitting.view.step).toBe('broke');
     sitting.buyIn();
     expect(sitting.view).toMatchObject({ step: 'bet', cash: dollars(25), most: dollars(25) });
+    // Whoever can't see the table heard that there are none left, and now hears that there are.
+    expect(sitting.view.says.words).toMatch(/^Place your bet\./);
   });
 });
 
@@ -743,6 +745,29 @@ test('how a hand came out is said at every pace, before anything else comes', ()
 });
 
 describe('the other players', () => {
+  test('get more chips before they run out, however badly the evening goes for them', () => {
+    const how = options({ others: 4, checks: null, rules: LAS_VEGAS });
+    const saved = structuredClone(new Sitting(how, new StandIn()).saved);
+    // Each of them has one smallest bet left, on top of what's on the table.
+    for (const [seat, other] of saved.table.seats.entries()) {
+      if (other && seat !== 2) other.cash = dollars(25);
+    }
+    const stage = new StandIn();
+    const sitting = new Sitting({ ...how, saved }, stage);
+    for (let hand = 0; hand < 3; hand++) {
+      sitting.addChip(dollars(25));
+      sitting.deal();
+      for (let moves = 0; moves < 9 && sitting.view.step !== 'bet'; moves++) {
+        stage.playback.advance(60_000);
+        if (sitting.view.step === 'insurance') sitting.insure(false);
+        if (sitting.view.step === 'play') sitting.play('stand');
+      }
+      const others = sitting.saved.table.seats.filter((_, seat) => seat !== 2);
+      expect(others.map((other) => other!.hands.length)).toEqual([1, 1, 1, 1]);
+      expect(others.every((other) => other!.cash >= dollars(25) * 30)).toBe(true);
+    }
+  });
+
   test('sit beside the player first, bet, and play the chart', () => {
     const { bet, events } = dealt('10 9 7 10 6 5 9 10 10', { others: 2, aids: aids('always') });
     bet();
