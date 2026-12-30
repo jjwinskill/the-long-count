@@ -1,12 +1,15 @@
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
+import { use, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import type { Rules } from '../engine/rules.ts';
 import type { Money } from '../progress/levels.ts';
 import { describe } from '../table/describe.ts';
 import type { Pace } from '../table/pace.ts';
+import { NotFetched } from '../table/renderers/open.ts';
 import type { Shown } from '../table/shown.ts';
 import { TableScreen } from '../table/table-screen.ts';
+import { WayOn } from './game/CountCheck.tsx';
 import { sound, useHold } from './sound.ts';
 import { playTable } from './table-sounds.ts';
+import { ToTitle } from './to-title.ts';
 import { TryAgain } from './TryAgain.tsx';
 import './Table.css';
 
@@ -69,8 +72,7 @@ export function Table(props: TableProps) {
       },
       (error: unknown) => {
         console.error(error);
-        // What draws the table is fetched only now. A browser throws a TypeError when it can't be.
-        if (!gone) setProblem(error instanceof TypeError ? 'not there' : 'not drawn');
+        if (!gone) setProblem(error instanceof NotFetched ? 'not there' : 'not drawn');
       },
     );
     return () => {
@@ -109,19 +111,37 @@ export function Table(props: TableProps) {
         ))}
       </ul>
       {problem && (
-        <div className="table-problem">
-          {problem === 'not drawn' ? (
-            <p>This browser can’t draw the table.</p>
-          ) : (
-            <>
-              <h2>The table didn’t load</h2>
-              <p>Check your connection. What’s saved is right where you left it.</p>
-              <TryAgain />
-            </>
-          )}
-        </div>
+        <div className="table-problem">{problem === 'not there' ? <NotThere /> : <NotDrawn />}</div>
       )}
       {children}
     </div>
+  );
+}
+
+function NotThere() {
+  return (
+    <>
+      <h2>The table didn’t load</h2>
+      <p>Check your connection. What’s saved is right where you left it.</p>
+      <TryAgain />
+    </>
+  );
+}
+
+/** Nothing on this page can help with that, so there's only the way back. */
+function NotDrawn() {
+  const toTitle = use(ToTitle);
+  return (
+    <>
+      <h2>This browser can’t draw the table</h2>
+      <p>
+        A newer version of it might, or another browser. What’s saved is right where you left it.
+      </p>
+      {toTitle && (
+        <WayOn focus onClick={toTitle}>
+          To the title
+        </WayOn>
+      )}
+    </>
   );
 }

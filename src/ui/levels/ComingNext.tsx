@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Kept } from '../../progress/save.ts';
 import { forgetsAfterAWeek } from '../forgets.ts';
 import { WayOn } from '../game/CountCheck.tsx';
@@ -14,6 +15,7 @@ export function ComingNext({
   story,
   finished,
   kept,
+  note,
   reduceMotion,
   onFreePlay,
   onLeave,
@@ -22,6 +24,8 @@ export function ComingNext({
   /** The level that the story is finished up to. */
   finished: number;
   kept: Kept;
+  /** That the game can't be saved, when it can't. */
+  note: ReactNode;
   reduceMotion: boolean | null;
   onFreePlay: () => void;
   onLeave: () => void;
@@ -35,6 +39,7 @@ export function ComingNext({
       above="To be continued"
       title={coming.title}
       reduceMotion={reduceMotion}
+      note={note}
       next={
         <>
           <WayOn quiet onClick={onLeave}>

@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { chanceOfGoingBroke } from '../../progress/going-broke.ts';
 import { GRADES } from '../../progress/levels.ts';
 import {
@@ -31,10 +31,13 @@ import {
 /** How a level went, and what that means for the player. */
 export function ReportCard({
   story,
+  note,
   onNext,
   reduceMotion,
 }: {
   story: Readonly<Story>;
+  /** That the game can't be saved, when it can't. */
+  note: ReactNode;
   onNext: () => void;
   reduceMotion: boolean | null;
 }) {
@@ -52,6 +55,7 @@ export function ReportCard({
       above={`Level ${level.level}: ${level.skill}`}
       title={passed ? 'You passed' : 'Not this time'}
       reduceMotion={reduceMotion}
+      note={note}
       sum={
         <div className="outcome">
           {why.map((line) => (

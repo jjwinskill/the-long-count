@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { button, cards, isPhone, press, resizeTo, sitDown } from './at-a-table.ts';
+import { button, cards, hurry, isPhone, press, resizeTo, sitDown } from './at-a-table.ts';
 
 /**
  * Small things around the table that every player sees and no other test looked at. Each of them was
@@ -195,6 +195,33 @@ test('the play advice never lies on a play, whatever it says', async ({ page }) 
     // And none of it is cut off.
     const fits = await advice.evaluate((one) => one.scrollHeight <= one.clientHeight + 1);
     expect([window.width, fits]).toEqual([window.width, true]);
+  }
+});
+
+test('on a phone, whoever sits down for the first time is told how to bet, until they have', async ({
+  page,
+}) => {
+  test.skip(!isPhone(page), 'The hint on a desktop has a test of its own.');
+  await page.addInitScript(hurry, 5);
+  const note = page.locator('.money .note');
+  // At the first real table, where it's matchsticks, and at any other.
+  for (const [address, piece, chip] of [
+    ['?story=1&straight&pace=full&motion=reduced', 'matchstick', /^Add 1 matchstick/],
+    [ONE_HAND, 'chip', /^Add \$25/],
+  ] as const) {
+    await page.goto(address);
+    if (piece === 'matchstick') {
+      await expect(button(page, 'Sit down')).toBeVisible();
+      // A press right away doesn't count, on purpose.
+      await page.waitForTimeout(150);
+      await press(page, button(page, 'Sit down'));
+    }
+    await expect(note).toHaveText(`Tap a ${piece} to bet.`);
+    await expect(note).toBeInViewport({ ratio: 1 });
+    await press(page, button(page, chip));
+    await expect(note).toHaveText('More of them, or Deal.');
+    await press(page, button(page, 'Deal'));
+    await expect(note).not.toContainText('Deal');
   }
 });
 

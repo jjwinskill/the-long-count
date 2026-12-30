@@ -1,4 +1,4 @@
-import { autoDetectRenderer, Container, Sprite, Texture, type Renderer } from 'pixi.js';
+import { Container, Sprite, Texture, type Renderer } from 'pixi.js';
 import type { TableEvent } from '../engine/events.ts';
 import type { TableView } from '../engine/look.ts';
 import type { Rules } from '../engine/rules.ts';
@@ -11,6 +11,7 @@ import { nodeFor, type Node } from './nodes.ts';
 import type { Pace } from './pace.ts';
 import { drawPictures, type Pictures } from './pictures.ts';
 import { Playback, type Listener } from './playback.ts';
+import { openRenderer } from './renderers/open.ts';
 import { sceneOf, type Scene, type Thing } from './scene.ts';
 import { nothingShown, show, shownFrom, type Shown } from './shown.ts';
 import { lookFor, type TableLook } from './table-look.ts';
@@ -74,11 +75,10 @@ export class TableScreen {
   #last = 0;
   #stale = true;
 
-  /** Adds a table to an element, filling it. */
+  /** Adds a table to an element, filling it. Throws `NotFetched` when that's for want of a connection. */
   static async open(host: HTMLElement, options: TableScreenOptions): Promise<TableScreen> {
     const [renderer] = await Promise.all([
-      autoDetectRenderer({
-        preference: 'webgl',
+      openRenderer({
         backgroundColor: '#0b0706',
         resolution: sharpness(),
         autoDensity: true,

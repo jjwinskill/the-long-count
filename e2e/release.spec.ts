@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { FINISHED_LEVEL } from '../src/progress/levels.ts';
-import { Player } from '../src/ui/levels/testing/robot.ts';
+import { FINISHED_LEVEL, LAST_NIGHT } from '../src/progress/levels.ts';
+import { SaveSlot } from '../src/progress/save.ts';
+import { levelOf } from '../src/progress/story.ts';
+import { Memory, Player } from '../src/ui/levels/testing/robot.ts';
 import { button, cards, hurry, isPhone, press, watchForProblems } from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
 
@@ -9,6 +11,19 @@ import { screenshot } from './screenshot.ts';
 test.use({ deviceScaleFactor: 1 });
 
 const GAME = 'the-long-count.game';
+
+/** Every window that these pages are looked at in: the smallest phone and up, or a small desktop and up. */
+const windowsFor = (page: Page) =>
+  isPhone(page)
+    ? [
+        { width: 568, height: 320 },
+        { width: 667, height: 375 },
+        { width: 844, height: 390 },
+      ]
+    : [
+        { width: 1024, height: 768 },
+        { width: 1440, height: 900 },
+      ];
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
 const words = (page: Page) => page.locator('.screen-words');
 
@@ -69,17 +84,7 @@ test('whoever plays on after the last level that’s finished comes to what’s 
   await screenshot(page, info, 'whats-next');
 
   // Nothing on the page is cut off, in any window, and both ways on are there.
-  const sizes = isPhone(page)
-    ? [
-        { width: 568, height: 320 },
-        { width: 667, height: 375 },
-        { width: 844, height: 390 },
-      ]
-    : [
-        { width: 1024, height: 768 },
-        { width: 1440, height: 900 },
-      ];
-  for (const size of sizes) {
+  for (const size of windowsFor(page)) {
     await page.setViewportSize(size);
     for (const name of ['To the title', 'Free Play']) {
       await expect(button(page, name)).toBeInViewport({ ratio: 1 });
@@ -216,6 +221,30 @@ test('whoever left before the game was there gets it when they come back', async
   await expect(button(page, 'Pull up a chair')).toBeVisible();
 });
 
+test('“Try again” fetches a game that didn’t load, as soon as there’s a connection', async ({
+  browser,
+}) => {
+  // Its script, or what makes it look like something. One without the other is no game.
+  for (const missing of [/LevelsPage.*\.js/, /Game.*\.css/]) {
+    // Somebody new each time, whose browser has nothing of it yet.
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const says = page.locator('.did-not-load p');
+    await page.route(missing, (route) => route.abort());
+    await page.goto('');
+    await expect(says).toHaveText('The game didn’t load. Check your connection.');
+    // It's still gone, so the page is loaded again and says the same.
+    const again = page.waitForEvent('load');
+    await press(page, button(page, 'Try again'));
+    await again;
+    await expect(says).toHaveText('The game didn’t load. Check your connection.');
+    await page.unroute(missing);
+    await press(page, button(page, 'Try again'));
+    await expect(button(page, 'Pull up a chair')).toBeVisible();
+    await context.close();
+  }
+});
+
 test('a level that’s tried out by its address goes on past the finished story', async ({
   page,
 }) => {
@@ -299,7 +328,19 @@ test('every link on the pages about the game leads somewhere, and the licenses a
       links.add(await link.evaluate((one) => (one as HTMLAnchorElement).href));
     }
   }
-  const own = [...links].filter((link) => link.startsWith(new URL('.', page.url()).href));
+  // These lead away on purpose: to somebody who helps, to the code, and to whoever recorded a sound.
+  const elsewhere = new Set([
+    'tel:+18006973738',
+    'https://www.ncpgambling.org/help-treatment/',
+    'https://www.gamblingtherapy.org/',
+    'https://github.com/jjwinskill/the-long-count',
+    ...readFileSync('docs/audio-credits.md', 'utf8').match(/https:\/\/[^\s)|>]+/g)!,
+  ]);
+  // Every other one stays in the game. One that doesn't would lead to a page of the site around it.
+  const home = new URL('.', test.info().project.use.baseURL).href;
+  const own = [...links].filter((link) => !elsewhere.has(link));
+  expect(own.filter((link) => !link.startsWith(home))).toEqual([]);
+  expect(own).toContain(home);
   for (const link of own) expect([link, (await request.get(link)).status()]).toEqual([link, 200]);
   const file = async (name: string) => (await request.get(name)).text();
   // Every author and every license, and not only a page that opens.
@@ -398,6 +439,52 @@ test('a connection that’s gone just before the first table is said to be gone,
   await expect(button(page, 'Deal')).toBeVisible();
 });
 
+test('a browser that can’t draw the table is told so, and not to look at its connection', async ({
+  page,
+}, info) => {
+  // No browser under test is like that, so this one gets nothing whatever it asks to draw on.
+  await page.addInitScript(() => {
+    const nothing = { value: () => null };
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', nothing);
+    if ('OffscreenCanvas' in window) {
+      Object.defineProperty(OffscreenCanvas.prototype, 'getContext', nothing);
+    }
+    Object.defineProperty(navigator, 'gpu', { get: () => undefined });
+  });
+  const player = new Player({}, 4, 5);
+  player.playTo('table');
+  await openWith(page, player, '?motion=reduced');
+  const problem = page.locator('.table-problem');
+  /** What it says, all of it in sight, and one button that can help. */
+  const saysSo = async () => {
+    await expect(problem).toContainText('This browser can’t draw the table');
+    await expect(problem).not.toContainText('connection');
+    await expect(button(page, 'Try again')).toHaveCount(0);
+    for (const window of windowsFor(page)) {
+      await page.setViewportSize(window);
+      for (const one of await problem.locator('h2, p, button').all()) {
+        await expect(one).toBeInViewport({ ratio: 1 });
+      }
+    }
+  };
+  // At a level, and at a table in Free Play. Both times the title is one press away.
+  await press(page, button(page, 'Carry on, Sam'));
+  await saysSo();
+  await screenshot(page, info, 'cannot-draw');
+  await goOn(page, 'To the title');
+  await goOn(page, 'Free Play');
+  await goOn(page, 'Sit down');
+  await saysSo();
+  await expect(button(page, 'To the title')).toBeFocused();
+  await goOn(page, 'To the title');
+  await expect(button(page, 'Carry on, Sam')).toBeVisible();
+  // Trying out a level has no title.
+  await page.goto('?story=4&straight&motion=reduced');
+  await goOn(page, 'Sit down');
+  await saysSo();
+  await expect(problem.getByRole('button')).toHaveCount(0);
+});
+
 test('at a level that doesn’t load there’s a way back to the title too', async ({
   page,
   context,
@@ -428,16 +515,7 @@ test('without a connection, something from the title that didn’t load leads ba
   await context.setOffline(true);
   await press(page, button(page, 'Free Play'));
   await expect(title(page)).toHaveText('This didn’t load');
-  const windows = isPhone(page)
-    ? [
-        { width: 568, height: 320 },
-        { width: 667, height: 375 },
-        { width: 844, height: 390 },
-      ]
-    : [
-        { width: 1024, height: 768 },
-        { width: 1440, height: 900 },
-      ];
+  const windows = windowsFor(page);
   /** Both buttons and what's said, all of it in the window, and none of it on the heading. */
   const isAllInSight = async (what: string) => {
     for (const window of windows) {
@@ -487,6 +565,90 @@ test('whoever starts over can still change their mind at the name, and is asked 
   await press(page, button(page, 'Start over'));
   await expect(title(page)).toHaveText('From the very beginning?');
   expect(problems).toEqual([]);
+});
+
+/** What this lies on, or nearly: every line that's written there and everything to press. */
+const under = (page: Page, what: string) =>
+  page.locator(what).evaluate((one) => {
+    const ROOM = 8;
+    const its = one.getBoundingClientRect();
+    const isNear = ({ left, right, top, bottom }: DOMRect) =>
+      left < its.right + ROOM &&
+      right > its.left - ROOM &&
+      top < its.bottom + ROOM &&
+      bottom > its.top - ROOM;
+    const found: string[] = [];
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+      // What's only read out isn't seen, and what's written in a picture is a part of the picture.
+      const isPlain = text.textContent!.trim() && !text.parentElement!.closest('.unseen, svg');
+      if (!isPlain || one.contains(text)) continue;
+      range.selectNodeContents(text);
+      if ([...range.getClientRects()].some(isNear)) found.push(text.textContent!);
+    }
+    for (const key of document.querySelectorAll('button, a')) {
+      if (isNear(key.getBoundingClientRect())) found.push(`a button: ${key.textContent}`);
+    }
+    return found;
+  });
+
+test('a browser that’s full says so on every page between two tables, and never on top of what’s there', async ({
+  page,
+}, info) => {
+  // Full from the start, but for what this test puts there itself.
+  await page.addInitScript(() => {
+    if (!location.search.includes('full')) return;
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    };
+  });
+  await page.addInitScript(hurry, 5);
+  const carryOn = async (story: string, address: string) => {
+    await page.goto('?sounds');
+    await page.evaluate(([key, saved]) => localStorage.setItem(key!, saved!), [GAME, story]);
+    await page.goto(`?full&motion=reduced${address}`);
+    await press(page, button(page, 'Carry on, Sam'));
+  };
+  /** On the page that's there now, in every window: the whole note, and nothing under it. */
+  const isClear = async (heading: string) => {
+    await expect(title(page)).toHaveText(heading);
+    for (const window of windowsFor(page)) {
+      await page.setViewportSize(window);
+      const note = page.locator('.not-kept');
+      await expect(note).toHaveText(/^This browser isn’t saving your game\./);
+      await expect(note).toBeInViewport({ ratio: 1 });
+      const at = [heading, window.width];
+      expect([...at, await under(page, '.not-kept')]).toEqual([...at, []]);
+    }
+  };
+
+  // From the last report card on, which is how everybody comes to the page that waits.
+  await carryOn(passedTheLast().memory.getItem(GAME)!, '');
+  await isClear('You passed');
+  await goOn(page, 'Go on');
+  await press(page, button(page, /^Skip/));
+  await isClear('Earl’s coffee can');
+  await goOn(page, 'Go on');
+  await isClear('Next stop: Reno');
+  await screenshot(page, info, 'whats-next-not-kept');
+  // Nothing beside the note says that it's saved after all.
+  await expect(words(page)).not.toContainText('It’s saved in this browser');
+  await expect(words(page)).not.toContainText('Your game waits');
+  await expect(words(page)).toContainText('Until then');
+
+  // Every other page there is between two tables.
+  const failed = new Player({ neverRaises: true, always: 9 }, 4, 5);
+  failed.playTo('report card');
+  await carryOn(failed.memory.getItem(GAME)!, '');
+  await isClear('Not this time');
+  await carryOn(new Player({}, 4, 5).memory.getItem(GAME)!, '&straight');
+  await isClear(levelOf({ level: 4 }).skill);
+  const all = { ...passedTheLast().story, level: LAST_NIGHT.level, step: 'the end for now' };
+  const memory = new Memory();
+  new SaveSlot(memory, 'game', 'test').take(all);
+  await carryOn(memory.getItem(GAME)!, '&finished=10');
+  await isClear('That’s all for now');
 });
 
 test('the page about the game opens beside a game that this browser can’t keep', async ({

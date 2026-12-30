@@ -499,6 +499,42 @@ test('the next table is the same again, with the chips, the count checks and wha
   expect(next.saved.table.shoe).not.toEqual(shoe);
 });
 
+test('the pit boss at the next table remembers a part of what he saw, and not all of it', () => {
+  const { visit, sitting, stage } = atTable({ ...USUAL_TABLE, others: 0 });
+  // The smallest bet and then twenty times that, again and again, until he has seen enough of it.
+  for (let hand = 0; hand < 40 && sitting.saved.heat.suspicion < 20; hand++) {
+    sitting.addChip(dollars(hand % 2 === 0 ? 25 : 500));
+    sitting.deal();
+    for (let moves = 0; moves < 30 && sitting.view.step !== 'bet'; moves++) {
+      if (sitting.view.step === 'insurance') sitting.insure(false);
+      else if (sitting.view.step === 'play') sitting.play('stand');
+      stage.playback.advance(60_000);
+    }
+  }
+  const { suspicion } = sitting.saved.heat;
+  expect(suspicion).toBeGreaterThanOrEqual(20);
+  sitting.pull('walk away');
+  visit.getUp();
+  const there = visit.sitAt(new StandIn()).saved.heat;
+  expect(there).toMatchObject({ suspicion: Math.floor(suspicion / 2), hands: 0 });
+});
+
+test('help that was picked for one table isn’t back at the next one, once it’s been changed there', () => {
+  const { visit } = atTable();
+  const picked = { ...USUAL_TABLE.aids, 'running count': 'gone' } as const;
+  visit.setHelp({ aids: picked, asks: 'every hand' });
+  const sitting = visit.sitAt(new StandIn());
+  expect(sitting.view.settings).toEqual(picked);
+  // They think better of it, at the table.
+  const changed = { ...USUAL_TABLE.aids, 'play advice': 'always' } as const;
+  visit.setAids(changed);
+  visit.setAsks('never');
+  sitting.pull('walk away');
+  visit.getUp();
+  expect(visit.sitAt(new StandIn()).view.settings).toEqual(changed);
+  expect(visit.free.choice).toEqual({ ...USUAL_TABLE, aids: changed, asks: 'never' });
+});
+
 test('an evening of Free Play doesn’t change a letter of the Story, in the middle of a hand too', () => {
   const player = new Player({}, 7, 9);
   player.playToTable('play');

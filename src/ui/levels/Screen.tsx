@@ -21,6 +21,7 @@ export function Screen({
   above,
   title,
   sum,
+  note,
   children,
   next,
   reduceMotion,
@@ -33,6 +34,8 @@ export function Screen({
   title: string;
   /** Under the title: the few things that matter most. */
   sum?: ReactNode;
+  /** A word about the game itself, before everything else. It scrolls along, so it's never in the way. */
+  note?: ReactNode;
   children: ReactNode;
   /** The way on. */
   next: ReactNode;
@@ -86,6 +89,7 @@ export function Screen({
         </header>
         {/* It scrolls when there's a lot in it, so it can have the focus. */}
         <div className="screen-words" ref={words} tabIndex={0} role="region" aria-label={title}>
+          {note}
           {children}
           <div ref={end} className="screen-end" />
         </div>

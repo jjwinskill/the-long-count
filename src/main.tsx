@@ -48,9 +48,9 @@ try {
     show(<LevelsPage asked={readAsked(location.search)} />);
   }
 } catch (error) {
-  // A browser throws a TypeError when it can't fetch a script. Anything else is a mistake of ours,
-  // such as in a scene that's being written, and it says so itself.
-  const ours = error instanceof Error && !(error instanceof TypeError);
+  // Whoever writes a scene and gets something wrong in it is told what. In the game that's built there
+  // are no such mistakes, and whatever stops it here, a script or a style sheet, didn't arrive.
+  const ours = import.meta.env.DEV && error instanceof Error && !(error instanceof TypeError);
   show(
     <div className="did-not-load">
       <p>{ours ? error.message : 'The game didn’t load. Check your connection.'}</p>

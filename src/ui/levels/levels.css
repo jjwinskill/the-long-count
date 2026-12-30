@@ -275,21 +275,17 @@
   line-height: 1;
 }
 
-.not-kept {
-  position: fixed;
-  z-index: 2;
-  top: 8px;
-  right: 10px;
-  max-width: 60%;
-  margin: 0;
+.screen .not-kept {
+  justify-self: start;
+  max-width: 34em;
+  text-wrap: pretty;
   padding: 5px 12px 6px;
   border: 1.5px solid #ffb27a;
   border-radius: 8px;
   background: #2b160c;
   color: #ffe3cd;
-  font:
-    600 15px/1.2 'Barlow Condensed',
-    sans-serif;
+  font-size: 15px;
+  line-height: 1.2;
 }
 
 .title .title-note {
@@ -576,7 +572,8 @@
     font-size: 26px;
   }
 
-  .not-kept {
-    font-size: 18px;
+  .screen .not-kept {
+    padding: 9px 16px 11px;
+    font-size: 20px;
   }
 }

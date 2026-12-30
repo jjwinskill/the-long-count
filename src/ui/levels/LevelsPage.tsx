@@ -414,7 +414,8 @@ function Playing({
   const { story, kept } = through;
   const { reduceMotion } = asked;
   const { place } = levelOf(story);
-  const common = { story, reduceMotion, onNext: () => through.goOn() };
+  const note = kept === 'not kept' && <NotKept />;
+  const common = { story, reduceMotion, note, onNext: () => through.goOn() };
   if (kept === 'taken') {
     return (
       <Screen
@@ -439,11 +440,11 @@ function Playing({
           story={story}
           finished={asked.finished}
           kept={kept}
+          note={note}
           reduceMotion={reduceMotion}
           onFreePlay={onFreePlay}
           onLeave={onLeave}
         />
-        {kept === 'not kept' && <NotKept />}
         <StorySound place="road" />
       </>
     );
@@ -486,6 +487,7 @@ function Playing({
           above="Calloway’s"
           title="That’s all for now"
           reduceMotion={reduceMotion}
+          note={note}
           next={
             <WayOn focus about={ABOUT} onClick={onLeave}>
               {asked.from === null ? 'Back to the title' : 'From the top'}
@@ -499,7 +501,6 @@ function Playing({
           </p>
         </Screen>
       )}
-      {kept === 'not kept' && <NotKept />}
       <StorySound place={place} />
     </>
   );
