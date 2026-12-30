@@ -17,6 +17,7 @@ import { PlayerSettings } from '../PlayerSettings.tsx';
 import { SettingsDialog } from '../SettingsDialog.tsx';
 import { settings } from '../settings.ts';
 import { StorySound } from '../StorySound.tsx';
+import { TryAgain } from '../TryAgain.tsx';
 import type { FreeTableProps } from './FreeTable.tsx';
 import { NumbersTable } from './NumbersTable.tsx';
 import { Setup } from './Setup.tsx';
@@ -242,13 +243,9 @@ function TableNotThere({ visit, reduceMotion }: FreeTableProps) {
       above="Free Play"
       title="The table didn’t load"
       reduceMotion={reduceMotion}
-      next={
-        <WayOn focus about={ABOUT} onClick={() => location.reload()}>
-          Try again
-        </WayOn>
-      }
+      next={<TryAgain about={ABOUT} />}
     >
-      <p>Check your connection. Your table is right where you left it.</p>
+      <p>Check your connection. What’s saved is right where you left it.</p>
     </Screen>
   );
 }

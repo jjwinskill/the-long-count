@@ -314,7 +314,7 @@ test('every link on the pages about the game leads somewhere, and the licenses a
 test('every page has all that it asks for, and asks for nothing from anywhere else', async ({
   page,
 }) => {
-  const base = new URL('.', test.info().project.use.baseURL!).href;
+  const base = new URL('.', test.info().project.use.baseURL).href;
   const wrong: string[] = [];
   const asked = new Set<string>();
   page.on('response', (response) => {
@@ -361,4 +361,98 @@ test('the whole build is there, file by file', async ({ request }) => {
     if (!answer.ok() || !isWhole) wrong.push(`${answer.status()} ${file}`);
   }
   expect(wrong).toEqual([]);
+});
+
+test('a connection that’s gone just before the first table is said to be gone, and nothing is lost by it', async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(hurry, 5);
+  await page.goto('?free-play&seed=3&motion=reduced');
+  await expect(button(page, 'Sit down')).toBeVisible();
+  // The table is fetched while somebody picks one. What draws it is only fetched once it opens.
+  await page.waitForLoadState('networkidle');
+  await context.setOffline(true);
+  await goOn(page, 'Sit down');
+  await expect(page.getByRole('heading', { name: 'The table didn’t load' })).toBeVisible();
+  await expect(page.getByText('This browser can’t draw the table.')).toHaveCount(0);
+  // Trying again without a connection leaves it as it is, and doesn't lead to the browser's own page.
+  await goOn(page, 'Try again');
+  await expect(page.getByRole('status')).toContainText(['There’s still no connection.']);
+  await context.setOffline(false);
+  await goOn(page, 'Try again');
+  await goOn(page, 'Back to my table');
+  await expect(button(page, 'Deal')).toBeVisible();
+});
+
+test('without a connection, something from the title that didn’t load leads back to it', async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(hurry, 5);
+  await page.goto('?motion=reduced');
+  await expect(button(page, 'Free Play')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await context.setOffline(true);
+  await press(page, button(page, 'Free Play'));
+  await expect(title(page)).toHaveText('This didn’t load');
+  await goOn(page, 'To the title');
+  await expect(button(page, 'Pull up a chair')).toBeVisible();
+});
+
+test('whoever starts over can still change their mind at the name, and is asked again the next time', async ({
+  page,
+}, info) => {
+  const player = passedTheLast();
+  const problems = await openWith(page, player, '?motion=reduced');
+  const before = await saved(page);
+  await press(page, button(page, 'Start over'));
+  await goOn(page, 'Start over');
+  await expect(page.getByRole('textbox')).toBeVisible();
+  await screenshot(page, info, 'start-over-name');
+  const [back, mute] = await Promise.all(
+    [button(page, 'Keep my game'), button(page, 'Mute the sound')].map((one) => one.boundingBox()),
+  );
+  const card = (await page.locator('.naming-card').boundingBox())!;
+  const isClear = (one: typeof card, other: typeof card) =>
+    one.x + one.width <= other.x ||
+    other.x + other.width <= one.x ||
+    one.y + one.height <= other.y ||
+    other.y + other.height <= one.y;
+  expect([isClear(back!, mute!), isClear(back!, card)]).toEqual([true, true]);
+  await press(page, button(page, 'Keep my game'));
+  await expect(button(page, 'Carry on, Sam')).toBeVisible();
+  expect(await saved(page)).toBe(before);
+  await press(page, button(page, 'Start over'));
+  await expect(title(page)).toHaveText('From the very beginning?');
+  expect(problems).toEqual([]);
+});
+
+test('the page about the game opens beside a game that this browser can’t keep', async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new Error('Blocked');
+      },
+    });
+  });
+  await page.addInitScript(hurry, 5);
+  await page.goto('?motion=reduced');
+  const about = page.getByRole('link', { name: 'About' });
+  await expect(about).toBeVisible();
+  // There's nothing to lose yet.
+  await expect(about).not.toHaveAttribute('target');
+  await page.goto('?free-play&motion=reduced');
+  await goOn(page, 'Sit down');
+  await expect(button(page, 'Deal')).toBeVisible();
+  await press(page, button(page, 'Settings'));
+  await press(page, button(page, 'Leave, and carry on later'));
+  await expect(page.locator('.title-note')).toContainText('isn’t keeping your table');
+  const [other] = await Promise.all([context.waitForEvent('page'), press(page, about)]);
+  await expect(title(other)).toHaveText('About this game');
+  await press(page, button(page, 'Free Play'));
+  await expect(button(page, 'Back to my table')).toBeVisible();
 });

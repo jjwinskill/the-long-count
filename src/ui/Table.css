@@ -28,7 +28,37 @@
   inset: 0;
   display: grid;
   place-content: center;
-  margin: 0;
+  justify-items: center;
+  gap: 12px;
   padding: 1rem;
+  color: #f6ecd3;
+  font:
+    600 18px/1.3 'Barlow Condensed',
+    'Arial Narrow',
+    sans-serif;
   text-align: center;
+}
+
+.table-problem h2 {
+  margin: 0;
+  color: #f2d48a;
+  font:
+    700 26px/1.1 'Besley',
+    Georgia,
+    serif;
+}
+
+.table-problem p {
+  margin: 0;
+}
+
+.table-problem .key {
+  min-width: 10em;
+  min-height: 48px;
+  padding: 4px 20px;
+  font-size: 20px;
+}
+
+.still-gone:empty {
+  display: none;
 }

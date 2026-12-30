@@ -4,20 +4,27 @@ A browser game that teaches you to count cards at blackjack, wrapped in a noir s
 
 It's 1964. A retired dealer with a grudge teaches you to count at his kitchen table in Hot Springs, Arkansas. From there it's Reno, then Las Vegas, and the casino owner who wronged him. Every level takes away some of your help, until you're counting four decks at full speed on your own.
 
-![An early mockup of the table, on a phone and on a desktop](docs/design/table-mockup.png)
+**[Play it](https://jjwinskill.github.io/the-long-count/)**, on a phone held sideways or at a desktop. It's free, there's nothing to install and nobody to sign up with, and it saves your game in your own browser.
 
-*An early mockup. The real thing is further along: [play what's there so far](https://jjwinskill.github.io/the-long-count/).*
+![The title: an old dealer and a woman with a hand of cards under one lamp](docs/pictures/title.jpg)
 
-## Status
+| | |
+|---|---|
+| ![A lesson at a kitchen table: a 2 through 6 is plus 1](docs/pictures/lesson.jpg) | ![A table on a phone, with what every card counts written on it](docs/pictures/table.jpg) |
+| **Lessons at Earl's kitchen table,** played for matchsticks. Each has one idea, and hands you a hand within seconds | **A table on a phone,** with all the help there is. Every level takes some of it away |
 
-**Building is under way.** Two things can be played in the [test version](https://jjwinskill.github.io/the-long-count/): the first act, five levels in Hot Springs with their lessons and scenes, and Free Play, where you pick the table yourself. The levels after Hot Springs are there too, still without their lessons and scenes. The [implementation plan](docs/plan.md) has a status table that's updated as each piece is done.
+![A full table on a desktop, with the pit boss taking notes](docs/pictures/pit-boss.jpg)
 
-## What it will do
+*Las Vegas in Free Play, at a desktop. Mr. Pruitt has begun to write things down.*
 
-- **Teach the real thing.** Basic strategy, the Hi-Lo count, betting with the count, the true count, and the plays that change with it.
-- **Take away the training wheels.** You start with everything shown and finish with nothing.
-- **Show you where you slipped.** Get the count wrong and the cards replay one at a time.
-- **Let you just play.** Free Play is open from the start, with one to six decks and any rules you like, and it tells you what 6 to 5 costs.
+## What's there
+
+**The first act and Free Play are finished.** The story goes through Hot Springs: five levels with their lessons and scenes, from which cards to hit to how much to bet at which count. After that it says what's next. Your game waits there, and carries on once Reno is built. The [implementation plan](docs/plan.md) has a table of what's done.
+
+- **It teaches the real thing.** Basic strategy, the Hi-Lo count and betting with it. The true count, and the plays that change with it, come with Reno.
+- **It takes away the training wheels.** You start with everything shown, and lose a little of it at every level.
+- **It shows you where you slipped.** Get the count wrong, and the cards come again one at a time.
+- **It lets you just play.** Free Play is open from the start, with one to six decks and any rules you like, and it tells you what 6 to 5 costs.
 
 ## How it's being built
 
@@ -35,8 +42,8 @@ Claude builds it from a written plan. One session acts as orchestrator: it start
 
 ## Worth knowing
 
-There's no real money in this game. Counting cards gives a small edge over a very long run, and even perfect players lose often. If gambling is causing you trouble in the United States, call 1-800-MY-RESET, the [National Problem Gambling Helpline](https://www.ncpgambling.org/news/1-800-my-reset-announcement/).
+There's no real money in this game. Counting cards gives a small edge over a very long run, and even perfect players lose often: after 100 hands, almost half of them are behind. If gambling is causing you trouble in the United States, call or text 1-800-MY-RESET, the [National Problem Gambling Helpline](https://www.ncpgambling.org/help-treatment/). Anywhere else, [Gambling Therapy](https://www.gamblingtherapy.org/) has free advice online. [Where that's from](docs/research/gambling-help.md).
 
 ## License
 
-[MIT](LICENSE). The two typefaces keep their own open license, and are credited in [font-credits.md](docs/font-credits.md). The recordings in `public/sounds/` keep theirs too, and are credited in [audio-credits.md](docs/audio-credits.md).
+[MIT](LICENSE). The two typefaces keep their own open license, and are credited in [font-credits.md](docs/font-credits.md). The recordings in `public/sounds/` keep theirs too, and are credited in [audio-credits.md](docs/audio-credits.md). The licenses of the libraries go out with the game, in `licenses.md`.

@@ -16,8 +16,8 @@ interface TitleProps {
   /** The lessons so far, for somebody who has had any. */
   onLessons?: () => void;
   onSettings?: () => void;
-  /** The address of the page about the game. */
-  about?: string;
+  /** The page about the game, and whether it opens in a tab of its own, so that this one stays. */
+  about?: { address: string; beside: boolean };
   /** Something that has to be known before going on. */
   children?: ReactNode;
   reduceMotion?: boolean | null;
@@ -94,7 +94,11 @@ export function Title({
         </button>
       )}
       {about && (
-        <a className="title-about" href={about}>
+        <a
+          className="title-about"
+          href={about.address}
+          {...(about.beside && { target: '_blank', rel: 'noreferrer' })}
+        >
           About
         </a>
       )}

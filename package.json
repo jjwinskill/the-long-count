@@ -58,6 +58,7 @@
     "e2e:join": "node tools/browser-parts/cli.ts",
     "prove": "node tools/prove/cli.ts",
     "prove:all": "node tools/prove/cli.ts --all",
+    "break:ui": "stryker run stryker.ui.config.js",
     "simulate": "node tools/simulator/cli.ts"
   }
 }

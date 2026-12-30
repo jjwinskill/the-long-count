@@ -7,6 +7,7 @@ import type { Shown } from '../table/shown.ts';
 import { TableScreen } from '../table/table-screen.ts';
 import { sound, useHold } from './sound.ts';
 import { playTable } from './table-sounds.ts';
+import { TryAgain } from './TryAgain.tsx';
 import './Table.css';
 
 interface TableProps {
@@ -39,7 +40,7 @@ export function Table(props: TableProps) {
   const [screen, setScreen] = useState<TableScreen | null>(null);
   // A copy, because the screen's own is ahead of what has landed while a card is moving.
   const [landed, setLanded] = useState<Shown | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<'not drawn' | 'not there' | null>(null);
 
   const opened = useEffectEvent((open: TableScreen) => {
     open.setPace(pace);
@@ -68,7 +69,8 @@ export function Table(props: TableProps) {
       },
       (error: unknown) => {
         console.error(error);
-        if (!gone) setProblem('This browser can’t draw the table.');
+        // What draws the table is fetched only now. A browser throws a TypeError when it can't be.
+        if (!gone) setProblem(error instanceof TypeError ? 'not there' : 'not drawn');
       },
     );
     return () => {
@@ -106,7 +108,19 @@ export function Table(props: TableProps) {
           <li key={line.split(':')[0]}>{line}</li>
         ))}
       </ul>
-      {problem && <p className="table-problem">{problem}</p>}
+      {problem && (
+        <div className="table-problem">
+          {problem === 'not drawn' ? (
+            <p>This browser can’t draw the table.</p>
+          ) : (
+            <>
+              <h2>The table didn’t load</h2>
+              <p>Check your connection. What’s saved is right where you left it.</p>
+              <TryAgain />
+            </>
+          )}
+        </div>
+      )}
       {children}
     </div>
   );

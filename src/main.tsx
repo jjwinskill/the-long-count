@@ -1,6 +1,7 @@
 import { lazy, StrictMode, Suspense, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { StoryPage } from './story/StoryPage.tsx';
+import { tryAgain } from './ui/try-again.ts';
 import './main.css';
 
 const root = document.getElementById('root');
@@ -49,9 +50,14 @@ try {
   // such as in a scene that's being written, and it says so itself.
   const ours = error instanceof Error && !(error instanceof TypeError);
   show(
-    <p className="did-not-load">
-      {ours ? error.message : 'The game didn’t load. Check your connection, then try again.'}
-    </p>,
+    <div className="did-not-load">
+      <p>{ours ? error.message : 'The game didn’t load. Check your connection.'}</p>
+      {!ours && (
+        <button type="button" onClick={() => void tryAgain()}>
+          Try again
+        </button>
+      )}
+    </div>,
   );
   // Whoever left before it was all there, and came back, gets another go at it: Safari keeps a page
   // as it was, with what was still on its way given up.

@@ -139,6 +139,22 @@
   white-space: normal;
 }
 
+/* Beside the button that mutes the sound, wherever that is. */
+.naming .naming-back {
+  position: fixed;
+  z-index: 1;
+  top: max(10px, env(safe-area-inset-top));
+  right: calc(max(14px, env(safe-area-inset-right)) + 54px);
+  min-height: 46px;
+  padding: 0 14px;
+  border-color: rgb(240 189 98 / 0.3);
+  background: rgb(12 8 9 / 0.88);
+}
+
+.naming .naming-back:hover {
+  border-color: var(--gold);
+}
+
 .naming-card h1 {
   margin: 0;
   color: #ffe9bd;
@@ -199,6 +215,12 @@
   .title-about {
     top: 24px;
     left: 140px;
+  }
+
+  .naming .naming-back {
+    top: 24px;
+    right: auto;
+    left: 86px;
   }
 
   @media (orientation: portrait) {

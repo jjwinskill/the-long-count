@@ -153,6 +153,11 @@
   font-size: 20px;
 }
 
+.screen-next .still-gone {
+  align-self: center;
+  margin-right: auto;
+}
+
 /* Two ways on, and nothing may push the other one out of the window. */
 .screen-next .key + .key,
 .screen-next .key:has(+ .key) {

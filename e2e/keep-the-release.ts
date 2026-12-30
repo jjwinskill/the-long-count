@@ -68,7 +68,7 @@ async function opened(): Promise<Page> {
 
 const kept: Record<string, Record<string, string>> = {};
 async function keep(page: Page, moment: string): Promise<void> {
-  kept[moment] = await page.evaluate(() => ({ ...localStorage }) as Record<string, string>);
+  kept[moment] = await page.evaluate(() => ({ ...localStorage }));
   await page.context().close();
 }
 

@@ -10,15 +10,17 @@ import { NameScreen } from '../../story/NameScreen.tsx';
 import { Title } from '../../story/Title.tsx';
 import { amountText } from '../../table/words.ts';
 import { WayOn } from '../game/CountCheck.tsx';
-import type { Memory } from '../free-play/FreePlayPage.tsx';
+import type { FreePlayPageProps, Memory } from '../free-play/FreePlayPage.tsx';
 import type { Free } from '../free-play/visit.ts';
 import { PlayerSettings } from '../PlayerSettings.tsx';
 import { settings, storage, useSettings } from '../settings.ts';
 import { SettingsDialog } from '../SettingsDialog.tsx';
 import { StorySound } from '../StorySound.tsx';
+import { TryAgain } from '../TryAgain.tsx';
 import type { Asked } from './address.ts';
 import { BeforeLevel } from './BeforeLevel.tsx';
 import { ComingNext } from './ComingNext.tsx';
+import type { LessonsPageProps } from './LessonsPage.tsx';
 import type { LevelTableProps } from './LevelTable.tsx';
 import { Montage } from './Montage.tsx';
 import { NoTable } from './NoTable.tsx';
@@ -48,14 +50,22 @@ const LessonPage = lazy(() =>
 const FreePlayPage = lazy(() =>
   import('../free-play/FreePlayPage.tsx').then(
     ({ FreePlayPage }) => ({ default: FreePlayPage }),
-    () => ({ default: NotThere }),
+    () => ({
+      default: ({ reduceMotion, onLeave }: FreePlayPageProps) => (
+        <NotThere reduceMotion={reduceMotion} onBack={onLeave} />
+      ),
+    }),
   ),
 );
 
 const LessonsPage = lazy(() =>
   import('./LessonsPage.tsx').then(
     ({ LessonsPage }) => ({ default: LessonsPage }),
-    () => ({ default: NotThere }),
+    () => ({
+      default: ({ reduceMotion, onDone }: LessonsPageProps) => (
+        <NotThere reduceMotion={reduceMotion} onBack={onDone} />
+      ),
+    }),
   ),
 );
 
@@ -64,7 +74,7 @@ function LevelNotThere({ through, reduceMotion }: LevelTableProps) {
 }
 
 /** The connection was gone just when something from the title was needed. */
-function NotThere({ reduceMotion }: { reduceMotion: boolean | null }) {
+function NotThere({ reduceMotion, onBack }: { reduceMotion: boolean | null; onBack: () => void }) {
   return (
     <Screen
       place="kitchen"
@@ -72,12 +82,15 @@ function NotThere({ reduceMotion }: { reduceMotion: boolean | null }) {
       title="This didn’t load"
       reduceMotion={reduceMotion}
       next={
-        <WayOn focus about={ABOUT} onClick={() => location.reload()}>
-          Try again
-        </WayOn>
+        <>
+          <WayOn quiet onClick={onBack}>
+            To the title
+          </WayOn>
+          <TryAgain about={ABOUT} />
+        </>
       }
     >
-      <p>Check your connection. Nothing you’ve played is lost.</p>
+      <p>Check your connection. What’s saved is right where you left it.</p>
     </Screen>
   );
 }
@@ -266,6 +279,14 @@ function Beginning({
       <>
         <NameScreen
           name={typed}
+          // Until there's a name, nothing has changed, and nobody should have to guess that.
+          back={{
+            name: found.kind === 'game' || found.kind === 'newer' ? 'Keep my game' : 'To the title',
+            onBack: () => {
+              agreed.current = null;
+              toTheTitle();
+            },
+          }}
           reduceMotion={reduceMotion}
           onName={(name) => {
             setTyped(name);
@@ -333,7 +354,8 @@ function Beginning({
         onBegin={() => startOver(() => setScreen('name'))}
         onFreePlay={() => setScreen('free play')}
         onSettings={() => setShowsSettings(true)}
-        about="?about"
+        // Going there and back would lose whatever only this page has.
+        about={{ address: '?about', beside: notKept !== null }}
         {...(found.kind === 'game' && { onLessons: () => setScreen('lessons') })}
         {...(found.kind === 'game' && {
           carryOn: {
