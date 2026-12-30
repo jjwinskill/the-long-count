@@ -148,7 +148,10 @@ export function Key(props: KeyProps) {
       // a click doesn't take the focus, as in Safari, and doesn't leave it on another button either.
       onMouseDown={(event) => {
         event.preventDefault();
-        if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+        const { activeElement } = document;
+        // A screen reader clicks on the button that has it, and there it stays.
+        if (activeElement === event.currentTarget) return;
+        if (activeElement instanceof HTMLButtonElement) activeElement.blur();
       }}
       onPointerEnter={(event) => {
         if (event.pointerType !== 'mouse') return;

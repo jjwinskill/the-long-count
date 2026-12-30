@@ -31,3 +31,13 @@ test('the pipeline runs every part that it splits the proof into, and then asks 
   expect(verdict).toContain('npm run prove -- --join');
   expect(parts + verdict).not.toContain('continue-on-error');
 });
+
+test('the browser tests run where the browsers of the installed Playwright are', () => {
+  const { version } = JSON.parse(
+    readFileSync('node_modules/@playwright/test/package.json', 'utf8'),
+  ) as { version: string };
+  // One that's newer or older looks for browsers that aren't there, and every test fails.
+  expect(jobs.get('e2e-part')).toContain(
+    `\n    container: mcr.microsoft.com/playwright:v${version}-`,
+  );
+});

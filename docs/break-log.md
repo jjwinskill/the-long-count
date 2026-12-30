@@ -4109,3 +4109,8 @@ One more reviewer went through the repairs, trying to show that they don't hold.
 
 - **Broke:** two breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Had no way back to the title, which is how it was. Then had one for somebody who's trying out a level, which has no title.
 - **Saw:** no button. Then one where none was expected.
+
+### `tools/pipeline.test.ts` the browser tests run where the browsers of the installed Playwright are
+
+- **Broke:** in `.github/workflows/pull-request.yml`, asked for the image of the version before.
+- **Saw:** `playwright:v1.66.0` where `v1.66.1` was expected.

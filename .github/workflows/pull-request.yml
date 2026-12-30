@@ -30,6 +30,9 @@ jobs:
   e2e-part:
     name: Browser tests, part ${{ matrix.part }}
     runs-on: ubuntu-latest
+    # Playwright's own computer, with both browsers on it and all that they need. Fetching the system's
+    # packages for WebKit one by one took 18 minutes on a bad day. Its version has to be the installed one.
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
     # If one comes near this, add another part to the list.
     timeout-minutes: 20
     strategy:
@@ -43,8 +46,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # WebKit needs a few of the system's own packages too.
-      - run: npx playwright install --with-deps --only-shell chromium webkit
       - run: npm run e2e -- --shard=${{ matrix.part }}/${{ strategy.job-total }} --add-reporter=json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: reports/e2e-parts/part-${{ matrix.part }}.json

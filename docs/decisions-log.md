@@ -89,6 +89,7 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Call | Why |
 |---|---|
 | Every browser test runs in WebKit too, in the same two windows, and at the address of the release | Two real problems turned up in the first run. It's twice the tests, in fourteen parts instead of five |
+| The browser tests run in Playwright's own image in the pipeline | It has both browsers on it. Fetching WebKit's 150 packages one by one took 18 of the 20 minutes once, on a slow day of the server they come from |
 | The accessibility check holds everything it finds, and not only what's serious | It found nothing at all in the end, and the site that will serve the game wants none |
 | The first screen is held by its weight, and not by a clock | It's 239 kilobytes, and may be 280. The time was measured by hand, 2.0 seconds, and is in development.md |
 | What the released version leaves in a browser is kept whole: the game, Free Play, the settings and the volumes together, at six moments | That's what a later version finds. Each of these has to open for good |
