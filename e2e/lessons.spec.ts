@@ -416,6 +416,9 @@ test('a chip under the mouse never says that the money is gone while the table i
     await expect(words(page)).toHaveText(script.steps[at]!.say);
     const under = chips.and(page.locator(':hover'));
     await expect(under).toHaveCount(1);
+    // It says what it does as soon as the mouse moves on it, while the table is still being cleared.
+    const { x, y, width, height } = (await under.boundingBox())!;
+    await page.mouse.move(x + width / 2 + (at % 2 ? 4 : -4), y + height / 2);
     await expect(under).toHaveAttribute('aria-disabled', 'false');
     right.push(`${(await under.getAttribute('aria-label'))!} to your bet.`);
     await expect(page.locator('.bar .note')).toHaveText(right.at(-1)!);

@@ -386,10 +386,35 @@ test('a connection that’s gone just before the first table is said to be gone,
   // Trying again without a connection leaves it as it is, and doesn't lead to the browser's own page.
   await goOn(page, 'Try again');
   await expect(page.getByRole('status')).toContainText(['There’s still no connection.']);
+  // There's another way than waiting for one, and the table is still there.
+  await goOn(page, 'To the title');
+  await goOn(page, 'Free Play');
+  await expect(page.locator('.setup-summary')).toHaveText(/^Your table is still there/);
+  await goOn(page, 'Back to my table');
+  await expect(page.getByRole('heading', { name: 'The table didn’t load' })).toBeVisible();
   await context.setOffline(false);
   await goOn(page, 'Try again');
   await goOn(page, 'Back to my table');
   await expect(button(page, 'Deal')).toBeVisible();
+});
+
+test('at a level that doesn’t load there’s a way back to the title too', async ({
+  page,
+  context,
+}) => {
+  await context.route(/LevelTable/, (route) => route.abort());
+  const player = new Player({}, 4, 5);
+  player.playTo('table');
+  await openWith(page, player, '?motion=reduced');
+  await press(page, button(page, 'Carry on, Sam'));
+  await expect(title(page)).toHaveText('The table didn’t load');
+  await goOn(page, 'To the title');
+  await expect(button(page, 'Carry on, Sam')).toBeVisible();
+  // Trying out a level has no title.
+  await page.goto('?story=4&straight&motion=reduced');
+  await goOn(page, 'Sit down');
+  await expect(button(page, 'Try again')).toBeVisible();
+  await expect(button(page, 'To the title')).toHaveCount(0);
 });
 
 test('without a connection, something from the title that didn’t load leads back to it', async ({
@@ -403,6 +428,35 @@ test('without a connection, something from the title that didn’t load leads ba
   await context.setOffline(true);
   await press(page, button(page, 'Free Play'));
   await expect(title(page)).toHaveText('This didn’t load');
+  const windows = isPhone(page)
+    ? [
+        { width: 568, height: 320 },
+        { width: 667, height: 375 },
+        { width: 844, height: 390 },
+      ]
+    : [
+        { width: 1024, height: 768 },
+        { width: 1440, height: 900 },
+      ];
+  /** Both buttons and what's said, all of it in the window, and none of it on the heading. */
+  const isAllInSight = async (what: string) => {
+    for (const window of windows) {
+      await page.setViewportSize(window);
+      const heading = (await title(page).boundingBox())!;
+      const all = [button(page, 'To the title'), button(page, 'Try again')];
+      if (what === 'after') all.push(page.locator('.still-gone'));
+      for (const one of all) {
+        const { x, y, width, height } = (await one.boundingBox())!;
+        const isInside = x >= 0 && x + width <= window.width && y + height <= window.height;
+        const isBeside = x >= heading.x + heading.width || y >= heading.y + heading.height;
+        expect([what, window.width, isInside, isBeside]).toEqual([what, window.width, true, true]);
+      }
+    }
+  };
+  await isAllInSight('before');
+  await goOn(page, 'Try again');
+  await expect(page.locator('.still-gone')).toHaveText('There’s still no connection.');
+  await isAllInSight('after');
   await goOn(page, 'To the title');
   await expect(button(page, 'Pull up a chair')).toBeVisible();
 });

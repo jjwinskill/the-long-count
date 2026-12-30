@@ -3550,6 +3550,8 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 
 - **Broke:** two breaks, one at a time, in `src/ui/free-play/words.ts`. Left out that there's a hand going on. Then told somebody who had walked away that the table is still there.
 - **Saw:** "Your table is still there, with $4,875.", without the hand. Then the same, where "You’ve left your last table" was expected.
+- **Broke, once it no longer said how much there is in the middle of a hand:** said "with $0" there.
+- **Saw:** just that, where "in the middle of a hand" was expected.
 
 ### `src/ui/free-play/words.test.ts` the numbers in words > never round up, and say what they’re based on
 
@@ -3827,8 +3829,8 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 
 ### `src/ui/free-play/words.test.ts` a table in words > is what somebody would leave behind by sitting down at another one
 
-- **Broke:** in `src/ui/free-play/words.ts`, didn't say what stays behind, which is how it was.
-- **Saw:** "You start with $2,500." and nothing about the $4,875.
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/words.ts`. Didn't say what stays behind, which is how it was. Then said that it's $0 in the middle of a hand.
+- **Saw:** "You start with $2,500." and nothing about the $4,875. Then "the $0 at your last table stays there" where "what you have at your last table stays there" was expected.
 
 ### `src/ui/free-play/visit.test.ts` help that’s changed before going back to a table is there, and what was picked for another one isn’t
 
@@ -3847,8 +3849,8 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 
 ### `src/ui/free-play/visit.test.ts` what waits at a table is the money that’s there, and whether anybody still sits at it
 
-- **Broke:** two breaks, one at a time, in `src/ui/free-play/visit.ts`. Forgot that somebody has left. Then said what they had brought.
-- **Saw:** that they still sit there. Then $2,500 in the middle of a hand, where $2,400 was expected.
+- **Broke:** three breaks, one at a time, in `src/ui/free-play/visit.ts`. Forgot that somebody has left. Then said what they had brought. Then said how much there is in the middle of a hand, which is how it was, and gave away how the hand ends.
+- **Saw:** that they still sit there. Then $2,500 after a lost hand, where $2,400 was expected. Then an amount at both moments of the hand, where none was expected.
 
 ### `src/ui/game/spoken.test.ts` what a screen reader says > says that a bet is taken back, and nothing about what the others bet
 
@@ -3932,13 +3934,13 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 
 ### `e2e/release.spec.ts` a connection that’s gone just before the first table is said to be gone, and nothing is lost by it
 
-- **Broke:** two breaks, one at a time. In `src/ui/Table.tsx`, blamed the browser, which is how it was. Then in `src/ui/try-again.ts`, loaded the page again without a connection. The second is for Chromium: Safari's engine stays where it is by itself.
-- **Saw:** no "The table didn’t load". Then no "There’s still no connection.", because the browser had put its own page there.
+- **Broke:** two breaks, one at a time. In `src/ui/Table.tsx`, blamed the browser, which is how it was. Then in `src/ui/try-again.ts`, loaded the page again without a connection. The second is for Chromium: Safari's engine stays where it is by itself. Then in `src/ui/free-play/FreePlayPage.tsx`, had no way back to the title.
+- **Saw:** no "The table didn’t load". Then no "There’s still no connection.", because the browser had put its own page there. Then no button to the title.
 
 ### `e2e/release.spec.ts` without a connection, something from the title that didn’t load leads back to it
 
-- **Broke:** in `src/ui/levels/LevelsPage.tsx`, had a way back that does nothing.
-- **Saw:** no title.
+- **Broke:** two breaks, one at a time. In `src/ui/TryAgain.tsx`, had a way back that does nothing. Then in `src/ui/levels/levels.css`, had "There’s still no connection." beside the two buttons, which is how it was.
+- **Saw:** no title. Then a button outside the window, or on the heading.
 
 ### `e2e/release.spec.ts` whoever starts over can still change their mind at the name, and is asked again the next time
 
@@ -4046,8 +4048,8 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 
 ### `e2e/details.spec.ts` the play advice says which count it goes by
 
-- **Broke:** in `src/ui/game/controls.tsx`, didn't say which.
-- **Saw:** "stand from 0" where "stand from true 0" was expected.
+- **Broke:** two breaks, one at a time. In `src/ui/game/controls.tsx`, didn't say which. Then in `PhoneControls.tsx`, for the phones, left the whole reason out.
+- **Saw:** "stand from 0" where "stand from true 0" was expected. Then nothing.
 
 ### `e2e/free-play.spec.ts` Enter sits down from any of the choices, and on a phone the arrow keys go from group to group
 
@@ -4058,3 +4060,52 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 
 - **Broke:** two breaks, one at a time. In `src/ui/free-play/NumbersTable.tsx`, swapped the two columns. Then in `FreePlayPage.tsx`, left out the line about the plays.
 - **Saw:** 3,456 hands where 12 were expected. Then no line about insurance.
+
+## What the refuter found
+
+One more reviewer went through the repairs, trying to show that they don't hold. These are the tests for what didn't.
+
+### `src/ui/free-play/visit.test.ts` help that’s picked for a table that then doesn’t load is neither saved nor on it
+
+- **Broke:** in `src/ui/free-play/visit.ts`, wrote it down before anybody sat there, which is how it was.
+- **Saw:** card values "gone" and a question every hand in what's saved, while the table still had the card values.
+
+### `src/ui/free-play/visit.test.ts` the player’s own rules make another table only for as long as it’s played by them
+
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/visit.ts`. Compared them always, which is how it was. Then never.
+- **Saw:** that a table by the rules of Las Vegas is another one than itself. Then that two tables with different rules of the player's own are the same.
+
+### `src/ui/free-play/visit.test.ts` whoever comes back to a table that they had left sits down at the next one, with their chips
+
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/visit.ts`. Led on from a table that nobody had left. Then gave them what they had begun with.
+- **Saw:** a second table where there should be one. Then $2,500 where $2,400 was expected.
+
+### `e2e/details.spec.ts` the play advice never lies on a play, whatever it says
+
+- **Broke:** two breaks, one at a time, for the phones. In `src/ui/game/controls.tsx`, had the reason on the advice there too, which is how it was. Then in `Game.css`, wrote the advice bigger.
+- **Saw:** that it lies on "Split", both times.
+
+### `e2e/details.spec.ts` a button that turns up under the mouse leaves the hint alone until somebody points at it
+
+- **Broke:** two breaks, one at a time, for the desktops. In `src/ui/game/mouse.ts`, had every button speak as soon as it's there, which is how it was. Then in `Key.tsx`, had it stay silent when the mouse moves.
+- **Saw:** "Put a chip down first." where "To bet, click a chip or press 1." was expected. Then the other way around.
+
+### `e2e/details.spec.ts` after a click on a chip, Enter deals and doesn’t bet another one
+
+- **Broke:** two breaks, one at a time, for the desktops, in `src/ui/game/Key.tsx`. Let the click take the focus, which is how it was. In Safari's engine it never does, so that one is for Chromium. Then left the focus where the keyboard had been.
+- **Saw:** no cards, both times. Enter had put down another chip.
+
+### `e2e/details.spec.ts` what helps on a desktop is as far apart as the buttons beside it
+
+- **Broke:** in `src/ui/game/Game.css`, for the desktops, gave the aids no distance of their own, which is what an earlier repair had done by mistake.
+- **Saw:** 3.2 pixels where the buttons have 7.2.
+
+### `e2e/free-play.spec.ts` somebody who had walked away comes back to a table to play at, with their chips
+
+- **Broke:** in `src/ui/free-play/FreePlayPage.tsx`, led back to the table they had walked away from, which is how it was.
+- **Saw:** no button to deal, but the page that says how they left.
+
+### `e2e/release.spec.ts` at a level that doesn’t load there’s a way back to the title too
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Had no way back to the title, which is how it was. Then had one for somebody who's trying out a level, which has no title.
+- **Saw:** no button. Then one where none was expected.

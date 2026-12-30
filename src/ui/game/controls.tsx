@@ -45,6 +45,13 @@ export interface ControlsProps {
   keys: boolean;
 }
 
+/** Where a play that goes by the count turns, or null for every other one. */
+export function countPlayText({ aids: { play } }: View): string | null {
+  if (!play || play === 'by the chart' || !play.countPlay) return null;
+  const { total, against, from } = play.countPlay;
+  return `${total} against ${against}: stand from true ${signed(from)}`;
+}
+
 /** What it takes to put chips on the next hand, at a table and in a lesson. */
 export interface BettingProps extends Pick<
   ControlsProps,
@@ -314,27 +321,26 @@ export function AdvicePlate(props: ControlsProps) {
   }
   return (
     <Plate {...props} aid="play advice" name="Play advice" detail="What to do with this hand.">
-      {playAdvice(props.view)}
+      {playAdvice(props.view, props.keys)}
     </Plate>
   );
 }
 
-function playAdvice({ step, aids: { play, insurance } }: View): ReactNode {
+function playAdvice(view: View, hasRoom: boolean): ReactNode {
+  const { step, aids } = view;
+  const { play, insurance } = aids;
   if (insurance) {
     const words = insurance.eitherIsRight ? 'Either way' : insurance.best ? 'Insure' : 'No';
     return <b>{words}</b>;
   }
   if (play === 'by the chart') return <span>This one goes by the chart</span>;
   if (!play) return step === 'watch' ? '' : null;
-  const { countPlay } = play;
+  // On a phone the reason goes beside the player's cash. Here it would lie on the button to split.
+  const why = hasRoom && countPlayText(view);
   return (
     <>
       <b>{adviceText(play)}</b>
-      {countPlay && (
-        <small>
-          {countPlay.total} against {countPlay.against}: stand from true {signed(countPlay.from)}
-        </small>
-      )}
+      {why && <small>{why}</small>}
     </>
   );
 }

@@ -17,6 +17,7 @@ import { PlayerSettings } from '../PlayerSettings.tsx';
 import { SettingsDialog } from '../SettingsDialog.tsx';
 import { settings } from '../settings.ts';
 import { StorySound } from '../StorySound.tsx';
+import { ToTitle } from '../to-title.ts';
 import { TryAgain } from '../TryAgain.tsx';
 import type { FreeTableProps } from './FreeTable.tsx';
 import { NumbersTable } from './NumbersTable.tsx';
@@ -116,6 +117,8 @@ export function FreePlayPage(props: FreePlayPageProps) {
       const back = open(now.game);
       // What was picked in the meantime is for another table, but for the help. That goes along.
       if (memory.picked) back.setHelp(memory.picked);
+      // One that they had left already is behind them. It's the next one like it, with their chips.
+      back.getUp();
     }
     // It can't be read any more, or it's gone. The setup screen says so, and has a way on.
     else setVisit(null);
@@ -130,20 +133,23 @@ export function FreePlayPage(props: FreePlayPageProps) {
   };
 
   if (visit) {
+    const leave = () => {
+      getUp();
+      onLeave();
+    };
     return (
-      <Playing
-        key={visit.id}
-        visit={visit}
-        isAt={(key) => slot.isAt(key)}
-        pace={pace}
-        reduceMotion={reduceMotion}
-        onTakeBack={goBack}
-        onPick={getUp}
-        onLeave={() => {
-          getUp();
-          onLeave();
-        }}
-      />
+      <ToTitle value={leave}>
+        <Playing
+          key={visit.id}
+          visit={visit}
+          isAt={(key) => slot.isAt(key)}
+          pace={pace}
+          reduceMotion={reduceMotion}
+          onTakeBack={goBack}
+          onPick={getUp}
+          onLeave={leave}
+        />
+      </ToTitle>
     );
   }
   if (screen === 'numbers') {
@@ -184,8 +190,7 @@ export function FreePlayPage(props: FreePlayPageProps) {
   const summaries = { nothing: null, game: null, damaged: DAMAGED, newer: NEWER };
   const isPicked = memory.picked !== null && !(last && isSameTable(memory.picked, last.choice));
   const waiting = last && waitingAt(last);
-  const here =
-    waiting && !isPicked ? backText(choice, waiting) : summaryText(choice, waiting && waiting.cash);
+  const here = waiting && !isPicked ? backText(choice, waiting) : summaryText(choice, waiting);
   return (
     <>
       <Setup

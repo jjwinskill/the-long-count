@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useId, useRef, type ReactNode, type RefObject } from 'react';
+import { isMouseStill } from './mouse.ts';
 import { beganElsewhere } from './taps.ts';
 
 interface KeyProps {
@@ -78,6 +79,8 @@ export function Key(props: KeyProps) {
   const holding = useRef(0);
   /** When it was let go of after being held. Before that it's never, and while it's held it's later. */
   const held = useRef(-Infinity);
+  /** A mouse is on it that hasn't moved since before the button was there. */
+  const waits = useRef(false);
   const reason = useId();
   const off = whyNot !== null;
   const words = whyNot || detail;
@@ -141,8 +144,28 @@ export function Key(props: KeyProps) {
       }}
       onPointerUp={letGo}
       onPointerCancel={letGo}
-      onPointerEnter={({ pointerType }) => pointerType === 'mouse' && say(words)}
-      onPointerLeave={({ pointerType }) => (pointerType === 'mouse' ? say(null) : letGo())}
+      // Whoever clicks a chip and then presses Enter wants to deal, and not to press a chip again. So
+      // a click doesn't take the focus, as in Safari, and doesn't leave it on another button either.
+      onMouseDown={(event) => {
+        event.preventDefault();
+        if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+      }}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== 'mouse') return;
+        // A button that turned up under it has nothing to say yet: nobody has pointed at it.
+        waits.current = isMouseStill(event);
+        if (!waits.current) say(words);
+      }}
+      onPointerMove={(event) => {
+        if (!waits.current || isMouseStill(event)) return;
+        waits.current = false;
+        say(words);
+      }}
+      onPointerLeave={({ pointerType }) => {
+        waits.current = false;
+        if (pointerType === 'mouse') say(null);
+        else letGo();
+      }}
       onFocus={({ target }) => target.matches(':focus-visible') && say(words)}
       onBlur={() => say(null)}
       onContextMenu={(event) => event.preventDefault()}

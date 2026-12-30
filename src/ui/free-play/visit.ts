@@ -1,4 +1,5 @@
 import { shuffle } from '../../engine/shuffle.ts';
+import { leaveTable } from '../../heat/heat.ts';
 import type { Aids } from '../../progress/aids.ts';
 import { chanceAt, type Drawn } from '../../progress/chance.ts';
 import {
@@ -47,8 +48,8 @@ export class Visit extends KeptGame<Free> {
   readonly #firstShoe: Arrange | null;
   readonly #settings: () => TableSettings;
   #sitting: Sitting | null = null;
-  /** What was changed while nobody was at the table, which only knows what it had before. */
-  #isNew = { aids: false, asks: false };
+  /** What was picked while nobody was at the table, which only knows what it had before. */
+  #picked: Pick<TableChoice, 'aids' | 'asks'> | null = null;
 
   constructor(
     slot: SaveSlot<Free>,
@@ -73,10 +74,11 @@ export class Visit extends KeptGame<Free> {
     const heat = seat ? seat.watched : settings.heat;
     this.#sitting = new Sitting(this.#options(heat, settings.talk), stage);
     if (heat !== settings.heat) this.follow(settings);
-    const { aids, asks, decks } = this.game.choice;
-    if (seat && this.#isNew.aids) this.#sitting.setAids(aids);
-    if (seat && this.#isNew.asks) this.#sitting.setChecks(checksFor(asks, decks));
-    this.#isNew = { aids: false, asks: false };
+    const { aids, asks } = this.#picked ?? this.game.choice;
+    const had = this.game.choice;
+    if (JSON.stringify(aids) !== JSON.stringify(had.aids)) this.setAids(aids);
+    if (asks !== had.asks) this.setAsks(asks);
+    this.#picked = null;
     return this.#sitting;
   }
 
@@ -91,15 +93,12 @@ export class Visit extends KeptGame<Free> {
     sitting.setHeat(heat);
   }
 
-  /** Help belongs to a table, and can be changed at any time, even before going back to it. */
+  /**
+   * Help belongs to a table, and can be changed at any time, even before going back to it. It's written
+   * down once somebody is there, so that what's saved and what's on the table are never two things.
+   */
   setHelp({ aids, asks }: Pick<TableChoice, 'aids' | 'asks'>): void {
-    const before = this.game.choice;
-    this.#isNew = {
-      aids: JSON.stringify(aids) !== JSON.stringify(before.aids),
-      asks: asks !== before.asks,
-    };
-    this.setAids(aids);
-    this.setAsks(asks);
+    this.#picked = { aids, asks };
   }
 
   setAids(aids: Aids): void {
@@ -120,12 +119,13 @@ export class Visit extends KeptGame<Free> {
     this.change((free) => clearNumbers(free, isInHand(free)));
   }
 
-  /** The player has left the table, and has read how it ended. The next one is the same again. */
+  /** The player has left the table, and goes on. The next one is the same again. */
   getUp(): void {
-    const sitting = this.#sitting;
-    if (!sitting?.view.over) return;
+    const sitting = this.game.seat?.sitting;
+    if (!sitting?.over) return;
     this.#sitting = null;
-    this.change((free) => nextTable(free, { cash: sitting.cashInHand, heat: sitting.remembered }));
+    const brings = { cash: cashAt(sitting), heat: leaveTable(sitting.heat) };
+    this.change((free) => nextTable(free, brings));
   }
 
   #options(heat: boolean, talks: boolean): SittingOptions {
@@ -198,19 +198,32 @@ export function isInHand({ seat }: Readonly<Free>): boolean {
   return inHand && !heat.resting && !over && wonAt(seat.sitting) === null;
 }
 
-/** What there is to go back to: how much is there, and whether anything's going on. */
+/**
+ * What there is to go back to: how much is there, and whether anything's going on. In the middle of a
+ * hand it doesn't say how much. A part of it lies on the table then, and the table may know already
+ * how the hand ends, which the player doesn't.
+ */
 export function waitingAt(free: Readonly<Free>): Waiting {
   const sitting = free.seat?.sitting;
+  const isGoingOn = isInHand(free);
   return {
-    cash: sitting ? cashAt(sitting) : free.cash,
-    isInHand: isInHand(free),
+    cash: isGoingOn ? null : sitting ? cashAt(sitting) : free.cash,
     isOver: Boolean(sitting?.over),
   };
 }
 
-/** Whether these two would be the same table, whatever help there is at it. */
+/**
+ * Whether these two would be the same table, whatever help there is at it. The player's own rules are
+ * kept while they play by a town's, and make no difference then.
+ */
 export function isSameTable(one: TableChoice, other: TableChoice): boolean {
-  const plain = (table: TableChoice) => JSON.stringify({ ...table, aids: null, asks: null });
+  const plain = (table: TableChoice) =>
+    JSON.stringify({
+      ...table,
+      own: table.rulesFrom === 'own' ? table.own : null,
+      aids: null,
+      asks: null,
+    });
   return plain(one) === plain(other);
 }
 

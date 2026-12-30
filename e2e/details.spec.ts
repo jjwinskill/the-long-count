@@ -153,7 +153,93 @@ test('the play advice says which count it goes by', async ({ page }) => {
   await sitDown(page, `${ONE_HAND}&town=las-vegas&checks=never&aids=a,a,a,a,a&shoe=10 10 6 7`);
   await press(page, page.getByRole('button', { name: /^Add \$25/ }));
   await press(page, button(page, 'Deal'));
-  await expect(page.locator('.plate-play-advice')).toContainText(
+  // A phone has no room for that on the advice itself.
+  await expect(page.locator(isPhone(page) ? '.money .note' : '.plate-play-advice')).toContainText(
     '16 against 10: stand from true 0',
   );
+});
+
+test('the play advice never lies on a play, whatever it says', async ({ page }) => {
+  const windows = isPhone(page)
+    ? [
+        { width: 844, height: 390 },
+        { width: 667, height: 375 },
+        { width: 568, height: 320 },
+      ]
+    : [
+        { width: 1440, height: 900 },
+        { width: 1024, height: 540 },
+      ];
+  // A pair that's hit or split, and that can be stood on at another count. Nothing it says is longer.
+  await sitDown(
+    page,
+    `${ONE_HAND}&town=reno&checks=never&aids=a,a,a,a,a&pit=on&shoe=6 2 6 9 5 5 10 10`,
+  );
+  await press(page, page.getByRole('button', { name: /^Add \$25/ }));
+  await press(page, button(page, 'Deal'));
+  const advice = page.locator('.plate-play-advice');
+  await expect(advice).toContainText('Hit or Split');
+  await expect(button(page, 'Split')).toHaveAttribute('aria-disabled', 'false');
+  for (const window of windows) {
+    await resizeTo(page, window);
+    const plate = (await advice.boundingBox())!;
+    for (const name of ['Hit', 'Stand', 'Double', 'Split', 'Settings', 'Mute the sound']) {
+      const box = (await button(page, name).boundingBox())!;
+      const isApart =
+        box.y >= plate.y + plate.height - 0.5 ||
+        box.y + box.height <= plate.y + 0.5 ||
+        box.x >= plate.x + plate.width - 0.5 ||
+        box.x + box.width <= plate.x + 0.5;
+      expect([window.width, name, isApart]).toEqual([window.width, name, true]);
+    }
+    // And none of it is cut off.
+    const fits = await advice.evaluate((one) => one.scrollHeight <= one.clientHeight + 1);
+    expect([window.width, fits]).toEqual([window.width, true]);
+  }
+});
+
+test('a button that turns up under the mouse leaves the hint alone until somebody points at it', async ({
+  page,
+}) => {
+  test.skip(isPhone(page), 'There’s no mouse on a phone.');
+  await sitDown(page, ONE_HAND);
+  const { x, y, width, height } = (await button(page, 'Deal').boundingBox())!;
+  const note = page.locator('.bar .note');
+  const hint = 'To bet, click a chip or press 1.';
+  // The mouse is where the button will be, as it is for whoever has just clicked “Sit down” there.
+  await page.mouse.move(5, 5);
+  await page.reload();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await expect(button(page, 'Deal')).toBeVisible();
+  await expect(note).toHaveText(hint);
+  await page.waitForTimeout(400);
+  await expect(note).toHaveText(hint);
+  // One small move is enough, because then it’s meant.
+  await page.mouse.move(x + width / 2 + 4, y + height / 2);
+  await expect(note).toHaveText('Put a chip down first.');
+  await page.mouse.move(5, 5);
+  await expect(note).toHaveText(hint);
+});
+
+test('after a click on a chip, Enter deals and doesn’t bet another one', async ({ page }) => {
+  test.skip(isPhone(page), 'There’s no keyboard on a phone.');
+  await sitDown(page, `${ONE_HAND}&checks=never&shoe=10 10 6 7`);
+  // Somebody who was at another button with the keyboard, and then takes the mouse.
+  await button(page, 'Add $100').focus();
+  await button(page, 'Add $25').click();
+  await expect(page.locator('.cash')).toHaveText('Cash $1,975');
+  await page.keyboard.press('Enter');
+  await expect(button(page, 'Stand')).toHaveAttribute('aria-disabled', 'false');
+  await expect(page.locator('.cash')).toHaveText('Cash $1,975');
+});
+
+test('what helps on a desktop is as far apart as the buttons beside it', async ({ page }) => {
+  test.skip(isPhone(page), 'On a phone it’s one below the other.');
+  await sitDown(page, `${ONE_HAND}&aids=a,a,a,a,a`);
+  const gaps = await page
+    .locator('.around-desktop .plates, .around-desktop .moves')
+    .evaluateAll((all) => all.map((one) => parseFloat(getComputedStyle(one).columnGap)));
+  expect(gaps).toHaveLength(2);
+  expect(gaps[0]).toBeGreaterThan(4);
+  expect(gaps[0]).toBeCloseTo(gaps[1]!, 1);
 });

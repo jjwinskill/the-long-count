@@ -383,7 +383,7 @@ test('a table that’s closed in the middle of a hand is there again, with the s
   await page.goto('');
   await press(page, button(page, 'Free Play'));
   await expect(summary(page)).toHaveText(
-    /^Your table is still there, in the middle of a hand, with \$2,475\./,
+    'Your table is still there, in the middle of a hand. Another one starts with $2,500.',
   );
   await goOn(page, 'Back to my table');
   await expect(button(page, 'Stand')).toHaveAttribute('aria-disabled', 'false');
@@ -780,6 +780,29 @@ test('being thrown out leads to another table, or to a different one', async ({ 
   await expect(button(page, 'Sit down').or(button(page, 'New table'))).toBeVisible();
 });
 
+test('somebody who had walked away comes back to a table to play at, with their chips', async ({
+  page,
+}) => {
+  await open(page, '?free-play&seed=3&pace=full&shoe=10 6 10 10 10 5');
+  await goTo(page, 'Table');
+  await choose(page, 'Other players', '0');
+  await sitDown(page);
+  await deal(page);
+  await press(page, button(page, 'Stand'));
+  await expect(button(page, 'Deal').or(button(page, /^Same bet/))).toBeVisible();
+  await expect(cash(page)).toHaveText('Cash $2,525');
+  await press(page, button(page, /^Walk away/));
+  await goOn(page, 'Pick another table');
+  await expect(summary(page)).toHaveText(
+    'You’ve left your last table, with $2,525. Another one starts with $2,500.',
+  );
+  await goOn(page, 'Back to my table');
+  await expect(button(page, 'Deal')).toBeVisible();
+  await expect(cash(page)).toHaveText('Cash $2,525');
+  await expect(page.locator('.leaving')).toHaveCount(0);
+  expect((await freePlay(page)).tables).toBe(1);
+});
+
 test('the rules are one tap away while playing, in sight at once in every window', async ({
   page,
 }) => {
@@ -888,7 +911,7 @@ test('what’s said beside the way on can be read to the last word in every wind
     await goTo(page, 'Table');
     const others = choice.others === 3 ? 4 : 3;
     await choose(page, 'Other players', String(others));
-    await expect(summary(page)).toHaveText(summaryText({ ...choice, others }, waits(saved).cash));
+    await expect(summary(page)).toHaveText(summaryText({ ...choice, others }, waits(saved)));
     await isAllInSight(page);
     await comeBackTo(page, saved);
   }

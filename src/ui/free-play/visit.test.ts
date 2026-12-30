@@ -366,6 +366,26 @@ test('help that’s changed before going back to a table is there, and what was 
   expect(isSameTable({ ...USUAL_TABLE, others: 3 }, USUAL_TABLE)).toBe(false);
 });
 
+test('help that’s picked for a table that then doesn’t load is neither saved nor on it', () => {
+  const { visit, memory, settings } = atTable(USUAL_TABLE);
+  const again = new Visit(slot(memory, 'later'), structuredClone(visit.free), () => settings);
+  again.setHelp({ aids: { ...USUAL_TABLE.aids, 'card values': 'gone' }, asks: 'every hand' });
+  // The page is loaded again before anybody sits down. What's saved has to say what's on the table.
+  const found = slot(memory, 'last').look();
+  if (found.kind !== 'game') throw new Error(found.kind);
+  const sitting = new Visit(slot(memory, 'last'), found.game, () => settings).sitAt(new StandIn());
+  expect(found.game.choice).toEqual(USUAL_TABLE);
+  expect(sitting.view.settings).toEqual(USUAL_TABLE.aids);
+});
+
+test('the player’s own rules make another table only for as long as it’s played by them', () => {
+  const own = { ...USUAL_TABLE.own, dealerHitsSoft17: !USUAL_TABLE.own.dealerHitsSoft17 };
+  expect(isSameTable({ ...USUAL_TABLE, own }, USUAL_TABLE)).toBe(true);
+  const theirs = { ...USUAL_TABLE, rulesFrom: 'own' } as const;
+  expect(isSameTable({ ...theirs, own }, theirs)).toBe(false);
+  expect(isSameTable(theirs, USUAL_TABLE)).toBe(false);
+});
+
 test('Virgil goes quiet at once, and a table that’s played somewhere else hears nothing', () => {
   const { visit, sitting, open, memory } = atTable(club, { heat: false });
   expect(sitting.view.dealer!.says).toBe(TALK_IN_FREE_PLAY.hello);
@@ -403,20 +423,53 @@ test('whoever loses everything gets as many chips again as they began with, at e
 
 test('what waits at a table is the money that’s there, and whether anybody still sits at it', () => {
   const { visit, sitting, stage } = atTable({ ...USUAL_TABLE, others: 0 });
-  expect(waitingAt(visit.free)).toEqual({ cash: dollars(2_500), isInHand: false, isOver: false });
+  expect(waitingAt(visit.free)).toEqual({ cash: dollars(2_500), isOver: false });
+  sitting.addChip(dollars(100));
+  expect(waitingAt(visit.free)).toEqual({ cash: dollars(2_500), isOver: false });
+  sitting.deal();
+  const during = [waitingAt(visit.free)];
+  for (let moves = 0; moves < 9 && sitting.view.step !== 'bet'; moves++) {
+    stage.playback.advance(60_000);
+    if (sitting.view.step === 'insurance') sitting.insure(false);
+    if (sitting.view.step === 'play') sitting.play('stand');
+    // By now the table knows how it ends, and the cards that show it are still to come.
+    if (sitting.view.step === 'watch') during.push(waitingAt(visit.free));
+  }
+  // No amount for as long as the hand goes on: it would give away how it ends.
+  expect(during.length).toBeGreaterThan(1);
+  expect(during).toEqual(during.map(() => ({ cash: null, isOver: false })));
+  const { cash } = sitting.view;
+  expect(waitingAt(visit.free)).toEqual({ cash, isOver: false });
+  sitting.pull('walk away');
+  expect(waitingAt(visit.free)).toEqual({ cash, isOver: true });
+  visit.getUp();
+  expect(waitingAt(visit.free)).toEqual({ cash, isOver: false });
+});
+
+test('whoever comes back to a table that they had left sits down at the next one, with their chips', () => {
+  const { visit, sitting, stage, memory, settings } = atTable({ ...USUAL_TABLE, others: 0 });
   sitting.addChip(dollars(100));
   sitting.deal();
-  expect(waitingAt(visit.free)).toEqual({ cash: dollars(2_400), isInHand: true, isOver: false });
   for (let moves = 0; moves < 9 && sitting.view.step !== 'bet'; moves++) {
     stage.playback.advance(60_000);
     if (sitting.view.step === 'insurance') sitting.insure(false);
     if (sitting.view.step === 'play') sitting.play('stand');
   }
   const { cash } = sitting.view;
-  sitting.pull('walk away');
-  expect(waitingAt(visit.free)).toEqual({ cash, isInHand: false, isOver: true });
+  expect(cash).not.toBe(dollars(2_500));
+  // Between two hands there's nothing to go on from.
+  const { tables } = visit.free;
   visit.getUp();
-  expect(waitingAt(visit.free)).toEqual({ cash, isInHand: false, isOver: false });
+  expect(visit.free.tables).toBe(tables);
+  sitting.pull('walk away');
+  // The page is closed there, and somebody else comes in with what was kept.
+  const found = slot(memory, 'later').look();
+  if (found.kind !== 'game') throw new Error(found.kind);
+  const back = new Visit(slot(memory, 'later'), found.game, () => settings);
+  back.getUp();
+  expect(back.free.tables).toBe(tables + 1);
+  const next = back.sitAt(new StandIn());
+  expect(next.view).toMatchObject({ step: 'bet', cash, over: null });
 });
 
 test('the next table is the same again, with the chips, the count checks and what the pit has heard', () => {

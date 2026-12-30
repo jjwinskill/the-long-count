@@ -29,14 +29,15 @@ const DECKS = { 1: 'one deck', 2: 'two decks', 4: 'four decks', 6: 'six decks' }
 const OTHERS = ['nobody else', 'one other', 'two others', 'three others', 'four others'];
 
 /**
- * The whole table in a line, so that it's clear what the button leads to. `left` is what somebody has
- * at another table, which they don't take along.
+ * The whole table in a line, so that it's clear what the button leads to. Whatever somebody has at
+ * another table, they don't take along.
  */
-export function summaryText(choice: TableChoice, left: Cents | null = null): string {
+export function summaryText(choice: TableChoice, waiting: Waiting | null = null): string {
   const { decks, others, rulesFrom, smallestBet } = choice;
   const whose = rulesFrom === 'own' ? 'Your own rules' : `${RULES_NAMES[rulesFrom]} rules`;
   const chips = amountText(CHIPS_TO_BEGIN * smallestBet);
-  const stays = left ? `, and the ${amountText(left)} at your last table stays there` : '';
+  const left = waiting?.cash === null ? 'what you have' : `the ${amountText(waiting?.cash ?? 0)}`;
+  const stays = waiting && waiting.cash !== 0 ? `, and ${left} at your last table stays there` : '';
   return `${whose}, ${DECKS[decks]}, ${OTHERS[others]} at the table. You start with ${chips}${stays}.`;
 }
 
@@ -103,8 +104,8 @@ export const ABOUT_PLAYS =
 
 /** What's still at the table from the last time. */
 export interface Waiting {
-  cash: Cents;
-  isInHand: boolean;
+  /** Null in the middle of a hand. */
+  cash: Cents | null;
   /** They've walked away from it, or were thrown out, and haven't gone on to the next one yet. */
   isOver: boolean;
 }
@@ -113,14 +114,10 @@ export interface Waiting {
  * For somebody who can go back to a table, with what they have there. Another one means new chips,
  * whatever they've won, and nobody should only find that out once they've sat down.
  */
-export function backText(
-  { smallestBet }: TableChoice,
-  { cash, isInHand, isOver }: Waiting,
-): string {
-  const where = isInHand ? ', in the middle of a hand' : '';
-  const there = isOver ? 'You’ve left your last table' : `Your table is still there${where}`;
-  const chips = amountText(CHIPS_TO_BEGIN * smallestBet);
-  return `${there}, with ${amountText(cash)}. Another one starts with ${chips}.`;
+export function backText({ smallestBet }: TableChoice, { cash, isOver }: Waiting): string {
+  const there = isOver ? 'You’ve left your last table' : 'Your table is still there';
+  const how = cash === null ? 'in the middle of a hand' : `with ${amountText(cash)}`;
+  return `${there}, ${how}. Another one starts with ${amountText(CHIPS_TO_BEGIN * smallestBet)}.`;
 }
 
 /** Once somebody has left a table: on to one just like it, or to pick a different one. */

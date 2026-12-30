@@ -36,6 +36,8 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Wherever the true count is explained, it says that it's rounded down | "−5 divided by 4" is −1.25, and most people would say −1. It was marked wrong, and only then explained |
 | A new table says beforehand what stays at the last one: "You start with $2,500, and the $4,875 at your last table stays there" | New chips at a new table is how it is on purpose. But whoever had won money, or had been told "You keep your chips" at the door, only found out once they'd sat down |
 | After a table is over the two buttons are "Another table like this" and "Pick another table", with a line that says the first keeps the chips | They said "Another table" and "Pick another table" |
+| In the middle of a hand it no longer says how much is at the table, only that there's a hand going on | Whoever left while the last cards were on their way could read there whether they had won. With everything bet it said "$0" |
+| "Back to my table" leads somebody who had walked away to the next table like it, with their chips | It led to the page that says how they had left, and only from there to a table |
 | Help that's picked on the setup screen goes along to the table that's waiting, and only something else makes it another table | It was dropped without a word, and changing only the help offered new chips instead of the way back |
 
 **For somebody who sits down for the first time**
@@ -43,6 +45,8 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Call | Why |
 |---|---|
 | The first hand at a table says "Tap a matchstick to bet", and then that there's a Deal. After that hand it's gone | The lessons put every bet down for the player. At the first real table nothing said what to do, and nothing about a chip says that it's a button |
+| On a phone, why the play advice says what it says stands below the player's cash: "12 against 2: stand from true +3" | On the advice itself it lay on the button to split, just when the advice was to split |
+| A button that turns up under a mouse that isn't moving stays silent, and after a click on a chip Enter deals | Whoever clicked "Sit down" read "Take your bet back." instead of how to begin. And Enter, which is written on "Deal", put down another chip |
 | Where every card has to be called, the lesson names the one that's meant: "The 6 of hearts" | Two or three lie there by then, and the question stays the same |
 | The test before level 1 asks "Know when to hit and when to stand?" and not "Know the chart?" | Nobody has mentioned a chart by then |
 | Three of Earl's replies to a wrong answer now fit every wrong answer there is | One said "One bet is plenty" to somebody who had only stood |
@@ -55,6 +59,7 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Call | Why |
 |---|---|
 | When what draws the table can't be fetched, it says that the table didn't load, with a button to try again | It said "This browser can't draw the table", which wasn't so, and there was no way on |
+| Each of these pages leads back to the title too | At a table that hadn't loaded, "Try again" was the only button |
 | Trying again without a connection stays on the page and says so | The browser would have put its own error page in its place |
 | Those pages say "What's saved is right where you left it" | They promised that nothing is lost, and in a browser that saves nothing that wasn't true |
 | The name can be left again, with "Keep my game" for whoever was starting over | Until a name is typed the old game is still there, and nothing said so |

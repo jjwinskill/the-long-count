@@ -16,6 +16,7 @@ import { PlayerSettings } from '../PlayerSettings.tsx';
 import { settings, storage, useSettings } from '../settings.ts';
 import { SettingsDialog } from '../SettingsDialog.tsx';
 import { StorySound } from '../StorySound.tsx';
+import { ToTitle } from '../to-title.ts';
 import { TryAgain } from '../TryAgain.tsx';
 import type { Asked } from './address.ts';
 import { BeforeLevel } from './BeforeLevel.tsx';
@@ -51,9 +52,7 @@ const FreePlayPage = lazy(() =>
   import('../free-play/FreePlayPage.tsx').then(
     ({ FreePlayPage }) => ({ default: FreePlayPage }),
     () => ({
-      default: ({ reduceMotion, onLeave }: FreePlayPageProps) => (
-        <NotThere reduceMotion={reduceMotion} onBack={onLeave} />
-      ),
+      default: ({ reduceMotion }: FreePlayPageProps) => <NotThere reduceMotion={reduceMotion} />,
     }),
   ),
 );
@@ -62,9 +61,7 @@ const LessonsPage = lazy(() =>
   import('./LessonsPage.tsx').then(
     ({ LessonsPage }) => ({ default: LessonsPage }),
     () => ({
-      default: ({ reduceMotion, onDone }: LessonsPageProps) => (
-        <NotThere reduceMotion={reduceMotion} onBack={onDone} />
-      ),
+      default: ({ reduceMotion }: LessonsPageProps) => <NotThere reduceMotion={reduceMotion} />,
     }),
   ),
 );
@@ -74,21 +71,14 @@ function LevelNotThere({ through, reduceMotion }: LevelTableProps) {
 }
 
 /** The connection was gone just when something from the title was needed. */
-function NotThere({ reduceMotion, onBack }: { reduceMotion: boolean | null; onBack: () => void }) {
+function NotThere({ reduceMotion }: { reduceMotion: boolean | null }) {
   return (
     <Screen
       place="kitchen"
       above="The Long Count"
       title="This didn’t load"
       reduceMotion={reduceMotion}
-      next={
-        <>
-          <WayOn quiet onClick={onBack}>
-            To the title
-          </WayOn>
-          <TryAgain about={ABOUT} />
-        </>
-      }
+      next={<TryAgain about={ABOUT} />}
     >
       <p>Check your connection. What’s saved is right where you left it.</p>
     </Screen>
@@ -183,20 +173,23 @@ export function LevelsPage({ asked }: { asked: Asked }) {
     );
   }
   return (
-    <Playing
-      // Another game, or the same one after somebody else has played it, starts everything again.
-      key={through.id}
-      through={through}
-      asked={{ ...asked, reduceMotion }}
-      isAt={(key) => slot.isAt(key)}
-      onTakeBack={() => {
-        const back = carryOn();
-        if (back) setThrough(back);
-        else leave();
-      }}
-      onLeave={() => leave()}
-      onFreePlay={() => leave('free play')}
-    />
+    // Somebody who's trying out a level has no title to go to.
+    <ToTitle value={asked.from === null ? () => leave() : null}>
+      <Playing
+        // Another game, or the same one after somebody else has played it, starts everything again.
+        key={through.id}
+        through={through}
+        asked={{ ...asked, reduceMotion }}
+        isAt={(key) => slot.isAt(key)}
+        onTakeBack={() => {
+          const back = carryOn();
+          if (back) setThrough(back);
+          else leave();
+        }}
+        onLeave={() => leave()}
+        onFreePlay={() => leave('free play')}
+      />
+    </ToTitle>
   );
 }
 
@@ -253,25 +246,29 @@ function Beginning({
   };
   if (screen === 'free play') {
     return (
-      <Suspense fallback={<main className="screen" aria-busy="true" />}>
-        <FreePlayPage
-          slot={freeSlot}
-          memory={freePlay}
-          onMemory={onFreePlay}
-          seed={asked.seed}
-          firstShoe={asked.firstShoe}
-          pace={asked.pace}
-          reduceMotion={reduceMotion}
-          onLeave={toTheTitle}
-        />
-      </Suspense>
+      <ToTitle value={toTheTitle}>
+        <Suspense fallback={<main className="screen" aria-busy="true" />}>
+          <FreePlayPage
+            slot={freeSlot}
+            memory={freePlay}
+            onMemory={onFreePlay}
+            seed={asked.seed}
+            firstShoe={asked.firstShoe}
+            pace={asked.pace}
+            reduceMotion={reduceMotion}
+            onLeave={toTheTitle}
+          />
+        </Suspense>
+      </ToTitle>
     );
   }
   if (screen === 'lessons' && found.kind === 'game') {
     return (
-      <Suspense fallback={<main className="screen" aria-busy="true" />}>
-        <LessonsPage reached={found.game.level} reduceMotion={reduceMotion} onDone={toTheTitle} />
-      </Suspense>
+      <ToTitle value={toTheTitle}>
+        <Suspense fallback={<main className="screen" aria-busy="true" />}>
+          <LessonsPage reached={found.game.level} reduceMotion={reduceMotion} onDone={toTheTitle} />
+        </Suspense>
+      </ToTitle>
     );
   }
   if (screen === 'name') {

@@ -6,6 +6,7 @@ import {
   Cash,
   ChipKeys,
   ClearKey,
+  countPlayText,
   DealKey,
   InsuranceKeys,
   NextKey,
@@ -114,7 +115,10 @@ export function PhoneControls({
         <>
           <Cash {...props} />
           <p className="note">
-            {note ?? hintAboutLevers(view) ?? hintToBet(view, props.money, true)}
+            {note ??
+              hintAboutLevers(view) ??
+              hintToBet(view, props.money, true) ??
+              countPlayText(view)}
           </p>
         </>,
       )}

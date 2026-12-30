@@ -1,12 +1,14 @@
 import { lazy, StrictMode, Suspense, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { StoryPage } from './story/StoryPage.tsx';
+import { followMouse } from './ui/game/mouse.ts';
 import { tryAgain } from './ui/try-again.ts';
 import './main.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('The page has no #root element to draw in.');
 const page = createRoot(root);
+followMouse();
 
 // Fetched after the story is on the screen, because this is only asked for then.
 const StorySound = lazy(() =>

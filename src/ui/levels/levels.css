@@ -158,9 +158,14 @@
   font-size: 20px;
 }
 
+/* On a line of its own: there's no room for it beside two buttons. */
+.screen-next:has(.still-gone) {
+  flex-wrap: wrap;
+}
+
 .screen-next .still-gone {
-  align-self: center;
-  margin-right: auto;
+  flex: 1 0 100%;
+  text-align: end;
 }
 
 /* Two ways on, and nothing may push the other one out of the window. */
@@ -471,6 +476,10 @@
   .screen-next .key:has(+ .key) {
     padding: 4px 12px;
     font-size: 18px;
+  }
+
+  .screen-next:has(.still-gone) .key {
+    flex-basis: 8em;
   }
 
   .screen-more {
