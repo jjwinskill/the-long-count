@@ -24,7 +24,7 @@ The second line downloads the two browsers that the browser tests use, and is ne
 | `npm run prove` | Breaks the core code that changed since `main`, and fails if a test caught nothing |
 | `npm run prove -- --part 2/5` | Does the second fifth of that work, and gives no verdict. `npm run prove -- --join` puts the parts together and gives it |
 | `npm run prove:all` | The same for all core code. Run it at the end of each phase |
-| `npm run break:ui` | Breaks the page's own code that needs no browser, and lists what no test noticed: see [Breaks around the table](#breaks-around-the-table). It gives no verdict, and takes about 40 minutes |
+| `npm run break:ui` | Breaks the page's own code that needs no browser, and lists what no test noticed: see [Breaks around the table](#breaks-around-the-table). It gives no verdict, and takes about an hour and a quarter |
 | `npm run format` | Fixes the formatting |
 | `npm run simulate` | Lists the simulator's studies. Add a name, such as `npm run simulate last-night`, to run one |
 | `node e2e/keep-a-save.ts` | Plays the real page and keeps what it saved, for later versions to load. Once for each version of what's saved. Add `free-play` for a table in Free Play |
@@ -89,7 +89,7 @@ The folder table is in [plan.md](plan.md), and `tools/folders.ts` is the copy th
 UI_PART=1/3 npm run break:ui
 ```
 
-Read the list, and write a test for each break that a player would notice. Many of the others change nothing: a limit that's never reached, or an order that doesn't matter. The components (`.tsx`) aren't in it, because only a browser test can see those. Break them by hand.
+Read the list, and write a test for each break that a player would notice. Many of the others change nothing: a limit that's never reached, or an order that doesn't matter. The components (`.tsx`) aren't in it, because only a browser test can see those. Break them by hand, with a copy of the project for each and only the browser tests that could notice. For the first release that was 42 breaks.
 
 ## Using the engine
 

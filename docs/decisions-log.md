@@ -34,7 +34,6 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Free Play says that insurance and four other plays go by the count there, beside the results and at the play advice | Earl teaches never to insure and always to hit 16 against a 10, and Free Play marked both wrong without a word. A reviewer who came from Hot Springs found it. What's right there hasn't changed |
 | The play advice says "stand from true 0", where it said "stand from 0" | There are two counts on the table, and it means the true one. There's no room for more |
 | Wherever the true count is explained, it says that it's rounded down | "−5 divided by 4" is −1.25, and most people would say −1. It was marked wrong, and only then explained |
-
 | A new table says beforehand what stays at the last one: "You start with $2,500, and the $4,875 at your last table stays there" | New chips at a new table is how it is on purpose. But whoever had won money, or had been told "You keep your chips" at the door, only found out once they'd sat down |
 | After a table is over the two buttons are "Another table like this" and "Pick another table", with a line that says the first keeps the chips | They said "Another table" and "Pick another table" |
 | Help that's picked on the setup screen goes along to the table that's waiting, and only something else makes it another table | It was dropped without a word, and changing only the help offered new chips instead of the way back |
@@ -72,11 +71,19 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Doubling an 11 against an ace still isn't mentioned in the lesson. **Left alone** | "Double when that's more than mine" could be read as a no, and in Hot Springs it's a yes. It depends on the town, and saying so takes the lessons of level 1 over the three minutes. The play advice at the table has it right |
 | The page with every sound no longer asks to say which one to take out | That was for the owner, and players get there from the About page. It's in development.md |
 
+**At the bigger tables of levels 3 to 5**
+
+| Call | Why |
+|---|---|
+| **Levels 4 and 5 take about 24 minutes, and the design says 15 to 20. Worth a look** | With three others at the table a hand takes about 36 seconds, count checks and all. The pace is a setting, and fewer hands would make the grade say less. Play one before anything changes |
+| A page that's longer than the window can be scrolled with the keys from the start, and says "More below" where the last thing isn't in sight | On a low desktop window nothing showed that a report card went on |
+| Every way to break the page's parts that a player could notice has a test: 42 by hand | Fourteen of them went by at first. They're in the break log |
+
 **How it's tested from here on**
 
 | Call | Why |
 |---|---|
-| Every browser test runs in WebKit too, in the same two windows, and at the address of the release | Two real problems turned up in the first run. It's twice the tests, in twice the parts |
+| Every browser test runs in WebKit too, in the same two windows, and at the address of the release | Two real problems turned up in the first run. It's twice the tests, in fourteen parts instead of five |
 | The accessibility check holds everything it finds, and not only what's serious | It found nothing at all in the end, and the site that will serve the game wants none |
 | The first screen is held by its weight, and not by a clock | It's 239 kilobytes, and may be 280. The time was measured by hand, 2.0 seconds, and is in development.md |
 | What the released version leaves in a browser is kept whole: the game, Free Play, the settings and the volumes together, at six moments | That's what a later version finds. Each of these has to open for good |
