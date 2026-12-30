@@ -61,6 +61,7 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | When what draws the table can't be fetched, it says that the table didn't load, with a button to try again | It said "This browser can't draw the table", which wasn't so, and there was no way on |
 | Each of these pages leads back to the title too | At a table that hadn't loaded, "Try again" was the only button |
 | Trying again without a connection stays on the page and says so | The browser would have put its own error page in its place |
+| Once something hasn't loaded, its button on the title leads to the same page again, also when the connection is back, until "Try again" is pressed. **Left alone** | It's one press, and then everything is there. A page that loads itself again could do so forever |
 | Those pages say "What's saved is right where you left it" | They promised that nothing is lost, and in a browser that saves nothing that wasn't true |
 | The name can be left again, with "Keep my game" for whoever was starting over | Until a name is typed the old game is still there, and nothing said so |
 | From the first scene to the first table there's still nothing that leads back to the title. **Left alone** | Closing the page or loading it again is safe at every moment, and a button on every scene would cover the pictures. If players ask for it, it could go beside the mute button |
