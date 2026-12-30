@@ -21,8 +21,9 @@ export default defineConfig({
   retries: 0,
   reporter: 'list',
   // The pipeline's computers draw without a graphics chip, and some are three times slower than
-  // others. That mustn't turn a test red, so there's plenty of time for everything.
-  timeout: 120_000,
+  // others. That mustn't turn a test red, so there's plenty of time for everything: the longest took
+  // 96 seconds there on December 30, 2026, and the whole act, which has three times as long, 225.
+  timeout: 240_000,
   expect: { timeout: 25_000 },
   use: { baseURL: address, screenshot: 'only-on-failure' },
   projects: [
