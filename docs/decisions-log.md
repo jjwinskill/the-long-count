@@ -4,6 +4,16 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after session 12, 2026-12-30
+
+| Call | Why |
+|---|---|
+| Session 12 was merged before its three repairs, and they came in a pull request of their own | Nothing was wrong with what a player gets, except for one line on the smallest phones. The test that ran out of time was only seen after the merge |
+| From now on every new browser test is run a dozen times in each window, several at once, before it's merged | The one for the smallest phones passed for the session and in the pipeline, and failed 2 times in 26. A test like that turns the pipeline red at random |
+| **The released game ends after Hot Springs, with a page that says what's next.** Session 14 builds it, and the levels after that stay reachable by their address | The first public version is Hot Springs and Free Play (decision 45). Levels 6 to 9 can be played today, but nobody explains the true count there yet, so whoever got that far would only fail |
+| **The orchestrator merges the pull request that puts the game on joshua.win,** once the site's own checks pass | The site says that the owner merges those in person, but that's about Mahjitos. For this game the owner's OK came at the start (decision 65) |
+| Nothing on joshua.win links to the game | The site says the same about Mahjitos: a link is the owner's call |
+
 ## Repairs after session 12, 2026-12-30
 
 | Call | Why |

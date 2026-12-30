@@ -33,7 +33,7 @@ Carry on with the build.
 4. **Wait.** End the turn. The app continues the orchestrator when the session finishes. Don't poll.
 5. **Check** it (next section). Set its row to checking.
 6. **Send back** what failed, to the same session, naming the exact box and what was seen. Count each round. Afterward, check what changed and run all the commands again.
-7. **Merge** with a squash merge once every box is verified. Never merge with a red or missing pipeline. GitHub won't stop you: `main` has no protection rule, so that plan updates can be pushed. A box about a live address can only be proven after the merge, so check it then, before recording the session as done.
+7. **Merge** with a squash merge once every box is verified. Never merge with a red or missing pipeline. GitHub won't stop you: `main` has no protection rule, so that plan updates can be pushed. A box about a live address can only be proven after the merge, so check it then, before recording the session as done. Look at the job that updates the live page too: after session 12 it failed on a slow computer, though the pull request had been green.
 8. **Record** it: check the boxes in `plan.md`, set the row to done, link the pull request, and add a short entry to `docs/build-journal.md`. Commit this to `main`. While a session is open, leave `decisions-log.md` alone on `main`: the session adds to the top of it too, and the two would clash.
 9. **Archive** the session, after confirming its work is merged and its worktree has nothing left to keep.
 10. **Look ahead.** Did this session change anything for later ones? Add work, reorder it, or edit later checklists, and log why in `decisions-log.md`. Boxes can be added or made clearer. Never remove or loosen one to get past it.
@@ -50,6 +50,7 @@ A session's report is a claim. Check the work itself.
 - Go through both checklists box by box, and find the evidence for each. No evidence means not checked.
 - **Look for shaky browser tests.** In a copy, make the page appear late: wait a second and a half before the first import in `src/main.tsx`, then run them all. A test that reads the page without waiting then fails every time. One from session 9 passed several clean runs before it failed. When comparing two runs, compare how each test came out, not only which ones ran.
 - Pick two tests from the break log, repeat their breaks, and confirm they fail as described. Give each break its own copy of the worktree (`cp -Rc` is instant on a Mac), so they can run side by side. Run a browser test several times against its break (`--repeat-each=6`): one of session 11's noticed it only every other time, and so did three older ones.
+- Run every new browser test by itself, a dozen times in each window with eight at once (`--repeat-each=12 --workers=8`). One of session 12's passed for the session and in the pipeline, and failed 2 times in 26.
 - For core code there's no break log. Break it by hand in ways the session didn't list, the way a real mistake would, and see whether a test notices. The proof breaks a chart one row at a time, so after any change to a chart, change each cell too.
 - Anything the later sessions stand on also needs a few fresh reviewers, each with one question and its own copy, and someone else to try to refute what they report. In session 2 this found three tests that promised more than they checked. Reviewers run in the background, so the session being built runs them itself, before it opens its pull request, and reports what they found.
 - Open the game and look at anything visible, in both layouts.
@@ -108,7 +109,9 @@ Everything else gets decided, logged and carried on, including whether heat is f
 Allowed from session 14, once the pipeline exists, for this game only:
 
 - Follow the site repository's own instructions, and copy how it ships Mahjitos: a pinned commit, changed in a pull request there.
-- Touch only what serves this game.
+- Touch only what serves this game, and add no link to it. That's the owner's call.
+- First merge the release here, then pin that commit of `main` there. A commit of a branch is gone after a squash merge.
+- The site says that the owner merges the Mahjitos pull requests in person. That's about Mahjitos. For this game the owner's OK came when the build began (decision 65).
 - Never name the game in a robots.txt. As of December 2026 the site has none, and keeps every page out of search engines with a header. The game inherits that. If either has changed, stop and ask.
 - Merge the site's pull request only when its own checks pass, then open the live page and check it.
 

@@ -2,7 +2,7 @@
 
 For the owner, 2026-12-30. The orchestrator writes this. Current state is the status table in [plan.md](plan.md).
 
-**Finished:** sessions 1 to 11 and 13 of 19. The whole of Hot Springs is there: levels 1 to 5, with their scenes and lessons, up to the night you're thrown out of town. After that the game goes on to the door of Calloway's casino, still without lessons and most of its story.
+**Finished:** sessions 1 to 13 of 19. The whole of Hot Springs is there: levels 1 to 5, with their scenes and lessons, up to the night you're thrown out of town. Free Play is there too. After that the game goes on to the door of Calloway's casino, still without lessons and most of its story.
 
 **To play:** [the game](https://jjwinskill.github.io/the-long-count/), which is at the plain address now. Hold a phone sideways. It's saved as you go, so you can close it at any moment, and a game you've already begun still opens. To see the new part without playing up to it, open [level 3](https://jjwinskill.github.io/the-long-count/?story=3), [level 4](https://jjwinskill.github.io/the-long-count/?story=4) or [level 5](https://jjwinskill.github.io/the-long-count/?story=5) by itself, which never touches your real game. The [table to try things at](https://jjwinskill.github.io/the-long-count/?table) has moved, and still has a switch for everything.
 
@@ -18,7 +18,9 @@ For the owner, 2026-12-30. The orchestrator writes this. Current state is the st
 
 **To look at:** [everything in the story so far](https://jjwinskill.github.io/the-long-count/?scene). Do Earl, Lorraine and Calloway look the way you pictured them, and do the lines sound right? Everything up to the last night in Hot Springs is in the game. Reno is a draft.
 
-**New, and live already:** [Free Play](https://jjwinskill.github.io/the-long-count/?free-play), from session 12. Pick any table and play, with nothing locked. The title also has the settings now, and a list of the lessons once you have a game. Three small repairs are still being made. The one that matters: a test runs out of time on GitHub's slower computers, which can hold up an update of the live page. After that comes the first release on joshua.win.
+**New: [Free Play](https://jjwinskill.github.io/the-long-count/?free-play).** Pick any table and play, with nothing locked. Is the table that's there to begin with a good one? It has four decks, two others and Las Vegas rules, with the count always in sight and nobody asking for it. Try 6 to 5 under "My own" rules once, to see what it says. The title also has the settings now, the same ones everywhere, and a list of the lessons once you have a game.
+
+**Next:** session 14, the first release: a full playthrough, Safari's browser engine, an About page, and then the game on joshua.win. It'll be at `joshua.win/skill/the-long-count/`, with no link to it from the site. A link is your call.
 
 **Waiting on you:** nothing. If the app refuses to let the orchestrator start the next session by itself, as it did after session 11, this line will say so, and "Carry on with the build." is enough. Switching Remote Control back on is fine for a look, but the next session then waits for a message from you.
 
@@ -30,7 +32,10 @@ For the owner, 2026-12-30. The orchestrator writes this. Current state is the st
 **Decided without you**, all in [decisions-log.md](decisions-log.md) for a veto. The ones you'd notice most:
 
 - **Being beaten up after level 5 happens to everybody who passes it**, won or lost. They leave you every dollar.
-- **Virgil talks in about six hands of ten**, never about the game. He's getting a switch in session 12.
+- **Virgil talks in about six hands of ten**, never about the game. The settings have a switch for him now.
+- **Asking for the count while the last cards are still moving counts as help.** Until session 12 you could pass a count check that way.
+- **The Story's dealing speed can't be changed.** It belongs to the level. Free Play has five speeds.
+- **The public version will end after Hot Springs** until Reno is finished.
 - **The skip test takes ten right of twelve**, with at most one mistake about when to hit. Somebody who only knows "hit below 17" gets six. Whoever fails gets only the lessons they need.
 - **The lessons teach a little less than the whole chart**, and only what every published chart agrees on. Doing exactly what they say is right 98 times in 100.
 - **Your pass marks stay, and each level from 5 on asks for its own skill on top**, at least half of the time it comes up. Somebody who never divides used to pass level 6 more than half the time, and now never does. The price is time: at levels 8 and 9, one try in 20 takes about 135 hands.

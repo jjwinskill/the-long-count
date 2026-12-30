@@ -24,7 +24,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 9 | Story scenes and art kit | 1 | done | [#7](https://github.com/jjwinskill/the-long-count/pull/7) |
 | 10 | Levels 1 and 2 | 8, 9 | done | [#12](https://github.com/jjwinskill/the-long-count/pull/12) |
 | 11 | Levels 3 to 5 | 10 | done | [#13](https://github.com/jjwinskill/the-long-count/pull/13) |
-| 12 | Free Play and settings | 7, 8 | checking | [#14](https://github.com/jjwinskill/the-long-count/pull/14) |
+| 12 | Free Play and settings | 7, 8 | done | [#14](https://github.com/jjwinskill/the-long-count/pull/14), [#15](https://github.com/jjwinskill/the-long-count/pull/15) |
 | 13 | Sound | 5, 9 | done | [#9](https://github.com/jjwinskill/the-long-count/pull/9) |
 | 14 | First release | 11, 12, 13 | waiting | |
 | | **Phase 3: Reno** | | | |
@@ -162,7 +162,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [x] The four-step table is compared with at least two alternatives at four decks, and the better one is adopted
 - [x] A montage pays at least the next minimum for a bare pass, and clearly more for top grades
 - [x] A player who bets right reaches the last night's money in at least two of three tries, at a typical length of 30 to 200 hands. If not, the amounts are changed until they do
-- [x] A small version runs in the pipeline in under a minute and gives identical results every time
+- [x] A small version runs in the pipeline in under a minute and gives identical results every time. Since session 12 each study has a time limit of its own instead of one minute for them all, because slow computers in the pipeline ran out of it
 
 ## Phase 1: prototype
 
@@ -314,15 +314,15 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - A list of the lessons so far, to take again at any time
 
 **Checklist**
-- [ ] A new visitor can be playing within three taps
-- [ ] Every combination of decks, seats and rules starts a game, tested in bulk, including heat with no other players
-- [ ] Choosing 6 to 5 shows what it costs in dollars
-- [ ] Free Play never changes Story progress, and a table that's closed in the middle of a hand is there again afterward, or the page says that it won't be
-- [ ] Heat at one deck says beforehand that following the bet table exactly draws a lot of attention there, or it's made fairer
-- [ ] Every lesson of a level that the player has reached can be taken again, also the ones they skipped, and nothing in the Story changes
-- [ ] The dealer's talk in Hot Springs can be switched off, as the pit boss can. The cards, the grades and the count checks are the same without it
-- [ ] A setting changed at a table, on the title or in Free Play is the same everywhere afterward, also after the page was closed
-- [ ] The rules of a table in Free Play are one tap away while playing, made from the rules that the engine plays by, as in the Story
+- [x] A new visitor can be playing within three taps
+- [x] Every combination of decks, seats and rules starts a game, tested in bulk, including heat with no other players
+- [x] Choosing 6 to 5 shows what it costs in dollars
+- [x] Free Play never changes Story progress, and a table that's closed in the middle of a hand is there again afterward, or the page says that it won't be
+- [x] Heat at one deck says beforehand that following the bet table exactly draws a lot of attention there, or it's made fairer
+- [x] Every lesson of a level that the player has reached can be taken again, also the ones they skipped, and nothing in the Story changes
+- [x] The dealer's talk in Hot Springs can be switched off, as the pit boss can. The cards, the grades and the count checks are the same without it
+- [x] A setting changed at a table, on the title or in Free Play is the same everywhere afterward, also after the page was closed
+- [x] The rules of a table in Free Play are one tap away while playing, made from the rules that the engine plays by, as in the Story
 
 ### Session 13: Sound
 
@@ -348,14 +348,16 @@ Every session, on top of its own list. These boxes stay empty here, because each
 
 **Checklist**
 - [ ] A full playthrough in both layouts, with every problem fixed or logged
+- [ ] Whoever plays on after Hot Springs in the released game comes to something that looks finished and says what's next, and never to a level without its lessons. Their saved game carries on from there once Reno is out
 - [ ] The full proof, `npm run prove:all`, passes on all core code
 - [ ] Breaks are also made in the code around the table (`src/ui/game/`) and in the levels' screens, as session 7 did. Each one that a player could notice and no test did gets a test
-- [ ] An automated accessibility check finds nothing serious on any screen, and the keys that screen readers announce have names and not symbols
+- [ ] An automated accessibility check finds nothing serious on any screen, Free Play and the lists included, and the keys that screen readers announce have names and not symbols
 - [ ] The credits for the sound are on the live page, as their licenses ask
 - [ ] The browser tests also pass in WebKit, the engine behind Safari on an iPhone, because every earlier session tested in Chromium only
 - [ ] The first screen is ready in under 3 seconds on a simulated mid-range phone
 - [ ] Saved games made by the released version are kept in the tests, because from here on people have progress to lose. Two tabs, coming back with the Back button and a private window were tried in WebKit too
-- [ ] The site builds this repository at a pinned commit and serves it at `/skill/the-long-count/`, following the site's own instructions for Mahjitos
+- [ ] The game works when it's built for `/skill/the-long-count/` and served from there: every address, sound, credit and license
+- [ ] After this repository's pull request is merged, the site builds it at a pinned commit of `main` and serves it at `/skill/the-long-count/`, following the site's own instructions for Mahjitos
 - [ ] The live page still tells search engines not to list it, and the game isn't named in any robots.txt
 - [ ] The typefaces' license is on the live page beside the game, as it asks
 - [ ] `docs/morning-notes.md` tells the owner what to play and what to judge, starting with heat
