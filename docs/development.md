@@ -434,7 +434,7 @@ A table of the player's own is a `TableChoice`, and everything about it follows 
 
 ## Using the sound
 
-Everything that can be heard is one of the recordings in `public/sounds/`. `RECORDINGS` in `src/audio/recordings.ts` lists them, one to a line, with what each is for. Open the page at `?sounds` to hear every one by itself, with its credit, and a button that plays only the join of a room.
+Everything that can be heard is one of the recordings in `public/sounds/`. `RECORDINGS` in `src/audio/recordings.ts` lists them, one to a line, with what each is for. Open the page at `?sounds` to hear every one by itself, with its credit, and a button that plays only the join of a room. If you don't like one, its name there is all it takes to have it taken out.
 
 ### Taking a sound out, or swapping it
 

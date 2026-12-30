@@ -4,6 +4,67 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 14: the first release, 2026-12-30
+
+**After Hot Springs**
+
+| Call | Why |
+|---|---|
+| Whoever has passed level 5 gets the last night, the coffee can, and then "Next stop: Reno": what's next, that their game waits, and the way to Free Play | The page has the road out of town on it, so it looks like a chapter that ends and not like something that's missing. It never says when |
+| It doesn't say when Reno is coming, only that it's still being built | Nobody knows |
+| How far the story goes is one number, `FINISHED_LEVEL`. A game that waits is an ordinary saved game at the beginning of level 6, so it carries on by itself once the number is higher | Nothing about a saved game changes, and later sessions have one thing to move |
+| Somebody who had got to level 6 or later on the test version sees that page now too. Their game stays exactly as it is, and goes on from there one day | There's no lesson for those levels yet. On joshua.win nobody has been that far |
+| Levels that are tried out by their address, such as `?story=6`, go on to the end as before | They're for trying things out |
+| **Safari clears a saved game after a week without a visit, and the page says so there. Worth a look** | It's Safari's rule for every page, on an iPhone in every browser, and the game can't change it. Whoever waits for Reno for a month there loses their game. A code to take along would help, or an offer to begin in Reno. Both are bigger than this session. [saved-games.md](research/saved-games.md) |
+
+**The About page**
+
+| Call | Why |
+|---|---|
+| It's on the title as a word, and behind every settings button as a link. From a table it opens in a tab of its own | An "i" would have to be explained. Nobody should lose their hand over it |
+| It says how often a perfect player is behind: almost half the time after 100 hands, and after 10,000 still one time in four at the best tables, and more than one in three with six decks | The numbers are the most honest warning there is. The first version only had the best tables, and a reviewer noticed |
+| "It's a skill to enjoy, and no way to pay the rent" | One plain sentence instead of a legal text |
+| Outside the United States it names Gambling Therapy | It's the only one we read about that says it's for people anywhere, and free |
+| It doesn't say who made the game, only where its code is | The rest is the owner's to write. **Worth a look** |
+
+**Telling the truth in Free Play**
+
+| Call | Why |
+|---|---|
+| Free Play says that insurance and four other plays go by the count there, beside the results and at the play advice | Earl teaches never to insure and always to hit 16 against a 10, and Free Play marked both wrong without a word. A reviewer who came from Hot Springs found it. What's right there hasn't changed |
+| The play advice says "stand from true 0", where it said "stand from 0" | There are two counts on the table, and it means the true one. There's no room for more |
+| Wherever the true count is explained, it says that it's rounded down | "−5 divided by 4" is −1.25, and most people would say −1. It was marked wrong, and only then explained |
+
+**Without a connection, and other dead ends**
+
+| Call | Why |
+|---|---|
+| When what draws the table can't be fetched, it says that the table didn't load, with a button to try again | It said "This browser can't draw the table", which wasn't so, and there was no way on |
+| Trying again without a connection stays on the page and says so | The browser would have put its own error page in its place |
+| Those pages say "What's saved is right where you left it" | They promised that nothing is lost, and in a browser that saves nothing that wasn't true |
+| The name can be left again, with "Keep my game" for whoever was starting over | Until a name is typed the old game is still there, and nothing said so |
+| From the first scene to the first table there's still nothing that leads back to the title. **Left alone** | Closing the page or loading it again is safe at every moment, and a button on every scene would cover the pictures. If players ask for it, it could go beside the mute button |
+
+**Small things that were wrong or could be misunderstood**
+
+| Call | Why |
+|---|---|
+| Backspace takes a bet back and does nothing else | In some browsers it would also have gone back a page |
+| Earl says "So far it didn't matter what you bet" before level 5, where he said "So far you've bet the same every time" | Anybody can bet more at levels 3 and 4, and whoever went broke there had |
+| The report card of level 5 says "The night isn't over yet", and not how much is in the coffee can | It gave the surprise away, and the next page then said "Not a word about it until now" |
+| The settings say "In Free Play, and later in the Story" for the pit boss | It said "From level 7 on", and nobody can get there yet |
+| Doubling an 11 against an ace still isn't mentioned in the lesson. **Left alone** | "Double when that's more than mine" could be read as a no, and in Hot Springs it's a yes. It depends on the town, and saying so takes the lessons of level 1 over the three minutes. The play advice at the table has it right |
+| The page with every sound no longer asks to say which one to take out | That was for the owner, and players get there from the About page. It's in development.md |
+
+**How it's tested from here on**
+
+| Call | Why |
+|---|---|
+| Every browser test runs in WebKit too, in the same two windows, and at the address of the release | Two real problems turned up in the first run. It's twice the tests, in twice the parts |
+| The accessibility check holds everything it finds, and not only what's serious | It found nothing at all in the end, and the site that will serve the game wants none |
+| The first screen is held by its weight, and not by a clock | It's 239 kilobytes, and may be 280. The time was measured by hand, 2.2 seconds, and is in development.md |
+| What the released version leaves in a browser is kept whole: the game, Free Play, the settings and the volumes together, at six moments | That's what a later version finds. Each of these has to open for good |
+
 ## Orchestrator, after session 12, 2026-12-30
 
 | Call | Why |
