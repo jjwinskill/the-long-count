@@ -3865,6 +3865,16 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 - **Broke:** two breaks, one at a time, in `src/ui/game/wording.ts`. Went on saying it after the first hand. Then called matchsticks chips.
 - **Saw:** "Tap a chip to bet." where nothing was expected. Then the same, where "Tap a matchstick to bet." was.
 
+### `src/ui/game/wording.test.ts` every reason why a play isn’t allowed is its own, and says what the rule is
+
+- **Broke:** in `src/ui/game/wording.ts`, had no words for a fifth hand.
+- **Saw:** "Not right now." where "Four hands is the most." was expected.
+
+### `src/ui/game/sitting.test.ts` the other players > get more chips before they run out, however badly the evening goes for them
+
+- **Broke:** in `src/ui/game/sitting.ts`, never gave them any. The automatic breaks had shown that nobody would notice until the table fell over.
+- **Saw:** "The table refused to bet: not-enough-cash."
+
 ### `e2e/release.spec.ts` whoever plays on after the last level that’s finished comes to what’s next, and never to another table
 
 - **Broke:** four breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, went on to level 6 as before. In `Montage.tsx`, promised level 6 on the button. In `levels.css`, made both buttons so wide that one leaves a small window. In `LevelsPage.tsx`, led to the title when Free Play was pressed.
