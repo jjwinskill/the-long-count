@@ -234,7 +234,7 @@ test('“Try again” fetches a game that didn’t load, as soon as there’s a 
     await page.goto('');
     await expect(says).toHaveText('The game didn’t load. Check your connection.');
     // It's still gone, so the page is loaded again and says the same.
-    const again = page.waitForEvent('load');
+    const again = page.waitForEvent('load', { timeout: 25_000 });
     await press(page, button(page, 'Try again'));
     await again;
     await expect(says).toHaveText('The game didn’t load. Check your connection.');

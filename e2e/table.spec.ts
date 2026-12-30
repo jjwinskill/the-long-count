@@ -150,10 +150,12 @@ test('a browser that has no graphics chip to offer draws the same table without 
   };
   const usual = await picture();
   await page.addInitScript(() => {
-    const { getContext } = HTMLCanvasElement.prototype;
-    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
-      value(this: HTMLCanvasElement, kind: string, ...how: unknown[]) {
-        return kind === '2d' ? Reflect.apply(getContext, this, [kind, ...how]) : null;
+    const { prototype } = HTMLCanvasElement;
+    const there = Object.getOwnPropertyDescriptor(prototype, 'getContext')!;
+    const real = there.value as (...how: unknown[]) => unknown;
+    Object.defineProperty(prototype, 'getContext', {
+      value(this: HTMLCanvasElement, ...how: unknown[]) {
+        return how[0] === '2d' ? Reflect.apply(real, this, how) : null;
       },
     });
     Object.defineProperty(navigator, 'gpu', { get: () => undefined });

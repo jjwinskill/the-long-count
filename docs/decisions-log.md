@@ -59,6 +59,9 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Call | Why |
 |---|---|
 | When what draws the table can't be fetched, it says that the table didn't load, with a button to try again | It said "This browser can't draw the table", which wasn't so, and there was no way on |
+| A browser that can't draw the table is told so, that a newer one might, and has only the way back to the title | "Try again" can never help there. The two are told apart by where it went wrong: while the code was being fetched, or once it began to draw. For a while everything counted as a missing connection |
+| `src/table/renderers/open.ts` picks what the table is drawn with, in the order that PixiJS would | PixiJS throws the same kind of error for both of those, and doesn't say which it was |
+| A game whose style sheet didn't arrive says "The game didn't load" too, with "Try again" | It showed a line for programmers, and no button |
 | Each of these pages leads back to the title too | At a table that hadn't loaded, "Try again" was the only button |
 | Trying again without a connection stays on the page and says so | The browser would have put its own error page in its place |
 | Once something hasn't loaded, its button on the title leads to the same page again, also when the connection is back, until "Try again" is pressed. **Left alone** | It's one press, and then everything is there. A page that loads itself again could do so forever |
@@ -76,6 +79,7 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | The settings say "In Free Play, and later in the Story" for the pit boss | It said "From level 7 on", and nobody can get there yet |
 | Doubling an 11 against an ace still isn't mentioned in the lesson. **Left alone** | "Double when that's more than mine" could be read as a no, and in Hot Springs it's a yes. It depends on the town, and saying so takes the lessons of level 1 over the three minutes. The play advice at the table has it right |
 | The page with every sound no longer asks to say which one to take out | That was for the owner, and players get there from the About page. It's in development.md |
+| The note that this browser isn't saving the game is the first thing to read on every page between two tables, and scrolls with the rest | It lay on top of the page, on the grades or on the first lines, and couldn't be moved out of the way |
 
 **At the bigger tables of levels 3 to 5**
 

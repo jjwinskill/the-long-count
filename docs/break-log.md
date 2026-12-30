@@ -3921,6 +3921,8 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 
 - **Broke:** two breaks, one at a time. In `src/ui/AboutPage.tsx`, linked to the typefaces' license at the top of the site. Then in `vite.config.ts`, left out the licenses of the libraries.
 - **Saw:** no link to it under the game's own address. Then 404 for `licenses.md`.
+- **Later broke:** two more, one at a time, that it didn't notice at first. In `src/ui/SoundsPage.tsx`, led from "To the game" to the front page of the site around it. Then the same with "To the title" in `src/ui/AboutPage.tsx`.
+- **Saw:** that address, both times, where no link out of the game was expected but the ones the test names.
 
 ### `e2e/release.spec.ts` every page has all that it asks for, and asks for nothing from anywhere else
 
@@ -3936,6 +3938,8 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 
 - **Broke:** two breaks, one at a time. In `src/ui/Table.tsx`, blamed the browser, which is how it was. Then in `src/ui/try-again.ts`, loaded the page again without a connection. The second is for Chromium: Safari's engine stays where it is by itself. Then in `src/ui/free-play/FreePlayPage.tsx`, had no way back to the title.
 - **Saw:** no "The table didn’t load". Then no "There’s still no connection.", because the browser had put its own page there. Then no button to the title.
+- **Later broke:** in `src/table/renderers/open.ts`, didn't say that it was the fetching that failed.
+- **Saw:** no "The table didn’t load".
 
 ### `e2e/release.spec.ts` without a connection, something from the title that didn’t load leads back to it
 
@@ -4114,3 +4118,42 @@ One more reviewer went through the repairs, trying to show that they don't hold.
 
 - **Broke:** in `.github/workflows/pull-request.yml`, asked for the image of the version before.
 - **Saw:** `playwright:v1.66.0` where `v1.66.1` was expected.
+
+## What the orchestrator found
+
+The orchestrator checked all of it again with breaks of its own. Two mistakes came back, and eight breaks that nothing had noticed. These are the tests for them. The links out of the game are above, with the test that was there already.
+
+### `src/ui/free-play/visit.test.ts` the pit boss at the next table remembers a part of what he saw, and not all of it
+
+- **Broke:** two breaks, one at a time, in `src/ui/free-play/visit.ts`. Had him remember all of it. Then none.
+- **Saw:** a suspicion of 34 where 17 was expected. Then 0.
+
+### `src/ui/free-play/visit.test.ts` help that was picked for one table isn’t back at the next one, once it’s been changed there
+
+- **Broke:** in `src/ui/free-play/visit.ts`, kept what was picked for every later table.
+- **Saw:** the running count "gone", where the player had brought it back at the table before.
+
+### `e2e/details.spec.ts` on a phone, whoever sits down for the first time is told how to bet, until they have
+
+- **Broke:** two breaks, one at a time, for the phones, in `src/ui/game/PhoneControls.tsx`. Left out the hint. Then told them what to click.
+- **Saw:** nothing where "Tap a matchstick to bet." was expected. Then "To bet, click a matchstick or press 1."
+
+### `e2e/release.spec.ts` “Try again” fetches a game that didn’t load, as soon as there’s a connection
+
+- **Broke:** two breaks, one at a time, in `src/main.tsx`. Had the button do nothing. Then took a style sheet that didn't arrive for a mistake of ours, which is how it was.
+- **Saw:** that the page was never loaded again. Then "Unable to preload CSS for …", without a button, where "The game didn’t load. Check your connection." was expected.
+
+### `e2e/release.spec.ts` a browser that can’t draw the table is told so, and not to look at its connection
+
+- **Broke:** four breaks, one at a time, in `src/ui/Table.tsx`. Blamed the connection for everything. Then went by the kind of error, which is how it was. Then had no way back. Then had one for somebody who's trying out a level, which has no title.
+- **Saw:** "The table didn’t load. Check your connection.", twice. Then no button to the title. Then one where none was expected.
+
+### `e2e/release.spec.ts` a browser that’s full says so on every page between two tables, and never on top of what’s there
+
+- **Broke:** seven breaks, one at a time. In `src/ui/levels/levels.css`, laid the note on top of the page, which is how it was. Then in `src/ui/levels/ComingNext.tsx`, said that the game is saved whether or not it is. Then left the note out of each of the five pages, one after the other.
+- **Saw:** the note on "Count 100%" and "Bets 100%", or on "+$2,000" in the smaller desktop window. Then "It’s saved in this browser" under the note that says it isn't. Then no note, five times.
+
+### `e2e/table.spec.ts` a browser that has no graphics chip to offer draws the same table without one
+
+- **Broke:** in `src/table/renderers/open.ts`, went for the chip whether or not there's one.
+- **Saw:** no table.

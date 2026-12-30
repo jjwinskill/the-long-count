@@ -238,7 +238,7 @@ At the table, `Sitting` does all of it:
 
 ## Using the table on the screen
 
-`TableScreen` in `src/table/table-screen.ts` draws the table and plays events back at the dealer's pace. `<Table>` in `src/ui/Table.tsx` puts one on the page, and writes out what's on it for screen readers and tests. Reasons are in [ADR (architecture decision record) 0007](adr/0007-the-screen-follows-the-events-and-remembers-nothing-else.md).
+`TableScreen` in `src/table/table-screen.ts` draws the table and plays events back at the dealer's pace. `<Table>` in `src/ui/Table.tsx` puts one on the page, and writes out what's on it for screen readers and tests. What it's drawn with, with the graphics chip or without, is picked in `src/table/renderers/open.ts`. Reasons are in [ADR (architecture decision record) 0007](adr/0007-the-screen-follows-the-events-and-remembers-nothing-else.md).
 
 ```tsx
 <Table rules={RENO} pace="slow" onOpen={(screen) => {
