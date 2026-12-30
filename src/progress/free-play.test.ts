@@ -262,11 +262,14 @@ describe('the numbers', () => {
     noteInFreePlay(free, bet(level, 1, 0), []);
     writeWon(free, dollars(25));
     const { choice, cash } = free;
-    clearNumbers(free);
+    clearNumbers(free, false);
     expect([free.visit, free.altogether]).toEqual([noNumbers(), noNumbers()]);
     expect([free.choice, free.cash, free.wonHere]).toEqual([choice, cash, dollars(25)]);
     // What's won from here on is all that's counted.
     writeWon(free, dollars(40));
     expect(free.visit.won).toBe(dollars(15));
+    // A hand that's going on will bring its money, so it has to be one of the hands.
+    clearNumbers(free, true);
+    expect([free.visit, free.altogether]).toEqual(Array(2).fill({ ...noNumbers(), hands: 1 }));
   });
 });

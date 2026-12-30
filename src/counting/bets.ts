@@ -51,7 +51,7 @@ function later({ by, steps }: BetTable, more: number): BetTable {
 /**
  * The bet table for a set of rules: by the running count with one deck, as in Hot Springs, and by
  * the true count with more. Every set of rules was played out for this. What each count is worth
- * there is in docs/research/simulation-results.md, "What each count is worth at any table".
+ * there is in docs/research/simulation-results.md, "Every table in Free Play".
  */
 export function betTableFor({ decks, blackjackPays }: Rules): BetTable {
   const early = blackjackPays === '3-to-2';

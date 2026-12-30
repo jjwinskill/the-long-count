@@ -99,7 +99,7 @@ export class Visit extends KeptGame<Free> {
   }
 
   clearNumbers(): void {
-    this.change(clearNumbers);
+    this.change((free) => clearNumbers(free, isInHand(free)));
   }
 
   /** The player has left the table, and has read how it ended. The next one is the same again. */
@@ -162,7 +162,8 @@ function wonAt(sitting: SavedSitting): number | null {
 
 /**
  * Picks another table. Whatever is still bet at the last one stays there, as it would in a casino,
- * so nobody can get out of losing a hand by leaving it.
+ * so nobody can get out of losing a hand by leaving it. When there was nothing left to decide, and
+ * only the last cards were on their way, the hand counts as it ends.
  */
 export function pickTable(choice: TableChoice, seed: number, last: Readonly<Free> | null): Free {
   if (!last) return beginVisit(choice, seed);
@@ -172,9 +173,14 @@ export function pickTable(choice: TableChoice, seed: number, last: Readonly<Free
   return beginVisit(choice, seed, before.altogether);
 }
 
-/** Whether there's a bet on a hand that isn't over yet, which would stay at the table. */
+/** Whether there's a bet on a hand that isn't over yet, as far as the player has seen. */
 export function isInHand({ seat }: Readonly<Free>): boolean {
   if (!seat) return false;
   const { inHand, heat, over } = seat.sitting;
-  return inHand && !heat.resting && !over;
+  return inHand && !heat.resting && !over && wonAt(seat.sitting) === null;
+}
+
+/** Whether that bet would stay at the table, because the player still has something to decide. */
+export function losesBet(free: Readonly<Free>): boolean {
+  return isInHand(free) && free.seat!.sitting.table.step !== 'bets';
 }

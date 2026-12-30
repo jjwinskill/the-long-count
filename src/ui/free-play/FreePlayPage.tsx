@@ -2,13 +2,12 @@ import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react
 import type { LevelPace } from '../../progress/levels.ts';
 import {
   clearNumbers,
-  FREE_PLAY_UPGRADES,
   noNumbers,
   placeOf,
   USUAL_TABLE,
   type TableChoice,
 } from '../../progress/free-play.ts';
-import { SaveSlot, type Found } from '../../progress/save.ts';
+import type { Found, SaveSlot } from '../../progress/save.ts';
 import { WayOn } from '../game/CountCheck.tsx';
 import { ABOUT, Screen } from '../levels/Screen.tsx';
 import type { Arrange } from '../levels/playthrough.ts';
@@ -16,18 +15,19 @@ import { useOthers } from '../levels/use-others.ts';
 import { Careful } from '../Careful.tsx';
 import { PlayerSettings } from '../PlayerSettings.tsx';
 import { SettingsDialog } from '../SettingsDialog.tsx';
-import { settings, storage } from '../settings.ts';
+import { settings } from '../settings.ts';
 import { StorySound } from '../StorySound.tsx';
 import type { FreeTableProps } from './FreeTable.tsx';
 import { NumbersTable } from './NumbersTable.tsx';
 import { Setup } from './Setup.tsx';
-import { isInHand, pickTable, Visit, type Free } from './visit.ts';
+import { isInHand, losesBet, pickTable, Visit, type Free } from './visit.ts';
 import {
   ABOUT_NUMBERS,
   backText,
   CLEARING,
   DAMAGED,
   LEAVES_A_BET,
+  PLAYED_OUT,
   NEWER,
   OVER_A_NEWER_ONE,
   summaryText,
@@ -45,15 +45,15 @@ const FreeTable = lazy(() =>
 
 /** What's kept of Free Play for as long as the page is open, while the player is somewhere else. */
 export interface Memory {
-  /** One that the browser couldn't keep. It's newer than any that it did. */
+  /** One that the browser couldn't keep. */
   unsaved: Free | null;
   /** What was picked last, whether or not anybody has sat down there. */
   picked: TableChoice | null;
 }
 
 export interface FreePlayPageProps {
-  /** A word of this page's own, so that a table knows whose it is. */
-  me: string;
+  /** Where it's kept. The same one for as long as the page is open: it knows what didn't fit. */
+  slot: SaveSlot<Free>;
   memory: Memory;
   onMemory: (memory: Memory) => void;
   /** Settles every shoe and every question. By chance if it's null. */
@@ -66,10 +66,8 @@ export interface FreePlayPageProps {
 
 /** Free Play from the title and back to it: picking a table, playing there, and how it's gone. */
 export function FreePlayPage(props: FreePlayPageProps) {
-  const { me, memory, onMemory, seed, firstShoe, pace, reduceMotion, onLeave } = props;
-  const [slot] = useState(() => new SaveSlot<Free>(storage(), 'free-play', me, FREE_PLAY_UPGRADES));
-  const look = (): Found<Free> =>
-    memory.unsaved ? { kind: 'game', game: memory.unsaved } : slot.look();
+  const { slot, memory, onMemory, seed, firstShoe, pace, reduceMotion, onLeave } = props;
+  const look = () => slot.lookPast(memory.unsaved);
   const [found, setFound] = useState(look);
   const [visit, setVisit] = useState<Visit | null>(null);
   const [screen, setScreen] = useState<'setup' | 'numbers'>('setup');
@@ -103,13 +101,15 @@ export function FreePlayPage(props: FreePlayPageProps) {
     const now = look();
     setFound(now);
     if (now.kind === 'game') open(now.game);
+    // It can't be read any more, or it's gone. The setup screen says so, and has a way on.
+    else setVisit(null);
   };
   /** Away from the table. It's kept as it is, by this page if the browser doesn't. */
   const getUp = () => {
     const unsaved = visit?.kept === 'not kept' ? (structuredClone(visit.free) as Free) : null;
     onMemory({ unsaved, picked: null });
     setVisit(null);
-    setFound(unsaved ? { kind: 'game', game: unsaved } : slot.look());
+    setFound(slot.lookPast(unsaved));
     setScreen('setup');
   };
 
@@ -152,7 +152,7 @@ export function FreePlayPage(props: FreePlayPageProps) {
               onSure={() => {
                 const now = look();
                 if (now.kind !== 'game') return;
-                clearNumbers(now.game);
+                clearNumbers(now.game, isInHand(now.game));
                 const kept = slot.take(now.game);
                 if (kept === 'not kept') onMemory({ ...memory, unsaved: now.game });
                 setFound(now);
@@ -175,7 +175,7 @@ export function FreePlayPage(props: FreePlayPageProps) {
         onSitDown={sitDown}
         onBack={last ? goBack : null}
         isPicked={isPicked}
-        summary={memory.unsaved ? TABLE_NOT_KEPT : (summaries[found.kind] ?? here)}
+        summary={last && last === memory.unsaved ? TABLE_NOT_KEPT : (summaries[found.kind] ?? here)}
         loses={losesBy(found)}
         onNumbers={() => setScreen('numbers')}
         onSettings={() => setShowsSettings(true)}
@@ -195,7 +195,8 @@ export function FreePlayPage(props: FreePlayPageProps) {
 /** What sitting down at another table would take away, or null if that's nothing. */
 function losesBy(found: Found<Free>): string | null {
   if (found.kind === 'newer') return OVER_A_NEWER_ONE;
-  return found.kind === 'game' && isInHand(found.game) ? LEAVES_A_BET : null;
+  if (found.kind !== 'game' || !isInHand(found.game)) return null;
+  return losesBet(found.game) ? LEAVES_A_BET : PLAYED_OUT;
 }
 
 /** At the table, for as long as no other tab has taken it over. */

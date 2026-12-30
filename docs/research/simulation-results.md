@@ -19,7 +19,7 @@ What the game's own rules, chart, count and bets come to when they're played out
 | Does a pass always reach the next level's money? | Yes, by rule. Top grades arrive with 1.6 to 2 times what's needed |
 | Does heat punish right play? | No. One step at a time is never even reported. Followed to the letter, the bet table gets a player thrown out of Reno in 2 to 4 visits of 100, and never with a lever now and then |
 | Can anybody pass without a level's skill? | No. Never raising, never dividing and the chart alone passed 0 of 20,000 tries each, and somebody who gets everything right always passes |
-| Are the bet tables and the count-based plays right at every table in Free Play? | Yes, with two exceptions that Free Play knows about: at 6 to 5 a raise has to wait for a higher count, and with one deck three of the plays do too |
+| Are the bet tables and the count-based plays right at every table in Free Play? | Yes, with two exceptions that Free Play knows about: at 6 to 5 a raise has to wait for a higher count, and with one deck two of the plays wait longer and insurance is right sooner |
 | What does 6 to 5 cost? | About $34 in 100 hands at $25 each |
 | Is the chance of going broke on the report card right? | Within 2 points of playing it out, on average. A single evening's card is within 6 on 9 evenings of 10 |
 | Can the last night be won? | Yes, about three times in four, but mostly because it starts three quarters of the way there. The grades are what tell a counter from a gambler |
@@ -830,7 +830,7 @@ Heat is how suspicious the casino is of the player, and the pit boss shows it in
 
 <!-- end of heat-elsewhere -->
 
-- **One deck is the exception.** Its true count swings so wildly that following the table to the letter ends at the door 1 time in 4 without a lever, and never with one. No level has heat at one deck. Free Play can.
+- **One deck is the exception.** Its true count swings so wildly that following the table to the letter ends at the door 1 time in 4 without a lever, and never with one. No level has heat at one deck. Free Play can, but the bets go by the running count there: see [Heat in Free Play](#heat-in-free-play).
 - **With six decks, or alone at four, hardly anybody gets past "closer".** The count moves slowly there.
 - **The longer a visit, the more it matters.** Twice as long in Reno is about ten times as risky without a lever. With one it's still never. On very long visits, 600 hands and more at one table, the levers wear out, and then the only way is to walk.
 - **On the last night**, Earl's advice to bet 16 at +5 isn't a problem. 16 is one more step above 8.
@@ -1029,7 +1029,7 @@ Above 0 the count's play wins more than the chart's, in percent of the bet. For 
 
 ## Heat in Free Play
 
-The same three players as above, with the bets that the game goes by in Free Play: by the running count with one deck, as in Hot Springs, and by the true count with more. A visit is 60 hands. 40,000 visits for each row.
+The same three players as above, with the bets that the game goes by in Free Play: by the running count with one deck, as in Hot Springs, and by the true count with more. A visit is 60 hands, as in the levels. Nobody has to get up after that in Free Play, so the second table has longer ones. 40,000 visits for each row, all at 3 to 2 and by the rules of Las Vegas.
 
 `npm run simulate heat-in-free-play -- --write`
 
@@ -1098,12 +1098,42 @@ The same three players as above, with the bets that the game goes by in Free Pla
 | 6 | 4 | By the bet table, to the letter | 75.5 ± 0.4% | 18.2 ± 0.4% | 0.2 ± 0.0% | 0 in 40,000 | 0 in 40,000 |  |
 | 6 | 4 | To the letter, with levers | 75.5 ± 0.4% | 18.2 ± 0.4% | 19 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
 
+**Longer visits, with two other players**
+
+| Decks | Hands | Player | Glance | Closer | At the table | On the phone | Thrown out | After which hand: middle, soonest |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 120 | One step at a time | 39.6 ± 0.5% | 29.7 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 1 | 120 | By the bet table, to the letter | 40,000 in 40,000 | 93.5 ± 0.2% | 74.2 ± 0.4% | 55.7 ± 0.5% | 54.2 ± 0.5% | 90, 26 |
+| 1 | 120 | To the letter, with levers | 40,000 in 40,000 | 93.5 ± 0.2% | 38.0 ± 0.5% | 2.6 ± 0.2% | 0.1 ± 0.0% | 115, 106 |
+| 1 | 300 | One step at a time | 61.8 ± 0.5% | 54.0 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 1 | 300 | By the bet table, to the letter | 40,000 in 40,000 | 40,000 in 40,000 | 39,994 in 40,000 | 99.8 ± 0.0% | 99.8 ± 0.0% | 116, 26 |
+| 1 | 300 | To the letter, with levers | 40,000 in 40,000 | 40,000 in 40,000 | 99.2 ± 0.1% | 87.5 ± 0.3% | 59.2 ± 0.5% | 248, 106 |
+| 2 | 120 | One step at a time | 48.3 ± 0.5% | 39.0 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 120 | By the bet table, to the letter | 39,995 in 40,000 | 73.3 ± 0.4% | 37.0 ± 0.5% | 7.8 ± 0.3% | 7.4 ± 0.3% | 95, 28 |
+| 2 | 120 | To the letter, with levers | 39,995 in 40,000 | 73.3 ± 0.4% | 24.2 ± 0.4% | 0.2 ± 0.0% | 0 in 40,000 |  |
+| 2 | 300 | One step at a time | 67.9 ± 0.5% | 61.4 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 300 | By the bet table, to the letter | 40,000 in 40,000 | 98.9 ± 0.1% | 88.3 ± 0.3% | 53.3 ± 0.5% | 52.8 ± 0.5% | 204, 28 |
+| 2 | 300 | To the letter, with levers | 40,000 in 40,000 | 98.9 ± 0.1% | 78.6 ± 0.4% | 20.5 ± 0.4% | 1.4 ± 0.1% | 272, 131 |
+| 4 | 120 | One step at a time | 45.1 ± 0.5% | 35.5 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 120 | By the bet table, to the letter | 98.4 ± 0.1% | 44.3 ± 0.5% | 4.5 ± 0.2% | 15 in 40,000 | 14 in 40,000 | 99, 38 |
+| 4 | 120 | To the letter, with levers | 98.4 ± 0.1% | 44.3 ± 0.5% | 2.2 ± 0.1% | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 300 | One step at a time | 65.3 ± 0.5% | 58.9 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 300 | By the bet table, to the letter | 39,998 in 40,000 | 71.6 ± 0.5% | 31.6 ± 0.5% | 1.1 ± 0.1% | 1.0 ± 0.1% | 242, 38 |
+| 4 | 300 | To the letter, with levers | 39,998 in 40,000 | 71.6 ± 0.5% | 24.5 ± 0.4% | 8 in 40,000 | 0 in 40,000 |  |
+| 6 | 120 | One step at a time | 38.8 ± 0.5% | 30.7 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 120 | By the bet table, to the letter | 85.9 ± 0.3% | 34.2 ± 0.5% | 0.4 ± 0.1% | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 120 | To the letter, with levers | 85.9 ± 0.3% | 34.2 ± 0.5% | 0.2 ± 0.0% | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 300 | One step at a time | 60.5 ± 0.5% | 53.7 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 300 | By the bet table, to the letter | 99.3 ± 0.1% | 57.2 ± 0.5% | 4.1 ± 0.2% | 2 in 40,000 | 1 in 40,000 | 265, 265 |
+| 6 | 300 | To the letter, with levers | 99.3 ± 0.1% | 57.2 ± 0.5% | 2.4 ± 0.2% | 0 in 40,000 | 0 in 40,000 |  |
+
 <!-- end of heat-in-free-play -->
 
-- **One deck is far fairer this way.** With the true count's bets it ended at the door 1 time in 4 without a lever. With the running count's it's 1 time in 15 at the most, with two other players, and 1 in 250 alone at the table. The bets go up to 4 and not to 8, and the count they go by doesn't double when half a deck is left.
-- **With a lever now and then it's never**, in 800,000 visits at any of these tables.
-- **It's still more than anywhere else**, so Free Play says so before anybody sits down at one deck.
-- **Doubling the last bet and no more** never even gets the pit boss to the table, with any number of decks.
+- **One deck is far fairer this way.** With the true count's bets it ended at the door 1 time in 4 without a lever. With the running count's it's 1 time in 15 in 60 hands with two other players, which is the most, and 1 in 250 alone at the table. The bets go up to 4 and not to 8, and the count they go by doesn't double when half a deck is left.
+- **With a lever now and then it's never within 60 hands**, in 800,000 visits at any of these tables.
+- **With one deck it's still the most, for up to three other players.** With four it's two decks that get noticed more.
+- **Nobody gets away with it forever.** With one deck and two other players, more than half are out within 120 hands without a lever, and nearly everybody within 300. Levers put that off: 1 in 1,000 within 120 hands, but 59% within 300. With two decks it's 7% and 53% without a lever. With four or more hardly anybody is thrown out even in 300 hands. That's why Free Play says so before anybody sits down at one deck, and says that a lever helps and not that it settles things.
+- **Doubling the last bet and no more** never even gets the pit boss to the table, with any number of decks, in 300 hands either.
 
 ## How it was done
 

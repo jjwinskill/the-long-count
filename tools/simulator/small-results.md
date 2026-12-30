@@ -776,3 +776,32 @@
 | 6 | 4 | By the bet table, to the letter | 70.0 ± 20.5% | 15.0 ± 16.0% | 0 in 20 | 0 in 20 | 0 in 20 |  |
 | 6 | 4 | To the letter, with levers | 70.0 ± 20.5% | 15.0 ± 16.0% | 0 in 20 | 0 in 20 | 0 in 20 |  |
 
+**Longer visits, with two other players**
+
+| Decks | Hands | Player | Glance | Closer | At the table | On the phone | Thrown out | After which hand: middle, soonest |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 120 | One step at a time | 35.0 ± 21.3% | 25.0 ± 19.4% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| 1 | 120 | By the bet table, to the letter | 20 in 20 | 95.0 ± 9.7% | 90.0 ± 13.4% | 80.0 ± 17.9% | 80.0 ± 17.9% | 98, 55 |
+| 1 | 120 | To the letter, with levers | 20 in 20 | 95.0 ± 9.7% | 45.0 ± 22.2% | 0 in 20 | 0 in 20 |  |
+| 1 | 300 | One step at a time | 65.0 ± 21.3% | 60.0 ± 21.9% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| 1 | 300 | By the bet table, to the letter | 20 in 20 | 20 in 20 | 20 in 20 | 20 in 20 | 20 in 20 | 101, 55 |
+| 1 | 300 | To the letter, with levers | 20 in 20 | 20 in 20 | 20 in 20 | 90.0 ± 13.4% | 55.0 ± 22.2% | 268, 199 |
+| 2 | 120 | One step at a time | 50.0 ± 22.4% | 35.0 ± 21.3% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| 2 | 120 | By the bet table, to the letter | 20 in 20 | 65.0 ± 21.3% | 20.0 ± 17.9% | 0 in 20 | 0 in 20 |  |
+| 2 | 120 | To the letter, with levers | 20 in 20 | 65.0 ± 21.3% | 15.0 ± 16.0% | 0 in 20 | 0 in 20 |  |
+| 2 | 300 | One step at a time | 60.0 ± 21.9% | 55.0 ± 22.2% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| 2 | 300 | By the bet table, to the letter | 20 in 20 | 20 in 20 | 75.0 ± 19.4% | 30.0 ± 20.5% | 30.0 ± 20.5% | 189, 138 |
+| 2 | 300 | To the letter, with levers | 20 in 20 | 20 in 20 | 55.0 ± 22.2% | 15.0 ± 16.0% | 0 in 20 |  |
+| 4 | 120 | One step at a time | 65.0 ± 21.3% | 50.0 ± 22.4% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| 4 | 120 | By the bet table, to the letter | 95.0 ± 9.7% | 55.0 ± 22.2% | 5.0 ± 9.7% | 0 in 20 | 0 in 20 |  |
+| 4 | 120 | To the letter, with levers | 95.0 ± 9.7% | 55.0 ± 22.2% | 5.0 ± 9.7% | 0 in 20 | 0 in 20 |  |
+| 4 | 300 | One step at a time | 80.0 ± 17.9% | 75.0 ± 19.4% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| 4 | 300 | By the bet table, to the letter | 20 in 20 | 85.0 ± 16.0% | 35.0 ± 21.3% | 0 in 20 | 0 in 20 |  |
+| 4 | 300 | To the letter, with levers | 20 in 20 | 85.0 ± 16.0% | 35.0 ± 21.3% | 0 in 20 | 0 in 20 |  |
+| 6 | 120 | One step at a time | 45.0 ± 22.2% | 40.0 ± 21.9% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| 6 | 120 | By the bet table, to the letter | 20 in 20 | 40.0 ± 21.9% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| 6 | 120 | To the letter, with levers | 20 in 20 | 40.0 ± 21.9% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| 6 | 300 | One step at a time | 65.0 ± 21.3% | 60.0 ± 21.9% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| 6 | 300 | By the bet table, to the letter | 20 in 20 | 60.0 ± 21.9% | 0 in 20 | 0 in 20 | 0 in 20 |  |
+| 6 | 300 | To the letter, with levers | 20 in 20 | 60.0 ± 21.9% | 5.0 ± 9.7% | 0 in 20 | 0 in 20 |  |
+

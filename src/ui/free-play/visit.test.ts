@@ -13,7 +13,7 @@ import { StandIn } from '../game/stand-in.ts';
 import type { TableSettings } from '../levels/playthrough.ts';
 import { Memory, Player } from '../levels/testing/robot.ts';
 import { Regulars } from './testing/regular.ts';
-import { isInHand, pickTable, Visit, type Free } from './visit.ts';
+import { isInHand, losesBet, pickTable, Visit, type Free } from './visit.ts';
 
 const PLACE = 'the-long-count.free-play';
 const slot = (memory: Memory, who: string) =>
@@ -23,7 +23,7 @@ const club: TableChoice = { ...USUAL_TABLE, rulesFrom: 'hot springs', decks: 1 }
 const isBetween = ({ view }: Sitting) => view.step === 'bet';
 
 /** Somebody at a table, on a page with settings that can be changed. */
-function atTable(choice: TableChoice = USUAL_TABLE, set: Partial<TableSettings> = {}) {
+function atTable(choice: TableChoice = USUAL_TABLE, set: Partial<TableSettings> = {}, seed = 5) {
   const memory = new Memory();
   const settings = { heat: true, talk: true, ...set };
   const open = (free: Free, who = 'one') => {
@@ -38,7 +38,7 @@ function atTable(choice: TableChoice = USUAL_TABLE, set: Partial<TableSettings> 
     if (found.kind !== 'game') throw new Error(found.kind);
     return open(found.game, who);
   };
-  return { memory, settings, open, again, ...open(pickTable(choice, 5, null)) };
+  return { memory, settings, open, again, ...open(pickTable(choice, seed, null)) };
 }
 
 describe('a page that’s closed in Free Play', () => {
@@ -139,10 +139,37 @@ describe('picking another table', () => {
       sitting.addChip(dollars(500));
     }
     const before = visit.free.altogether.won;
-    expect(isInHand(visit.free)).toBe(true);
+    expect([isInHand(visit.free), losesBet(visit.free)]).toEqual([true, true]);
     expect(pickTable(club, 6, visit.free).altogether.won).toBe(before - dollars(500));
     // Only what's picked next has it. The table that was there is as it was.
     expect(visit.free.altogether.won).toBe(before);
+  });
+
+  test('while the last cards are coming counts that hand the way it ends', () => {
+    const won = new Set<number>();
+    for (let seed = 1; seed <= 30; seed++) {
+      const { visit, sitting, stage } = atTable(USUAL_TABLE, {}, seed);
+      sitting.addChip(dollars(100));
+      sitting.deal();
+      for (let moves = 0; moves < 3 && sitting.view.step !== 'bet'; moves++) {
+        stage.playback.advance(60_000);
+        if (sitting.view.step === 'insurance') sitting.insure(false);
+        else if (sitting.view.step === 'play') {
+          sitting.play('stand');
+          break;
+        }
+      }
+      if (sitting.view.step !== 'watch') continue;
+      // Nothing on the screen says so yet.
+      expect([isInHand(visit.free), losesBet(visit.free)]).toEqual([true, false]);
+      expect(visit.free.altogether.won).toBe(0);
+      const next = pickTable(club, 6, visit.free).altogether.won;
+      stage.playback.advance(60_000);
+      expect(isInHand(visit.free)).toBe(false);
+      expect(next).toBe(visit.free.altogether.won);
+      won.add(Math.sign(next));
+    }
+    expect([...won].sort()).toEqual([-1, 0, 1]);
   });
 
   test('says that nobody’s in a hand when they sit this one out', () => {
@@ -215,6 +242,53 @@ describe('what the player changes at the table', () => {
   });
 });
 
+describe('help that’s on the table', () => {
+  const asksForIt = { ...USUAL_TABLE.aids, 'running count': 'on request' } as const;
+  const table: TableChoice = { ...USUAL_TABLE, aids: asksForIt, asks: 'every hand' };
+
+  /** Plays until the table is as wanted. */
+  function until({ sitting, stage }: ReturnType<typeof atTable>, step: Sitting['view']['step']) {
+    for (let moves = 0; moves < 200 && sitting.view.step !== step; moves++) {
+      if (sitting.view.step === 'bet') {
+        sitting.addChip(dollars(25));
+        sitting.deal();
+      } else if (sitting.view.step === 'insurance') sitting.insure(false);
+      else if (sitting.view.step === 'play') sitting.play('stand');
+      else if (sitting.view.check?.verdict) sitting.carryOn();
+      else if (sitting.view.check) sitting.answer(0);
+      if (sitting.view.step !== step) stage.playback.advance(60_000);
+    }
+    expect(sitting.view.step).toBe(step);
+  }
+
+  test('counts for the next bet when it was asked for while the last cards were coming', () => {
+    const at = atTable({ ...table, asks: 'never' });
+    const { sitting, stage, visit } = at;
+    until(at, 'play');
+    sitting.play('stand');
+    expect(sitting.view.step).toBe('watch');
+    sitting.askFor('running count');
+    stage.playback.advance(60_000);
+    // It's still there when the player bets again.
+    expect([sitting.view.step, sitting.view.aids.running]).toEqual(['bet', expect.any(Number)]);
+    const { asked } = visit.free.visit.bets.helped;
+    sitting.addChip(dollars(25));
+    sitting.deal();
+    expect(visit.free.visit.bets.helped.asked).toBe(asked + 1);
+  });
+
+  test('is no help with a count check that it wasn’t there for', () => {
+    const at = atTable({ ...table, aids: { ...asksForIt, 'card values': 'gone' } });
+    const { sitting, visit } = at;
+    until(at, 'check');
+    visit.setAids({ ...asksForIt, 'running count': 'always', 'card values': 'always' });
+    expect(sitting.view.aids.running).toBeNull();
+    sitting.answer(-19);
+    const { alone, helped } = visit.free.visit.counts;
+    expect([alone.asked, helped.asked]).toEqual([1, 0]);
+  });
+});
+
 describe('Virgil', () => {
   test('deals where it’s Hot Springs, and nowhere else', () => {
     const dealers = (['hot springs', 'reno', 'las vegas', 'own'] as const).map((rulesFrom) => {
@@ -226,6 +300,29 @@ describe('Virgil', () => {
     expect(sitting.view.dealer!.says).toBe(TALK_IN_FREE_PLAY.hello);
     expect(atTable(club, { heat: false, talk: false }).sitting.view.dealer).toBeNull();
   });
+});
+
+test('clearing the results in the middle of a hand keeps that hand with its money', () => {
+  const { visit, sitting, stage } = atTable({ ...USUAL_TABLE, others: 0 });
+  for (let moves = 0; moves < 40 && sitting.view.step !== 'play'; moves++) {
+    if (sitting.view.step === 'bet') {
+      sitting.addChip(dollars(25));
+      sitting.deal();
+    } else if (sitting.view.step === 'insurance') sitting.insure(false);
+    stage.playback.advance(60_000);
+  }
+  visit.clearNumbers();
+  expect(visit.free.visit).toEqual({ ...noNumbers(), hands: 1 });
+  const before = sitting.view.cash + dollars(25);
+  sitting.play('hit');
+  for (let moves = 0; moves < 9 && sitting.view.step !== 'bet'; moves++) {
+    stage.playback.advance(60_000);
+    if (sitting.view.step === 'play') sitting.play('hit');
+  }
+  expect(visit.free.visit).toMatchObject({ hands: 1, won: sitting.view.cash - before });
+  // Between two hands there's nothing left of it.
+  visit.clearNumbers();
+  expect(visit.free.visit).toEqual(noNumbers());
 });
 
 test('the next table is the same again, with the chips, the count checks and what the pit has heard', () => {
@@ -261,7 +358,7 @@ test('an evening of Free Play doesn’t change a letter of the Story, in the mid
   const { memory } = player;
   const before = [...memory.texts];
   expect(before.map(([place]) => place)).toEqual(['the-long-count.game']);
-  const how = { leaves: 0.1, changes: 0.1, walks: 0.05 };
+  const how = { leaves: 0.1, peeks: 0.5, changes: 0.1, walks: 0.05 };
   const regular = new Regulars(club, 77, how, {}, memory);
   regular.playHands(30);
   expect(regular.problems).toEqual([]);

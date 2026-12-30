@@ -77,11 +77,13 @@ describe('the numbers for the count-based plays', () => {
         for (const { name, from } of all) {
           const row = rows.find(([game, play]) => game === `${decks}, ${dealer}` && play === name)!;
           // The counts begin at −2, after the two cells that say what it's about.
-          const at = (count: number) => measured(row[4 + count]!);
-          const [before, then] = [at(from - 1), at(from)];
-          // A point sooner it isn't worth it yet, or not by more than half a percent of the bet.
+          const before = measured(row[4 + from - 1]!);
+          const after = row.slice(4 + from).flatMap((cell) => (cell ? [measured(cell)] : []));
+          // A point sooner it isn't worth it yet, or not by more than half a percent of the bet. And
+          // from there on it never costs anything, as far as anybody can tell.
           if (before.value - before.margin > 0.5) wrong.push(`${row[0]} ${name}: too late`);
-          if (then.value + then.margin < -0.05) wrong.push(`${row[0]} ${name}: too soon`);
+          const costs = after.some(({ value, margin }) => value + margin < -0.05);
+          if (costs) wrong.push(`${row[0]} ${name}: too soon`);
           plays += 1;
         }
       }

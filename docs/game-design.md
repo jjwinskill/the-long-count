@@ -199,7 +199,7 @@ It starts three quarters of the way there, so even ignoring the count works near
 
 ## Heat
 
-How suspicious the casino is. It starts in level 7, and can be turned off in the settings. Free Play has it at every table, also with one deck, where the bets go by the running count and jump more often than anywhere else. That's said before anybody sits down.
+How suspicious the casino is. It starts in level 7, and can be turned off in the settings. Free Play has it at every table, also with one deck. The bets go by the running count there, and they jump often enough to get somebody thrown out sooner or later, so that's said before anybody sits down.
 
 - **It never touches the grades**, and it knows nothing about the count. It sees what anybody in the room could: the bets, the chips, the hands sat out, the shuffles.
 - **How it shows:** the pit boss glances over, walks closer, stands at the table, then picks up the phone. They're in a picture of their own beside the table, with a line of words that says the same. There's no number or meter.
@@ -208,7 +208,7 @@ How suspicious the casino is. It starts in level 7, and can be turned off in the
 
 | What raises it | How much |
 |---|---|
-| A bet that jumps: more than twice the last one. The steps of the bet table are doublings, so this is more than one step at once | The more the further it jumps, and the more often. It's compared with the last real bet, so a hand sat out in between hides nothing |
+| A bet that jumps: more than twice the last one. No step of the bet tables is more than a doubling, so this is more than one step at once | The more the further it jumps, and the more often. It's compared with the last real bet, so a hand sat out in between hides nothing |
 | Winning for a long time at one table: 15 bets ahead, after 15 hands | It brings the pit boss closer, and never further than that |
 | Always leaving in a hurry: right after a shuffle, or before ten hands | From the second time in a row, at the next table |
 

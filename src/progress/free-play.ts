@@ -213,9 +213,11 @@ export function nextTable(free: FreePlay, { cash, heat }: { cash: Cents; heat: H
   free.tables += 1;
 }
 
-export function clearNumbers(free: FreePlay): void {
-  free.visit = noNumbers();
-  free.altogether = noNumbers();
+/** Back to nothing. A hand that's still going on is the first of the new numbers: its money is, too. */
+export function clearNumbers(free: FreePlay, isInHand: boolean): void {
+  const hands = isInHand ? 1 : 0;
+  free.visit = { ...noNumbers(), hands };
+  free.altogether = { ...noNumbers(), hands };
 }
 
 /**

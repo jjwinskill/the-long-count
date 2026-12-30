@@ -47,6 +47,7 @@ import {
   AIDS,
   askFor,
   canAskFor,
+  changeAids,
   isShown,
   newHelp,
   putAway,
@@ -627,7 +628,8 @@ export class Sitting {
       check.verdict = answerCheck(this.#checks, check.question, answer, this.#betweenHands);
       const { question, grade, rightAnswers } = check.verdict;
       const { aided, extra } = check;
-      this.#note({ type: 'count-check', question, grade, rightAnswers, extra, aided });
+      const note: Note = { type: 'count-check', question, grade, rightAnswers, extra, aided };
+      this.#options.onNote?.(note, this.#asked);
       this.#publish();
     });
   }
@@ -726,9 +728,9 @@ export class Sitting {
   setAids(aids: Aids): void {
     this.#atOnce(() => {
       // What's been on the table until now has helped with this hand, even if it's gone from here on.
-      const seen = this.#aidsSeen;
-      this.#help.aids = aids;
-      this.#asked = seen;
+      // While the count is checked no aid is there, so nothing new can help with that.
+      if (!this.#checking) this.#asked = this.#aidsSeen;
+      changeAids(this.#help, aids);
       this.#publish();
     });
   }
@@ -1037,6 +1039,7 @@ export class Sitting {
   #ask(question: Question): void {
     const aided = question === 'decks left' ? 'no' : this.#aided(question, this.#asked);
     const extra = this.#leaving === 'walked' || this.#heat.resting;
+    this.#asked = this.#aidsSeen;
     putAway(this.#help);
     // Or it would be there again right after the verdict, and look like a word about that.
     if (this.#dealer) this.#chatter = null;
@@ -1067,8 +1070,9 @@ export class Sitting {
     const table = this.#table;
     const { smallestBet } = table;
     const events: TableEvent[] = [];
-    this.#asked = [];
     this.#changeAids();
+    // What was asked for while the last cards were moving is still there, and helps with the next hand.
+    this.#asked = [...this.#help.asked];
     for (const seat of OTHER_SEATS) {
       const other = table.seats[seat];
       if (!other) continue;
@@ -1100,7 +1104,7 @@ export class Sitting {
     const { level } = this.#options;
     if (!level) return;
     const [before, now] = [this.#help.aids, level.aids()];
-    this.#help.aids = now;
+    changeAids(this.#help, now);
     this.#nowOnRequest = AIDS.filter(
       (aid) => before[aid] === 'always' && now[aid] === 'on request',
     );

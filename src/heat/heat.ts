@@ -71,8 +71,8 @@ const HALFWAY: Readonly<Record<Stage, number>> = {
 };
 
 /**
- * More than twice the last bet, every doubling beyond that, and every jump before this one. The
- * steps of the bet table are doublings, so going up it one at a time is never a jump.
+ * More than twice the last bet, every doubling beyond that, and every jump before this one. No
+ * step of the bet tables is more than a doubling, so going up one at a time is never a jump.
  */
 const JUMP = { moreThanTwice: 12, eachDoubling: 8, eachBefore: 1 };
 

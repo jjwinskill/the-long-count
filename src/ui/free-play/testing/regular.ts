@@ -27,6 +27,8 @@ export interface Regular {
   leaves?: number;
   /** How often they change something behind the settings button. */
   changes?: number;
+  /** How often they ask for help while the cards are still coming, when they come back to that. */
+  peeks?: number;
   /** How often they get up, and go on at the next table. */
   walks?: number;
 }
@@ -58,10 +60,14 @@ export class Regulars {
   readonly #leaving: RandomSource;
   /** Aids that have been on the table since the last hand was over. */
   #seen = new Set<Aid>();
+  /** Those that were asked for, and will be there until the next move. */
+  #asked = new Set<Aid>();
   #choice: TableChoice;
   /** What the referee had seen the player win at this table when it was last written down. */
   #written = 0;
   #isInHand = false;
+  /** They've dealt, and the money of that hand isn't written down yet. */
+  #isOwed = false;
   /** The last play, for saying what went wrong. */
   #last = 'the first move';
 
@@ -180,6 +186,7 @@ export class Regulars {
   #handOver(): void {
     const { step } = this.sitting.view;
     if (this.referee.isPlaying) return;
+    this.#isOwed = false;
     // A bet that isn't dealt yet is still theirs.
     const won = this.referee.cash + (this.referee.hands[0]?.bet ?? 0) - this.referee.brought;
     for (const numbers of [this.numbers.visit, this.numbers.altogether]) {
@@ -192,11 +199,13 @@ export class Regulars {
   /** The table is open for bets again, so help is counted from here. */
   #newHand(): void {
     this.#isInHand = false;
-    this.#seen.clear();
+    this.#seen = new Set(this.#asked);
     this.#lookAtAids();
   }
 
+  /** While the count is checked there's nothing to see. */
   #lookAtAids(): void {
+    if (this.sitting.view.step === 'check') return;
     for (const aid of AIDS) if (this.#choice.aids[aid] === 'always') this.#seen.add(aid);
   }
 
@@ -204,7 +213,9 @@ export class Regulars {
     const what = this.#random();
     const pick = <T>(from: readonly T[]) => from[Math.floor(this.#random() * from.length)]!;
     if (what < 0.6) {
-      const aids = { ...this.#choice.aids, [pick(AIDS)]: pick(AID_SETTINGS) };
+      const [aid, setting] = [pick(AIDS), pick(AID_SETTINGS)];
+      const aids = { ...this.#choice.aids, [aid]: setting };
+      if (setting === 'gone') this.#asked.delete(aid);
       this.#choice = { ...this.#choice, aids };
       this.visit.setAids(aids);
       this.#lookAtAids();
@@ -217,7 +228,10 @@ export class Regulars {
       this.visit.follow(this.settings);
     } else {
       this.visit.clearNumbers();
-      Object.assign(this.numbers, { visit: noNumbers(), altogether: noNumbers() });
+      const hands = this.#isOwed ? 1 : 0;
+      for (const which of ['visit', 'altogether'] as const) {
+        this.numbers[which] = { ...noNumbers(), hands };
+      }
     }
   }
 
@@ -225,17 +239,19 @@ export class Regulars {
   #play(): void {
     const { sitting, referee } = this;
     const { view } = sitting;
-    const { walks = 0, knows = 0.7 } = this.#how;
+    const { walks = 0, knows = 0.7, peeks = 0 } = this.#how;
     const random = this.#random;
     const pick = <T>(from: readonly T[]) => from[Math.floor(random() * from.length)]!;
-    // Whoever comes back while the cards are still coming has had their turn already.
-    if (view.step === 'watch') return;
-    if (view.canAskFor.length > 0 && random() < 0.25) {
+    const asks = view.step === 'watch' ? peeks : 0.25;
+    if (view.canAskFor.length > 0 && asks > 0 && random() < asks) {
       const aid = pick(view.canAskFor);
       this.#seen.add(aid);
+      this.#asked.add(aid);
       sitting.askFor(aid);
       return;
     }
+    // Whoever comes back while the cards are still coming has had their turn already.
+    if (view.step === 'watch') return;
     switch (view.step) {
       case 'broke':
         sitting.buyIn();
@@ -252,7 +268,10 @@ export class Regulars {
         const others = levers.filter((lever) => lever !== 'walk away');
         if (others.length > 0 && random() < 0.12) {
           const lever = pick(others);
-          if (lever === 'sit out') this.#isInHand = true;
+          if (lever === 'sit out') {
+            this.#isInHand = true;
+            this.#asked.clear();
+          }
           sitting.pull(lever);
           return;
         }
@@ -272,6 +291,7 @@ export class Regulars {
         const right = may.filter((take) => referee.isRightInsurance(take));
         const take = pick(random() < knows ? right : may);
         this.#judged('plays', right.includes(take), Referee.helps('insurance', false));
+        this.#asked.clear();
         sitting.insure(take);
         return;
       }
@@ -283,6 +303,7 @@ export class Regulars {
         const play = pick(random() < knows ? may.filter((one) => right.has(one)) : may);
         this.#last = `${play} with ${referee.scene}, where it’s ${[...right].join(' or ')}`;
         this.#judged('plays', right.has(play), Referee.helps('play', referee.goesByCount));
+        this.#asked.clear();
         sitting.play(play);
         return;
       }
@@ -292,6 +313,7 @@ export class Regulars {
           sitting.carryOn();
           return;
         }
+        this.#asked.clear();
         const right = referee.rightAnswers(question);
         const guess = Math.round(random() * 6 - 3) * strip.step;
         const answer = random() < knows ? pick(right) : guess;
@@ -311,6 +333,8 @@ export class Regulars {
       this.#judged('bets', referee.isRightBet(bet, most), Referee.helps('bet', false));
     }
     this.#isInHand = true;
+    this.#isOwed = true;
+    this.#asked.clear();
     sitting.deal();
   }
 
@@ -331,6 +355,7 @@ export class Regulars {
     this.tables += 1;
     this.referee = new Referee(rules, smallestBet, cash);
     this.#written = 0;
+    this.#asked.clear();
     this.#newHand();
     this.sitting = this.#sit();
   }

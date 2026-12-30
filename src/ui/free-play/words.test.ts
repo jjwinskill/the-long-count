@@ -22,6 +22,7 @@ import {
   DAMAGED,
   goodCountText,
   LEAVES_A_BET,
+  PLAYED_OUT,
   NEWER,
   OVER_A_NEWER_ONE,
   rulesText,
@@ -128,6 +129,8 @@ describe('a table in words', () => {
     );
     expect(new Set(said.slice(1)).size).toBe(1);
     expect(said[1]).not.toContain('one deck');
+    // At 6 to 5 a raise is rare there too.
+    expect(watchingText(at({ decks: 1 }, true))).toBe(said[1]);
   });
 
   test('that’s still there says so, and whether there’s a hand going on', () => {
@@ -167,6 +170,7 @@ test('nothing that’s said in one place is longer than two short sentences', ()
     LEAVES_A_BET,
     NEWER,
     OVER_A_NEWER_ONE,
+    PLAYED_OUT,
     TABLE_NOT_KEPT,
   ];
   for (const words of new Set(said)) {

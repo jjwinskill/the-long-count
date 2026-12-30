@@ -47,8 +47,10 @@ export function costText(choice: TableChoice): string | null {
 }
 
 /** What to know about the pit boss at this table, before sitting down. */
-export function watchingText({ decks }: TableChoice): string {
-  if (decks === 1) {
+export function watchingText(choice: TableChoice): string {
+  const { decks, blackjackPays } = rulesOf(choice);
+  // At 6 to 5 good counts are rare, so right bets hardly ever jump there.
+  if (decks === 1 && blackjackPays === '3-to-2') {
     return 'With one deck, right bets jump often, and that can get you thrown out. A tip or a drink helps';
   }
   return 'More than doubling your bet, again and again, gets you thrown out. You keep your chips';
@@ -101,6 +103,8 @@ export function backText(choice: TableChoice, isInHand: boolean): string {
 /** Before sitting down at another table. */
 export const LEAVES_A_BET =
   'You’re in the middle of a hand at your last table. If you leave it, what you’ve bet stays there.';
+export const PLAYED_OUT =
+  'The last hand at your table is still being played. It counts the way it ends, but you won’t see it.';
 
 export const DAMAGED =
   'Your last table was damaged and can’t be read. Your results begin again, too.';

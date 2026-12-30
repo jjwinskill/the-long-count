@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { FREE_PLAY_UPGRADES } from '../../progress/free-play.ts';
 import { LAST_NIGHT } from '../../progress/levels.ts';
 import { SaveSlot, type Found } from '../../progress/save.ts';
 import { levelOf, newStory } from '../../progress/story.ts';
@@ -10,6 +11,7 @@ import { Title } from '../../story/Title.tsx';
 import { amountText } from '../../table/words.ts';
 import { WayOn } from '../game/CountCheck.tsx';
 import type { Memory } from '../free-play/FreePlayPage.tsx';
+import type { Free } from '../free-play/visit.ts';
 import { PlayerSettings } from '../PlayerSettings.tsx';
 import { settings, storage, useSettings } from '../settings.ts';
 import { SettingsDialog } from '../SettingsDialog.tsx';
@@ -24,7 +26,7 @@ import { cashIn, Playthrough, type Game, type SavedSeat } from './playthrough.ts
 import { ReportCard } from './ReportCard.tsx';
 import { ABOUT, Screen } from './Screen.tsx';
 import { useOthers } from './use-others.ts';
-import { NOT_SAVED, startOverText } from './words.ts';
+import { FREE_PLAY_NOT_SAVED, NOT_SAVED, startOverText } from './words.ts';
 
 // The table is by far the biggest thing to fetch, and nobody needs it before they sit down.
 const LevelTable = lazy(() =>
@@ -104,10 +106,13 @@ export function LevelsPage({ asked }: { asked: Asked }) {
   const own = useSettings();
   /** What the address asks for comes first, because that's for trying something out. */
   const reduceMotion = asked.reduceMotion ?? own.reduceMotion;
+  const [freeSlot] = useState(
+    () => new SaveSlot<Free>(storage(), 'free-play', me, FREE_PLAY_UPGRADES),
+  );
   const [freePlay, setFreePlay] = useState<Memory>({ unsaved: null, picked: null });
-  /** A game that couldn't be saved, for as long as this page is open. It's newer than any that was. */
+  /** A game that couldn't be saved, for as long as this page is open. */
   const [unsaved, setUnsaved] = useState<Game | null>(null);
-  const look = (): Found<Game> => (unsaved ? { kind: 'game', game: unsaved } : slot.look());
+  const look = () => slot.lookPast(unsaved);
   const begin = (name: string) => {
     // Chance enters here and nowhere else: the seed settles every shoe and every question.
     const seed = asked.seed ?? Math.floor(Math.random() * 2 ** 31);
@@ -139,11 +144,12 @@ export function LevelsPage({ asked }: { asked: Asked }) {
     return (
       <Beginning
         asked={asked}
+        freeSlot={freeSlot}
         freePlay={freePlay}
         onFreePlay={setFreePlay}
         look={look}
         isAt={(key) => slot.isAt(key)}
-        isSaved={unsaved === null}
+        isSaved={unsaved === null || slot.isTaken}
         reduceMotion={reduceMotion}
         onCarryOn={() => {
           setUnsaved(null);
@@ -176,6 +182,7 @@ export function LevelsPage({ asked }: { asked: Asked }) {
 /** Before a game: the title, a last question before an old one is gone, and the name. */
 function Beginning({
   asked,
+  freeSlot,
   freePlay,
   onFreePlay,
   look,
@@ -186,6 +193,7 @@ function Beginning({
   onName,
 }: {
   asked: Asked;
+  freeSlot: SaveSlot<Free>;
   /** What's kept of Free Play while the player is somewhere else. */
   freePlay: Memory;
   onFreePlay: (memory: Memory) => void;
@@ -224,7 +232,7 @@ function Beginning({
     return (
       <Suspense fallback={<main className="screen" aria-busy="true" />}>
         <FreePlayPage
-          me={me}
+          slot={freeSlot}
           memory={freePlay}
           onMemory={onFreePlay}
           seed={asked.seed}
@@ -313,9 +321,10 @@ function Beginning({
           },
         })}
       >
-        {!isSaved && (
+        {/* One of them is enough: it's the same browser, and there's little room here. */}
+        {(!isSaved || freePlay.unsaved) && (
           <p className="title-note" role="status">
-            {NOT_SAVED}
+            {isSaved ? FREE_PLAY_NOT_SAVED : NOT_SAVED}
           </p>
         )}
         {found.kind === 'damaged' && (

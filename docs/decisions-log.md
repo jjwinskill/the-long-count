@@ -25,7 +25,7 @@ The numbers behind this are in [simulation-results.md](research/simulation-resul
 
 | Call | Why |
 |---|---|
-| It's fairer now, and said beforehand too: "With one deck, right bets jump often, and that can get you thrown out. A tip or a drink helps" | With the running count's bets it ends at the door 1 time in 15 at the most, and 1 in 250 for somebody alone, where it was 1 in 4. With a lever now and then it's never, in 800,000 visits. Two other players at one deck is still a bit over the 1 in 20 that session 7 set itself |
+| It's fairer now, and said beforehand too: "With one deck, right bets jump often, and that can get you thrown out. A tip or a drink helps" | With two other players, 60 hands end at the door 1 time in 15 by the running count's bets, where it was 1 in 4 by the true count's. With a lever now and then it's never. Two other players is still a bit over the 1 in 20 that session 7 set itself. Whoever stays for 300 hands is almost always thrown out without levers, and more often than not with them, so the words promise nothing. They keep their chips, and another table is one press away |
 | A table with the player's own rules gets its room and its pit boss by its decks: Dub at one, Gus at two, Mr. Pruitt at four and six | It has to be somewhere |
 
 **Picking a table**
@@ -37,6 +37,7 @@ The numbers behind this are in [simulation-results.md](research/simulation-resul
 | The smallest bet is $5, $25 or $100, and the player sits down with 100 of them | Enough for an evening, and enough to raise |
 | Another table means new chips. Another one like it, after walking away or being thrown out, takes the chips along, and so does what the pit boss knows | Otherwise somebody could walk away from a loss |
 | What's bet on a hand that isn't over stays at the table when somebody picks another one. They're asked first | The numbers would be worth nothing if a bad hand could be left behind |
+| When the player had nothing left to decide, and only the last cards were on their way, that hand counts the way it ends, and the question says so | Taking the bet from somebody who had already won would be wrong, and they can't know yet |
 | 6 to 5 says what it costs over 100 hands at the smallest bet, "and more if you bet more" | It's the least it can cost, and it's a number somebody can picture |
 | "When I ask" for an aid that's on request, "Count checks", and "Your results" | Fresh readers took "Ask" for the game asking them, and "numbers" for the count. Four of them read the screen, two before and two after the rewrite. The last two could start in two taps and say what every choice does |
 | Under "Pull up a chair" the title now says "The story, with lessons", and under "Free Play" "Any table you like" | With two buttons, nobody could tell which one was the story |
@@ -48,6 +49,9 @@ The numbers behind this are in [simulation-results.md](research/simulation-resul
 |---|---|
 | An answer had help if an aid that makes it easier was on the table at any time since the last hand. For the count that's the card values, the running count and the true count. For a bet it's the advice and both counts. For a play it's the advice, and both counts where the count decides | Strict, so that no percentage looks better than it is. Both kinds are shown, so nothing is lost by it |
 | Switching an aid off right before answering doesn't undo that | It was there |
+| A count that's asked for while the last cards are moving is help with the next bet, and with the check after that hand. **In the Story too** | It's still on the table when the player bets. Until now nothing noticed, so a check could be passed that way with the count in sight |
+| A count check that somebody leaves the table on isn't an answer, so it isn't in the results | In the Story it's a way to get out of a level, so the count is asked for first there. Here nothing depends on it |
+| Clearing them in the middle of a hand leaves "1 hand" | That hand's money is still to come, and a result without a hand would be a riddle |
 | A right count after a hand that was sat out counts here, and doesn't in the Story | There it would be a way to pass. Here leaving it out would only make somebody look worse than they are |
 | A visit is one table that was picked, also over several days | It ends when somebody picks another, and not when they close the page |
 | They're one sum for all tables, and clearing them clears both columns | Simple was the brief |

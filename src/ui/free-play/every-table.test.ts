@@ -54,7 +54,7 @@ test('every mix of decks, seats, rules and heat can be played, with every cent, 
   const asked = { 'running count': 0, 'true count': 0, 'decks left': 0 };
   TABLES.forEach(([table, heat], at) => {
     // They close the page, change the help, walk away, and get a lot wrong.
-    const how = { leaves: 0.06, changes: 0.05, walks: 0.05, knows: 0.6 };
+    const how = { leaves: 0.06, peeks: 0.5, changes: 0.05, walks: 0.05, knows: 0.6 };
     const regular = new Regulars(table, at + 1, how, { heat });
     regular.playHands(HANDS);
     const { decks, others, own } = table;

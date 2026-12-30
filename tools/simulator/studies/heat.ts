@@ -249,7 +249,7 @@ export const heatInFreePlay: Study = {
         const rules = rulesOf({ ...USUAL_TABLE, decks });
         for (const { name: who, bets, levers } of [oneStep, letter, letterAndLevers]) {
           const pieces = await bench.visits({
-            setting: { rules, smallestBet: dollars(25), others },
+            setting: { rules, smallestBet: dollars(100), others },
             skill: { ...taughtBy(9), bets: betTableFor(rules) },
             bets,
             levers,
@@ -261,6 +261,28 @@ export const heatInFreePlay: Study = {
         }
       }
     }
-    return table(['Decks', 'Other players', 'Player', ...STAGE_HEADINGS], rows);
+    // Nobody has to get up after 60 hands in Free Play.
+    const longer: string[][] = [];
+    for (const decks of [1, 2, 4, 6] as const) {
+      const rules = rulesOf({ ...USUAL_TABLE, decks });
+      for (const hands of [2 * HANDS, 5 * HANDS]) {
+        for (const { name: who, bets, levers } of [oneStep, letter, letterAndLevers]) {
+          const pieces = await bench.visits({
+            setting: { rules, smallestBet: dollars(100), others: 2 },
+            skill: { ...taughtBy(9), bets: betTableFor(rules) },
+            bets,
+            levers,
+            heat: true,
+            hands,
+            visits: bench.many(40_000, 20),
+          });
+          longer.push([String(decks), String(hands), who, ...stagesOf(pieces)]);
+        }
+      }
+    }
+    return [
+      table(['Decks', 'Other players', 'Player', ...STAGE_HEADINGS], rows),
+      `**Longer visits, with two other players**\n\n${table(['Decks', 'Hands', 'Player', ...STAGE_HEADINGS], longer)}`,
+    ].join('\n\n');
   },
 };

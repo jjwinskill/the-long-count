@@ -45,7 +45,7 @@ export class SaveSlot<Game> {
   readonly #key: string;
   readonly #me: string;
   readonly #upgrades: readonly Upgrade[];
-  /** Whose save is still there because there was no room for ours. It isn't somebody who's playing. */
+  /** What's still there because there was no room for ours. Nobody is playing that until it changes. */
   #leftover: string | null = null;
 
   /**
@@ -87,6 +87,14 @@ export class SaveSlot<Game> {
     }
   }
 
+  /**
+   * What to go on with. A game that this page couldn't save is newer than the one that's there,
+   * unless somebody has played on with that somewhere else since.
+   */
+  lookPast(unsaved: Game | null): Found<Game> {
+    return unsaved !== null && !this.isTaken ? { kind: 'game', game: unsaved } : this.look();
+  }
+
   /** Saves a game that this page has just begun or taken over, whoever had the last one. */
   take(game: Game): Kept {
     const version = this.#upgrades.length + 1;
@@ -98,7 +106,7 @@ export class SaveSlot<Game> {
       this.#leftover = null;
       return 'kept';
     } catch {
-      this.#leftover = this.#owner;
+      this.#leftover = this.#read();
       return 'not kept';
     }
   }
@@ -110,14 +118,10 @@ export class SaveSlot<Game> {
 
   /** Whether somebody else has it now. */
   get isTaken(): boolean {
-    const owner = this.#owner;
-    return owner !== null && owner !== this.#me && owner !== this.#leftover;
-  }
-
-  /** Who saved last. Null if nobody has, or if it can't be read. */
-  get #owner(): string | null {
     const text = this.#read();
-    return text === null ? null : (parse(text)?.by ?? null);
+    if (text === null || text === this.#leftover) return false;
+    const by = parse(text)?.by;
+    return by !== undefined && by !== this.#me;
   }
 
   #read(): string | null {

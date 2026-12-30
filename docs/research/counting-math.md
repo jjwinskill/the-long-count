@@ -23,9 +23,9 @@ Shorthand used throughout:
 1. **Teach one basic strategy chart**, the 4 to 8 deck H17 chart. At one deck it costs about 2 cents per $100 bet. At two decks it costs about a fifth of a cent. ([Section 3](#3-one-chart-or-several))
 2. **Bet by the running count at one deck.** Nothing meaningful is lost. The true count starts to pay at two decks and clearly pays at four, which matches the Story's order. ([Section 4](#4-running-count-true-count-and-judging-decks-left))
 3. **Deal about half to 60% of a single deck, 60 to 65% of two decks, and 75% of four or six.** Those are realistic depths, and depth changes the player's win rate more than any skill past the basics. ([Section 6](#6-how-deep-the-cards-are-dealt))
-4. **One set of thresholds for count-based plays works at every deck count**, except insurance, which is worth taking earlier with fewer decks. ([Section 5](#5-count-based-plays))
+4. **One set of thresholds for count-based plays works at every deck count**, except insurance, which is worth taking earlier with fewer decks, and standing on 12 against a 2 or a 3 at one deck, which should wait longer. ([Section 5](#5-count-based-plays))
 5. **Never judge a session by its result.** A flawless counter still finishes 100 hands behind about 47% of the time. ([Section 9](#9-how-often-a-perfect-counter-loses))
-6. **Always pay 3:2.** A 6:5 table costs more than counting usually earns.
+6. **Pay 3:2 wherever the Story teaches.** A 6:5 table costs more than counting usually earns. Free Play has one for whoever wants to see that, says what it costs, and only advises a raise where it pays. ([Section 2](#2-edge-per-true-count-point))
 7. **Low cards leaving the deck helps the player,** a 5 most of all, because the dealer has to hit 12 through 16. ([Section 10](#10-what-the-lessons-say-and-where-its-from))
 
 ## 1. House edge with basic strategy
@@ -92,7 +92,7 @@ Published, from a [20-billion-round Hi-Lo simulation](https://www.qfit.com/book/
 
 In plain terms: at one deck, any positive count favors the player. At four and six, wait for +1. The slope hardly changes with decks. What changes is how far behind the player starts.
 
-**At 6:5 the player needs roughly 3 more points.** The extra 1.4% divided by 0.5% per point is about 3. The game should say so and never ask the player to beat such a table.
+**At 6:5 the player needs roughly 3 more points.** The extra 1.4% divided by 0.5% per point is about 3. By the running count at one deck it's 2, because each of its points is worth more there. The Story never asks the player to beat such a table. Free Play says what it costs, and its bets wait for those points: see [Every table in Free Play](simulation-results.md#every-table-in-free-play).
 
 **How high is high?** Large counts are rare, and a bigger count stops mattering once the bet is at its top. In our four-deck runs:
 

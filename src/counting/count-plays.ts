@@ -34,7 +34,7 @@ export const TAUGHT_NUMBERS: CountNumbers = { plays: COUNT_PLAYS, insureFrom: 3 
  * With one deck, three of them are different enough to matter. Every play was weighed at every count
  * and with every number of decks, by the game's own reading of the shoe: section "The count-based
  * plays, weighed again" of docs/research/simulation-results.md. The published numbers for one deck
- * agree, in section 5 of docs/research/counting-math.md. No level has both one deck and these plays,
+ * are all around these, in section 5 of docs/research/counting-math.md. No level has both one deck and these plays,
  * so it only comes up in Free Play.
  */
 const ONE_DECK: CountNumbers = {

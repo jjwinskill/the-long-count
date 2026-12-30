@@ -25,6 +25,12 @@ export function newHelp(aids: Aids): Help {
   return { aids, asked: [] };
 }
 
+/** The aids are set another way from here on. One that's gone has to be asked for again later. */
+export function changeAids(help: Help, aids: Aids): void {
+  help.aids = aids;
+  help.asked = help.asked.filter((aid) => aids[aid] !== 'gone');
+}
+
 /** Whether an aid is on the screen now. While the count is being checked, none of them is. */
 export function isShown({ aids, asked }: Help, aid: Aid, checking: boolean): boolean {
   if (checking || aids[aid] === 'gone') return false;

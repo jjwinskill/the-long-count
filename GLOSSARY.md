@@ -158,7 +158,7 @@ One of the four things a player can do about heat: walk away, sit out, tip, or o
 _Avoid_: power-up, ability
 
 **Jump**:
-A bet more than twice the last one. The steps of the bet table are doublings, so it's more than one step at once.
+A bet more than twice the last one. No step of the bet tables is more than a doubling, so it's always more than one step at once.
 _Avoid_: spike, spread
 
 **Sit out**:

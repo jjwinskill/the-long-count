@@ -96,8 +96,12 @@ async function intoAHand(page: Page): Promise<void> {
   await expect(async () => {
     if (await isPlaying(page)()) return;
     if (await isBetting(page)()) {
-      const same = page.locator('.key-chip').first();
-      await same.dispatchEvent('click', {}, { timeout: 200 });
+      const { seat } = await freePlay(page);
+      // Only one chip, however often this has to be tried.
+      if (!seat?.sitting.table.seats[2]?.hands[0]) {
+        const chip = page.locator('.key-chip').first();
+        await chip.dispatchEvent('click', {}, { timeout: 200 });
+      }
       await page.locator('.key-deal').dispatchEvent('click', {}, { timeout: 200 });
     }
     const no = page.locator('.key-decline');
@@ -481,11 +485,36 @@ test('a table that’s open in two tabs is played in one, and can be taken back'
   await expect(other.getByRole('heading', { level: 1 })).toHaveText(
     'You’re playing somewhere else',
   );
+  // When there's nothing to take back, the button leads somewhere all the same, and says why.
+  await other.evaluate((key) => {
+    localStorage.setItem(key, localStorage.getItem(key)!.replace('"cash":', '"cash":1'));
+  }, FREE);
+  await goOn(other, 'Play here instead');
+  await expect(summary(other)).toHaveText(/^Your last table was damaged and can’t be read\./);
+  await expect(button(other, 'Sit down')).toBeVisible();
+});
+
+test('a hand that ends in another tab is nothing to be asked about any more', async ({
+  page,
+  context,
+}) => {
+  await open(page, '?free-play&seed=28');
+  await sitDown(page);
+  await intoAHand(page);
+  const other = await context.newPage();
+  await open(other, '?free-play');
+  await goOn(other, 'New table');
+  await expect(summary(other)).toHaveText(/what you’ve bet stays there/);
+  await expect(button(other, 'Leave it')).toBeVisible();
+  await standUntil(page, isBetting(page));
+  await expect(summary(other)).toHaveText(/^Your table is still there\. /);
+  await expect(button(other, 'Leave it')).toHaveCount(0);
+  await expect(button(other, 'New table')).toBeVisible();
 });
 
 test('a browser that keeps nothing still plays, and says so before anything is lost', async ({
   page,
-}) => {
+}, info) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => {
       throw new DOMException('There’s no room.', 'QuotaExceededError');
@@ -502,6 +531,11 @@ test('a browser that keeps nothing still plays, and says so before anything is l
   await press(page, button(page, 'Settings'));
   await expect(page.locator('.settings-not-kept')).toHaveCount(0);
   await press(page, button(page, 'Leave, and carry on later'));
+  // The title says so too, because that's where most people close the page.
+  await expect(page.locator('.title-note')).toHaveText(
+    'This browser isn’t keeping your table in Free Play. If you close the page, it’s gone.',
+  );
+  await screenshot(page, info, 'title-not-kept');
   // As long as the page is open, it's still there.
   await press(page, button(page, 'Free Play'));
   await expect(summary(page)).toContainText(warning);
