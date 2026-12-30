@@ -364,6 +364,41 @@ test('help that’s changed before going back to a table is there, and what was 
   expect(isSameTable({ ...USUAL_TABLE, others: 3 }, USUAL_TABLE)).toBe(false);
 });
 
+test('Virgil goes quiet at once, and a table that’s played somewhere else hears nothing', () => {
+  const { visit, sitting, open, memory } = atTable(club, { heat: false });
+  expect(sitting.view.dealer!.says).toBe(TALK_IN_FREE_PLAY.hello);
+  visit.follow({ heat: false, talk: false });
+  expect(sitting.view.dealer).toBeNull();
+  visit.follow({ heat: false, talk: true });
+  expect(sitting.view.dealer).not.toBeNull();
+  // From here on it belongs to another page.
+  open(structuredClone(visit.free) as Free, 'another');
+  const before = memory.getItem(PLACE);
+  visit.follow({ heat: true, talk: false });
+  expect(sitting.view.dealer).not.toBeNull();
+  expect(sitting.view.heat).toBeNull();
+  expect(memory.getItem(PLACE)).toBe(before);
+});
+
+test('whoever loses everything gets as many chips again as they began with, at every size of bet', () => {
+  for (const smallestBet of [dollars(5), dollars(100)]) {
+    const { sitting, stage } = atTable({ ...USUAL_TABLE, others: 0, smallestBet });
+    const { cash } = sitting.view;
+    expect(cash).toBe(100 * smallestBet);
+    for (let moves = 0; moves < 2_000 && sitting.view.step !== 'broke'; moves++) {
+      if (sitting.view.step === 'bet') {
+        sitting.addChip(sitting.view.most);
+        sitting.deal();
+      } else if (sitting.view.step === 'insurance') sitting.insure(false);
+      else if (sitting.view.step === 'play') sitting.play('hit');
+      stage.playback.advance(60_000);
+    }
+    expect(sitting.view).toMatchObject({ step: 'broke', cash: 0 });
+    sitting.buyIn();
+    expect(sitting.view.cash).toBe(cash);
+  }
+});
+
 test('what waits at a table is the money that’s there, and whether anybody still sits at it', () => {
   const { visit, sitting, stage } = atTable({ ...USUAL_TABLE, others: 0 });
   expect(waitingAt(visit.free)).toEqual({ cash: dollars(2_500), isInHand: false, isOver: false });

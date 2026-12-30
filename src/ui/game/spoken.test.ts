@@ -107,6 +107,32 @@ describe('what a screen reader says', () => {
     expect(announcer.take()).toContain('starts again from the cards on the table');
   });
 
+  test('says that a bet is taken back, and nothing about what the others bet', () => {
+    const announcer = new Announcer(2);
+    const shown = nothingShown();
+    announcer.hear({ type: 'bet-placed', seat: 2, bet: dollars(25), cash: 0 }, shown);
+    announcer.hear({ type: 'bet-placed', seat: 1, bet: dollars(100), cash: 0 }, shown);
+    announcer.hear({ type: 'bet-placed', seat: 2, bet: 0, cash: 0 }, shown);
+    expect(announcer.take()).toBe('Bet: $25. No bet.');
+  });
+
+  test('calls every card by its name, with the right little word before it', () => {
+    const turnsOver = (rank: string) => {
+      const [card] = stackedShoe(1, ranksIn(rank));
+      const announcer = new Announcer(2);
+      announcer.hear({ type: 'dealer-turned-over', card: card! }, nothingShown());
+      return announcer.take();
+    };
+    expect(['A', '8', 'J', 'Q', 'K', '7'].map(turnsOver)).toEqual([
+      'The dealer turns over an ace.',
+      'The dealer turns over an 8.',
+      'The dealer turns over a jack.',
+      'The dealer turns over a queen.',
+      'The dealer turns over a king.',
+      'The dealer turns over a 7.',
+    ]);
+  });
+
   test('is said once', () => {
     const announcer = new Announcer(2);
     const [card] = stackedShoe(1, ranksIn('10'));
