@@ -158,7 +158,7 @@ isPassed(card, level);
 | Bet something else for one round, or sit it out | The second argument of `playRound`. 0 sits out |
 | Play visits with a pit boss | `playVisits` in `visit.ts` |
 | See what a count-based play is worth at each count | `weighPlays` in `weigh.ts`, which plays the hand out both ways with rules of its own |
-| Ask a new question | A file in `studies/` and a line in `studies.ts`, with a seed number no other study has. `Bench` spreads the work over the processor cores |
+| Ask a new question | A file in `studies/` and a line in `studies.ts`, with a seed number no other study has. `Bench` spreads the work over the processor cores. Its small version gets a test, with a time limit of its own, by itself |
 | Put new results on the page | Add the study's two markers to the page, then run it with `--write` |
 
 - **The same seed always gives the same game**, on any computer and any number of cores. Two players with one seed are dealt the same shoes in the same order.

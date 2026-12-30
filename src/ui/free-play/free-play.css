@@ -291,6 +291,26 @@
   font-size: 20px;
 }
 
+/*
+ * Whoever has a table to go back to has two ways on. In a narrow window that leaves no room for the
+ * words between the buttons, so they go above them.
+ */
+@media (max-width: 659.98px) {
+  .setup-phone footer:has(> .key + .key) {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .setup-phone footer:has(> .key + .key) .setup-summary {
+    flex: 1 0 100%;
+    order: -1;
+  }
+
+  .setup-phone footer:has(> .key + .key) nav {
+    margin-right: auto;
+  }
+}
+
 /* The smallest phones */
 @media (max-height: 345px) {
   .setup-phone header {
@@ -308,6 +328,11 @@
 
   .setup-tabs button {
     min-height: 44px;
+  }
+
+  .setup-phone footer {
+    padding-top: 4px;
+    padding-bottom: 6px;
   }
 }
 

@@ -483,6 +483,31 @@ describe('grading a play', () => {
     });
   });
 
+  /** What's right for the first player at a table that's just been dealt, and by which counts. */
+  const dealt = (rules: Rules, hands: string[], dealer: string) => {
+    const { table, events } = new Game(rules, { hands, dealer });
+    const count = newCount();
+    for (const event of events) follow(count, event);
+    const now: CountNow = { running: count.running, marks: 'half' };
+    const { trueCounts, rightPlays } = gradePlay(table, 'stand', now);
+    return [trueCounts?.low, trueCounts?.high, rightPlays.join(' or ')];
+  };
+
+  test('the taught number is right by either reading, where the best number is higher', () => {
+    // 43 cards are left of one deck, which is 1 deck or ½. A 12 against a 3 stands from +2, and
+    // waiting for +3 is right too. Against a 2 that's from +3 and from +5.
+    expect(dealt(HOT_SPRINGS, ['10 2', '10 5', '7 8'], '3 10')).toEqual([1, 2, 'hit or stand']);
+    expect(dealt(HOT_SPRINGS, ['10 2', '10 5', '7 6'], '2 10')).toEqual([2, 4, 'hit or stand']);
+    // 95 cards are left of two decks, which is 2 decks or 1½. It's +3 and +5 here too.
+    const twoDecks = { ...LAS_VEGAS, decks: 2 } as const;
+    expect(dealt(twoDecks, ['10 2', '6 5', '4 3'], '2 10')).toEqual([2, 3, 'hit or stand']);
+  });
+
+  test('the taught chart is right by either reading, where another chart says more', () => {
+    // A 6-6 against a 2 is a 12 by the taught chart, which stands from +3. Two decks split it.
+    expect(dealt(RENO, ['6 6', '6 5', '7 8'], '2 10')).toEqual([2, 3, 'hit or stand or split']);
+  });
+
   test('a reading in whole decks is right only while whole decks are enough', () => {
     // 84 cards is about 1.6 decks: +4 is 4 with 1 deck, and 2 with 1½.
     const at = (marks: Marks) => plays(RENO, '10 5 v 10', { running: 4, marks }, { inShoe: 84 });
