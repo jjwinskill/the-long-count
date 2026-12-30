@@ -10,7 +10,7 @@ import { allRules, mainRules, WHATS_NEW } from '../src/ui/levels/rules.ts';
 import { RULE_HANDS } from '../src/ui/levels/rule-hands.ts';
 import { Player, type Robot } from '../src/ui/levels/testing/robot.ts';
 import { meantimeAfter } from '../src/ui/levels/words.ts';
-import { button, cards, hurry, isPhone, press, watchForProblems } from './at-a-table.ts';
+import { button, cards, hurry, isPhone, press, resizeTo, watchForProblems } from './at-a-table.ts';
 import { LESSONS, through } from './in-a-lesson.ts';
 import { line, moving, nextLine, readScene } from './in-a-scene.ts';
 import { screenshot } from './screenshot.ts';
@@ -675,8 +675,12 @@ test('turning the phone upright in a word with Earl holds it, and nothing behind
   await openAt(page, broke, '?story=3&pace=full&motion=reduced');
   await expect(line(page)).toBeVisible();
   const here = await line(page).innerText();
-  await page.setViewportSize({ width: 390, height: 844 });
+  // The scene has a cover of its own, and it's always there. So this can only be counted once the
+  // table behind it knows about the turn too, because that's where a second one would come from.
+  await resizeTo(page, { width: 390, height: 844 });
   await expect(page.getByText('Turn your phone sideways')).toHaveCount(1);
+  await expect(page.getByText('Turn your phone sideways')).toBeVisible();
+  // Any sooner after the line has turned up, a press wouldn't count anyway.
   await page.waitForTimeout(300);
   await page.keyboard.press('Enter');
   await page.setViewportSize({ width: 844, height: 390 });

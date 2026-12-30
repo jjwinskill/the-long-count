@@ -891,6 +891,8 @@ test('everything is read out once, and only after it can be seen', async ({ page
   await press(page, button(page, 'Deal'));
   await press(page, button(page, 'Stand'));
   await expect(button(page, /^Same bet/)).toBeVisible();
+  // The last thing that happens is the other player's next bet, and nobody reads that out.
+  await expect(cards(page).filter({ hasText: /^Seat 2: bet/ })).toHaveCount(1);
   const heard = await page.evaluate(() => (window as unknown as { heard: string[] }).heard);
   // Each thing when it happens: the cards and the choice, how it came out, and what's next.
   expect(heard).toHaveLength(3);

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { fit, layoutFor } from '../src/table/layout.ts';
 
 /** What the browser tests that play at a table share. */
 
@@ -56,6 +57,20 @@ export async function press(page: Page, target: Locator): Promise<void> {
   await expect(target).not.toHaveAttribute('aria-disabled', 'true');
   if (isPhone(page)) await target.tap();
   else await target.click();
+}
+
+/**
+ * Changes the window, and waits until the table and all that's around it have been drawn for it.
+ * That comes a moment later, and until then everything is still where it was in the last window.
+ */
+export async function resizeTo(page: Page, window: { width: number; height: number }) {
+  await page.setViewportSize(window);
+  await expect(page.locator('canvas').first()).toHaveCSS('width', `${window.width}px`);
+  const { scale } = fit(layoutFor(window.width, window.height), window);
+  const around = page.locator('.around');
+  await expect
+    .poll(() => around.evaluate((one) => parseFloat(getComputedStyle(one).fontSize)))
+    .toBeCloseTo(16 * scale, 2);
 }
 
 /** From here on, writes down everything that a note beside the table says. Gives back what it has. */

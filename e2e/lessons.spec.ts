@@ -11,6 +11,7 @@ import {
   isPhone,
   listenToNotes,
   press,
+  resizeTo,
   watchForProblems,
 } from './at-a-table.ts';
 import {
@@ -145,7 +146,8 @@ test('passing the test goes to level 2, and failing it says what to work on', as
   expect(signs).toEqual(['✓', '✕', '✕', '✓', '✓']);
   // It fits on every phone, with all of its lines.
   for (const size of isPhone(page) ? [...PHONES].reverse() : DESKTOPS.toReversed()) {
-    await page.setViewportSize(size);
+    // Each window is bigger than the one before. Everything fits until it's drawn for the new one.
+    await resizeTo(page, size);
     const isCutOff = () =>
       page.locator('.lesson-words').evaluate((panel) => {
         const { bottom } = panel.getBoundingClientRect();

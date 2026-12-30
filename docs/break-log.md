@@ -633,8 +633,8 @@ Five times faster than for a player, except where a test moves the clock itself.
 
 ### `e2e/play.spec.ts` everything is read out once, and only after it can be seen
 
-- **Broke:** in `src/ui/Table.tsx`, had the list of what's on the table read out as well.
-- **Saw:** failed in both windows: `aria-live` was there, where it shouldn't be.
+- **Broke:** two breaks, one at a time. In `src/ui/Table.tsx`, had the list of what's on the table read out as well. Then in `src/ui/game/spoken.ts` and `sitting.ts`, read out what the other player bets on the next hand.
+- **Saw:** first, failed in both windows: `aria-live` was there, where it shouldn't be. The last one got through 9 times out of 30 on desktop, because the test had looked before that bet. It waits for the bet now, and it heard four things every time, where three were expected.
 
 ### `e2e/play.spec.ts` a player who has lost everything can take more chips and play on
 
@@ -2492,8 +2492,8 @@ This one is new. The first test only compared a count below −9 with one just a
 
 ### `e2e/levels.spec.ts` every level has a table of its own: how fast, with whom, and for how much
 
-- **Broke:** three breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, dealt every level slowly. In `LevelsPage.tsx`, forgot the speed that was asked for. Then in `LevelTable.tsx`, made every smallest bet $5.
-- **Saw:** "slow" at level 1, where "tap" was expected. Then "full" where "slow" was. Then "Add 5 matchsticks" as the first chip in the kitchen, where 1 was.
+- **Broke:** four breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, dealt every level slowly. In `LevelsPage.tsx`, forgot the speed that was asked for. Then in `LevelTable.tsx`, made every smallest bet $5. Then in `src/ui/levels/playthrough.ts`, put four others at every table.
+- **Saw:** "slow" at level 1, where "tap" was expected. Then "full" where "slow" was. Then "Add 5 matchsticks" as the first chip in the kitchen, where 1 was. The last one got through once, because the others bet one after another and nobody had yet. The test waits for the player’s own chip now, which comes after all of theirs, and it saw five bets in the kitchen every time, where one was expected.
 
 ### `e2e/levels.spec.ts` a table in the middle of a game belongs to that game, and so does what’s behind its settings
 
@@ -2886,8 +2886,8 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `e2e/lessons.spec.ts` passing the test goes to level 2, and failing it says what to work on
 
-- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, gave whoever passed the lessons anyway. Then gave whoever failed every lesson, also the ones they don’t need.
-- **Saw:** first, failed in both windows: no scene from before level 2. Then “Hit or stand”, where “Doubling” was expected.
+- **Broke:** three breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, gave whoever passed the lessons anyway. Then gave whoever failed every lesson, also the ones they don’t need. Then in `src/ui/lessons/TeachingTable.tsx`, made the result too long for all but the smallest window.
+- **Saw:** first, failed in both windows: no scene from before level 2. Then “Hit or stand”, where “Doubling” was expected. The last one was only noticed once in twelve times, because everything still fits until it’s drawn for the bigger window. The test waits for that now, and it failed in both windows every time: something was cut off.
 
 ### `e2e/lessons.spec.ts` every lesson can be done to its end by thumb, or with the keyboard alone
 
@@ -3400,8 +3400,8 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `e2e/hot-springs.spec.ts` turning the phone upright in a word with Earl holds it, and nothing behind it moves
 
-- **Broke:** in `src/ui/game/Game.tsx`, asked twice to turn the phone.
-- **Saw:** failed in both windows: it was asked twice, where once was expected.
+- **Broke:** two breaks, one at a time. In `src/ui/game/Game.tsx`, asked twice to turn the phone. Then in `src/story/ScenePlayer.tsx`, read on behind the cover.
+- **Saw:** first, failed in both windows: it was asked twice, where once was expected. The second one comes a moment later than the first, and the orchestrator’s check found that the test had often looked before that. It waits until the table behind has been drawn upright now, and it failed six times out of six. Then the scene was a line further on.
 
 ### `e2e/sound.spec.ts` a word with Earl on the street sounds like the street, and then the casino is back
 

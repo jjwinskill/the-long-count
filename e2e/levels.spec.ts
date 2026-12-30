@@ -354,8 +354,10 @@ test('every level has a table of its own: how fast, with whom, and for how much'
     await expect(page.getByRole('button', { name: /^Add / }).first()).toHaveAccessibleName(
       `Add ${table.chip}`,
     );
-    // The others have put down their bets by now.
-    await expect(cards(page).filter({ hasText: /^Seat \d: bet/ })).toHaveCount(table.others);
+    // The others bet first, one after another. Once the player's chip is there, so is each of theirs.
+    await press(page, page.getByRole('button', { name: /^Add / }).first());
+    await expect(cards(page).filter({ hasText: /^Seat 3: bet/ })).toHaveCount(1);
+    await expect(cards(page).filter({ hasText: /^Seat \d: bet/ })).toHaveCount(table.others + 1);
     const boss = page.locator('.pit-words');
     if ('boss' in table) await expect(boss).toHaveText(table.boss);
     else await expect(boss).toHaveCount(0);
