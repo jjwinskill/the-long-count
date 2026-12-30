@@ -65,7 +65,10 @@ async function goTo(page: Page, name: 'Table' | 'Rules' | 'Help'): Promise<void>
   if (isPhone(page)) await page.getByRole('tab', { name }).tap();
 }
 
-/** Presses a button that has just turned up. A press right away doesn't count, on purpose. */
+/**
+ * Presses a button that has just turned up. A press right away doesn't count, on purpose. This waits
+ * long enough on a page that `open` has made faster, and not on any other.
+ */
 async function goOn(page: Page, name: string | RegExp): Promise<void> {
   await expect(button(page, name)).toBeVisible();
   await page.waitForTimeout(150);
@@ -776,6 +779,7 @@ test('what’s said beside the way on can be read to the last word in every wind
   const says = (choice: TableChoice) => backText(choice, true);
   const club: TableChoice = { ...USUAL_TABLE, rulesFrom: 'hot springs', decks: 1 };
   const longest = tables.toSorted((one, other) => says(other).length - says(one).length)[0]!;
+  const problems = await open(page, '?free-play');
   for (const [name, choice] of Object.entries({ club, longest })) {
     await comeBackTo(page, leftDuring('their turn', choice));
     await expect(summary(page)).toHaveText(says(choice));
@@ -789,6 +793,7 @@ test('what’s said beside the way on can be read to the last word in every wind
   await goOn(page, 'New table');
   await expect(summary(page)).toHaveText(PLAYED_OUT);
   await isAllInSight(page);
+  expect(problems).toEqual([]);
 });
 
 test('Free Play is fetched when it’s asked for, and says so when it can’t be', async ({
