@@ -224,12 +224,19 @@ test('settings that can’t be kept go for as long as the page is open, and it s
   await expect(chosen(page, 'Pit boss')).toHaveText('Off');
 });
 
-/** Which part of the settings can be seen between the top bar and the bottom one, once it's still. */
+/**
+ * Which part of the settings can be seen between the top bar and the bottom one, once it's still.
+ * A browser says that it has scrolled when it next draws, and a slow one can take a while over that.
+ * Until then the button is still there, and a press on it at the very end would do nothing.
+ */
 const inSight = (page: Page) =>
   dialog(page).evaluate(async (all) => {
+    const drawn = () => new Promise((then) => requestAnimationFrame(then));
     let at = NaN;
     while (all.scrollTop !== at) {
       at = all.scrollTop;
+      await drawn();
+      await drawn();
       await new Promise((then) => setTimeout(then, 100));
     }
     const edge = (name: string) => all.querySelector(name)?.getBoundingClientRect();
