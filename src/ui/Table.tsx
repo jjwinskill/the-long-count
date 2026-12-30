@@ -71,8 +71,10 @@ export function Table(props: TableProps) {
         opened(made);
       },
       (error: unknown) => {
-        console.error(error);
-        if (!gone) setProblem(error instanceof NotFetched ? 'not there' : 'not drawn');
+        const isNotThere = error instanceof NotFetched;
+        // In the browser's own words, which say what file it was.
+        console.error(isNotThere ? error.cause : error);
+        if (!gone) setProblem(isNotThere ? 'not there' : 'not drawn');
       },
     );
     return () => {
