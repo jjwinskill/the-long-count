@@ -738,7 +738,7 @@ test('what a button says about itself is never there any longer than it is so', 
   const [deal, stand] = [page.locator('.key-deal'), page.locator('.key-stand')];
   if (!phone) {
     // The mouse stays where it is, and the keyboard does the rest.
-    await page.keyboard.press('Backspace');
+    await deal.hover();
     await expect(note).toHaveText('Put a chip down first.');
     await page.keyboard.press('1');
     await expect(note).toHaveText('Deal the next hand.');
