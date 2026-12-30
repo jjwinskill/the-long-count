@@ -30,7 +30,7 @@ export function firstScreen(): Plugin {
 }
 
 /** The addresses that show something other than the game: `src/main.tsx` has them all. */
-export const OTHERS = ['scene', 'lesson', 'sounds', 'about', 'table', 'hands'];
+const OTHERS = ['scene', 'lesson', 'sounds', 'about', 'table', 'hands'];
 
 /**
  * A line of script and not a list of links, because the other pages would fetch all of it for

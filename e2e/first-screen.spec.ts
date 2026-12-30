@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 import { gzipSync } from 'node:zlib';
-import { OTHERS } from '../tools/site/first-screen.ts';
 import { button } from './at-a-table.ts';
 
 /**
@@ -49,7 +48,8 @@ test('the title needs little enough for a slow phone, and asks for all of it at 
 test('the pages that aren’t the game don’t fetch it', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (request) => asked.push(request.url()));
-  for (const other of OTHERS) {
+  // Every one that `src/main.tsx` knows.
+  for (const other of ['scene', 'lesson', 'sounds', 'about', 'table', 'hands']) {
     asked.length = 0;
     await page.goto(`?${other}`);
     await expect(page.locator('#root > *').first()).toBeAttached();

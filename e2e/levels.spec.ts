@@ -1014,12 +1014,16 @@ test('the keys that scroll a page scroll its words, and nothing says “More bel
   await page.keyboard.press('End');
   await expect(button(page, 'More below')).toHaveCount(0);
   await expect(button(page, 'Try again')).toBeFocused();
-  // Two lines short of the end there's something to see. A few empty pixels short of it there isn't.
-  const end = await at();
-  const scroll = (by: number) => words(page).evaluate((one, to) => (one.scrollTop = to), end - by);
-  await scroll(60);
+  /** Scrolls until the last word is this far from the edge that it would go out of sight at. */
+  const leave = (room: number) =>
+    words(page).evaluate((one, room) => {
+      const last = [...one.children].at(-2)!.getBoundingClientRect();
+      one.scrollTop += last.bottom + room - one.getBoundingClientRect().bottom;
+    }, room);
+  await leave(-40);
   await expect(button(page, 'More below')).toBeVisible();
-  await scroll(10);
+  // All of it can be read now, so whatever is below that is empty.
+  await leave(4);
   await expect(button(page, 'More below')).toHaveCount(0);
 });
 
