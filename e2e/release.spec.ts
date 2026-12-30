@@ -130,6 +130,85 @@ test('a game that waits for the rest of the story goes on by itself once that’
   expect(problems).toEqual([]);
 });
 
+test('whatever the first release left in a browser opens on this page, right where it was', async ({
+  page,
+}) => {
+  await page.addInitScript(hurry, 5);
+  const problems = watchForProblems(page);
+  const there: Record<string, string> = {
+    'in-the-first-lesson': '.lesson-says',
+    'in-a-hand-in-the-kitchen': '.key-stand',
+    'out-of-money-at-the-club': '.broke-scene .scene-line',
+    'a-second-try-at-level-4': '.key-stand',
+    'a-wrong-count-at-level-5': '.check-wrong',
+    'waiting-for-the-next-town': '.screen',
+  };
+  const folder = 'src/ui/testing/releases/first-release';
+  expect(readdirSync(folder)).toHaveLength(Object.keys(there).length);
+  for (const [moment, what] of Object.entries(there)) {
+    const kept = readFileSync(`${folder}/${moment}.json`, 'utf8');
+    await page.goto('?sounds');
+    await page.evaluate(
+      (all) => {
+        localStorage.clear();
+        Object.assign(localStorage, all);
+      },
+      JSON.parse(kept) as object,
+    );
+    await page.goto('');
+    await press(page, button(page, 'Carry on, Sam'));
+    await expect(page.locator(what).first(), moment).toBeVisible();
+  }
+  // The last of them had been to Free Play, and had changed every setting.
+  await expect(page.locator('.screen-still')).toBeVisible();
+  await expect(button(page, 'Turn the sound on')).toBeVisible();
+  await page.goto('?free-play');
+  await expect(page.locator('.setup-summary')).toContainText('six decks');
+  await goOn(page, 'Back to my table');
+  await expect(cards(page).filter({ hasText: /^Seat 3/ })).toContainText('bet $100');
+  await expect(page.locator('.game')).toHaveAttribute('data-pace', 'brisk');
+  await expect(page.locator('.pit')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('a page that the browser kept in memory hears what was changed while it was asleep', async ({
+  page,
+  context,
+}) => {
+  // Safari keeps a page as it was when somebody leaves it, and brings it up again on Back. Nothing
+  // reaches it in between. No browser under test does that, so this page is deaf, and is told.
+  await page.addInitScript(() => {
+    const deaf = (event: Event) => event.stopImmediatePropagation();
+    window.addEventListener('storage', deaf, { capture: true });
+  });
+  await page.goto('');
+  await expect(button(page, 'Mute the sound')).toBeVisible();
+  const other = await context.newPage();
+  await other.goto('');
+  await press(other, button(other, 'Mute the sound'));
+  await press(other, button(other, 'Settings'));
+  await other.getByRole('radiogroup', { name: 'Reduce motion' }).getByLabel('On').check();
+  await press(other, button(other, 'Done'));
+  await expect(other.getByRole('main')).toHaveAttribute('data-motion', 'reduced');
+  await expect(button(page, 'Mute the sound')).toBeVisible();
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  await expect(button(page, 'Turn the sound on')).toBeVisible();
+  await expect(page.getByRole('main')).toHaveAttribute('data-motion', 'reduced');
+});
+
+test('whoever left before the game was there gets it when they come back', async ({ page }) => {
+  await page.route(/LevelsPage.*\.js/, (route) => route.abort());
+  await page.goto('');
+  await expect(page.getByText('The game didn’t load.')).toBeVisible();
+  await page.unroute(/LevelsPage.*\.js/);
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  await expect(button(page, 'Pull up a chair')).toBeVisible();
+});
+
 test('a level that’s tried out by its address goes on past the finished story', async ({
   page,
 }) => {
