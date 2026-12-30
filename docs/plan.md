@@ -23,8 +23,8 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 8 | Levels, money and saving | 4, 6 | done | [#11](https://github.com/jjwinskill/the-long-count/pull/11) |
 | 9 | Story scenes and art kit | 1 | done | [#7](https://github.com/jjwinskill/the-long-count/pull/7) |
 | 10 | Levels 1 and 2 | 8, 9 | done | [#12](https://github.com/jjwinskill/the-long-count/pull/12) |
-| 11 | Levels 3 to 5 | 10 | building | |
-| 12 | Free Play and settings | 7, 8 | waiting | |
+| 11 | Levels 3 to 5 | 10 | done | [#13](https://github.com/jjwinskill/the-long-count/pull/13) |
+| 12 | Free Play and settings | 7, 8 | building | |
 | 13 | Sound | 5, 9 | done | [#9](https://github.com/jjwinskill/the-long-count/pull/9) |
 | 14 | First release | 11, 12, 13 | waiting | |
 | | **Phase 3: Reno** | | | |
@@ -72,7 +72,7 @@ The first four folders are the **core**: no browser code, and covered by automat
 Every session, on top of its own list. These boxes stay empty here, because each session's pull request carries its own checked copy:
 
 - [ ] The feature was built, then tested, then broken on purpose, in that order
-- [ ] Every new test has been seen to fail: `npm run prove` passes for core code, and every other test has an entry in `docs/break-log.md`
+- [ ] Every new test has been seen to fail: `npm run prove` passes for core code, and every other test has an entry in `docs/break-log.md`. A browser test noticed its break three times in a row in each window, because one that looks too early only notices it now and then
 - [ ] Tests that aren't about chance use mocks or a stacked shoe. Tests that are about chance use a fixed seed
 - [ ] The full test run passes twice in a row with identical results
 - [ ] `npm run check` passes: types, lint, formatting, unit tests, build
@@ -297,13 +297,13 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - The short scene for going broke, with Earl and his stake. Until now it's a plain panel
 
 **Checklist**
-- [ ] The rule card appears on arrival and explains the town's rules
-- [ ] Aids fade exactly as in the table in `game-design.md`
-- [ ] The level 5 betting lesson says why a higher count is worth a bigger bet, with an amount
-- [ ] The ejection happens for every player, whatever they win
-- [ ] A browser test plays from the title screen to the end of the act
-- [ ] A number in a lesson that can be worked out, such as a count or a bet, is checked against the cards on the table and the game's own tables. Today a wrong sum, or "a 2 through 6 is minus 1", would pass every test
-- [ ] Going broke brings the short scene, and the player is back at the same table after it, also when the page was closed in between
+- [x] The rule card appears on arrival and explains the town's rules
+- [x] Aids fade exactly as in the table in `game-design.md`
+- [x] The level 5 betting lesson says why a higher count is worth a bigger bet, with an amount
+- [x] The ejection happens for every player, whatever they win
+- [x] A browser test plays from the title screen to the end of the act
+- [x] A number in a lesson that can be worked out, such as a count or a bet, is checked against the cards on the table and the game's own tables. Today a wrong sum, or "a 2 through 6 is minus 1", would pass every test
+- [x] Going broke brings the short scene, and the player is back at the same table after it, also when the page was closed in between
 
 ### Session 12: Free Play and settings
 
@@ -320,6 +320,9 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] Free Play never changes Story progress, and a table that's closed in the middle of a hand is there again afterward, or the page says that it won't be
 - [ ] Heat at one deck says beforehand that following the bet table exactly draws a lot of attention there, or it's made fairer
 - [ ] Every lesson of a level that the player has reached can be taken again, also the ones they skipped, and nothing in the Story changes
+- [ ] The dealer's talk in Hot Springs can be switched off, as the pit boss can. The cards, the grades and the count checks are the same without it
+- [ ] A setting changed at a table, on the title or in Free Play is the same everywhere afterward, also after the page was closed
+- [ ] The rules of a table in Free Play are one tap away while playing, made from the rules that the engine plays by, as in the Story
 
 ### Session 13: Sound
 
@@ -369,6 +372,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] The lesson shows why +9 can mean two different bets
 - [ ] A fresh reader can work out a true count from the lesson alone
 - [ ] The scenes set up Lorraine's history without explaining it all
+- [ ] Going broke in Reno has Earl in the casino. Either he can be there in this story, or that scene changes
 - [ ] Saves from the first release carry on into Reno
 
 ### Session 16: Levels 7 and 8
@@ -409,6 +413,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 **Checklist**
 - [ ] The last night needs both the money and the grades, with all four combinations tested
 - [ ] A retry is quick, and changes its opening lines
+- [ ] Going broke on the last night has a scene that fits it. Until now it's the ones from the Strip, with a small stake from Earl
 - [ ] The simulator's success rate for the last night is confirmed again with the finished rules
 - [ ] The player settles up with Earl, for any amount owed
 - [ ] The ending pays off Earl's grudge, Lorraine, and the photo in the casinos' book

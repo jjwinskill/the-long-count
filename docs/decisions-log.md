@@ -4,6 +4,14 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after session 11, 2026-12-29
+
+| Call | Why |
+|---|---|
+| Virgil gets a switch in session 12, on by default | Counting while somebody talks is what levels 3 to 5 practice, so he stays on. But some people can't concentrate next to words that keep changing, and the pit boss has a switch too |
+| From now on a browser test has to notice its break three times in a row in each window | One of session 11's noticed it only every other time, and three older ones could miss theirs too. Seeing it fail once wasn't proof enough |
+| Session 15 decides whether Earl can be in the casino in Reno, and session 18 what going broke on the last night looks like | Both are drafts now. The scene for Reno has him inside, and the last night borrows the ones from the Strip |
+
 ## Orchestrator, after session 10, 2026-12-29
 
 | Call | Why |
