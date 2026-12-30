@@ -3542,7 +3542,7 @@ Made again by `s12-breaks/breaks.mjs` in the shared notes, each in a copy of its
 - **Broke:** two breaks, one at a time, in `src/ui/free-play/words.ts`. Said the same about one deck as about the others. Then said it at 6 to 5 too, where right bets hardly ever jump.
 - **Saw:** nothing about one deck in it. Then "With one deck, right bets jump often", where the usual words were expected.
 
-### `src/ui/free-play/words.test.ts` a table in words > that’s still there says so, and whether there’s a hand going on
+### `src/ui/free-play/words.test.ts` a table in words > that’s still there says so, with what’s there, and whether there’s a hand going on
 
 - **Broke:** in `src/ui/free-play/words.ts`, left out that there's a hand going on.
 - **Saw:** "Your table is still there. Las Vegas…", without the hand.

@@ -99,6 +99,13 @@
   text-wrap: pretty;
 }
 
+/* Which card is asked about, while two or three of them lie there. */
+.lesson-card {
+  color: #f2d48a;
+  font-size: 1.42em;
+  line-height: 1.14;
+}
+
 /* Never only a color: it has a sign, and the words say it too. */
 .lesson-says[data-sign='right'] p::before {
   content: '✓ ' / '';

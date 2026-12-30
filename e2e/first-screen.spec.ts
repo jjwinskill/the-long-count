@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { gzipSync } from 'node:zlib';
+import { OTHERS } from '../tools/site/first-screen.ts';
 import { button } from './at-a-table.ts';
 
 /**
@@ -24,6 +25,8 @@ test('the title needs little enough for a slow phone, and asks for all of it at 
   isThere = true;
 
   const files = [...new Set(asked)];
+  // Naming one in the page and then asking for it another way fetches it twice.
+  expect(asked.filter((address, at) => asked.indexOf(address) !== at)).toEqual([]);
   // The sounds are fetched once the title is there, and nothing waits for them.
   const needed = files.filter((address) => !address.endsWith('.mp3'));
   let weight = 0;
@@ -37,6 +40,23 @@ test('the title needs little enough for a slow phone, and asks for all of it at 
 
   // Whatever isn't named in the page itself takes another trip there and back to find out about.
   const html = await (await request.get('')).text();
-  const later = needed.slice(1).filter((address) => !html.includes(new URL(address).pathname));
-  expect(later.filter((address) => /\.(js|css)$/.test(address))).toEqual([]);
+  const names = (address: string) => html.includes(address.split('/assets/')[1] ?? address);
+  const code = needed.filter((address) => /\.(js|css)$/.test(address));
+  expect(code.length).toBeGreaterThan(20);
+  expect(code.filter((address) => !names(address))).toEqual([]);
+});
+
+test('the pages that aren’t the game don’t fetch it', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (request) => asked.push(request.url()));
+  for (const other of OTHERS) {
+    asked.length = 0;
+    await page.goto(`?${other}`);
+    await expect(page.locator('#root > *').first()).toBeAttached();
+    await page.waitForLoadState('networkidle');
+    expect([other, asked.filter((address) => address.includes('/LevelsPage'))]).toEqual([
+      other,
+      [],
+    ]);
+  }
 });

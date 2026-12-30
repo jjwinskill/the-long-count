@@ -699,8 +699,8 @@ joshua.win builds a pinned commit of `main`, as [orchestrator.md](orchestrator.m
 
 | Processor | Before | With everything named in the page |
 |---|---|---|
-| 4 times slower than a Mac's, as Lighthouse has it | 2.6 seconds | 2.2 |
-| 6 times | 2.7 | 2.7 |
-| 10 times | 2.9 | 2.9 |
+| 4 times slower than a Mac's, as Lighthouse has it | 2.6 seconds | 2.0 |
+| 6 times | 2.7 | 2.1 |
+| 10 times | 2.9 | 2.4 |
 
 Every 20 kilobytes more take a tenth of a second.

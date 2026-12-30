@@ -30,7 +30,7 @@ export default {
       say: 'You’ve got 10, and so have I.',
       ask: 'play',
       right: 'hit',
-      wrong: 'That’s not more than mine. One bet is plenty.',
+      wrong: 'That’s no more than mine. Take a card, and leave the bet alone.',
       then: 'A tie isn’t enough, so you just take a card.',
       source: 'when-to-double-and-when-to-split',
       teaches: [{ hands: 'hard 10', against: '10', play: 'hit' }],

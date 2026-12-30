@@ -248,6 +248,16 @@ test('buttons are big enough for a thumb, and stay off the cards', async ({ page
         }),
       );
       expect(boxes.length).toBeGreaterThan(3);
+      // Whoever presses the edge of one has to get that one, and never the one that lies on it.
+      for (const [at, one] of boxes.entries()) {
+        for (const other of boxes.slice(at + 1)) {
+          const across = Math.min(one.right, other.right) - Math.max(one.left, other.left);
+          const down = Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top);
+          if (across <= 1 || down <= 1) continue;
+          const by = `${Math.round(across)} by ${Math.round(down)}`;
+          wrong.push(`${one.name} and ${other.name} overlap ${when}, at ${window.width}: ${by}`);
+        }
+      }
       for (const { name, left, top, right, bottom } of boxes) {
         const where = `${name} ${when}, at ${window.width} by ${window.height}`;
         const [width, height] = [right - left, bottom - top];

@@ -394,6 +394,15 @@
   white-space: nowrap;
 }
 
+/* On the smallest phones it would lie on what the dealer says. */
+@media (max-width: 600px) {
+  .app .level-name {
+    width: min-content;
+    font-size: 16px;
+    white-space: normal;
+  }
+}
+
 /* Behind the settings button at a level */
 
 .settings p,

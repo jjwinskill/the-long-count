@@ -5,6 +5,7 @@ import type { Rules } from '../../engine/rules.ts';
 import type { Aid } from '../../progress/aids.ts';
 import type { PlayAdvice } from '../../progress/advice.ts';
 import type { Question, Strip, Verdict } from '../../progress/count-check.ts';
+import type { Money } from '../../progress/levels.ts';
 import { signed } from '../../table/words.ts';
 
 export const PLAY_NAMES: Readonly<Record<Play, string>> = {
@@ -45,6 +46,28 @@ export function newsText({ nowOnRequest }: { nowOnRequest: readonly Aid[] }): st
       ? [nowOnRequest.join(' and '), 'are', 'them']
       : [nowOnRequest[0], 'is', 'it'];
   return `The ${names} ${are} hidden now. You can ask for ${them}, and each time counts as a wrong answer.`;
+}
+
+/** What a chip is called where they aren't chips. */
+const pieceOf = (money: Money | undefined) => (money === 'matchsticks' ? 'matchstick' : 'chip');
+
+/** Why there's nothing to deal yet. */
+export const nothingBet = (money: Money | undefined) => `Put a ${pieceOf(money)} down first.`;
+
+/**
+ * How to begin, for somebody who has just sat down. The lessons put every bet down for them, and
+ * nothing about a chip says that it's a button. After the first hand they know.
+ */
+export function hintToBet(
+  { step, bet, lastBet }: { step: string; bet: number; lastBet: number },
+  money: Money | undefined,
+  isPhone: boolean,
+): string | null {
+  if (step !== 'bet' || lastBet > 0) return null;
+  if (bet > 0) return isPhone ? 'More of them, or Deal.' : 'Add another, or deal.';
+  return isPhone
+    ? `Tap a ${pieceOf(money)} to bet.`
+    : `To bet, click a ${pieceOf(money)} or press 1.`;
 }
 
 export function questionText(question: Question): string {

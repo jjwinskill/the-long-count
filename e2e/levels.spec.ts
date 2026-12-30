@@ -840,14 +840,17 @@ test('a game from a newer version isn’t written over by one that was open all 
   const memory = new Memory();
   new SaveSlot(memory, 'trial', 'later', [...UPGRADES, (game) => game]).take({ level: 7 });
   const newer = memory.getItem(TRIAL)!;
-  await page.evaluate(
-    ({ key, newer }) => {
-      localStorage.setItem(key, newer);
-      window.dispatchEvent(new StorageEvent('storage', { key }));
-    },
-    { key: TRIAL, newer },
-  );
-  await expect(title(page)).toHaveText('You’re playing somewhere else');
+  // The title is there a moment before the page listens.
+  await expect(async () => {
+    await page.evaluate(
+      ({ key, newer }) => {
+        localStorage.setItem(key, newer);
+        window.dispatchEvent(new StorageEvent('storage', { key }));
+      },
+      { key: TRIAL, newer },
+    );
+    await expect(title(page)).toHaveText('You’re playing somewhere else', { timeout: 500 });
+  }).toPass();
   await goOn(page, 'Play here instead');
   await expect(page.getByText('Your game was saved by a newer version')).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), TRIAL)).toBe(newer);

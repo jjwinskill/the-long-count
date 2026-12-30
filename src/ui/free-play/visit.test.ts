@@ -13,7 +13,15 @@ import { StandIn } from '../game/stand-in.ts';
 import type { TableSettings } from '../levels/playthrough.ts';
 import { Memory, Player } from '../levels/testing/robot.ts';
 import { Regulars } from './testing/regular.ts';
-import { isInHand, losesBet, pickTable, Visit, type Free } from './visit.ts';
+import {
+  isInHand,
+  isSameTable,
+  losesBet,
+  pickTable,
+  Visit,
+  waitingAt,
+  type Free,
+} from './visit.ts';
 
 const PLACE = 'the-long-count.free-play';
 const slot = (memory: Memory, who: string) =>
@@ -324,6 +332,54 @@ test('clearing the results in the middle of a hand keeps that hand with its mone
   // Between two hands there's nothing left of it.
   visit.clearNumbers();
   expect(visit.free.visit).toEqual(noNumbers());
+});
+
+test('help that’s changed before going back to a table is there, and what was picked for another one isn’t', () => {
+  const first = atTable({ ...USUAL_TABLE, asks: 'never' });
+  first.sitting.addChip(dollars(25));
+  first.sitting.deal();
+  first.stage.playback.advance(60_000);
+  const before = structuredClone(first.visit.free);
+  const aids = { ...USUAL_TABLE.aids, 'running count': 'gone', 'play advice': 'always' } as const;
+
+  const found = slot(first.memory, 'looks').look();
+  if (found.kind !== 'game') throw new Error(found.kind);
+  const again = new Visit(slot(first.memory, 'later'), found.game, () => first.settings);
+  again.setHelp({ aids, asks: 'every hand' });
+  const stage = new StandIn();
+  const sitting = again.sitAt(stage);
+  expect(sitting.view.settings).toEqual(aids);
+  expect(again.free.choice).toEqual({ ...USUAL_TABLE, aids, asks: 'every hand' });
+  expect(sitting.saved.table).toEqual(before.seat!.sitting.table);
+  stage.playback.advance(60_000);
+  for (let moves = 0; moves < 9 && sitting.view.step !== 'check'; moves++) {
+    if (sitting.view.step === 'insurance') sitting.insure(false);
+    if (sitting.view.step === 'play') sitting.play('stand');
+    stage.playback.advance(60_000);
+  }
+  // Nobody was asked for the count at this table until now.
+  expect(sitting.view.step).toBe('check');
+  // It's the same table whatever help is picked, and another one with other rules.
+  expect(isSameTable(again.free.choice, USUAL_TABLE)).toBe(true);
+  expect(isSameTable({ ...USUAL_TABLE, others: 3 }, USUAL_TABLE)).toBe(false);
+});
+
+test('what waits at a table is the money that’s there, and whether anybody still sits at it', () => {
+  const { visit, sitting, stage } = atTable({ ...USUAL_TABLE, others: 0 });
+  expect(waitingAt(visit.free)).toEqual({ cash: dollars(2_500), isInHand: false, isOver: false });
+  sitting.addChip(dollars(100));
+  sitting.deal();
+  expect(waitingAt(visit.free)).toEqual({ cash: dollars(2_400), isInHand: true, isOver: false });
+  for (let moves = 0; moves < 9 && sitting.view.step !== 'bet'; moves++) {
+    stage.playback.advance(60_000);
+    if (sitting.view.step === 'insurance') sitting.insure(false);
+    if (sitting.view.step === 'play') sitting.play('stand');
+  }
+  const { cash } = sitting.view;
+  sitting.pull('walk away');
+  expect(waitingAt(visit.free)).toEqual({ cash, isInHand: false, isOver: true });
+  visit.getUp();
+  expect(waitingAt(visit.free)).toEqual({ cash, isInHand: false, isOver: false });
 });
 
 test('the next table is the same again, with the chips, the count checks and what the pit has heard', () => {

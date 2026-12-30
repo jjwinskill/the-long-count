@@ -27,6 +27,7 @@ import {
 } from '../game/sitting.ts';
 import { KeptGame } from '../levels/kept-game.ts';
 import { BOSSES, type Arrange, type TableSettings } from '../levels/playthrough.ts';
+import type { Waiting } from './words.ts';
 
 /** The table in a saved Free Play, how far along its chance is, and whether the pit boss watched it. */
 export interface SavedSeat {
@@ -46,6 +47,8 @@ export class Visit extends KeptGame<Free> {
   readonly #firstShoe: Arrange | null;
   readonly #settings: () => TableSettings;
   #sitting: Sitting | null = null;
+  /** What was changed while nobody was at the table, which only knows what it had before. */
+  #isNew = { aids: false, asks: false };
 
   constructor(
     slot: SaveSlot<Free>,
@@ -70,6 +73,10 @@ export class Visit extends KeptGame<Free> {
     const heat = seat ? seat.watched : settings.heat;
     this.#sitting = new Sitting(this.#options(heat, settings.talk), stage);
     if (heat !== settings.heat) this.follow(settings);
+    const { aids, asks, decks } = this.game.choice;
+    if (seat && this.#isNew.aids) this.#sitting.setAids(aids);
+    if (seat && this.#isNew.asks) this.#sitting.setChecks(checksFor(asks, decks));
+    this.#isNew = { aids: false, asks: false };
     return this.#sitting;
   }
 
@@ -82,6 +89,17 @@ export class Visit extends KeptGame<Free> {
     if (seat) seat.watched = heat;
     sitting.setTalk(talk);
     sitting.setHeat(heat);
+  }
+
+  /** Help belongs to a table, and can be changed at any time, even before going back to it. */
+  setHelp({ aids, asks }: Pick<TableChoice, 'aids' | 'asks'>): void {
+    const before = this.game.choice;
+    this.#isNew = {
+      aids: JSON.stringify(aids) !== JSON.stringify(before.aids),
+      asks: asks !== before.asks,
+    };
+    this.setAids(aids);
+    this.setAsks(asks);
   }
 
   setAids(aids: Aids): void {
@@ -178,6 +196,22 @@ export function isInHand({ seat }: Readonly<Free>): boolean {
   if (!seat) return false;
   const { inHand, heat, over } = seat.sitting;
   return inHand && !heat.resting && !over && wonAt(seat.sitting) === null;
+}
+
+/** What there is to go back to: how much is there, and whether anything's going on. */
+export function waitingAt(free: Readonly<Free>): Waiting {
+  const sitting = free.seat?.sitting;
+  return {
+    cash: sitting ? cashAt(sitting) : free.cash,
+    isInHand: isInHand(free),
+    isOver: Boolean(sitting?.over),
+  };
+}
+
+/** Whether these two would be the same table, whatever help there is at it. */
+export function isSameTable(one: TableChoice, other: TableChoice): boolean {
+  const plain = (table: TableChoice) => JSON.stringify({ ...table, aids: null, asks: null });
+  return plain(one) === plain(other);
 }
 
 /** Whether that bet would stay at the table, because the player still has something to decide. */

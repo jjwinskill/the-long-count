@@ -19,11 +19,11 @@ import { FlickedAnswer, TypedAnswer, type AnswerProps } from '../game/CountCheck
 import { Key } from '../game/Key.tsx';
 import { MuteKey } from '../game/MuteKey.tsx';
 import { PLAYS } from '../game/sitting.ts';
-import { Spot } from '../game/Spot.tsx';
+import { NO_HIGHER, Spot } from '../game/Spot.tsx';
 import { watchTaps } from '../game/taps.ts';
 import { TurnPhone, useUpright } from '../game/TurnPhone.tsx';
 import { useFocus } from '../game/use-focus.ts';
-import { chipsToBetWith, PLAY_DETAILS, PLAY_NAMES } from '../game/wording.ts';
+import { chipsToBetWith, nothingBet, PLAY_DETAILS, PLAY_NAMES } from '../game/wording.ts';
 import { toggleMute, usePlace } from '../sound.ts';
 import { Table } from '../Table.tsx';
 import { CardPicture } from './CardPicture.tsx';
@@ -150,7 +150,7 @@ function Around({
   useEffect(() => screen.onPlaced(setPlacement), [screen]);
   const { layout, scale } = placement;
   const phone = layout.name === 'phone';
-  const { who, title, part, at, of, words, sign, ready, score, running, bets } = view;
+  const { who, title, part, at, of, words, sign, ready, score, running, bets, keys } = view;
   // Only the way on is ever gold. When there's none, it's all of them together.
   useFocus(group, 'gold', paused);
   useKeys(teaching, view, level, paused, onSkip);
@@ -193,6 +193,10 @@ function Around({
           <div role="status" className="lesson-says" data-sign={sign ?? undefined}>
             <p key={`${at} ${words}`}>{words}</p>
           </div>
+          {keys.type === 'value' && ready && (
+            // Two or three are out by then, and none of them looks any different from the others.
+            <p className="lesson-card">{keys.card}</p>
+          )}
           {bets && (
             <ul className="lesson-score lesson-bets" aria-label="What to bet at each count">
               {bets.map(({ count, bet }) => (
@@ -303,14 +307,14 @@ function PhoneKeys({
           </Spot>
         ) : (
           <>
-            <Spot placement={placement} area={corner} look="row chips">
+            <Spot placement={placement} area={corner} look="row chips" noHigher={NO_HIGHER.corner}>
               {/* On the narrowest phones only two are big enough for a thumb, as at any table. */}
               <BetChips
                 {...pressing}
                 count={Math.min(3, Math.max(2, Math.floor((corner.w * placement.scale) / 45)))}
               />
             </Spot>
-            <Spot placement={placement} area={column} look="column">
+            <Spot placement={placement} area={column} look="column" noHigher={NO_HIGHER.column}>
               <BetClear {...pressing} />
               <BetKey {...pressing} />
             </Spot>
@@ -321,11 +325,16 @@ function PhoneKeys({
   }
   return (
     <div role="group" aria-label="Your move" tabIndex={-1} ref={group} className="moves">
-      <Spot placement={placement} area={corner} look={`row ${isPlay ? 'big' : `asks-${type}`}`}>
+      <Spot
+        placement={placement}
+        area={corner}
+        look={`row ${isPlay ? 'big' : `asks-${type}`}`}
+        noHigher={NO_HIGHER.corner}
+      >
         <Keys {...pressing} plays={['stand', 'hit']} />
       </Spot>
       {isPlay && (
-        <Spot placement={placement} area={column} look="column">
+        <Spot placement={placement} area={column} look="column" noHigher={NO_HIGHER.column}>
           <Keys {...pressing} plays={['split', 'double']} />
         </Spot>
       )}
@@ -387,14 +396,14 @@ function BetClear(props: Pressing) {
   return <ClearKey {...betting(props)} />;
 }
 
-function BetKey({ teaching, view: { keys, ready }, tell, letters }: Pressing) {
+function BetKey({ level, teaching, view: { keys, ready }, tell, letters }: Pressing) {
   const isEmpty = keys.type !== 'bet' || keys.bet === 0;
   return (
     <Key
       look="key-gold key-deal"
       hotkey={letters ? HOTKEYS.deal : undefined}
       detail="Bet this much on the next hand."
-      whyNot={ready ? (isEmpty ? 'Put a chip down first.' : null) : ''}
+      whyNot={ready ? (isEmpty ? nothingBet(level.money) : null) : ''}
       tell={tell}
       onPress={() => teaching.bet()}
     >

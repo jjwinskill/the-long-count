@@ -132,17 +132,30 @@ describe('a table in words', () => {
     );
     expect(new Set(said.slice(1)).size).toBe(1);
     expect(said[1]).not.toContain('one deck');
+    expect(said[1]).toContain('gets you thrown out. You keep your chips');
     // At 6 to 5 a raise is rare there too.
     expect(watchingText(at({ decks: 1 }, true))).toBe(said[1]);
   });
 
-  test('that’s still there says so, and whether there’s a hand going on', () => {
-    expect(backText(USUAL_TABLE, false)).toBe(
-      'Your table is still there. Las Vegas rules, four decks, two others at the table.',
+  test('that’s still there says so, with what’s there, and whether there’s a hand going on', () => {
+    const waits = { cash: dollars(4_875), isInHand: false, isOver: false };
+    expect(backText(USUAL_TABLE, waits)).toBe(
+      'Your table is still there, with $4,875. Another one starts with $2,500.',
     );
-    expect(backText(USUAL_TABLE, true)).toMatch(
-      /^Your table is still there, in the middle of a hand\. /,
+    expect(backText(at({ smallestBet: dollars(5) }), { ...waits, isInHand: true })).toBe(
+      'Your table is still there, in the middle of a hand, with $4,875. Another one starts with $500.',
     );
+    expect(backText(USUAL_TABLE, { ...waits, isOver: true })).toBe(
+      'You’ve left your last table, with $4,875. Another one starts with $2,500.',
+    );
+  });
+
+  test('is what somebody would leave behind by sitting down at another one', () => {
+    expect(summaryText(USUAL_TABLE, dollars(4_875))).toBe(
+      'Las Vegas rules, four decks, two others at the table. You start with $2,500, and the $4,875 at your last table stays there.',
+    );
+    // Somebody who has nothing left there leaves nothing behind.
+    expect(summaryText(USUAL_TABLE, 0)).toBe(summaryText(USUAL_TABLE));
   });
 });
 
@@ -163,7 +176,8 @@ test('nothing that’s said in one place is longer than two short sentences', ()
   const said = [
     ...EVERY.flatMap((choice) => [
       summaryText(choice),
-      backText(choice, true),
+      summaryText(choice, dollars(100)),
+      backText(choice, { cash: dollars(100), isInHand: true, isOver: false }),
       watchingText(choice),
       costText(choice) ?? '',
     ]),

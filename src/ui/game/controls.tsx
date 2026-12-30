@@ -13,6 +13,7 @@ import {
   adviceText,
   ASKING_COSTS,
   chipsToBetWith,
+  nothingBet,
   PLAY_DETAILS,
   PLAY_NAMES,
   whyNotText,
@@ -175,7 +176,7 @@ export function DealKey({ sitting, view, money, tell, keys }: ControlsProps) {
       look="key-gold key-deal"
       hotkey={keys ? HOTKEYS.deal : undefined}
       detail={same ? 'Bet the same as last time.' : 'Deal the next hand.'}
-      whyNot={view.bet === 0 && !same ? 'Put a chip down first.' : null}
+      whyNot={view.bet === 0 && !same ? nothingBet(money) : null}
       tell={tell}
       onPress={() => (same ? sitting.betTheSame() : sitting.deal())}
     >

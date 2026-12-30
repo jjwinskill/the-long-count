@@ -87,7 +87,9 @@ export interface AroundLevel {
 export interface AroundFreePlay {
   /** Something that has to be known while playing, shown between two hands. */
   warning: string | null;
-  /** Once the player has left the table: somewhere else to go than to the next one like it. */
+  /** Once the player has left the table: what's on the button to the next one like it, and about it. */
+  again: (over: Ending) => { button: string; note: string };
+  /** Somewhere else to go than there. */
   elsewhere: { button: string; onPress: () => void };
 }
 
@@ -245,7 +247,7 @@ function Around(props: AroundProps) {
           money={money}
           {...level?.next(view.over)}
           onNext={onAgain}
-          {...(freePlay && { elsewhere: freePlay.elsewhere })}
+          {...(freePlay && { ...freePlay.again(view.over), elsewhere: freePlay.elsewhere })}
         />
       ) : level && view.step === 'broke' ? (
         level.brokeScene ? null : (

@@ -8,7 +8,9 @@ import {
   adviceText,
   answerText,
   chipsToBetWith,
+  hintToBet,
   newsText,
+  nothingBet,
   typedAnswer,
   verdictText,
 } from './wording.ts';
@@ -110,4 +112,23 @@ test('an aid that goes away is named, and nothing is said when none does', () =>
   expect(newsText({ nowOnRequest: ['running count', 'bet advice'] })).toBe(
     'The running count and bet advice are hidden now. You can ask for them, and each time counts as a wrong answer.',
   );
+});
+
+test('somebody who has just sat down is told how to bet, in the words of that table, and nobody else is', () => {
+  const says = (step: string, bet: number, lastBet: number, money?: 'matchsticks') =>
+    [true, false].map((isPhone) => hintToBet({ step, bet, lastBet }, money, isPhone));
+  expect(says('bet', 0, 0, 'matchsticks')).toEqual([
+    'Tap a matchstick to bet.',
+    'To bet, click a matchstick or press 1.',
+  ]);
+  expect(says('bet', 0, 0)).toEqual(['Tap a chip to bet.', 'To bet, click a chip or press 1.']);
+  expect(says('bet', 500, 0)).toEqual(['More of them, or Deal.', 'Add another, or deal.']);
+  // After the first hand they know, and while it's played there's nothing to bet.
+  expect(says('bet', 0, 500)).toEqual([null, null]);
+  expect(says('play', 500, 0)).toEqual([null, null]);
+  expect([nothingBet('matchsticks'), nothingBet('dollars'), nothingBet(undefined)]).toEqual([
+    'Put a matchstick down first.',
+    'Put a chip down first.',
+    'Put a chip down first.',
+  ]);
 });

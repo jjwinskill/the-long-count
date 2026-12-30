@@ -321,6 +321,8 @@ describe('a bet', () => {
     expect(sitting.view.step).toBe('broke');
     sitting.buyIn();
     expect(sitting.view).toMatchObject({ step: 'bet', cash: dollars(25), most: dollars(25) });
+    // Whoever can't see the table heard that there are none left, and now hears that there are.
+    expect(sitting.view.says.words).toMatch(/^Place your bet\./);
   });
 });
 

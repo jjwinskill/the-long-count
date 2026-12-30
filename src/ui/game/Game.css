@@ -885,6 +885,14 @@ kbd[data-sign]::before {
   transform: translateX(-50%);
 }
 
+/* Where a name takes two lines, there has to be room for the mark above it. */
+@media (max-width: 600px) {
+  .choices span {
+    padding: 8px 4px 1px;
+    line-height: 1;
+  }
+}
+
 .choices input:focus-visible + span {
   outline: 3px solid #fff;
   outline-offset: -3px;

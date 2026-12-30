@@ -9,7 +9,7 @@ export default {
       say: 'Aces have their own rules. Yours is 11 until that would bust you, then it’s 1.',
       ask: 'play',
       right: 'hit',
-      wrong: 'Seventeen only wins if I bust. One card can’t bust you.',
+      wrong: 'Seventeen only wins if I bust. You can’t bust yet, so take a card.',
       then: 'While your ace is 11, the hand is soft. Never stand on soft 17 or less.',
       source: 'the-rules-the-lessons-teach',
       teaches: [{ hands: 'soft 13-17', against: '2-11', play: 'not stand' }],

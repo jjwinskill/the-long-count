@@ -21,17 +21,25 @@ export function firstScreen(): Plugin {
       handler(_, { bundle }) {
         if (!bundle) return [];
         const { scripts, styles } = neededBy(FIRST, bundle);
-        const link = (attrs: Record<string, string>) =>
-          ({ tag: 'link', attrs, injectTo: 'head' }) as const;
         return [
-          ...styles.map((file) => link({ rel: 'preload', as: 'style', href: base + file })),
-          ...scripts.map((file) =>
-            link({ rel: 'modulepreload', crossorigin: '', href: base + file }),
-          ),
+          { tag: 'script', children: fetchAhead({ base, scripts, styles }), injectTo: 'head' },
         ];
       },
     },
   };
+}
+
+/** The addresses that show something other than the game: `src/main.tsx` has them all. */
+export const OTHERS = ['scene', 'lesson', 'sounds', 'about', 'table', 'hands'];
+
+/**
+ * A line of script and not a list of links, because the other pages would fetch all of it for
+ * nothing. With `crossorigin`, because that's how it's asked for later: without it the browser takes
+ * that for another file, and fetches it twice.
+ */
+function fetchAhead(needed: { base: string; scripts: string[]; styles: string[] }): string {
+  const list = JSON.stringify(needed);
+  return `{const n=${list},q=new URLSearchParams(location.search);if(!${JSON.stringify(OTHERS)}.some((o)=>q.has(o))){const add=(f,p)=>document.head.append(Object.assign(document.createElement('link'),{crossOrigin:'',href:n.base+f,...p}));n.styles.forEach((f)=>add(f,{rel:'preload',as:'style'}));n.scripts.forEach((f)=>add(f,{rel:'modulepreload'}))}}`;
 }
 
 /** The scripts with these files in them, whatever they can't start without, and their styles. */

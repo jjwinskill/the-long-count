@@ -118,7 +118,7 @@ export function verdictOn(answers: readonly Answer[]): string {
   return `${count} We’ll work on ${listed(missed.map((subject) => SUBJECTS[subject].called))}.`;
 }
 
-export const OFFER = `Know the chart? ${inWords(HANDS.length)} hands, and we can skip my speech.`;
+export const OFFER = `Know when to hit and when to stand? ${inWords(HANDS.length)} hands, and we can skip my speech.`;
 
 function inWords(count: number): string {
   return count === 12 ? 'Twelve' : String(count);
