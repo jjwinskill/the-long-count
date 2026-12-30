@@ -104,3 +104,10 @@ export const TALK: Readonly<Partial<Record<number, Talk>>> = {
     ],
   },
 };
+
+/** The same man in Free Play, where it isn't any night in particular. */
+export const TALK_IN_FREE_PLAY: Talk = {
+  ...VIRGIL,
+  hello: TALK[4]!.hello,
+  lines: [...TALK[3]!.lines, ...TALK[4]!.lines],
+};

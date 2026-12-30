@@ -223,6 +223,37 @@ describe('storage that doesn’t work', () => {
     expect([now.isTaken, now.keep(GAME)]).toEqual([false, 'not kept']);
   });
 
+  test('that was full while a table was taken over doesn’t bring back an older one later', () => {
+    const memory = new Memory();
+    let full = true;
+    const first = slot(memory, 'tab1');
+    first.take(GAME);
+    const setItem = (key: string, text: string) => (full ? refuse() : memory.setItem(key, text));
+    const second = slot({ getItem: (key) => memory.getItem(key), setItem }, 'tab2');
+    expect(second.take(GAME)).toBe('not kept');
+    // The first tab could never be told, and plays on.
+    expect(first.keep({ ...GAME, cash: 1 })).toBe('kept');
+    full = false;
+    expect(second.keep(GAME)).toBe('taken');
+    expect(first.look()).toEqual({ kind: 'game', game: { ...GAME, cash: 1 } });
+  });
+
+  test('that was full gives back what it couldn’t keep, until somebody has played on elsewhere', () => {
+    const memory = new Memory();
+    slot(memory, 'tab1').take(GAME);
+    const now = slot({ getItem: (key) => memory.getItem(key), setItem: refuse }, 'tab2');
+    const unsaved = { ...GAME, cash: 1 };
+    now.take(unsaved);
+    expect(now.lookPast(unsaved)).toEqual({ kind: 'game', game: unsaved });
+    expect(now.lookPast(null)).toEqual({ kind: 'game', game: GAME });
+    // Somebody else has it open, and hasn't done anything yet.
+    slot(memory, 'tab3').take(GAME);
+    expect(now.isTaken).toBe(true);
+    expect(now.lookPast(unsaved)).toEqual({ kind: 'game', game: unsaved });
+    slot(memory, 'tab3').take({ ...GAME, cash: 2 });
+    expect(now.lookPast(unsaved)).toEqual({ kind: 'game', game: { ...GAME, cash: 2 } });
+  });
+
   test('keeps the last game that did fit when it’s full', () => {
     const memory = new Memory();
     slot(memory).take(GAME);

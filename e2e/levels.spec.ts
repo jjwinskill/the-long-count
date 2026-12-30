@@ -262,8 +262,10 @@ test('a table in the middle of a game belongs to that game, and so does what’s
   await press(page, button(page, 'Settings'));
   await expect(settings).toContainText('Level 7: Judging the decks left');
   await expect(settings).toContainText('There for 20 hands, then only when you ask: bet advice.');
-  await expect(settings.getByRole('radio', { name: 'Off' })).toBeChecked();
-  // Before level 7 there's nobody to switch off.
+  // Switched off in this very game, from before there were settings for all of it.
+  const boss = settings.getByRole('radiogroup', { name: 'Pit boss' });
+  await expect(boss.getByRole('radio', { name: 'Off' })).toBeChecked();
+  // The settings go for the whole game, so they're the same at a level where nobody watches yet.
   await openChanged(
     page,
     playedTo({}, 3, (one) => one.playTo('table')),
@@ -272,7 +274,9 @@ test('a table in the middle of a game belongs to that game, and so does what’s
   await press(page, button(page, 'Settings'));
   await expect(settings).toContainText('Level 3: The running count through a hand');
   await expect(button(page, 'Leave, and carry on later')).toBeVisible();
-  await expect(settings.getByRole('radio', { name: 'Off' })).toHaveCount(0);
+  await expect(boss.getByRole('radio', { name: 'Off' })).toBeChecked();
+  await expect(boss).toContainText('From level 7 on, and in Free Play');
+  await expect(settings).toContainText('Dealing speed: Slow');
 
   // What's lent now comes on top of what they owe already.
   const allIn = { allIn: true };

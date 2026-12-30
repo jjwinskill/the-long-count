@@ -37,6 +37,7 @@ export function Leaving({
   button,
   note,
   onNext,
+  elsewhere,
 }: {
   boss: Boss;
   over: Ending;
@@ -46,6 +47,8 @@ export function Leaving({
   /** Something to know about it. */
   note?: string | null;
   onNext: () => void;
+  /** Another way on, for whoever doesn't want the same again. */
+  elsewhere?: { button: string; onPress: () => void };
 }) {
   const [what, ...rest] = endingText(boss, over, money);
   const thrownOut = over.how === 'thrown out';
@@ -66,6 +69,11 @@ export function Leaving({
         <WayOn focus onClick={onNext}>
           {button ?? (thrownOut ? 'Come back another night' : 'Another table')}
         </WayOn>
+        {elsewhere && (
+          <WayOn quiet onClick={elsewhere.onPress}>
+            {elsewhere.button}
+          </WayOn>
+        )}
       </div>
     </section>
   );

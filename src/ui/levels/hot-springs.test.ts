@@ -11,7 +11,7 @@ import { SCENES } from '../../story/scenes.ts';
 import { TALK } from '../game/dealer-words.ts';
 import { LESSONS } from '../lessons/lessons.ts';
 import { inDigits } from '../lessons/testing/numbers.ts';
-import { PARTS, partsFor, type Part } from './parts.ts';
+import { lessonsUpTo, PARTS, partsFor, type Part } from './parts.ts';
 import type { Game } from './playthrough.ts';
 import { Memory, Player } from './testing/robot.ts';
 import { meantimeAfter } from './words.ts';
@@ -326,4 +326,18 @@ describe('a game from before there was a club', () => {
     later.playUntil(() => later.isAt('bet'));
     expect(later.story.lent).toBe(dollars(200));
   });
+});
+
+test('the lessons so far are all those of every level up to this one, and no others', () => {
+  const upTo = (level: number) => lessonsUpTo(level).map((one) => [one.level, one.lessons.length]);
+  expect(upTo(1)).toEqual([[1, 5]]);
+  expect(upTo(3)).toEqual([
+    [1, 5],
+    [2, 2],
+    [3, 2],
+  ]);
+  // Later levels have none yet, and somebody at the end has reached every lesson there is.
+  const all = lessonsUpTo(10);
+  expect(all).toEqual(lessonsUpTo(5));
+  expect(all.flatMap(({ lessons }) => lessons).toSorted()).toEqual([...LESSONS.keys()].toSorted());
 });

@@ -56,12 +56,26 @@ const VALUES = [
   { value: 1, hotkey: '+', keys: ['+', '='] },
 ] as const;
 
+interface SkipWords {
+  name: string;
+  detail: string;
+  /** On the button itself, where there's hardly any room. */
+  text: string;
+}
+
+const SKIP: SkipWords = {
+  name: 'Skip this lesson',
+  detail: 'You’ve seen it before.',
+  text: 'Skip',
+};
+
 /** A table that somebody learns at: the cards, what's said about them, and what there is to press. */
 export function TeachingTable({
   level,
   reduceMotion,
   onOpen,
   onSkip,
+  skip = SKIP,
 }: {
   level: AnyLevel;
   reduceMotion: boolean | null;
@@ -69,6 +83,8 @@ export function TeachingTable({
   onOpen: (screen: TableScreen) => Teaching;
   /** Null when it can't be skipped. */
   onSkip: (() => void) | null;
+  /** What's on the button for that. */
+  skip?: SkipWords;
 }) {
   const [open, setOpen] = useState<{ screen: TableScreen; teaching: Teaching } | null>(null);
   const upright = useUpright();
@@ -93,7 +109,14 @@ export function TeachingTable({
           onTap={() => open?.teaching.hurry()}
         >
           {open && view && (
-            <Around {...open} level={level} view={view} paused={upright} onSkip={onSkip} />
+            <Around
+              {...open}
+              level={level}
+              view={view}
+              paused={upright}
+              onSkip={onSkip}
+              skip={skip}
+            />
           )}
         </Table>
       </div>
@@ -111,6 +134,7 @@ function Around({
   view,
   paused,
   onSkip,
+  skip,
 }: {
   level: AnyLevel;
   screen: TableScreen;
@@ -118,6 +142,7 @@ function Around({
   view: TeachingView;
   paused: boolean;
   onSkip: (() => void) | null;
+  skip: SkipWords;
 }) {
   const [placement, setPlacement] = useState<Placement>(screen.placement);
   const [note, setNote] = useState<string | null>(null);
@@ -220,14 +245,14 @@ function Around({
         <MuteKey keys={!phone} tell={setNote} />
         {onSkip && (
           <Key
-            name="Skip this lesson"
-            detail="You’ve seen it before."
+            name={skip.name}
+            detail={skip.detail}
             look="key-skip"
             hotkey={phone ? undefined : 'Esc'}
             tell={setNote}
             onPress={onSkip}
           >
-            Skip
+            {skip.text}
           </Key>
         )}
       </Spot>

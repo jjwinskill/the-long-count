@@ -2,7 +2,7 @@ import { points } from '../engine/card.ts';
 import { isSoft, total } from '../engine/hand.ts';
 import { whoseTurn, whyNot, type Refusal } from '../engine/why-not.ts';
 import { TAUGHT_CHART, type Chart, type PairCell } from './chart.ts';
-import { countPlayFor, INSURE_FROM, type CountPlay } from './count-plays.ts';
+import { countPlayFor, TAUGHT_NUMBERS, type CountNumbers, type CountPlay } from './count-plays.ts';
 import type { Play } from '../engine/events.ts';
 import type { Table } from '../engine/table.ts';
 
@@ -21,6 +21,7 @@ export function bestPlay(
   trueCount: number | null,
   chart: Chart = TAUGHT_CHART,
   allowed: Allowed = byTheRules,
+  numbers: CountNumbers = TAUGHT_NUMBERS,
 ): Play {
   const { hand } = whoseTurn(table);
   const { cards } = hand;
@@ -39,7 +40,7 @@ export function bestPlay(
   const sum = total(cards);
   const soft = isSoft(cards);
   if (trueCount !== null && !soft) {
-    const play = countPlayFor(sum, dealer);
+    const play = countPlayFor(sum, dealer, numbers);
     if (play && trueCount >= play.from) return 'stand';
   }
 
@@ -76,8 +77,12 @@ export function countPlayNow(table: Table): CountPlay | null {
  * without the cash for it, the answer is always no. Only for when `table.waitingFor` is
  * `'insurance'`.
  */
-export function shouldInsure(table: Table, trueCount: number | null): boolean {
-  return trueCount !== null && trueCount >= INSURE_FROM && whyNotInsure(table) === null;
+export function shouldInsure(
+  table: Table,
+  trueCount: number | null,
+  { insureFrom }: CountNumbers = TAUGHT_NUMBERS,
+): boolean {
+  return trueCount !== null && trueCount >= insureFrom && whyNotInsure(table) === null;
 }
 
 /** Why the player who's being asked can't take insurance, or null if they can. */

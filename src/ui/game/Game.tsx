@@ -11,6 +11,7 @@ import type { PlaceName } from '../../audio/recordings.ts';
 import { CHIPS } from '../../table/chips.ts';
 import type { Pace } from '../../table/pace.ts';
 import type { Placement, TableScreen } from '../../table/table-screen.ts';
+import { SettingsIcon } from '../SettingsIcon.tsx';
 import { toggleMute, usePlace } from '../sound.ts';
 import { Table } from '../Table.tsx';
 import { HOTKEYS, type ControlsProps } from './controls.tsx';
@@ -82,6 +83,14 @@ export interface AroundLevel {
   next: (over: Ending) => { button: string; note: string | null };
 }
 
+/** What Free Play adds around its table. */
+export interface AroundFreePlay {
+  /** Something that has to be known while playing, shown between two hands. */
+  warning: string | null;
+  /** Once the player has left the table: somewhere else to go than to the next one like it. */
+  elsewhere: { button: string; onPress: () => void };
+}
+
 /** A table with everything a player needs around it, for as long as they sit at it. */
 export function Seated({
   options,
@@ -92,6 +101,7 @@ export function Seated({
   menu,
   onAgain,
   level,
+  freePlay,
 }: {
   options: Pick<SittingOptions, 'rules' | 'smallestBet' | 'money' | 'cash' | 'boss'>;
   place: PlaceName;
@@ -103,6 +113,7 @@ export function Seated({
   /** The player has left this table, and wants to go on. */
   onAgain: (sitting: Sitting) => void;
   level?: AroundLevel;
+  freePlay?: AroundFreePlay;
 }) {
   const [open, setOpen] = useState<{ screen: TableScreen; sitting: Sitting } | null>(null);
   const [showsMenu, setShowsMenu] = useState(false);
@@ -141,6 +152,7 @@ export function Seated({
               onMenu={() => setShowsMenu(true)}
               onAgain={() => onAgain(open.sitting)}
               level={level}
+              freePlay={freePlay}
             />
           )}
         </Table>
@@ -166,11 +178,12 @@ interface AroundProps {
   /** The player has left this table, and wants to go on. */
   onAgain: () => void;
   level?: AroundLevel | undefined;
+  freePlay?: AroundFreePlay | undefined;
 }
 
 /** Everything around the table, in the layout that fits the window. */
 function Around(props: AroundProps) {
-  const { screen, sitting, options, view, pace, paused, onMenu, onAgain, level } = props;
+  const { screen, sitting, options, view, pace, paused, onMenu, onAgain, level, freePlay } = props;
   const { rules, smallestBet, money, cash, boss } = options;
   const [placement, setPlacement] = useState<Placement>(screen.placement);
   const [shownNote, setNote] = useState<string | null>(null);
@@ -195,7 +208,10 @@ function Around(props: AroundProps) {
   useFocus(group, view.step === 'play' || view.step === 'insurance' ? 'all' : 'gold', paused);
 
   const [menu] = layout.keptFree.menu;
-  const news = newsText(view) ?? (view.step === 'bet' ? level?.warning : null);
+  let menuDetail = 'Dealing speed, aids and count checks';
+  if (level) menuDetail = 'This level, its rules and your settings';
+  else if (freePlay) menuDetail = 'The rules, your results, help and settings';
+  const news = newsText(view) ?? (view.step === 'bet' ? (level ?? freePlay)?.warning : null);
   const shared: ControlsProps & {
     placement: Placement;
     note: string | null;
@@ -229,6 +245,7 @@ function Around(props: AroundProps) {
           money={money}
           {...level?.next(view.over)}
           onNext={onAgain}
+          {...(freePlay && { elsewhere: freePlay.elsewhere })}
         />
       ) : level && view.step === 'broke' ? (
         level.brokeScene ? null : (
@@ -251,16 +268,11 @@ function Around(props: AroundProps) {
       <Spot placement={placement} area={menu!} look="column menu">
         <Key
           name="Settings"
-          detail={`${level ? 'This level, its rules and the sound' : 'Dealing speed, aids and count checks'}${phone ? '' : ` (${HOTKEYS.menu})`}.`}
+          detail={`${menuDetail}${phone ? '' : ` (${HOTKEYS.menu})`}.`}
           tell={setNote}
           onPress={onMenu}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 7h9m5 0h2M4 12h2m5 0h9M4 17h7m5 0h4" />
-            <circle cx="15.5" cy="7" r="2.2" />
-            <circle cx="8.5" cy="12" r="2.2" />
-            <circle cx="13.5" cy="17" r="2.2" />
-          </svg>
+          <SettingsIcon />
         </Key>
         <MuteKey keys={!phone} tell={setNote} />
       </Spot>

@@ -4,6 +4,75 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 12: Free Play and settings, 2026-12-29
+
+The numbers behind this are in [simulation-results.md](research/simulation-results.md#every-table-in-free-play), from there on down to "Heat in Free Play".
+
+**What's right at a table of the player's own**
+
+| Call | Why |
+|---|---|
+| **With one deck, bets go by the running count,** 2, 3 and 4 from +1, +2 and +3, as in Hot Springs. With two, four and six they go by the true count, 2, 4 and 8 from +2, +3 and +4 | It's what the Story teaches for each. All 64 sets of rules were played out, 100 million hands each. At 3 to 2 the first raise pays at every one of them |
+| **At 6 to 5 the same bets come later:** from a running count of +3, or a true count of +5 | The payout costs about 1.4 points, and a point of the count is worth half of one. With the usual table, the advice would have told people to raise while they're still behind |
+| One bet table for all rules with the same decks and payout, so with the best rules a raise would pay a point sooner than it says | The Story does the same on the Strip. A number for each of 64 tables is nothing anybody could learn |
+| With one deck, insurance is right from +2 as well as from +3. Standing on 12 against a 3 may wait until +3, on 12 against a 2 until +5, and on 16 against a 10 until +1 | We weighed all five plays at every count. With four and six decks the taught numbers hold. Marking somebody wrong for the better play would be a lie |
+| With two decks, standing on 12 against a 2 may wait until +5 where the dealer stands on soft 17 | A reviewer with a simulator of their own found it. The first run of ours was too rough to see it. It shuffles each hand 64 times now instead of 8, and agrees |
+| The advice still names the taught play first there, and the other one with it | Nobody should learn other numbers in Free Play than in the Story |
+| Nothing about the count-based plays has changed in the Story. In Reno, standing on 12 against a 2 at +3 costs about half a percent of the bet, and it's still what's right there | They're the owner's numbers (decision 57), level 8 teaches them, and +3 is published. It comes up once in about 1,700 hands. No level has one deck together with these plays, or two and a dealer who stands |
+| The chart is the same at 6 to 5 | Whoever has a blackjack has nothing to decide, and nobody else is paid by it |
+| With one deck only the running count is asked for | It's all that the bets there go by, and all that Hot Springs asks |
+
+**Heat with one deck**
+
+| Call | Why |
+|---|---|
+| It's fairer now, and said beforehand too: "With one deck, right bets jump often, and that can get you thrown out. A tip or a drink helps" | With two other players, 60 hands end at the door 1 time in 15 by the running count's bets, where it was 1 in 4 by the true count's. With a lever now and then it's never. Two other players is still a bit over the 1 in 20 that session 7 set itself. Whoever stays for 300 hands is almost always thrown out without levers, and more often than not with them, so the words promise nothing. They keep their chips, and another table is one press away |
+| A table with the player's own rules gets its room and its pit boss by its decks: Dub at one, Gus at two, Mr. Pruitt at four and six | It has to be somewhere |
+
+**Picking a table**
+
+| Call | Why |
+|---|---|
+| **The table that's there to begin with:** Las Vegas rules, four decks, two others, $25, medium speed. Card values and the running count are always there, the rest on request, and nobody asks for the count | Any two cards can be doubled there, which is what most people know. A question about the count after the first hand would throw somebody who only wants to play. The count is there to look at, and that's the invitation. **Worth a look** |
+| The pit boss watches to begin with | It's one setting for the whole game, and the Story needs it on. It also shows heat to everybody who comes by |
+| The smallest bet is $5, $25 or $100, and the player sits down with 100 of them | Enough for an evening, and enough to raise |
+| Another table means new chips. Another one like it, after walking away or being thrown out, takes the chips along, and so does what the pit boss knows | Otherwise somebody could walk away from a loss |
+| What's bet on a hand that isn't over stays at the table when somebody picks another one. They're asked first | The numbers would be worth nothing if a bad hand could be left behind |
+| When the player had nothing left to decide, and only the last cards were on their way, that hand counts the way it ends, and the question says so | Taking the bet from somebody who had already won would be wrong, and they can't know yet |
+| 6 to 5 says what it costs over 100 hands at the smallest bet, "and more if you bet more" | It's the least it can cost, and it's a number somebody can picture |
+| "When I ask" for an aid that's on request, "Count checks", and "Your results" | Fresh readers took "Ask" for the game asking them, and "numbers" for the count. Four of them read the screen, two before and two after the rewrite. The last two could start in two taps and say what every choice does |
+| Under "Pull up a chair" the title now says "The story, with lessons", and under "Free Play" "Any table you like" | With two buttons, nobody could tell which one was the story |
+| The way back to the last table comes first, and a new one second, until something else is picked | Most people who come back want to go on |
+
+**The results**
+
+| Call | Why |
+|---|---|
+| An answer had help if an aid that makes it easier was on the table at any time since the last hand. For the count that's the card values, the running count and the true count. For a bet it's the advice and both counts. For a play it's the advice, and both counts where the count decides | Strict, so that no percentage looks better than it is. Both kinds are shown, so nothing is lost by it |
+| Switching an aid off right before answering doesn't undo that | It was there |
+| A count that's asked for while the last cards are moving is help with the next bet, and with the check after that hand. **In the Story too** | It's still on the table when the player bets. Until now nothing noticed, so a check could be passed that way with the count in sight |
+| A count check that somebody leaves the table on isn't an answer, so it isn't in the results | In the Story it's a way to get out of a level, so the count is asked for first there. Here nothing depends on it |
+| Clearing them in the middle of a hand leaves "1 hand" | That hand's money is still to come, and a result without a hand would be a riddle |
+| A right count after a hand that was sat out counts here, and doesn't in the Story | There it would be a way to pass. Here leaving it out would only make somebody look worse than they are |
+| A visit is one table that was picked, also over several days | It ends when somebody picks another, and not when they close the page |
+| They're one sum for all tables, and clearing them clears both columns | Simple was the brief |
+
+**The settings**
+
+| Call | Why |
+|---|---|
+| Sound, reduce motion, the pit boss, Virgil and the speed of Free Play belong to the player. Decks, rules, help and the count checks belong to a table | [ADR (architecture decision record) 0010](adr/0010-settings-belong-to-the-player.md) |
+| **The dealing speed of the Story can't be changed,** and the settings say so at every level. **Worth a look** | It belongs to the level. A slower dealer would make a pass mean less. Somebody who can't follow has Free Play at any speed |
+| Whoever had switched the pit boss off in a saved game finds them off, everywhere. After that the game's own word isn't read any more | A saved game stays version 2 that way, and nothing about it changes |
+| The table to try things at, `?table`, keeps settings of its own | It's set up by its address, and it's not for players |
+
+**The list of lessons**
+
+| Call | Why |
+|---|---|
+| It's on the title, for everybody who has a game. It has all lessons of every level up to the one they're at | From there no table is in the way. In the middle of a hand, "Leave, and carry on later" is two taps from it |
+| The test before the first lesson isn't in it | It isn't a lesson, and it leads on to level 2 |
+
 ## Orchestrator, after session 11, 2026-12-29
 
 | Call | Why |

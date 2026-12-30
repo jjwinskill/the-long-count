@@ -19,6 +19,8 @@ What the game's own rules, chart, count and bets come to when they're played out
 | Does a pass always reach the next level's money? | Yes, by rule. Top grades arrive with 1.6 to 2 times what's needed |
 | Does heat punish right play? | No. One step at a time is never even reported. Followed to the letter, the bet table gets a player thrown out of Reno in 2 to 4 visits of 100, and never with a lever now and then |
 | Can anybody pass without a level's skill? | No. Never raising, never dividing and the chart alone passed 0 of 20,000 tries each, and somebody who gets everything right always passes |
+| Are the bet tables and the count-based plays right at every table in Free Play? | Yes, with two exceptions that Free Play knows about: at 6 to 5 a raise has to wait for a higher count, and with one or two decks some of the plays do too, where insurance with one deck comes sooner |
+| What does 6 to 5 cost? | About $34 in 100 hands at $25 each |
 | Is the chance of going broke on the report card right? | Within 2 points of playing it out, on average. A single evening's card is within 6 on 9 evenings of 10 |
 | Can the last night be won? | Yes, about three times in four, but mostly because it starts three quarters of the way there. The grades are what tell a counter from a gambler |
 
@@ -828,7 +830,7 @@ Heat is how suspicious the casino is of the player, and the pit boss shows it in
 
 <!-- end of heat-elsewhere -->
 
-- **One deck is the exception.** Its true count swings so wildly that following the table to the letter ends at the door 1 time in 4 without a lever, and never with one. No level has heat at one deck. Free Play can.
+- **One deck is the exception.** Its true count swings so wildly that following the table to the letter ends at the door 1 time in 4 without a lever, and never with one. No level has heat at one deck. Free Play can, but the bets go by the running count there: see [Heat in Free Play](#heat-in-free-play).
 - **With six decks, or alone at four, hardly anybody gets past "closer".** The count moves slowly there.
 - **The longer a visit, the more it matters.** Twice as long in Reno is about ten times as risky without a lever. With one it's still never. On very long visits, 600 hands and more at one table, the levers wear out, and then the only way is to walk.
 - **On the last night**, Earl's advice to bet 16 at +5 isn't a problem. 16 is one more step above 8.
@@ -858,6 +860,283 @@ What it does to the player's edge when a single card has left the deck: the reas
 <!-- end of one-card-gone -->
 
 A 5 is worth the most and an 8 nothing at all, which is what makes 2 through 6, 7 through 9, and tens and aces three groups.
+
+## Every table in Free Play
+
+What each count is worth at every table that can be picked in Free Play, to somebody who plays by the chart and the count, alone at the table and always with the same bet. Free Play's bet tables go by this. With one deck it's the running count, as in Hot Springs.
+
+`npm run simulate every-table -- --write`
+
+<!-- every-table -->
+
+**By the running count**
+
+| Game | Blackjack pays | 0 | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 or higher |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 deck, H17, DAS | 3 to 2 | 0.04 ± 0.04% | 0.92 ± 0.08% | 1.69 ± 0.08% | 2.59 ± 0.10% | 3.42 ± 0.12% | 4.29 ± 0.16% | 5.38 ± 0.24% | 5.96 ± 0.31% | 7.06 ± 0.41% |
+| 1 deck, H17, DAS | 6 to 5 | -1.36 ± 0.04% | -0.58 ± 0.08% | 0.09 ± 0.08% | 0.88 ± 0.10% | 1.59 ± 0.12% | 2.33 ± 0.16% | 3.27 ± 0.23% | 3.71 ± 0.30% | 4.59 ± 0.40% |
+| 1 deck, H17, no DAS | 3 to 2 | -0.10 ± 0.04% | 0.76 ± 0.08% | 1.54 ± 0.08% | 2.43 ± 0.10% | 3.27 ± 0.12% | 4.19 ± 0.15% | 5.24 ± 0.24% | 5.86 ± 0.31% | 6.96 ± 0.41% |
+| 1 deck, H17, no DAS | 6 to 5 | -1.49 ± 0.04% | -0.74 ± 0.07% | -0.06 ± 0.08% | 0.72 ± 0.09% | 1.44 ± 0.12% | 2.23 ± 0.15% | 3.14 ± 0.23% | 3.62 ± 0.30% | 4.49 ± 0.40% |
+| 1 deck, H17, DAS, double 10 or 11 only | 3 to 2 | -0.26 ± 0.04% | 0.56 ± 0.07% | 1.30 ± 0.08% | 2.18 ± 0.10% | 2.95 ± 0.12% | 3.86 ± 0.16% | 4.87 ± 0.24% | 5.46 ± 0.31% | 6.63 ± 0.41% |
+| 1 deck, H17, DAS, double 10 or 11 only | 6 to 5 | -1.65 ± 0.04% | -0.94 ± 0.07% | -0.30 ± 0.07% | 0.47 ± 0.09% | 1.12 ± 0.11% | 1.90 ± 0.15% | 2.76 ± 0.23% | 3.22 ± 0.30% | 4.15 ± 0.40% |
+| 1 deck, H17, no DAS, double 10 or 11 only | 3 to 2 | -0.37 ± 0.04% | 0.43 ± 0.07% | 1.18 ± 0.07% | 2.05 ± 0.09% | 2.83 ± 0.12% | 3.77 ± 0.15% | 4.76 ± 0.23% | 5.41 ± 0.31% | 6.53 ± 0.41% |
+| 1 deck, H17, no DAS, double 10 or 11 only | 6 to 5 | -1.77 ± 0.04% | -1.07 ± 0.07% | -0.42 ± 0.07% | 0.34 ± 0.09% | 1.00 ± 0.11% | 1.81 ± 0.15% | 2.66 ± 0.23% | 3.17 ± 0.31% | 4.06 ± 0.40% |
+| 1 deck, S17, DAS | 3 to 2 | 0.23 ± 0.04% | 1.09 ± 0.08% | 1.83 ± 0.08% | 2.76 ± 0.09% | 3.58 ± 0.12% | 4.40 ± 0.16% | 5.52 ± 0.24% | 6.13 ± 0.31% | 7.15 ± 0.41% |
+| 1 deck, S17, DAS | 6 to 5 | -1.17 ± 0.04% | -0.41 ± 0.08% | 0.24 ± 0.08% | 1.05 ± 0.09% | 1.76 ± 0.11% | 2.44 ± 0.16% | 3.42 ± 0.23% | 3.89 ± 0.31% | 4.67 ± 0.40% |
+| 1 deck, S17, no DAS | 3 to 2 | 0.09 ± 0.04% | 0.94 ± 0.08% | 1.69 ± 0.08% | 2.60 ± 0.09% | 3.43 ± 0.11% | 4.30 ± 0.15% | 5.39 ± 0.23% | 6.03 ± 0.32% | 7.04 ± 0.41% |
+| 1 deck, S17, no DAS | 6 to 5 | -1.30 ± 0.04% | -0.56 ± 0.07% | 0.09 ± 0.07% | 0.89 ± 0.09% | 1.60 ± 0.11% | 2.34 ± 0.15% | 3.28 ± 0.23% | 3.79 ± 0.31% | 4.57 ± 0.40% |
+| 1 deck, S17, DAS, double 10 or 11 only | 3 to 2 | -0.07 ± 0.04% | 0.74 ± 0.07% | 1.45 ± 0.07% | 2.35 ± 0.09% | 3.13 ± 0.12% | 3.99 ± 0.16% | 5.03 ± 0.23% | 5.66 ± 0.31% | 6.71 ± 0.41% |
+| 1 deck, S17, DAS, double 10 or 11 only | 6 to 5 | -1.46 ± 0.04% | -0.76 ± 0.07% | -0.14 ± 0.07% | 0.65 ± 0.09% | 1.30 ± 0.11% | 2.03 ± 0.15% | 2.92 ± 0.23% | 3.42 ± 0.30% | 4.23 ± 0.40% |
+| 1 deck, S17, no DAS, double 10 or 11 only | 3 to 2 | -0.17 ± 0.04% | 0.62 ± 0.07% | 1.34 ± 0.07% | 2.23 ± 0.09% | 3.01 ± 0.11% | 3.90 ± 0.15% | 4.92 ± 0.23% | 5.60 ± 0.32% | 6.61 ± 0.41% |
+| 1 deck, S17, no DAS, double 10 or 11 only | 6 to 5 | -1.57 ± 0.04% | -0.88 ± 0.07% | -0.26 ± 0.07% | 0.52 ± 0.09% | 1.18 ± 0.11% | 1.94 ± 0.15% | 2.81 ± 0.23% | 3.35 ± 0.31% | 4.14 ± 0.40% |
+
+**By the true count**
+
+| Game | Blackjack pays | 0 | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 or higher |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 decks, H17, DAS | 3 to 2 | -0.28 ± 0.05% | 0.39 ± 0.08% | 0.91 ± 0.08% | 1.41 ± 0.11% | 1.98 ± 0.12% | 2.62 ± 0.16% | 3.01 ± 0.17% | 3.78 ± 0.22% | 4.59 ± 0.13% |
+| 2 decks, H17, DAS | 6 to 5 | -1.66 ± 0.05% | -1.06 ± 0.08% | -0.61 ± 0.08% | -0.17 ± 0.11% | 0.33 ± 0.12% | 0.89 ± 0.15% | 1.22 ± 0.16% | 1.91 ± 0.22% | 2.57 ± 0.13% |
+| 2 decks, H17, no DAS | 3 to 2 | -0.43 ± 0.05% | 0.22 ± 0.08% | 0.75 ± 0.08% | 1.25 ± 0.11% | 1.81 ± 0.12% | 2.45 ± 0.15% | 2.84 ± 0.16% | 3.63 ± 0.23% | 4.42 ± 0.13% |
+| 2 decks, H17, no DAS | 6 to 5 | -1.81 ± 0.05% | -1.23 ± 0.08% | -0.76 ± 0.08% | -0.33 ± 0.11% | 0.17 ± 0.11% | 0.72 ± 0.15% | 1.05 ± 0.16% | 1.76 ± 0.22% | 2.41 ± 0.13% |
+| 2 decks, H17, DAS, double 10 or 11 only | 3 to 2 | -0.52 ± 0.05% | 0.11 ± 0.08% | 0.59 ± 0.08% | 1.08 ± 0.11% | 1.63 ± 0.11% | 2.24 ± 0.15% | 2.66 ± 0.16% | 3.34 ± 0.21% | 4.12 ± 0.13% |
+| 2 decks, H17, DAS, double 10 or 11 only | 6 to 5 | -1.90 ± 0.05% | -1.35 ± 0.08% | -0.92 ± 0.08% | -0.49 ± 0.10% | -0.02 ± 0.11% | 0.51 ± 0.15% | 0.87 ± 0.16% | 1.47 ± 0.21% | 2.10 ± 0.13% |
+| 2 decks, H17, no DAS, double 10 or 11 only | 3 to 2 | -0.65 ± 0.05% | -0.03 ± 0.08% | 0.47 ± 0.08% | 0.96 ± 0.10% | 1.50 ± 0.11% | 2.11 ± 0.15% | 2.50 ± 0.16% | 3.22 ± 0.22% | 3.99 ± 0.13% |
+| 2 decks, H17, no DAS, double 10 or 11 only | 6 to 5 | -2.03 ± 0.05% | -1.48 ± 0.08% | -1.04 ± 0.08% | -0.62 ± 0.10% | -0.15 ± 0.11% | 0.38 ± 0.14% | 0.72 ± 0.16% | 1.36 ± 0.21% | 1.97 ± 0.13% |
+| 2 decks, S17, DAS | 3 to 2 | -0.08 ± 0.05% | 0.57 ± 0.08% | 1.06 ± 0.08% | 1.55 ± 0.11% | 2.11 ± 0.11% | 2.77 ± 0.16% | 3.17 ± 0.16% | 3.91 ± 0.22% | 4.69 ± 0.13% |
+| 2 decks, S17, DAS | 6 to 5 | -1.46 ± 0.05% | -0.88 ± 0.08% | -0.45 ± 0.08% | -0.02 ± 0.11% | 0.47 ± 0.11% | 1.04 ± 0.16% | 1.39 ± 0.16% | 2.04 ± 0.21% | 2.67 ± 0.13% |
+| 2 decks, S17, no DAS | 3 to 2 | -0.22 ± 0.05% | 0.41 ± 0.08% | 0.91 ± 0.08% | 1.39 ± 0.11% | 1.96 ± 0.11% | 2.62 ± 0.16% | 2.99 ± 0.16% | 3.74 ± 0.22% | 4.51 ± 0.13% |
+| 2 decks, S17, no DAS | 6 to 5 | -1.61 ± 0.05% | -1.05 ± 0.08% | -0.60 ± 0.08% | -0.18 ± 0.11% | 0.32 ± 0.11% | 0.89 ± 0.15% | 1.20 ± 0.16% | 1.88 ± 0.22% | 2.50 ± 0.13% |
+| 2 decks, S17, DAS, double 10 or 11 only | 3 to 2 | -0.31 ± 0.05% | 0.30 ± 0.08% | 0.77 ± 0.08% | 1.24 ± 0.10% | 1.79 ± 0.11% | 2.41 ± 0.16% | 2.81 ± 0.16% | 3.46 ± 0.21% | 4.24 ± 0.13% |
+| 2 decks, S17, DAS, double 10 or 11 only | 6 to 5 | -1.69 ± 0.05% | -1.16 ± 0.08% | -0.74 ± 0.08% | -0.34 ± 0.10% | 0.14 ± 0.11% | 0.68 ± 0.15% | 1.03 ± 0.16% | 1.60 ± 0.21% | 2.23 ± 0.12% |
+| 2 decks, S17, no DAS, double 10 or 11 only | 3 to 2 | -0.43 ± 0.05% | 0.16 ± 0.08% | 0.65 ± 0.08% | 1.11 ± 0.10% | 1.67 ± 0.11% | 2.29 ± 0.15% | 2.66 ± 0.16% | 3.33 ± 0.22% | 4.11 ± 0.13% |
+| 2 decks, S17, no DAS, double 10 or 11 only | 6 to 5 | -1.81 ± 0.05% | -1.29 ± 0.08% | -0.86 ± 0.08% | -0.46 ± 0.10% | 0.02 ± 0.11% | 0.56 ± 0.15% | 0.88 ± 0.15% | 1.47 ± 0.21% | 2.10 ± 0.12% |
+| 4 decks, H17, DAS | 3 to 2 | -0.33 ± 0.05% | 0.21 ± 0.07% | 0.73 ± 0.08% | 1.33 ± 0.12% | 1.80 ± 0.12% | 2.38 ± 0.18% | 2.95 ± 0.20% | 3.58 ± 0.26% | 4.46 ± 0.19% |
+| 4 decks, H17, DAS | 6 to 5 | -1.71 ± 0.05% | -1.24 ± 0.07% | -0.78 ± 0.08% | -0.24 ± 0.12% | 0.16 ± 0.12% | 0.67 ± 0.18% | 1.18 ± 0.19% | 1.75 ± 0.26% | 2.46 ± 0.19% |
+| 4 decks, H17, no DAS | 3 to 2 | -0.48 ± 0.05% | 0.04 ± 0.07% | 0.56 ± 0.08% | 1.20 ± 0.12% | 1.64 ± 0.12% | 2.20 ± 0.18% | 2.80 ± 0.19% | 3.38 ± 0.27% | 4.26 ± 0.19% |
+| 4 decks, H17, no DAS | 6 to 5 | -1.86 ± 0.05% | -1.41 ± 0.07% | -0.95 ± 0.08% | -0.38 ± 0.12% | 0.00 ± 0.12% | 0.49 ± 0.17% | 1.03 ± 0.18% | 1.55 ± 0.27% | 2.27 ± 0.18% |
+| 4 decks, H17, DAS, double 10 or 11 only | 3 to 2 | -0.55 ± 0.05% | -0.05 ± 0.07% | 0.43 ± 0.08% | 1.03 ± 0.12% | 1.49 ± 0.11% | 2.05 ± 0.17% | 2.56 ± 0.19% | 3.14 ± 0.26% | 4.09 ± 0.19% |
+| 4 decks, H17, DAS, double 10 or 11 only | 6 to 5 | -1.93 ± 0.05% | -1.50 ± 0.07% | -1.08 ± 0.08% | -0.54 ± 0.12% | -0.15 ± 0.11% | 0.34 ± 0.17% | 0.79 ± 0.18% | 1.32 ± 0.25% | 2.10 ± 0.19% |
+| 4 decks, H17, no DAS, double 10 or 11 only | 3 to 2 | -0.67 ± 0.05% | -0.19 ± 0.07% | 0.29 ± 0.08% | 0.92 ± 0.12% | 1.34 ± 0.11% | 1.91 ± 0.18% | 2.46 ± 0.18% | 3.02 ± 0.26% | 3.94 ± 0.18% |
+| 4 decks, H17, no DAS, double 10 or 11 only | 6 to 5 | -2.05 ± 0.05% | -1.64 ± 0.06% | -1.22 ± 0.07% | -0.65 ± 0.11% | -0.30 ± 0.11% | 0.20 ± 0.17% | 0.69 ± 0.18% | 1.20 ± 0.26% | 1.95 ± 0.18% |
+| 4 decks, S17, DAS | 3 to 2 | -0.11 ± 0.05% | 0.39 ± 0.07% | 0.92 ± 0.08% | 1.47 ± 0.12% | 1.96 ± 0.12% | 2.56 ± 0.18% | 3.10 ± 0.19% | 3.62 ± 0.25% | 4.64 ± 0.18% |
+| 4 decks, S17, DAS | 6 to 5 | -1.49 ± 0.05% | -1.05 ± 0.07% | -0.59 ± 0.08% | -0.10 ± 0.12% | 0.32 ± 0.12% | 0.85 ± 0.17% | 1.33 ± 0.19% | 1.79 ± 0.25% | 2.64 ± 0.18% |
+| 4 decks, S17, no DAS | 3 to 2 | -0.26 ± 0.05% | 0.23 ± 0.07% | 0.75 ± 0.08% | 1.33 ± 0.12% | 1.80 ± 0.12% | 2.39 ± 0.17% | 2.94 ± 0.18% | 3.46 ± 0.26% | 4.44 ± 0.18% |
+| 4 decks, S17, no DAS | 6 to 5 | -1.64 ± 0.05% | -1.22 ± 0.07% | -0.76 ± 0.08% | -0.25 ± 0.12% | 0.16 ± 0.12% | 0.68 ± 0.17% | 1.17 ± 0.18% | 1.63 ± 0.26% | 2.45 ± 0.18% |
+| 4 decks, S17, DAS, double 10 or 11 only | 3 to 2 | -0.32 ± 0.05% | 0.16 ± 0.07% | 0.63 ± 0.08% | 1.20 ± 0.11% | 1.67 ± 0.11% | 2.20 ± 0.17% | 2.74 ± 0.19% | 3.28 ± 0.25% | 4.25 ± 0.19% |
+| 4 decks, S17, DAS, double 10 or 11 only | 6 to 5 | -1.70 ± 0.05% | -1.29 ± 0.07% | -0.88 ± 0.08% | -0.38 ± 0.11% | 0.03 ± 0.11% | 0.49 ± 0.17% | 0.97 ± 0.18% | 1.45 ± 0.24% | 2.26 ± 0.18% |
+| 4 decks, S17, no DAS, double 10 or 11 only | 3 to 2 | -0.44 ± 0.05% | 0.02 ± 0.07% | 0.49 ± 0.08% | 1.09 ± 0.11% | 1.52 ± 0.11% | 2.05 ± 0.17% | 2.63 ± 0.18% | 3.16 ± 0.25% | 4.09 ± 0.18% |
+| 4 decks, S17, no DAS, double 10 or 11 only | 6 to 5 | -1.82 ± 0.04% | -1.43 ± 0.07% | -1.02 ± 0.08% | -0.49 ± 0.11% | -0.13 ± 0.11% | 0.34 ± 0.17% | 0.85 ± 0.17% | 1.33 ± 0.24% | 2.10 ± 0.18% |
+| 6 decks, H17, DAS | 3 to 2 | -0.39 ± 0.05% | 0.25 ± 0.07% | 0.70 ± 0.08% | 1.21 ± 0.12% | 1.74 ± 0.15% | 2.21 ± 0.20% | 2.80 ± 0.25% | 3.59 ± 0.36% | 4.12 ± 0.33% |
+| 6 decks, H17, DAS | 6 to 5 | -1.77 ± 0.05% | -1.19 ± 0.07% | -0.81 ± 0.08% | -0.36 ± 0.12% | 0.10 ± 0.14% | 0.50 ± 0.20% | 1.02 ± 0.25% | 1.75 ± 0.36% | 2.12 ± 0.32% |
+| 6 decks, H17, no DAS | 3 to 2 | -0.54 ± 0.05% | 0.08 ± 0.07% | 0.54 ± 0.08% | 1.01 ± 0.11% | 1.58 ± 0.14% | 2.09 ± 0.20% | 2.60 ± 0.25% | 3.39 ± 0.36% | 4.02 ± 0.33% |
+| 6 decks, H17, no DAS | 6 to 5 | -1.92 ± 0.04% | -1.37 ± 0.07% | -0.97 ± 0.08% | -0.56 ± 0.11% | -0.07 ± 0.14% | 0.38 ± 0.20% | 0.82 ± 0.25% | 1.55 ± 0.36% | 2.02 ± 0.32% |
+| 6 decks, H17, DAS, double 10 or 11 only | 3 to 2 | -0.61 ± 0.05% | 0.00 ± 0.07% | 0.44 ± 0.08% | 0.90 ± 0.11% | 1.39 ± 0.14% | 1.92 ± 0.19% | 2.42 ± 0.24% | 3.16 ± 0.37% | 3.84 ± 0.31% |
+| 6 decks, H17, DAS, double 10 or 11 only | 6 to 5 | -1.99 ± 0.04% | -1.45 ± 0.07% | -1.07 ± 0.08% | -0.67 ± 0.11% | -0.26 ± 0.13% | 0.21 ± 0.19% | 0.64 ± 0.24% | 1.33 ± 0.36% | 1.85 ± 0.30% |
+| 6 decks, H17, no DAS, double 10 or 11 only | 3 to 2 | -0.74 ± 0.04% | -0.15 ± 0.06% | 0.32 ± 0.08% | 0.73 ± 0.11% | 1.26 ± 0.14% | 1.82 ± 0.20% | 2.27 ± 0.24% | 3.01 ± 0.36% | 3.73 ± 0.32% |
+| 6 decks, H17, no DAS, double 10 or 11 only | 6 to 5 | -2.12 ± 0.04% | -1.59 ± 0.06% | -1.19 ± 0.08% | -0.84 ± 0.11% | -0.38 ± 0.13% | 0.11 ± 0.19% | 0.49 ± 0.24% | 1.17 ± 0.35% | 1.73 ± 0.31% |
+| 6 decks, S17, DAS | 3 to 2 | -0.19 ± 0.04% | 0.43 ± 0.07% | 0.88 ± 0.08% | 1.40 ± 0.12% | 1.90 ± 0.14% | 2.30 ± 0.19% | 2.95 ± 0.25% | 3.77 ± 0.35% | 4.37 ± 0.33% |
+| 6 decks, S17, DAS | 6 to 5 | -1.57 ± 0.04% | -1.01 ± 0.07% | -0.63 ± 0.08% | -0.17 ± 0.12% | 0.26 ± 0.14% | 0.60 ± 0.19% | 1.17 ± 0.25% | 1.92 ± 0.34% | 2.38 ± 0.32% |
+| 6 decks, S17, no DAS | 3 to 2 | -0.34 ± 0.04% | 0.27 ± 0.07% | 0.71 ± 0.08% | 1.23 ± 0.12% | 1.75 ± 0.14% | 2.17 ± 0.19% | 2.76 ± 0.25% | 3.55 ± 0.34% | 4.24 ± 0.32% |
+| 6 decks, S17, no DAS | 6 to 5 | -1.72 ± 0.04% | -1.18 ± 0.07% | -0.80 ± 0.08% | -0.35 ± 0.12% | 0.10 ± 0.13% | 0.47 ± 0.19% | 0.98 ± 0.24% | 1.70 ± 0.33% | 2.24 ± 0.31% |
+| 6 decks, S17, DAS, double 10 or 11 only | 3 to 2 | -0.40 ± 0.04% | 0.18 ± 0.07% | 0.61 ± 0.08% | 1.11 ± 0.11% | 1.55 ± 0.13% | 2.03 ± 0.19% | 2.55 ± 0.24% | 3.30 ± 0.35% | 4.03 ± 0.30% |
+| 6 decks, S17, DAS, double 10 or 11 only | 6 to 5 | -1.78 ± 0.04% | -1.26 ± 0.07% | -0.90 ± 0.08% | -0.46 ± 0.11% | -0.10 ± 0.13% | 0.32 ± 0.18% | 0.78 ± 0.24% | 1.44 ± 0.34% | 2.04 ± 0.29% |
+| 6 decks, S17, no DAS, double 10 or 11 only | 3 to 2 | -0.53 ± 0.04% | 0.04 ± 0.07% | 0.48 ± 0.08% | 0.96 ± 0.11% | 1.44 ± 0.13% | 1.93 ± 0.19% | 2.42 ± 0.24% | 3.18 ± 0.35% | 3.93 ± 0.30% |
+| 6 decks, S17, no DAS, double 10 or 11 only | 6 to 5 | -1.91 ± 0.04% | -1.40 ± 0.06% | -1.03 ± 0.08% | -0.62 ± 0.11% | -0.21 ± 0.13% | 0.23 ± 0.19% | 0.64 ± 0.23% | 1.32 ± 0.34% | 1.93 ± 0.30% |
+
+<!-- end of every-table -->
+
+- **At 3 to 2 the first raise pays at every one of the 32 tables:** at +1 by the running count with one deck, and at +2 by the true count with more. At the worst of them, four and six decks with every rule against the player, they're still 0.3% ahead there.
+- **At 6 to 5 it doesn't.** With two decks or more the player is behind at +2, at best even at +3, and at +4 it's about even: ahead with some rules and behind with others. From +5 they're ahead at all of them. With one deck that's from a running count of +3. So Free Play's bets begin there when a blackjack pays 6 to 5: three points later, or two by the running count.
+- **A raise could come a point sooner with the best rules,** such as at +1 on the Strip. The game teaches +2 for all of them, and Free Play does the same.
+
+## Six to five
+
+What it costs when a blackjack pays 6 to 5 instead of 3 to 2, for somebody who bets the same on every hand. Both tables were dealt the same cards, to the cut card and with one player, so nothing is left between them but what the blackjacks pay. That's why the margin is so small. The published figures are from [Modern Blackjack, page 47](https://www.qfit.com/book/ModernBlackjackPage47.htm), and [section 1 of counting-math.md](counting-math.md#1-house-edge-with-basic-strategy) has another source.
+
+This is what the warning in Free Play says. It rounds to whole dollars.
+
+`npm run simulate six-to-five -- --write`
+
+<!-- six-to-five -->
+
+| Decks | Published, in bets for 100 hands | Measured | Always betting $5 | Always $25 | Always $100 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1.37 | 1.384 ± 0.001 | $6.92 | $34.60 | $138.39 |
+| 2 | 1.367 | 1.368 ± 0.001 | $6.84 | $34.21 | $136.85 |
+| 4 | 1.36 | 1.361 ± 0.001 | $6.81 | $34.03 | $136.13 |
+| 6 | 1.358 | 1.358 ± 0.001 | $6.79 | $33.96 | $135.82 |
+
+<!-- end of six-to-five -->
+
+## The count-based plays, weighed again
+
+At which count each of the five count-based plays really becomes right, for every number of decks. Whenever one of those hands came up in the game, with any number of cards in it, the cards nobody had seen were shuffled 64 times and the hand was played out both ways. The part that plays it out has its own code and nothing of the game's strategy. The count is the true count as the game reads it: to the nearest half deck, rounded down.
+
+Above 0 the count's play wins more than the chart's, in percent of the bet. For insurance it's in percent of what the insurance costs.
+
+`npm run simulate count-plays -- --write`
+
+<!-- count-plays -->
+
+| Decks | Play | −2 | −1 | 0 | +1 | +2 | +3 | +4 | +5 | +6 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1, H17 | Taking insurance | -7.8 ± 0.0% | -6.1 ± 0.0% | -3.2 ± 0.0% | -1.2 ± 0.0% | +1.0 ± 0.0% | +2.2 ± 0.0% | +5.2 ± 0.0% | +10.2 ± 1.9% | +9.7 ± 0.1% |
+| 1, H17 | Standing on 16 against 10 | -2.0 ± 0.1% | -1.4 ± 0.1% | -0.2 ± 0.1% | +0.5 ± 0.1% | +1.5 ± 0.1% | +2.6 ± 0.2% | +2.8 ± 0.1% | +4.2 ± 0.6% | +4.0 ± 0.1% |
+| 1, H17 | Standing on 15 against 10 | -4.6 ± 0.1% | -4.2 ± 0.1% | -2.5 ± 0.1% | -1.9 ± 0.1% | -0.6 ± 0.1% | +0.2 ± 0.2% | +1.2 ± 0.1% | +1.3 ± 0.5% | +2.8 ± 0.1% |
+| 1, H17 | Standing on 12 against 3 | -7.0 ± 0.2% | -7.5 ± 0.3% | -4.4 ± 0.1% | -2.7 ± 0.2% | -1.4 ± 0.1% | +1.5 ± 0.3% | +0.8 ± 0.2% | +4.0 ± 0.6% | +3.5 ± 0.2% |
+| 1, H17 | Standing on 12 against 2 | -8.0 ± 0.2% | -8.8 ± 0.4% | -5.7 ± 0.1% | -4.0 ± 0.2% | -3.0 ± 0.1% | -0.2 ± 0.3% | -0.8 ± 0.2% | +1.2 ± 0.6% | +1.4 ± 0.2% |
+| 1, S17 | Taking insurance | -7.8 ± 0.0% | -6.1 ± 0.0% | -3.2 ± 0.0% | -1.2 ± 0.0% | +1.0 ± 0.0% | +2.2 ± 0.0% | +5.2 ± 0.0% | +10.4 ± 1.8% | +9.7 ± 0.1% |
+| 1, S17 | Standing on 16 against 10 | -2.1 ± 0.1% | -1.4 ± 0.1% | -0.2 ± 0.1% | +0.4 ± 0.1% | +1.5 ± 0.1% | +2.7 ± 0.2% | +2.8 ± 0.1% | +4.1 ± 0.5% | +4.0 ± 0.1% |
+| 1, S17 | Standing on 15 against 10 | -4.5 ± 0.1% | -4.2 ± 0.1% | -2.6 ± 0.1% | -2.0 ± 0.1% | -0.6 ± 0.1% | +0.3 ± 0.2% | +1.2 ± 0.1% | +1.3 ± 0.6% | +2.9 ± 0.1% |
+| 1, S17 | Standing on 12 against 3 | -7.5 ± 0.2% | -7.6 ± 0.3% | -4.9 ± 0.1% | -3.5 ± 0.2% | -2.1 ± 0.1% | +0.9 ± 0.3% | +0.5 ± 0.2% | +3.3 ± 0.7% | +2.7 ± 0.2% |
+| 1, S17 | Standing on 12 against 2 | -8.8 ± 0.2% | -9.7 ± 0.4% | -6.4 ± 0.2% | -4.8 ± 0.2% | -3.7 ± 0.1% | -1.1 ± 0.3% | -1.6 ± 0.2% | +1.0 ± 0.6% | +0.6 ± 0.2% |
+| 2, H17 | Taking insurance | -9.6 ± 0.0% | -7.4 ± 0.0% | -5.1 ± 0.0% | -2.9 ± 0.0% | -0.9 ± 0.0% | +1.6 ± 0.0% | +3.2 ± 0.0% | +6.2 ± 0.1% | +6.9 ± 0.1% |
+| 2, H17 | Standing on 16 against 10 | -1.5 ± 0.1% | -0.9 ± 0.1% | -0.1 ± 0.1% | +0.8 ± 0.1% | +1.4 ± 0.1% | +2.2 ± 0.1% | +2.8 ± 0.1% | +3.3 ± 0.2% | +3.8 ± 0.1% |
+| 2, H17 | Standing on 15 against 10 | -4.7 ± 0.1% | -4.0 ± 0.1% | -2.9 ± 0.1% | -2.0 ± 0.1% | -1.1 ± 0.1% | 0.0 ± 0.1% | +0.5 ± 0.1% | +1.6 ± 0.2% | +2.0 ± 0.1% |
+| 2, H17 | Standing on 12 against 3 | -5.2 ± 0.2% | -3.9 ± 0.2% | -2.4 ± 0.1% | -0.9 ± 0.1% | +0.4 ± 0.1% | +1.7 ± 0.2% | +2.7 ± 0.2% | +4.1 ± 0.3% | +5.0 ± 0.3% |
+| 2, H17 | Standing on 12 against 2 | -6.7 ± 0.2% | -5.6 ± 0.2% | -4.2 ± 0.1% | -2.8 ± 0.1% | -1.9 ± 0.2% | -0.6 ± 0.2% | +0.2 ± 0.2% | +2.1 ± 0.4% | +2.4 ± 0.3% |
+| 2, S17 | Taking insurance | -9.6 ± 0.0% | -7.4 ± 0.0% | -5.1 ± 0.0% | -2.9 ± 0.0% | -0.9 ± 0.0% | +1.6 ± 0.0% | +3.3 ± 0.0% | +6.2 ± 0.1% | +6.9 ± 0.1% |
+| 2, S17 | Standing on 16 against 10 | -1.5 ± 0.1% | -0.9 ± 0.1% | 0.0 ± 0.1% | +0.8 ± 0.1% | +1.5 ± 0.1% | +2.2 ± 0.1% | +2.7 ± 0.1% | +3.2 ± 0.2% | +3.8 ± 0.1% |
+| 2, S17 | Standing on 15 against 10 | -4.7 ± 0.1% | -3.9 ± 0.1% | -2.9 ± 0.0% | -2.0 ± 0.1% | -1.1 ± 0.1% | -0.1 ± 0.1% | +0.6 ± 0.1% | +1.6 ± 0.2% | +2.0 ± 0.1% |
+| 2, S17 | Standing on 12 against 3 | -5.8 ± 0.2% | -4.5 ± 0.2% | -2.9 ± 0.1% | -1.5 ± 0.2% | -0.2 ± 0.1% | +1.2 ± 0.2% | +2.0 ± 0.2% | +3.8 ± 0.3% | +4.3 ± 0.3% |
+| 2, S17 | Standing on 12 against 2 | -7.5 ± 0.2% | -6.3 ± 0.2% | -4.9 ± 0.1% | -3.5 ± 0.2% | -2.4 ± 0.2% | -1.4 ± 0.2% | -0.1 ± 0.2% | +1.3 ± 0.3% | +1.9 ± 0.3% |
+| 4, H17 | Taking insurance | -10.4 ± 0.0% | -8.1 ± 0.0% | -5.9 ± 0.0% | -3.7 ± 0.0% | -1.5 ± 0.0% | +0.7 ± 0.0% | +2.9 ± 0.0% | +5.0 ± 0.1% | +7.3 ± 0.1% |
+| 4, H17 | Standing on 16 against 10 | -1.3 ± 0.1% | -0.6 ± 0.1% | +0.1 ± 0.0% | +0.9 ± 0.1% | +1.6 ± 0.1% | +2.3 ± 0.1% | +2.9 ± 0.1% | +3.3 ± 0.2% | +4.0 ± 0.2% |
+| 4, H17 | Standing on 15 against 10 | -4.9 ± 0.1% | -3.9 ± 0.1% | -3.0 ± 0.0% | -2.1 ± 0.1% | -1.2 ± 0.1% | -0.2 ± 0.1% | +0.6 ± 0.1% | +1.3 ± 0.2% | +2.1 ± 0.2% |
+| 4, H17 | Standing on 12 against 3 | -4.4 ± 0.1% | -2.9 ± 0.1% | -1.5 ± 0.1% | -0.1 ± 0.1% | +1.2 ± 0.2% | +2.4 ± 0.2% | +3.9 ± 0.3% | +5.1 ± 0.4% | +6.6 ± 0.4% |
+| 4, H17 | Standing on 12 against 2 | -6.0 ± 0.2% | -4.7 ± 0.1% | -3.5 ± 0.1% | -2.4 ± 0.1% | -1.2 ± 0.2% | +0.0 ± 0.3% | +1.4 ± 0.3% | +2.3 ± 0.4% | +3.8 ± 0.4% |
+| 4, S17 | Taking insurance | -10.4 ± 0.0% | -8.1 ± 0.0% | -5.9 ± 0.0% | -3.7 ± 0.0% | -1.5 ± 0.0% | +0.7 ± 0.0% | +3.0 ± 0.0% | +5.0 ± 0.1% | +7.3 ± 0.1% |
+| 4, S17 | Standing on 16 against 10 | -1.4 ± 0.1% | -0.6 ± 0.1% | +0.2 ± 0.1% | +0.9 ± 0.1% | +1.6 ± 0.1% | +2.2 ± 0.1% | +3.0 ± 0.1% | +3.4 ± 0.2% | +4.0 ± 0.2% |
+| 4, S17 | Standing on 15 against 10 | -4.9 ± 0.1% | -4.0 ± 0.1% | -3.1 ± 0.1% | -2.2 ± 0.1% | -1.2 ± 0.1% | -0.3 ± 0.1% | +0.6 ± 0.1% | +1.4 ± 0.2% | +2.1 ± 0.2% |
+| 4, S17 | Standing on 12 against 3 | -4.8 ± 0.2% | -3.5 ± 0.1% | -2.1 ± 0.1% | -0.7 ± 0.1% | +0.6 ± 0.2% | +2.0 ± 0.2% | +3.2 ± 0.3% | +4.5 ± 0.4% | +5.9 ± 0.4% |
+| 4, S17 | Standing on 12 against 2 | -6.6 ± 0.2% | -5.5 ± 0.1% | -4.1 ± 0.1% | -3.1 ± 0.1% | -1.6 ± 0.2% | -0.3 ± 0.2% | +0.7 ± 0.3% | +2.0 ± 0.4% | +3.2 ± 0.4% |
+| 6, H17 | Taking insurance | -10.6 ± 0.0% | -8.3 ± 0.0% | -6.2 ± 0.0% | -3.9 ± 0.0% | -1.7 ± 0.0% | +0.6 ± 0.0% | +2.8 ± 0.0% | +5.1 ± 0.1% | +7.2 ± 0.1% |
+| 6, H17 | Standing on 16 against 10 | -1.2 ± 0.1% | -0.5 ± 0.1% | +0.2 ± 0.0% | +0.9 ± 0.1% | +1.7 ± 0.1% | +2.2 ± 0.1% | +2.9 ± 0.1% | +3.5 ± 0.2% | +4.0 ± 0.2% |
+| 6, H17 | Standing on 15 against 10 | -5.0 ± 0.1% | -4.0 ± 0.0% | -3.1 ± 0.0% | -2.2 ± 0.1% | -1.2 ± 0.1% | -0.4 ± 0.1% | +0.5 ± 0.1% | +1.4 ± 0.2% | +1.9 ± 0.2% |
+| 6, H17 | Standing on 12 against 3 | -4.0 ± 0.2% | -2.6 ± 0.1% | -1.1 ± 0.1% | +0.2 ± 0.1% | +1.4 ± 0.2% | +2.7 ± 0.3% | +3.9 ± 0.3% | +5.7 ± 0.4% | +7.0 ± 0.5% |
+| 6, H17 | Standing on 12 against 2 | -5.6 ± 0.2% | -4.4 ± 0.1% | -3.1 ± 0.1% | -2.0 ± 0.1% | -0.9 ± 0.2% | +0.5 ± 0.3% | +1.6 ± 0.3% | +2.8 ± 0.4% | +4.2 ± 0.5% |
+| 6, S17 | Taking insurance | -10.6 ± 0.0% | -8.3 ± 0.0% | -6.2 ± 0.0% | -3.9 ± 0.0% | -1.7 ± 0.0% | +0.6 ± 0.0% | +2.8 ± 0.0% | +5.1 ± 0.1% | +7.2 ± 0.1% |
+| 6, S17 | Standing on 16 against 10 | -1.3 ± 0.1% | -0.5 ± 0.0% | +0.2 ± 0.0% | +0.9 ± 0.1% | +1.6 ± 0.1% | +2.3 ± 0.1% | +3.0 ± 0.1% | +3.6 ± 0.2% | +3.9 ± 0.2% |
+| 6, S17 | Standing on 15 against 10 | -5.0 ± 0.1% | -3.9 ± 0.0% | -3.1 ± 0.0% | -2.2 ± 0.1% | -1.1 ± 0.1% | -0.3 ± 0.1% | +0.5 ± 0.1% | +1.4 ± 0.2% | +2.1 ± 0.2% |
+| 6, S17 | Standing on 12 against 3 | -4.6 ± 0.1% | -3.0 ± 0.1% | -1.7 ± 0.1% | -0.3 ± 0.1% | +1.0 ± 0.2% | +2.2 ± 0.3% | +3.7 ± 0.3% | +5.1 ± 0.4% | +6.4 ± 0.5% |
+| 6, S17 | Standing on 12 against 2 | -6.2 ± 0.1% | -5.0 ± 0.1% | -3.9 ± 0.1% | -2.8 ± 0.1% | -1.4 ± 0.2% | -0.1 ± 0.2% | +1.0 ± 0.3% | +2.6 ± 0.4% | +3.5 ± 0.5% |
+
+<!-- end of count-plays -->
+
+- **With four and six decks, the numbers the game teaches are right.** Where one of them comes a little too soon, it costs 0.3% of the bet at the most.
+- **With two decks, standing on 12 against a 2 should wait.** At +3 it costs 1.4% of the bet where the dealer stands on soft 17, and it's right from +5. Where they hit it costs 0.6%, once in about 1,700 hands, and it's right from +4. The other four are as good as right.
+- **With one deck, three are different.** Insurance is already worth it from +2. Standing on 12 against a 3 costs 1.4 to 2.1% of the bet at +2 and pays from +3, and on 12 against a 2 it doesn't pay before +5.
+- **A 16 against a 10 with one deck and a count of 0 is a tie** over all of them, and depends on the cards. A second simulator, written by a reviewer who hadn't seen this one, took them apart: with two cards, standing costs 1.6% of the bet, and with three or more it's worth 1.3%. So both are right there. It also gave the same −1.4% for the 12 with two decks.
+- **Both answers are right between the taught number and the better one,** with one deck, and with two where the dealer stands. No level has those together with these plays, so that only comes up in Free Play. Level 8 is in Reno, with two decks and a dealer who hits soft 17. It teaches +3, which is also the published number, and Free Play goes by the same.
+- **15 against a 10 is right with one deck too.** Section 5 of [counting-math.md](counting-math.md#5-count-based-plays) has it further off, because it looks at two-card hands only.
+
+## Heat in Free Play
+
+The same three players as above, with the bets that the game goes by in Free Play: by the running count with one deck, as in Hot Springs, and by the true count with more. A visit is 60 hands, as in the levels. Nobody has to get up after that in Free Play, so the second table has longer ones. 40,000 visits for each row, all at 3 to 2 and by the rules of Las Vegas.
+
+`npm run simulate heat-in-free-play -- --write`
+
+<!-- heat-in-free-play -->
+
+| Decks | Other players | Player | Glance | Closer | At the table | On the phone | Thrown out | After which hand: middle, soonest |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0 | One step at a time | 25.9 ± 0.4% | 15.4 ± 0.4% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 1 | 0 | By the bet table, to the letter | 99.6 ± 0.1% | 27.5 ± 0.4% | 3.1 ± 0.2% | 0.5 ± 0.1% | 0.4 ± 0.1% | 53, 36 |
+| 1 | 0 | To the letter, with levers | 99.6 ± 0.1% | 27.5 ± 0.4% | 3.1 ± 0.2% | 10 in 40,000 | 0 in 40,000 |  |
+| 1 | 1 | One step at a time | 24.8 ± 0.4% | 14.2 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 1 | 1 | By the bet table, to the letter | 39,985 in 40,000 | 40.7 ± 0.5% | 9.7 ± 0.3% | 3.1 ± 0.2% | 2.6 ± 0.2% | 53, 26 |
+| 1 | 1 | To the letter, with levers | 39,985 in 40,000 | 40.7 ± 0.5% | 0.7 ± 0.1% | 0 in 40,000 | 0 in 40,000 |  |
+| 1 | 2 | One step at a time | 21.7 ± 0.4% | 12.1 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 1 | 2 | By the bet table, to the letter | 39,997 in 40,000 | 55.9 ± 0.5% | 20.1 ± 0.4% | 7.6 ± 0.3% | 6.7 ± 0.3% | 52, 26 |
+| 1 | 2 | To the letter, with levers | 39,997 in 40,000 | 55.9 ± 0.5% | 3.7 ± 0.2% | 0 in 40,000 | 0 in 40,000 |  |
+| 1 | 3 | One step at a time | 17.3 ± 0.4% | 9.0 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 1 | 3 | By the bet table, to the letter | 39,998 in 40,000 | 61.7 ± 0.5% | 25.2 ± 0.4% | 5.7 ± 0.2% | 4.9 ± 0.2% | 51, 21 |
+| 1 | 3 | To the letter, with levers | 39,998 in 40,000 | 61.7 ± 0.5% | 5.5 ± 0.2% | 2 in 40,000 | 0 in 40,000 |  |
+| 1 | 4 | One step at a time | 13.7 ± 0.3% | 6.9 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 1 | 4 | By the bet table, to the letter | 39,999 in 40,000 | 74.0 ± 0.4% | 39.7 ± 0.5% | 1.7 ± 0.1% | 1.5 ± 0.1% | 51, 23 |
+| 1 | 4 | To the letter, with levers | 39,999 in 40,000 | 74.0 ± 0.4% | 6.6 ± 0.2% | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 0 | One step at a time | 30.7 ± 0.5% | 20.8 ± 0.4% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 0 | By the bet table, to the letter | 93.6 ± 0.2% | 31.6 ± 0.5% | 2.0 ± 0.1% | 19 in 40,000 | 18 in 40,000 | 51, 37 |
+| 2 | 0 | To the letter, with levers | 93.6 ± 0.2% | 31.6 ± 0.5% | 2.0 ± 0.1% | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 1 | One step at a time | 30.6 ± 0.5% | 20.1 ± 0.4% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 1 | By the bet table, to the letter | 97.9 ± 0.1% | 37.4 ± 0.5% | 4.8 ± 0.2% | 0.3 ± 0.1% | 0.2 ± 0.0% | 51, 29 |
+| 2 | 1 | To the letter, with levers | 97.9 ± 0.1% | 37.4 ± 0.5% | 1.8 ± 0.1% | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 2 | One step at a time | 30.1 ± 0.5% | 19.6 ± 0.4% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 2 | By the bet table, to the letter | 99.1 ± 0.1% | 44.0 ± 0.5% | 8.6 ± 0.3% | 0.9 ± 0.1% | 0.8 ± 0.1% | 51, 28 |
+| 2 | 2 | To the letter, with levers | 99.1 ± 0.1% | 44.0 ± 0.5% | 3.3 ± 0.2% | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 3 | One step at a time | 28.8 ± 0.5% | 18.4 ± 0.4% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 3 | By the bet table, to the letter | 99.6 ± 0.1% | 51.6 ± 0.5% | 14.4 ± 0.4% | 2.3 ± 0.1% | 2.0 ± 0.1% | 51, 27 |
+| 2 | 3 | To the letter, with levers | 99.6 ± 0.1% | 51.6 ± 0.5% | 5.7 ± 0.2% | 4 in 40,000 | 0 in 40,000 |  |
+| 2 | 4 | One step at a time | 26.1 ± 0.4% | 16.0 ± 0.4% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 4 | By the bet table, to the letter | 99.7 ± 0.1% | 56.3 ± 0.5% | 18.1 ± 0.4% | 3.2 ± 0.2% | 2.9 ± 0.2% | 50, 21 |
+| 2 | 4 | To the letter, with levers | 99.7 ± 0.1% | 56.3 ± 0.5% | 7.5 ± 0.3% | 7 in 40,000 | 0 in 40,000 |  |
+| 4 | 0 | One step at a time | 25.2 ± 0.4% | 13.8 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 0 | By the bet table, to the letter | 66.2 ± 0.5% | 17.5 ± 0.4% | 0.1 ± 0.0% | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 0 | To the letter, with levers | 66.2 ± 0.5% | 17.5 ± 0.4% | 0.1 ± 0.0% | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 1 | One step at a time | 26.7 ± 0.4% | 15.8 ± 0.4% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 1 | By the bet table, to the letter | 79.4 ± 0.4% | 21.3 ± 0.4% | 0.4 ± 0.1% | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 1 | To the letter, with levers | 79.4 ± 0.4% | 21.3 ± 0.4% | 0.1 ± 0.0% | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 2 | One step at a time | 26.6 ± 0.4% | 17.0 ± 0.4% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 2 | By the bet table, to the letter | 87.0 ± 0.3% | 23.7 ± 0.4% | 0.7 ± 0.1% | 1 in 40,000 | 1 in 40,000 | 38, 38 |
+| 4 | 2 | To the letter, with levers | 87.0 ± 0.3% | 23.7 ± 0.4% | 0.2 ± 0.0% | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 3 | One step at a time | 27.0 ± 0.4% | 17.6 ± 0.4% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 3 | By the bet table, to the letter | 90.8 ± 0.3% | 26.3 ± 0.4% | 1.1 ± 0.1% | 3 in 40,000 | 3 in 40,000 | 52, 51 |
+| 4 | 3 | To the letter, with levers | 90.8 ± 0.3% | 26.3 ± 0.4% | 0.3 ± 0.1% | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 4 | One step at a time | 26.4 ± 0.4% | 17.1 ± 0.4% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 4 | By the bet table, to the letter | 93.8 ± 0.2% | 27.8 ± 0.4% | 1.6 ± 0.1% | 7 in 40,000 | 7 in 40,000 | 53, 39 |
+| 4 | 4 | To the letter, with levers | 93.8 ± 0.2% | 27.8 ± 0.4% | 0.5 ± 0.1% | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 0 | One step at a time | 17.2 ± 0.4% | 10.9 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 0 | By the bet table, to the letter | 34.1 ± 0.5% | 11.8 ± 0.3% | 1 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 0 | To the letter, with levers | 34.1 ± 0.5% | 11.8 ± 0.3% | 1 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 1 | One step at a time | 20.9 ± 0.4% | 10.7 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 1 | By the bet table, to the letter | 52.9 ± 0.5% | 12.9 ± 0.3% | 8 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 1 | To the letter, with levers | 52.9 ± 0.5% | 12.9 ± 0.3% | 4 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 2 | One step at a time | 20.3 ± 0.4% | 13.1 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 2 | By the bet table, to the letter | 59.5 ± 0.5% | 15.6 ± 0.4% | 18 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 2 | To the letter, with levers | 59.5 ± 0.5% | 15.6 ± 0.4% | 6 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 3 | One step at a time | 21.4 ± 0.4% | 13.1 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 3 | By the bet table, to the letter | 67.1 ± 0.5% | 17.2 ± 0.4% | 0.1 ± 0.0% | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 3 | To the letter, with levers | 67.1 ± 0.5% | 17.2 ± 0.4% | 14 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 4 | One step at a time | 22.4 ± 0.4% | 14.0 ± 0.3% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 4 | By the bet table, to the letter | 75.5 ± 0.4% | 18.2 ± 0.4% | 0.2 ± 0.0% | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 4 | To the letter, with levers | 75.5 ± 0.4% | 18.2 ± 0.4% | 19 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+
+**Longer visits, with two other players**
+
+| Decks | Hands | Player | Glance | Closer | At the table | On the phone | Thrown out | After which hand: middle, soonest |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 120 | One step at a time | 39.6 ± 0.5% | 29.7 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 1 | 120 | By the bet table, to the letter | 40,000 in 40,000 | 93.5 ± 0.2% | 74.2 ± 0.4% | 55.7 ± 0.5% | 54.2 ± 0.5% | 90, 26 |
+| 1 | 120 | To the letter, with levers | 40,000 in 40,000 | 93.5 ± 0.2% | 38.0 ± 0.5% | 2.6 ± 0.2% | 0.1 ± 0.0% | 115, 106 |
+| 1 | 300 | One step at a time | 61.8 ± 0.5% | 54.0 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 1 | 300 | By the bet table, to the letter | 40,000 in 40,000 | 40,000 in 40,000 | 39,994 in 40,000 | 99.8 ± 0.0% | 99.8 ± 0.0% | 116, 26 |
+| 1 | 300 | To the letter, with levers | 40,000 in 40,000 | 40,000 in 40,000 | 99.2 ± 0.1% | 87.5 ± 0.3% | 59.2 ± 0.5% | 248, 106 |
+| 2 | 120 | One step at a time | 48.3 ± 0.5% | 39.0 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 120 | By the bet table, to the letter | 39,995 in 40,000 | 73.3 ± 0.4% | 37.0 ± 0.5% | 7.8 ± 0.3% | 7.4 ± 0.3% | 95, 28 |
+| 2 | 120 | To the letter, with levers | 39,995 in 40,000 | 73.3 ± 0.4% | 24.2 ± 0.4% | 0.2 ± 0.0% | 0 in 40,000 |  |
+| 2 | 300 | One step at a time | 67.9 ± 0.5% | 61.4 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 2 | 300 | By the bet table, to the letter | 40,000 in 40,000 | 98.9 ± 0.1% | 88.3 ± 0.3% | 53.3 ± 0.5% | 52.8 ± 0.5% | 204, 28 |
+| 2 | 300 | To the letter, with levers | 40,000 in 40,000 | 98.9 ± 0.1% | 78.6 ± 0.4% | 20.5 ± 0.4% | 1.4 ± 0.1% | 272, 131 |
+| 4 | 120 | One step at a time | 45.1 ± 0.5% | 35.5 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 120 | By the bet table, to the letter | 98.4 ± 0.1% | 44.3 ± 0.5% | 4.5 ± 0.2% | 15 in 40,000 | 14 in 40,000 | 99, 38 |
+| 4 | 120 | To the letter, with levers | 98.4 ± 0.1% | 44.3 ± 0.5% | 2.2 ± 0.1% | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 300 | One step at a time | 65.3 ± 0.5% | 58.9 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 4 | 300 | By the bet table, to the letter | 39,998 in 40,000 | 71.6 ± 0.5% | 31.6 ± 0.5% | 1.1 ± 0.1% | 1.0 ± 0.1% | 242, 38 |
+| 4 | 300 | To the letter, with levers | 39,998 in 40,000 | 71.6 ± 0.5% | 24.5 ± 0.4% | 8 in 40,000 | 0 in 40,000 |  |
+| 6 | 120 | One step at a time | 38.8 ± 0.5% | 30.7 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 120 | By the bet table, to the letter | 85.9 ± 0.3% | 34.2 ± 0.5% | 0.4 ± 0.1% | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 120 | To the letter, with levers | 85.9 ± 0.3% | 34.2 ± 0.5% | 0.2 ± 0.0% | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 300 | One step at a time | 60.5 ± 0.5% | 53.7 ± 0.5% | 0 in 40,000 | 0 in 40,000 | 0 in 40,000 |  |
+| 6 | 300 | By the bet table, to the letter | 99.3 ± 0.1% | 57.2 ± 0.5% | 4.1 ± 0.2% | 2 in 40,000 | 1 in 40,000 | 265, 265 |
+| 6 | 300 | To the letter, with levers | 99.3 ± 0.1% | 57.2 ± 0.5% | 2.4 ± 0.2% | 0 in 40,000 | 0 in 40,000 |  |
+
+<!-- end of heat-in-free-play -->
+
+- **One deck is far fairer this way.** With the true count's bets it ended at the door 1 time in 4 without a lever. With the running count's it's 1 time in 15 in 60 hands with two other players, which is the most, and 1 in 250 alone at the table. The bets go up to 4 and not to 8, and the count they go by doesn't double when half a deck is left.
+- **With a lever now and then it's never within 60 hands**, in 800,000 visits at any of these tables.
+- **With one deck it's still the most, for up to three other players.** With four it's two decks that get noticed more.
+- **Nobody gets away with it forever.** With one deck and two other players, more than half are out within 120 hands without a lever, and nearly everybody within 300. Levers put that off: 1 in 1,000 within 120 hands, but 59% within 300. With two decks it's 7% and 53% without a lever. With four or more hardly anybody is thrown out even in 300 hands. That's why Free Play says so before anybody sits down at one deck, and says that a lever helps and not that it settles things.
+- **Doubling the last bet and no more** never even gets the pit boss to the table, with any number of decks, in 300 hands either.
 
 ## How it was done
 

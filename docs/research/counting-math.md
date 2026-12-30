@@ -23,9 +23,9 @@ Shorthand used throughout:
 1. **Teach one basic strategy chart**, the 4 to 8 deck H17 chart. At one deck it costs about 2 cents per $100 bet. At two decks it costs about a fifth of a cent. ([Section 3](#3-one-chart-or-several))
 2. **Bet by the running count at one deck.** Nothing meaningful is lost. The true count starts to pay at two decks and clearly pays at four, which matches the Story's order. ([Section 4](#4-running-count-true-count-and-judging-decks-left))
 3. **Deal about half to 60% of a single deck, 60 to 65% of two decks, and 75% of four or six.** Those are realistic depths, and depth changes the player's win rate more than any skill past the basics. ([Section 6](#6-how-deep-the-cards-are-dealt))
-4. **One set of thresholds for count-based plays works at every deck count**, except insurance, which is worth taking earlier with fewer decks. ([Section 5](#5-count-based-plays))
+4. **One set of thresholds for count-based plays works at every deck count**, except insurance, which is worth taking earlier with fewer decks, and standing on 12, which should wait longer with one deck, and against a 2 with two. ([Section 5](#5-count-based-plays))
 5. **Never judge a session by its result.** A flawless counter still finishes 100 hands behind about 47% of the time. ([Section 9](#9-how-often-a-perfect-counter-loses))
-6. **Always pay 3:2.** A 6:5 table costs more than counting usually earns.
+6. **Pay 3:2 wherever the Story teaches.** A 6:5 table costs more than counting usually earns. Free Play has one for whoever wants to see that, says what it costs, and only advises a raise where it pays. ([Section 2](#2-edge-per-true-count-point))
 7. **Low cards leaving the deck helps the player,** a 5 most of all, because the dealer has to hit 12 through 16. ([Section 10](#10-what-the-lessons-say-and-where-its-from))
 
 ## 1. House edge with basic strategy
@@ -58,7 +58,7 @@ Published, from [Wizard of Odds, Appendix 15](https://wizardofodds.com/games/bla
 | 4 | 0.90% | 0.77% | 0.68% | 0.55% |
 | 6 | 0.94% | 0.82% | 0.72% | 0.60% |
 
-**6:5 adds about 1.4 points to the house edge**: 1.39 ([Wizard of Odds](https://wizardofodds.com/games/blackjack/rule-variations/)) or 1.36 to 1.40 ([Modern Blackjack, page 47](https://www.qfit.com/book/ModernBlackjackPage47.htm)). The arithmetic agrees. At one deck the player gets an untied blackjack on 4.65% of hands, and loses 0.3 of a bet each time: 4.65% × 0.3 = 1.40%.
+**6:5 adds about 1.4 points to the house edge**: 1.39 ([Wizard of Odds](https://wizardofodds.com/games/blackjack/rule-variations/), for eight decks) or 1.36 to 1.40 ([Modern Blackjack, page 47](https://www.qfit.com/book/ModernBlackjackPage47.htm)). By number of decks the second one has 1.37 for one deck, 1.367 for two, 1.360 for four and 1.358 for six, all dealt to a cut card. Both pages were opened again in December 2026. Our own simulator gives the same, within 0.02: see [Six to five](simulation-results.md#six-to-five). The arithmetic agrees. At one deck the player gets an untied blackjack on 4.65% of hands, and loses 0.3 of a bet each time: 4.65% × 0.3 = 1.40%.
 
 **Where sources conflict**
 
@@ -92,7 +92,7 @@ Published, from a [20-billion-round Hi-Lo simulation](https://www.qfit.com/book/
 
 In plain terms: at one deck, any positive count favors the player. At four and six, wait for +1. The slope hardly changes with decks. What changes is how far behind the player starts.
 
-**At 6:5 the player needs roughly 3 more points.** The extra 1.4% divided by 0.5% per point is about 3. The game should say so and never ask the player to beat such a table.
+**At 6:5 the player needs roughly 3 more points.** The extra 1.4% divided by 0.5% per point is about 3. By the running count at one deck it's 2, because each of its points is worth more there. The Story never asks the player to beat such a table. Free Play says what it costs, and its bets wait for those points: see [Every table in Free Play](simulation-results.md#every-table-in-free-play).
 
 **How high is high?** Large counts are rare, and a bigger count stops mattering once the bet is at its top. In our four-deck runs:
 
@@ -262,6 +262,18 @@ Each play is made when the true count is at its number or higher. Published thre
 **Do thresholds change by deck count?** Yes, but it rarely matters. Insurance is the clear case, and a [published derivation](https://www.lasvegasadvisor.com/gambling-with-an-edge/algebraic-indices-for-unbalanced-count-systems/) gives the same figures: 1.42, 2.38, 2.85 and 3.01 for 1, 2, 4 and 6 decks. Using the six-deck numbers for all five plays cost about 2% of SCORE at one deck, and nothing we could measure at two.
 
 **Do they change by soft 17 rule?** A little. The 12s move by about half a point. The biggest change is 11 against an ace: H17 basic strategy already doubles it, so the count-based play (+1) exists only under S17 with four or more decks.
+
+**With one deck, published numbers disagree with each other.** Read in December 2026, for one deck:
+
+| Play | [Snyder](https://www.lasvegasadvisor.com/gambling-with-an-edge/algebraic-approximation-of-optimum-blackjack-strategy-for-card-counters-revised/), S17, from a formula | [cardcounter.com in 2005](https://web.archive.org/web/20050205124422/http://www.cardcounter.com/indices/-11111100-1.htm), H17 | [blackjackstrategy.io](https://blackjackstrategy.io/strategy/single-deck), two cards only |
+|---|---|---|---|
+| Take insurance | 1.42 ([exact](https://www.lasvegasadvisor.com/gambling-with-an-edge/algebraic-indices-for-unbalanced-count-systems/)) | 1 | 1.4 |
+| Stand on 16 against 10 | 0.0 | 1 | 3 |
+| Stand on 15 against 10 | 4.2 | 5 | 3 |
+| Stand on 12 against 3 | 2.7 | 2 | 3 |
+| Stand on 12 against 2 | 4.5 | 4 | 5 |
+
+So we weighed every one of them ourselves, over hands of any number of cards and by the count as the game reads it: [The count-based plays, weighed again](simulation-results.md#the-count-based-plays-weighed-again). With four and six decks the taught numbers hold. With two decks 12 against a 2 waits until +5 where the dealer stands on soft 17, and until +4 where they hit, which the table above says too. With one deck insurance is right from +2, 12 against a 3 stands from +3, 12 against a 2 from +5, and 16 against a 10 can go either way at 0. That agrees with the published ones as far as they agree with each other.
 
 **At one deck, running-count thresholds work just as well**: insurance at +1, 16 against 10 at +1, 15 against 10 at +2, 12 against 3 at +2, 12 against 2 at +3. In our runs these matched the true-count versions.
 

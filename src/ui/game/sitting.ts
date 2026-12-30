@@ -47,6 +47,7 @@ import {
   AIDS,
   askFor,
   canAskFor,
+  changeAids,
   isShown,
   newHelp,
   putAway,
@@ -151,12 +152,17 @@ export interface SittingOptions {
   chatter: RandomSource;
   /** What the dealer has to say. One who's left out deals and says nothing. */
   dealer?: Talk;
+  /** Whether the player wants to hear it. Yes, if left out. */
+  talks?: boolean;
   /** Hands until the next count check, from the table before this one. */
   handsToGo?: number | null;
   /** Carries on with this table, exactly where it was. */
   saved?: SavedSitting;
-  /** Hears everything a report card needs, in order. */
-  onNote?: (note: Note) => void;
+  /**
+   * Hears everything a report card needs, in order. `seen` is every aid that has been on the table
+   * since the last hand was over, whether or not it's still there.
+   */
+  onNote?: (note: Note, seen: readonly Aid[]) => void;
   /** The player has seen the dealer shuffle, so the last shoe is over. */
   onShuffled?: () => void;
   /** Now is a moment to save: whatever just happened has happened altogether. */
@@ -312,6 +318,8 @@ export class Sitting {
   /** Kept while nobody's watching, so that switching it off and on again is no way to cool down. */
   readonly #heat: Heat;
   #watched: boolean;
+  /** Whether a dealer who has something to say may say it. */
+  #talks: boolean;
   #pit: Pit;
   #chatter: string | null = null;
   /** What a screen reader hears from the pit, as long as it may not have been said yet. */
@@ -337,6 +345,7 @@ export class Sitting {
     this.#stage = stage;
     this.#announcer = new Announcer(PLAYER, options.money);
     this.#watched = options.heat;
+    this.#talks = options.talks ?? true;
     this.#checkRules = checks;
     if (saved) {
       // A copy, because everything in it is going to change.
@@ -362,7 +371,8 @@ export class Sitting {
       this.#leaving = kept.leaving;
       this.#check = kept.check;
       this.#heat = kept.heat;
-      this.#pit = kept.pit;
+      // It may have been switched off somewhere else since. Then what the pit boss saw last is over.
+      this.#pit = options.heat ? kept.pit : { happened: null, moved: null };
       this.#chatter = kept.chatter;
       this.#unsaid = kept.unsaid;
       this.#won = kept.won;
@@ -618,7 +628,8 @@ export class Sitting {
       check.verdict = answerCheck(this.#checks, check.question, answer, this.#betweenHands);
       const { question, grade, rightAnswers } = check.verdict;
       const { aided, extra } = check;
-      this.#note({ type: 'count-check', question, grade, rightAnswers, extra, aided });
+      const note: Note = { type: 'count-check', question, grade, rightAnswers, extra, aided };
+      this.#options.onNote?.(note, this.#asked);
       this.#publish();
     });
   }
@@ -691,6 +702,7 @@ export class Sitting {
 
   /** Takes effect at once. */
   setHeat(watched: boolean): void {
+    if (watched === this.#watched) return;
     this.#atOnce(() => {
       this.#watched = watched;
       // How suspicious they are stays, but what they saw last is over.
@@ -702,9 +714,25 @@ export class Sitting {
     });
   }
 
+  /** A dealer who talks can be told not to. Takes effect at once, and changes nothing else. */
+  setTalk(talks: boolean): void {
+    if (talks === this.#talks) return;
+    this.#atOnce(() => {
+      this.#talks = talks;
+      // While somebody watches, what's being said is the stranger's.
+      if (!this.#watched) this.#chatter = null;
+      this.#publish();
+    });
+  }
+
   setAids(aids: Aids): void {
-    this.#help.aids = aids;
-    this.#publish();
+    this.#atOnce(() => {
+      // What's been on the table until now has helped with this hand, even if it's gone from here on.
+      // While the count is checked no aid is there, so nothing new can help with that.
+      if (!this.#checking) this.#asked = this.#aidsSeen;
+      changeAids(this.#help, aids);
+      this.#publish();
+    });
   }
 
   setChecks(rules: CheckRules | null): void {
@@ -795,7 +823,7 @@ export class Sitting {
 
   /** With the pit boss at the table, a dealer has nothing to say. */
   get #dealer(): Talk | null {
-    return this.#watched ? null : (this.#options.dealer ?? null);
+    return this.#watched || !this.#talks ? null : (this.#options.dealer ?? null);
   }
 
   #dealerSays(line: string): void {
@@ -1011,6 +1039,7 @@ export class Sitting {
   #ask(question: Question): void {
     const aided = question === 'decks left' ? 'no' : this.#aided(question, this.#asked);
     const extra = this.#leaving === 'walked' || this.#heat.resting;
+    this.#asked = this.#aidsSeen;
     putAway(this.#help);
     // Or it would be there again right after the verdict, and look like a word about that.
     if (this.#dealer) this.#chatter = null;
@@ -1041,8 +1070,9 @@ export class Sitting {
     const table = this.#table;
     const { smallestBet } = table;
     const events: TableEvent[] = [];
-    this.#asked = [];
     this.#changeAids();
+    // What was asked for while the last cards were moving is still there, and helps with the next hand.
+    this.#asked = [...this.#help.asked];
     for (const seat of OTHER_SEATS) {
       const other = table.seats[seat];
       if (!other) continue;
@@ -1074,10 +1104,15 @@ export class Sitting {
     const { level } = this.#options;
     if (!level) return;
     const [before, now] = [this.#help.aids, level.aids()];
-    this.#help.aids = now;
+    changeAids(this.#help, now);
     this.#nowOnRequest = AIDS.filter(
       (aid) => before[aid] === 'always' && now[aid] === 'on request',
     );
+  }
+
+  /** Every aid that's been there since the last hand was over. */
+  get #aidsSeen(): Aid[] {
+    return AIDS.filter((aid) => this.#help.aids[aid] === 'always' || this.#asked.includes(aid));
   }
 
   /** Whether an aid is on the table while the player answers what it's about. */
@@ -1098,7 +1133,7 @@ export class Sitting {
   }
 
   #note(note: Note): void {
-    this.#options.onNote?.(note);
+    this.#options.onNote?.(note, this.#aidsSeen);
   }
 
   #countForPlays() {

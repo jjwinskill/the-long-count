@@ -6,6 +6,7 @@ import type { Play, TableEvent } from '../../engine/events.ts';
 import { insuranceWins } from '../../engine/money.ts';
 import { cardsToShuffle, openTable, type Table } from '../../engine/table.ts';
 import { whyNot } from '../../engine/why-not.ts';
+import { rulesOf, USUAL_TABLE } from '../../progress/free-play.ts';
 import { findLevel, LAST_NIGHT, LEVELS, type AnyLevel } from '../../progress/levels.ts';
 import { ranksIn, stack } from '../game/playing.ts';
 import { sentencesIn, wordsIn } from '../lessons/problems.ts';
@@ -135,6 +136,40 @@ describe('the house rules', () => {
       }
     }
   });
+});
+
+test('the rules of a table in Free Play are what the engine does, whatever has been picked', () => {
+  let tables = 0;
+  for (const decks of [1, 2, 4, 6] as const) {
+    for (const dealerHitsSoft17 of [true, false]) {
+      for (const doubleOn of ['any-two-cards', '10-or-11'] as const) {
+        for (const doubleAfterSplit of [true, false]) {
+          for (const blackjackPays of ['3-to-2', '6-to-5'] as const) {
+            const own = { dealerHitsSoft17, doubleOn, doubleAfterSplit, blackjackPays };
+            const rules = rulesOf({ ...USUAL_TABLE, decks, rulesFrom: 'own', own });
+            const level = { ...findLevel(9), rules, smallestBet: 500 };
+            const may = (cards: string, plays: readonly Play[] = []) =>
+              whyNot(deal(level, cards, plays).table, { type: 'double', seat: 0 }) === null;
+            const win = deal(level, 'A 9 K 7').settled[0]!.net;
+            const hits = deal(level, '10 6 8 A 2', ['stand']).dealersCards > 2;
+            const after = may('8 6 8 10 3', ['split']);
+            const any = may('5 6 4 10') && may('A 6 6 10');
+            const { length } = deal(level, '2 2 2 2').table.shoe;
+            const [blackjack, soft17, double, , shoe, bet] = allRules(level);
+            expect(blackjack).toContain(win === 750 ? 'pays 3 to 2' : win === 600 ? '6 to 5' : '?');
+            expect(soft17).toBe(`The dealer ${hits ? 'hits' : 'stands on'} soft 17.`);
+            expect(double).toBe(
+              `Double ${any ? 'on any first two cards' : 'only on 10 or 11'}, ${after ? 'after a split too' : 'and never after a split'}.`,
+            );
+            expect(shoe).toMatch({ 52: /^One/, 104: /^Two/, 208: /^Four/, 312: /^Six/ }[length]!);
+            expect(bet).toContain('$5 or more');
+            tables += 1;
+          }
+        }
+      }
+    }
+  }
+  expect(tables).toBe(64);
 });
 
 test('everything on a rule card is two short sentences at the most', () => {

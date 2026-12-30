@@ -342,7 +342,7 @@ test('a card is counted when it lands, and not while it is in the air', async ({
 
 test('each aid can be always on, on request or gone, on its own', async ({ page }) => {
   await sitDown(page, '?table&others=0&pace=full&checks=never&aids=g,g,g,g,g&shoe=10 10 6 7');
-  const set = async (aid: string, setting: 'Always' | 'Ask' | 'Off') => {
+  const set = async (aid: string, setting: 'Always' | 'When I ask' | 'Off') => {
     await press(page, button(page, 'Settings'));
     await page.getByRole('radiogroup', { name: aid }).getByLabel(setting).check();
     await press(page, button(page, 'Done'));
@@ -366,7 +366,7 @@ test('each aid can be always on, on request or gone, on its own', async ({ page 
     await set(aid, 'Always');
     await expect(plates).toHaveCount(1);
     await expect(plates).toHaveText(text);
-    await set(aid, 'Ask');
+    await set(aid, 'When I ask');
     await expect(plates).toHaveCount(1);
     await expect(plates).not.toHaveText(text);
     await press(page, page.getByRole('button', { name: `Show ${aid.toLowerCase()}` }));
@@ -441,9 +441,11 @@ test('everything in the settings can be reached, and it says so when there is mo
     await screenshot(page, info, `settings-${window.width}`);
     if (!fits) {
       expect([where, ...(await covered(more))]).toEqual([where]);
-      // One tap goes to the end, and then there isn't any more.
-      await press(page, more);
-      await expect(more, where).toHaveCount(0);
+      // A tap or two goes to the end, and then there isn't any more.
+      await expect(async () => {
+        if (await more.isVisible()) await press(page, more);
+        await expect(more, where).toHaveCount(0, { timeout: 300 });
+      }).toPass({ intervals: [50], timeout: 5_000 });
       expect([where, ...(await covered(page.getByRole('slider')))]).toEqual([where]);
       await top();
       await expect(more, where).toHaveCount(1);

@@ -714,7 +714,8 @@
 
 /* Nothing that's reached with the keyboard ends up under the first line or the last. */
 .settings input,
-.settings a {
+.settings a,
+.settings :is(.level-takes, .settings-aids, .settings-table) button {
   scroll-margin: 70px 0 56px;
 }
 
@@ -811,6 +812,15 @@
   display: grid;
   grid-template-columns: 5.6em 1fr;
   align-items: center;
+}
+
+.settings-aids .choice-wide {
+  display: block;
+}
+
+.settings-aids .choice-wide .choice-name {
+  display: block;
+  padding: 4px 0;
 }
 
 .choice-name {

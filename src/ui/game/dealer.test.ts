@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { dollars } from '../../engine/money.ts';
 import { HOT_SPRINGS } from '../../engine/rules.ts';
 import { seededRandom } from '../../engine/shuffle.ts';
+import { heatAt } from '../../heat/heat.ts';
 import { TALK } from './dealer-words.ts';
 import { dealt, EVERY_HAND } from './testing/sit-down.ts';
 import { SHOES, visitWith, type ShoeName } from './testing/same-but-for-the-count.ts';
@@ -157,5 +158,66 @@ describe('a dealer who talks', () => {
     expect(watched.sitting.view.dealer).toBeNull();
     expect(watched.sitting.view.says.words).not.toContain('Virgil');
     expect(dealt('').sitting.view.dealer).toBeNull();
+  });
+
+  test('can be told not to, at once, and nothing else is any different', () => {
+    /** Forty hands, with the dealer quiet from the beginning, from the middle on, or never. */
+    const evening = (quiet: 'never' | 'halfway' | 'always') => {
+      const checks = EVERY_HAND;
+      const table = atTheClub({ checks, talks: quiet !== 'always' });
+      const { sitting, stage, settle, notes } = table;
+      const said: (string | null | undefined)[] = [sitting.view.dealer?.says];
+      settle();
+      for (let hand = 0; hand < 40; hand++) {
+        if (hand === 20 && quiet === 'halfway') {
+          sitting.setTalk(false);
+          expect(sitting.view.dealer).toBeNull();
+        }
+        sitting.addChip(dollars(5));
+        sitting.deal();
+        for (let moves = 0; moves < 30 && sitting.view.step !== 'bet'; moves++) {
+          settle();
+          said.push(sitting.view.dealer?.says);
+          if (sitting.view.step === 'insurance') sitting.insure(false);
+          else if (sitting.view.step === 'play') sitting.play('stand');
+          else if (sitting.view.check?.verdict) sitting.carryOn();
+          else if (sitting.view.check) sitting.answer(0);
+        }
+      }
+      const { table: cards, count, checks: asked } = sitting.saved;
+      return {
+        said: said.filter(Boolean).length,
+        same: { cards, count, asked, notes, all: stage.given },
+      };
+    };
+    const [never, halfway, always] = (['never', 'halfway', 'always'] as const).map(evening);
+    expect(never!.said).toBeGreaterThan(30);
+    expect(halfway!.said).toBeGreaterThan(10);
+    expect(halfway!.said).toBeLessThan(never!.said - 10);
+    expect(always!.said).toBe(0);
+    expect(halfway!.same).toEqual(never!.same);
+    expect(always!.same).toEqual(never!.same);
+    expect(never!.same.notes.length).toBeGreaterThan(80);
+  });
+
+  test('starts again without finishing what was cut off, and never with a stranger’s words', () => {
+    const { sitting, settle } = atTheClub();
+    settle();
+    expect(sitting.view.dealer!.says).toBe(VIRGIL.hello);
+    sitting.setTalk(false);
+    sitting.setTalk(true);
+    expect(sitting.view.dealer).toEqual({ name: 'Virgil', says: null });
+
+    // Somebody comes with a drink while the pit boss is watching, and then nobody is any more.
+    const watched = atTheClub({ heat: true, boss: 'dub', remembered: heatAt('closer') });
+    watched.settle();
+    watched.sitting.pull('drink');
+    watched.bet(5);
+    expect(watched.sitting.view.heat!.chatter).not.toBeNull();
+    watched.sitting.setTalk(false);
+    expect(watched.sitting.view.heat!.chatter).not.toBeNull();
+    watched.sitting.setTalk(true);
+    watched.sitting.setHeat(false);
+    expect(watched.sitting.view.dealer).toEqual({ name: 'Virgil', says: null });
   });
 });

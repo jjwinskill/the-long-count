@@ -11,7 +11,7 @@ import { cardWith, withSkills } from '../../progress/testing/notes.ts';
 import { PLAYER, type Sitting } from '../game/sitting.ts';
 import { StandIn } from '../game/stand-in.ts';
 import { aids, anything } from '../game/testing/sit-down.ts';
-import { cashIn, Playthrough, type Game } from './playthrough.ts';
+import { cashIn, Playthrough, type Game, type SavedSeat } from './playthrough.ts';
 import { Memory, Player, type Robot } from './testing/robot.ts';
 
 const NUMBERS = LEVELS.map(({ level }) => level);
@@ -88,10 +88,10 @@ describe('a game that’s open on two pages', () => {
     expect(first.kept).toBe('taken');
     expect(told).toBe(1);
     first.goOn();
-    first.setHeat(false);
+    first.follow({ heat: false, talk: false });
     expect(second.story.seat!.sitting.table.seats[2]!.cash).toBe(dollars(2_000));
     expect(slot(memory, 'three').look()).toEqual({ kind: 'game', game: second.story });
-    expect([second.kept, second.story.settings.heat]).toEqual(['kept', true]);
+    expect(second.kept).toBe('kept');
   });
 
   test('notices as soon as it looks, without having to save anything', () => {
@@ -119,11 +119,19 @@ describe('the table of a level', () => {
   /** Sits down at a level, in a game with these changes: before the level, and right at its table. */
   const sitDownAt = (
     level: number,
-    change: Partial<Game> = {},
+    {
+      heat = true,
+      ...change
+    }: Omit<Partial<Game>, 'heat'> & { heat?: Game['heat'] | boolean } = {},
     atTheTable: (story: Game) => void = () => {},
   ) => {
     const story = { ...newStory({ name: 'Sam', seed: 5 }, level), ...change } as Game;
-    const through = new Playthrough(new SaveSlot<Game>(new Memory(), 'game', 'one'), story);
+    if (typeof heat === 'object') story.heat = heat;
+    const slot = new SaveSlot<Game>(new Memory(), 'game', 'one');
+    const through = new Playthrough(slot, story, null, () => ({
+      heat: heat !== false,
+      talk: true,
+    }));
     through.goOn();
     atTheTable(story);
     const stage = new StandIn();
@@ -142,7 +150,7 @@ describe('the table of a level', () => {
     }
   };
   /** Nobody is thrown out in the middle of these. */
-  const unwatched: Partial<Game> = { settings: { heat: false } };
+  const unwatched = { heat: false } as const;
   /** How the play advice helps with the first hand that needs any. */
   const adviceAt = (level: number, broughtBack: Aid[]) => {
     const table = sitDownAt(level, { broughtBack, ...unwatched });
@@ -339,28 +347,57 @@ describe('the table of a level', () => {
 });
 
 describe('the pit boss', () => {
-  test('stays switched off at the next table, at the next level and on the next page', () => {
-    const player = new Player({}, 7, 21);
-    player.playTo('table');
-    player.through.setHeat(false);
-    expect(player.story.settings.heat).toBe(false);
-    player.playTo('report card');
-    player.reopen();
-    player.playTo('table');
-    expect(player.story.level).toBe(8);
-    const sitting = player.through.sitAt(new StandIn());
-    expect(sitting.view.heat).toBeNull();
-    // And back on, at once and at this very table.
-    player.through.setHeat(true);
+  /** At the table of a level, with settings that can be changed. */
+  const withSettings = (level: number) => {
+    const memory = new Memory();
+    const settings = { heat: true, talk: true };
+    const story = newStory<SavedSeat>({ name: 'Sam', seed: 21 }, level);
+    const page = (from: Game) =>
+      new Playthrough(new SaveSlot<Game>(memory, 'game', 'one'), from, null, () => settings);
+    const through = page(story);
+    through.goOn();
+    return { memory, settings, page, through };
+  };
+
+  test('goes by the player’s settings at every table, and changes with them at once', () => {
+    const { settings, page, through } = withSettings(7);
+    const sitting = through.sitAt(new StandIn());
     expect(sitting.view.heat).not.toBeNull();
+    settings.heat = false;
+    through.follow(settings);
+    expect(sitting.view.heat).toBeNull();
+    // On the next page, and at the next table.
+    const again = page(structuredClone(through.story));
+    expect(again.sitAt(new StandIn()).view.heat).toBeNull();
+    settings.heat = true;
+    again.follow(settings);
+    const back = again.sitAt(new StandIn());
+    expect(back.view.heat).not.toBeNull();
+    back.pull('walk away');
+    again.getUp();
+    settings.heat = false;
+    expect(again.sitAt(new StandIn()).view.heat).toBeNull();
   });
 
   test('isn’t there before level 7, whatever the setting is', () => {
-    const player = new Player({}, 6, 21);
-    player.playTo('table');
-    const sitting = player.through.sitAt(new StandIn());
-    player.through.setHeat(true);
+    const { settings, through } = withSettings(6);
+    const sitting = through.sitAt(new StandIn());
+    through.follow(settings);
     expect(sitting.view.heat).toBeNull();
+  });
+
+  test('can be switched off and on without a letter of the saved game changing', () => {
+    const { memory, settings, through } = withSettings(7);
+    const sitting = through.sitAt(new StandIn());
+    // So that there's something to see in the pit, which is over once nobody's watching any more.
+    sitting.pull('tip');
+    expect(through.story.seat!.sitting.pit.happened).toBe('tip');
+    const before = memory.getItem('the-long-count.game');
+    for (const heat of [false, true]) {
+      through.follow({ ...settings, heat, talk: heat });
+      expect(sitting.view.heat !== null).toBe(heat);
+      expect(memory.getItem('the-long-count.game')).toBe(before);
+    }
   });
 });
 

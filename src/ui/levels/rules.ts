@@ -14,6 +14,9 @@ export interface HouseRule {
   why: string;
 }
 
+/** What the rules are made from: a level, or a table in Free Play. */
+export type RuledTable = Pick<AnyLevel, 'rules' | 'smallestBet' | 'money'>;
+
 const DECKS = { 1: 'One deck', 2: 'Two decks', 4: 'Four decks', 6: 'Six decks' } as const;
 
 /** How much of the shoe is dealt, the way people say it. */
@@ -23,7 +26,7 @@ function howFar({ dealtBeforeShuffle: part }: Rules): string {
 }
 
 /** What's on the rule card, in this order: the ones that change what the player does or wins. */
-export function mainRules({ rules, smallestBet, money }: AnyLevel): HouseRule[] {
+export function mainRules({ rules, smallestBet, money }: RuledTable): HouseRule[] {
   const { decks, dealerHitsSoft17, doubleOn, blackjackPays } = rules;
   const amount = (cents: number) => moneyText(cents, money);
   const wins = blackjackWins(smallestBet, blackjackPays);
@@ -43,21 +46,21 @@ export function mainRules({ rules, smallestBet, money }: AnyLevel): HouseRule[] 
     },
     {
       rule: DECKS[decks],
-      why: `It’s shuffled once ${howFar(rules)} is out. Then your count starts at zero again.`,
+      why: `It’s shuffled when ${howFar(rules)} is out. Then your count starts at zero again.`,
     },
   ];
 }
 
-/** All of them, in a line each, for somebody who's in the middle of a level. */
-export function allRules(level: AnyLevel): string[] {
-  const { rules, smallestBet, money } = level;
-  const [blackjack, soft17, double] = mainRules(level);
+/** All of them, in a line each, for somebody who's in the middle of playing. */
+export function allRules(table: RuledTable): string[] {
+  const { rules, smallestBet, money } = table;
+  const [blackjack, soft17, double] = mainRules(table);
   return [
     `${blackjack!.rule}, and insurance 2 to 1.`,
     `${soft17!.rule}.`,
     `${double!.rule}, ${rules.doubleAfterSplit ? 'after a split too' : 'and never after a split'}.`,
     'Split up to four hands. Aces split once, one card each.',
-    `${DECKS[rules.decks]}, shuffled once ${howFar(rules)} is out.`,
+    `${DECKS[rules.decks]}, shuffled when ${howFar(rules)} is out.`,
     `Bet ${moneyText(smallestBet, money)} or more. There’s no limit.`,
   ];
 }

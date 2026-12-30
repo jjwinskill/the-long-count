@@ -261,11 +261,8 @@ function betFor(
   switch (bets) {
     case 'to the letter':
       return wants;
-    case 'one step at a time': {
-      let bet = wants;
-      while (doublings(last, bet) > 1) bet /= 2;
-      return last === 0 ? smallestBet : bet;
-    }
+    case 'one step at a time':
+      return last === 0 ? smallestBet : Math.min(wants, 2 * last);
     case 'smallest, then eight times':
       return last === smallestBet ? 8 * smallestBet : smallestBet;
     case 'only at good counts':

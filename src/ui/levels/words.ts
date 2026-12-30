@@ -154,6 +154,8 @@ export function startOverText(level: number, cash: Cents, owes: Cents): string {
 /** When the browser has no room, or no wish, to keep the game. There may still be an older one. */
 export const NOT_SAVED =
   'This browser isn’t saving your game. If you close the page, whatever you do from here on is lost.';
+export const FREE_PLAY_NOT_SAVED =
+  'This browser isn’t keeping your table in Free Play. If you close the page, it’s gone.';
 
 /** The player's money before they sit down, and what Earl adds to it. */
 export function moneyBefore(level: AnyLevel, cash: Cents, short: Cents, owes: Cents): string[] {

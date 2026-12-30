@@ -4,6 +4,7 @@ import {
   AIDS,
   askFor,
   canAskFor,
+  changeAids,
   isShown,
   newHelp,
   putAway,
@@ -61,9 +62,12 @@ describe('an aid', () => {
 
   test('that is taken away is gone at once, even if it was just asked for', () => {
     const help = newHelp(aids('on request'));
-    askFor(help, 'running count', false);
-    help.aids = aids('on request', { 'running count': 'gone' });
-    expect(shownNow(help)).toEqual([]);
+    for (const aid of ['running count', 'bet advice'] as const) askFor(help, aid, false);
+    changeAids(help, aids('on request', { 'running count': 'gone' }));
+    expect(shownNow(help)).toEqual(['bet advice']);
+    // It isn't there by itself when it can be asked for again.
+    changeAids(help, aids('on request'));
+    expect(shownNow(help)).toEqual(['bet advice']);
   });
 
   test('is only asked for once at a time, so that a second tap costs nothing', () => {

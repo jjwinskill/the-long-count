@@ -80,11 +80,14 @@ const DOUBLE_TAP = 400;
 export function WayOn({
   children,
   focus = false,
+  quiet = false,
   about,
   onClick,
 }: {
   children: ReactNode;
   focus?: boolean;
+  /** For the one of two that most people don't want. */
+  quiet?: boolean;
   /** The id of what a screen reader should say along with it, when it takes the focus. */
   about?: string;
   onClick: () => void;
@@ -98,7 +101,7 @@ export function WayOn({
     <button
       ref={button}
       type="button"
-      className="key key-gold"
+      className={quiet ? 'key' : 'key key-gold'}
       aria-describedby={about}
       onClick={() => {
         if (performance.now() - since.current > DOUBLE_TAP) onClick();
