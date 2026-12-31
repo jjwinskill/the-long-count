@@ -38,6 +38,9 @@ interface Said {
   which: string;
 }
 
+/** Where something was said about a right play, or nothing about a wrong one. */
+const MISPLACED: string[] = [];
+
 /** What's said after every wrong play there is, with money and without, with one hand and with four. */
 const ALL: Said[] = everyHand().flatMap((hand) =>
   [...RANKS, 'K'].flatMap((dealer) =>
@@ -54,7 +57,7 @@ const ALL: Said[] = everyHand().flatMap((hand) =>
           bestPlay(table, null, chart),
         );
         if (right.includes(play) !== (words === null)) {
-          throw new Error(`${hand} against ${dealer}, ${play}: ${words}`);
+          MISPLACED.push(`${hand} against ${dealer}, ${play}: ${words}`);
         }
         const which = `${hand} against ${dealer}, ${play}: “${words}”`;
         const [shows] = cards(dealer);
@@ -291,6 +294,10 @@ function names({ rank }: Card): string {
 }
 
 describe('a word right after a wrong play', () => {
+  test('comes after every wrong one, and never where that play is right by either chart', () => {
+    expect(MISPLACED).toEqual([]);
+  });
+
   test('says what was right for that hand, by the chart that’s taught', () => {
     // Otherwise nothing below has looked at much.
     expect(ALL.length).toBeGreaterThan(8_000);

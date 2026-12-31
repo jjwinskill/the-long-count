@@ -188,6 +188,29 @@ describe('somebody who never counts', () => {
     }
   });
 
+  test('gets no further even with the best answer there is for the last twelve cards and the place', () => {
+    // Somebody who has seen thousands of these decks, and knows which count was the likeliest.
+    const random = seededRandom(12);
+    const key = (place: number, seen: readonly Card[]) =>
+      `${Math.floor(place / 4)} ${countOf(seen.slice(-12))}`;
+    const seenBefore = new Map<string, Map<number, number>>();
+    for (let deck = 0; deck < 12_000; deck++) {
+      const { cards, stopsAfter } = deckToCount(random);
+      const seen = cards.slice(0, stopsAfter);
+      const counts = seenBefore.get(key(stopsAfter, seen)) ?? new Map<number, number>();
+      seenBefore.set(key(stopsAfter, seen), counts);
+      counts.set(countOf(seen), (counts.get(countOf(seen)) ?? 0) + 1);
+    }
+    const at: Guesser['at'] = ({ place, seen }) => {
+      const counts = [...(seenBefore.get(key(place, seen)) ?? [[0, 1] as const])];
+      return counts.toSorted(([, one], [, other]) => other - one)[0]![0];
+    };
+    const often = luck({ at, end: ({ count }) => -Math.sign(count) }, 13, 12_000);
+    expect(often).toBeLessThan(MOST);
+    // It's more than somebody gets who only says a number, so remembering does help a little.
+    expect(often).toBeGreaterThan(1 / 39);
+  });
+
   test('is right about the last card 1 time in 3 at the most, even with the right count at the stop', () => {
     const told = (end: Guesser['end']) => {
       const random = seededRandom(9);

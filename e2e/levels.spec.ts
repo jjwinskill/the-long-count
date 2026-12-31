@@ -278,6 +278,7 @@ test('a table in the middle of a game belongs to that game, and so does what’s
   await expect(boss.getByRole('radio', { name: 'Off' })).toBeChecked();
   await expect(boss).toContainText('In Free Play, and later in the Story');
   await expect(settings).toContainText('Dealing speed: Slow');
+  await expect(settings).toContainText('Three right counts in a row make it faster.');
 
   // What's lent now comes on top of what they owe already.
   const allIn = { allIn: true };

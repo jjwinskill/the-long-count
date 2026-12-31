@@ -1,0 +1,354 @@
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { gradePlay } from '../src/counting/grade.ts';
+import { fit, layoutFor } from '../src/table/layout.ts';
+import type { Free } from '../src/ui/free-play/visit.ts';
+import { answerAtOnce, lastAnswer } from '../src/ui/levels/at-once.ts';
+import { Player } from '../src/ui/levels/testing/robot.ts';
+import { button, isPhone, press, resizeTo } from './at-a-table.ts';
+import { atTheTable, heard, listen } from './hearing.ts';
+import { answer, goOn, open, openAt, playedTo, saved, storyIn, TRIAL } from './in-a-level.ts';
+import { moving } from './in-a-scene.ts';
+import { screenshot } from './screenshot.ts';
+
+// As in the other tests at a table: what happens matters here, and not how sharp it looks.
+test.use({ deviceScaleFactor: 1 });
+
+const PHONES = [
+  { width: 844, height: 390 },
+  { width: 667, height: 375 },
+  { width: 568, height: 320 },
+];
+const DESKTOPS = [
+  { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
+];
+const windowsFor = (page: Page) => (isPhone(page) ? PHONES : DESKTOPS);
+
+const NAMES = { hit: 'Hit', stand: 'Stand', double: 'Double', split: 'Split' } as const;
+const PLAYS = ['hit', 'stand', 'double', 'split'] as const;
+const word = (page: Page) => page.locator('.at-once p');
+const streak = (page: Page) => page.locator('.streak');
+const game = (page: Page) => page.locator('.game');
+const now = async (page: Page) => storyIn(await saved(page, TRIAL));
+
+/** A play that's allowed right now and wrong, if there is one. */
+function wrongPlay({ sitting }: Player) {
+  const { plays } = sitting!.view;
+  const { table } = sitting!.saved;
+  return PLAYS.find((play) => plays![play] === null && !gradePlay(table, play, null).right);
+}
+
+/** Somebody at this level who's about to make a mistake, and which. */
+function aboutToSlip(level: number, seed: number) {
+  const player = playedTo(
+    {},
+    level,
+    (one) => one.playUntil(() => one.isAt('play') && wrongPlay(one) !== undefined),
+    seed,
+  );
+  return { player, play: wrongPlay(player)! };
+}
+
+/** Somebody at this level who has had this many counts right in a row, and is asked for the next. */
+const asked = (level: number, inARow: number, seed = 3) =>
+  playedTo(
+    {},
+    level,
+    (one) =>
+      one.playUntil(() => {
+        const check = one.sitting?.view.check;
+        return check?.verdict === null && one.story.streak.inARow === inARow;
+      }),
+    seed,
+  );
+
+/** Nothing is heard before the first press. This one mutes the sound, and the next one takes it back. */
+async function wakeUp(page: Page): Promise<void> {
+  await press(page, button(page, 'Mute the sound'));
+  await press(page, button(page, 'Turn the sound on'));
+  await expect
+    .poll(async () => (await heard(page)).some((file) => file.startsWith('room')))
+    .toBe(true);
+}
+
+const count = async (page: Page) => (await now(page)).seat!.sitting.count.running;
+
+/** Somebody at this level plays a hand wrong, and what's said about it is looked at in every window. */
+async function slip(page: Page, info: TestInfo, level: 1 | 3): Promise<void> {
+  const { player, play } = aboutToSlip(level, 6);
+  const problems = await openAt(page, player, `?story=${level}`);
+  await expect(button(page, NAMES[play])).toHaveAttribute('aria-disabled', 'false');
+  await expect(word(page)).toHaveCount(0);
+  // Until now it's Virgil's place, or nobody's.
+  await expect(page.locator('.dealer-words')).toHaveCount(level === 1 ? 0 : 1);
+  await press(page, button(page, NAMES[play]));
+  await expect(word(page)).toBeVisible();
+  const words = lastAnswer((await now(page)).card)!;
+  const who = level === 1 ? 'Earl:' : 'Earl would say:';
+  await expect(word(page)).toHaveText(`${who} “${words}”`);
+  await expect(page.locator('.dealer-words')).toHaveCount(0);
+  await screenshot(page, info, `at-once-level-${level}`);
+  // The settings hold everything still, so that there's time to look at it in every window.
+  await press(page, button(page, 'Settings'));
+  for (const size of windowsFor(page)) {
+    await resizeTo(page, size);
+    const box = (await page.locator('.at-once').boundingBox())!;
+    const where = `level ${level}, at ${size.width} by ${size.height}`;
+    expect(box.x >= 0 && box.y + box.height <= size.height + 0.5, where).toBe(true);
+    // All of it can be read.
+    const cut = await word(page).evaluate((one) => {
+      const [text, frame] = [
+        one.getBoundingClientRect(),
+        one.parentElement!.getBoundingClientRect(),
+      ];
+      return text.top < frame.top - 0.5 || text.bottom > frame.bottom + 0.5;
+    });
+    expect(cut, where).toBe(false);
+    expect(
+      await word(page).evaluate((one) => parseFloat(getComputedStyle(one).fontSize)),
+      where,
+    ).toBeGreaterThanOrEqual(12.9);
+    // It's where no card, chip or number ever goes, and on no button and nothing else that's read.
+    const layout = layoutFor(size.width, size.height);
+    const { scale, x } = fit(layout, size);
+    const free = layout.keptFree.answer[0]!;
+    expect(box.x, where).toBeGreaterThanOrEqual(x + free.x * scale - 1);
+    expect(box.y, where).toBeGreaterThanOrEqual(free.y * scale - 1);
+    expect(box.x + box.width, where).toBeLessThanOrEqual(x + (free.x + free.w) * scale + 1);
+    const on = await page
+      .locator('.around .key, .around .plate, .around .cash, .around .note:not(:empty)')
+      .evaluateAll(
+        (all, mine) =>
+          all.flatMap((one) => {
+            const { left, right, top, bottom } = one.getBoundingClientRect();
+            const apart =
+              right <= mine.x + 0.5 ||
+              left >= mine.x + mine.width - 0.5 ||
+              bottom <= mine.y + 0.5 ||
+              top >= mine.y + mine.height - 0.5;
+            return apart || right === left ? [] : [one.textContent];
+          }),
+        box,
+      );
+    expect(on, where).toEqual([]);
+  }
+  await page.setViewportSize(windowsFor(page)[0]!);
+  await press(page, button(page, 'Done'));
+  expect(problems).toEqual([]);
+}
+
+test('a wrong play at Earl’s table gets a word at once, beside the cards and never on them', ({
+  page,
+}, info) => slip(page, info, 1));
+
+test('a wrong play at the club gets what Earl would say, in Virgil’s place, and never on a card', ({
+  page,
+}, info) => slip(page, info, 3));
+
+test('the word is there after closing the page, holds nothing up, and is gone before the count is asked for', async ({
+  page,
+}) => {
+  const { player, play } = aboutToSlip(3, 9);
+  const { dealt } = player.story.card;
+  await openAt(page, player, '?story=3&motion=reduced');
+  await press(page, button(page, NAMES[play]));
+  await expect(word(page)).toBeVisible();
+  const words = await word(page).innerText();
+  await page.reload();
+  await expect(word(page)).toHaveText(words);
+  expect(await moving(page)).toEqual([]);
+  // Nobody presses anything but what the hand needs, and it goes on by itself.
+  await expect(async () => {
+    if (await page.locator('.check').count()) return;
+    const stand = button(page, 'Stand');
+    if ((await stand.getAttribute('aria-disabled', { timeout: 500 })) === 'false') {
+      await stand.click({ timeout: 500 });
+    }
+    await expect(page.locator('.check')).toBeVisible({ timeout: 300 });
+  }).toPass();
+  await expect(word(page)).toHaveCount(0);
+  await answer(page, await count(page));
+  await expect(page.locator('.verdict')).toContainText('Right.');
+  await expect(word(page)).toHaveCount(0);
+  await expect(button(page, /^(Deal|Same bet)/)).toBeVisible();
+  await expect(word(page)).toHaveCount(0);
+  expect((await now(page)).card.dealt).toBe(dealt);
+});
+
+test('from level 4 on a wrong play waits for the report card, and the tests say nothing until the end', async ({
+  page,
+}) => {
+  const { player, play } = aboutToSlip(4, 6);
+  await openAt(page, player, '?story=4');
+  await press(page, button(page, NAMES[play]));
+  // Once it has been written down, a word about it would be there.
+  await expect.poll(async () => (await now(page)).card.wrong.length).toBeGreaterThan(0);
+  expect(answerAtOnce((await now(page)).card.wrong.at(-1)!.note)).not.toBeNull();
+  await page.waitForTimeout(300);
+  await expect(page.locator('.at-once')).toHaveCount(0);
+
+  // The first hand of both tests is the same: 16 against a 6, and hitting it is wrong.
+  for (const address of ['?lesson=skip-test', '?seed=7']) {
+    await page.goto(address);
+    if (address === '?seed=7') {
+      await press(page, button(page, /^Begin in Reno/));
+      await goOn(page, 'Take the test');
+      await page.getByRole('textbox').fill('Quillon');
+      await page.keyboard.press('Enter');
+    } else await goOn(page, 'Test me');
+    await expect(page.locator('.lesson-says')).toHaveText('Here’s your first. What do you do?');
+    const first = await page.locator('.lesson-says').innerText();
+    await expect(button(page, 'Hit')).toHaveAttribute('aria-disabled', 'false');
+    await page.waitForTimeout(250);
+    await press(page, button(page, 'Hit'));
+    await expect(page.locator('.lesson-says')).not.toHaveText(first);
+    await expect(page.locator('.lesson-says')).not.toHaveAttribute('data-sign', /./);
+    await expect(page.locator('.at-once')).toHaveCount(0);
+    expect(await page.locator('.lesson-says').innerText()).not.toMatch(/wrong|against|hit|stand/i);
+  }
+});
+
+test('a second right count in a row is seen and heard, and nothing is said while it’s asked for', async ({
+  page,
+}) => {
+  await page.addInitScript(listen);
+  await openAt(page, asked(4, 1), '?story=4');
+  await expect(page.locator('.check')).toBeVisible();
+  await expect(game(page)).toHaveAttribute('data-pace', 'slow');
+  await expect(streak(page)).toHaveText('');
+  await wakeUp(page);
+  await answer(page, await count(page));
+  await expect(streak(page)).toHaveText('2 in a row');
+  await expect.poll(async () => (await atTheTable(page)).at(-1)).toBe('chip-lands');
+  await expect(game(page)).toHaveAttribute('data-pace', 'slow');
+});
+
+test('a third one makes Virgil faster and says so, and he still is after closing the page', async ({
+  page,
+}, info) => {
+  await page.addInitScript(listen);
+  const problems = await openAt(page, asked(4, 2), '?story=4&motion=reduced');
+  await expect(page.locator('.check')).toBeVisible();
+  await wakeUp(page);
+  await answer(page, await count(page));
+  await expect(streak(page)).toHaveText('3 in a rowVirgil deals faster now.');
+  await screenshot(page, info, 'streak');
+  // It's as plain to see without any movement.
+  expect(await moving(page)).toEqual([]);
+  await expect(game(page)).toHaveAttribute('data-pace', 'medium');
+  await expect.poll(async () => (await atTheTable(page)).at(-1)).toBe('chips-spill');
+  await page.reload();
+  await expect(game(page)).toHaveAttribute('data-pace', 'medium');
+  expect(problems).toEqual([]);
+});
+
+test('a wrong count ends it without a word of blame, and takes one speed back', async ({
+  page,
+}) => {
+  await page.addInitScript(listen);
+  await openAt(page, asked(4, 7), '?story=4&motion=reduced');
+  await expect(page.locator('.check')).toBeVisible();
+  await expect(game(page)).toHaveAttribute('data-pace', 'brisk');
+  await wakeUp(page);
+  await answer(page, (await count(page)) + 1);
+  await expect(page.locator('.verdict')).toContainText('and you said');
+  await expect(game(page)).toHaveAttribute('data-pace', 'medium');
+  await expect(streak(page)).toHaveText('');
+  await expect(page.locator('.again-said')).toContainText('Virgil deals a little slower now.');
+  const said = await page.locator('.check').innerText();
+  expect(said).not.toMatch(/in a row|streak|lost|broke|ended|over|unfortunately|sorry/i);
+  // A wrong answer is as quiet as ever.
+  await page.waitForTimeout(300);
+  expect(await atTheTable(page)).toEqual([]);
+  // The next right one is only the first again, and says nothing about a row.
+  await goOn(page, 'Show them all');
+  await goOn(page, 'Next hand');
+  await expect.poll(async () => (await now(page)).streak).toMatchObject({ inARow: 0, faster: 1 });
+});
+
+test('where every card waits for a tap, right counts in a row are only counted', async ({
+  page,
+}) => {
+  await openAt(page, asked(2, 5), '?story=2');
+  await expect(page.locator('.check')).toBeVisible();
+  await answer(page, await count(page));
+  await expect(streak(page)).toHaveText(/^6 in a row$/);
+  await expect(page.locator('.streak-pips')).toHaveCount(0);
+  await expect(game(page)).toHaveAttribute('data-pace', 'tap');
+  // A right answer goes away by itself.
+  await expect(page.locator('.check')).toHaveCount(0);
+  await press(page, button(page, 'Settings'));
+  await expect(page.getByRole('dialog')).toContainText('At this level every card waits for you.');
+});
+
+test('the dealer can be kept at the level’s own speed, and what the settings say is so', async ({
+  page,
+}) => {
+  const settings = page.getByRole('dialog');
+  const dealer = page.getByRole('radiogroup', { name: 'Story dealer' });
+  await openAt(page, asked(4, 5), '?story=4');
+  await expect(game(page)).toHaveAttribute('data-pace', 'medium');
+  await press(page, button(page, 'Settings'));
+  await expect(settings).toContainText('Dealing speed: Medium');
+  await expect(settings).toContainText(
+    'This level begins at Slow, and your right counts did the rest.',
+  );
+  await dealer.getByLabel('Stays').check();
+  await expect(settings).toContainText('Dealing speed: Slow');
+  await expect(settings).toContainText('It’s this level’s own, and it stays that way.');
+  await press(page, button(page, 'Done'));
+  await expect(game(page)).toHaveAttribute('data-pace', 'slow');
+  // The sixth in a row is still something, but nobody goes faster for it.
+  await answer(page, await count(page));
+  await expect(streak(page)).toHaveText('6 in a row');
+  await expect(game(page)).toHaveAttribute('data-pace', 'slow');
+  await expect(button(page, /^(Deal|Same bet)/)).toBeVisible();
+  // It's for the whole game: a new level goes by it too, and the title says how it is.
+  await press(page, button(page, 'Settings'));
+  await dealer.getByLabel('Speeds up').check();
+  await expect(settings).toContainText('Dealing speed: Brisk');
+  await press(page, button(page, 'Done'));
+  await expect(game(page)).toHaveAttribute('data-pace', 'brisk');
+  await page.goto('');
+  await press(page, button(page, 'Settings'));
+  await expect(settings).toContainText('In Free Play. In the Story each level begins with its own');
+  await expect(dealer.locator('label:has(input:checked)')).toHaveText('Speeds up');
+});
+
+test('Free Play stays at the speed that was picked, however many counts are right', async ({
+  page,
+}) => {
+  const FREE = 'the-long-count.free-play';
+  await open(page, '?free-play&seed=5', 10);
+  const goTo = async (name: string) => {
+    if (isPhone(page)) await page.getByRole('tab', { name }).tap();
+  };
+  const choose = (name: string, choice: string) =>
+    page.getByRole('radiogroup', { name, exact: true }).getByLabel(choice, { exact: true }).check();
+  await goTo('Table');
+  await choose('Decks', '1');
+  await choose('Dealing speed', 'Brisk');
+  await goTo('Help');
+  await choose('Count checks', 'Every hand');
+  await goOn(page, 'Sit down');
+  await expect(button(page, 'Deal')).toBeVisible();
+  const right = async () => {
+    const free = JSON.parse((await saved(page, FREE)).split('\n')[1]!) as Free;
+    return free.seat!.sitting.count.running;
+  };
+  for (let hands = 0; hands < 4; hands++) {
+    await press(page, page.locator('.key-chip').first());
+    await press(page, page.locator('.key-deal'));
+    await expect(async () => {
+      if (await page.locator('.check').count()) return;
+      const move = page.locator('.key-stand[aria-disabled="false"], .key-decline').first();
+      await move.click({ timeout: 200 }).catch(() => {});
+      await expect(page.locator('.check')).toBeVisible({ timeout: 200 });
+    }).toPass();
+    await answer(page, await right());
+    await expect(page.locator('.check-right')).toBeVisible();
+    await expect(streak(page)).toHaveText('');
+    await expect(game(page)).toHaveAttribute('data-pace', 'brisk');
+    await expect(page.locator('.key-deal')).toBeVisible();
+  }
+});

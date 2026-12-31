@@ -6,16 +6,17 @@ const PAUSE = 900;
 const NEAR = 40;
 /** Nobody taps on for longer than this without having seen that there's something else now. */
 const LONGEST = 4_000;
-/** Nobody has seen what's new before this, let alone pressed on it. */
-const REACTS = 300;
 
 /**
  * Whoever reads a scene with one press after another presses once too often at the end of it, and
  * the table underneath would take that for a bet, with the money that they've just been lent. So for
  * as long as the run of presses goes on, in the same place or with the keys that read a scene, they
  * do nothing. Anything else is meant, and works at once. Somebody with two thumbs has two places.
+ *
+ * `blind` is for something that comes by surprise: for so many milliseconds a press anywhere is one of
+ * them, because nobody can have seen yet what's new.
  */
-export function useLeftoverPresses(isThere: boolean): void {
+export function useLeftoverPresses(isThere: boolean, blind = 0): void {
   const last = useRef({ at: -Infinity, places: [] as { at: number; x: number; y: number }[] });
 
   // While it's there: when and where it was pressed last.
@@ -56,7 +57,7 @@ export function useLeftoverPresses(isThere: boolean): void {
     const pointerDown = (event: PointerEvent) => {
       const isNear = ({ x, y }: { x: number; y: number }) =>
         Math.hypot(event.clientX - x, event.clientY - y) < NEAR;
-      const isTooSoon = performance.now() - since < REACTS;
+      const isTooSoon = performance.now() - since < blind;
       isLeftover = goesOn() && (isTooSoon || last.current.places.some(isNear));
       if (isLeftover) drop(event);
       else stop();
@@ -80,5 +81,5 @@ export function useLeftoverPresses(isThere: boolean): void {
       window.removeEventListener('click', click, listen);
     }
     return stop;
-  }, [isThere]);
+  }, [isThere, blind]);
 }

@@ -41,6 +41,8 @@ import './deck.css';
 const DECKS = 1;
 /** By now anybody has seen what the first button is for, in thousandths of a second. */
 const SEEN = 700;
+/** Nobody has seen the question before this, let alone answered it. In thousandths of a second. */
+const REACTS = 300;
 /** So many of the cards that are face up are really there. The others are under them. */
 const LAST_FEW = 3;
 
@@ -125,7 +127,7 @@ export function DeckPage({ drawSeed, reduceMotion, inStory, onDone }: DeckPagePr
     };
   }, []);
   // Whoever turns cards as fast as they can is a card or two ahead when the question comes.
-  useLeftoverPresses(turns && !isFresh);
+  useLeftoverPresses(turns && !isFresh, REACTS);
 
   // The button is there again after the stop, and it's what the keyboard was on before.
   useEffect(() => {
@@ -154,7 +156,7 @@ export function DeckPage({ drawSeed, reduceMotion, inStory, onDone }: DeckPagePr
           if (!on || on === button.current) turn();
         }}
       >
-        <div className="deck-table" data-cards={faceUp.length > 0 ? 'some' : 'none'}>
+        <div className="deck-table" data-turned={faceUp.length}>
           <div
             className="deck-down"
             // As high as the cards that are left in it.

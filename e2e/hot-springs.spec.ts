@@ -22,6 +22,7 @@ import {
   storyIn,
   TRIAL,
 } from './in-a-level.ts';
+import { countDown } from './at-the-clock.ts';
 import { line, moving, nextLine, readScene } from './in-a-scene.ts';
 import { screenshot } from './screenshot.ts';
 
@@ -116,6 +117,11 @@ test('the whole act can be played from the title to Reno’s door', async ({ pag
 
   // A whole deck.
   expect(await readScene(page)).toContain('A week later.');
+  await expect(title(page)).toHaveText('A deck against the clock');
+  await countDown(page);
+  await goOn(page, 'Go on');
+  await expect(line(page)).toContainText('Earl puts the deck back in its box');
+  await readScene(page);
   await lesson('to-the-shuffle');
   await play(4);
   await goOn(page, 'Go on');
@@ -170,11 +176,11 @@ test('the last line of a scene takes one press, however long the lesson after it
       wasThere = isThere;
     }).observe(document, { childList: true, subtree: true });
   });
-  const problems = await open(page, '?story=4&motion=reduced');
+  const problems = await open(page, '?story=5&motion=reduced');
   await expect(line(page)).toBeVisible();
-  expect(await readScene(page)).toContain('A week later.');
+  expect(await readScene(page)).toContain('Saturday, March 28th');
   // And no press has gone on to the lesson.
-  const script = LESSONS.get('to-the-shuffle')!;
+  const script = LESSONS.get('why-bet-more')!;
   await expect(title(page)).toHaveText(script.title);
   await expect(page.locator('.lesson-at')).toHaveText(`1 of ${script.steps.length}`);
   await through(page, script, 0);

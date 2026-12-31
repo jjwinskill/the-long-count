@@ -27,9 +27,22 @@ It's for anyone who knows how to play blackjack. No knowledge of counting or bas
 
 Full speed is a card about every 0.6 seconds during the deal (start).
 
+**The pace in the table is where a level begins.** Every third right count in a row makes the dealer one speed faster: slow, medium, brisk, full. A wrong one ends the streak and takes one speed back. It's never slower than the level's own pace and never faster than full, and at levels 1 and 2, where every card waits for a tap, nothing changes. It begins again with every try. Somebody who asked for the running count and then gives it neither adds to the streak nor ends it. The player is told each time, and can keep the dealer at the level's own speed in the settings.
+
+**A deck against the clock** comes before level 4, and from the title at any time, also without a saved game. The player turns over 51 cards at their own speed. The count is asked for once at a moment nobody knows, somewhere from the 24th card to the 44th, and once before the last card. The clock stands still for both. A wrong count shows the cards again, and the deck goes on from the right one. The best time is the fastest deck with both counts right. It belongs to the browser: a new game leaves it alone, and only a better one replaces it. There's no other limit, and nobody needs a time or a right count to go on with the Story. If the page is hidden or the phone turned while the clock runs, that deck is put away and there's a new one.
+
 **Length:** 15 to 20 minutes per level, about 40 hands early and 60 later (start). A level ends at a shuffle once enough has been graded: at least 10 count checks, 40 plays and, where bets are graded, 30 bets. From level 5 it also goes on until each of its skill lines has come up, but never for more than 240 hands. That's rarely a wait before level 8. In levels 8 and 9, one try in 10 takes about 110 hands, and one in 20 about 135.
 
 **Another table in the middle of a level:** walking away or being thrown out doesn't end it. The hands, the grades and the cash come along, and so does what the pit boss knows. The count is asked for first, as before a shuffle. **A shoe that the player leaves in the middle only counts for what went wrong in it.** Its hands have to be played again, and so does whatever they got right. The beginning of a shoe is the easy part, so otherwise somebody who loses a long count could pass by playing a hand each at a lot of tables. If enough has been graded by then, that's the end of the level.
+
+## A word at once
+
+At levels 1 to 3 a wrong play is answered right away: what was right, and why, in two short sentences at the most. "16 against a 7: hit. The dealer doesn't bust often with a 7, so hit until you have 17."
+
+- **It comes once the play has been graded,** and only where it was wrong by the taught chart and by the one for exactly these rules. It goes by the cards that were on the table, so it gives nothing away.
+- **Earl says it at his own table.** At the club he has never met the player, so there it's what he would say, and Virgil is quiet for as long as it's there.
+- **It holds nothing up,** and it's gone with the cards of that hand, before the count is asked for.
+- **From level 4 on** plays wait for the report card, because there the count is the lesson. The test before level 1 and the one before Reno never say which hand was wrong.
 
 ## Aids
 
@@ -62,6 +75,7 @@ This table is a draft built from the agreed three-step rule.
 - **When:** between hands, never in the middle of a decision.
 - **Input:** a number strip to flick or tap on the phone, typed digits on desktop. It always starts at 0 and all aids are hidden while it's open.
 - **Wrong answers:** the cards since the player last had the count right replay one at a time with the count beside each, so they see where it slipped.
+- **A streak:** from the second right count in a row on, the game says how many it's been, with a chip that grows, and a chip can be heard too. When it ends, nothing is said about it.
 
 ## Grades and passing
 
@@ -261,7 +275,7 @@ Gritty, dry and about PG-13. Second person. The player types a name, is never sh
 | 1 | Early March 1964. Earl wants to see if you can play before he wastes his time |
 | 2 | He explains the count, which he picked up from an engineer's talk in Las Vegas in November 1963 |
 | 3 | March 14. Your first night in a real club. Nobody notices you, which is the point |
-| 4 | March 21. You count down a whole deck and know what the last card is. Earl starts to believe it |
+| 4 | March 21. Earl counts down a whole deck and knows what the last card is. Then you get one, against his watch. Whatever comes of it, he starts to believe in you |
 | 5 | March 28, the last night before the town shuts. You bet too steadily, whatever you win, and get beaten up behind the club. Nobody takes your money. Four days later, Las Vegas announces tougher rules, and Earl laughs for the first time |
 | 6 | Reno, in the second week of April. Gus lets Earl stand around, so you've never met him. In a motel he introduces the best counter he knows. It's Lorraine, and neither of you is pleased. Four years ago you had a card game together in St. Louis, until the police had it. Each of you says that it was the other one who talked, and Earl has no idea |
 | 7 | She trains you, coldly. You learn to watch the pit boss, and each other |
@@ -316,7 +330,8 @@ One place, behind the same button on the title, at every table and in Free Play.
 | The pit boss: watching or off, wherever a table has one | Watching |
 | Virgil: talks or quiet. The cards, the grades and the count checks are the same without him | Talks |
 | Reduce motion: like the device, on or off | Like the device |
-| The dealing speed in Free Play. In the Story it belongs to the level, because full speed is what level 9 is about | Medium |
+| The dealing speed in Free Play | Medium |
+| The dealer in the Story: speeds up with right counts, or stays at the level's own speed | Speeds up |
 | Mute, and the volume of cards and chips, the room and the music | On, and 7 of 10 |
 
 ## Look and sound

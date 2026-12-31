@@ -365,10 +365,12 @@ From [Modern Blackjack, pages 119 to 129](https://www.qfit.com/book/ModernBlackj
 
 | Skill | Benchmark | Source |
 |---|---|---|
-| Count down one deck | 30 seconds, 25 is better, ending on the right count | [Blackjack Apprenticeship](https://www.blackjackapprenticeship.com/how-to-practice-blackjack/), unverified: search extract only, exact page not confirmed |
+| Count down one deck | 30 seconds, 25 is better, ending on the right count | [Blackjack Apprenticeship](https://www.blackjackapprenticeship.com/how-to-practice-blackjack/), unverified: search extract only, exact page not confirmed. It turned our reader away again on 2026-12-30 |
 | Count down one deck | 20 seconds | [Modern Blackjack, page 78](https://www.qfit.com/book/ModernBlackjackPage78.htm) |
 | Accuracy | 100 hands played perfectly | Blackjack Apprenticeship, same page, unverified |
 | Team entry test | Perfect basic strategy, perfect running count and best bets; usually 4 to 6 months of work | An MIT team leader's account, unverified: search extract only, no page confirmed |
+
+**What the game says about it:** "Players learn to do a deck in 20 seconds", from page 78 alone. Opened again on 2026-12-30, that page says that there's a reason why players learn to count down a deck in 20 seconds. It also says how: turn over every card but the last, and say what that one is. That's the drill in the game, [below](#a-deck-against-the-clock). The 30 seconds aren't used anywhere, because nobody could confirm them.
 
 **No published error rate for "table-ready" was found.** Trainers say "perfect" and stop there. What is published is the cost of errors, read off the charts on [pages 410 and 411](https://www.qfit.com/book/ModernBlackjackPage410.htm). Figures are SCORE lost:
 
@@ -530,6 +532,13 @@ Our simulation, with this game's own rules in Hot Springs and the taught chart. 
 - Decision 56. It's the one-deck plan in [section 4](#a-starter-bet-plan). The 98% there is with count-based plays, and at level 5 nobody plays by the count yet. What it wins without them is in the simulation above.
 - **Why it stops at $20:** a bigger bet wins more on average, and goes broke more often. With the $1,000 that the level takes, somebody who bets by this table is hardly ever broke by the end of it ([going broke at a level](simulation-results.md#going-broke-at-a-level)).
 - **After a shuffle** the count is 0, so the bet is $5.
+
+### A deck against the clock
+
+- **Arithmetic:** a deck has 20 cards that count +1 and 20 that count −1, so a whole one comes to zero. With one card left, the count is the opposite of what that card counts.
+- **The time to aim for** is in [section 8](#8-skill-benchmarks): 20 seconds.
+- **How far a guess gets,** in our own simulation (`src/progress/deck-clock.test.ts`, 4,000 decks for each guesser). At the stop, any count from −6 to +6 is as likely as any other, and at the end any of the three is, whatever the count at the stop was. So somebody who doesn't count is right about 1 time in 13 and then 1 in 3, which is 1 deck in 39. Whoever remembers the last twelve cards before the stop gets to 1 in 21, and nobody we could think of got to 1 in 20.
+- **What that doesn't stop:** somebody who counts up to the stop, then turns the rest without counting, still guesses the end right 1 time in 3.
 
 ### The true count
 
