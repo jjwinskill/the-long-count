@@ -21,7 +21,6 @@ Nothing waits for these. Each stays as it is until you say otherwise.
 
 1. **Is level 9 too strict?** One wrong answer about the count fails it. Someone who misses 1 card in 400 passes 20% of the time, and it would be 52% if one wrong answer were let through. The orchestrator would let one through.
 2. **Which bet table from level 6 on?** Yours is 1, 2, 4, 8. A gentler 2, 4, 6, 8, 10 wins $4 to $5 more per 100 hands, but takes until +6 to reach its top bet. The orchestrator would keep yours, because it's easier to remember.
-3. **Should a wrong play get a word at the table?** Today it's only on the report card. A word at once would teach faster, but it changes how every level feels.
 
 ## Decided without you
 
@@ -34,6 +33,12 @@ All in [decisions-log.md](decisions-log.md), for a veto. New since last time:
 - **The pit boss sees your bets and never the count.** Doubling a bet and no more is always safe.
 - **All of the music is one person playing alone,** because with a band it was never clear who had given the rights away.
 
-## Being built now
+## Being built now, and next
 
-Session 15: Reno, the true count, and meeting Lorraine. You don't need to do anything. The app sometimes doesn't let the orchestrator start the next session by itself, as after sessions 11 and 14. If that happens again, this line will say so, and one click or "Carry on with the build." is enough.
+**Session 15:** Reno, the true count, and meeting Lorraine.
+
+**Then session 15b, which you added on December 30:** a deck to count down against the clock, a word from Earl right after a wrong play in the early levels, and a dealer who speeds up as you get counts right. It comes before levels 7 and 8, so that they're built on it.
+
+**Before session 16, play heat if you can.** That session makes it part of the story, so changing your mind is cheaper before than after.
+
+You don't need to do anything else. The app sometimes doesn't let the orchestrator start the next session by itself, as after sessions 11 and 14. If that happens again, this line will say so, and one click or "Carry on with the build." is enough.
