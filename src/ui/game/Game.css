@@ -458,8 +458,9 @@ kbd[data-sign]::before {
   bottom: auto;
   top: 10.4em;
   width: 36em;
-  max-height: calc(100% - 11em);
-  gap: 0.9em;
+  /* A whole deck of cards has just enough room in it. */
+  max-height: calc(100% - 10.8em);
+  gap: 0.8em;
   padding: 1.2em 1.5em 1.4em;
   font-size: 1.45em;
 }
