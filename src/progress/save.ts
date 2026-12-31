@@ -15,6 +15,18 @@ export type Upgrade = (game: unknown) => unknown;
 export const UPGRADES: readonly Upgrade[] = [
   // Version 1 had no lessons yet, so nobody had shown that they can do without one.
   (game) => ({ ...(game as object), known: [] }),
+  // Version 2 had no streaks. And before level 4 there was one scene and then the lesson, where now
+  // somebody counts a deck themselves after the scene, and there's a second one after that.
+  (game) => {
+    const old = game as { level: number; step: string; triesBefore: number; at: { part: number } };
+    const isPast = old.at.part > 0 && old.triesBefore === 0;
+    const moves = old.level === 4 && old.step === 'lesson' && isPast;
+    return {
+      ...old,
+      at: { ...old.at, part: old.at.part + (moves ? 2 : 0) },
+      streak: { inARow: 0, faster: 0, changed: null },
+    };
+  },
 ];
 
 /** What came of looking for a saved game. */

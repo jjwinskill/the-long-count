@@ -30,6 +30,7 @@ The second line downloads the two browsers that the browser tests use, and is ne
 | `node e2e/keep-a-save.ts` | Plays the real page and keeps what it saved, for later versions to load. Once for each version of what's saved. Add `free-play` for a table in Free Play |
 | `node e2e/keep-the-release.ts <name>` | Plays the real page and keeps everything it leaves in a browser, for later versions to open. Once for each release on joshua.win |
 | `node tools/site/pictures.ts` | Makes the pictures that aren't in the game: the preview of a link, the icons, and the ones in the README |
+| `node e2e/how-fast.ts <address> <level>` | Plays a level at its real speed, with pauses like a person's, and says how long it took and how long the first decision of each hand was waited for. A whole level takes about 20 minutes. `--seeds 1,2,3` plays several side by side, `--hands 12` stops early, and `--own-speed` keeps the dealer from speeding up |
 | `node e2e/smoothness.ts` | Measures how smoothly the table deals to five players, in a real Chrome window. Needs Google Chrome, and takes about a minute |
 
 The same three run on every pull request. Each merge to `main` runs `check` again and updates [the test version](https://jjwinskill.github.io/the-long-count/).
@@ -266,6 +267,7 @@ At the table, `Sitting` does all of it:
 | Write on each card what it counts | The `cardValues` of `<Table>`. The words for screen readers then say it too |
 | Hold everything still | The `paused` of `<Table>`, for when the player can't see it |
 | Hear a tap on the table | The `onTap` of `<Table>`. Taps on whatever is on top of it never get there |
+| Say something beside the table for a moment | `layout.keptFree.answer`. It lies over the pit boss's place, and on a phone over the levers too, so nothing else may be there at the same time |
 | Place a control | `screen.onPlaced`, which gives the layout, and how it's scaled. `layout.keptFree` lists the areas where no card, chip or number ever goes |
 | Move something on the table | `src/table/layout.ts`, then `layout.test.ts`, which tries a thousand mixes of hands |
 
@@ -316,6 +318,7 @@ sitting.deal();
 | Make a report card | `onNote`. It hears every bet, play, insurance answer and count check with its grade, and every aid that was asked for, in the order they happened |
 | Change the aids or the checks at the table | `setAids` and `setChecks` |
 | Test a table without a page | `StandIn` in `stand-in.ts`, which has the same timing and draws nothing |
+| Drop the presses that were meant for what was there before | `useLeftoverPresses(isThere)`. A run of presses in the same place, or with the keys that turned a page, does nothing. Anything else works at once. A finger that was down already is one of them however long it stays. Give it `true` as well for something that comes by surprise: then no press can be meant before it's drawn, nor for the first 0.3 seconds after that, and from there on the run lasts only as long as it keeps its rhythm. It goes by `event.timeStamp`, which is when the finger went down. `performance.now()` in a listener is when the page hears of it, and on a slow phone that can be half a second later |
 | Add a button | `Key`, which explains itself and keeps the focus while it's off. What it says beside the table changes along with the button, so a reason is never there any longer than it's so. Use an empty `whyNot` while cards are moving. It goes inside a `Spot` on one of the areas in `layout.keptFree`. Put it in both `PhoneControls.tsx` and `DesktopControls.tsx`, and its letter in `HOTKEYS`. Make it `careful` if it can't be taken back: then quick taps that were meant for whatever was there before don't count |
 
 **The rules behind it** are in `src/progress/`, without a browser:
@@ -366,6 +369,8 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 | To | Use |
 |---|---|
 | **Put a scene, a lesson or a rule card before a level** | A line in `PARTS`, in `src/ui/levels/parts.ts`: `{ before: [{ scene: 'opening' }, { lesson: 'doubling' }, { screen: RuleCard }] }`. They come in that order, then the plain page. `partsFor` says what somebody sees now. `after` comes once the level is passed, before the montage. A screen gets a bookmark to keep. **Before another try there are only the lessons,** each with a button to skip it |
+| **Answer a wrong play right away** | `answersAtOnce` of the level, in `levels.ts`. What's said is made in `at-once.ts` from the grade alone, so it can't know anything that isn't on the table. `at-once.test.ts` plays every hand of up to four cards and works out each reason again: a new sentence needs a line in its `REASONS`, or it says that nobody has checked it |
+| **Change how the dealer speeds up** | `src/progress/streak.ts`. `story.streak` has the right counts in a row and how many speeds that has brought, and `paceAfter` says how fast it goes. It begins again with every try. After a change, measure it with `node e2e/how-fast.ts` |
 | Let the player skip a whole level | `onSkipLevel`, which every screen gets. It's `skipLevel` in `story.ts` |
 | Try a scene there first | `?story=3&before=opening` |
 | Change what a level asks for | Its line in `levels.ts`, then `npm run simulate missing-skills` |
@@ -389,7 +394,8 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 1. Add an upgrade to the end of `UPGRADES`, in `src/progress/save.ts`. It gets a game as the last version saved it, and gives it back as this one does.
 2. Run `node e2e/keep-a-save.ts`, and commit the new files in `src/ui/levels/testing/saves/`. Never change the old ones.
 3. `saves.test.ts` then loads every version there has been, and plays on.
-4. **A table in Free Play is saved the same way, in a place and with a version of its own.** So a new field in `SavedSitting` needs an upgrade in `FREE_PLAY_UPGRADES` too, in `src/progress/free-play.ts`, and `node e2e/keep-a-save.ts free-play`. One in `Story` doesn't, and one in `FreePlay` needs only that.
+4. **A part that's put before another one moves everybody's place.** `story.at.part` is a number, so somebody in the middle of a lesson would be back in something else. Move it along in the upgrade, as version 3 does for level 4.
+5. **A table in Free Play is saved the same way, in a place and with a version of its own.** So a new field in `SavedSitting` needs an upgrade in `FREE_PLAY_UPGRADES` too, in `src/progress/free-play.ts`, and `node e2e/keep-a-save.ts free-play`. One in `Story` doesn't, and one in `FreePlay` needs only that.
 
 Every merge goes out to the test version, and somebody may be in the middle of a game there. So only when a version hasn't been merged yet is it enough to run the script again with `--again`.
 
@@ -422,9 +428,22 @@ A table of the player's own is a `TableChoice`, and everything about it follows 
 - **Money in the numbers is only written down between two hands,** when everything has been shown. The table knows sooner how a hand ends, and that would give it away.
 - **`?free-play`** opens the screen where a table is picked. `seed`, `shoe`, `pace` and `motion` work there too. It's the same Free Play as from the title, and not one to try things at.
 
+## Using a deck against the clock
+
+The rules are in `src/progress/deck-clock.ts`, without a browser and without a clock: `turnOver(run, now)` gets the time handed in. `DeckGame` in `src/ui/deck/deck-game.ts` runs one deck after another, and `<DeckPage>` shows it. It's a part before level 4 (`ADeckOfYourOwn.tsx`) and a button on the title.
+
+| To | Use |
+|---|---|
+| Change where it stops, or how much the count can change up to there | The constants at the top of `deck-clock.ts`. `guessers.test.ts` plays guessers of every kind, and none of them may get through more than 1 time in 20 |
+| Add a guesser | `luck(guess, decks)` in `src/ui/deck/guessers.test.ts`. The guesser gets the cards since the last question and the count they were told there |
+| Know the best time | `useBestTime(bestTime)` in a component, in tenths of a second. `bestTime.offer(result)` compares and keeps it. It's in the browser's storage as `the-long-count.best-time`, and only a better one ever replaces it. Whoever tries out a level by its address has another one, `trialTime` |
+| Settle the order of the cards | `seed` in the address. Each deck after the first is still another one, and the times are none of the player's own. A browser test that's about those uses `settleChance` in `e2e/at-the-clock.ts` |
+| Count one down in a browser test | `countDown(page)` in the same file, with mistakes if you want them |
+| Test how fast somebody taps, or when | `bringTheClock(page)` in the same file, before the page is opened. The test then holds the page's clock and moves it on, 100 milliseconds for each press. A busy computer loses half a second now and then, and a press that comes that late is one that's meant |
+
 ## Using the settings
 
-`settings` in `src/ui/settings.ts` is the one place for everything that goes for the whole game: `reduceMotion`, `heat`, `talk`, and `pace` for Free Play. The sound has its own, with the same idea. Why it's apart from every game is in [ADR (architecture decision record) 0010](adr/0010-settings-belong-to-the-player.md).
+`settings` in `src/ui/settings.ts` is the one place for everything that goes for the whole game: `reduceMotion`, `heat`, `talk`, `speedsUp` for the dealer in the Story, and `pace` for Free Play. The sound has its own, with the same idea. Why it's apart from every game is in [ADR (architecture decision record) 0010](adr/0010-settings-belong-to-the-player.md).
 
 | To | Use |
 |---|---|
@@ -475,7 +494,7 @@ Everything that can be heard is one of the recordings in `public/sounds/`. `RECO
 | Let the player set it | `<SoundSettings />`, which needs nothing around it, and `<MuteKey>` at the table |
 | Play something else | `sound.play('chip lands')`, which says nothing if it can't be heard right now |
 
-- **A sound may never tell the player anything.** It's the same for every card, for a win and a loss, and for a right and a wrong answer. `table-sounds.test.ts` checks the first two.
+- **A sound may never tell the player anything about the game.** It's the same for every card, and for a win and a loss. `table-sounds.test.ts` checks both. The one thing that's heard is a streak: a chip from the second right count in a row on, and a handful for every third (`Game.tsx`). A single right answer is as quiet as a wrong one.
 - **It's never the only sign of something.** Many people play with the sound off.
 - **Nothing is ever played late, or in a heap.** What can't be heard at its moment is left out, and ten of the same at one moment are one.
 - **Browser tests hear it** by watching the browser's own audio, in `e2e/sound.spec.ts`. They check what was asked to play, and when. Nobody has to listen.

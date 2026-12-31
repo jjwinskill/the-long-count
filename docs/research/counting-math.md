@@ -365,10 +365,12 @@ From [Modern Blackjack, pages 119 to 129](https://www.qfit.com/book/ModernBlackj
 
 | Skill | Benchmark | Source |
 |---|---|---|
-| Count down one deck | 30 seconds, 25 is better, ending on the right count | [Blackjack Apprenticeship](https://www.blackjackapprenticeship.com/how-to-practice-blackjack/), unverified: search extract only, exact page not confirmed |
+| Count down one deck | 30 seconds, 25 is better, ending on the right count | [Blackjack Apprenticeship](https://www.blackjackapprenticeship.com/how-to-practice-blackjack/), unverified: search extract only, exact page not confirmed. It turned our reader away again on 2026-12-30 |
 | Count down one deck | 20 seconds | [Modern Blackjack, page 78](https://www.qfit.com/book/ModernBlackjackPage78.htm) |
 | Accuracy | 100 hands played perfectly | Blackjack Apprenticeship, same page, unverified |
 | Team entry test | Perfect basic strategy, perfect running count and best bets; usually 4 to 6 months of work | An MIT team leader's account, unverified: search extract only, no page confirmed |
+
+**What the game says about it:** "Players learn to do a deck in 20 seconds", from page 78 alone. Opened again on 2026-12-30, that page says that there's a reason why players learn to count down a deck in 20 seconds. It also says how: turn over every card but the last, and say what that one is. That's the drill in the game, [below](#a-deck-against-the-clock). The 30 seconds aren't used anywhere, because nobody could confirm them.
 
 **No published error rate for "table-ready" was found.** Trainers say "perfect" and stop there. What is published is the cost of errors, read off the charts on [pages 410 and 411](https://www.qfit.com/book/ModernBlackjackPage410.htm). Figures are SCORE lost:
 
@@ -530,6 +532,20 @@ Our simulation, with this game's own rules in Hot Springs and the taught chart. 
 - Decision 56. It's the one-deck plan in [section 4](#a-starter-bet-plan). The 98% there is with count-based plays, and at level 5 nobody plays by the count yet. What it wins without them is in the simulation above.
 - **Why it stops at $20:** a bigger bet wins more on average, and goes broke more often. With the $1,000 that the level takes, somebody who bets by this table is hardly ever broke by the end of it ([going broke at a level](simulation-results.md#going-broke-at-a-level)).
 - **After a shuffle** the count is 0, so the bet is $5.
+
+### A deck against the clock
+
+- **Arithmetic:** a deck has 20 cards that count +1 and 20 that count −1, so a whole one comes to zero. With one card left, the count is the opposite of what that card counts.
+- **The time to aim for** is in [section 8](#8-skill-benchmarks): 20 seconds.
+- **How far a guess gets,** in our own simulation (`src/ui/deck/guessers.test.ts`). The count is asked for twice on the way and once before the last card. From one stop to the next it changes by anything from −6 to +6, each as likely as any other, and the last card is a low one, a high one or neither, whatever came before it. So somebody who turns the cards without looking gets all three right about 1 time in 500. Whoever adds up the last few cards at every question, and says what's likeliest then, gets further:
+
+  | Who | The last 3 cards | The last 7 | The last 12 | The last 13 |
+  |---|---|---|---|---|
+  | The robot in the test, which has learned from 25,000 of these decks | 1 in 201 | 1 in 113 | 1 in 34 | 1 in 26 |
+  | The best there can be | 1 in 168 | 1 in 89 | 1 in 27 | 1 in 19 |
+
+  They aren't the same guesser. The robot only knows roughly how many cards have been turned since the last question, in threes, and whether the count was above or below zero there. The best there can be knows both exactly, and how these decks are put together. That row is worked out, from how likely every mix of low, high and neutral cards is in each part of the deck. The same calculation gives 1 in 471 for whoever sees nothing at all. Both rows were then played on 100,000 decks, and the second came out within what chance does to it: 1 in 164, 91, 27 and 19. Knowing which cards they were, and not only what they add up to, hardly changes it: 1 in 26 with the last twelve
+- **What that doesn't stop:** somebody who counts up to the second stop and then turns the rest without counting still guesses the end right 1 time in 3. Somebody who guesses at the first stop and counts from there on gets through 1 time in 13. Both have counted most of the deck.
 
 ### The true count
 

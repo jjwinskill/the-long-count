@@ -1,4 +1,5 @@
 import type { LevelPace } from '../progress/levels.ts';
+import { RIGHT_FOR_A_SPEED } from '../progress/streak.ts';
 import { PACES } from '../table/pace.ts';
 import { Choice } from './Choice.tsx';
 import { settings, useSettings, useSettingsKept } from './settings.ts';
@@ -18,6 +19,7 @@ const named = (on: boolean): OnOff => (on ? 'on' : 'off');
 
 const HEAT_NAMES = { on: 'Watching', off: 'Off' } as const;
 const TALK_NAMES = { on: 'Talks', off: 'Quiet' } as const;
+const SPEEDS_UP_NAMES = { on: 'Speeds up', off: 'One speed' } as const;
 const MOTION = ['auto', 'on', 'off'] as const;
 const MOTION_NAMES = { auto: 'Like my device', on: 'On', off: 'Off' } as const;
 
@@ -52,12 +54,29 @@ export function PaceChoice({ about }: { about?: string }) {
   );
 }
 
+const IN_A_ROW = ['no', 'One', 'Two', 'Three', 'Four'][RIGHT_FOR_A_SPEED]!;
+
+/** How fast the dealer goes at this level right now, and why. */
+function speedText({ own, now }: LevelSpeed, speedsUp: boolean): string {
+  if (own === 'tap') return 'At this level every card waits for you.';
+  if (now !== own) return `This level begins at ${PACE_NAMES[own]}, and your counts did the rest.`;
+  if (!speedsUp) return 'That’s this level’s speed, and the only one now.';
+  if (own === 'full') return 'That’s this level’s speed, and there’s none faster.';
+  return `That’s how this level begins. ${IN_A_ROW} right counts in a row make it faster.`;
+}
+
+/** The speed that a level begins at, and the one that its dealer has come to. */
+export interface LevelSpeed {
+  own: LevelPace;
+  now: LevelPace;
+}
+
 /**
  * Everything that's set for the whole game and not for one table, but for the sound. It's the same
  * wherever it's opened from, and a change goes for everything at once.
  */
-export function PlayerSettings({ levelPace }: { levelPace?: LevelPace }) {
-  const { reduceMotion, talk } = useSettings();
+export function PlayerSettings({ level }: { level?: LevelSpeed }) {
+  const { reduceMotion, talk, speedsUp } = useSettings();
   const isKept = useSettingsKept();
   return (
     <section className="settings-player" data-part="settings">
@@ -80,15 +99,23 @@ export function PlayerSettings({ levelPace }: { levelPace?: LevelPace }) {
           settings.set({ reduceMotion: choice === 'auto' ? null : choice === 'on' })
         }
       />
-      {levelPace ? (
+      <Choice
+        name="Story dealer"
+        about="Faster for right counts, slower after a wrong one"
+        choices={ON_OFF}
+        names={SPEEDS_UP_NAMES}
+        value={named(speedsUp)}
+        onChange={(choice) => settings.set({ speedsUp: choice === 'on' })}
+      />
+      {level ? (
         <p className="choice settings-fixed">
           <span className="choice-name">
-            <span>Dealing speed: {PACE_NAMES[levelPace]}</span>
-            <small>It belongs to the level. In Free Play it’s yours to set.</small>
+            <span>Dealing speed: {PACE_NAMES[level.now]}</span>
+            <small>{speedText(level, speedsUp)}</small>
           </span>
         </p>
       ) : (
-        <PaceChoice about="In Free Play. In the Story each level has its own" />
+        <PaceChoice about="In Free Play. In the Story each level begins with its own" />
       )}
       {!isKept && (
         <p className="settings-not-kept" role="status">

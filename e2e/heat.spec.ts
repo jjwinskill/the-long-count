@@ -371,7 +371,10 @@ test('the pit boss has a place of their own in every window, and all of their wo
   });
   for (const window of windows) {
     await page.setViewportSize(window);
-    await expect(page.locator('canvas').first()).toHaveCSS('width', `${window.width}px`);
+    const canvas = page.locator('canvas').first();
+    await expect(canvas).toHaveCSS('width', `${window.width}px`);
+    // Two of them are equally wide, and until this is so everything is still laid out for the other.
+    await expect(canvas).toHaveCSS('height', `${window.height}px`);
     await page.waitForTimeout(200);
     const cutOff = await words(page).evaluate(
       (place, texts) => {

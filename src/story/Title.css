@@ -124,6 +124,21 @@
   font-weight: 500;
 }
 
+/* Two short ones beside each other: there's no room for one more line on a small phone. */
+.title-choices .title-half {
+  /* Less than half by the gap, and too much for a third one to fit beside them. */
+  flex: 1 1 calc(50% - 7px);
+  min-width: 0;
+  max-width: calc(50% - 4px);
+  padding: 3px 2px 4px;
+  white-space: normal;
+}
+
+.title-half small {
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
 /* The ones that aren't a way to play share a line, above the others. */
 .title-choices .title-other {
   flex: 1 1 0;

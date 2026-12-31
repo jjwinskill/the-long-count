@@ -66,8 +66,14 @@ export const SOUNDS = {
   'cards gathered': { when: 'The dealer sweeps up the cards after a round', volume: 0.28 },
   riffle: { when: 'The dealer shuffles. It’s heard twice', volume: 0.35 },
   'deck down': { when: 'The shuffled cards go into the shoe', volume: 0.35 },
-  'chip lands': { when: 'A bet or a tip goes down', volume: 0.56 },
-  'chips spill': { when: 'Chips are paid out, or taken away', volume: 0.32 },
+  'chip lands': {
+    when: 'A bet or a tip goes down, or one more count in a row is right',
+    volume: 0.56,
+  },
+  'chips spill': {
+    when: 'Chips are paid out or taken away, or the third count in a row is right',
+    volume: 0.32,
+  },
 } as const satisfies Record<string, { when: string; volume: number }>;
 export type SoundName = keyof typeof SOUNDS;
 

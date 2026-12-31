@@ -16,6 +16,7 @@ import {
   ValuesPlate,
   type ControlsProps,
 } from './controls.tsx';
+import { AtOnce } from './AtOnce.tsx';
 import { areUrgent, hintAboutLevers, LeverKeys } from './levers.tsx';
 import { Dealer } from './Dealer.tsx';
 import { hintToBet } from './wording.ts';
@@ -37,7 +38,7 @@ export function PhoneControls({
   /** Where the focus goes when the buttons change. */
   group: React.Ref<HTMLDivElement>;
 }) {
-  const { view, tapping } = props;
+  const { view, answer, tapping } = props;
   const { keptFree } = placement.layout;
   const [corner, column] = keptFree.plays as [Area, Area];
   const [aids] = keptFree.aids as [Area];
@@ -45,6 +46,7 @@ export function PhoneControls({
   const [cash] = keptFree.cash as [Area];
   const [leverColumn, leverCorner] = keptFree.levers as [Area, Area];
   const [pit] = keptFree.notes as [Area];
+  const [beside] = keptFree.answer as [Area];
   // On the narrowest phones only two are big enough for a thumb.
   const chips = Math.min(3, Math.max(2, Math.floor((corner.w * placement.scale) / 45)));
   const least = new Map<Area, number>([
@@ -122,7 +124,10 @@ export function PhoneControls({
           </p>
         </>,
       )}
-      {view.dealer && spot(pit, 'pit', <Dealer {...view.dealer} />)}
+      {/* In the same place, so one at a time. */}
+      {answer
+        ? spot(beside, 'answer', <AtOnce {...answer} />)
+        : view.dealer && spot(pit, 'pit', <Dealer {...view.dealer} />)}
       {view.heat && (
         <>
           {spot(pit, 'pit', <Pit heat={view.heat} boss={props.boss} player="right" />)}

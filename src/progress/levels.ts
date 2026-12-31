@@ -77,6 +77,8 @@ export interface AnyLevel {
   judging: Judging;
   betTable: BetTable;
   playsBy: PlaysBy;
+  /** Whether a wrong play is answered right away, and not only on the report card. */
+  answersAtOnce: boolean;
   passMarks: PassMarks;
   skillLines: readonly SkillLine[];
   /** This many wrong counts never fail the level, whatever share of them that is. */
@@ -144,6 +146,7 @@ const kitchen = {
   judging: ROUGHLY,
   betTable: RUNNING_COUNT_BETS,
   playsBy: 'chart',
+  answersAtOnce: true,
   skillLines: [],
   wrongCountsLetThrough: 0,
 } as const satisfies Partial<Level>;
@@ -151,6 +154,8 @@ const kitchen = {
 const club = {
   ...kitchen,
   place: 'club',
+  // Only on the first night. After that the count is what's being learned, and it needs the quiet.
+  answersAtOnce: false,
   money: 'dollars',
   smallestBet: dollars(5),
   pace: 'slow',
@@ -206,6 +211,7 @@ export const LEVELS: readonly Level[] = [
     level: 3,
     length: EARLY,
     skill: 'The running count through a hand',
+    answersAtOnce: true,
     minimumCash: dollars(200),
     others: 1,
     aids: {

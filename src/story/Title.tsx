@@ -13,6 +13,8 @@ interface TitleProps {
   carryOn?: { name: string; onCarryOn: () => void };
   /** Straight to a table, without any story. */
   onFreePlay?: () => void;
+  /** One deck against the clock, and the best time so far, as it's written. */
+  deck?: { best: string | null; onDeck: () => void };
   /** Into the middle of the story, for somebody whose game is gone. */
   onReno?: () => void;
   /** The lessons so far, for somebody who has had any. */
@@ -30,6 +32,7 @@ export function Title({
   onBegin,
   carryOn,
   onFreePlay,
+  deck,
   onReno,
   onLessons,
   onSettings,
@@ -76,10 +79,28 @@ export function Title({
             )}
           </button>
           {onFreePlay && (
-            <button type="button" aria-describedby="title-free" onClick={onFreePlay}>
+            <button
+              type="button"
+              className={deck ? 'title-half' : undefined}
+              aria-describedby="title-free"
+              onClick={onFreePlay}
+            >
               Free Play
               <small id="title-free" aria-hidden="true">
                 Any table you like
+              </small>
+            </button>
+          )}
+          {deck && (
+            <button
+              type="button"
+              className="title-half"
+              aria-describedby="title-deck"
+              onClick={deck.onDeck}
+            >
+              One deck
+              <small id="title-deck" aria-hidden="true">
+                {deck.best === null ? 'Against the clock' : `Your best: ${deck.best}`}
               </small>
             </button>
           )}

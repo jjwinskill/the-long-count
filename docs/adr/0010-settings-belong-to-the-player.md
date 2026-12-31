@@ -2,7 +2,7 @@
 
 A player who switches something off at one table expects it to be off at the next one. So what's about the person is kept once, for the whole game and apart from every saved game: the sound, reduce motion, whether a pit boss watches, whether Virgil talks, and how fast the dealer goes in Free Play. Every table and every page goes by that one place, in every tab, and a change takes effect at once. What's about a table, such as its decks, its rules and its help, belongs to that table, and in the Story to the level.
 
-**The dealing speed of the Story can't be changed.** It belongs to the level, because full speed is what level 9 is about. A slower dealer would make a passed level mean less, and the report card couldn't say by how much.
+**The dealing speed of the Story can't be picked.** It begins with the level's own, because full speed is what level 9 is about. A slower dealer would make a passed level mean less, and the report card couldn't say by how much. Since decision 70, right counts make it faster. How fast it has become belongs to the try and is part of the saved game. Whether it may speed up at all is about the person, so that's a setting. It only ever leads back to the level's own speed, and never below it.
 
 Keeping the settings apart is also what lets Free Play promise that it never changes the Story. Somebody who switches the pit boss off there changes a setting, and not a letter of the saved game.
 

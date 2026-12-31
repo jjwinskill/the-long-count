@@ -1,11 +1,36 @@
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import type { Rules } from '../../engine/rules.ts';
 import type { Again, Question, Strip, Verdict } from '../../progress/count-check.ts';
+import { RIGHT_FOR_A_SPEED, type Streak } from '../../progress/streak.ts';
 import { signed } from '../../table/words.ts';
 import { KeySign, useSince } from './Key.tsx';
 import { NumberStrip } from './NumberStrip.tsx';
 import type { Sitting, View } from './sitting.ts';
-import { answerText, questionText, typedAnswer, verdictText } from './wording.ts';
+import {
+  answerText,
+  fasterText,
+  questionText,
+  slowerText,
+  typedAnswer,
+  verdictText,
+} from './wording.ts';
+
+/** How the counts have gone at a level, and what that does to whoever deals there. */
+export interface Run extends Streak {
+  /** Who that is, at the beginning of a sentence. */
+  dealer: string;
+  /** Whether there's a faster speed to get to, or this answer has just brought it. */
+  goesFaster: boolean;
+  /** Whether it's full speed now. */
+  isFull: boolean;
+}
 
 interface CountCheckProps {
   sitting: Sitting;
@@ -15,24 +40,29 @@ interface CountCheckProps {
   typed: boolean;
   /** The settings are open, or the phone is upright, so nothing should go on by itself. */
   paused: boolean;
+  /** Null where nobody keeps track, as in Free Play. */
+  run: Run | null;
 }
 
 /** How long a right answer stays, in thousandths of a second. */
 const LONG_ENOUGH_TO_READ = 1300;
+/** And when it also says that the dealer goes faster. */
+const LONG_ENOUGH_FOR_MORE = 2600;
 
 /** Asks for the count between two hands, and goes through the cards again when it was wrong. */
-export function CountCheck({ sitting, check, decks, typed, paused }: CountCheckProps) {
+export function CountCheck({ sitting, check, decks, typed, paused, run }: CountCheckProps) {
   const { question, strip, verdict } = check;
   const goOn = useEffectEvent(() => sitting.carryOn());
   const right = verdict?.grade.right ?? false;
   // Kept here, so that it's still there after the window has changed to the other layout.
   const [answer, setAnswer] = useState(0);
+  const isFaster = right && run?.changed === 'faster';
 
   useEffect(() => {
     if (!right || paused) return;
-    const timer = setTimeout(goOn, LONG_ENOUGH_TO_READ);
+    const timer = setTimeout(goOn, isFaster ? LONG_ENOUGH_FOR_MORE : LONG_ENOUGH_TO_READ);
     return () => clearTimeout(timer);
-  }, [right, paused]);
+  }, [right, isFaster, paused]);
 
   return (
     <section
@@ -61,8 +91,17 @@ export function CountCheck({ sitting, check, decks, typed, paused }: CountCheckP
       <div role="status" className="verdict">
         {verdict && <p>{verdictText(verdict, decks)}</p>}
       </div>
+      <div role="status" className="streak">
+        {right && run && run.inARow > 1 && <InARow run={run} />}
+      </div>
       {verdict && !right && (
-        <CardsAgain verdict={verdict} paused={paused} onDone={() => sitting.carryOn()} />
+        <CardsAgain
+          verdict={verdict}
+          paused={paused}
+          after="Next hand"
+          note={run?.changed === 'slower' ? slowerText(run.dealer) : null}
+          onDone={() => sitting.carryOn()}
+        />
       )}
       {right && (
         <WayOn focus onClick={() => sitting.carryOn()}>
@@ -70,6 +109,28 @@ export function CountCheck({ sitting, check, decks, typed, paused }: CountCheckP
         </WayOn>
       )}
     </section>
+  );
+}
+
+/** So many right counts one after another, and how far it is to a faster dealer. */
+function InARow({ run }: { run: Run }) {
+  const { inARow, changed, goesFaster, dealer, isFull } = run;
+  const towards = inARow % RIGHT_FOR_A_SPEED || RIGHT_FOR_A_SPEED;
+  return (
+    <>
+      {/* It grows with every one of them, up to twelve. */}
+      <p className="streak-many" style={{ '--many': Math.min(12, inARow) } as CSSProperties}>
+        <b>{inARow}</b> in a row
+        {goesFaster && (
+          <span className="streak-pips" aria-hidden="true">
+            {Array.from({ length: RIGHT_FOR_A_SPEED }, (_, at) => (
+              <i key={at} className={at < towards ? 'full' : ''} />
+            ))}
+          </span>
+        )}
+      </p>
+      {changed === 'faster' && <p className="streak-faster">{fasterText(dealer, isFull)}</p>}
+    </>
   );
 }
 
@@ -227,13 +288,22 @@ const LONGEST = 14_000;
 const EACH_CARD = 450;
 
 /** The cards one at a time with the count beside each, or only a way on when there are none. */
-function CardsAgain({
+export function CardsAgain({
   verdict: { again, question, grade },
   paused,
+  after,
+  note,
+  isSaid = false,
   onDone,
 }: {
   verdict: Verdict;
   paused: boolean;
+  /** What's on the button once they've all been. */
+  after: string;
+  /** One more thing to know, under the cards. */
+  note: string | null;
+  /** Whether it already says right above what the answer was. */
+  isSaid?: boolean;
   onDone: () => void;
 }) {
   const steps = again?.steps ?? [];
@@ -258,7 +328,16 @@ function CardsAgain({
   return (
     <>
       {again && (
-        <ol className="again" ref={row} tabIndex={0} aria-label="The cards again">
+        <ol
+          className="again"
+          ref={row}
+          tabIndex={0}
+          aria-label="The cards again"
+          // Something says that there's more above, once the first ones have gone by.
+          onScroll={({ currentTarget }) =>
+            currentTarget.toggleAttribute('data-above', currentTarget.scrollTop > 4)
+          }
+        >
           <Start again={again} />
           {steps.slice(0, shown).map(({ card, value, running }, index) => (
             <li key={index} className={index === steps.length - 1 ? 'again-last' : ''}>
@@ -277,14 +356,19 @@ function CardsAgain({
         focus={done}
         onClick={() => (done ? onDone() : setShown(steps.length))}
       >
-        {done ? 'Next hand' : 'Show them all'}
+        {done ? after : 'Show them all'}
       </WayOn>
-      {again && (
-        <p className="again-said">
-          {question === 'running count'
-            ? `You said ${answerText(question, grade.answer)}. Each number is the count after that card.`
-            : 'Each number is the running count after that card.'}
-        </p>
+      {(again || note) && (
+        <div className="again-notes">
+          {again && (
+            <p className="again-said">
+              {question === 'running count' && !isSaid
+                ? `You said ${answerText(question, grade.answer)}. Each number is the count after that card.`
+                : 'Each number is the running count after that card.'}
+            </p>
+          )}
+          {note && <p className="again-note">{note}</p>}
+        </div>
       )}
     </>
   );

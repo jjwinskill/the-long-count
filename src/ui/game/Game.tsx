@@ -12,10 +12,12 @@ import { CHIPS } from '../../table/chips.ts';
 import type { Pace } from '../../table/pace.ts';
 import type { Placement, TableScreen } from '../../table/table-screen.ts';
 import { SettingsIcon } from '../SettingsIcon.tsx';
-import { toggleMute, usePlace } from '../sound.ts';
+import { RIGHT_FOR_A_SPEED } from '../../progress/streak.ts';
+import { sound, toggleMute, usePlace } from '../sound.ts';
 import { Table } from '../Table.tsx';
+import type { Answer } from './AtOnce.tsx';
 import { HOTKEYS, type ControlsProps } from './controls.tsx';
-import { CountCheck } from './CountCheck.tsx';
+import { CountCheck, type Run } from './CountCheck.tsx';
 import { DesktopControls } from './DesktopControls.tsx';
 import { LEVERS } from '../../heat/heat.ts';
 import { Key, note } from './Key.tsx';
@@ -81,6 +83,10 @@ export interface AroundLevel {
   brokeScene: ((sitting: Sitting) => ReactNode) | null;
   /** Once the player has left the table: what's on the button, and what that means for the level. */
   next: (over: Ending) => { button: string; note: string | null };
+  /** What there is to say about a play in the hand that's on the table, if anything. */
+  answer: (view: View) => Answer | null;
+  /** How the counts have gone, with the last answer in it. */
+  run: () => Run;
 }
 
 /** What Free Play adds around its table. */
@@ -209,6 +215,14 @@ function Around(props: AroundProps) {
   );
   useFocus(group, view.step === 'play' || view.step === 'insurance' ? 'all' : 'gold', paused);
 
+  // A streak is heard as well: one more chip for every right count in a row, and a handful for every
+  // third. A right one by itself is as quiet as a wrong one.
+  const isRight = view.check?.verdict?.grade.right ?? false;
+  const inARow = isRight ? (level?.run().inARow ?? 0) : 0;
+  useEffect(() => {
+    if (inARow > 1) sound.play(inARow % RIGHT_FOR_A_SPEED === 0 ? 'chips spill' : 'chip lands');
+  }, [inARow]);
+
   const [menu] = layout.keptFree.menu;
   let menuDetail = 'Dealing speed, aids and count checks';
   if (level) menuDetail = 'This level, its rules and your settings';
@@ -227,6 +241,7 @@ function Around(props: AroundProps) {
     stake: cash,
     boss,
     graded: level !== undefined,
+    answer: level?.answer(view) ?? null,
     tapping: pace === 'tap',
     onNext: () => screen.tap(),
     tell: setNote,
@@ -260,6 +275,7 @@ function Around(props: AroundProps) {
           decks={rules.decks}
           typed={!phone}
           paused={paused}
+          run={level?.run() ?? null}
         />
       ) : phone ? (
         <PhoneControls {...shared} />

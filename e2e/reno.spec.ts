@@ -390,9 +390,9 @@ test('whoever has no game any more can show what Hot Springs taught them, and be
 }, info) => {
   test.slow();
   const problems = await open(page, '?seed=7&motion=reduced', 12);
-  // It's the third thing on the title, and nobody gets there by pressing Enter.
+  // It's on a line of its own above the others, and nobody gets there by pressing Enter.
   const choices = page.locator('.title-choices button');
-  await expect(choices).toHaveCount(3);
+  await expect(choices).toHaveCount(4);
   if (!isPhone(page)) await expect(button(page, 'Pull up a chair')).toBeFocused();
   for (const size of windowsFor(page)) {
     await page.setViewportSize(size);

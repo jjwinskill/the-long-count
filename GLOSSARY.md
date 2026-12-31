@@ -77,7 +77,7 @@ The wooden edge around the players' side of the table.
 _Avoid_: border, rim
 
 **Pace**:
-How fast the dealer goes, from waiting for a tap before every card to a card every 0.6 seconds. Players see it as the dealing speed.
+How fast the dealer goes, from waiting for a tap before every card to a card every 0.6 seconds. Players see it as the dealing speed. A level's own is where its dealer begins, and a streak makes it faster.
 _Avoid_: tempo
 
 **Soft hand**:
@@ -133,6 +133,10 @@ _Avoid_: hint button, reveal
 A moment between hands when the game asks the player for the running count, the true count or the decks left.
 _Avoid_: quiz, test
 
+**Streak**:
+Right count checks one after another. Every third makes the dealer in the Story one speed faster, and a wrong one ends it and slows them down by one.
+_Avoid_: run, combo, chain, series
+
 **Replay**:
 The cards again after a wrong count, one at a time with the running count beside each, from the last moment the player had it right.
 _Avoid_: recap, review
@@ -179,6 +183,10 @@ Earl Tackett, the retired dealer who teaches the player and stakes them when the
 **Partner**:
 Lorraine Voss, the second counter, who watches another table and signals its count to the player.
 _Avoid_: spotter, teammate
+
+**Word at once**:
+What was right after a wrong play, and why, said as soon as it was made. Only at levels 1 to 3, where the chart is being learned.
+_Avoid_: hint, correction, feedback, tip, which is money for the dealer
 
 **Report card**:
 The three grades shown after a level, for count, bets and plays, with the skill lines and the chance of going broke.
@@ -227,6 +235,18 @@ _Avoid_: released levels, demo, end of content
 **Finale**:
 The last level, at four decks, and the only one won by beating the house for money.
 
+**A deck against the clock**:
+One deck that somebody turns over and counts down as fast as they can. It comes before level 4, and from the title at any time.
+_Avoid_: drill, speed test, countdown
+
+**Stop**:
+One of the two moments on the way through a deck against the clock when the count is asked for. Nobody knows when it comes, and the clock stands still for it.
+_Avoid_: count check, which comes between two hands
+
+**Best time**:
+The fastest deck with every count right. It belongs to the browser and not to a saved game.
+_Avoid_: record, high score
+
 **Free Play**:
 Blackjack with no lessons and no Story, on 1, 2, 4 or 6 decks, at a table that the player picks.
 _Avoid_: sandbox, endless mode, practice mode
@@ -244,7 +264,7 @@ Said of an answer in Free Play when an aid that makes it easier was on the table
 _Avoid_: assisted, cheated
 
 **Settings**:
-What the player has set for the whole game: the sound, reduce motion, the pit boss, Virgil, and the dealing speed in Free Play. What's picked for one table isn't a setting.
+What the player has set for the whole game: the sound, reduce motion, the pit boss, Virgil, whether the dealer in the Story speeds up, and the dealing speed in Free Play. What's picked for one table isn't a setting.
 _Avoid_: options, preferences, configuration
 
 ## Sound

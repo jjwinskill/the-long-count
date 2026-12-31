@@ -4,6 +4,67 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 15b: a livelier table, 2026-12-30
+
+**A deck against the clock**
+
+| Call | Why |
+|---|---|
+| **The deck stops twice at a surprise moment, and once before the last card.** Every count has to be right for a best time | One card left has only three possible counts. At each stop there are thirteen. Somebody who only turns the cards gets through 1 time in 500. The first version had one stop, and a fresh reviewer got past 1 in 20 by adding up the last seven cards at each question. The best guess there can be, worked out exactly, is right 1 time in 89 with those now, and 1 in 27 with twelve. With thirteen it's 1 in 19, and left alone: whoever still has thirteen cards in their head at that speed isn't flicking through. The robot in the test knows a little less and gets 1 in 113, 1 in 34 and 1 in 26: [counting-math.md](research/counting-math.md#a-deck-against-the-clock) says what |
+| The clock stands still while the count is asked for, and starts again with the next card | It's about counting, and not about how fast somebody can flick a strip of numbers |
+| **Left alone: whoever counts only a part of it.** Counting up to the second stop and then guessing works 1 time in 3, and guessing at the first and counting from there 1 time in 13 | They've counted most of the deck by then. A third stop would get in everybody else's way |
+| Left alone: whoever films the screen and counts from the film | It's work, and they fool nobody else |
+| The decks are shuffled until they fit: where they stop, how much the count changes in between and what the last card counts are drawn first, each by itself | Otherwise the count at a stop would mostly be near zero, and the likeliest answer right too often. It's still a whole deck in another order each time |
+| **It's called "One deck", with "Against the clock" or the best time under it, and shares a line on the title with Free Play. Worth a look** | There's no room for one more line at 568 by 320. Both are ways to play without the story |
+| The time to aim for is 20 seconds, "Players learn to do a deck in 20 seconds" | Modern Blackjack, page 78, opened again. The 30 seconds that another page is said to name couldn't be confirmed this time either, so nobody hears of them |
+| The watch has a hand and a red mark at 20 seconds, but no numbers. After a stop the hand goes on from where it was | Somebody who's counting has enough numbers in their head. It began at the top again after every stop at first, so nobody could see whether they were near the mark |
+| **A press that began before the question never answers it.** For 0.3 seconds after it comes nothing does, and then taps in the same rhythm don't, for 1.5 seconds at the most. Anything else works at once | The strip begins at 0. A thumb that was still turning cards had said "0", and the best time was gone. It costs nothing to press again, because the clock stands still. It goes by when the finger went down, and not by when the page hears of it: a phone that was stuck for half a second took such a tap for one that's meant |
+| A wrong count shows the cards again, and the deck goes on from the right one | As at a table. Ending it there would keep the last card, which is the point of it all, from whoever needs it most |
+| Nobody hears that they were slow. After a wrong count it says that a count was off, that this time isn't kept, and what the best one is | The plan asks for it. The first version only said when a time is kept, and a player didn't know whether theirs was |
+| **When the page is hidden or the phone turned while the clock runs, that deck is put away,** and there's a new one | The clock can't tell a phone call from a long look at the last card. While it stands still, everything waits. What's said while the phone is upright goes by which of the two it is |
+| Times are compared as they're shown, to a tenth of a second | "Your best is 31.4" after a 31.4 would look like a mistake |
+| The best time has a place of its own in the browser, and is only ever replaced by a better one, whichever tab that comes from | A new game or an old tab can't take it away |
+| Closing the page in the middle of a deck loses that deck, and nothing else | It's a minute's work, and a clock can't be put down and picked up again |
+| Whoever tries something out by the address, a level or a `seed`, has a best time of its own there | A deck with a `seed` can be learned by heart. The player's own time shouldn't be spoiled by it |
+| There's no way to clear it | Nobody has asked for one. If two people share a browser, that's the next thing to add |
+| Before level 4, Earl now counts down the deck and asks which card is left. Then the player gets one, and a short second scene follows | "You're at plus 1" and "You're the first who got to the end" were only true for somebody who had counted right. What he says now is true for everybody, also for whoever skips it: "You're the first who's still here" |
+| A saved game that was in the lesson before level 4 is still in that lesson | Two parts have come in between, so the upgrade moves its place along |
+
+**An answer at once**
+
+| Call | Why |
+|---|---|
+| **It says what was right and one reason,** such as "12 against a 3: hit. Only a ten busts it, so 12 stands just against 4, 5 or 6." | The report card had only the first half. Every reason was worked out again for every hand of up to four cards, against every card of the dealer's |
+| **A reason still has to be so when somebody takes it for a rule.** "Most cards would bust you" was true of a 17, and just as true of a 16 that has to hit. It says "Never take a card on hard 17 or more, because most cards bust it" now, and which of the dealer's cards a double is for: "soft 13 doubles only against 5 or 6" | Two fresh reviewers found twelve like that. The test checks how far each one goes, and not only the hand it's said about |
+| Whoever doubles a hand that should only get a card hears when it would be right: "9 is only strong enough for twice the bet against 3 to 6." If it never is, it says that: "Hard 13 is never strong enough for twice the bet." | "It isn't strong enough for twice the bet" was true of a 9 against a king. Taken for a rule, nobody would ever double a 9 again. It goes by the chart that's taught. With one deck an 8 can be doubled against a 5 or a 6 too, and nobody hears that this was wrong |
+| Where a double or a split isn't possible, it says so: "11 against a 6: hit, as you can't double now" | Or somebody would learn to hit an 11 |
+| Left alone: with three or more cards, standing on 16 against a 10 is better by 0.014 of a bet, and it says "hit" | It's what every chart that goes by the total says, and what the game teaches and grades. Which cards make up the 16 is for experts |
+| It's beside the table, at the lower left on a phone and at the lower right on a desktop, and it's gone with the cards of that hand | No card or button is ever there. After the hand comes a count check, and anything that's there then would look like a word about the count |
+| **At the club it says "Earl would say", in a frame with a broken line, and Virgil is quiet for that long** | Earl has never met the player there. Both have the same place, and two people can't talk at once |
+| It names the hand it's about: "16 against a 7", and never "that" | By the time it's read, there may be another card on the hand |
+| Where two plays are right, neither gets a word. A third one gets the one that Earl teaches | The game takes both, by [ADR (architecture decision record) 0006](adr/0006-every-fair-answer-is-right.md) |
+| A screen reader hears it first, before what happens next | It's about what they just did |
+
+**A streak, and a faster dealer**
+
+| Call | Why |
+|---|---|
+| **Three right counts in a row make the dealer one speed faster, and a wrong one takes one speed back.** Four speeds, from slow to casino. Worth a look | One right count for each would have been full speed after three hands. This way every step can be noticed, it always comes with the words that explain it, and somebody who gets one in three wrong stays at the level's own speed |
+| It's said right under the right answer: "3 in a row. Virgil picks up the pace." | There it's plain that it comes from the answer, and that Virgil hasn't said anything himself. He's still quiet until the next hand |
+| After a wrong count the cards come again, and under them it says "Virgil slows down a little." Nothing is said about the streak | The player would wonder otherwise. It's no punishment, and no word of blame |
+| **A right count can be heard now from the second in a row on:** a chip for each, a handful for every third | Until now the rule was that no sound ever says whether anything was right. The owner wants a streak to be heard (decision 69). A single right answer is still as quiet as a wrong one, and none of it is only in the sound |
+| Asking for the running count and then giving it neither adds to a streak nor ends it | It shows nothing, and it has its price on the report card already |
+| Another table goes on at the same speed. Another try, or another level, begins with its own | The speed is for this night's counting |
+| At levels 1 and 2 a streak is counted, and nothing gets faster | Every card waits for a tap there |
+| "Story dealer: speeds up, or one speed" is a setting for the whole game | Not everybody wants to be hurried for being right. It works at once, and going back to it brings back the speed that was earned |
+| Reno's rule card says "The dealer starts out faster" | It said "The dealer goes faster". For somebody whose Virgil had come up to full speed that wasn't so any more. A test holds the two towns' first speeds next to each other |
+
+**What Earl lends**
+
+| Call | Why |
+|---|---|
+| Every sentence with money in it, in all nine scenes for going broke and before beginning in Reno, is read by a test, letter for letter | The stake and the debt could be swapped without anybody noticing |
+
 ## Orchestrator, after session 15, 2026-12-30
 
 | Call | Why |

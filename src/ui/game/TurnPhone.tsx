@@ -1,7 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
 /** Covers the table while a phone is held upright. The hand waits, exactly where it was. */
-export function TurnPhone() {
+export function TurnPhone({
+  waits = 'Your table is waiting. Nothing moves until you’re back.',
+}: {
+  /** What becomes of whatever is under it. */
+  waits?: string;
+}) {
   return (
     <div className="turn-phone" role="alert">
       <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -10,7 +15,7 @@ export function TurnPhone() {
         <path d="M88 24 a30 30 0 0 1 14 26 m-7 -8 l7 9 l8 -8" />
       </svg>
       <p>Turn your phone sideways</p>
-      <p>Your table is waiting. Nothing moves until you’re back.</p>
+      <p>{waits}</p>
     </div>
   );
 }
@@ -20,7 +25,7 @@ export function useUpright(): boolean {
   return useSyncExternalStore(onResize, isUpright);
 }
 
-function isUpright(): boolean {
+export function isUpright(): boolean {
   return window.innerWidth < 520 && window.innerHeight > window.innerWidth;
 }
 

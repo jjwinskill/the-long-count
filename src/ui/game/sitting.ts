@@ -118,6 +118,10 @@ export interface InLevel {
   aids: () => Aids;
   /** Whether enough has been graded. Asked before every shuffle, once the count has been given. */
   isOver: () => boolean;
+  /** What there is to say right after something was graded, for somebody who can't see it. */
+  answer?: (note: Note) => string | null;
+  /** The same for somebody who comes back in the middle of that hand. */
+  lastAnswer?: () => string | null;
 }
 
 export interface SittingOptions {
@@ -234,6 +238,8 @@ export type Step = 'watch' | 'bet' | 'insurance' | 'play' | 'check' | 'broke' | 
  */
 export interface View {
   step: Step;
+  /** From when a hand is dealt until its cards are gone. */
+  inHand: boolean;
   cash: Cents;
   /** The player's bet on the next hand, and the one on the last hand. 0 for none. */
   bet: Cents;
@@ -454,7 +460,11 @@ export class Sitting {
     const aids = AIDS.map((aid) => this.#aidInWords(aid));
     // Whatever landed since they were last told is on the table, or it's been cleared away.
     const cards = this.#shown.dealer.length > 0;
-    const onTheTable = cards ? describe(this.#shown).map((line) => `${line}.`) : [];
+    const answer = this.#inHand ? (this.#options.level?.lastAnswer?.() ?? null) : null;
+    const onTheTable = [
+      ...(answer ? [answer] : []),
+      ...(cards ? describe(this.#shown).map((line) => `${line}.`) : []),
+    ];
     switch (this.#step) {
       case 'bet':
         return ['Place your bet.', ...aids];
@@ -1141,6 +1151,8 @@ export class Sitting {
 
   #note(note: Note): void {
     this.#options.onNote?.(note, this.#aidsSeen);
+    const answer = this.#options.level?.answer?.(note);
+    if (answer) this.#announcer.add(answer);
   }
 
   #countForPlays() {
@@ -1238,6 +1250,7 @@ export class Sitting {
     const advice = shows('play advice');
     return {
       step,
+      inHand: this.#inHand,
       cash: this.#shown.seats[PLAYER]?.cash ?? 0,
       bet: betting ? this.#bet : 0,
       lastBet: this.#lastBet,

@@ -32,6 +32,7 @@ import {
   type SittingOptions,
   type Stage,
 } from '../game/sitting.ts';
+import { answerAtOnce, lastAnswer } from './at-once.ts';
 import { KeptGame } from './kept-game.ts';
 
 /** A table in a saved game: everything about it, and how far along its chance is. */
@@ -198,8 +199,19 @@ export class Playthrough extends KeptGame<Game> {
       ...(story.heat && { remembered: story.heat }),
       handsToGo: story.handsToGo,
       ...(story.seat && { saved: story.seat.sitting }),
-      level: { aids, isOver: () => isLongEnough(story.card, level) },
-      onNote: (what) => note(story, what),
+      level: {
+        aids,
+        isOver: () => isLongEnough(story.card, level),
+        ...(level.answersAtOnce && {
+          answer: answerAtOnce,
+          lastAnswer: () => lastAnswer(story.card),
+        }),
+      },
+      onNote: (what) => {
+        note(story, what);
+        // The dealer goes faster or slower from here on, and that's up to the page.
+        if (what.type === 'count-check' && story.streak.changed) this.tell();
+      },
       onShuffled: () => finishShoe(story.card),
       onKeep: (sitting) => {
         story.seat = { sitting, drawn: chance.drawn };
