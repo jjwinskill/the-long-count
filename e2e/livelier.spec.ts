@@ -324,16 +324,11 @@ test('whatever is said about a wrong count after a long shoe is in the window, a
   page,
 }) => {
   // Two decks at level 8 with most of the cards out, all of them to go through again, and a dealer who
-  // has something to slow down from. After a wrong true count there's the most to say.
+  // has something to slow down from.
   const long = playedTo(
     {},
     8,
-    (one) =>
-      one.playUntil(() => {
-        const { check } = one.sitting?.view ?? {};
-        const isTrue = check?.verdict === null && check.question === 'true count';
-        return isTrue && one.sitting!.saved.count.seen.length > 70 && one.story.streak.faster > 0;
-      }),
+    (one) => one.playUntil(() => isTrueCount(one) && one.sitting!.saved.count.seen.length > 70),
     8,
   );
   await openAt(page, long, '?story=8&motion=reduced');
@@ -342,6 +337,40 @@ test('whatever is said about a wrong count after a long shoe is in the window, a
   await goOn(page, 'Show them all');
   expect(await page.locator('.again li').count()).toBeGreaterThan(70);
   await expect(page.locator('.again-note')).toHaveText('The dealer slows down a little.');
+  await isAllInside(page);
+});
+
+test('the longest explanation of a wrong count leaves room for everything under it', async ({
+  page,
+}) => {
+  // It was divided and rounded, and more than one answer was fine.
+  const wordy = playedTo(
+    { losesCount: 0.2 },
+    6,
+    (one) => one.playUntil(() => isTrueCount(one) && one.story.card.dealt === 28),
+    19,
+  );
+  await openAt(page, wordy, '?story=6&motion=reduced');
+  await expect(page.locator('.check')).toBeVisible();
+  await answer(page, -3);
+  await expect(page.locator('.verdict')).toHaveText(
+    'It’s −5, and you said −3. The running count is −7, divided by 1½ decks, rounded down. Anything from −6 to −4 was fine.',
+  );
+  // While the cards come, and once they've all been.
+  await isAllInside(page);
+  await goOn(page, 'Show them all');
+  await isAllInside(page);
+});
+
+/** Asked for the true count, with a dealer who has something to slow down from. */
+function isTrueCount(one: Player): boolean {
+  const { check } = one.sitting?.view ?? {};
+  const isAsked = check?.verdict === null && check.question === 'true count';
+  return isAsked && one.story.streak.faster > 0;
+}
+
+/** Everything that's said about a wrong count, in each window. */
+async function isAllInside(page: Page): Promise<void> {
   for (const size of windowsFor(page)) {
     await resizeTo(page, size);
     const out = await page.locator('.check').evaluate((panel) => {
@@ -363,7 +392,7 @@ test('whatever is said about a wrong count after a long shoe is in the window, a
       `at ${size.width} by ${size.height}`,
     ).toEqual([]);
   }
-});
+}
 
 test('where every card waits for a tap, right counts in a row are only counted', async ({
   page,

@@ -5,6 +5,7 @@ import { HOT_SPRINGS } from '../../engine/rules.ts';
 import { findLevel } from '../../progress/levels.ts';
 import { paceAfter } from '../../progress/streak.ts';
 import { PLAYS } from '../game/sitting.ts';
+import { StandIn } from '../game/stand-in.ts';
 import { aids, dealt } from '../game/testing/sit-down.ts';
 import { answerAtOnce, lastAnswer } from './at-once.ts';
 import { Player } from './testing/robot.ts';
@@ -17,10 +18,11 @@ function wrongPlay(player: Player): Play | null {
   return PLAYS.find((play) => plays![play] === null && !gradePlay(table, play, null).right) ?? null;
 }
 
-/** Somebody at this level who's about to make a mistake, with the page they're on. */
-function aboutToSlip(level: number, seed: number) {
+/** Somebody at this level who's about to make a mistake, once this many cards are out. */
+function aboutToSlip(level: number, seed: number, cards = 0) {
   const player = new Player({}, level, seed);
-  player.playUntil(() => player.isAt('play') && wrongPlay(player) !== null);
+  const isOut = () => player.sitting!.saved.count.seen.length >= cards;
+  player.playUntil(() => player.isAt('play') && wrongPlay(player) !== null && isOut());
   return player;
 }
 
@@ -54,6 +56,42 @@ describe('a word at once', () => {
         expect(lastAnswer(player.story.card)).toBeNull();
       }
     }
+  });
+
+  test('isn’t heard any more by somebody who comes back once that hand is over, whenever that is', () => {
+    const steps = new Set<string>();
+    for (const level of [1, 2, 3]) {
+      for (const seed of [1, 2, 3, 4, 5, 6]) {
+        /** The game as it was saved then, on a page of its own where everything takes its time. */
+        const open = (player: Player) => {
+          const one = new Player({}, level, seed);
+          one.load(player.memory.getItem('the-long-count.game')!);
+          const stage = new StandIn();
+          return { one, stage, sitting: one.through.sitAt(stage) };
+        };
+        // Late in the deck, so that some of them see the dealer shuffle.
+        const slips = aboutToSlip(level, seed, 26);
+        const { one, stage, sitting } = open(slips);
+        sitting.play(wrongPlay(slips)!);
+        const words = lastAnswer(one.story.card)!;
+        while (!['bet', 'broke', 'over'].includes(sitting.view.step)) {
+          const { step, inHand, plays, check } = sitting.view;
+          if (!inHand) {
+            steps.add(step);
+            expect(open(one).sitting.view.says.words, `${step}, ${level} ${seed}`).not.toContain(
+              words,
+            );
+          }
+          if (step === 'watch') stage.playback.advance(150);
+          else if (step === 'insurance') sitting.insure(false);
+          else if (step === 'play') sitting.play(plays!.stand === null ? 'stand' : 'hit');
+          else if (check!.verdict) sitting.carryOn();
+          else sitting.answer(sitting.saved.count.running);
+        }
+      }
+    }
+    // While the count is asked for, and while the dealer shuffles.
+    expect([...steps].toSorted()).toEqual(['check', 'watch']);
   });
 
   test('is heard by somebody who can’t see it, once, at levels 1 to 3 and nowhere else', () => {
@@ -93,7 +131,9 @@ describe('a word at once', () => {
       (shoe) => atLevel1(shoe).words,
     );
     expect(new Set(words)).toEqual(
-      new Set(['16 against a 7: hit. A 7 doesn’t bust often, so hit until you have hard 17.']),
+      new Set([
+        '16 against a 7: hit. A 7 doesn’t bust often, so a hard hand hits until it has 17.',
+      ]),
     );
   });
 

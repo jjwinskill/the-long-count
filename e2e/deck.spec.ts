@@ -128,69 +128,151 @@ test('a deck is counted down from the title, without a game, and its time is the
   expect(problems).toEqual([]);
 });
 
-test('turning cards as fast as anybody can never answers what’s asked, with one thumb or two', async ({
+/** One press after another, until the question has been there for a whole second. */
+async function keepOn(page: Page, pressIt: () => Promise<void>): Promise<void> {
+  let [last, asked] = [Date.now(), Infinity];
+  while (Date.now() - asked < 1_000) {
+    await pressIt();
+    if (asked === Infinity && (await asks(page).count()) > 0) asked = Date.now();
+    await page.waitForTimeout(20);
+    // A computer that's busy can lose the rhythm. After that it's nobody who was tapping on.
+    if (asked < Infinity && Date.now() - last > 300) return;
+    last = Date.now();
+  }
+}
+
+/** Says something at a stop, at the page's real speed, and has a look at the cards if it was wrong. */
+async function sayAnything(page: Page): Promise<void> {
+  await page.waitForTimeout(1_600);
+  await answer(page, 0);
+  await expect(button(page, /^(Show them all|Next card.*)$/).first()).toBeVisible();
+  if ((await button(page, 'Show them all').count()) > 0) {
+    await page.waitForTimeout(500);
+    await press(page, button(page, 'Show them all'));
+    await page.waitForTimeout(500);
+    await press(page, button(page, 'Go on'));
+  }
+  await expect(button(page, /^Next card/)).toBeFocused();
+}
+
+/** Two decks, because which of the thumbs turns the last card before a stop makes a difference. */
+for (const deck of [40, 43])
+  test(`turning cards as fast as anybody can never answers what’s asked, with one thumb or two, in deck ${deck}`, async ({
+    page,
+  }) => {
+    // At its real speed, because that's what this is about.
+    await settleChance(page, deck);
+    const problems = await open(page, '', 1);
+    await toTheDeck(page);
+    await untilItCounts(page, 800);
+    await press(page, button(page, /^Turn the first card/));
+    const { x, y, width, height } = (await page.locator('.deck-turn').boundingBox())!;
+    // One where the button is, which is where the answer will be, and one on the cards.
+    const thumbs = [
+      [x + width / 2, y + height / 2],
+      [x + width / 2, y - 40],
+      [100, y],
+    ] as const;
+    let taps = 0;
+    await keepOn(page, async () => {
+      const [left, top] = thumbs[taps++ % 3]!;
+      if (isPhone(page)) await page.touchscreen.tap(left, top);
+      else await page.mouse.click(left, top);
+    });
+    await expect(asks(page)).toHaveText('Stop there. What’s the count?');
+    const first = await turned(page);
+    /** Nobody has begun to answer: the box is as it was, and says nothing about what's in it. */
+    const isUntouched = async () => {
+      if (isPhone(page)) return;
+      await expect(page.getByRole('textbox')).toHaveValue('0');
+      await expect(page.locator('.deck-check .problem')).toHaveCount(0);
+    };
+    await isUntouched();
+    /** The keyboard is just as quick. */
+    const mash = async () => {
+      let keys = 0;
+      await keepOn(page, () => page.keyboard.press(keys++ % 2 ? 'Space' : 'Enter'));
+    };
+    await sayAnything(page);
+    await mash();
+    await expect(asks(page)).toHaveText('Stop there. What’s the count?');
+    expect(await turned(page)).toBeGreaterThan(first);
+    await isUntouched();
+    await sayAnything(page);
+    await mash();
+    await expect(asks(page)).toHaveText('One card left. What’s the count?');
+    expect(await turned(page)).toBe(51);
+    await isUntouched();
+    await expect(time(page)).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
+/**
+ * Runs in the page, so that a busy computer can't change how long anything takes. It turns cards in
+ * one place with a finger, `every` so often, until the count is asked for. `holds` is for how long
+ * that last finger stays down. Then, `then` milliseconds later, another one presses "That's it".
+ */
+async function tapAt(how: { place: Place | null; every: number; holds: number; then?: number }) {
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  const middle = (of: string) => {
+    const { left, top, width, height } = document.querySelector(of)!.getBoundingClientRect();
+    return { clientX: left + width / 2, clientY: top + height / 2 };
+  };
+  const send = (kind: string, { clientX, clientY }: Place) => {
+    const Kind = kind === 'click' ? MouseEvent : PointerEvent;
+    const detail = kind === 'click' ? 1 : 0;
+    const event = new Kind(kind, { bubbles: true, cancelable: true, detail, clientX, clientY });
+    // A finger that's lifted presses whatever is there by then.
+    document.elementFromPoint(clientX, clientY)!.dispatchEvent(event);
+  };
+  const isAsked = () => document.querySelector('.deck-check .key-gold') !== null;
+  while (!isAsked()) {
+    const place = how.place ?? middle('.deck-turn');
+    send('pointerdown', place);
+    await wait(30);
+    if (isAsked()) await wait(how.holds);
+    send('click', place);
+    if (!isAsked()) await wait(how.every - 30);
+  }
+  const place = middle('.deck-check .key-gold');
+  if (how.then === undefined) return place;
+  await wait(how.then);
+  send('pointerdown', place);
+  send('click', place);
+  return place;
+}
+interface Place {
+  clientX: number;
+  clientY: number;
+}
+
+test('no press from before the question answers it, nor one right after it, and one that’s meant works at once', async ({
   page,
 }) => {
-  // At its real speed, because that's what this is about.
-  await settleChance(page, 40);
-  const problems = await open(page, '', 1);
+  await settleChance(page, 45);
+  await open(page, '', 1);
   await toTheDeck(page);
   await untilItCounts(page, 800);
   await press(page, button(page, /^Turn the first card/));
-  const { x, y, width, height } = (await page.locator('.deck-turn').boundingBox())!;
-  // One where the button is, which is where the answer will be, and one on the cards.
-  const thumbs = [
-    [x + width / 2, y + height / 2],
-    [x + width / 2, y - 40],
-    [100, y],
-  ] as const;
-  for (let taps = 0; taps < 70; taps++) {
-    const [left, top] = thumbs[taps % 3]!;
-    if (isPhone(page)) await page.touchscreen.tap(left, top);
-    else await page.mouse.click(left, top);
-    await page.waitForTimeout(25);
-  }
-  await expect(asks(page)).toHaveText('Stop there. What’s the count?');
-  const first = await turned(page);
-  /** Nobody has begun to answer: the box is as it was, and says nothing about what's in it. */
-  const isUntouched = async () => {
-    if (isPhone(page)) return;
-    await expect(page.getByRole('textbox')).toHaveValue('0');
-    await expect(page.locator('.deck-check .problem')).toHaveCount(0);
-  };
-  await isUntouched();
-  /** Says something, and has a look at the cards if that was wrong. */
-  const goOnFromHere = async () => {
-    await page.waitForTimeout(1_000);
-    await answer(page, 0);
-    await expect(button(page, /^(Show them all|Next card.*)$/).first()).toBeVisible();
-    if ((await button(page, 'Show them all').count()) > 0) {
-      await page.waitForTimeout(500);
-      await press(page, button(page, 'Show them all'));
-      await page.waitForTimeout(500);
-      await press(page, button(page, 'Go on'));
-    }
-    await expect(button(page, /^Next card/)).toBeFocused();
-  };
-  /** The keyboard is just as quick. */
-  const mash = async () => {
-    for (let keys = 0; keys < 40; keys++) {
-      await page.keyboard.press(keys % 2 ? 'Space' : 'Enter');
-      await page.waitForTimeout(20);
-    }
-  };
-  await goOnFromHere();
-  await mash();
-  await expect(asks(page)).toHaveText('Stop there. What’s the count?');
-  expect(await turned(page)).toBeGreaterThan(first);
-  await isUntouched();
-  await goOnFromHere();
-  await mash();
-  await expect(asks(page)).toHaveText('One card left. What’s the count?');
-  expect(await turned(page)).toBe(51);
-  await isUntouched();
-  await expect(time(page)).toHaveCount(0);
-  expect(problems).toEqual([]);
+  // In a window for a mouse nobody can say 0 by pressing: it asks for something to be typed.
+  const isTaken = async () =>
+    isPhone(page)
+      ? (await asks(page).innerText()) !== question
+      : (await page.locator('.deck-check .problem').count()) > 0;
+  let question = 'Stop there. What’s the count?';
+
+  // A tenth of a second after it came, nobody has seen it yet, wherever they press.
+  const place = await page.evaluate(tapAt, { place: null, every: 120, holds: 0, then: 100 });
+  expect(await isTaken()).toBe(false);
+  await sayAnything(page);
+  // The thumb that turned the last card was down before the question, and stays where the answer is.
+  await page.evaluate(tapAt, { place, every: 120, holds: 1_700 });
+  expect(await isTaken()).toBe(false);
+  await sayAnything(page);
+  // And whoever has read it doesn't have to press twice.
+  question = 'One card left. What’s the count?';
+  await page.evaluate(tapAt, { place, every: 120, holds: 0, then: 700 });
+  await expect.poll(isTaken).toBe(true);
 });
 
 test('a press turns one card, however long it lasts, and a finger anywhere will do', async ({
@@ -511,6 +593,7 @@ test('before level 4 everybody gets a deck of their own, and the story goes on w
 }, info) => {
   // Somebody's own best time, which trying out a level by its address has nothing to do with.
   await page.addInitScript((key) => localStorage.setItem(key, '{"tenths":600}'), BEST);
+  await settleChance(page, 14);
   const problems = await open(page, '?story=4&seed=13&motion=reduced');
   const after = async () => {
     await expect(line(page)).toContainText('Earl puts the deck back in its box');
@@ -532,9 +615,10 @@ test('before level 4 everybody gets a deck of their own, and the story goes on w
   // Nothing about it is in the saved game.
   expect(await saved(page, TRIAL)).not.toMatch(/tenths|stops/);
 
-  // The next one is right, and only a best time among those of whoever tries things out.
+  // The next one is right, and only a best time among those of whoever tries things out. The level in
+  // the address is enough for that, without a seed.
   await page.evaluate((key) => localStorage.removeItem(key), TRIAL);
-  await page.goto('?story=4&seed=14&motion=reduced');
+  await page.goto('?story=4&motion=reduced');
   await expect(line(page)).toBeVisible();
   await readScene(page);
   await countDown(page);

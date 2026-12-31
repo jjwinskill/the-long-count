@@ -37,7 +37,7 @@ Full speed is a card about every 0.6 seconds during the deal (start).
 
 ## A word at once
 
-At levels 1 to 3 a wrong play is answered right away: what was right, and why, in two short sentences at the most. "16 against a 7: hit. A 7 doesn't bust often, so hit until you have hard 17."
+At levels 1 to 3 a wrong play is answered right away: what was right, and why, in two short sentences at the most. "16 against a 7: hit. A 7 doesn't bust often, so a hard hand hits until it has 17."
 
 - **It comes once the play has been graded,** and only where it was wrong by the taught chart and by the one for exactly these rules. It goes by the cards that were on the table, so it gives nothing away.
 - **Earl says it at his own table.** At the club he has never met the player, so there it's what he would say, and Virgil is quiet for as long as it's there.

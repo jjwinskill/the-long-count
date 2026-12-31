@@ -1,6 +1,7 @@
 import { points, type Card } from '../../engine/card.ts';
 import type { Play } from '../../engine/events.ts';
 import { isSoft, total } from '../../engine/hand.ts';
+import { TAUGHT_CHART } from '../../counting/chart.ts';
 import type { PlayGrade } from '../../counting/grade.ts';
 import type { Note } from '../../progress/note.ts';
 import type { ReportCard } from '../../progress/report-card.ts';
@@ -68,19 +69,29 @@ function whyText({ cards, dealer, best, answer }: PlayGrade): string {
     case 'double':
       if (sum === 11) return 'Any ten makes it 21, so get twice the bet out there.';
       if (sum === 10) return `10 beats ${shows}, and any ten makes it 20.`;
-      return `One card can’t bust ${hand}, and ${shows} is trouble for the dealer.`;
+      return `One card can’t bust it, so ${hand} doubles only against ${whereDoubled(sum, soft)}.`;
     case 'stand':
       if (soft) return `${capital(hand)} already wins more often than it loses there.`;
-      if (sum >= 17) return 'Hard 17 or more always stands, because most cards bust it.';
-      return `${capital(shows)} is trouble for the dealer, so stand on hard ${points(dealer) < 4 ? 13 : 12} or more.`;
+      // A pair of 9s is 18 and is split, so it's about taking a card, and not about standing.
+      if (sum >= 17) return 'Never take a card on hard 17 or more, because most cards bust it.';
+      return `${capital(shows)} is trouble for the dealer, so don’t hit hard ${points(dealer) < 4 ? 13 : 12} or more.`;
     case 'hit':
       if (answer === 'double') return 'It isn’t strong enough for twice the bet.';
       if (sum <= 11) return 'One card can’t bust 11 or less, so never stop there.';
       if (soft && sum >= 18) return `${sum} isn’t enough there, and one card can’t bust it.`;
       if (soft) return `One card can’t bust it, and ${sum} only wins if the dealer busts.`;
       if (isWeak(dealer)) return 'Only a ten busts it, so 12 stands just against 4, 5 or 6.';
-      return `${capital(shows)} doesn’t bust often, so hit until you have hard 17.`;
+      return `${capital(shows)} doesn’t bust often, so a hard hand hits until it has 17.`;
   }
+}
+
+/** "3 to 6", "5 or 6" or "a 6": the dealer's cards that this is doubled against, by the chart. */
+function whereDoubled(sum: number, soft: boolean): string {
+  const row = TAUGHT_CHART[soft ? 'soft' : 'hard'][sum]!;
+  const on = row.flatMap((cell, at) => (cell.startsWith('D') ? [at + 2] : []));
+  const [from, to] = [on[0]!, on.at(-1)!];
+  if (from === to) return `a ${from}`;
+  return `${from} ${to - from === 1 ? 'or' : 'to'} ${to}`;
 }
 
 function whySplit(cards: readonly Card[]): string {
@@ -94,7 +105,9 @@ function whySplit(cards: readonly Card[]): string {
 function whyNoSplit(cards: readonly Card[], dealer: Card): string {
   const [sum, pair] = [total(cards), pairOf(cards)];
   if (sum === 20) return 'You have 20 already, and two new hands won’t be as good.';
-  if (sum === 10 || sum === 8) return `${sum} is a better start than two ${pair}.`;
+  if (sum === 10 || sum === 8) {
+    return `One ${sum} does better there than two hands that begin with ${cardName(cards[0]!)}.`;
+  }
   if (sum === 18 && points(dealer) === 7) return '18 is good enough against that, so leave it be.';
   return `One ${sum} loses less there than two ${pair}.`;
 }

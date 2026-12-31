@@ -716,11 +716,6 @@ kbd[data-sign]::before {
   min-height: 5.6em;
 }
 
-/* However much is said about it, all of it is inside. The cards give way, and they scroll. */
-.check:has(.again) > :not(.again) {
-  flex: none;
-}
-
 .again:focus-visible {
   outline: 3px solid #fff;
 }
@@ -795,6 +790,14 @@ kbd[data-sign]::before {
 .again .again-start {
   align-content: end;
   font-size: 0.95em;
+}
+
+/* On one line where there's room for both. A window that's low has none to spare. */
+.again-notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35em 0.9em;
 }
 
 .again-said {

@@ -318,7 +318,7 @@ sitting.deal();
 | Make a report card | `onNote`. It hears every bet, play, insurance answer and count check with its grade, and every aid that was asked for, in the order they happened |
 | Change the aids or the checks at the table | `setAids` and `setChecks` |
 | Test a table without a page | `StandIn` in `stand-in.ts`, which has the same timing and draws nothing |
-| Drop the presses that were meant for what was there before | `useLeftoverPresses(isThere)`. A run of presses in the same place, or with the keys that turned a page, does nothing. Anything else works at once. For something that comes by surprise, the second argument is for how long no press can be meant at all |
+| Drop the presses that were meant for what was there before | `useLeftoverPresses(isThere)`. A run of presses in the same place, or with the keys that turned a page, does nothing. Anything else works at once. A finger that was down already is one of them however long it stays. Give it `true` as well for something that comes by surprise: then no press can be meant for the first 0.3 seconds, and after that the run lasts only as long as it keeps its rhythm |
 | Add a button | `Key`, which explains itself and keeps the focus while it's off. What it says beside the table changes along with the button, so a reason is never there any longer than it's so. Use an empty `whyNot` while cards are moving. It goes inside a `Spot` on one of the areas in `layout.keptFree`. Put it in both `PhoneControls.tsx` and `DesktopControls.tsx`, and its letter in `HOTKEYS`. Make it `careful` if it can't be taken back: then quick taps that were meant for whatever was there before don't count |
 
 **The rules behind it** are in `src/progress/`, without a browser:

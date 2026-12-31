@@ -358,14 +358,18 @@ export function CardsAgain({
       >
         {done ? after : 'Show them all'}
       </WayOn>
-      {again && (
-        <p className="again-said">
-          {question === 'running count' && !isSaid
-            ? `You said ${answerText(question, grade.answer)}. Each number is the count after that card.`
-            : 'Each number is the running count after that card.'}
-        </p>
+      {(again || note) && (
+        <div className="again-notes">
+          {again && (
+            <p className="again-said">
+              {question === 'running count' && !isSaid
+                ? `You said ${answerText(question, grade.answer)}. Each number is the count after that card.`
+                : 'Each number is the running count after that card.'}
+            </p>
+          )}
+          {note && <p className="again-note">{note}</p>}
+        </div>
       )}
-      {note && <p className="again-note">{note}</p>}
     </>
   );
 }

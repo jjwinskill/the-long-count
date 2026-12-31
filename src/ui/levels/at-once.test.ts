@@ -195,9 +195,19 @@ const REASONS: readonly [RegExp, (said: Said, found: RegExpExecArray) => boolean
     (said, [, sum]) => cantBust(said) && total(said.hand) === Number(sum) && isBetterToHit(said),
   ],
   [
-    /^One card can’t bust ((?:soft )?\d+), and (.+) is trouble for the dealer\.$/,
-    (said, [, hand, shows]) =>
-      cantBust(said) && isTrouble(said, shows!) && called(said.hand) === hand,
+    /^One card can’t bust it, so ((?:soft )?\d+) doubles only against (?:(\d) (or|to) |a )(\d)\.$/,
+    (said, [, hand, from, between, to]) => {
+      const row = TAUGHT_CHART[isSoft(said.hand) ? 'soft' : 'hard'][total(said.hand)]!;
+      // As a rule: against all of those, and nothing else.
+      const isOneOf = (shows: number) => shows >= Number(from ?? to) && shows <= Number(to);
+      return (
+        cantBust(said) &&
+        called(said.hand) === hand &&
+        isOneOf(points(said.dealer)) &&
+        (between !== 'or' || Number(to) === Number(from) + 1) &&
+        row.every((cell, at) => /^D/.test(cell) === isOneOf(at + 2))
+      );
+    },
   ],
   [
     /^Any ten makes it 21, so get twice the bet out there\.$/,
@@ -214,17 +224,21 @@ const REASONS: readonly [RegExp, (said: Said, found: RegExpExecArray) => boolean
       TAUGHT_CHART.hard[10]!.every((cell, at) => (cell === 'Dh') === at + 2 < 10),
   ],
   [
-    /^(.+) is trouble for the dealer, so stand on hard (12|13) or more\.$/,
+    /^(.+) is trouble for the dealer, so don’t hit hard (12|13) or more\.$/,
     (said, [, shows, from]) => {
       const against = (sum: number) => TAUGHT_CHART.hard[sum]![points(said.dealer) - 2];
       const stands = [12, 13, 14, 15, 16, 17, 18, 19, 20].filter((sum) => against(sum) === 'S');
       return (
-        isTrouble(said, shows!) && stands[0] === Number(from) && stands.length === 21 - Number(from)
+        isTrouble(said, shows!) &&
+        stands[0] === Number(from) &&
+        stands.length === 21 - Number(from) &&
+        // Two 8s are 16 too, and they're split.
+        !isEverHit(said.dealer, Number(from))
       );
     },
   ],
   [
-    /^(.+) doesn’t bust often, so hit until you have hard 17\.$/,
+    /^(.+) doesn’t bust often, so a hard hand hits until it has 17\.$/,
     (said, [, shows]) =>
       names(said.dealer) === shows!.toLowerCase() &&
       bustsBy().get(points(said.dealer))! <= 26 &&
@@ -238,12 +252,13 @@ const REASONS: readonly [RegExp, (said: Said, found: RegExpExecArray) => boolean
       TAUGHT_CHART.hard[12]!.every((cell, at) => (cell === 'S') === (at + 2 >= 4 && at + 2 <= 6)),
   ],
   [
-    /^Hard 17 or more always stands, because most cards bust it\.$/,
+    /^Never take a card on hard 17 or more, because most cards bust it\.$/,
     (said) =>
       !isSoft(said.hand) &&
       total(said.hand) >= 17 &&
       shareOf(said, ({ sum }) => sum > 21) > 0.5 &&
-      [17, 18, 19, 20].every((sum) => TAUGHT_CHART.hard[sum]!.every((cell) => cell === 'S')),
+      [17, 18, 19, 20].every((sum) => TAUGHT_CHART.hard[sum]!.every((cell) => cell === 'S')) &&
+      RANKS.every((rank) => !isEverHit(cards(rank)[0]!, 17)),
   ],
   [
     /^Soft (\d+) already wins more often than it loses there\.$/,
@@ -277,11 +292,11 @@ const REASONS: readonly [RegExp, (said: Said, found: RegExpExecArray) => boolean
       split(Number(card), points(dealer)) > playedOut(asSum(hand), points(dealer)),
   ],
   [
-    /^(\d+) is a better start than two (\d)s\.$/,
+    /^One (\d+) does better there than two hands that begin with a (\d)\.$/,
     ({ hand, dealer }, [, sum, card]) =>
       total(hand) === Number(sum) &&
       hand.every((one) => points(one) === Number(card)) &&
-      isBetterStart(Number(sum), Number(card), points(dealer)),
+      split(Number(card), points(dealer)) < playedOut(asSum(hand), points(dealer)),
   ],
   [
     /^You have 20 already, and two new hands won’t be as good\.$/,
@@ -325,6 +340,11 @@ function isBetterToHit({ hand, dealer }: Said): boolean {
 function hitsTo17({ dealer }: Said): boolean {
   const against = (sum: number) => TAUGHT_CHART.hard[sum]![points(dealer) - 2];
   return [12, 13, 14, 15, 16].every((sum) => against(sum) === 'H') && against(17) === 'S';
+}
+/** Whether any pair that comes to this much or more gets a card, or a double, against this one. */
+function isEverHit(dealer: Card, from: number): boolean {
+  const pairs = [6, 7, 8, 9].filter((one) => one * 2 >= from);
+  return pairs.some((one) => /^[HD]/.test(TAUGHT_CHART.pair[one]![points(dealer) - 2]!));
 }
 function isBetterStart(one: number, other: number, shows: number): boolean {
   const worth = (sum: number) => playedOut({ sum, soft: false }, shows);
