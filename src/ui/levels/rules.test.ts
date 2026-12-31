@@ -68,7 +68,7 @@ describe('the house rules', () => {
       expect(ten).toBe(true);
       expect(nine).toBe(soft);
       expect(rule).toBe(nine ? 'Double on any first two cards' : 'Double only on 10 or 11');
-      expect(why).toContain(nine ? 'can be doubled here. That helps you' : 'can’t be doubled here');
+      expect(why).toContain(nine ? 'can be doubled here. That helps you' : 'can’t double a 9 here');
       expect(allRules(level)[2]).toBe(
         `${rule}, ${afterSplit ? 'after a split too' : 'and never after a split'}.`,
       );

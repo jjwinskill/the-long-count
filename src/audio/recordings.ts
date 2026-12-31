@@ -103,6 +103,8 @@ export const PLACES = {
   club: { room: 'club', tune: 'swing piano' },
   alley: { room: 'street', tune: null },
   reno: { room: 'reno', tune: 'slow piano' },
+  // Traffic outside, and a piano from somebody else's radio.
+  motel: { room: 'street', tune: 'slow piano' },
   strip: { room: 'street', tune: 'late piano' },
   stripCasino: { room: 'casino', tune: 'late piano' },
   calloways: { room: 'calloways', tune: 'last piano' },

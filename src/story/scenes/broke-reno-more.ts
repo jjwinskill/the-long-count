@@ -11,10 +11,9 @@ export default {
       people: [{ who: 'earl', pose: 'out', at: 38, facing: 'right' }],
       steps: [
         {
-          say: 'Earl hands you {stake} without a word. You owe him {owed} now. The count hasn’t moved.',
+          say: 'A newspaper lands on the next chair, with {stake} in it. You owe Earl {owed}. The count hasn’t moved.',
           shuffled:
-            'Earl hands you {stake} without a word. You owe him {owed} now. They’ve shuffled, so the count is zero.',
-          about: 'earl',
+            'A newspaper lands on the next chair, with {stake} in it. You owe Earl {owed}. They’ve shuffled, so the count is zero.',
         },
       ],
     },

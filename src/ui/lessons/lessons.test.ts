@@ -120,6 +120,12 @@ const MEASURED: Measured = {
       .filter(([count]) => /^[+-]?\d+$/.test(count!))
       .map(([count, , edge]) => [Number(count), parseFloat(edge!)]),
   ),
+  edgesInReno: new Map(
+    rowsAfter(RESULTS, '**Reno**\n\n| True count |')
+      .concat(rowsAfter(RESULTS.split('<!-- counts -->')[1]!, '**Reno**'))
+      .filter(([count]) => /^[+-]?\d+$/.test(count!))
+      .map(([count, , edge]) => [Number(count), parseFloat(edge!)]),
+  ),
   flat: parseFloat(level5![1]!),
   byTheTable: parseFloat(level5![2]!),
 };
@@ -160,6 +166,7 @@ describe('the numbers in every lesson', () => {
     // Otherwise there's nothing to compare with.
     expect([MEASURED.busts.get(6), MEASURED.busts.get(11)]).toEqual([44, 20]);
     expect([MEASURED.edges.get(3), MEASURED.edges.get(-3)]).toEqual([2.17, -2.2]);
+    expect([1, 2, 4].map((count) => MEASURED.edgesInReno.get(count))).toEqual([-0.11, 0.36, 1.19]);
     expect([level5![0], MEASURED.flat, MEASURED.byTheTable]).toEqual(['Level 5', -0.08, 1.26]);
     expect(said.length).toBeGreaterThan(100);
     const problems = said
@@ -192,7 +199,7 @@ describe('the numbers in every lesson', () => {
           }),
           ...turned(/\b(?:your|my)(?= side)/gi, { your: 'my', my: 'your' }),
           ...turned(/\b(?:high|low)(?= counts| card that’s gone)/gi, { high: 'low', low: 'high' }),
-          ...turned(/\bin(?= there)/gi, { in: 'out of' }),
+          ...turned(/(?<=kings )in(?= there)/gi, { in: 'out of' }),
           ...turned(/\b(?:good|bad)(?= news| for you\.)/gi, { good: 'bad', bad: 'good' }),
           ...turned(/\b(?:low|middle)(?= card[.,])/gi, { low: 'high', middle: 'low' }),
           ...turned(/\bdoesn’t count(?: yet)?(?=\.)/gi, {
@@ -204,6 +211,15 @@ describe('the numbers in every lesson', () => {
             'don’t start over': 'start over',
             'start again': 'don’t start again',
           }),
+          // Rounding the wrong way, dividing the wrong way round, and which way is good
+          ...turned(/\blower(?= one)/gi, { lower: 'higher' }),
+          ...turned(/(?<=just )below/gi, { below: 'above' }),
+          ...turned(/\bdivided by(?= the decks left)/gi, { 'divided by': 'times' }),
+          ...turned(/\bbetter(?=\. [TIF])/gi, { better: 'worse' }),
+          ...turned(/\bhigh(?= cards are)/gi, { high: 'low' }),
+          ...turned(/\bworse(?= for you)/gi, { worse: 'better' }),
+          ...turned(/(?<=you’re )ahead/gi, { ahead: 'behind' }),
+          ...turned(/(?<=deck is )more/gi, { more: 'less' }),
         ];
         return [...numbers, ...signs].map((text): Said & { name: string } => ({ ...one, text }));
       });

@@ -1,54 +1,44 @@
 import type { SceneScript } from '../script.ts';
 
-/** Before level 6. A draft: session 15 has the last word. */
+/**
+ * Before the lessons at level 6. It sets up what's between the player and Lorraine, and no more than
+ * that: they had a small hustle together, it went bad, and each is sure that the other one talked.
+ * Earl has no idea. Who it really was comes out in Las Vegas (decision 64).
+ */
 export default {
   title: 'Reno, and an old friend',
   panels: [
     {
-      place: 'reno',
+      place: 'motel',
       move: 'right',
-      people: [
-        { who: 'gus', pose: 'stand', at: 66, facing: 'left' },
-        { who: 'earl', pose: 'out', at: 32, facing: 'right', enters: 'left' },
-      ],
+      people: [{ who: 'earl', pose: 'out', at: 34, facing: 'right', enters: 'left' }],
       steps: [
-        { say: 'Reno. No clocks, no windows, and nobody asks where you got the black eye.' },
         {
-          who: 'earl',
-          say: 'The hat is Gus Lindqvist. He’s seen every move there is. Don’t show him one.',
-          about: 'gus',
+          say: 'A motel behind the bus station. Earl knocks like somebody who owes money.',
         },
-        {
-          who: 'gus',
-          say: 'Front desk? It’s Gus. Tackett’s back. No, he isn’t dead. I’m looking at him.',
-          doing: { gus: 'phone' },
-          about: 'earl',
-        },
-      ],
-    },
-    {
-      place: 'reno',
-      shot: 'medium',
-      on: 'earl',
-      people: [
-        { who: 'earl', pose: 'out', at: 34, facing: 'right' },
-        { who: 'lorraine', pose: 'stand', at: 66, facing: 'left', enters: 'right' },
-      ],
-      steps: [
         {
           who: 'earl',
           say: 'Two decks means dividing, and I count on my fingers. So I called the best counter I know.',
         },
-        { who: 'lorraine', say: 'Earl. Tell me that isn’t who I think it is.' },
       ],
     },
     {
-      place: 'reno',
+      place: 'motel',
+      shot: 'medium',
+      on: 'lorraine',
+      people: [
+        { who: 'earl', pose: 'out', at: 30, facing: 'right' },
+        { who: 'lorraine', pose: 'stand', at: 62, facing: 'left', enters: 'right' },
+      ],
+      steps: [{ who: 'lorraine', say: 'Earl. Tell me that isn’t who I think it is.' }],
+    },
+    {
+      place: 'motel',
       shot: 'close',
       people: [{ who: 'lorraine', pose: 'stand', at: 60, facing: 'left' }],
       steps: [
         {
-          say: 'You’d know her anywhere. That’s why you’ve spent four years somewhere else.',
+          say: 'You’d know her anywhere. That’s why you’ve spent four years being somewhere else.',
           about: 'lorraine',
         },
         {
@@ -74,19 +64,31 @@ export default {
             },
           ],
         },
+        {
+          say: 'Four years ago the two of you had a little card game in St. Louis. Then the police had it.',
+        },
+        {
+          say: 'Somebody had talked. It wasn’t you, so it was her. She can do the same sum.',
+          about: 'lorraine',
+        },
       ],
     },
     {
-      place: 'reno',
+      place: 'motel',
       people: [
-        { who: 'earl', pose: 'out', at: 30, facing: 'right' },
+        { who: 'earl', pose: 'out', at: 28, facing: 'right' },
         { who: 'lorraine', pose: 'sit', at: 60, facing: 'left' },
       ],
       steps: [
         { who: 'earl', say: 'So you two have met.' },
+        { who: 'lorraine', say: 'Once or twice.' },
+        {
+          say: 'Earl looks at her, and then at you. Then he remembers that he wanted to see about some ice.',
+          about: ['earl', 'lorraine'],
+        },
         {
           who: 'lorraine',
-          say: 'One week, Earl. I’ll teach {name} to divide. I’m not promising to be nice about it.',
+          say: 'One week, {name}. I’ll teach you to divide. I’m not promising to be nice about it.',
         },
       ],
     },

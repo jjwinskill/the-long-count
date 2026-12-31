@@ -3,7 +3,8 @@ import type { Play } from '../../../engine/events.ts';
 import type { Rules } from '../../../engine/rules.ts';
 import { hiLoValue } from '../../../counting/hi-lo.ts';
 import { betForCount } from '../../../counting/bets.ts';
-import { findLevel, type AnyLevel } from '../../../progress/levels.ts';
+import { trueCount } from '../../../counting/true-count.ts';
+import { findLevel } from '../../../progress/levels.ts';
 import { CHIPS } from '../../../table/chips.ts';
 import { describe } from '../../../table/describe.ts';
 import { show, shownFrom, type Shown } from '../../../table/shown.ts';
@@ -12,7 +13,7 @@ import { chipsToBetWith } from '../../game/wording.ts';
 import { PARTS } from '../../levels/parts.ts';
 import { Lesson } from '../lesson.ts';
 import { LESSONS } from '../lessons.ts';
-import { tableFor } from '../table-for.ts';
+import { tableFor, type TaughtAt } from '../table-for.ts';
 import { wordsIn } from '../problems.ts';
 import type { LessonScript } from '../script.ts';
 import type { TeachingView } from '../teaching.ts';
@@ -24,6 +25,8 @@ const TO_PRESS = 900;
 /** To count one card, for somebody who has only just learned it, and to set the number by one. */
 const TO_COUNT = 700;
 const TO_SET = 250;
+/** To divide by the decks left, and to round it. */
+const TO_DIVIDE = 1_500;
 const TICK = 20;
 
 /** Somebody who takes a lesson, reads everything, and never makes a mistake unless told to. */
@@ -39,7 +42,7 @@ export class Student {
   firstTouch: number | null = null;
   done = 0;
 
-  readonly level: AnyLevel;
+  readonly level: TaughtAt;
   /** How many cards they had counted the last time they were asked. */
   #counted = 0;
 
@@ -118,6 +121,12 @@ export class Student {
         lesson.call(hiLoValue(this.lastCard.rank));
         break;
       case 'count': {
+        if (view.keys.question === 'true count') {
+          const right = this.trueCount;
+          this.#wait(TO_DIVIDE + Math.abs(right) * TO_SET);
+          lesson.count(right);
+          break;
+        }
         const { running, counted } = this;
         // Fewer than before means that there's a new deck, so all of them are new.
         const added = counted < this.#counted ? counted : counted - this.#counted;
@@ -128,7 +137,9 @@ export class Student {
       }
       case 'bet': {
         const { betTable, smallestBet } = this.level;
-        const right = betForCount(betTable, view.running!, smallestBet);
+        const byTrue = betTable.by === 'true';
+        if (byTrue) this.#wait(TO_DIVIDE);
+        const right = betForCount(betTable, byTrue ? this.trueCount : view.running!, smallestBet);
         const [chip] = chipsToBetWith(CHIPS, smallestBet, 1);
         const onTheTable = () => (this.view.keys.type === 'bet' ? this.view.keys.bet : right);
         while (onTheTable() < right) {
@@ -151,6 +162,12 @@ export class Student {
   /** The running count of every card since the shuffle, from what has been on the screen. */
   get running(): number {
     return this.#seen.reduce((sum, { rank }) => sum + hiLoValue(rank), 0);
+  }
+
+  /** What the count on the page comes to, divided by the decks on the page. */
+  get trueCount(): number {
+    const { running, decks } = this.view;
+    return trueCount(running!, decks!.left * 52);
   }
 
   /** How many cards that is. */

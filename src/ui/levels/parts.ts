@@ -76,6 +76,14 @@ export const PARTS: Readonly<
     // For everybody who passes, whatever they won or lost.
     after: [{ scene: 'last-night' }],
   },
+  6: {
+    before: [
+      { lesson: 'why-divide' },
+      { lesson: 'round-down' },
+      { lesson: 'the-new-bets' },
+      { lesson: 'two-numbers' },
+    ],
+  },
 };
 
 /** What there is to see at this step before its own page, for somebody who's got this far. */

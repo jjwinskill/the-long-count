@@ -81,6 +81,15 @@ function problemsInStep(step: StepScript, sources: ReadonlySet<string>): string[
   if (step.deal?.sameDeck && step.deal.holds) {
     problems.push('A hand that holds is dealt again, so it needs a new deck.');
   }
+  if (step.count !== undefined && step.decks === undefined && step.ask !== 'bet') {
+    problems.push('A count is only shown beside some decks, or for a bet.');
+  }
+  if (step.shares && !Number.isInteger((step.count ?? NaN) / (step.decks ?? NaN))) {
+    problems.push('A share is only written on a deck when it comes out even.');
+  }
+  if (step.decks !== undefined && ![1, 2, 3, 4].includes(step.decks)) {
+    problems.push('There’s a picture for one to four whole decks.');
+  }
   if (step.ask === 'pick') {
     const right = step.picks.filter((pick) => pick.right).length;
     if (step.all ? right > 0 : right !== 1) {
@@ -182,6 +191,7 @@ export function textsIn(step: StepScript): string[] {
     case 'each card':
       return [step.say, ...Object.values(step.wrong), step.then];
     case 'count':
+    case 'true count':
       return [step.say, step.wrong, step.then];
     case 'bet':
       return [step.say, ...(step.low ? [step.low] : []), step.high, step.then];

@@ -483,7 +483,7 @@ From the same chart:
 - **Left out because charts disagree, or it depends on doubling after a split:** 11 against an ace, 9 against a 2, most small pairs against a 2, 3, 7 or 8, 4s altogether, and 9-9 against an ace. 8 against 5 and 6 too, from the table in [section 3](#3-one-chart-or-several).
 - **Left out only to keep it short,** although all the charts agree: splitting 2s and 3s against a 7, 6s against a 3, 7s against 2, 3 and 7, and 9s against 2, 3, 8 and 9, and doubling soft 15 to 18 against a 4, and soft 17 and 18 against a 3. The play advice has all of them.
 - "Hit until you've got 17" includes 7-7 against a 10, where one deck's chart stands. The game takes either answer.
-- **Not everywhere:** Reno only allows doubling on 10 or 11. The rule card there has to say that 9s and hands with an ace aren't doubled any more.
+- **Not everywhere:** Reno only allows doubling on 10 or 11. The rule card there says that 9s and hands with an ace aren't doubled any more, and what to do with them: [below](#when-a-hand-cant-be-doubled-in-reno).
 - **Is that enough?** Our simulation: 300,000 hands at one deck by a player who does exactly what the lessons say and nothing else. 98.8% of the plays were right. Level 1 asks for 90%.
 
 ### Insurance is a bet on a ten
@@ -530,6 +530,50 @@ Our simulation, with this game's own rules in Hot Springs and the taught chart. 
 - Decision 56. It's the one-deck plan in [section 4](#a-starter-bet-plan). The 98% there is with count-based plays, and at level 5 nobody plays by the count yet. What it wins without them is in the simulation above.
 - **Why it stops at $20:** a bigger bet wins more on average, and goes broke more often. With the $1,000 that the level takes, somebody who bets by this table is hardly ever broke by the end of it ([going broke at a level](simulation-results.md#going-broke-at-a-level)).
 - **After a shuffle** the count is 0, so the bet is $5.
+
+### The true count
+
+- **Published:** divide the running count by the decks left, and that's the true count ([Wizard of Odds](https://wizardofodds.com/games/blackjack/card-counting/high-low/), [QFIT](https://www.qfit.com/CalculatingTrueCounts.htm), whose example is +6 with three decks left, a true count of +2). Both were opened in December 2026.
+- **Arithmetic:** a deck has 20 cards worth +1 and 20 worth −1, so all of its values together come to zero. What's been seen and what hasn't add up to that. So at a running count of +4 there are four more high cards than low ones among the cards that nobody has seen, however many those are. With one deck left they're a bigger share of what's coming than with two. "Four extra high cards" in the lesson means exactly that. The burned card is one of those nobody has seen.
+- **The same running count can call for two different bets.** +4 is a true +2 with two decks left, and +4 with one. +9 is a true +2 with four decks left, +3 with three, +4 with two and +9 with one. In Reno +9 always gets the biggest bet, because nobody ever has more than two decks left there. So the lesson shows it as something that comes later, in a town with more decks.
+
+### Rounding the true count
+
+- **Published:** a count that doesn't come out whole is always rounded down, also below zero. That's the most popular way now, and it does about as well as rounding to the nearest ([QFIT](https://www.qfit.com/CalculatingTrueCounts.htm)). Its example is the one in the lesson: with 2 decks left, +3 is 1.5 and becomes 1, and −1.5 becomes −2.
+- **Some do it another way:** the [Wizard of Odds](https://wizardofodds.com/games/blackjack/card-counting/high-low/) rounds 1.75 up to 2 in his example, "to keep it simple". The lesson says how it's done here, and not that everybody does.
+- **Never more than there is:** the lower number is never above the exact one, so nobody bets on half a point.
+
+### What a true count is worth in Reno
+
+Our simulation, with this game's own rules in Reno and the taught chart. It's from [simulation-results.md](simulation-results.md#what-each-count-is-worth), where every count from −8 to +8 is:
+
+| True count before the hand | Player's edge |
+|---|---|
+| 0 | -0.59 ± 0.04% |
+| +1 | -0.11 ± 0.05% |
+| +2 | 0.36 ± 0.05% |
+| +3 | 0.78 ± 0.07% |
+| +4 | 1.19 ± 0.07% |
+
+- **So a true +1 is about even there, and from +2 the player is ahead.** In Hot Springs it's about even at 0 already ([above](#what-a-count-is-worth)).
+- **Reno's rules are worse for the player:** two decks, doubling only on 10 or 11, and never after a split. The house is 0.75% ahead there with basic strategy ([section 1](#1-house-edge-with-basic-strategy)), and about even in Hot Springs.
+
+### The bets from level 6
+
+| True count | Bet, in smallest bets | In Reno |
+|---|---|---|
+| +1 or lower | 1 | $25 |
+| +2 | 2 | $50 |
+| +3 | 4 | $100 |
+| +4 or higher | 8 | $200 |
+
+- Decision 30. How it compares with other tables is in [simulation-results.md](simulation-results.md#the-four-steps-against-other-bet-tables).
+- **It's the owner's to change,** in `TRUE_COUNT_BETS`. The lesson's list comes from there, and a test holds every bet that's said to it.
+
+### When a hand can't be doubled in Reno
+
+- **Published:** where the chart says to double and the table won't allow it, hit. Only soft 18 and 19 stand ([section 3](#3-one-chart-or-several)).
+- So in Reno a 9 is hit, and so is a hand with an ace up to soft 17. Soft 18 stands where it would have been doubled, which is against a 5 or 6 in what level 1 teaches.
 
 ### Why low cards leaving helps
 

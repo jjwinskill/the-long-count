@@ -1,9 +1,9 @@
 import type { Card } from '../../../engine/card.ts';
 import type { Cents } from '../../../engine/money.ts';
-import type { AnyLevel } from '../../../progress/levels.ts';
 import { show, shownFrom, type Shown } from '../../../table/shown.ts';
 import { PLAYER } from '../../game/sitting.ts';
 import type { LessonScript, StepScript } from '../script.ts';
+import type { TaughtAt } from '../table-for.ts';
 import { Student } from './student.ts';
 
 /** What's on the table while something is said in a lesson, and what the player knows by then. */
@@ -17,8 +17,11 @@ export interface Facts {
   /** All cards on the table that can be seen, whoever has them. */
   all: Card[];
   running: number;
-  /** The count to bet by. */
+  /** The running count that's shown, or the one the cards come to. */
   count: number;
+  /** The decks left that are shown, and what the count is with those. Null when none are. */
+  decks: number | null;
+  trueCount: number | null;
   /** What the player last gave as the count, and how many cards they've seen since. */
   had: number | null;
   since: number;
@@ -30,7 +33,7 @@ export interface Said {
   step: StepScript;
   now: Facts;
   asked: Facts;
-  level: AnyLevel;
+  level: TaughtAt;
   /** What the card counts that this is about, when it's said to somebody who has called it wrong. */
   about?: number;
 }
@@ -67,7 +70,7 @@ export function everythingSaid(script: LessonScript, level?: number): Said[] {
         break;
       default: {
         const { ask } = step;
-        if (ask === 'play' || ask === 'count') say(step.wrong);
+        if (ask === 'play' || ask === 'count' || ask === 'true count') say(step.wrong);
         if (ask === 'each card') {
           const { plus, zero, minus } = step.wrong;
           for (const [text, about] of [
@@ -100,6 +103,7 @@ function factsOf(student: Student): Omit<Facts, 'had' | 'since'> {
   const faces = (cards: Shown['dealer']) => cards.flatMap(({ card }) => card ?? []);
   const inBets = (cents: Cents) => cents / student.level.smallestBet;
   const mine = faces(shown.dealer);
+  const { decks } = student.view;
   return {
     hands: (shown.seats[PLAYER]?.hands ?? []).map(({ cards, bet, net }) => ({
       cards: faces(cards),
@@ -114,5 +118,7 @@ function factsOf(student: Student): Omit<Facts, 'had' | 'since'> {
     ],
     running: student.running,
     count: student.view.running ?? student.running,
+    decks: decks && decks.left,
+    trueCount: decks && student.trueCount,
   };
 }

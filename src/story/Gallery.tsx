@@ -217,6 +217,10 @@ const VISITORS: Record<PlaceId, PanelScript['people']> = {
     { who: 'gus', pose: 'phone', at: 38 },
     { who: 'lorraine', pose: 'stand', at: 60 },
   ],
+  motel: [
+    { who: 'earl', pose: 'out', at: 28, facing: 'right' },
+    { who: 'lorraine', pose: 'sit', at: 60, facing: 'left' },
+  ],
   strip: [
     { who: 'lorraine', pose: 'evening', at: 44 },
     { who: 'pruitt', pose: 'write', at: 74 },

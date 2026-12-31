@@ -9,7 +9,6 @@ import {
   type ReactNode,
 } from 'react';
 import type { Play } from '../../engine/events.ts';
-import type { AnyLevel } from '../../progress/levels.ts';
 import type { Area } from '../../table/geometry.ts';
 import type { Placement, TableScreen } from '../../table/table-screen.ts';
 import { signed } from '../../table/words.ts';
@@ -27,8 +26,10 @@ import { chipsToBetWith, nothingBet, PLAY_DETAILS, PLAY_NAMES } from '../game/wo
 import { toggleMute, usePlace } from '../sound.ts';
 import { Table } from '../Table.tsx';
 import { CardPicture } from './CardPicture.tsx';
+import { Decks } from './Decks.tsx';
 import { PARTS, type Part } from './script.ts';
 import { Teacher } from './Teacher.tsx';
+import type { TaughtAt } from './table-for.ts';
 import { TRIED, type Teaching, type TeachingView } from './teaching.ts';
 import '../../story/fonts.css';
 import '../App.css';
@@ -77,7 +78,7 @@ export function TeachingTable({
   onSkip,
   skip = SKIP,
 }: {
-  level: AnyLevel;
+  level: TaughtAt;
   reduceMotion: boolean | null;
   /** The table is on the page. Whoever this returns runs the lesson. */
   onOpen: (screen: TableScreen) => Teaching;
@@ -101,7 +102,8 @@ export function TeachingTable({
           rules={level.rules}
           pace={PACE}
           money={level.money}
-          inKitchen={level.place === 'kitchen'}
+          // Neither table has any felt on it.
+          inKitchen={level.place === 'kitchen' || level.place === 'motel'}
           reduceMotion={reduceMotion}
           cardValues={view?.cardValues ?? false}
           paused={upright}
@@ -136,7 +138,7 @@ function Around({
   onSkip,
   skip,
 }: {
-  level: AnyLevel;
+  level: TaughtAt;
   screen: TableScreen;
   teaching: Teaching;
   view: TeachingView;
@@ -150,7 +152,7 @@ function Around({
   useEffect(() => screen.onPlaced(setPlacement), [screen]);
   const { layout, scale } = placement;
   const phone = layout.name === 'phone';
-  const { who, title, part, at, of, words, sign, ready, score, running, bets, keys } = view;
+  const { who, title, part, at, of, words, sign, ready, score, running, decks, bets, keys } = view;
   // Only the way on is ever gold. When there's none, it's all of them together.
   useFocus(group, 'gold', paused);
   useKeys(teaching, view, level, paused, onSkip);
@@ -197,6 +199,7 @@ function Around({
             // Two or three are out by then, and none of them looks any different from the others.
             <p className="lesson-card">{keys.card}</p>
           )}
+          {decks && <Decks {...decks} />}
           {bets && (
             <ul className="lesson-score lesson-bets" aria-label="What to bet at each count">
               {bets.map(({ count, bet }) => (
@@ -266,7 +269,7 @@ function Around({
 }
 
 interface Pressing {
-  level: AnyLevel;
+  level: TaughtAt;
   teaching: Teaching;
   view: TeachingView;
   tell: (text: string | null) => void;
@@ -342,29 +345,30 @@ function PhoneKeys({
   );
 }
 
-/** The running count, given the same way as at the table. */
+/** The count that's asked for, given the same way as at the table. */
 function CountKeys({ teaching, view: { keys, ready, at }, letters }: Pressing) {
   // While cards are on their way there's nothing to answer yet.
   if (keys.type !== 'count' || !ready) return null;
   const Answer = letters ? TypedAnswer : FlickedAnswer;
   // Another question starts at 0 again.
-  return <Answering key={at} Answer={Answer} strip={keys.strip} teaching={teaching} />;
+  const { question, strip } = keys;
+  return <Answering key={at} {...{ Answer, question, strip, teaching }} />;
 }
 
 function Answering({
   Answer,
+  question,
   strip,
   teaching,
-}: {
+}: Pick<AnswerProps, 'question' | 'strip'> & {
   Answer: (props: AnswerProps) => ReactNode;
-  strip: AnswerProps['strip'];
   teaching: Teaching;
 }) {
   const [value, setValue] = useState(0);
   return (
     <div className="lesson-count">
       <Answer
-        question="running count"
+        question={question}
         strip={strip}
         value={value}
         onChange={setValue}
@@ -529,7 +533,7 @@ function Keys({ plays, ...pressing }: Pressing & { plays: readonly Play[] }): Re
 function useKeys(
   teaching: Teaching,
   view: TeachingView,
-  level: AnyLevel,
+  level: TaughtAt,
   paused: boolean,
   onSkip: (() => void) | null,
 ) {

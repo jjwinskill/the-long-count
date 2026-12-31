@@ -1,6 +1,9 @@
 import type { SceneScript } from '../script.ts';
 
-/** The first time that somebody goes broke in a try at a level in Reno. */
+/**
+ * The first time that somebody goes broke in a try at a level in Reno. Earl may be in there as long as
+ * he doesn't touch a card, and nobody may see that he knows the player.
+ */
 export default {
   title: 'Broke in Reno',
   lends: true,
@@ -11,7 +14,11 @@ export default {
       people: [{ who: 'earl', pose: 'out', at: 38, facing: 'right', enters: 'left' }],
       steps: [
         { say: 'Reno takes your last chip and doesn’t say thank you.' },
-        { who: 'earl', say: 'Thank you. There. Somebody ought to.' },
+        {
+          say: 'Somebody starts feeding dimes to the slot machine behind you. He doesn’t look your way.',
+          about: 'earl',
+        },
+        { who: 'earl', say: 'Thank you. There. Somebody ought to say it.' },
         {
           replies: [
             {
@@ -26,12 +33,15 @@ export default {
             },
           ],
         },
-        { who: 'earl', say: 'Here’s {stake}. That’s {owed} you owe me, all told.' },
         {
           who: 'earl',
-          say: 'They’re holding your chair, and nobody’s dealt a card. The count hasn’t moved.',
+          say: 'There’s {stake} in that newspaper. That’s {owed} you owe me, all told.',
+        },
+        {
+          who: 'earl',
+          say: 'Go on, they’re holding your chair. Nobody’s dealt a card, so the count hasn’t moved.',
           shuffled:
-            'They’re holding a chair for you. They’ve just shuffled, so the count’s back to zero.',
+            'Go on, they’re holding your chair. They’ve just shuffled, so the count’s back to zero.',
         },
       ],
     },
