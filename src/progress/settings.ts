@@ -13,8 +13,10 @@ export interface Settings {
   heat: boolean;
   /** Whether a dealer who likes to talk may. */
   talk: boolean;
-  /** How fast the dealer goes in Free Play. In the Story that belongs to the level. */
+  /** How fast the dealer goes in Free Play. In the Story it begins with the level's own speed. */
   pace: LevelPace;
+  /** Whether right counts make the dealer in the Story go faster. */
+  speedsUp: boolean;
 }
 
 export const USUAL_SETTINGS: Settings = {
@@ -22,6 +24,7 @@ export const USUAL_SETTINGS: Settings = {
   heat: true,
   talk: true,
   pace: 'medium',
+  speedsUp: true,
 };
 
 export const SETTINGS_KEPT_AS = 'the-long-count.settings';
@@ -37,6 +40,7 @@ const MAY_BE: { [Name in keyof Settings]: (value: unknown) => boolean } = {
   heat: (value) => typeof value === 'boolean',
   talk: (value) => typeof value === 'boolean',
   pace: (value) => SPEEDS.some((pace) => pace === value),
+  speedsUp: (value) => typeof value === 'boolean',
 };
 const NAMES = Object.keys(MAY_BE) as (keyof Settings)[];
 

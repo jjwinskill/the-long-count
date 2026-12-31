@@ -4,6 +4,7 @@ import { AIDS, type Aid } from './aids.ts';
 import { findLevel, FINISHED_LEVEL, LAST_NIGHT, LEVELS, type Level } from './levels.ts';
 import { cashAfterMontage, type Shares } from './montage.ts';
 import type { Note } from './note.ts';
+import { newStreak, noteCount, type Streak } from './streak.ts';
 import {
   addNote,
   aidsToBringBack,
@@ -50,6 +51,8 @@ export interface Story<Seat = unknown> {
   /** How often this level has been tried before. */
   triesBefore: number;
   card: ReportCard;
+  /** Right counts in a row in this try, and how much faster the dealer goes for them. */
+  streak: Streak;
   /** What the player had when this try began, and what they've been lent in the middle of it. */
   startedWith: Cents;
   lent: Cents;
@@ -93,6 +96,7 @@ export function newStory<Seat>(
     broughtBack: [],
     triesBefore: 0,
     card: newReportCard(),
+    streak: newStreak(),
     startedWith: 0,
     lent: 0,
     paid: 0,
@@ -152,6 +156,7 @@ export function sitDown(story: Story): void {
   story.owes += short;
   story.matchsticks = MATCHSTICKS;
   story.card = newReportCard();
+  story.streak = newStreak();
   story.startedWith = purseOf(story);
   story.lent = 0;
   story.handsToGo = null;
@@ -179,6 +184,7 @@ export function note(story: Story, what: Note): void {
     story.lent += what.cash;
     if (level.money === 'dollars') story.owes += what.cash;
   }
+  if (what.type === 'count-check') noteCount(story.streak, level, what);
   addNote(story.card, level, what);
 }
 

@@ -118,6 +118,8 @@ export interface InLevel {
   aids: () => Aids;
   /** Whether enough has been graded. Asked before every shuffle, once the count has been given. */
   isOver: () => boolean;
+  /** What there is to say right after something was graded, for somebody who can't see it. */
+  answer?: (note: Note) => string | null;
 }
 
 export interface SittingOptions {
@@ -234,6 +236,8 @@ export type Step = 'watch' | 'bet' | 'insurance' | 'play' | 'check' | 'broke' | 
  */
 export interface View {
   step: Step;
+  /** From when a hand is dealt until its cards are gone. */
+  inHand: boolean;
   cash: Cents;
   /** The player's bet on the next hand, and the one on the last hand. 0 for none. */
   bet: Cents;
@@ -1141,6 +1145,8 @@ export class Sitting {
 
   #note(note: Note): void {
     this.#options.onNote?.(note, this.#aidsSeen);
+    const answer = this.#options.level?.answer?.(note);
+    if (answer) this.#announcer.add(answer);
   }
 
   #countForPlays() {
@@ -1238,6 +1244,7 @@ export class Sitting {
     const advice = shows('play advice');
     return {
       step,
+      inHand: this.#inHand,
       cash: this.#shown.seats[PLAYER]?.cash ?? 0,
       bet: betting ? this.#bet : 0,
       lastBet: this.#lastBet,

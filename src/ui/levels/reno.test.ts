@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
+import { dollars } from '../../engine/money.ts';
 import { findLevel, FINISHED_LEVEL } from '../../progress/levels.ts';
-import { isWaiting, newStory } from '../../progress/story.ts';
+import { goOn, isWaiting, newStory, storyFromReno } from '../../progress/story.ts';
 import { SCENES } from '../../story/scenes.ts';
 import { TALK } from '../game/dealer-words.ts';
 import { LESSONS } from '../lessons/lessons.ts';
@@ -8,6 +9,7 @@ import { Student } from '../lessons/testing/student.ts';
 import { BROKE } from './broke.ts';
 import { PARTS, partsFor, type Part } from './parts.ts';
 import { Player } from './testing/robot.ts';
+import { RENO_BRINGS } from './words.ts';
 
 const PLAYING = { straight: false, before: null, from: null };
 
@@ -148,6 +150,18 @@ describe('Lorraine and the player', () => {
     expect(earl.map(({ say }) => say).at(-1)).toBe('So you two have met.');
     for (const { say } of earl) expect(say).not.toMatch(/St\. Louis|police|talked|years/);
   });
+});
+
+test('what’s said about the money before beginning in Reno is what happens to it', () => {
+  const story = storyFromReno({ name: 'Sam', seed: 1 });
+  expect(RENO_BRINGS.slice(0, 2)).toEqual([
+    'You have $200, as everybody does at the beginning.',
+    'Reno takes $2,000. Earl lends you the other $1,800, and you settle up at the end.',
+  ]);
+  expect([story.cash, story.owes]).toEqual([dollars(200), 0]);
+  // They sit down with what Reno takes, and what was missing is owed.
+  goOn(story);
+  expect(story).toMatchObject({ step: 'table', cash: dollars(2_000), owes: dollars(1_800) });
 });
 
 test('nobody chats at the table in Reno, as the rule card says', () => {

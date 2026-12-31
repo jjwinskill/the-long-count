@@ -1,0 +1,178 @@
+import { describe, expect, test } from 'vitest';
+import { gradePlay } from '../../counting/grade.ts';
+import type { Play } from '../../engine/events.ts';
+import { HOT_SPRINGS } from '../../engine/rules.ts';
+import { findLevel } from '../../progress/levels.ts';
+import { paceAfter } from '../../progress/streak.ts';
+import { PLAYS } from '../game/sitting.ts';
+import { aids, dealt } from '../game/testing/sit-down.ts';
+import { answerAtOnce, lastAnswer } from './at-once.ts';
+import { Player } from './testing/robot.ts';
+
+/** A play that's allowed right now and wrong. Null when there's none. */
+function wrongPlay(player: Player): Play | null {
+  const { sitting } = player;
+  const { plays } = sitting!.view;
+  const { table } = sitting!.saved;
+  return PLAYS.find((play) => plays![play] === null && !gradePlay(table, play, null).right) ?? null;
+}
+
+/** Somebody at this level who's about to make a mistake, with the page they're on. */
+function aboutToSlip(level: number, seed: number) {
+  const player = new Player({}, level, seed);
+  player.playUntil(() => player.isAt('play') && wrongPlay(player) !== null);
+  return player;
+}
+
+describe('a word at once', () => {
+  test('is there from the wrong play on until the cards of that hand are gone, at levels 1 to 3', () => {
+    for (const level of [1, 2, 3]) {
+      for (const seed of [1, 2, 3, 4]) {
+        const player = aboutToSlip(level, seed);
+        expect(lastAnswer(player.story.card)).toBeNull();
+        const { sitting } = player;
+        sitting!.play(wrongPlay(player)!);
+        // Right away, before another card has moved.
+        const words = lastAnswer(player.story.card);
+        expect(words).toBe(answerAtOnce(player.story.card.wrong.at(-1)!.note));
+        expect([typeof words, sitting!.view.inHand]).toEqual(['string', true]);
+        // It's still there for somebody who closes the page and comes back.
+        player.reopen();
+        expect(player.sitBack().inHand).toBe(true);
+        expect(lastAnswer(player.story.card)).toBe(words);
+
+        // A right play after it leaves it there, and then the hand is over.
+        const { dealt } = player.story.card;
+        player.playUntil(() => !player.sitting!.view.inHand);
+        expect(player.story.card.dealt).toBe(dealt);
+        // The count that's asked for then has nothing beside it that could be about it.
+        expect(player.isAt('check')).toBe(level > 1);
+        // And the next hand begins with nothing said.
+        player.playUntil(() => player.story.card.dealt > dealt);
+        expect(lastAnswer(player.story.card)).toBeNull();
+      }
+    }
+  });
+
+  test('is heard by somebody who can’t see it, once, at levels 1 to 3 and nowhere else', () => {
+    const heard = [1, 2, 3, 4, 5, 6].map((level) => {
+      const player = aboutToSlip(level, 7);
+      const { sitting } = player;
+      const said: string[] = [];
+      sitting!.subscribe(() => {
+        const { words } = sitting!.view.says;
+        if (words !== said.at(-1)) said.push(words);
+      });
+      sitting!.play(wrongPlay(player)!);
+      player.playUntil(() => !player.sitting!.view.inHand);
+      const words = answerAtOnce(
+        player.story.card.wrong.find(({ note }) => note.type === 'play')!.note,
+      )!;
+      return said.join(' ').split(words).length - 1;
+    });
+    expect(heard).toEqual([1, 1, 1, 0, 0, 0]);
+  });
+
+  test('gives nothing away: with other cards face down and to come, it’s the same', () => {
+    const atLevel1 = (shoe: string) => {
+      const level = { aids: () => aids('gone'), isOver: () => false, answer: answerAtOnce };
+      const table = dealt(shoe, {
+        rules: HOT_SPRINGS,
+        aids: aids('gone'),
+        playsBy: 'chart',
+        level,
+      });
+      table.bet();
+      table.sitting.play('stand');
+      return { table, words: answerAtOnce(table.notes.at(-1)!) };
+    };
+    // Sixteen against a 7, with a 5 or a king to come, and a 10 or a 6 face down.
+    const words = ['10 7 6 10 5', '10 7 6 6 K 5', '10 7 6 K 2 9'].map(
+      (shoe) => atLevel1(shoe).words,
+    );
+    expect(new Set(words)).toEqual(
+      new Set([
+        '16 against a 7: hit. The dealer doesn’t bust often with a 7, so hit until you have 17.',
+      ]),
+    );
+  });
+
+  test('changes nothing else: the hand, its grade and everything after it are as they were', () => {
+    const played = (answers: boolean) => {
+      const level = {
+        aids: () => aids('gone'),
+        isOver: () => false,
+        ...(answers && { answer: answerAtOnce }),
+      };
+      const table = dealt('10 7 6 10 5 9 9 8 7 6 5 4', {
+        rules: HOT_SPRINGS,
+        aids: aids('gone'),
+        playsBy: 'chart',
+        level,
+      });
+      table.bet();
+      table.sitting.play('stand');
+      const said: string[] = [];
+      table.sitting.subscribe(() => said.push(table.sitting.view.says.words));
+      const view = { ...table.settle(), says: null };
+      return { view, says: said.join(' '), notes: table.notes, events: table.events };
+    };
+    const [quiet, talks] = [played(false), played(true)];
+    expect({ ...talks, says: '' }).toEqual({ ...quiet, says: '' });
+    expect(talks.says).toContain('16 against a 7: hit.');
+    expect(quiet.says).not.toContain('16 against a 7: hit.');
+  });
+});
+
+describe('a dealer who speeds up', () => {
+  const pace = (player: Player) =>
+    paceAfter(findLevel(Math.min(9, player.story.level)), player.story.streak);
+
+  test('is as fast after closing the page as before, whenever that is', () => {
+    const player = new Player({ losesCount: 0.3 }, 4, 9);
+    const seen = new Set<string>();
+    for (let hand = 0; hand < 60 && player.story.step !== 'report card'; hand++) {
+      player.playUntil(() => player.isAt('check') || player.story.step === 'report card');
+      const before = [pace(player), structuredClone(player.story.streak)];
+      player.reopen();
+      expect([pace(player), player.story.streak]).toEqual(before);
+      seen.add(pace(player));
+      if (player.story.step === 'table') player.sitBack();
+    }
+    // Otherwise it would prove nothing.
+    expect(seen.size).toBeGreaterThan(2);
+  });
+
+  test('is told to the page at the moment of the answer that did it', () => {
+    const player = new Player({}, 4, 3);
+    const told: number[] = [];
+    let answers = 0;
+    let through = player.through;
+    const listen = () =>
+      through.subscribe(() => {
+        if (player.story.streak.changed === 'faster') told.push(answers);
+      });
+    listen();
+    while (answers < 9) {
+      player.playUntil(() => player.isAt('check') && player.sitting!.view.check!.verdict === null);
+      if (through !== player.through) {
+        through = player.through;
+        listen();
+      }
+      answers += 1;
+      player.sitting!.answer(player.sitting!.saved.count.running);
+    }
+    expect(told).toEqual([3, 6, 9]);
+    expect(pace(player)).toBe('full');
+  });
+
+  test('is at full speed for somebody who counts right well before the level is over', () => {
+    for (const level of [3, 4, 5, 6]) {
+      const player = new Player({}, level, 11);
+      player.playUntil(() => pace(player) === 'full');
+      expect(player.story.card.dealt, `level ${level}`).toBeLessThan(level === 6 ? 30 : 21);
+      player.playTo('report card');
+      expect([level, pace(player)]).toEqual([level, 'full']);
+    }
+  });
+});

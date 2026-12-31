@@ -10,6 +10,7 @@ import { rulesOf, USUAL_TABLE } from '../../progress/free-play.ts';
 import { findLevel, LAST_NIGHT, LEVELS, type AnyLevel } from '../../progress/levels.ts';
 import { gradePlay } from '../../counting/grade.ts';
 import { bestPlay } from '../../counting/strategy.ts';
+import { PACES } from '../../table/pace.ts';
 import { ranksIn, stack } from '../game/playing.ts';
 import { LESSONS } from '../lessons/lessons.ts';
 import { Student } from '../lessons/testing/student.ts';
@@ -288,8 +289,11 @@ describe('the card on arriving in Reno', () => {
     const [news] = WHATS_NEW.reno!;
     expect(news!.why).toContain(`Every bet is $${reno.smallestBet / 100} or more.`);
     expect(findLevel(5).smallestBet).toBeLessThan(reno.smallestBet);
-    expect([findLevel(5).pace, reno.pace]).toEqual(['slow', 'medium']);
-    expect(news!.why).toContain('The dealer goes faster');
+    // Right counts may have brought Virgil up to full speed, so it's only so of how they begin.
+    expect(news!.why).toContain('The dealer starts out faster');
+    const begins = (place: string) =>
+      LEVELS.filter((level) => level.place === place).map(({ pace }) => PACES.indexOf(pace));
+    expect(Math.max(...begins('club'))).toBeLessThan(Math.min(...begins('reno')));
     const { table } = deal(reno, '8 6 8 10 3', ['split']);
     expect(whyNot(table, { type: 'double', seat: 0 })).toBe('not-after-a-split');
     expect(all).toContain(

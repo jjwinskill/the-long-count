@@ -108,7 +108,8 @@ describe('whatever a released version left in a browser', () => {
   test('has everything set the way it was', () => {
     const memory = browserOf('first-release', 'waiting-for-the-next-town');
     const set = { reduceMotion: true, heat: false, talk: false, pace: 'brisk' };
-    expect(new PlayerSettings(memory).all).toEqual(set);
+    // What nobody could set yet is as it usually is.
+    expect(new PlayerSettings(memory).all).toEqual({ ...set, speedsUp: true });
     expect(readVolumes(memory)).toEqual({ muted: true, table: 7, room: 7, music: 3 });
   });
 });

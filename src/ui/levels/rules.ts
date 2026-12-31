@@ -138,7 +138,7 @@ export const WHATS_NEW: Readonly<Partial<Record<Place, readonly HouseRule[]>>> =
   reno: [
     {
       rule: 'A bigger, faster room',
-      why: 'Every bet is $25 or more. The dealer goes faster, and nobody stops to chat.',
+      why: 'Every bet is $25 or more. The dealer starts out faster, and nobody stops to chat.',
     },
   ],
 };

@@ -16,6 +16,7 @@ import {
   type ControlsProps,
 } from './controls.tsx';
 import { LEVERS } from '../../heat/heat.ts';
+import { AtOnce } from './AtOnce.tsx';
 import { areUrgent, LeverKeys } from './levers.tsx';
 import { Dealer } from './Dealer.tsx';
 import { hintToBet } from './wording.ts';
@@ -38,7 +39,7 @@ export function DesktopControls({
   leverNote: string | null;
   group: React.Ref<HTMLDivElement>;
 }) {
-  const { view, tapping } = props;
+  const { view, answer, tapping } = props;
   const { keptFree } = placement.layout;
   const [plays] = keptFree.plays as [Area];
   const [aids] = keptFree.aids as [Area];
@@ -46,6 +47,7 @@ export function DesktopControls({
   const [cash] = keptFree.cash as [Area];
   const [levers] = keptFree.levers as [Area];
   const [pit] = keptFree.notes as [Area];
+  const [beside] = keptFree.answer as [Area];
   return (
     <>
       <Spot placement={placement} area={plays} look="bar">
@@ -82,10 +84,17 @@ export function DesktopControls({
       <Spot placement={placement} area={cash} look="money">
         <Cash {...props} />
       </Spot>
-      {view.dealer && (
-        <Spot placement={placement} area={pit} look="pit">
-          <Dealer {...view.dealer} />
+      {/* In the same place, so one at a time. */}
+      {answer ? (
+        <Spot placement={placement} area={beside} look="answer">
+          <AtOnce {...answer} />
         </Spot>
+      ) : (
+        view.dealer && (
+          <Spot placement={placement} area={pit} look="pit">
+            <Dealer {...view.dealer} />
+          </Spot>
+        )
       )}
       {view.heat && (
         <>

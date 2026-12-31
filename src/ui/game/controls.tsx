@@ -7,6 +7,7 @@ import { CHIPS } from '../../table/chips.ts';
 import { amountText, moneyText, signed } from '../../table/words.ts';
 import { ChipPicture } from './ChipPicture.tsx';
 import { Key } from './Key.tsx';
+import type { Answer } from './AtOnce.tsx';
 import type { Boss } from './pit-words.ts';
 import type { Sitting, View } from './sitting.ts';
 import {
@@ -35,6 +36,8 @@ export interface ControlsProps {
   boss: Boss;
   /** Whether asking for an aid costs something. */
   graded: boolean;
+  /** What there is to say about the last play, for as long as its hand is on the table. */
+  answer: Answer | null;
   /** At the slowest pace, every card waits for the player. */
   tapping: boolean;
   onNext: () => void;

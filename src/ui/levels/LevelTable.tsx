@@ -1,10 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { levelOf, stakeAt } from '../../progress/story.ts';
+import { paceAfter } from '../../progress/streak.ts';
 import type { LevelPace } from '../../progress/levels.ts';
 import { WayOn } from '../game/CountCheck.tsx';
+import { TALK } from '../game/dealer-words.ts';
 import { Seated } from '../game/Game.tsx';
 import type { Playthrough } from './playthrough.ts';
 import { amountText } from '../../table/words.ts';
+import { lastAnswer } from './at-once.ts';
 import { brokeScene } from './broke.ts';
 import { BrokeScene } from './BrokeScene.tsx';
 import { allRules } from './rules.ts';
@@ -18,7 +21,7 @@ import {
   progressText,
 } from './words.ts';
 import { Careful } from '../Careful.tsx';
-import { PlayerSettings } from '../PlayerSettings.tsx';
+import { PlayerSettings, type LevelSpeed } from '../PlayerSettings.tsx';
 import { SettingsDialog } from '../SettingsDialog.tsx';
 import { useSettings } from '../settings.ts';
 import '../App.css';
@@ -50,19 +53,25 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
   const isNews = loan !== null && loan.dealt === story.card.dealt;
   const scene = brokeScene(level.place, story.lent / stake);
   // Wherever it's changed: behind the button here, or in another tab.
-  const { heat, talk } = useSettings();
+  const { heat, talk, speedsUp } = useSettings();
   useEffect(() => through.follow({ heat, talk }), [through, heat, talk]);
+  /** How fast it goes now. Asked for by its address it's always the same, for trying something out. */
+  const now = pace ?? (speedsUp ? paceAfter(level, story.streak) : level.pace);
   return (
     <main className="app">
       <Seated
         options={{ ...level, cash: stake, boss: through.boss }}
         place={level.place}
-        pace={pace ?? level.pace}
+        pace={now}
         reduceMotion={reduceMotion}
         onOpen={(screen) => through.sitAt(screen)}
         onAgain={() => through.getUp()}
         menu={(close) => (
-          <LevelMenu {...{ through, leaving, onLeave }} pace={pace ?? level.pace} onClose={close} />
+          <LevelMenu
+            {...{ through, leaving, onLeave }}
+            speed={{ own: pace ?? level.pace, now }}
+            onClose={close}
+          />
         )}
         level={{
           warning: through.kept === 'not kept' ? NOT_SAVED : isNews ? loan.text : null,
@@ -71,6 +80,24 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
             if (isLevelOver) return { button: 'See how you did', note: null };
             const button = how === 'thrown out' ? 'Come back another night' : 'Another table';
             return { button, note: goesOnText(lost) };
+          },
+          answer: ({ inHand }) => {
+            const words = level.answersAtOnce && inHand ? lastAnswer(story.card) : null;
+            // In the kitchen he's the dealer. He's at the club too, and nobody may see that.
+            return words === null ? null : { words, isRemembered: level.place !== 'kitchen' };
+          },
+          run: () => {
+            const { streak } = story;
+            const isFixed = pace !== null || !speedsUp;
+            const [before, after] = [level.pace, paceAfter(level, streak)];
+            return {
+              ...streak,
+              changed: isFixed ? null : streak.changed,
+              goesFaster:
+                !isFixed && before !== 'tap' && (after !== 'full' || streak.changed === 'faster'),
+              isFull: after === 'full',
+              dealer: TALK[level.level]?.name ?? 'The dealer',
+            };
           },
           broke: (sitting) => (
             <section className="leaving" aria-labelledby="broke-title">
@@ -118,13 +145,13 @@ export function LevelTable({ through, pace, reduceMotion, leaving, onLeave }: Le
 /** Behind the settings button: what the level takes, how far it is, and the ways out of it. */
 function LevelMenu({
   through,
-  pace,
+  speed,
   leaving,
   onClose,
   onLeave,
 }: {
   through: Playthrough;
-  pace: LevelPace;
+  speed: LevelSpeed;
   leaving: Leaving;
   onClose: () => void;
   onLeave: () => void;
@@ -174,7 +201,7 @@ function LevelMenu({
           onSure={() => through.startLevelOver()}
         />
       </div>
-      <PlayerSettings levelPace={pace} />
+      <PlayerSettings level={speed} />
     </SettingsDialog>
   );
 }

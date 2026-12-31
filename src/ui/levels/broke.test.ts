@@ -75,6 +75,36 @@ describe('a word with Earl', () => {
     }
   });
 
+  test('has the right amount in each place: what he hands over, and what he’s owed with it', () => {
+    // Every sentence with money in it, read by somebody. The other way around, it's another debt.
+    const SAID: Record<string, string[]> = {
+      'broke-club': ['Here’s $1,000.', 'That makes $3,456 you owe me, and you never saw me.'],
+      'broke-club-again': ['$1,000, so that’s $3,456.'],
+      'broke-club-more': ['Earl already has $1,000 in his hand.', 'You owe him $3,456 now.'],
+      'broke-reno': ['There’s $1,000 in that newspaper.', 'That’s $3,456 you owe me, all told.'],
+      'broke-reno-again': ['$1,000, so that’s $3,456.'],
+      'broke-reno-more': [
+        'A newspaper lands on the next chair, with $1,000 in it.',
+        'You owe Earl $3,456.',
+      ],
+      'broke-strip': ['Here’s $1,000.', 'That’s $3,456, and I know where you’ll be sitting.'],
+      'broke-strip-again': ['$1,000.', 'That’s $3,456.'],
+      'broke-strip-more': [
+        'Earl holds out $1,000 before you’ve said a thing.',
+        'You owe him $3,456 now.',
+      ],
+    };
+    for (const shuffled of [false, true]) {
+      const said = played.map((id) => {
+        const sentences = lines(id, { ...LOAN, shuffled }).flatMap(({ say }) =>
+          say.split(/(?<=[.?!]) /),
+        );
+        return [id, sentences.filter((one) => one.includes('$'))] as const;
+      });
+      expect(Object.fromEntries(said)).toEqual(SAID);
+    }
+  });
+
   test('is picked up at the same line after closing the page', () => {
     for (const id of played) {
       const scene = withLoan(SCENES.get(id)!, LOAN);

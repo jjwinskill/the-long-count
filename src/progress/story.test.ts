@@ -25,7 +25,16 @@ import {
   wonAt,
   type Story,
 } from './story.ts';
-import { cardWith, check, heatAt, withSkills, type Tried } from './testing/notes.ts';
+import {
+  bet,
+  cardWith,
+  check,
+  EASY,
+  heatAt,
+  play,
+  withSkills,
+  type Tried,
+} from './testing/notes.ts';
 
 const SAM = { name: 'Sam', seed: 1964 };
 
@@ -199,6 +208,47 @@ describe('a table that’s left before the level is over', () => {
     // So nobody can play on until a failing grade is a passing one.
     goOn(story);
     expect(story).toMatchObject({ level: 7, step: 'lesson', triesBefore: 1 });
+  });
+});
+
+describe('right counts in a row', () => {
+  const answers = (story: Story, all: string) => {
+    for (const answer of all) note(story, check(answer === '✓'));
+  };
+
+  test('go on at another table, and begin again with another try or another level', () => {
+    const story = newStory(SAM, 4);
+    sitDown(story);
+    answers(story, '✓✓✓✓');
+    expect(story.streak).toEqual({ inARow: 4, faster: 1, changed: null });
+    getUp(story, { cash: dollars(500), heat: null, handsToGo: 3, midShoe: false });
+    expect(story.step).toBe('table');
+    answers(story, '✓✓');
+    expect(story.streak).toEqual({ inARow: 6, faster: 2, changed: 'faster' });
+
+    startLevelOver(story, { cash: dollars(500), heat: null, handsToGo: 3, midShoe: false });
+    goOn(story);
+    expect(story).toMatchObject({ level: 4, step: 'table', streak: newStory(SAM).streak });
+    answers(story, '✓✓✓');
+    playLevel(story, 500);
+    goOn(story);
+    goOn(story);
+    goOn(story);
+    expect(story).toMatchObject({ level: 5, step: 'table', streak: newStory(SAM).streak });
+  });
+
+  test('are only about counts: a bet, a play or a loan leaves them alone', () => {
+    const story = newStory(SAM, 5);
+    sitDown(story);
+    answers(story, '✓✓✓');
+    const streak = { ...story.streak };
+    note(story, bet(levelOf(story), 4, -5));
+    note(story, play(levelOf(story), 'hit', EASY));
+    note(story, { type: 'aid-asked-for', aid: 'running count' });
+    note(story, { type: 'bought-in', cash: dollars(200) });
+    expect(story.streak).toEqual(streak);
+    answers(story, '✕');
+    expect(story.streak).toEqual({ inARow: 0, faster: 0, changed: 'slower' });
   });
 });
 

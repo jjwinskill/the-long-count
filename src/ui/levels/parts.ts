@@ -9,7 +9,7 @@ import { NoTable } from './NoTable.tsx';
  * `src/ui/lessons/scripts/`, or a screen, such as a rule card. They come one after another, and the
  * game keeps which one the player has got to, and where in it.
  */
-export type Part = { scene: string } | { lesson: string } | { screen: ComponentType<PartProps> };
+export type Part = { scene: string } | { lesson: string } | { screen: ComponentType<ScreenProps> };
 
 export interface PartProps {
   /** The level that it's a part of. */
@@ -27,6 +27,12 @@ export interface PartProps {
   reduceMotion: boolean | null;
 }
 
+/** What a screen gets, which may have something of its own to shuffle. */
+export interface ScreenProps extends PartProps {
+  /** Chance for whatever isn't part of the saved game. */
+  drawSeed: () => number;
+}
+
 const SkipTest = lazy(() =>
   import('../lessons/LessonPage.tsx').then(
     ({ SkipTestPage }) => ({ default: SkipTestPage }),
@@ -38,6 +44,14 @@ const SkipTest = lazy(() =>
 const RuleCard = lazy(() =>
   import('./RuleCard.tsx').then(
     ({ RuleCard }) => ({ default: RuleCard }),
+    () => ({ default: NoTable }),
+  ),
+);
+
+/** A deck to count against the clock, in the middle of Earl's scene about it. */
+const ADeckOfYourOwn = lazy(() =>
+  import('./ADeckOfYourOwn.tsx').then(
+    ({ ADeckOfYourOwn }) => ({ default: ADeckOfYourOwn }),
     () => ({ default: NoTable }),
   ),
 );
@@ -70,7 +84,14 @@ export const PARTS: Readonly<
       { screen: RuleCard },
     ],
   },
-  4: { before: [{ scene: 'the-whole-deck' }, { lesson: 'to-the-shuffle' }] },
+  4: {
+    before: [
+      { scene: 'the-whole-deck' },
+      { screen: ADeckOfYourOwn },
+      { scene: 'after-the-deck' },
+      { lesson: 'to-the-shuffle' },
+    ],
+  },
   5: {
     before: [{ scene: 'closing-time' }, { lesson: 'why-bet-more' }, { lesson: 'how-much' }],
     // For everybody who passes, whatever they won or lost.

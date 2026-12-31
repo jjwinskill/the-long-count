@@ -16,6 +16,9 @@ import { NameScreen } from '../../story/NameScreen.tsx';
 import { Title } from '../../story/Title.tsx';
 import { amountText } from '../../table/words.ts';
 import { WayOn } from '../game/CountCheck.tsx';
+import { useBestTime } from '../best-time.ts';
+import type { DeckPageProps } from '../deck/DeckPage.tsx';
+import { shortTime } from '../deck/words.ts';
 import type { FreePlayPageProps, Memory } from '../free-play/FreePlayPage.tsx';
 import type { Free } from '../free-play/visit.ts';
 import { PlayerSettings } from '../PlayerSettings.tsx';
@@ -78,6 +81,15 @@ const BeginInReno = lazy(() =>
     ({ BeginInReno }) => ({ default: BeginInReno }),
     () => ({
       default: ({ reduceMotion }: BeginInRenoProps) => <NotThere reduceMotion={reduceMotion} />,
+    }),
+  ),
+);
+
+const DeckPage = lazy(() =>
+  import('../deck/DeckPage.tsx').then(
+    ({ DeckPage }) => ({ default: DeckPage }),
+    () => ({
+      default: ({ reduceMotion }: DeckPageProps) => <NotThere reduceMotion={reduceMotion} />,
     }),
   ),
 );
@@ -214,6 +226,7 @@ export function LevelsPage({ asked }: { asked: Asked }) {
         through={through}
         asked={{ ...asked, reduceMotion }}
         isAt={(key) => slot.isAt(key)}
+        drawSeed={drawSeed}
         onTakeBack={() => {
           const back = carryOn();
           if (back) setThrough(back);
@@ -263,8 +276,9 @@ function Beginning({
 }) {
   const [found, setFound] = useState(look);
   const [screen, setScreen] = useState<
-    'title' | 'sure' | 'name' | 'free play' | 'lessons' | 'reno'
+    'title' | 'sure' | 'name' | 'free play' | 'lessons' | 'reno' | 'deck'
   >(opensAt);
+  const best = useBestTime();
   const [showsSettings, setShowsSettings] = useState(false);
   const [typed, setTyped] = useState('');
   /** The game that the player has agreed to lose. */
@@ -306,6 +320,20 @@ function Beginning({
       <ToTitle value={toTheTitle}>
         <Suspense fallback={<main className="screen" aria-busy="true" />}>
           <LessonsPage reached={found.game.level} reduceMotion={reduceMotion} onDone={toTheTitle} />
+        </Suspense>
+      </ToTitle>
+    );
+  }
+  if (screen === 'deck') {
+    return (
+      <ToTitle value={toTheTitle}>
+        <Suspense fallback={<main className="screen" aria-busy="true" />}>
+          <DeckPage
+            drawSeed={drawSeed}
+            reduceMotion={reduceMotion}
+            inStory={false}
+            onDone={toTheTitle}
+          />
         </Suspense>
       </ToTitle>
     );
@@ -405,6 +433,7 @@ function Beginning({
         reduceMotion={reduceMotion}
         onBegin={() => startOver(() => setScreen('name'))}
         onFreePlay={() => setScreen('free play')}
+        deck={{ best: best === null ? null : shortTime(best), onDeck: () => setScreen('deck') }}
         onSettings={() => setShowsSettings(true)}
         // Going there and back would lose whatever only this page has.
         about={{ address: '?about', beside: notKept !== null }}
@@ -459,12 +488,14 @@ function Playing({
   through,
   asked,
   isAt,
+  drawSeed,
   onTakeBack,
   onLeave,
   onFreePlay,
 }: {
   through: Playthrough;
   asked: Asked;
+  drawSeed: () => number;
   isAt: (key: string | null) => boolean;
   onTakeBack: () => void;
   /** To the title, or to the beginning for somebody who's only trying out a level. */
@@ -536,7 +567,7 @@ function Playing({
 
   const parts = partsFor(story, asked);
   const part = parts[story.at.part];
-  if (part) return <OnePart key={story.at.part} part={part} through={through} asked={asked} />;
+  if (part) return <OnePart key={story.at.part} {...{ part, through, asked, drawSeed }} />;
   return (
     <>
       {story.step === 'lesson' && <BeforeLevel {...common} />}
@@ -584,7 +615,17 @@ function FetchTheTable() {
   return null;
 }
 
-function OnePart({ part, through, asked }: { part: Part; through: Playthrough; asked: Asked }) {
+function OnePart({
+  part,
+  through,
+  asked,
+  drawSeed,
+}: {
+  part: Part;
+  through: Playthrough;
+  asked: Asked;
+  drawSeed: () => number;
+}) {
   const { story } = through;
   const { reduceMotion } = asked;
   const [from] = useState(story.at.bookmark);
@@ -599,7 +640,7 @@ function OnePart({ part, through, asked }: { part: Part; through: Playthrough; a
         {'lesson' in part ? (
           <LessonPage {...props} lesson={part.lesson} />
         ) : (
-          <part.screen {...props} />
+          <part.screen {...props} drawSeed={drawSeed} />
         )}
       </Suspense>
     );

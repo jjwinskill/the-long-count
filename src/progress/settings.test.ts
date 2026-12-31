@@ -20,15 +20,27 @@ class Drawer {
   }
 }
 
-const OTHERS: Settings = { reduceMotion: true, heat: false, talk: false, pace: 'full' };
+const OTHERS: Settings = {
+  reduceMotion: true,
+  heat: false,
+  talk: false,
+  pace: 'full',
+  speedsUp: false,
+};
 
 describe('the player’s settings', () => {
   test('are the usual ones until something is set, and then they’re there for the next page', () => {
     const drawer = new Drawer();
     const first = new PlayerSettings(drawer);
-    expect(first.all).toEqual({ reduceMotion: null, heat: true, talk: true, pace: 'medium' });
+    expect(first.all).toEqual({
+      reduceMotion: null,
+      heat: true,
+      talk: true,
+      pace: 'medium',
+      speedsUp: true,
+    });
     expect(first.has('heat')).toBe(false);
-    for (const name of ['reduceMotion', 'heat', 'talk', 'pace'] as const) {
+    for (const name of ['reduceMotion', 'heat', 'talk', 'pace', 'speedsUp'] as const) {
       const value = OTHERS[name];
       first.set({ [name]: value });
       const next = new PlayerSettings(drawer);
@@ -47,10 +59,11 @@ describe('the player’s settings', () => {
     const read = (kept: string | null) => new PlayerSettings(new Drawer(kept)).all;
     const kept = JSON.stringify({ ...OTHERS, reduceMotion: 'yes', pace: 'fast' });
     expect(read(kept)).toEqual({ ...OTHERS, reduceMotion: null, pace: 'medium' });
-    expect(read(JSON.stringify({ ...OTHERS, heat: 0, talk: null }))).toEqual({
+    expect(read(JSON.stringify({ ...OTHERS, heat: 0, talk: null, speedsUp: 'no' }))).toEqual({
       ...OTHERS,
       heat: true,
       talk: true,
+      speedsUp: true,
     });
     for (const nonsense of [null, '', '{', 'null', '3', '"heat"']) {
       expect([nonsense, read(nonsense)]).toEqual([nonsense, USUAL_SETTINGS]);

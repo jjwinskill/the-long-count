@@ -1,0 +1,81 @@
+import type { Standing } from '../../progress/best-time.ts';
+import type { DeckResult, DeckRun } from '../../progress/deck-clock.ts';
+import type { DeckView } from './deck-game.ts';
+import { cardName } from '../lessons/teaching.ts';
+import { hiLoValue } from '../../counting/hi-lo.ts';
+import { signed } from '../../table/words.ts';
+
+/** Everything that's said around a deck against the clock. */
+
+/**
+ * In seconds: what somebody who practices this gets to. It's from Modern Blackjack, page 78, in
+ * section 8 of docs/research/counting-math.md, and `words.test.ts` holds the two together.
+ */
+export const TO_AIM_FOR = 20;
+
+/** "48.3 seconds", or "2 minutes 5.0 seconds". */
+export function timeText(tenths: number): string {
+  const minutes = Math.floor(tenths / 600);
+  const seconds = `${((tenths - 600 * minutes) / 10).toFixed(1)} seconds`;
+  return minutes > 0 ? `${minutes} minute${minutes > 1 ? 's' : ''} ${seconds}` : seconds;
+}
+
+/** The same where there's hardly any room: "48.3 s", or "2:05.0". */
+export function shortTime(tenths: number): string {
+  const minutes = Math.floor(tenths / 600);
+  const seconds = ((tenths - 600 * minutes) / 10).toFixed(1);
+  return minutes > 0 ? `${minutes}:${seconds.padStart(4, '0')}` : `${seconds} s`;
+}
+
+export const HOW_IT_GOES =
+  'One card at a time, as fast as you can count. I’ll stop you once on the way, and once before the last card.';
+
+/** What there is to know before the first card. */
+export function beforeText(best: number | null): string[] {
+  return [
+    'The clock starts with your first card. It stands still whenever I ask.',
+    `Players learn to do a deck in ${TO_AIM_FOR} seconds.`,
+    best === null
+      ? 'Get both counts right, and you have a time to beat.'
+      : `Your best is ${timeText(best)}.`,
+  ];
+}
+
+/** Somebody looked away, or turned the phone. The clock can't tell what happened in between. */
+export const PUT_AWAY = 'You were gone for a moment, so I put that deck away. Here’s a fresh one.';
+
+export const QUESTIONS: Readonly<Record<NonNullable<DeckRun['asks']>, string>> = {
+  'at the stop': 'Stop there. What’s the count?',
+  'at the end': 'One card left. What’s the count?',
+};
+
+/** After the stop, once the answer has been given. The next card is the way on. */
+export function goOnText({ verdict, running }: Pick<DeckView, 'verdict' | 'running'>): string {
+  if (!verdict) return '';
+  const now = signed(running);
+  return verdict.grade.right ? `That’s it, ${now}. Go on.` : `Go on from ${now}.`;
+}
+
+/** What the last card was, and that a whole deck comes to zero with it. */
+export function lastCardText({ last }: Pick<DeckResult, 'last'>): string {
+  const value = hiLoValue(last.rank);
+  const name = cardName(last);
+  return `The last one is ${name}. It counts ${signed(value)}, so the deck comes to zero.`;
+}
+
+/** What the time means. Nobody hears that they were slow, or that they should have done better. */
+export function standingText({ standing, result, before }: NonNullable<DeckView['end']>): string {
+  const best = before === null ? null : timeText(before);
+  const lines: Record<Standing, string> = {
+    first: 'Both counts were right. That’s your time to beat.',
+    best: `Both counts were right, and that’s your best. It was ${best}.`,
+    same: 'Both counts were right, and it’s as fast as your best.',
+    slower: `Both counts were right. Your best is ${best}.`,
+    'not right': `A time goes down as your best when both counts are right.${best ? ` It’s still ${best}.` : ''}`,
+  };
+  const isThere = standing !== 'not right' && result.tenths <= 10 * TO_AIM_FOR;
+  return isThere ? `${lines[standing]} And it’s what players learn to do.` : lines[standing];
+}
+
+export const TIME_NOT_KEPT =
+  'This browser doesn’t keep your best time. It’s only there until you close the page.';

@@ -242,6 +242,37 @@ describe('the end of a level', () => {
   });
 });
 
+describe('a hand', () => {
+  test('is on the table from the moment it’s dealt until its cards are gone', () => {
+    const table = atALevel({ checks: EVERY_HAND });
+    const inHand: [string, boolean][] = [];
+    const now = () => inHand.push([table.sitting.view.step, table.sitting.view.inHand]);
+    now();
+    table.sitting.addChip(dollars(25));
+    now();
+    table.sitting.deal();
+    now();
+    table.settle();
+    now();
+    table.sitting.play('stand');
+    now();
+    table.settle();
+    now();
+    table.sitting.answer(-2);
+    table.sitting.carryOn();
+    now();
+    expect(inHand).toEqual([
+      ['bet', false],
+      ['bet', false],
+      ['watch', true],
+      ['play', true],
+      ['watch', true],
+      ['check', false],
+      ['bet', false],
+    ]);
+  });
+});
+
 describe('an aid that goes away in the middle of a level', () => {
   test('is asked about before every hand, and its going is said once', () => {
     let hands = 0;

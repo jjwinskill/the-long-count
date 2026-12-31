@@ -1,0 +1,109 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+import { RANKS } from '../../engine/card.ts';
+import type { Standing } from '../../progress/best-time.ts';
+import { signed } from '../../table/words.ts';
+import { hiLoValue } from '../../counting/hi-lo.ts';
+import type { DeckView } from './deck-game.ts';
+import {
+  beforeText,
+  goOnText,
+  HOW_IT_GOES,
+  lastCardText,
+  PUT_AWAY,
+  QUESTIONS,
+  shortTime,
+  standingText,
+  TIME_NOT_KEPT,
+  timeText,
+  TO_AIM_FOR,
+} from './words.ts';
+
+const end = (standing: Standing, tenths: number, before: number | null) =>
+  ({
+    standing,
+    before,
+    result: { tenths, right: standing !== 'not right', last: { rank: 'J', suit: '♣' } },
+  }) as const satisfies DeckView['end'];
+const told = (right: boolean, running: number) =>
+  goOnText({ running, verdict: { grade: { right } } } as Pick<DeckView, 'verdict' | 'running'>);
+
+const STANDINGS: Standing[] = ['first', 'best', 'same', 'slower', 'not right'];
+const ALL = [
+  HOW_IT_GOES,
+  PUT_AWAY,
+  TIME_NOT_KEPT,
+  ...Object.values(QUESTIONS),
+  ...beforeText(null),
+  ...beforeText(1_234),
+  told(true, 3),
+  told(false, -2),
+  ...STANDINGS.flatMap((standing) =>
+    [150, 200, 201, 1_900].map((tenths) => standingText(end(standing, tenths, 413))),
+  ),
+  standingText(end('not right', 900, null)),
+];
+
+describe('what’s said around a deck against the clock', () => {
+  test('has the times right, to a tenth of a second', () => {
+    expect([4, 483, 599, 600, 725, 1_234].map(timeText)).toEqual([
+      '0.4 seconds',
+      '48.3 seconds',
+      '59.9 seconds',
+      '1 minute 0.0 seconds',
+      '1 minute 12.5 seconds',
+      '2 minutes 3.4 seconds',
+    ]);
+    expect([483, 600, 725, 6_605].map(shortTime)).toEqual([
+      '48.3 s',
+      '1:00.0',
+      '1:12.5',
+      '11:00.5',
+    ]);
+  });
+
+  test('names a time to aim for that’s in the research, with the book it’s from', () => {
+    const research = readFileSync('docs/research/counting-math.md', 'utf8');
+    const row = research.split('\n').find((line) => line.includes('ModernBlackjackPage78.htm'))!;
+    expect(row).toMatch(new RegExp(`^\\| Count down one deck \\| ${TO_AIM_FOR} seconds \\|`));
+    expect(beforeText(null)).toContain('Players learn to do a deck in 20 seconds.');
+    // Whoever gets there hears so, and nobody else hears that they didn't.
+    const said = (tenths: number) => standingText(end('best', tenths, 413));
+    expect(said(200)).toMatch(/It was 41\.3 seconds\. And it’s what players learn to do\.$/);
+    expect(said(201)).toMatch(/It was 41\.3 seconds\.$/);
+    expect(standingText(end('not right', 150, 413))).not.toMatch(/players/);
+  });
+
+  test('says what the last card was, and that the deck comes to zero with it', () => {
+    for (const rank of RANKS) {
+      const words = lastCardText({ last: { rank, suit: '♠' } });
+      expect(words).toContain(`It counts ${signed(hiLoValue(rank))}, so the deck comes to zero.`);
+    }
+    expect(lastCardText({ last: { rank: '8', suit: '♠' } })).toMatch(/^The last one is an 8\./);
+    expect(lastCardText({ last: { rank: 'K', suit: '♠' } })).toMatch(/^The last one is a king\./);
+  });
+
+  test('says where to go on from, whether the count was right or not', () => {
+    expect([told(true, 3), told(false, -2)]).toEqual(['That’s it, +3. Go on.', 'Go on from −2.']);
+    expect(goOnText({ running: 0, verdict: null })).toBe('');
+  });
+
+  test('says how a time compares, and only calls it a best one when it is', () => {
+    expect(STANDINGS.map((standing) => standingText(end(standing, 900, 413)))).toEqual([
+      'Both counts were right. That’s your time to beat.',
+      'Both counts were right, and that’s your best. It was 41.3 seconds.',
+      'Both counts were right, and it’s as fast as your best.',
+      'Both counts were right. Your best is 41.3 seconds.',
+      'A time goes down as your best when both counts are right. It’s still 41.3 seconds.',
+    ]);
+  });
+
+  test('tells nobody off, and is never more than three short sentences', () => {
+    for (const text of ALL) {
+      expect(text).not.toMatch(/\b(?:slow\w*|wrong|only managed|too|should have|failed|sorry)\b/i);
+      const sentences = text.split(/(?<=[.?]) /);
+      expect(sentences.length, text).toBeLessThanOrEqual(3);
+      for (const one of sentences) expect(one.split(' ').length, one).toBeLessThanOrEqual(16);
+    }
+  });
+});

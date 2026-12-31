@@ -5,8 +5,9 @@ import { decksOf, RANKS, type Rank } from '../../engine/card.ts';
 import { dollars } from '../../engine/money.ts';
 import { AIDS, type Aid } from '../../progress/aids.ts';
 import { findLevel } from '../../progress/levels.ts';
-import { SaveSlot } from '../../progress/save.ts';
+import { SaveSlot, UPGRADES } from '../../progress/save.ts';
 import { newStory } from '../../progress/story.ts';
+import { newStreak } from '../../progress/streak.ts';
 import { SCENES } from '../../story/scenes.ts';
 import { TALK } from '../game/dealer-words.ts';
 import { LESSONS } from '../lessons/lessons.ts';
@@ -52,7 +53,7 @@ describe('what comes before the levels at the club', () => {
     const before = ACT.map((level) => named(PARTS[level]!.before!));
     expect(before).toEqual([
       ['lesson two-at-a-time', 'lesson a-whole-hand', 'scene the-club', 'screen'],
-      ['scene the-whole-deck', 'lesson to-the-shuffle'],
+      ['scene the-whole-deck', 'screen', 'scene after-the-deck', 'lesson to-the-shuffle'],
       ['scene closing-time', 'lesson why-bet-more', 'lesson how-much'],
     ]);
     // Earl teaches at his own table, and not at one that belongs to Dub.
@@ -78,9 +79,9 @@ describe('what comes before the levels at the club', () => {
   test('has the last card right: a whole deck comes to zero, and so does the one that Earl holds', () => {
     const deck = decksOf(1);
     const said = inDigits(saidIn('the-whole-deck'));
-    const [, down] = /(\d+) down\./.exec(said)!;
+    const [, down] = /(\d+) down,/.exec(said)!;
     const [, before, after] =
-      /at plus (\d+), and a whole deck comes to 0\. So the last card has to count minus (\d+)/.exec(
+      /at plus (\d+)\. Now, a whole deck comes to 0\. So the last card has to count minus (\d+)/.exec(
         said,
       )!;
     const [, rank] = /(Jack|Queen|King|Ace) of clubs\./.exec(said)!;
@@ -90,10 +91,25 @@ describe('what comes before the levels at the club', () => {
     // Both answers there are to the question are right.
     const [question] = SCENES.get('the-whole-deck')!.panels[0]!.steps.slice(-1);
     const answers = 'replies' in question! ? question.replies.map(({ say }) => say) : [];
-    expect(answers).toEqual(['It’s a ten, a face or an ace.', 'It’s a high one.']);
+    expect(answers).toEqual(['A ten, a face or an ace.', 'A high one.']);
     const highs = RANKS.filter((one) => hiLoValue(one) === -Number(after));
     expect(highs).toEqual(expect.arrayContaining(['10', 'J', 'Q', 'K', 'A']));
     expect(highs).toHaveLength(5);
+  });
+
+  test('has nothing after the deck that says how it went, because it may have been skipped', () => {
+    const { before } = PARTS[4]!;
+    const names = named(before!);
+    expect(names.indexOf('scene after-the-deck')).toBe(names.indexOf('screen') + 1);
+    // Neither "All right" nor "right up to" is about the count.
+    const said = saidIn('after-the-deck').replace('All right.', '').replace('right up to', '');
+    // Neither praise nor blame, and nothing about a time or a count.
+    expect(said).not.toMatch(
+      /\b(?:right|wrong|count\w*|fast\w*|slow\w*|quick\w*|seconds?|minutes?|time|best|good|well|got to the end|plus|minus|zero)\b/i,
+    );
+    // And what comes before it promises nothing about it either.
+    const last = SCENES.get('the-whole-deck')!.panels.at(-1)!.steps.at(-1)!;
+    expect('say' in last && last.say).toBe('Your turn. Don’t hurry for my sake.');
   });
 
   test('has its days in order, from the second Saturday in March to the first of April', () => {
@@ -119,7 +135,7 @@ describe('what comes before the levels at the club', () => {
       expect.stringMatching(/^Tomorrow’s Easter\./),
     ]);
     // The calendar on the wall goes along.
-    const places = ['the-whole-deck', 'closing-time', 'last-night'].map(
+    const places = ['after-the-deck', 'closing-time', 'last-night'].map(
       (id) => SCENES.get(id)!.panels.at(-1)!.place,
     );
     expect(places).toEqual(['kitchenInMidMarch', 'kitchenInLateMarch', 'kitchenInApril']);
@@ -263,9 +279,10 @@ describe('a game from before there was a club', () => {
     // Nobody talked at these tables then.
     if (old.seat) Object.assign(old.seat.sitting, { chatter: null, unsaid: [] });
     if (old.seat) old.seat.drawn.chatter = 0;
+    Reflect.deleteProperty(old, 'streak');
     if (version === 1) Reflect.deleteProperty(old, 'known');
     const memory = new Memory();
-    const upgrades = version === 1 ? [] : undefined;
+    const upgrades = UPGRADES.slice(0, version - 1);
     new SaveSlot<Game>(memory, 'game', 'an-old-page', upgrades).take(old);
     return memory.getItem('the-long-count.game')!;
   };
@@ -299,7 +316,7 @@ describe('a game from before there was a club', () => {
           later.load(text);
           expect([moment, later.story]).toEqual([
             moment,
-            { ...player.story, seat: later.story.seat, known: [] },
+            { ...player.story, seat: later.story.seat, known: [], streak: newStreak() },
           ]);
           const { cash, step } = later.story;
           // Whatever the page would show now is there.

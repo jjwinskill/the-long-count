@@ -81,8 +81,13 @@ export interface Layout {
   keptFree: Readonly<Record<KeptFree, readonly Area[]>>;
 }
 
-/** What the free parts of the table are for. `notes` is for the pit boss. */
-export type KeptFree = 'plays' | 'levers' | 'aids' | 'advice' | 'cash' | 'notes' | 'menu';
+/**
+ * What the free parts of the table are for. `notes` is for the pit boss, or a dealer who talks.
+ * `answer` is for a word after a wrong play. It lies over `notes`, and on a phone over `levers` too,
+ * so nothing may be in those while it's there.
+ */
+export type KeptFree =
+  'plays' | 'levers' | 'aids' | 'advice' | 'cash' | 'notes' | 'answer' | 'menu';
 
 const PHONE_SEATS: readonly SeatPlace[] = [
   seat({ x: 701, y: 108.8, w: 123, h: 197, angle: -9 }, 45, 32, 24, 18),
@@ -143,6 +148,7 @@ export const PHONE: Layout = {
     advice: [{ x: 778, y: 119, w: 66, h: 60 }],
     cash: [{ x: 524, y: 332, w: 138, h: 56 }],
     notes: [{ x: 144, y: 329, w: 182, h: 61 }],
+    answer: [{ x: 0, y: 329, w: 326, h: 61 }],
     menu: [{ x: 785, y: 0, w: 59, h: 118 }],
   },
 };
@@ -169,6 +175,7 @@ export const DESKTOP: Layout = {
     advice: [{ x: 832, y: 796, w: 116, h: 96 }],
     cash: [{ x: 24, y: 664, w: 210, h: 116 }],
     notes: [{ x: 1192, y: 622, w: 240, h: 160 }],
+    answer: [{ x: 1192, y: 622, w: 240, h: 160 }],
     menu: [{ x: 1364, y: 8, w: 68, h: 140 }],
   },
 };

@@ -137,11 +137,32 @@ describe('a save from another version', () => {
 
   test('from before there were lessons, needs all of them and keeps the rest', () => {
     const memory = new Memory();
-    new SaveSlot<unknown>(memory, 'game', 'tab1', []).take({ name: 'Riley', level: 1 });
-    expect(slot(memory, 'tab2').look()).toEqual({
+    const riley = { name: 'Riley', level: 1, at: { part: 0, bookmark: null } };
+    new SaveSlot<unknown>(memory, 'game', 'tab1', []).take(riley);
+    expect(slot(memory, 'tab2').look()).toMatchObject({
       kind: 'game',
-      game: { name: 'Riley', level: 1, known: [] },
+      game: { ...riley, known: [] },
     });
+  });
+
+  test('from before there were streaks, has none, and is at the same lesson of level 4', () => {
+    const opened = (level: number, step: string, part: number, triesBefore: number) => {
+      const memory = new Memory();
+      const game = { name: 'Riley', level, step, triesBefore, at: { part, bookmark: { step: 2 } } };
+      new SaveSlot<unknown>(memory, 'game', 'tab1', UPGRADES.slice(0, 1)).take(game);
+      const found = slot(memory, 'tab2').look();
+      if (found.kind !== 'game') throw new Error(found.kind);
+      const now = found.game as unknown as typeof game & { streak: unknown };
+      expect(now.at.bookmark).toEqual({ step: 2 });
+      expect(now.streak).toEqual({ inARow: 0, faster: 0, changed: null });
+      return now.at.part;
+    };
+    // In the scene, in the lesson after it, and at the page after that. Two more parts are between
+    // the first two now.
+    expect([0, 1, 2].map((part) => opened(4, 'lesson', part, 0))).toEqual([0, 3, 4]);
+    // On another try there are only lessons, and nowhere else has anything changed.
+    expect([0, 1].map((part) => opened(4, 'lesson', part, 1))).toEqual([0, 1]);
+    expect([opened(4, 'table', 1, 0), opened(5, 'lesson', 1, 0)]).toEqual([1, 1]);
   });
 
   test('is what this version writes, so that the next one knows it', () => {
