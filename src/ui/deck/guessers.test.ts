@@ -22,8 +22,9 @@ describe('somebody clever who doesn’t count', () => {
         question === 0 ? 4 : question === 1 ? before - 4 : -Math.sign(before),
       'no change': ({ before }) => Math.max(-1, Math.min(1, before)),
     };
+    // All of these are simple, so there has to be plenty of room.
     for (const [who, guesser] of Object.entries(guessers)) {
-      expect(luck(guesser, DECKS), who).toBeLessThan(MOST);
+      expect(luck(guesser, DECKS), who).toBeLessThan(MOST / 2);
     }
   });
 
