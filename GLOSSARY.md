@@ -240,11 +240,11 @@ One deck that somebody turns over and counts down as fast as they can. It comes 
 _Avoid_: drill, speed test, countdown
 
 **Stop**:
-The moment somewhere in the middle of a deck against the clock when the count is asked for. Nobody knows when it comes, and the clock stands still for it.
+One of the two moments on the way through a deck against the clock when the count is asked for. Nobody knows when it comes, and the clock stands still for it.
 _Avoid_: count check, which comes between two hands
 
 **Best time**:
-The fastest deck with both counts right. It belongs to the browser and not to a saved game.
+The fastest deck with every count right. It belongs to the browser and not to a saved game.
 _Avoid_: record, high score
 
 **Free Play**:

@@ -1,4 +1,5 @@
 import { lazy, type ComponentType } from 'react';
+import type { BestTime } from '../../progress/best-time.ts';
 import type { Story } from '../../progress/story.ts';
 import type { Asked } from './address.ts';
 import { NoTable } from './NoTable.tsx';
@@ -31,6 +32,8 @@ export interface PartProps {
 export interface ScreenProps extends PartProps {
   /** Chance for whatever isn't part of the saved game. */
   drawSeed: () => number;
+  /** The best time for a deck against the clock. */
+  time: BestTime;
 }
 
 const SkipTest = lazy(() =>

@@ -3,9 +3,12 @@ import { hiLoValue } from '../../counting/hi-lo.ts';
 import { BestTime } from '../../progress/best-time.ts';
 import { DeckGame } from './deck-game.ts';
 
+/** Another number every time, as the page has it. */
+const from = (first: number) => () => (first += 1);
+
 /** A deck with a clock that only goes on when a card is turned. */
 function sitDown({
-  seed = () => 5,
+  seed = from(5),
   best = new BestTime(null),
 }: { seed?: () => number; best?: BestTime } = {}) {
   let now = 1_000;
@@ -17,8 +20,8 @@ function sitDown({
     return turned;
   };
   const wait = (time: number) => (now += time);
-  /** The whole deck, with these mistakes in the two counts. */
-  const countDown = (each = 500, off: readonly [number, number] = [0, 0]) => {
+  /** The whole deck, with these mistakes in the three counts. */
+  const countDown = (each = 500, off: readonly [number, number, number] = [0, 0, 0]) => {
     for (const mistake of off) {
       turnOn(each);
       game.answer(game.view.running + mistake);
@@ -45,7 +48,7 @@ describe('a deck against the clock', () => {
     expect(game.view).toMatchObject({ turns: true, runs: true, number: 1 });
     expect(game.view.faceUp).toHaveLength(1);
     const turned = 1 + turnOn();
-    expect(game.view).toMatchObject({ turns: false, runs: false, asks: 'at the stop' });
+    expect(game.view).toMatchObject({ turns: false, runs: false, asks: 'at a stop' });
     expect(game.view.faceUp).toHaveLength(turned);
     // Nothing goes on before there's an answer.
     expect(game.turn()).toBe(false);
@@ -66,6 +69,8 @@ describe('a deck against the clock', () => {
     expect(game.turn()).toBe(false);
     game.goOn();
     expect(game.view).toMatchObject({ turns: true, looksAgain: false });
+    turnOn();
+    game.answer(game.view.running);
     // The last card only turns up once the player is done with looking.
     turnOn();
     game.answer(game.view.running + 1);
@@ -83,30 +88,32 @@ describe('a deck against the clock', () => {
       countDown(800),
       (game.shuffle(), countDown(500)),
       (game.shuffle(), countDown(600)),
-      (game.shuffle(), countDown(100, [0, 1])),
-      (game.shuffle(), countDown(100, [-1, 0])),
+      (game.shuffle(), countDown(100, [0, 0, 1])),
+      (game.shuffle(), countDown(100, [-1, 0, 0])),
     ];
-    // 51 cards, and the clock stands still between the one at the stop and the next.
+    // 51 cards, and the clock stands still between each stop and the next one.
     expect(all.map(({ result, standing, before }) => [result.tenths, standing, before])).toEqual([
-      [392, 'first', null],
-      [245, 'best', 392],
-      [294, 'slower', 245],
-      [49, 'not right', 245],
-      [49, 'not right', 245],
+      [384, 'first', null],
+      [240, 'best', 384],
+      [288, 'slower', 240],
+      [48, 'not right', 240],
+      [48, 'not right', 240],
     ]);
-    expect(best.best).toBe(245);
+    expect(best.best).toBe(240);
 
     // At the moment of the last answer, before anything else is pressed.
     const other = sitDown();
-    other.turnOn();
-    other.game.answer(other.game.view.running);
+    for (let stops = 0; stops < 2; stops++) {
+      other.turnOn();
+      other.game.answer(other.game.view.running);
+    }
     other.turnOn();
     expect(other.best.best).toBeNull();
     other.game.answer(other.game.view.running);
-    expect(other.best.best).toBe(245);
+    expect(other.best.best).toBe(240);
   });
 
-  test('has another order of cards every time, and the same ones for the same seed', () => {
+  test('has another order of cards every time, and the same ones for the same seeds', () => {
     const decks = (seed: () => number) => {
       const { game, turnOn } = sitDown({ seed });
       return Array.from({ length: 6 }, () => {
@@ -116,13 +123,13 @@ describe('a deck against the clock', () => {
         return cards;
       });
     };
-    const first = decks(() => 7);
+    const first = decks(from(7));
     expect(new Set(first).size).toBe(6);
-    expect(decks(() => 7)).toEqual(first);
-    let drawn = 100;
-    expect(decks(() => (drawn += 50))).not.toEqual(first);
-    // It asks for a new seed for every deck, or somebody could write the last one down.
-    expect(drawn).toBe(100 + 7 * 50);
+    expect(decks(from(7))).toEqual(first);
+    // It asks for a seed for every deck, or somebody could write the last one down.
+    let asked = 0;
+    decks(() => (asked += 1));
+    expect(asked).toBe(7);
   });
 
   test('is put away when nobody can see it while the clock runs, and only then', () => {
@@ -137,10 +144,12 @@ describe('a deck against the clock', () => {
     // While the count is asked for, and after it, the clock stands still and there's nothing to gain.
     turnOn();
     game.leave();
-    expect(game.view).toMatchObject({ number: 2, asks: 'at the stop', wasGone: false });
+    expect(game.view).toMatchObject({ number: 2, asks: 'at a stop', wasGone: false });
     game.answer(game.view.running);
     game.leave();
     expect(game.view).toMatchObject({ number: 2, turns: true });
+    turnOn();
+    game.answer(game.view.running);
     turnOn();
     game.answer(game.view.running);
     game.leave();
@@ -148,7 +157,7 @@ describe('a deck against the clock', () => {
     game.shuffle();
     expect(game.view).toMatchObject({ number: 3, end: null, wasGone: false });
     expect(countDown(400).standing).toBe('best');
-    expect(best.best).toBe(196);
+    expect(best.best).toBe(192);
   });
 
   test('tells whoever is watching about every change, and nobody about a press that did nothing', () => {

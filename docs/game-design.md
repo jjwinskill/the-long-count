@@ -29,7 +29,7 @@ Full speed is a card about every 0.6 seconds during the deal (start).
 
 **The pace in the table is where a level begins.** Every third right count in a row makes the dealer one speed faster: slow, medium, brisk, full. A wrong one ends the streak and takes one speed back. It's never slower than the level's own pace and never faster than full, and at levels 1 and 2, where every card waits for a tap, nothing changes. It begins again with every try. Somebody who asked for the running count and then gives it neither adds to the streak nor ends it. The player is told each time, and can keep the dealer at the level's own speed in the settings.
 
-**A deck against the clock** comes before level 4, and from the title at any time, also without a saved game. The player turns over 51 cards at their own speed. The count is asked for once at a moment nobody knows, somewhere from the 24th card to the 44th, and once before the last card. The clock stands still for both. A wrong count shows the cards again, and the deck goes on from the right one. The best time is the fastest deck with both counts right. It belongs to the browser: a new game leaves it alone, and only a better one replaces it. There's no other limit, and nobody needs a time or a right count to go on with the Story. If the page is hidden or the phone turned while the clock runs, that deck is put away and there's a new one.
+**A deck against the clock** comes before level 4, and from the title at any time, also without a saved game. The player turns over 51 cards at their own speed. The count is asked for twice at moments nobody knows, somewhere from the 14th card to the 22nd and from the 30th to the 38th, and once more before the last card. The clock stands still for all three. A wrong count shows the cards again, and the deck goes on from the right one. The best time is the fastest deck with every count right. It belongs to the browser: a new game leaves it alone, and only a better one replaces it. There's no other limit, and nobody needs a time or a right count to go on with the Story. If the page is hidden or the phone turned while the clock runs, that deck is put away and there's a new one.
 
 **Length:** 15 to 20 minutes per level, about 40 hands early and 60 later (start). A level ends at a shuffle once enough has been graded: at least 10 count checks, 40 plays and, where bets are graded, 30 bets. From level 5 it also goes on until each of its skill lines has come up, but never for more than 240 hands. That's rarely a wait before level 8. In levels 8 and 9, one try in 10 takes about 110 hands, and one in 20 about 135.
 
@@ -37,7 +37,7 @@ Full speed is a card about every 0.6 seconds during the deal (start).
 
 ## A word at once
 
-At levels 1 to 3 a wrong play is answered right away: what was right, and why, in two short sentences at the most. "16 against a 7: hit. The dealer doesn't bust often with a 7, so hit until you have 17."
+At levels 1 to 3 a wrong play is answered right away: what was right, and why, in two short sentences at the most. "16 against a 7: hit. A 7 doesn't bust often, so hit until you have hard 17."
 
 - **It comes once the play has been graded,** and only where it was wrong by the taught chart and by the one for exactly these rules. It goes by the cards that were on the table, so it gives nothing away.
 - **Earl says it at his own table.** At the club he has never met the player, so there it's what he would say, and Virgil is quiet for as long as it's there.

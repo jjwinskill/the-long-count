@@ -40,6 +40,8 @@ describe('a word at once', () => {
         player.reopen();
         expect(player.sitBack().inHand).toBe(true);
         expect(lastAnswer(player.story.card)).toBe(words);
+        // And heard again by whoever can't see it.
+        expect(player.sitting!.view.says.words.startsWith(words!)).toBe(true);
 
         // A right play after it leaves it there, and then the hand is over.
         const { dealt } = player.story.card;
@@ -91,9 +93,7 @@ describe('a word at once', () => {
       (shoe) => atLevel1(shoe).words,
     );
     expect(new Set(words)).toEqual(
-      new Set([
-        '16 against a 7: hit. The dealer doesn’t bust often with a 7, so hit until you have 17.',
-      ]),
+      new Set(['16 against a 7: hit. A 7 doesn’t bust often, so hit until you have hard 17.']),
     );
   });
 

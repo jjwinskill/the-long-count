@@ -295,6 +295,11 @@
     serif;
 }
 
+.deck .deck-time[data-kept='false'] {
+  color: var(--dim);
+  font-size: 1.25em;
+}
+
 .deck-last {
   color: var(--dim);
 }
@@ -333,6 +338,11 @@
 }
 
 @media (min-width: 520px) and (min-height: 520px) {
+  /* All of them at once: there's room. */
+  .deck .again {
+    max-height: none;
+  }
+
   .deck {
     --card: min(24vw, 46dvh);
     grid-template-columns: 52% minmax(0, 1fr);

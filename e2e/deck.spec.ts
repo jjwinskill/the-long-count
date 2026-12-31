@@ -1,7 +1,15 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { button, hurry, isPhone, press, tab, watchForProblems } from './at-a-table.ts';
-import { asks, countDown, give, heardAtTheClock, turned, turnOn } from './at-the-clock.ts';
+import {
+  asks,
+  countDown,
+  give,
+  heardAtTheClock,
+  settleChance,
+  turned,
+  turnOn,
+} from './at-the-clock.ts';
 import { answer, GAME, goOn, open, playedTo, saved, storyIn, TRIAL } from './in-a-level.ts';
 import { line, moving, readScene } from './in-a-scene.ts';
 import { screenshot } from './screenshot.ts';
@@ -59,31 +67,38 @@ async function hasRoom(page: Page, where: string): Promise<void> {
 test('a deck is counted down from the title, without a game, and its time is there after closing the page', async ({
   page,
 }, info) => {
-  const problems = await open(page, '?seed=3');
+  await settleChance(page, 30);
+  const problems = await open(page, '');
   await toTheDeck(page);
   await screenshot(page, info, 'deck-before');
   await expect(page.locator('.deck-before')).toContainText(
     'Players learn to do a deck in 20 seconds.',
   );
-  let count = await turnOn(page);
-  await expect(asks(page)).toHaveText('Stop there. What’s the count?');
-  const stop = await turned(page);
-  expect(stop).toBeGreaterThanOrEqual(24);
-  expect(stop).toBeLessThanOrEqual(44);
-  // No key turns another one now, and the card that was turned last can still be seen.
-  await page.waitForTimeout(250);
-  await screenshot(page, info, 'deck-stop');
-  await expect(page.locator('.deck-card').last()).toBeInViewport({ ratio: 0.9 });
-  await give(page, count);
-  await expect(page.locator('.deck-says')).toContainText('Go on.');
-  await screenshot(page, info, 'deck-turning');
+  let count = 0;
+  for (const [from, to] of [
+    [14, 22],
+    [30, 38],
+  ] as const) {
+    count = await turnOn(page, count);
+    await expect(asks(page)).toHaveText('Stop there. What’s the count?');
+    const stop = await turned(page);
+    expect(stop).toBeGreaterThanOrEqual(from);
+    expect(stop).toBeLessThanOrEqual(to);
+    // No key turns another one now, and the card that was turned last can still be seen.
+    await page.waitForTimeout(250);
+    if (from === 14) await screenshot(page, info, 'deck-stop');
+    await expect(page.locator('.deck-card').last()).toBeInViewport({ ratio: 0.9 });
+    await give(page, count);
+    await expect(page.locator('.deck-says')).toContainText('Go on.');
+    if (from === 14) await screenshot(page, info, 'deck-turning');
+  }
   count = await turnOn(page, count);
   await expect(asks(page)).toHaveText('One card left. What’s the count?');
   expect(await turned(page)).toBe(51);
   await give(page, count);
 
   await expect(time(page)).toHaveText(/^(\d+ minutes? )?\d+\.\d seconds$/);
-  await expect(result(page)).toContainText('Both counts were right. That’s your time to beat.');
+  await expect(result(page)).toContainText('Every count was right. That’s your time to beat.');
   await expect(result(page)).toContainText('so the deck comes to zero.');
   await screenshot(page, info, 'deck-best');
   const kept = await best(page);
@@ -93,14 +108,14 @@ test('a deck is counted down from the title, without a game, and its time is the
   await goOn(page, 'To the title');
   await expect(oneDeck(page)).toContainText('Your best:');
   await page.goto('about:blank');
-  await page.goto('?seed=3');
+  await page.goto('');
   await expect(oneDeck(page)).toContainText('Your best:');
   await press(page, button(page, /^Pull up a chair/));
   await page.getByRole('textbox').fill('Quillon');
   await page.keyboard.press('Enter');
   await expect(line(page)).toBeVisible();
   expect(await best(page)).toBe(kept);
-  await page.goto('?seed=3');
+  await page.goto('');
   // And after starting that one over.
   await press(page, button(page, 'Start over'));
   await goOn(page, 'Start over');
@@ -116,7 +131,8 @@ test('turning cards as fast as anybody can never answers what’s asked, with on
   page,
 }) => {
   // At its real speed, because that's what this is about.
-  const problems = await open(page, '?seed=4', 1);
+  await settleChance(page, 40);
+  const problems = await open(page, '', 1);
   await toTheDeck(page);
   await page.waitForTimeout(800);
   await press(page, button(page, /^Turn the first card/));
@@ -134,22 +150,33 @@ test('turning cards as fast as anybody can never answers what’s asked, with on
     await page.waitForTimeout(25);
   }
   await expect(asks(page)).toHaveText('Stop there. What’s the count?');
-  // The keyboard is just as quick.
-  await page.waitForTimeout(1_000);
-  await answer(page, 0);
-  await expect(asks(page)).not.toHaveText('Stop there. What’s the count?');
-  await expect(button(page, /^(Go on|Show them all|Next card.*)$/).first()).toBeVisible();
-  if ((await button(page, 'Show them all').count()) > 0) {
-    await page.waitForTimeout(500);
-    await press(page, button(page, 'Show them all'));
-    await page.waitForTimeout(500);
-    await press(page, button(page, 'Go on'));
-  }
-  await expect(button(page, /^Next card/)).toBeFocused();
-  for (let keys = 0; keys < 60; keys++) {
-    await page.keyboard.press(keys % 2 ? 'Space' : 'Enter');
-    await page.waitForTimeout(20);
-  }
+  const first = await turned(page);
+  /** Says something, and has a look at the cards if that was wrong. */
+  const goOnFromHere = async () => {
+    await page.waitForTimeout(1_000);
+    await answer(page, 0);
+    await expect(button(page, /^(Show them all|Next card.*)$/).first()).toBeVisible();
+    if ((await button(page, 'Show them all').count()) > 0) {
+      await page.waitForTimeout(500);
+      await press(page, button(page, 'Show them all'));
+      await page.waitForTimeout(500);
+      await press(page, button(page, 'Go on'));
+    }
+    await expect(button(page, /^Next card/)).toBeFocused();
+  };
+  /** The keyboard is just as quick. */
+  const mash = async () => {
+    for (let keys = 0; keys < 40; keys++) {
+      await page.keyboard.press(keys % 2 ? 'Space' : 'Enter');
+      await page.waitForTimeout(20);
+    }
+  };
+  await goOnFromHere();
+  await mash();
+  await expect(asks(page)).toHaveText('Stop there. What’s the count?');
+  expect(await turned(page)).toBeGreaterThan(first);
+  await goOnFromHere();
+  await mash();
   await expect(asks(page)).toHaveText('One card left. What’s the count?');
   expect(await turned(page)).toBe(51);
   await expect(time(page)).toHaveCount(0);
@@ -159,7 +186,8 @@ test('turning cards as fast as anybody can never answers what’s asked, with on
 test('a press turns one card, however long it lasts, and a finger anywhere will do', async ({
   page,
 }) => {
-  await open(page, '?seed=5');
+  await settleChance(page, 50);
+  await open(page, '');
   await toTheDeck(page);
   // Nothing but the button begins it: somebody may still be reading.
   await page.waitForTimeout(250);
@@ -192,7 +220,8 @@ test('a press turns one card, however long it lasts, and a finger anywhere will 
 test('a wrong count shows where it slipped, and the deck goes on from the right one, with no best time', async ({
   page,
 }, info) => {
-  const problems = await open(page, '?seed=6&motion=reduced');
+  await settleChance(page, 60);
+  const problems = await open(page, '?motion=reduced');
   await toTheDeck(page);
   const count = await turnOn(page);
   const stop = await turned(page);
@@ -211,10 +240,10 @@ test('a wrong count shows where it slipped, and the deck goes on from the right 
   await screenshot(page, info, 'deck-slipped');
   await goOn(page, 'Go on');
   await expect(page.locator('.deck-says')).toHaveText(`“Go on from ${signed(count)}.”`);
-  await give(page, await turnOn(page, count));
-  await expect(result(page)).toContainText(
-    'A time goes down as your best when both counts are right.',
-  );
+  const second = await turnOn(page, count);
+  await give(page, second);
+  await give(page, await turnOn(page, second));
+  await expect(result(page)).toContainText('A count was off, so this time isn’t kept.');
   await expect(result(page)).not.toContainText('Your best');
   expect(await best(page)).toBeNull();
   // Another deck is another order of cards.
@@ -229,7 +258,8 @@ test('a wrong count shows where it slipped, and the deck goes on from the right 
 test('a deck that nobody can see is put away while the clock runs, and waits while it doesn’t', async ({
   page,
 }) => {
-  await open(page, '?seed=7');
+  await settleChance(page, 70);
+  await open(page, '');
   await toTheDeck(page);
   /** As when somebody goes to another tab, or a call comes in. */
   const goAway = () =>
@@ -274,16 +304,18 @@ test('a best time can’t be undone in a second tab, and is there in both at onc
   page,
   context,
 }) => {
-  await open(page, '?seed=8');
+  await settleChance(page, 80);
+  await open(page, '');
   const other = await context.newPage();
-  await open(other, '?seed=9');
+  await settleChance(other, 90);
+  await open(other, '');
   await toTheDeck(other);
   // Somebody has been very fast on the first page. The other one hears of it by itself.
   await expect(oneDeck(page)).toContainText('Against the clock');
   await page.evaluate((key) => localStorage.setItem(key, '{"version":1,"tenths":4}'), BEST);
   await expect(other.locator('.deck-before')).toContainText('Your best is 0.4 seconds.');
   await countDown(other);
-  await expect(result(other)).toContainText('Both counts were right. Your best is 0.4 seconds.');
+  await expect(result(other)).toContainText('Every count was right. Your best is 0.4 seconds.');
   expect(await best(page)).toBe('{"version":1,"tenths":4}');
   // A better one in this tab is on the title of the other.
   await page.evaluate((key) => localStorage.removeItem(key), BEST);
@@ -303,7 +335,8 @@ test('a browser that can’t keep anything says so, and the time is there as lon
       throw new DOMException('There’s no room.', 'QuotaExceededError');
     };
   });
-  const problems = await open(page, '?seed=10');
+  await settleChance(page, 100);
+  const problems = await open(page, '');
   await toTheDeck(page);
   await countDown(page);
   await expect(result(page)).toContainText('That’s your time to beat.');
@@ -315,6 +348,8 @@ test('a browser that can’t keep anything says so, and the time is there as lon
   }
   await goOn(page, 'To the title');
   await expect(oneDeck(page)).toContainText('Your best:');
+  // Going to another page and back would lose it, so that opens beside this one.
+  await expect(page.getByRole('link', { name: 'About' })).toHaveAttribute('target', '_blank');
   expect(problems).toEqual([]);
 });
 
@@ -397,7 +432,8 @@ test('a deck is in sight in every window at every moment, and nothing keeps anyb
     }
     await check(what);
   };
-  await open(page, '?seed=11&motion=reduced');
+  await settleChance(page, 110);
+  await open(page, '?motion=reduced');
   await toTheDeck(page);
   await look('before the first card');
   await page.waitForTimeout(200);
@@ -417,7 +453,8 @@ test('a deck is in sight in every window at every moment, and nothing keeps anyb
 test('the keyboard is enough for all of it, and a screen reader hears each card and what’s asked', async ({
   page,
 }) => {
-  const problems = await open(page, '?seed=12');
+  await settleChance(page, 120);
+  const problems = await open(page, '');
   await expect(oneDeck(page)).toHaveAccessibleDescription('Against the clock');
   await expect(async () => {
     await tab(page);
@@ -441,7 +478,11 @@ test('the keyboard is enough for all of it, and a screen reader hears each card 
   await page.keyboard.press('Enter');
   await expect(button(page, /^Next card/)).toBeFocused();
   await page.waitForTimeout(250);
-  const end = await turnOn(page, count);
+  const second = await turnOn(page, count);
+  await give(page, second);
+  await expect(button(page, /^Next card/)).toBeFocused();
+  await page.waitForTimeout(250);
+  const end = await turnOn(page, second);
   await page.waitForTimeout(250);
   if (isPhone(page)) {
     for (let step = 0; step < Math.abs(end); step++) {
@@ -451,7 +492,7 @@ test('the keyboard is enough for all of it, and a screen reader hears each card 
   } else await page.keyboard.type(String(end));
   await page.keyboard.press('Enter');
   await expect(heardAtTheClock(page)).toHaveText(
-    /seconds\. Both counts were right\. That’s your time to beat\..* The last one is an? /,
+    /seconds\. Every count was right\. That’s your time to beat\..* The last one is an? /,
   );
   await expect(button(page, 'Another deck')).toBeFocused();
   expect(problems).toEqual([]);
@@ -460,6 +501,8 @@ test('the keyboard is enough for all of it, and a screen reader hears each card 
 test('before level 4 everybody gets a deck of their own, and the story goes on whatever comes of it', async ({
   page,
 }, info) => {
+  // Somebody's own best time, which trying out a level by its address has nothing to do with.
+  await page.addInitScript((key) => localStorage.setItem(key, '{"tenths":600}'), BEST);
   const problems = await open(page, '?story=4&seed=13&motion=reduced');
   const after = async () => {
     await expect(line(page)).toContainText('Earl puts the deck back in its box');
@@ -474,12 +517,21 @@ test('before level 4 everybody gets a deck of their own, and the story goes on w
   // Somebody who closes the page here is still here.
   await page.reload();
   await expect(title(page)).toHaveText('A deck against the clock');
-  await countDown(page, [3, -1]);
-  await expect(result(page)).toContainText('both counts are right');
+  await countDown(page, [3, 0, -1]);
+  await expect(result(page)).toContainText('With all of them right, it is.');
   await goOn(page, 'Go on');
   await after();
   // Nothing about it is in the saved game.
-  expect(await saved(page, TRIAL)).not.toMatch(/tenths|stopsAfter/);
+  expect(await saved(page, TRIAL)).not.toMatch(/tenths|stops/);
+
+  // The next one is right, and only a best time among those of whoever tries things out.
+  await page.evaluate((key) => localStorage.removeItem(key), TRIAL);
+  await page.goto('?story=4&seed=14&motion=reduced');
+  await expect(line(page)).toBeVisible();
+  await readScene(page);
+  await countDown(page);
+  await expect(result(page)).toContainText('That’s your time to beat.');
+  expect(await best(page)).toBe('{"tenths":600}');
 
   // And whoever skips it, before the first card or in the middle, hears the same.
   await page.evaluate((key) => localStorage.removeItem(key), TRIAL);
@@ -509,4 +561,31 @@ test('without a connection the deck says that it didn’t load, and leads back',
   expect(
     problems.filter((one) => !/ERR_INTERNET|Failed to|Importing|internet|load/i.test(one)),
   ).toEqual([]);
+});
+
+test('a deck that’s settled by the address is none of the player’s own times, and never comes twice', async ({
+  page,
+}) => {
+  await open(page, '?seed=15');
+  await toTheDeck(page);
+  const first = await turnOn(page);
+  const stop = await turned(page);
+  const card = await heardAtTheClock(page).innerText();
+  // Going back and forth doesn't bring it again, or somebody could write its counts down.
+  await goOn(page, 'To the title');
+  await toTheDeck(page);
+  await page.waitForTimeout(250);
+  const second = await turnOn(page);
+  expect([second, await turned(page), await heardAtTheClock(page).innerText()]).not.toEqual([
+    first,
+    stop,
+    card,
+  ]);
+  await goOn(page, 'To the title');
+  await toTheDeck(page);
+  await countDown(page);
+  await expect(result(page)).toContainText('That’s your time to beat.');
+  expect(await best(page)).toBeNull();
+  await page.goto('');
+  await expect(oneDeck(page)).toContainText('Against the clock');
 });

@@ -32,7 +32,7 @@ import {
   type SittingOptions,
   type Stage,
 } from '../game/sitting.ts';
-import { answerAtOnce } from './at-once.ts';
+import { answerAtOnce, lastAnswer } from './at-once.ts';
 import { KeptGame } from './kept-game.ts';
 
 /** A table in a saved game: everything about it, and how far along its chance is. */
@@ -202,7 +202,10 @@ export class Playthrough extends KeptGame<Game> {
       level: {
         aids,
         isOver: () => isLongEnough(story.card, level),
-        ...(level.answersAtOnce && { answer: answerAtOnce }),
+        ...(level.answersAtOnce && {
+          answer: answerAtOnce,
+          lastAnswer: () => lastAnswer(story.card),
+        }),
       },
       onNote: (what) => {
         note(story, what);

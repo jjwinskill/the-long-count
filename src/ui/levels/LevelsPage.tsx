@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { FREE_PLAY_UPGRADES } from '../../progress/free-play.ts';
+import type { BestTime } from '../../progress/best-time.ts';
 import { LAST_NIGHT } from '../../progress/levels.ts';
 import { SaveSlot, type Found, type Kept } from '../../progress/save.ts';
 import {
@@ -16,7 +17,7 @@ import { NameScreen } from '../../story/NameScreen.tsx';
 import { Title } from '../../story/Title.tsx';
 import { amountText } from '../../table/words.ts';
 import { WayOn } from '../game/CountCheck.tsx';
-import { useBestTime } from '../best-time.ts';
+import { bestTime, trialTime, useBestTime } from '../best-time.ts';
 import type { DeckPageProps } from '../deck/DeckPage.tsx';
 import { shortTime } from '../deck/words.ts';
 import type { FreePlayPageProps, Memory } from '../free-play/FreePlayPage.tsx';
@@ -150,6 +151,11 @@ export function LevelsPage({ asked }: { asked: Asked }) {
   const look = () => slot.lookPast(unsaved);
   // Chance enters here and nowhere else: the seed settles every shoe and every question.
   const drawSeed = () => asked.seed ?? Math.floor(Math.random() * 2 ** 31);
+  /** With a seed in the address it's always the same decks, and still each one is another. */
+  const decks = useRef(0);
+  const deckSeed = () => drawSeed() + (decks.current += 1);
+  /** Whoever tries something out by the address knows what's coming, so it's none of their own times. */
+  const time = asked.from === null && asked.seed === null ? bestTime : trialTime;
   const play = (story: Game) => new Playthrough(slot, story, asked.firstShoe, () => settings.all);
   const begin = (name: string) =>
     play(newStory<SavedSeat>({ name, seed: drawSeed() }, asked.from ?? 1));
@@ -201,6 +207,8 @@ export function LevelsPage({ asked }: { asked: Asked }) {
           setThrough(begin(name));
         }}
         drawSeed={drawSeed}
+        deckSeed={deckSeed}
+        time={time}
         onReno={(name) => {
           // Asked for at the very last moment: another tab may have begun one during the test.
           if (isThere(look())) return null;
@@ -226,7 +234,8 @@ export function LevelsPage({ asked }: { asked: Asked }) {
         through={through}
         asked={{ ...asked, reduceMotion }}
         isAt={(key) => slot.isAt(key)}
-        drawSeed={drawSeed}
+        deckSeed={deckSeed}
+        time={time}
         onTakeBack={() => {
           const back = carryOn();
           if (back) setThrough(back);
@@ -253,6 +262,8 @@ function Beginning({
   onCarryOn,
   onName,
   drawSeed,
+  deckSeed,
+  time,
   onReno,
   onGoOnInReno,
 }: {
@@ -270,6 +281,9 @@ function Beginning({
   onCarryOn: () => void;
   onName: (name: string) => void;
   drawSeed: () => number;
+  /** Settles one deck against the clock. */
+  deckSeed: () => number;
+  time: BestTime;
   /** Begins in Reno and says what came of saving it, or null if there's a game. */
   onReno: (name: string) => Kept | null;
   onGoOnInReno: () => void;
@@ -278,7 +292,7 @@ function Beginning({
   const [screen, setScreen] = useState<
     'title' | 'sure' | 'name' | 'free play' | 'lessons' | 'reno' | 'deck'
   >(opensAt);
-  const best = useBestTime();
+  const best = useBestTime(time);
   const [showsSettings, setShowsSettings] = useState(false);
   const [typed, setTyped] = useState('');
   /** The game that the player has agreed to lose. */
@@ -329,7 +343,8 @@ function Beginning({
       <ToTitle value={toTheTitle}>
         <Suspense fallback={<main className="screen" aria-busy="true" />}>
           <DeckPage
-            drawSeed={drawSeed}
+            drawSeed={deckSeed}
+            time={time}
             reduceMotion={reduceMotion}
             inStory={false}
             onDone={toTheTitle}
@@ -436,7 +451,7 @@ function Beginning({
         deck={{ best: best === null ? null : shortTime(best), onDeck: () => setScreen('deck') }}
         onSettings={() => setShowsSettings(true)}
         // Going there and back would lose whatever only this page has.
-        about={{ address: '?about', beside: notKept !== null }}
+        about={{ address: '?about', beside: notKept !== null || !time.isKept }}
         {...(found.kind === 'game' && { onLessons: () => setScreen('lessons') })}
         // Only for whoever has no game, and only once Reno is there.
         {...(!isThere(found) &&
@@ -488,14 +503,16 @@ function Playing({
   through,
   asked,
   isAt,
-  drawSeed,
+  deckSeed,
+  time,
   onTakeBack,
   onLeave,
   onFreePlay,
 }: {
   through: Playthrough;
   asked: Asked;
-  drawSeed: () => number;
+  deckSeed: () => number;
+  time: BestTime;
   isAt: (key: string | null) => boolean;
   onTakeBack: () => void;
   /** To the title, or to the beginning for somebody who's only trying out a level. */
@@ -567,7 +584,7 @@ function Playing({
 
   const parts = partsFor(story, asked);
   const part = parts[story.at.part];
-  if (part) return <OnePart key={story.at.part} {...{ part, through, asked, drawSeed }} />;
+  if (part) return <OnePart key={story.at.part} {...{ part, through, asked, deckSeed, time }} />;
   return (
     <>
       {story.step === 'lesson' && <BeforeLevel {...common} />}
@@ -619,12 +636,14 @@ function OnePart({
   part,
   through,
   asked,
-  drawSeed,
+  deckSeed,
+  time,
 }: {
   part: Part;
   through: Playthrough;
   asked: Asked;
-  drawSeed: () => number;
+  deckSeed: () => number;
+  time: BestTime;
 }) {
   const { story } = through;
   const { reduceMotion } = asked;
@@ -640,7 +659,7 @@ function OnePart({
         {'lesson' in part ? (
           <LessonPage {...props} lesson={part.lesson} />
         ) : (
-          <part.screen {...props} drawSeed={drawSeed} />
+          <part.screen {...props} drawSeed={deckSeed} time={time} />
         )}
       </Suspense>
     );

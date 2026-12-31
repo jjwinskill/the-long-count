@@ -120,6 +120,8 @@ async function slip(page: Page, info: TestInfo, level: 1 | 3): Promise<void> {
   await expect(word(page)).toHaveText(`${who} “${words}”`);
   await expect(page.locator('.dealer-words')).toHaveCount(0);
   await screenshot(page, info, `at-once-level-${level}`);
+  // The longest there is comes up when somebody can't pay for a split. It has to fit as well.
+  const longest = `${who} “Soft 12 against a queen: hit, as you can’t split now. One card can’t bust it, and 12 only wins if the dealer busts.”`;
   // The settings hold everything still, so that there's time to look at it in every window.
   await press(page, button(page, 'Settings'));
   for (const size of windowsFor(page)) {
@@ -128,14 +130,19 @@ async function slip(page: Page, info: TestInfo, level: 1 | 3): Promise<void> {
     const where = `level ${level}, at ${size.width} by ${size.height}`;
     expect(box.x >= 0 && box.y + box.height <= size.height + 0.5, where).toBe(true);
     // All of it can be read.
-    const cut = await word(page).evaluate((one) => {
-      const [text, frame] = [
-        one.getBoundingClientRect(),
-        one.parentElement!.getBoundingClientRect(),
-      ];
-      return text.top < frame.top - 0.5 || text.bottom > frame.bottom + 0.5;
-    });
-    expect(cut, where).toBe(false);
+    const cut = await word(page).evaluate((one, longest) => {
+      const said = one.innerHTML;
+      const isCut = () => {
+        const [text, frame] = [one, one.parentElement!].map((it) => it.getBoundingClientRect());
+        return text!.top < frame!.top - 0.5 || text!.bottom > frame!.bottom + 0.5;
+      };
+      const now = isCut();
+      one.textContent = longest;
+      const then = isCut();
+      one.innerHTML = said;
+      return [now, then];
+    }, longest);
+    expect(cut, where).toEqual([false, false]);
     expect(
       await word(page).evaluate((one) => parseFloat(getComputedStyle(one).fontSize)),
       where,
@@ -294,7 +301,7 @@ test('a wrong count ends it without a word of blame, and takes one speed back', 
   await expect(page.locator('.verdict')).toContainText('and you said');
   await expect(game(page)).toHaveAttribute('data-pace', 'medium');
   await expect(streak(page)).toHaveText('');
-  await expect(page.locator('.again-said')).toContainText('Virgil slows down a little.');
+  await expect(page.locator('.again-note')).toHaveText('Virgil slows down a little.');
   const said = await page.locator('.check').innerText();
   expect(said).not.toMatch(/in a row|streak|lost|broke|ended|over|unfortunately|sorry/i);
   // A wrong answer is as quiet as ever.
@@ -332,12 +339,10 @@ test('the dealer can be kept at the level’s own speed, and what the settings s
   await expect(game(page)).toHaveAttribute('data-pace', 'medium');
   await press(page, button(page, 'Settings'));
   await expect(settings).toContainText('Dealing speed: Medium');
-  await expect(settings).toContainText(
-    'This level begins at Slow, and your right counts did the rest.',
-  );
-  await dealer.getByLabel('Stays').check();
+  await expect(settings).toContainText('This level begins at Slow, and your counts did the rest.');
+  await dealer.getByLabel('One speed').check();
   await expect(settings).toContainText('Dealing speed: Slow');
-  await expect(settings).toContainText('It’s this level’s own, and it stays that way.');
+  await expect(settings).toContainText('That’s this level’s speed, and the only one now.');
   await press(page, button(page, 'Done'));
   await expect(game(page)).toHaveAttribute('data-pace', 'slow');
   // The sixth in a row is still something, but nobody goes faster for it.

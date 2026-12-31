@@ -293,6 +293,7 @@ export function CardsAgain({
   paused,
   after,
   note,
+  isSaid = false,
   onDone,
 }: {
   verdict: Verdict;
@@ -301,6 +302,8 @@ export function CardsAgain({
   after: string;
   /** One more thing to know, under the cards. */
   note: string | null;
+  /** Whether it already says right above what the answer was. */
+  isSaid?: boolean;
   onDone: () => void;
 }) {
   const steps = again?.steps ?? [];
@@ -325,7 +328,16 @@ export function CardsAgain({
   return (
     <>
       {again && (
-        <ol className="again" ref={row} tabIndex={0} aria-label="The cards again">
+        <ol
+          className="again"
+          ref={row}
+          tabIndex={0}
+          aria-label="The cards again"
+          // Something says that there's more above, once the first ones have gone by.
+          onScroll={({ currentTarget }) =>
+            currentTarget.toggleAttribute('data-above', currentTarget.scrollTop > 4)
+          }
+        >
           <Start again={again} />
           {steps.slice(0, shown).map(({ card, value, running }, index) => (
             <li key={index} className={index === steps.length - 1 ? 'again-last' : ''}>
@@ -348,13 +360,12 @@ export function CardsAgain({
       </WayOn>
       {again && (
         <p className="again-said">
-          {question === 'running count'
+          {question === 'running count' && !isSaid
             ? `You said ${answerText(question, grade.answer)}. Each number is the count after that card.`
             : 'Each number is the running count after that card.'}
-          {note && ` ${note}`}
         </p>
       )}
-      {!again && note && <p className="again-said">{note}</p>}
+      {note && <p className="again-note">{note}</p>}
     </>
   );
 }

@@ -10,18 +10,21 @@ To change one, say so in any session. The orchestrator then updates `game-design
 
 | Call | Why |
 |---|---|
-| **The deck stops once at a surprise moment, from the 24th card to the 44th, and once before the last card.** Both counts have to be right for a best time | One card left has only three possible counts. At the stop there are thirteen, from −6 to +6, each as likely as any other. A robot that never counts gets through 1 time in 39, and the cleverest guesser we could build 1 time in 21 |
+| **The deck stops twice at a surprise moment, and once before the last card.** Every count has to be right for a best time | One card left has only three possible counts. At each stop there are thirteen. Somebody who only turns the cards gets through 1 time in 500. The first version had one stop, and a fresh reviewer got past 1 in 20 by adding up the last seven cards at each question. The best guesser we could build is at 1 in 100 with those now, and at 1 in 30 with twelve |
 | The clock stands still while the count is asked for, and starts again with the next card | It's about counting, and not about how fast somebody can flick a strip of numbers |
-| **Somebody who counts up to the stop and then only flicks still gets a best time 1 time in 3** | They've counted at least 24 cards right by then, and on average 34. A second stop would cut that down and get in everybody else's way. Left alone, and said openly |
-| The decks are shuffled until they fit: where it stops, the count there and what the last card counts are drawn first, each by itself | Otherwise the count at the stop would mostly be near zero, and the likeliest answer right too often. It's still a whole deck in another order each time |
+| **Left alone: whoever counts only a part of it.** Counting up to the second stop and then guessing works 1 time in 3, and guessing at the first and counting from there 1 time in 13 | They've counted most of the deck by then. A third stop would get in everybody else's way |
+| Left alone: whoever films the screen and counts from the film | It's work, and they fool nobody else |
+| The decks are shuffled until they fit: where they stop, how much the count changes in between and what the last card counts are drawn first, each by itself | Otherwise the count at a stop would mostly be near zero, and the likeliest answer right too often. It's still a whole deck in another order each time |
 | **It's called "One deck", with "Against the clock" or the best time under it, and shares a line on the title with Free Play. Worth a look** | There's no room for one more line at 568 by 320. Both are ways to play without the story |
 | The time to aim for is 20 seconds, "Players learn to do a deck in 20 seconds" | Modern Blackjack, page 78, opened again. The 30 seconds that another page is said to name couldn't be confirmed this time either, so nobody hears of them |
 | The watch has a hand and a red mark at 20 seconds, but no numbers | Somebody who's counting has enough numbers in their head |
 | A wrong count shows the cards again, and the deck goes on from the right one | As at a table. Ending it there would keep the last card, which is the point of it all, from whoever needs it most |
-| Nobody hears that they were slow or wrong. A deck with a wrong count says when a time goes down as a best one, and what the best one is | The owner's plan asks for it |
+| Nobody hears that they were slow. After a wrong count it says that a count was off, that this time isn't kept, and what the best one is | The plan asks for it. The first version only said when a time is kept, and a player didn't know whether theirs was |
 | **When the page is hidden or the phone turned while the clock runs, that deck is put away,** and there's a new one | The clock can't tell a phone call from a long look at the last card. While it stands still, everything waits |
 | Times are compared as they're shown, to a tenth of a second | "Your best is 31.4" after a 31.4 would look like a mistake |
 | The best time has a place of its own in the browser, and is only ever replaced by a better one, whichever tab that comes from | A new game or an old tab can't take it away |
+| Closing the page in the middle of a deck loses that deck, and nothing else | It's a minute's work, and a clock can't be put down and picked up again |
+| Whoever tries something out by the address, a level or a `seed`, has a best time of its own there | A deck with a `seed` can be learned by heart. The player's own time shouldn't be spoiled by it |
 | There's no way to clear it | Nobody has asked for one. If two people share a browser, that's the next thing to add |
 | Before level 4, Earl now counts down the deck and asks which card is left. Then the player gets one, and a short second scene follows | "You're at plus 1" and "You're the first who got to the end" were only true for somebody who had counted right. What he says now is true for everybody, also for whoever skips it: "You're the first who's still here" |
 | A saved game that was in the lesson before level 4 is still in that lesson | Two parts have come in between, so the upgrade moves its place along |
@@ -30,7 +33,10 @@ To change one, say so in any session. The orchestrator then updates `game-design
 
 | Call | Why |
 |---|---|
-| **It says what was right and one reason,** such as "12 against a 3: hit. Only a ten busts you, so stand just against a 4, 5 or 6." | The report card had only the first half. Every reason was worked out again for every hand of up to four cards, against every card of the dealer's |
+| **It says what was right and one reason,** such as "12 against a 3: hit. Only a ten busts it, so 12 stands just against 4, 5 or 6." | The report card had only the first half. Every reason was worked out again for every hand of up to four cards, against every card of the dealer's |
+| **A reason still has to be so when somebody takes it for a rule.** "Most cards would bust you" was true of a 17, and just as true of a 16 that has to hit. It says "Hard 17 or more always stands, because most cards bust it" now | A fresh reviewer found nine like that. The test checks how far each one goes, and not only the hand it's said about |
+| Where a double or a split isn't possible, it says so: "11 against a 6: hit, as you can't double now" | Or somebody would learn to hit an 11 |
+| Left alone: with three or more cards, standing on 16 against a 10 is better by 0.014 of a bet, and it says "hit" | It's what every chart that goes by the total says, and what the game teaches and grades. Which cards make up the 16 is for experts |
 | It's beside the table, at the lower left on a phone and at the lower right on a desktop, and it's gone with the cards of that hand | No card or button is ever there. After the hand comes a count check, and anything that's there then would look like a word about the count |
 | **At the club it says "Earl would say", in a frame with a broken line, and Virgil is quiet for that long** | Earl has never met the player there. Both have the same place, and two people can't talk at once |
 | It names the hand it's about: "16 against a 7", and never "that" | By the time it's read, there may be another card on the hand |
@@ -48,7 +54,7 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Asking for the running count and then giving it neither adds to a streak nor ends it | It shows nothing, and it has its price on the report card already |
 | Another table goes on at the same speed. Another try, or another level, begins with its own | The speed is for this night's counting |
 | At levels 1 and 2 a streak is counted, and nothing gets faster | Every card waits for a tap there |
-| "Story dealer: speeds up or stays" is a setting for the whole game | Not everybody wants to be hurried for being right. It works at once, and going back to it brings back the speed that was earned |
+| "Story dealer: speeds up, or one speed" is a setting for the whole game | Not everybody wants to be hurried for being right. It works at once, and going back to it brings back the speed that was earned |
 | Reno's rule card says "The dealer starts out faster" | It said "The dealer goes faster". For somebody whose Virgil had come up to full speed that wasn't so any more. A test holds the two towns' first speeds next to each other |
 
 **What Earl lends**

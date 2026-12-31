@@ -90,12 +90,15 @@ describe('what’s said around a deck against the clock', () => {
 
   test('says how a time compares, and only calls it a best one when it is', () => {
     expect(STANDINGS.map((standing) => standingText(end(standing, 900, 413)))).toEqual([
-      'Both counts were right. That’s your time to beat.',
-      'Both counts were right, and that’s your best. It was 41.3 seconds.',
-      'Both counts were right, and it’s as fast as your best.',
-      'Both counts were right. Your best is 41.3 seconds.',
-      'A time goes down as your best when both counts are right. It’s still 41.3 seconds.',
+      'Every count was right. That’s your time to beat.',
+      'Every count was right, and that’s your best. It was 41.3 seconds.',
+      'Every count was right, and it’s as fast as your best.',
+      'Every count was right. Your best is 41.3 seconds.',
+      'A count was off, so this time isn’t kept. Your best is still 41.3 seconds.',
     ]);
+    expect(standingText(end('not right', 900, null))).toBe(
+      'A count was off, so this time isn’t kept. With all of them right, it is.',
+    );
   });
 
   test('tells nobody off, and is never more than three short sentences', () => {

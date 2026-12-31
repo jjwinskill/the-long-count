@@ -792,6 +792,16 @@ kbd[data-sign]::before {
   text-align: center;
 }
 
+.again-note {
+  color: #fff;
+  text-align: center;
+}
+
+/* There's more above it. */
+.again[data-above] {
+  mask-image: linear-gradient(rgb(0 0 0 / 0.12), #000 2.2em);
+}
+
 @keyframes again-in {
   from {
     opacity: 0;

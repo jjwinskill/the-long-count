@@ -434,11 +434,11 @@ The rules are in `src/progress/deck-clock.ts`, without a browser and without a c
 
 | To | Use |
 |---|---|
-| Change where it stops, or how far the count can be from zero there | The constants at the top of `deck-clock.ts`. Its test plays guessers of every kind, and none of them may get through more than 1 time in 20 |
-| Add a guesser | `luck({ at, end })` in that test: what somebody says at the stop and at the end, without having counted |
-| Know the best time | `useBestTime()` in a component, in tenths of a second. `bestTime.offer(result)` compares and keeps it. It's in the browser's storage as `the-long-count.best-time`, and only a better one ever replaces it |
-| Settle the order of the cards | `seed` in the address. Each deck after the first is still another one |
-| Count one down in a browser test | `countDown(page)` in `e2e/at-the-clock.ts`, with mistakes if you want them |
+| Change where it stops, or how much the count can change up to there | The constants at the top of `deck-clock.ts`. `guessers.test.ts` plays guessers of every kind, and none of them may get through more than 1 time in 20 |
+| Add a guesser | `luck(guess, decks)` in `src/ui/deck/guessers.test.ts`. The guesser gets the cards since the last question and the count they were told there |
+| Know the best time | `useBestTime(bestTime)` in a component, in tenths of a second. `bestTime.offer(result)` compares and keeps it. It's in the browser's storage as `the-long-count.best-time`, and only a better one ever replaces it. Whoever tries out a level by its address has another one, `trialTime` |
+| Settle the order of the cards | `seed` in the address. Each deck after the first is still another one, and the times are none of the player's own. A browser test that's about those uses `settleChance` in `e2e/at-the-clock.ts` |
+| Count one down in a browser test | `countDown(page)` in the same file, with mistakes if you want them |
 
 ## Using the settings
 

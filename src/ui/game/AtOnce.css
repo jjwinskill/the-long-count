@@ -26,8 +26,8 @@
   align-self: center;
   min-width: 0;
   padding: 0.1em 0.5em 0.15em;
-  font-size: max(13px, 0.88em);
-  line-height: 1.08;
+  font-size: max(13px, 0.82em);
+  line-height: 1.06;
   text-wrap: pretty;
 }
 

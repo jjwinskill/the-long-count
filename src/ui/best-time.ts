@@ -1,15 +1,16 @@
 import { useSyncExternalStore } from 'react';
-import { BestTime, BEST_TIME_KEPT_AS } from '../progress/best-time.ts';
+import { BestTime, TRIAL_TIME_KEPT_AS } from '../progress/best-time.ts';
 import { storage } from './settings.ts';
 
 /** The best time for one deck in this browser. There's one, whatever game is being played. */
-export const bestTime = openBestTime();
+export const bestTime = open(new BestTime(storage()));
+/** The one for whoever tries out a level by its address. */
+export const trialTime = open(new BestTime(storage(), TRIAL_TIME_KEPT_AS));
 
-function openBestTime(): BestTime {
-  const made = new BestTime(storage());
-  // Beaten in another tab. `null` is somebody clearing everything.
+function open(made: BestTime): BestTime {
+  // Beaten in another tab.
   window.addEventListener('storage', ({ key }) => {
-    if (key === BEST_TIME_KEPT_AS || key === null) made.readAgain();
+    if (made.isAt(key)) made.readAgain();
   });
   // This page may have been asleep while another one had a better one.
   window.addEventListener('pageshow', ({ persisted }) => {
@@ -19,6 +20,6 @@ function openBestTime(): BestTime {
 }
 
 /** In tenths of a second, or null when there hasn't been one. */
-export function useBestTime(): number | null {
-  return useSyncExternalStore(bestTime.subscribe, () => bestTime.best);
+export function useBestTime(time: BestTime): number | null {
+  return useSyncExternalStore(time.subscribe, () => time.best);
 }

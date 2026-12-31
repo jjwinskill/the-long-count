@@ -35,6 +35,8 @@ interface Said {
   dealer: Card;
   answer: Play;
   best: Play;
+  /** What the chart would do if the cards, the hands and the money allowed anything. */
+  wanted: Play;
   which: string;
 }
 
@@ -62,8 +64,9 @@ const ALL: Said[] = everyHand().flatMap((hand) =>
         const which = `${hand} against ${dealer}, ${play}: “${words}”`;
         const [shows] = cards(dealer);
         const best = right[0]!;
+        const wanted = bestPlay(table, null, TAUGHT_CHART, () => true);
         return words
-          ? [{ words, hand: cards(hand), dealer: shows!, answer: play, best, which }]
+          ? [{ words, hand: cards(hand), dealer: shows!, answer: play, best, wanted, which }]
           : [];
       });
     }),
@@ -175,49 +178,80 @@ function shareOf({ hand, dealer }: Said, does: (after: Sum) => boolean): number 
 
 /** Everything that's ever given as a reason, and what has to be so whenever it's said. */
 const REASONS: readonly [RegExp, (said: Said, found: RegExpExecArray) => boolean][] = [
-  [/^One card can’t bust you, so there’s no reason to stop\.$/, cantBust],
   [
-    /^One card can’t bust you, and (\d+) only wins if the dealer busts\.$/,
+    /^One card can’t bust 11 or less, so never stop there\.$/,
+    (said) =>
+      cantBust(said) &&
+      total(said.hand) <= 11 &&
+      // As a rule: no chart ever stands on one of those, against any card.
+      [5, 6, 7, 8, 9, 10, 11].every((sum) => !TAUGHT_CHART.hard[sum]!.includes('S')),
+  ],
+  [
+    /^One card can’t bust it, and (\d+) only wins if the dealer busts\.$/,
     (said, [, sum]) => cantBust(said) && total(said.hand) === Number(sum) && Number(sum) <= 17,
   ],
   [
-    /^(\d+) isn’t enough, and one card can’t bust you\.$/,
-    (said, [, sum]) =>
-      cantBust(said) && total(said.hand) === Number(sum) && standsWorse(said, 'hit'),
+    /^(\d+) isn’t enough there, and one card can’t bust it\.$/,
+    (said, [, sum]) => cantBust(said) && total(said.hand) === Number(sum) && isBetterToHit(said),
   ],
   [
-    /^One card can’t bust you, and (.+) is trouble for the dealer\.$/,
-    (said, [, shows]) => cantBust(said) && isTrouble(said, shows!),
+    /^One card can’t bust ((?:soft )?\d+), and (.+) is trouble for the dealer\.$/,
+    (said, [, hand, shows]) =>
+      cantBust(said) && isTrouble(said, shows!) && called(said.hand) === hand,
   ],
   [
-    /^Any ten makes it (\d+), so get twice the bet out there\.$/,
-    ({ hand }, [, sum]) => total(hand) + 10 === Number(sum) && Number(sum) >= 20 && !isSoft(hand),
+    /^Any ten makes it 21, so get twice the bet out there\.$/,
+    // As a rule: in this house 11 is doubled against everything.
+    ({ hand }) => total(hand) === 11 && TAUGHT_CHART.hard[11]!.every((cell) => cell === 'Dh'),
   ],
   [
-    /^(.+) is trouble for the dealer, so (?:let them take the next card|get a second bet out there)\.$/,
-    (said, [, shows]) => isTrouble(said, shows!),
+    /^10 beats (.+), and any ten makes it 20\.$/,
+    ({ hand, dealer }, [, shows]) =>
+      total(hand) === 10 &&
+      names(dealer) === shows &&
+      points(dealer) < 10 &&
+      // As a rule: it's doubled against every card that it beats, and no other.
+      TAUGHT_CHART.hard[10]!.every((cell, at) => (cell === 'Dh') === at + 2 < 10),
   ],
   [
-    /^The dealer doesn’t bust often with (.+), so hit until you have 17\.$/,
-    (said, [, shows]) =>
-      names(said.dealer) === shows && bustsBy().get(points(said.dealer))! <= 26 && hitsTo17(said),
-  ],
-  [
-    /^Only a ten busts you, so stand just against a 4, 5 or 6\.$/,
-    (said) =>
-      WORTH.every((card) => plus(asSum(said.hand), card).sum > 21 === (card === 10)) &&
-      [2, 3, 4, 5, 6, 7, 8, 9, 10, 11].every(
-        (shows) => TAUGHT_CHART.hard[12]![shows - 2] === (shows >= 4 && shows <= 6 ? 'S' : 'H'),
-      ),
-  ],
-  [/^Most cards would bust you\.$/, (said) => shareOf(said, ({ sum }) => sum > 21) > 0.5],
-  [
-    /^One more card is more likely to hurt it than to help\.$/,
-    (said) => {
-      const now = total(said.hand);
-      const worse = shareOf(said, ({ sum }) => sum < now);
-      return worse > shareOf(said, ({ sum }) => sum > now);
+    /^(.+) is trouble for the dealer, so stand on hard (12|13) or more\.$/,
+    (said, [, shows, from]) => {
+      const against = (sum: number) => TAUGHT_CHART.hard[sum]![points(said.dealer) - 2];
+      const stands = [12, 13, 14, 15, 16, 17, 18, 19, 20].filter((sum) => against(sum) === 'S');
+      return (
+        isTrouble(said, shows!) && stands[0] === Number(from) && stands.length === 21 - Number(from)
+      );
     },
+  ],
+  [
+    /^(.+) doesn’t bust often, so hit until you have hard 17\.$/,
+    (said, [, shows]) =>
+      names(said.dealer) === shows!.toLowerCase() &&
+      bustsBy().get(points(said.dealer))! <= 26 &&
+      hitsTo17(said),
+  ],
+  [
+    /^Only a ten busts it, so 12 stands just against 4, 5 or 6\.$/,
+    (said) =>
+      total(said.hand) === 12 &&
+      WORTH.every((card) => plus(asSum(said.hand), card).sum > 21 === (card === 10)) &&
+      TAUGHT_CHART.hard[12]!.every((cell, at) => (cell === 'S') === (at + 2 >= 4 && at + 2 <= 6)),
+  ],
+  [
+    /^Hard 17 or more always stands, because most cards bust it\.$/,
+    (said) =>
+      !isSoft(said.hand) &&
+      total(said.hand) >= 17 &&
+      shareOf(said, ({ sum }) => sum > 21) > 0.5 &&
+      [17, 18, 19, 20].every((sum) => TAUGHT_CHART.hard[sum]!.every((cell) => cell === 'S')),
+  ],
+  [
+    /^Soft (\d+) already wins more often than it loses there\.$/,
+    ({ hand, dealer }, [, sum]) =>
+      isSoft(hand) &&
+      total(hand) === Number(sum) &&
+      stand(Number(sum), points(dealer)) > 0.02 &&
+      stand(Number(sum), points(dealer)) > hit(asSum(hand), points(dealer)),
   ],
   [
     /^It isn’t strong enough for twice the bet\.$/,
@@ -236,7 +270,7 @@ const REASONS: readonly [RegExp, (said: Said, found: RegExpExecArray) => boolean
       isBetterStart(8, 16, points(dealer)),
   ],
   [
-    /^Two hands that begin with an? (\d+) do better than one (\d+)\.$/,
+    /^Two hands that begin with an? (\d+) do better there than one (\d+)\.$/,
     ({ hand, dealer }, [, card, sum]) =>
       hand.every((one) => points(one) === Number(card)) &&
       total(hand) === Number(sum) &&
@@ -262,12 +296,20 @@ const REASONS: readonly [RegExp, (said: Said, found: RegExpExecArray) => boolean
       stand(18, points(dealer)) > split(9, points(dealer)),
   ],
   [
-    /^Two bets against (.+) is one too many\.$/,
-    ({ hand, dealer }, [, shows]) =>
-      names(dealer) === shows &&
-      split(points(hand[0]!), points(dealer)) < playedOut(asSum(hand), points(dealer)),
+    /^One (\d+) loses less there than two (\d)s\.$/,
+    ({ hand, dealer }, [, sum, card]) => {
+      const together = playedOut(asSum(hand), points(dealer));
+      return (
+        total(hand) === Number(sum) &&
+        hand.every((one) => points(one) === Number(card)) &&
+        together < 0 &&
+        split(Number(card), points(dealer)) < together
+      );
+    },
   ],
 ];
+
+const called = (hand: readonly Card[]) => `${isSoft(hand) ? 'soft ' : ''}${total(hand)}`;
 
 function cantBust({ hand }: Said): boolean {
   return WORTH.every((card) => plus(asSum(hand), card).sum <= 21);
@@ -275,9 +317,9 @@ function cantBust({ hand }: Said): boolean {
 function isTrouble({ dealer }: Said, shows: string): boolean {
   return names(dealer) === shows.toLowerCase() && bustsBy().get(points(dealer))! >= 36;
 }
-function standsWorse({ hand, dealer }: Said, play: 'hit'): boolean {
+function isBetterToHit({ hand, dealer }: Said): boolean {
   const now = asSum(hand);
-  return play === 'hit' && hit(now, points(dealer)) > stand(now.sum, points(dealer));
+  return hit(now, points(dealer)) > stand(now.sum, points(dealer));
 }
 /** Hitting a hard hand is better than standing, for every one below 17 against this card. */
 function hitsTo17({ dealer }: Said): boolean {
@@ -301,13 +343,14 @@ describe('a word right after a wrong play', () => {
   test('says what was right for that hand, by the chart that’s taught', () => {
     // Otherwise nothing below has looked at much.
     expect(ALL.length).toBeGreaterThan(8_000);
-    const wrong = ALL.filter(({ words, hand, dealer, best }) => {
+    const wrong = ALL.filter(({ words, hand, dealer, best, wanted }) => {
       const [first] = words.split('. ');
       const soft = isSoft(hand) ? 'Soft ' : '';
       const pair = ({ rank }: Card) =>
         rank === 'A' ? 'aces' : points({ rank, suit: '♠' }) === 10 ? 'tens' : `${rank}s`;
+      const instead = wanted === best ? '' : `, as you can’t ${wanted} now`;
       const name = best === 'split' ? `A pair of ${pair(hand[0]!)}` : `${soft}${total(hand)}`;
-      return first !== `${name} against ${names(dealer)}: ${best}`;
+      return first !== `${name} against ${names(dealer)}: ${best}${instead}`;
     });
     expect(wrong.map(({ which }) => which)).toEqual([]);
     const plays = new Set(ALL.map(({ best }) => best));
@@ -374,8 +417,8 @@ describe('a word right after a wrong play', () => {
   });
 });
 
-/** So much of it fits beside the table on the smallest phone. */
-const LONGEST = 100;
+/** So much of it fits beside the table in every window. `e2e/livelier.spec.ts` tries one that long. */
+const LONGEST = 115;
 
 function insurance(hand: string, take = true): string | null {
   const table = decision(rules, { hand, dealer: 'A', insurance: true, inShoe: 40 });

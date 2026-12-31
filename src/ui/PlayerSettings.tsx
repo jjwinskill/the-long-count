@@ -19,7 +19,7 @@ const named = (on: boolean): OnOff => (on ? 'on' : 'off');
 
 const HEAT_NAMES = { on: 'Watching', off: 'Off' } as const;
 const TALK_NAMES = { on: 'Talks', off: 'Quiet' } as const;
-const SPEEDS_UP_NAMES = { on: 'Speeds up', off: 'Stays' } as const;
+const SPEEDS_UP_NAMES = { on: 'Speeds up', off: 'One speed' } as const;
 const MOTION = ['auto', 'on', 'off'] as const;
 const MOTION_NAMES = { auto: 'Like my device', on: 'On', off: 'Off' } as const;
 
@@ -59,11 +59,10 @@ const IN_A_ROW = ['no', 'One', 'Two', 'Three', 'Four'][RIGHT_FOR_A_SPEED]!;
 /** How fast the dealer goes at this level right now, and why. */
 function speedText({ own, now }: LevelSpeed, speedsUp: boolean): string {
   if (own === 'tap') return 'At this level every card waits for you.';
-  if (now !== own)
-    return `This level begins at ${PACE_NAMES[own]}, and your right counts did the rest.`;
-  if (!speedsUp) return 'It’s this level’s own, and it stays that way.';
-  if (own === 'full') return 'It’s this level’s own, and there’s none faster.';
-  return `It’s this level’s own. ${IN_A_ROW} right counts in a row make it faster.`;
+  if (now !== own) return `This level begins at ${PACE_NAMES[own]}, and your counts did the rest.`;
+  if (!speedsUp) return 'That’s this level’s speed, and the only one now.';
+  if (own === 'full') return 'That’s this level’s speed, and there’s none faster.';
+  return `That’s how this level begins. ${IN_A_ROW} right counts in a row make it faster.`;
 }
 
 /** The speed that a level begins at, and the one that its dealer has come to. */

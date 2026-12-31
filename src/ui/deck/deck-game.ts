@@ -50,7 +50,7 @@ export class DeckGame {
   #view: DeckView;
 
   constructor(options: {
-    /** Asked for anew for every deck. If it's always the same, every deck is still another one. */
+    /** Asked for anew for every deck. Never the same twice, or somebody could learn one by heart. */
     drawSeed: () => number;
     now: () => number;
     best: Pick<BestTime, 'best' | 'offer'>;
@@ -122,7 +122,7 @@ export class DeckGame {
 
   #shuffled(): DeckRun {
     this.#number += 1;
-    return newRun(deckToCount(seededRandom(this.#drawSeed() + this.#number)));
+    return newRun(deckToCount(seededRandom(this.#drawSeed())));
   }
 
   #publish(): void {

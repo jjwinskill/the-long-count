@@ -6,6 +6,18 @@ import { button } from './at-a-table.ts';
 
 /** What the browser tests that count down a deck share. */
 
+/**
+ * Settles whatever is left to chance on this page, and so every deck. A `seed` in the address does
+ * that too, but then it's none of the player's own best times.
+ */
+export async function settleChance(page: Page, seed: number): Promise<void> {
+  await page.addInitScript((seed) => {
+    let now = seed;
+    const next = () => (now = (now * 16_807) % 2_147_483_647) / 2_147_483_647;
+    Object.defineProperty(Math, 'random', { value: next });
+  }, seed);
+}
+
 export const turned = (page: Page) =>
   page.locator('.deck-table').evaluate((table) => Number(table.getAttribute('data-turned')));
 /** What a screen reader hears there. */
@@ -37,8 +49,8 @@ export async function give(page: Page, count: number): Promise<void> {
   await answer(page, count);
 }
 
-/** A whole deck, with these mistakes at the stop and at the end, up to how it went. */
-export async function countDown(page: Page, off: readonly [number, number] = [0, 0]) {
+/** A whole deck, with these mistakes at the two stops and at the end, up to how it went. */
+export async function countDown(page: Page, off: readonly [number, number, number] = [0, 0, 0]) {
   await expect(button(page, /^Turn the first card/)).toBeVisible();
   let count = 0;
   for (const mistake of off) {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { BestTime } from './best-time.ts';
+import { BestTime, TRIAL_TIME_KEPT_AS } from './best-time.ts';
 import type { DeckResult } from './deck-clock.ts';
 
 /** Another name would lose everybody's best time. */
@@ -89,6 +89,26 @@ describe('the best time', () => {
     const drawer = new Drawer(JSON.stringify({ version: 2, tenths: 300, decks: 'two' }));
     new BestTime(drawer).offer(took(28));
     expect(JSON.parse(drawer.text!)).toEqual({ version: 1, tenths: 280, decks: 'two' });
+  });
+
+  test('is apart from the one of somebody who tries out a level', () => {
+    const texts = new Map<string, string>();
+    const drawer = {
+      getItem: (key: string) => texts.get(key) ?? null,
+      setItem: (key: string, text: string) => void texts.set(key, text),
+    };
+    new BestTime(drawer).offer(took(60));
+    const trial = new BestTime(drawer, TRIAL_TIME_KEPT_AS);
+    expect([trial.best, trial.offer(took(4))]).toEqual([null, 'first']);
+    const page = new BestTime(drawer);
+    expect(page.best).toBe(600);
+    // Each only hears about its own, and about somebody clearing everything.
+    expect([PLACE, TRIAL_TIME_KEPT_AS, null].map((key) => page.isAt(key))).toEqual([
+      true,
+      false,
+      true,
+    ]);
+    expect(trial.isAt(PLACE)).toBe(false);
   });
 
   test('tells whoever is listening when it changes, and only then', () => {

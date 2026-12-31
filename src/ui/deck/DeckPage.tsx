@@ -15,7 +15,8 @@ import { isUpright, TurnPhone, useUpright } from '../game/TurnPhone.tsx';
 import { useLeftoverPresses } from '../game/use-leftover-presses.ts';
 import { verdictText } from '../game/wording.ts';
 import { Teacher } from '../lessons/Teacher.tsx';
-import { bestTime, useBestTime } from '../best-time.ts';
+import type { BestTime } from '../../progress/best-time.ts';
+import { useBestTime } from '../best-time.ts';
 import { sound } from '../sound.ts';
 import { StorySound } from '../StorySound.tsx';
 import { DeckCard } from './DeckCard.tsx';
@@ -47,8 +48,10 @@ const REACTS = 300;
 const LAST_FEW = 3;
 
 export interface DeckPageProps {
-  /** Settles the order of the cards. Asked for anew for every deck. */
+  /** Settles the order of the cards. Asked for anew for every deck, and never the same twice. */
   drawSeed: () => number;
+  /** The best time so far, and where a better one is kept. */
+  time: BestTime;
   reduceMotion: boolean | null;
   /** In the Story this is on the way to the next thing, and otherwise the way back. */
   inStory: boolean;
@@ -59,15 +62,15 @@ export interface DeckPageProps {
  * One deck against the clock. The player turns the cards, gives the count when Earl asks, and hears
  * how long it took. Nothing about it is part of a saved game, and nobody has to be fast or right.
  */
-export function DeckPage({ drawSeed, reduceMotion, inStory, onDone }: DeckPageProps) {
+export function DeckPage({ drawSeed, time, reduceMotion, inStory, onDone }: DeckPageProps) {
   const [game] = useState(
-    () => new DeckGame({ drawSeed, best: bestTime, now: () => performance.now() }),
+    () => new DeckGame({ drawSeed, best: time, now: () => performance.now() }),
   );
   const view = useSyncExternalStore(game.subscribe, () => game.view);
   const { number, faceUp, turns, runs, asks, verdict, looksAgain, end } = view;
   const [answer, setAnswer] = useState(0);
   const [ready, setReady] = useState(false);
-  const best = useBestTime();
+  const best = useBestTime(time);
   const upright = useUpright();
   const phone = useIsPhone();
   const button = useRef<HTMLButtonElement>(null);
@@ -129,7 +132,7 @@ export function DeckPage({ drawSeed, reduceMotion, inStory, onDone }: DeckPagePr
   // Whoever turns cards as fast as they can is a card or two ahead when the question comes.
   useLeftoverPresses(turns && !isFresh, REACTS);
 
-  // The button is there again after the stop, and it's what the keyboard was on before.
+  // The button is there again after a stop, and it's what the keyboard was on before.
   useEffect(() => {
     if (turns) button.current?.focus({ preventScroll: true });
   }, [turns, number]);
@@ -222,6 +225,7 @@ export function DeckPage({ drawSeed, reduceMotion, inStory, onDone }: DeckPagePr
                     paused={upright}
                     after="Go on"
                     note={null}
+                    isSaid
                     onDone={() => game.goOn()}
                   />
                 )}
@@ -229,10 +233,12 @@ export function DeckPage({ drawSeed, reduceMotion, inStory, onDone }: DeckPagePr
             )}
             {end && (
               <div className="deck-result">
-                <p className="deck-time">{timeText(end.result.tenths)}</p>
+                <p className="deck-time" data-kept={end.result.right}>
+                  {timeText(end.result.tenths)}
+                </p>
                 <p>{standingText(end)}</p>
                 <p className="deck-last">{lastCardText(end.result)}</p>
-                {!bestTime.isKept && <p className="deck-last">{TIME_NOT_KEPT}</p>}
+                {!time.isKept && end.result.right && <p className="deck-last">{TIME_NOT_KEPT}</p>}
               </div>
             )}
           </div>

@@ -19,9 +19,11 @@ export function answerAtOnce(note: Note): string | null {
   if (note.type !== 'play' && note.type !== 'insurance') return null;
   if (note.grade.right) return null;
   if (note.type === 'insurance') return NO_INSURANCE;
-  const { cards, dealer, best } = note.grade;
-  const what = `${handName(cards, best)} against ${cardName(dealer)}: ${best}.`;
-  return `${what.charAt(0).toUpperCase()}${what.slice(1)} ${whyText(note.grade)}`;
+  const { cards, dealer, best, notAllowed } = note.grade;
+  const against = `${handName(cards, best)} against ${cardName(dealer)}`;
+  // Or it would seem to be what's right for that hand on any other day.
+  const instead = notAllowed ? `, as you can’t ${notAllowed.play} now` : '';
+  return `${capital(against)}: ${best}${instead}. ${whyText(note.grade)}`;
 }
 
 /**
@@ -52,50 +54,49 @@ function pairOf([card]: readonly Card[]): string {
 /** Trouble for the dealer, as the lessons put it: they bust most often with one of these. */
 const isWeak = (dealer: Card) => points(dealer) <= 6;
 
+/**
+ * One reason, which has to be so for this hand, and still has to be so when the player takes it for a
+ * rule and goes by it the next time. So it names the hand, or how far the rule goes.
+ */
 function whyText({ cards, dealer, best, answer }: PlayGrade): string {
   const shows = cardName(dealer);
   const [sum, soft] = [total(cards), isSoft(cards)];
+  const hand = handName(cards, best);
+  if (best === 'split') return whySplit(cards);
+  if (answer === 'split') return whyNoSplit(cards, dealer);
   switch (best) {
-    case 'split':
-      return whySplit(cards, dealer);
     case 'double':
-      if (answer === 'split') return `${sum} is a better start than two ${pairOf(cards)}.`;
-      if (sum >= 10 && !soft)
-        return `Any ten makes it ${sum + 10}, so get twice the bet out there.`;
-      return `One card can’t bust you, and ${shows} is trouble for the dealer.`;
+      if (sum === 11) return 'Any ten makes it 21, so get twice the bet out there.';
+      if (sum === 10) return `10 beats ${shows}, and any ten makes it 20.`;
+      return `One card can’t bust ${hand}, and ${shows} is trouble for the dealer.`;
     case 'stand':
-      if (answer === 'split') return whyNoSplit(cards, dealer);
-      if (soft) return 'One more card is more likely to hurt it than to help.';
-      if (sum >= 17) return 'Most cards would bust you.';
-      return `${capital(shows)} is trouble for the dealer, so let them take the next card.`;
+      if (soft) return `${capital(hand)} already wins more often than it loses there.`;
+      if (sum >= 17) return 'Hard 17 or more always stands, because most cards bust it.';
+      return `${capital(shows)} is trouble for the dealer, so stand on hard ${points(dealer) < 4 ? 13 : 12} or more.`;
     case 'hit':
-      if (answer === 'split') return whyNoSplit(cards, dealer);
       if (answer === 'double') return 'It isn’t strong enough for twice the bet.';
-      if (sum <= 11) return 'One card can’t bust you, so there’s no reason to stop.';
-      if (soft && sum >= 18) return `${sum} isn’t enough, and one card can’t bust you.`;
-      if (soft) return `One card can’t bust you, and ${sum} only wins if the dealer busts.`;
-      if (isWeak(dealer)) return 'Only a ten busts you, so stand just against a 4, 5 or 6.';
-      return `The dealer doesn’t bust often with ${shows}, so hit until you have 17.`;
+      if (sum <= 11) return 'One card can’t bust 11 or less, so never stop there.';
+      if (soft && sum >= 18) return `${sum} isn’t enough there, and one card can’t bust it.`;
+      if (soft) return `One card can’t bust it, and ${sum} only wins if the dealer busts.`;
+      if (isWeak(dealer)) return 'Only a ten busts it, so 12 stands just against 4, 5 or 6.';
+      return `${capital(shows)} doesn’t bust often, so hit until you have hard 17.`;
   }
 }
 
-function whySplit(cards: readonly Card[], dealer: Card): string {
+function whySplit(cards: readonly Card[]): string {
   const pair = pairOf(cards);
   if (pair === 'aces') return 'With a ten, each of them makes 21.';
   if (pair === '8s') return 'Together they’re 16, and an 8 by itself is a better start.';
-  if (isWeak(dealer)) {
-    return `${capital(cardName(dealer))} is trouble for the dealer, so get a second bet out there.`;
-  }
-  return `Two hands that begin with ${cardName(cards[0]!)} do better than one ${total(cards)}.`;
+  return `Two hands that begin with ${cardName(cards[0]!)} do better there than one ${total(cards)}.`;
 }
 
 /** Somebody made two hands of a pair that's better as one. */
 function whyNoSplit(cards: readonly Card[], dealer: Card): string {
-  const [sum, shows] = [total(cards), cardName(dealer)];
+  const [sum, pair] = [total(cards), pairOf(cards)];
   if (sum === 20) return 'You have 20 already, and two new hands won’t be as good.';
-  if (sum === 10 || sum === 8) return `${sum} is a better start than two ${pairOf(cards)}.`;
+  if (sum === 10 || sum === 8) return `${sum} is a better start than two ${pair}.`;
   if (sum === 18 && points(dealer) === 7) return '18 is good enough against that, so leave it be.';
-  return `Two bets against ${shows} is one too many.`;
+  return `One ${sum} loses less there than two ${pair}.`;
 }
 
 const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);

@@ -537,8 +537,8 @@ Our simulation, with this game's own rules in Hot Springs and the taught chart. 
 
 - **Arithmetic:** a deck has 20 cards that count +1 and 20 that count −1, so a whole one comes to zero. With one card left, the count is the opposite of what that card counts.
 - **The time to aim for** is in [section 8](#8-skill-benchmarks): 20 seconds.
-- **How far a guess gets,** in our own simulation (`src/progress/deck-clock.test.ts`, 4,000 decks for each guesser). At the stop, any count from −6 to +6 is as likely as any other, and at the end any of the three is, whatever the count at the stop was. So somebody who doesn't count is right about 1 time in 13 and then 1 in 3, which is 1 deck in 39. Whoever remembers the last twelve cards before the stop gets to 1 in 21, and nobody we could think of got to 1 in 20.
-- **What that doesn't stop:** somebody who counts up to the stop, then turns the rest without counting, still guesses the end right 1 time in 3.
+- **How far a guess gets,** in our own simulation (`src/ui/deck/guessers.test.ts`). The count is asked for twice on the way and once before the last card. From one stop to the next it changes by anything from −6 to +6, each as likely as any other, and the last card is a low one, a high one or neither, whatever came before it. So somebody who turns the cards without looking gets all three right about 1 time in 500. The best possible guesser, who has learned from thousands of these decks which count was the likeliest, gets there 1 time in 200 by adding up the last three cards at every question, 1 in 100 with the last seven, and 1 in 30 with the last twelve.
+- **What that doesn't stop:** somebody who counts up to the second stop and then turns the rest without counting still guesses the end right 1 time in 3. Somebody who guesses at the first stop and counts from there on gets through 1 time in 13. Both have counted most of the deck.
 
 ### The true count
 

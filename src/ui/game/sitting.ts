@@ -120,6 +120,8 @@ export interface InLevel {
   isOver: () => boolean;
   /** What there is to say right after something was graded, for somebody who can't see it. */
   answer?: (note: Note) => string | null;
+  /** The same for somebody who comes back in the middle of that hand. */
+  lastAnswer?: () => string | null;
 }
 
 export interface SittingOptions {
@@ -458,7 +460,11 @@ export class Sitting {
     const aids = AIDS.map((aid) => this.#aidInWords(aid));
     // Whatever landed since they were last told is on the table, or it's been cleared away.
     const cards = this.#shown.dealer.length > 0;
-    const onTheTable = cards ? describe(this.#shown).map((line) => `${line}.`) : [];
+    const answer = this.#inHand ? (this.#options.level?.lastAnswer?.() ?? null) : null;
+    const onTheTable = [
+      ...(answer ? [answer] : []),
+      ...(cards ? describe(this.#shown).map((line) => `${line}.`) : []),
+    ];
     switch (this.#step) {
       case 'bet':
         return ['Place your bet.', ...aids];
