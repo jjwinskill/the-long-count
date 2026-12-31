@@ -277,9 +277,7 @@ describe('the card on arriving in Reno', () => {
     });
     expect(all).toContain('You can’t double a 9 here, or a hand with an ace.');
     // All of them take a card but one, an ace and a 7, and that's what the card says.
-    const stands = Object.entries(Object.fromEntries(outcomes)).filter(
-      ([, play]) => play === 'stand',
-    );
+    const stands = outcomes.filter(([, play]) => play === 'stand');
     expect(stands).toEqual([['soft 18', 'stand']]);
     expect(all).toContain(
       'If you’d have doubled, take a card instead. Only with an ace and a 7 do you stand.',
