@@ -28,7 +28,7 @@ export default {
     {
       part: 'show',
       betTable: true,
-      say: 'From plus 2 you’re ahead, so raise. Each point more doubles it, up to $200.',
+      say: 'From a true plus 2 you’re ahead, so raise. Each point more doubles it, up to $200.',
       source: ['what-a-true-count-is-worth-in-reno', 'the-bets-from-level-6'],
     },
     {
