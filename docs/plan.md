@@ -28,7 +28,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 13 | Sound | 5, 9 | done | [#9](https://github.com/jjwinskill/the-long-count/pull/9) |
 | 14 | First release | 11, 12, 13 | done | [#16](https://github.com/jjwinskill/the-long-count/pull/16), and [joshua-win #100](https://github.com/jjwinskill/joshua-win/pull/100) |
 | | **Phase 3: Reno** | | | |
-| 15 | Reno and level 6 | 14 | building | |
+| 15 | Reno and level 6 | 14 | done | [#17](https://github.com/jjwinskill/the-long-count/pull/17) |
 | 15b | A livelier table | 15 | waiting | |
 | 16 | Levels 7 and 8 | 15b | waiting | |
 | | **Phase 4: Las Vegas** | | | |
@@ -372,15 +372,15 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - The Reno casino, its rule card, two decks, the true count lesson and level, meeting Lorraine
 
 **Checklist**
-- [ ] The rule card says what changed from Hot Springs, and doubling only on 10 or 11 gets a hand to try. It says outright that a 9, and a hand with an ace, can't be doubled here, because level 1 teaches both
-- [ ] The lesson shows why +9 can mean two different bets
-- [ ] A fresh reader can work out a true count from the lesson alone
-- [ ] The scenes set up Lorraine's history without explaining it all
-- [ ] Going broke in Reno has Earl in the casino. Either he can be there in this story, or that scene changes
-- [ ] Saves from the first release carry on into Reno
-- [ ] Somebody who finished Hot Springs and lost the saved game to Safari's week can begin in Reno without playing five levels again. Nobody gets there by accident, and a game that's there is never touched by it
-- [ ] The warning about that week isn't shown in a game opened from the Home Screen, where it isn't true
-- [ ] Whoever passes level 6 comes to a page that says what's next, in words that were read again, until level 7 is finished
+- [x] The rule card says what changed from Hot Springs, and doubling only on 10 or 11 gets a hand to try. It says outright that a 9, and a hand with an ace, can't be doubled here, because level 1 teaches both
+- [x] The lesson shows why +9 can mean two different bets
+- [x] A fresh reader can work out a true count from the lesson alone
+- [x] The scenes set up Lorraine's history without explaining it all
+- [x] Going broke in Reno has Earl in the casino. Either he can be there in this story, or that scene changes
+- [x] Saves from the first release carry on into Reno
+- [x] Somebody who finished Hot Springs and lost the saved game to Safari's week can begin in Reno without playing five levels again. Nobody gets there by accident, and a game that's there is never touched by it
+- [x] The warning about that week isn't shown in a game opened from the Home Screen, where it isn't true
+- [x] Whoever passes level 6 comes to a page that says what's next, in words that were read again, until level 7 is finished
 
 ### Session 15b: A livelier table
 
@@ -400,11 +400,13 @@ Added on 2026-12-30: decisions 68 to 70.
 - [ ] Nobody needs a time, or a right answer, to go on with the Story, and nobody is told off for being slow
 - [ ] It works on a phone, with a keyboard alone, with a screen reader and with reduced motion
 - [ ] The best time is there after closing the page, a second tab can't undo it, and starting a new game doesn't delete it
+- [ ] Every button on the title is in sight and can be pressed on the smallest phone, 568 by 320, with a saved game and without one. Since "Begin in Reno" there's no room for one more in that column
 
 **Checklist: an answer at once**
 - [ ] At levels 1 to 3 a wrong play is answered right away: what was right, and why, in two short sentences at the most. From level 4 on, plays wait for the report card, as before
 - [ ] It comes after the play has been graded, never where either play is right, and gives nothing away: not the count, the face-down card or a card that hasn't landed
 - [ ] It never covers a card or a button, holds up the hand or changes a grade
+- [ ] The tests before level 1 and before Reno don't get it. There nobody says which hand was wrong until the end
 - [ ] A streak of right counts is seen and heard, and felt without sound and with reduced motion too. It ends without a word of blame, and says nothing about an answer that hasn't been given
 
 **Checklist: speed is the reward**
@@ -412,10 +414,12 @@ Added on 2026-12-30: decisions 68 to 70.
 - [ ] At level 4, somebody who counts right waits 10 seconds or less for their first decision once they're in their stride, where it's about 20 today. The whole level takes them 15 to 20 minutes, as the design says. Both were measured at real speed
 - [ ] The player notices why it got faster, and can keep the dealer at the level's own speed in the settings. What the settings say about the dealing speed is true again
 - [ ] The speed is the same after closing the page in the middle of a level. In Free Play it stays what the player picked
+- [ ] Reno's rule card says that the dealer goes faster there. That's still so for somebody whose dealer in Hot Springs had sped up all the way, or the card says something else
 
 **Checklist: all three**
 - [ ] The simulator's players pass and fail as often as before
 - [ ] Every saved game from before opens and goes on, the first release's too
+- [ ] A test reads what's said about money in the scenes for going broke and before beginning in Reno. After session 15 the stake and the debt could be swapped in Earl's line, and the loan could be named wrong, without one noticing
 - [ ] Fresh players tried each of the three at real speed, on a phone and at a desktop, and said what they noticed
 
 ### Session 16: Levels 7 and 8
@@ -433,6 +437,8 @@ Added on 2026-12-30: decisions 68 to 70.
 - [ ] With heat off, both levels still work and the ejection still happens
 - [ ] The settings say from which level on the pit boss is there, as nobody could get that far before
 - [ ] Free Play no longer says that the Story teaches the count-based plays "later". A test fails on purpose until it's changed
+- [ ] Lorraine said "One week" before level 6. The scene before level 7 says why she's still there
+- [ ] The table in her motel room doesn't say "Kitchen matches", as the one in Earl's kitchen does
 - [ ] Reno is released to joshua.win, and the release checks from session 14 pass again. What the released version saves is kept in the tests, as the first release's is
 
 ## Phase 4: Las Vegas

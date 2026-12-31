@@ -4,6 +4,18 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after session 15, 2026-12-30
+
+| Call | Why |
+|---|---|
+| **A best time against the clock has to be out of reach for somebody who only guesses:** at most 1 try in 20 | A whole deck comes to zero. With one card left out, the best guess is right 38% of the time, and with five it's still 20%. A best time that anybody can have means nothing |
+| An answer at once comes at levels 1 to 3 and stops at level 4 | That's where plays are still being learned. From level 4 on the count is the lesson, and a word after every play would drown it out |
+| The dealer speeds up to 10 seconds or less for the first decision at level 4, and never goes slower than the level's own speed | It's about 20 seconds today, measured at real speed. Somebody who struggles shouldn't have it harder or slower than now |
+| The dealer can be held at the level's own speed in the settings | Not everybody wants to be hurried for being right |
+| Session 15b also checks that Reno's rule card is still true | It says that the dealer goes faster there. For somebody who had sped up all the way in Hot Springs, it might not be |
+| Session 15b also gets a test for what's said about money when somebody goes broke, and before beginning in Reno | Two mistakes put there on purpose went unnoticed. The words are right today |
+| Session 16 says why Lorraine is still there after "One week", and takes the kitchen matches off her table | Both were seen while looking at session 15. Neither was worth holding Reno back for |
+
 ## Session 15: Reno and level 6, 2026-12-30
 
 **Beginning in Reno**

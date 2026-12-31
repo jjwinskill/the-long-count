@@ -32,7 +32,7 @@ Claude builds it from a written plan. One session acts as orchestrator: it start
 
 - [Game design](docs/game-design.md): what's being built
 - [Decisions](docs/decisions.md): what was decided, round by round
-- [Implementation plan](docs/plan.md): 19 sessions, each with a checklist
+- [Implementation plan](docs/plan.md): 20 sessions, each with a checklist
 - [Orchestrator guide](docs/orchestrator.md): how the sessions are run
 - [Counting math](docs/research/counting-math.md) and [1960s history](docs/research/1960s-setting.md): the research behind it
 

@@ -126,3 +126,12 @@ Merged 2026-12-30, after one round of fixes, and live the same day. [Pull reques
 - **Sent back once,** for two mistakes and eight breaks that no test noticed. A browser that can't draw the table was told to check its connection, with a "Try again" that could never help. And the note that a game isn't being saved lay on top of the pages between two tables, on the grades.
 - **Changed in the site's own checks,** because a second game would have made them weaker: a pull request there can't be merged any more when a game's build has failed, and the accessibility check waits until a page has been drawn.
 - **Worth knowing:** Safari clears a saved game after a week without a visit, except for one opened from the Home Screen. Session 15 has a box for that. A real iPhone and a real screen reader are still untried.
+
+## Session 15: Reno and level 6
+
+Merged 2026-12-30, first try. [Pull request 17](https://github.com/jjwinskill/the-long-count/pull/17).
+
+- **There now:** Reno. You walk in alone, Gus lets Earl stand around as long as he doesn't touch a card, and the rule card has only what's different from Hot Springs. Then you meet Lorraine in her motel room, and she teaches the true count in four short lessons. Level 6 comes after that. Whoever has lost a saved game can begin in Reno, by a test of about four minutes. It's all at [the test version](https://jjwinskill.github.io/the-long-count/), and joshua.win gets it after session 16.
+- **Checked by the orchestrator:** the quick checks and all 928 browser tests twice, with the same result for every single one, and once more on a page that appears late. The new browser tests a dozen times each in every window, 768 runs without a failure. Every true count, bet and loan was worked out again apart from the game's own code, for every number of cards left and every count from −25 to +25, and none was wrong. All 87 of the session's breaks for the unit tests were caught again, and so were ten of its breaks for the browser tests, three times out of three in each window. Every new page was looked at in five window sizes and both browser engines.
+- **Not held by a test yet:** of 29 new breaks, 25 were caught. One of the other four can't be noticed by a player, and one was caught by the tests of another folder. The last two changed what's said about money in a scene and on a page. Those words are right today, and session 15b gets a test for them.
+- **Worth knowing:** the sixteen fresh readers of the lesson were copies of Claude and not people. Nobody has tried a real iPhone.
