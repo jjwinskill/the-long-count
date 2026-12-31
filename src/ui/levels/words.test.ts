@@ -73,21 +73,21 @@ describe('before a level', () => {
   test('it says how long it is and what it takes, with nothing that isn’t graded', () => {
     expect(marksText(findLevel(1))).toEqual(['At least 40 hands', 'Plays: at least 90% right']);
     expect(marksText(findLevel(5)).at(-1)).toBe(
-      'Raising your bet at a good count (+1 or more): at least half',
+      'Raising your bet at a good count (+1 or more): at least half right',
     );
     expect(marksText(findLevel(9))).toEqual([
       'At least 60 hands',
       'Count: at least 95% right',
       'Bets: at least 95% right',
       'Plays: at least 98% right',
-      'True counts where you have to divide: at least half',
-      'Raising your bet at a good count (+2 or more): at least half',
-      'Plays where the count overrules the chart: at least half',
-      'Count-based plays other than standing on 16 against a 10: at least half',
+      'True counts where you have to divide: at least half right',
+      'Raising your bet at a good count (+2 or more): at least half right',
+      'Plays where the count overrules the chart: at least half right',
+      'Count-based plays other than standing on 16 against a 10: at least half right',
     ]);
     expect(marksText(findLevel(7)).slice(-2)).toEqual([
-      'Judging the decks left, early in the shoe: at least half',
-      'Judging the decks left, late in the shoe: at least half',
+      'Judging the decks left, early in the shoe: at least half right',
+      'Judging the decks left, late in the shoe: at least half right',
     ]);
   });
 

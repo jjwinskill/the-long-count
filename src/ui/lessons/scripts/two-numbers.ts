@@ -8,7 +8,7 @@ export default {
     {
       part: 'why',
       deal: { other: '6 5', hand: '6 7', dealer: '3 10', plays: ['stand'], next: '4 5' },
-      say: 'At the casino you keep the running count yourself. What is it now?',
+      say: 'At the casino you keep the running count yourself. New decks, so what is it now?',
       ask: 'count',
       wrong: 'Count everybody’s cards. Low ones are plus 1, and high ones are minus 1.',
       then: 'Plus 5. Always add to the running count, and never to the true count.',

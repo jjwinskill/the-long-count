@@ -450,6 +450,15 @@ describe('a step with decks to look at', () => {
     expect(at(4)).toMatchObject({ decks: null, running: 7 });
   });
 
+  test('never says the count of cards that are still on their way', () => {
+    const [first] = DIVIDED.steps;
+    const dealt = { ...DIVIDED, steps: [{ ...first!, decks: 2, count: 4 }] } as LessonScript;
+    const student = new Student(dealt, null, 6);
+    expect(student.view).toMatchObject({ ready: false, running: null, decks: { left: 2 } });
+    student.look();
+    expect(student.view).toMatchObject({ ready: true, running: 4 });
+  });
+
   test('that asks for the true count wants it rounded down, and no card has anything to do with it', () => {
     const student = new Student(DIVIDED, null, 6).goTo(2);
     expect(student.view.keys).toEqual({

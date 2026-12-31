@@ -87,8 +87,8 @@ function problemsInStep(step: StepScript, sources: ReadonlySet<string>): string[
   if (step.shares && !Number.isInteger((step.count ?? NaN) / (step.decks ?? NaN))) {
     problems.push('A share is only written on a deck when it comes out even.');
   }
-  if (step.decks !== undefined && ![1, 2, 3, 4].includes(step.decks)) {
-    problems.push('There’s a picture for one to four whole decks.');
+  if (step.decks !== undefined && ![0.5, 1, 1.5, 2, 3, 4].includes(step.decks)) {
+    problems.push('There’s a picture for half a deck to four of them.');
   }
   if (step.ask === 'pick') {
     const right = step.picks.filter((pick) => pick.right).length;

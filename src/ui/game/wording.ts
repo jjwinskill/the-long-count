@@ -108,7 +108,7 @@ export function typedAnswer(typed: string, { low, step }: Strip): number | null 
 
 /** How a check came out, in one or two short sentences. */
 export function verdictText(verdict: Verdict, decks: Rules['decks']): string {
-  const { question, grade, rightAnswers, division } = verdict;
+  const { question, grade, division } = verdict;
   const said = (answer: number) => answerText(question, answer);
   const best = said(grade.best);
   if (grade.right) {
@@ -118,10 +118,16 @@ export function verdictText(verdict: Verdict, decks: Rules['decks']): string {
   const parts = [`It’s ${best}, and you said ${said(grade.answer)}.`];
   if (division) {
     const { running, decksLeft } = division;
-    const left = answerText('decks left', decksLeft);
     const isEven = Number.isInteger(running / decksLeft);
-    const sum = `${signed(running)} divided by ${left} ${decksWord(decksLeft)}`;
-    parts.push(isEven ? `${sum}.` : `${sum}, rounded down.`);
+    const by = decksText(decksLeft);
+    if (grade.answer === running) {
+      // The usual slip. The cards below end on that very number, so it has to have its name.
+      parts[0] = `It’s ${best}, and ${signed(running)} is the running count.`;
+      parts.push(isEven ? `Divide it by ${by}.` : `Divide it by ${by}, and round down.`);
+    } else {
+      const sum = `The running count is ${signed(running)}, divided by ${by}`;
+      parts.push(isEven ? `${sum}.` : `${sum}, rounded down.`);
+    }
   }
   if (question === 'decks left') {
     const inTray = decks - grade.best;
@@ -131,15 +137,15 @@ export function verdictText(verdict: Verdict, decks: Rules['decks']): string {
         : 'The tray holds hardly any cards yet.',
     );
   }
+  return [...parts, fine(verdict)].filter(Boolean).join(' ');
+}
+
+/** What else would have been right, if anything. */
+function fine({ question, rightAnswers }: Verdict): string {
   const [low, high] = [rightAnswers[0]!, rightAnswers.at(-1)!];
-  if (low !== high) {
-    parts.push(
-      high - low > 1
-        ? `Anything from ${said(low)} to ${said(high)} was fine.`
-        : `${said(low)} or ${said(high)} was fine.`,
-    );
-  }
-  return parts.join(' ');
+  if (low === high) return '';
+  const [from, to] = [low, high].map((answer) => answerText(question, answer));
+  return high - low > 1 ? `Anything from ${from} to ${to} was fine.` : `${from} or ${to} was fine.`;
 }
 
 function decksWord(decks: number): string {

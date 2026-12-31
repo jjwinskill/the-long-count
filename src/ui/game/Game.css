@@ -237,6 +237,8 @@ kbd[data-sign]::before {
 /* What the true count was divided by, a line under it. */
 .around .plate .plate-decks {
   color: #f2d48a;
+  font-size: 1.05em;
+  line-height: 1;
 }
 
 .key-ask b {

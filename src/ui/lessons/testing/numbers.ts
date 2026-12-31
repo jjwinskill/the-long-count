@@ -219,6 +219,27 @@ const READINGS: readonly [words: string, check: Check][] = [
     ([, one, how, other, decks], { now }) =>
       +one! === now.count && +other! === now.count && how === 'more' && +decks! === now.decks,
   ],
+  // Half a deck goes away when both numbers are doubled.
+  [
+    `for half decks, double both. ${N} over ${N} and a half is ${N} over ${N}`,
+    ([, n, whole, twice, decks], { now }) =>
+      now.count === +n! &&
+      now.decks === +whole! + 0.5 &&
+      2 * now.count === +twice! &&
+      2 * now.decks === +decks!,
+  ],
+  [
+    `^${SIGNED}, and half a deck left`,
+    ([, sign, n], { now }) => now.count === count(sign!, n!) && now.decks === 0.5,
+  ],
+  [
+    `double both. That’s ${N} over ${N}`,
+    ([, twice, decks], { now }) => 2 * now.count === +twice! && 2 * now.decks! === +decks!,
+  ],
+  [
+    'under one deck, the count goes (up|down)',
+    ([, way], { now }) => now.decks! < 1 && (way === 'up') === now.trueCount! > now.count,
+  ],
   ['with one deck left, both counts are the same', (_, { now }) => now.trueCount === now.count],
   // Rounding. Which way is down has to be what the game's own division does, above zero and below it.
   [

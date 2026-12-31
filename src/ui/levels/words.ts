@@ -91,7 +91,7 @@ export function marksText(level: Level): string[] {
       const mark = passMarks[grade];
       return mark === null ? [] : [`${GRADE_NAMES[grade]}: at least ${percent(mark)} right`];
     }),
-    ...skillLines.map((line) => `${skillText(line, level)}: at least half`),
+    ...skillLines.map((line) => `${skillText(line, level)}: at least half right`),
   ];
   // Nobody should find out from a wrong answer.
   if (level.checks?.trueCount && !before?.checks?.trueCount && judging.within === 1) {
@@ -265,17 +265,17 @@ export const RENO_FOR = [
   'You’ve played Hot Springs, and your game is gone. Some browsers clear it after a week.',
 ];
 export const RENO_TAKES = [
-  'Twelve hands to play by the chart.',
-  'Then nine more where you bet by the count and keep it, through three decks.',
+  'Twelve hands to play by the chart. Ten have to be right, and nobody says which until the end.',
+  'Then nine more where you bet by the count and keep it, through three decks. Eight of each have to be right.',
   'Nothing helps you, and it takes about four minutes.',
 ];
 export const RENO_BRINGS = [
   `You have ${amountText(OWN_CASH)}, as everybody does at the beginning.`,
   `Reno takes ${amountText(findLevel(FIRST_IN_RENO).minimumCash)}. Earl lends you the other ${amountText(findLevel(FIRST_IN_RENO).minimumCash - OWN_CASH)}, and you settle up at the end.`,
-  'All the lessons of Hot Springs are in your list, on the title.',
+  'Once you’re in, all the lessons of Hot Springs are in your list, on the title.',
 ];
 export const NOT_YET_RENO = [
-  'You can try again as often as you like, and the decks are others each time.',
+  'You can try again as often as you like, and the decks are different each time.',
   'Or begin in Hot Springs, from the title. Whoever knows the chart is at level 2 in a minute.',
 ];
 export const IS_A_GAME_NOW = [

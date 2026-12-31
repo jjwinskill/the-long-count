@@ -9,7 +9,7 @@ import { cardsOf } from './lesson-table.ts';
 import { sentencesIn, wordsIn } from './problems.ts';
 import { DECKS, decksToCount, HANDS_EACH, MOST_WRONG, RenoTest, SAYS } from './reno-test.ts';
 import { RENO_TAKES } from '../levels/words.ts';
-import { HANDS, type Answer } from './skip-test.ts';
+import { HANDS, PASS_MARK, type Answer } from './skip-test.ts';
 import { inDigits } from './testing/numbers.ts';
 import { tableFor } from './table-for.ts';
 
@@ -260,6 +260,9 @@ describe('what it’s said to be before it begins', () => {
     expect(said).toContain(
       `Then ${TO_COUNT} more where you bet by the count and keep it, through ${DECKS} decks.`,
     );
+    // What it takes, in the same words as at the end.
+    expect(said).toContain(`${PASS_MARK} have to be right, and nobody says which until the end.`);
+    expect(said).toContain(`${TO_COUNT - MOST_WRONG} of each have to be right.`);
     const minutes = Number(/about (\d+) minutes/.exec(said)![1]);
     // As slow as in the lessons: 200 words a minute, and 0.7 seconds for each card that's counted.
     const all = [1, 2, 3, 4, 5].map((seed) => {

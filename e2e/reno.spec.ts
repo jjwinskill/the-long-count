@@ -214,7 +214,7 @@ test('the decks in a lesson are all in sight in every window, with the count bes
     for (const [at, { decks }] of LESSONS.get(name)!.steps.entries()) {
       if (decks === undefined) continue;
       await look(name, at);
-      await expect(page.locator('.lesson-deck')).toHaveCount(decks);
+      await expect(page.locator('.lesson-deck')).toHaveCount(Math.ceil(decks));
       for (const size of windowsFor(page).toReversed()) {
         await resizeTo(page, size);
         const wrong = await page.evaluate(() => {
@@ -325,8 +325,13 @@ test('at level 6 the table says how many decks are left with the true count, unt
     await page.keyboard.press('Enter');
   }
   const verdict = page.locator('.verdict p');
-  await expect(verdict).toContainText(`and you said 0. ${signed(was.count.running)} divided by`);
+  await expect(verdict).toContainText(
+    `and you said 0. The running count is ${signed(was.count.running)}, divided by`,
+  );
   await expect(verdict).toContainText('Anything from');
+  await expect(page.locator('.again-said')).toHaveText(
+    'Each number is the running count after that card.',
+  );
   await screenshot(page, info, 'wrong-at-the-table');
   expect(problems).toEqual([]);
 });

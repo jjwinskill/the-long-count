@@ -10,6 +10,7 @@ import { Lesson } from '../src/ui/lessons/lesson.ts';
 import type { LessonScript } from '../src/ui/lessons/script.ts';
 import { tableFor } from '../src/ui/lessons/table-for.ts';
 import { signed } from '../src/table/words.ts';
+import { decksText } from '../src/ui/game/wording.ts';
 import { button, cards, isPhone } from './at-a-table.ts';
 
 /** What the browser tests that go through a lesson share. */
@@ -74,10 +75,10 @@ async function seesWhatToGoBy(page: Page, script: LessonScript, at: number): Pro
   await expect(rows).toHaveText((bets ?? []).map((one) => `${one.count} ${one.bet}`));
   const left = decks?.left ?? 0;
   const pictures = page.locator('.lesson-deck');
-  await expect(pictures).toHaveCount(left);
+  await expect(pictures).toHaveCount(Math.ceil(left));
   const share = decks?.share == null ? '' : `, ${signed(decks.share)} for each`;
   await expect(page.locator('.lesson-decks p')).toHaveText(
-    decks ? [`${left} ${left === 1 ? 'deck' : 'decks'} left${share}`] : [],
+    decks ? [`${decksText(left)} left${share}`] : [],
   );
   for (const one of [...(await count.all()), ...(await rows.all()), ...(await pictures.all())])
     await expect(one).toBeVisible();

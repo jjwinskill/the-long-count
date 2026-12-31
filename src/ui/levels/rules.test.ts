@@ -213,7 +213,7 @@ describe('the card on arriving in Reno', () => {
     expect(pages.map(({ rule }) => rule)).toEqual([
       'A bigger, faster room',
       'Double only on 10 or 11',
-      'Where you’d have doubled',
+      'What to do instead',
       'Two decks',
       'No doubling after a split',
       'The rest is the same',
@@ -276,9 +276,14 @@ describe('the card on arriving in Reno', () => {
       'soft 18': 'stand',
     });
     expect(all).toContain('You can’t double a 9 here, or a hand with an ace.');
-    // An ace with a 2 through 6 is a soft 13 to 17, and with a 7 it's the 18.
-    expect(all).toContain('With a 9, or an ace and a 2 through 6, take a card.');
-    expect(all).toContain('With an ace and a 7, stand.');
+    // All of them take a card but one, an ace and a 7, and that's what the card says.
+    const stands = Object.entries(Object.fromEntries(outcomes)).filter(
+      ([, play]) => play === 'stand',
+    );
+    expect(stands).toEqual([['soft 18', 'stand']]);
+    expect(all).toContain(
+      'If you’d have doubled, take a card instead. Only with an ace and a 7 do you stand.',
+    );
   });
 
   test('has the smallest bet, the pace and the quiet right, and says that no split hand is doubled', () => {

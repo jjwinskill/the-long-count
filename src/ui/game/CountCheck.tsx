@@ -279,9 +279,11 @@ function CardsAgain({
       >
         {done ? 'Next hand' : 'Show them all'}
       </WayOn>
-      {again && question === 'running count' && (
+      {again && (
         <p className="again-said">
-          You said {answerText(question, grade.answer)}. Each number is the count after that card.
+          {question === 'running count'
+            ? `You said ${answerText(question, grade.answer)}. Each number is the count after that card.`
+            : 'Each number is the running count after that card.'}
         </p>
       )}
     </>

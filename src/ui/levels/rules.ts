@@ -63,8 +63,8 @@ export function mainRules({ rules, smallestBet, money }: RuledTable): HouseRule[
  * do there where neither can be doubled.
  */
 const INSTEAD_OF_DOUBLING: HouseRule = {
-  rule: 'Where you’d have doubled',
-  why: 'With a 9, or an ace and a 2 through 6, take a card. With an ace and a 7, stand.',
+  rule: 'What to do instead',
+  why: 'If you’d have doubled, take a card instead. Only with an ace and a 7 do you stand.',
 };
 
 /**

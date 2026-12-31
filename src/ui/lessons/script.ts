@@ -49,7 +49,7 @@ interface Words {
   cardValues?: true;
   /** Shows what to bet at each count, from the level's own table. */
   betTable?: true;
-  /** Shows this many decks left, whatever is left at this table, with the running count beside them. */
+  /** Shows this many decks left, also half ones, whatever is left at this table, with the running count beside them. */
   decks?: number;
   /** The running count that's shown. What the cards so far come to if left out. */
   count?: number;

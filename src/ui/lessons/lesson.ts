@@ -400,6 +400,7 @@ export class Lesson implements Teaching {
     const step = this.#step;
     const { part, cardValues = false, betTable = false, decks, shares } = step;
     const running = this.#runningIn(step);
+    const isShown = step.ask === 'bet' || decks !== undefined;
     return {
       who,
       title,
@@ -411,7 +412,8 @@ export class Lesson implements Teaching {
       keys: this.#keys,
       ready: this.#ready,
       cardValues: cardValues || this.#helped,
-      running: step.ask === 'bet' || decks !== undefined ? running : null,
+      // Ahead of the cards it would be a riddle: they're on their way, and it's what they come to.
+      running: isShown && (this.#ready || !step.deal) ? running : null,
       decks: decks === undefined ? null : { left: decks, share: shares ? running / decks : null },
       bets: betTable ? betLines(this.#options.level) : null,
       score: null,

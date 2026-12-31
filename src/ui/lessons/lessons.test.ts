@@ -250,6 +250,7 @@ describe('the numbers in every lesson', () => {
           ...turned(/(?<=decks )left/gi, { left: 'dealt' }),
           ...turned(/\beverybody’s(?= cards)/gi, { 'everybody’s': 'only your own' }),
           ...turned(/(?<=round )down/gi, { down: 'up' }),
+          ...turned(/(?<=count goes )up/gi, { up: 'down' }),
           ...turned(/\b(?:always|never)(?= (?:add )?to the)/gi, {
             always: 'never',
             never: 'always',
