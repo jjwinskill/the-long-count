@@ -115,10 +115,14 @@ async function slip(page: Page, info: TestInfo, level: 1 | 3): Promise<void> {
   await expect(page.locator('.dealer-words')).toHaveCount(level === 1 ? 0 : 1);
   await press(page, button(page, NAMES[play]));
   await expect(word(page)).toBeVisible();
+  // Both in one look, because the hand goes on, and in the end neither is there.
+  const talking = await page.evaluate(() =>
+    ['.at-once', '.dealer-words'].map((one) => document.querySelectorAll(one).length),
+  );
+  expect(talking).toEqual([1, 0]);
   const words = lastAnswer((await now(page)).card)!;
   const who = level === 1 ? 'Earl:' : 'Earl would say:';
   await expect(word(page)).toHaveText(`${who} “${words}”`);
-  await expect(page.locator('.dealer-words')).toHaveCount(0);
   await screenshot(page, info, `at-once-level-${level}`);
   // The longest there is comes up when somebody can't pay for a split. It has to fit as well.
   const longest = `${who} “Soft 12 against a queen: hit, as you can’t split now. One card can’t bust it, and 12 only wins if the dealer busts.”`;
@@ -458,7 +462,12 @@ test('somebody who goes broke in Reno with a debt already hears both amounts, ea
   const problems = await openAt(page, player, '?story=6&motion=reduced');
   await expect(line(page)).toBeVisible();
   const said = await readScene(page);
-  expect(said).toContain('There’s $1,000 in that newspaper. That’s $2,800 you owe me, all told.');
+  // Each sentence with money in it, without who says it, which is there for a screen reader.
+  const sentences = (said.match(/[^.:?!]*\$[^.?!]*\./g) ?? []).map((one) => one.trim());
+  expect(sentences).toEqual([
+    'There’s $1,000 in that newspaper.',
+    'That’s $2,800 you owe me, all told.',
+  ]);
   await expect(page.locator('.cash')).toHaveText('Cash $1,000');
   // Whoever has skipped it is told the same.
   await expect(page.locator('.news')).toContainText('Earl lent you $1,000. You owe him $2,800');

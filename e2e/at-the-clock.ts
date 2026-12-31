@@ -24,6 +24,7 @@ export const turned = (page: Page) =>
 export const heardAtTheClock = (page: Page) => page.locator('.deck > [role="status"]');
 export const asks = (page: Page) => page.locator('.deck-check h2');
 
+const A_CARD = /^(\w+) of (?:clubs|spades|hearts|diamonds)\./;
 const NAMES: Readonly<Record<string, Rank>> = { jack: 'J', queen: 'Q', king: 'K', ace: 'A' };
 
 /** Turns cards with the keyboard until the count is asked for, and counts them like anybody would. */
@@ -37,7 +38,8 @@ export async function turnOn(page: Page, count = 0): Promise<number> {
     await expect.poll(() => turned(page)).toBe(before + 1);
     // "7 of clubs." It's all anybody gets, with eyes or without them.
     const said = await heardAtTheClock(page).innerText();
-    const [, rank] = /^(\w+) of \w+\./.exec(said)!;
+    expect(said).toMatch(A_CARD);
+    const [, rank] = A_CARD.exec(said)!;
     now += hiLoValue(NAMES[rank!] ?? (rank as Rank));
     if ((await asks(page).count()) > 0) return now;
   }

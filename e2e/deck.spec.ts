@@ -101,7 +101,7 @@ test('a deck is counted down from the title, without a game, and its time is the
   await expect(result(page)).toContainText('Every count was right. That’s your time to beat.');
   await expect(result(page)).toContainText('so the deck comes to zero.');
   await screenshot(page, info, 'deck-best');
-  const kept = await best(page);
+  const kept = (await best(page)) ?? 'nothing was kept';
   expect(kept).toMatch(/^\{"version":1,"tenths":\d+\}$/);
 
   // It's there on the title, after closing the page, and after beginning a game.
@@ -151,6 +151,13 @@ test('turning cards as fast as anybody can never answers what’s asked, with on
   }
   await expect(asks(page)).toHaveText('Stop there. What’s the count?');
   const first = await turned(page);
+  /** Nobody has begun to answer: the box is as it was, and says nothing about what's in it. */
+  const isUntouched = async () => {
+    if (isPhone(page)) return;
+    await expect(page.getByRole('textbox')).toHaveValue('0');
+    await expect(page.locator('.deck-check .problem')).toHaveCount(0);
+  };
+  await isUntouched();
   /** Says something, and has a look at the cards if that was wrong. */
   const goOnFromHere = async () => {
     await page.waitForTimeout(1_000);
@@ -175,10 +182,12 @@ test('turning cards as fast as anybody can never answers what’s asked, with on
   await mash();
   await expect(asks(page)).toHaveText('Stop there. What’s the count?');
   expect(await turned(page)).toBeGreaterThan(first);
+  await isUntouched();
   await goOnFromHere();
   await mash();
   await expect(asks(page)).toHaveText('One card left. What’s the count?');
   expect(await turned(page)).toBe(51);
+  await isUntouched();
   await expect(time(page)).toHaveCount(0);
   expect(problems).toEqual([]);
 });
