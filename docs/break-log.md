@@ -4443,3 +4443,307 @@ The breaks are from session 15. Each one for a browser test was seen three times
 
 - **Broke:** in `src/ui/levels/LevelsPage.tsx`, forgot the game of whoever goes back to the title. The first version of this test never went there, and didn’t notice.
 - **Saw:** no word on the title about a game that isn’t saved.
+
+## A livelier table
+
+The breaks are from session 15b. Each one for a browser test was seen three times in three, in every window it is for.
+
+### `src/ui/deck/deck-game.test.ts` a deck against the clock > begins face down with the clock standing still, and turns one card for each press
+
+- **Broke:** in `src/progress/deck-clock.ts`, never stopped on the way.
+- **Saw:** the first question was the one “at the end”, where the one “at a stop” was expected.
+
+### `src/ui/deck/deck-game.test.ts` a deck against the clock > goes on right away after a right count, and after a wrong one once the cards have been seen
+
+- **Broke:** two breaks, one at a time. In `src/ui/deck/deck-game.ts`, turned cards while others are being looked at. Showed the last card before the player was done with looking.
+- **Saw:** a card was turned while the others were being looked at. Then 52 cards face up, where 51 were expected.
+
+### `src/ui/deck/deck-game.test.ts` a deck against the clock > says how it went next to the best one so far, and keeps a better one at once
+
+- **Broke:** in `src/ui/deck/deck-game.ts`, kept no best time.
+- **Saw:** the second deck was “first” too, where “best” was expected, with 38.4 seconds before it.
+
+### `src/ui/deck/deck-game.test.ts` a deck against the clock > has another order of cards every time, and the same ones for the same seeds
+
+- **Broke:** in `src/ui/deck/deck-game.ts`, drew one seed for as long as the page is open.
+- **Saw:** one order of cards in six decks, where six were expected.
+
+### `src/ui/deck/deck-game.test.ts` a deck against the clock > is put away when nobody can see it while the clock runs, and only then
+
+- **Broke:** two breaks, one at a time. In `src/ui/deck/deck-game.ts`, put it away while the count is asked for too. Let the clock run on.
+- **Saw:** the second deck, where the first was still waiting to begin. Then the first one with its clock running, where a new one was expected.
+
+### `src/ui/deck/deck-game.test.ts` a deck against the clock > tells whoever is watching about every change, and nobody about a press that did nothing
+
+- **Broke:** in `src/ui/deck/deck-game.ts`, told everybody again though nothing had changed.
+- **Saw:** three changes were heard of, where there were two.
+
+### `src/ui/deck/guessers.test.ts` somebody clever who doesn’t count > gets no further by adding up the last few cards, or by what they were told
+
+- **Broke:** in `src/progress/deck-clock.ts`, let the count change by no more than 1 up to each stop.
+- **Saw:** one try in 27 was right (0.0364), where fewer than one in 40 may be.
+
+### `src/ui/deck/guessers.test.ts` somebody clever who doesn’t count > gets no further with the best answer there is to the last cards, at the stops and at the end
+
+- **Broke:** in `src/progress/deck-clock.ts`, stopped so early that a few cards are all there is to know.
+- **Saw:** 18 tries in 100 were right for somebody who remembers the last 7 cards, where fewer than 5 may be.
+
+### `src/ui/deck/words.test.ts` what’s said around a deck against the clock > has the times right, to a tenth of a second
+
+- **Broke:** two breaks, one at a time. In `src/ui/deck/words.ts`, wrote 1:0.0 for a minute. Left out the tenths.
+- **Saw:** “1:0.0”, where “1:00.0” was expected. Then “48 seconds” for 48.3.
+
+### `src/ui/deck/words.test.ts` what’s said around a deck against the clock > names a time to aim for that’s in the research, with the book it’s from
+
+- **Broke:** two breaks, one at a time. In `src/ui/deck/words.ts`, aimed for the 30 seconds that nobody could confirm. Praised a time with a wrong count.
+- **Saw:** the row in the research says 20 seconds, and not 30. Then a word about players for a deck with a wrong count.
+
+### `src/ui/deck/words.test.ts` what’s said around a deck against the clock > says what the last card was, and that the deck comes to zero with it
+
+- **Broke:** in `src/ui/deck/words.ts`, turned the last card’s value around.
+- **Saw:** “The last one is a 2. It counts −1”, where +1 was expected.
+
+### `src/ui/deck/words.test.ts` what’s said around a deck against the clock > says where to go on from, whether the count was right or not
+
+- **Broke:** in `src/ui/deck/words.ts`, called a wrong count right.
+- **Saw:** “That’s it, −2. Go on.”, where “Go on from −2.” was expected.
+
+### `src/ui/deck/words.test.ts` what’s said around a deck against the clock > says how a time compares, and only calls it a best one when it is
+
+- **Broke:** in `src/ui/deck/words.ts`, called a slower time the best.
+- **Saw:** “that’s your best”, where “Your best is 41.3 seconds.” was expected.
+
+### `src/ui/deck/words.test.ts` what’s said around a deck against the clock > tells nobody off, and is never more than three short sentences
+
+- **Broke:** in `src/ui/deck/words.ts`, told somebody that they were slow.
+- **Saw:** “Too slow. Your best is 41.3 seconds.”, where neither word is allowed.
+
+### `src/ui/game/in-a-level.test.ts` a hand > is on the table from the moment it’s dealt until its cards are gone
+
+- **Broke:** in `src/ui/game/sitting.ts`, only called it a hand while the player can do something.
+- **Saw:** no hand on the table while the cards were on their way, where one was expected.
+
+### `src/ui/levels/at-once.test.ts` a word right after a wrong play > comes after every wrong one, and never where that play is right by either chart
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/at-once.ts`, answered a right play too. Answered a play that’s right by the chart for one deck.
+- **Saw:** a list of plays that got a word though they’re right, beginning with splitting two 2s against a 2. Then the 35 that only the chart for one deck allows, such as doubling an 8 against a 5.
+
+### `src/ui/levels/at-once.test.ts` a word right after a wrong play > says what was right for that hand, by the chart that’s taught
+
+- **Broke:** three breaks, one at a time. In `src/ui/levels/at-once.ts`, called a soft 17 a 17. Said what the player did instead of what was right. Didn’t say that it can’t be doubled any more.
+- **Saw:** lists of what was wrong: “17 against a 2: hit” for a 2, 2, 2 and ace, then “A pair of 2s against a 2: hit” where splitting was right, then “4 against a 2: hit” without a word on why it’s no pair any more.
+
+### `src/ui/levels/at-once.test.ts` a word right after a wrong play > gives a reason that’s true of that hand, against that card, worked out from the rules
+
+- **Broke:** four breaks, one at a time. In `src/ui/levels/at-once.ts`, drew the line at 13 against a 4. Called a 7 trouble for the dealer. Gave a 16 the reason that’s for 17 and up. Had everything that’s doubled be doubled against a 2 as well.
+- **Saw:** each time a list of what isn’t so. First “don’t hit hard 13 or more” for a 12 against a 4, then a 13 against a 7 that got the reason for a 12, then “Never take a card on hard 17 or more” for a 16 against a 2, and then “9 doubles only against 2 to 6”.
+
+### `src/ui/levels/at-once.test.ts` a word right after a wrong play > is two short sentences at the most
+
+- **Broke:** in `src/ui/levels/at-once.ts`, added a third sentence.
+- **Saw:** three sentences, where two are the most.
+
+### `src/ui/levels/at-once.test.ts` a word right after a wrong play > turns down insurance whatever the hand is, and says nothing when the player did
+
+- **Broke:** in `src/ui/levels/at-once.ts`, answered whoever turned it down as well.
+- **Saw:** “Turn insurance down”, where nothing was expected.
+
+### `src/ui/levels/at-once.test.ts` a word right after a wrong play > is only for plays and insurance, and only at the levels where those are being learned
+
+- **Broke:** two breaks, one at a time. In `src/progress/levels.ts`, went on with it to the last level. Answered a wrong count as well.
+- **Saw:** levels 1 to 9, where 1 to 3 were expected. Then “Wrong.” for a count, where nothing was.
+
+### `src/ui/levels/at-the-table.test.ts` a word at once > is there from the wrong play on until the cards of that hand are gone, at levels 1 to 3
+
+- **Broke:** three breaks, one at a time. In `src/ui/levels/at-once.ts`, kept it for the next hand. In `src/ui/game/sitting.ts`, let the hand go on while the count is asked for. In `src/ui/levels/playthrough.ts`, had nobody hear it again after coming back.
+- **Saw:** the last hand’s “17 against a 7: stand” while the next one was dealt. Then the hand was still on the table when the count was asked for, and then nobody heard it again after coming back.
+
+### `src/ui/levels/at-the-table.test.ts` a word at once > isn’t heard any more by somebody who comes back once that hand is over, whenever that is
+
+- **Broke:** in `src/ui/game/sitting.ts`, said it again while the dealer shuffles.
+- **Saw:** “15 against an 8: hit” was said again while the dealer shuffled, where it may not be.
+
+### `src/ui/levels/at-the-table.test.ts` a word at once > is heard by somebody who can’t see it, once, at levels 1 to 3 and nowhere else
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/playthrough.ts`, never had it read out. Had it read out at every level.
+- **Saw:** it was never heard, where once was expected at levels 1 to 3. Then once at every level.
+
+### `src/ui/levels/at-the-table.test.ts` a word at once > gives nothing away: with other cards face down and to come, it’s the same
+
+- **Broke:** in `src/counting/grade.ts`, put the face-down card in the grade.
+- **Saw:** “16 against a 10” and “16 against a 6”, with the face-down card in them, where all three were “16 against a 7”.
+
+### `src/ui/levels/at-the-table.test.ts` a word at once > changes nothing else: the hand, its grade and everything after it are as they were
+
+- **Broke:** in `src/ui/game/sitting.ts`, forgot the last bet along with it.
+- **Saw:** a last bet of 0, where $25 was expected.
+
+### `src/ui/levels/at-the-table.test.ts` a dealer who speeds up > is as fast after closing the page as before, whenever that is
+
+- **Broke:** in `src/ui/levels/playthrough.ts`, began at the level’s own speed again.
+- **Saw:** no right count in a row after opening the page again, where there was one.
+
+### `src/ui/levels/at-the-table.test.ts` a dealer who speeds up > is told to the page at the moment of the answer that did it
+
+- **Broke:** in `src/ui/levels/playthrough.ts`, told nobody.
+- **Saw:** nobody was told, where it was expected at the third, sixth and ninth answer.
+
+### `src/ui/levels/at-the-table.test.ts` a dealer who speeds up > is at full speed for somebody who counts right well before the level is over
+
+- **Broke:** in `src/progress/streak.ts`, asked for eight in a row for each speed.
+- **Saw:** 24 hands at level 3, where fewer than 21 were expected.
+
+### `src/ui/levels/broke.test.ts` a word with Earl > has the right amount in each place: what he hands over, and what he’s owed with it
+
+- **Broke:** four breaks, one at a time. In `broke-reno.ts`, swapped the stake and the debt. The same in `broke-club-more.ts`. The same in `broke-strip-again.ts`. In `src/story/loans.ts`, swapped them everywhere.
+- **Saw:** “There’s $3,456 in that newspaper”, where $1,000 was expected, and the same for each of the others.
+
+### `src/ui/levels/hot-springs.test.ts` what comes before the levels at the club > has nothing after the deck that says how it went, because it may have been skipped
+
+- **Broke:** two breaks, one at a time. In `after-the-deck.ts`, said what he said before. Praised the count of somebody who may have skipped it.
+- **Saw:** the scene had “got to the end” in it, and then “counted”, where neither is allowed.
+
+### `src/ui/levels/reno.test.ts` what’s said about the money before beginning in Reno is what happens to it
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/words.ts`, named all that Reno takes as the loan. In `src/progress/story.ts`, gave them $1,000 of their own.
+- **Saw:** “Earl lends you the other $2,000”, where $1,800 was expected. Then $1,000 in their pocket, where $200 was.
+
+### `e2e/deck.spec.ts` a deck is counted down from the title, without a game, and its time is there after closing the page
+
+- **Broke:** three breaks, one at a time. In `src/story/Title.tsx`, said nothing of the best time. In `src/progress/best-time.ts`, didn’t save it. Kept it in the place of the saved game.
+- **Saw:** “Against the clock”, where “Your best:” was expected. Then “nothing was kept”, twice.
+
+### `e2e/deck.spec.ts` turning cards as fast as anybody can never answers what’s asked, with one thumb or two, in deck 40
+
+- **Broke:** in `src/ui/deck/DeckPage.tsx`, let the presses that were meant for the deck through.
+- **Saw:** the question was gone, because one of the presses had answered it.
+
+### `e2e/deck.spec.ts` turning cards as fast as anybody can never answers what’s asked, with one thumb or two, in deck 43
+
+- **Broke:** in `src/ui/game/use-leftover-presses.ts`, let a finger through that was down before the question, on a phone.
+- **Saw:** the question was gone. The thumb that turned the last card had answered it when it was lifted. With deck 40 alone nobody noticed, which is why there are two.
+
+### `e2e/deck.spec.ts` no press from before the question answers it, nor one right after it, and one that’s meant works at once
+
+- **Broke:** three breaks, one at a time. In `src/ui/game/use-leftover-presses.ts`, let a finger through that was down before the question. Took a press for an answer a tenth of a second after the question. Had whoever has read it wait as long as at the end of a scene.
+- **Saw:** an answer was taken where there was none, twice. Then none was taken from somebody who meant it, 0.7 seconds after the question.
+
+### `e2e/deck.spec.ts` a press turns one card, however long it lasts, and a finger anywhere will do
+
+- **Broke:** three breaks, one at a time. In `src/ui/deck/DeckPage.tsx`, turned a card for every repeat of a key that’s held down. Turned one for the finger and one for the click. Began with a finger anywhere.
+- **Saw:** seven cards, where two were expected. Then five, where four were. Then one, before anybody had pressed the button.
+
+### `e2e/deck.spec.ts` a wrong count shows where it slipped, and the deck goes on from the right one, with no best time
+
+- **Broke:** two breaks, one at a time. In `src/ui/deck/deck-game.ts`, went on without the cards. In `src/ui/deck/deck.css`, gave the cards all the room they want.
+- **Saw:** no word of “It’s −6, and you said −4”. Then “Go on” was out of the window at 844 by 390. There’s room for all of it on a desktop, so only the phones notice that one.
+
+### `e2e/deck.spec.ts` a deck that nobody can see is put away while the clock runs, and waits while it doesn’t
+
+- **Broke:** two breaks, one at a time. In `src/ui/deck/DeckPage.tsx`, didn’t hear that the page was hidden. Didn’t hear that the phone was turned, on a phone.
+- **Saw:** no “You were gone for a moment”, both times.
+
+### `e2e/deck.spec.ts` a best time can’t be undone in a second tab, and is there in both at once
+
+- **Broke:** in `src/ui/best-time.ts`, didn’t hear about the other tab.
+- **Saw:** the other tab said nothing of “Your best is 0.4 seconds”.
+
+### `e2e/deck.spec.ts` a browser that can’t keep anything says so, and the time is there as long as the page is
+
+- **Broke:** two breaks, one at a time. In `src/ui/deck/DeckPage.tsx`, said nothing. In `src/ui/levels/LevelsPage.tsx`, went to the page about the game in the same tab.
+- **Saw:** “That’s your time to beat”, without a word on how long it’s kept. Then a link that opens in the same tab.
+
+### `e2e/deck.spec.ts` every button on the title is in sight and can be pressed in every window, with a game and without
+
+- **Broke:** two breaks, one at a time. In `src/story/Title.css`, let a third button in beside the two halves. Let no word on them take a second line.
+- **Saw:** the words on “Begin in Reno” ran over its edge. Then those on “Free Play” did.
+
+### `e2e/deck.spec.ts` a deck is in sight in every window at every moment, and nothing keeps anybody out of it
+
+- **Broke:** three breaks, one at a time. In `src/ui/deck/deck.css`, made the card too big for a phone, on a phone. Made the card too big for a desktop, at a desktop. Let the card and the hand of the watch move for somebody who wants it still.
+- **Saw:** only 83% of the card was in the window on a phone, and 61% on a desktop. Then the stopwatch was moving.
+
+### `e2e/deck.spec.ts` the keyboard is enough for all of it, and a screen reader hears each card and what’s asked
+
+- **Broke:** two breaks, one at a time. In `src/ui/deck/DeckPage.tsx`, didn’t say which card it is. Left the keyboard nowhere after the stop.
+- **Saw:** nothing was read out, where a card was expected. Then the button didn’t have the focus.
+
+### `e2e/deck.spec.ts` before level 4 everybody gets a deck of their own, and the story goes on whatever comes of it
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/parts.ts`, left it out. In `src/ui/levels/LevelsPage.tsx`, let somebody who tries out a level beat the player’s own time.
+- **Saw:** “To the shuffle”, where “A deck against the clock” was expected. Then “that’s your best. It was 1 minute 0.0 seconds”, which was the player’s own.
+
+### `e2e/deck.spec.ts` without a connection the deck says that it didn’t load, and leads back
+
+- **Broke:** in `src/ui/levels/LevelsPage.tsx`, showed nothing.
+- **Saw:** an empty page, where “This didn’t load” was expected.
+
+### `e2e/deck.spec.ts` a deck that’s settled by the address is none of the player’s own times, and never comes twice
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, let a deck with a seed count as the player’s own. Dealt the same one again after going to the title and back.
+- **Saw:** the player’s own best time was 4.5 seconds, where there should be none. Then the same first 14 cards, with the same count.
+
+### `e2e/livelier.spec.ts` a wrong play at Earl’s table gets a word at once, beside the cards and never on them
+
+- **Broke:** four breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, said nothing. In `src/table/layout.ts`, made its place so wide that it lies on the cash, on a phone. In `src/ui/game/AtOnce.css`, let it shrink with the table, on a phone. Made it so big that its end is cut off, at a desktop.
+- **Saw:** nothing was there. Then it lay on “Matchsticks 201”. Then letters of 10.4 pixels, where 13 is the least. Then its end was cut off.
+
+### `e2e/livelier.spec.ts` a wrong play at the club gets what Earl would say, in Virgil’s place, and never on a card
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, had Earl at the club. In both layouts, let Virgil and Earl talk at once.
+- **Saw:** no “Earl would say” anywhere. Then somebody else was talking in the same place.
+
+### `e2e/livelier.spec.ts` the word is there after closing the page, holds nothing up, and is gone before the count is asked for
+
+- **Broke:** in `src/ui/levels/LevelTable.tsx`, left it there after the hand.
+- **Saw:** it was still there when the count was asked for.
+
+### `e2e/livelier.spec.ts` from level 4 on a wrong play waits for the report card, and the tests say nothing until the end
+
+- **Broke:** in `src/ui/levels/LevelTable.tsx`, answered at every level.
+- **Saw:** a word about the play was there at level 4, where none was expected.
+
+### `e2e/livelier.spec.ts` a second right count in a row is seen and heard, and nothing is said while it’s asked for
+
+- **Broke:** three breaks, one at a time. In `src/ui/game/CountCheck.tsx`, began with the third. Said how many it’s been while the count is asked for. In `src/ui/game/Game.tsx`, let nobody hear it.
+- **Saw:** no “2 in a row”. Then “1 in a row” before the answer. Then nothing was heard, where a chip was expected.
+
+### `e2e/livelier.spec.ts` a third one makes Virgil faster and says so, and he still is after closing the page
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, kept the level’s own speed. In `src/ui/game/CountCheck.tsx`, didn’t say why.
+- **Saw:** still “slow”, where “medium” was expected. Then “3 in a row” without “Virgil picks up the pace.”
+
+### `e2e/livelier.spec.ts` a wrong count ends it without a word of blame, and takes one speed back
+
+- **Broke:** two breaks, one at a time. In `src/progress/streak.ts`, took no speed back. In `src/ui/game/wording.ts`, said what was lost.
+- **Saw:** still “brisk”, where “medium” was expected. Then “You lost your streak.”
+
+### `e2e/livelier.spec.ts` whatever is said about a wrong count after a long shoe is in the window, and inside its frame
+
+- **Broke:** two breaks, one at a time. In `src/ui/game/Game.css`, let the panel grow as far as it likes, at a desktop. Had the cards give way to nothing, on a phone.
+- **Saw:** the panel ended below the window at 1024 by 600. Then the last line was under its frame at 844 by 390. At first no window was low enough to notice the first one.
+
+### `e2e/livelier.spec.ts` the longest explanation of a wrong count leaves room for everything under it
+
+- **Broke:** in `src/ui/game/Game.css`, put what’s under the cards on two lines, on a phone.
+- **Saw:** “The dealer slows down a little.” was under the frame at 844 by 390.
+
+### `e2e/livelier.spec.ts` where every card waits for a tap, right counts in a row are only counted
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, promised a faster dealer in the kitchen. In `src/ui/PlayerSettings.tsx`, said that three right counts make it faster there.
+- **Saw:** three dots on the way to a faster dealer, where none were expected. Then the settings didn’t say that every card waits.
+
+### `e2e/livelier.spec.ts` the dealer can be kept at the level’s own speed, and what the settings say is so
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, sped up whatever was set. Said that the dealer goes faster when nobody does.
+- **Saw:** the settings didn’t say “Dealing speed: Slow”. Then “Virgil picks up the pace”, though he didn’t.
+
+### `e2e/livelier.spec.ts` Free Play stays at the speed that was picked, however many counts are right
+
+- **Broke:** in `src/ui/game/Game.tsx`, made something of it there too.
+- **Saw:** “3 in a row. The dealer picks up the pace.”, where nothing was expected.
+
+### `e2e/livelier.spec.ts` somebody who goes broke in Reno with a debt already hears both amounts, each in its place
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, swapped what he lends and what he’s owed. Left out what he has just lent.
+- **Saw:** “There’s $2,800 in that newspaper”, where $1,000 was expected. Then “That’s $1,800 you owe me”, where $2,800 was.
