@@ -32,6 +32,8 @@ const NAMES: Readonly<Record<string, Rank>> = { jack: 'J', queen: 'Q', king: 'K'
  * that a press may have been meant for the page before this one. `real` is in milliseconds.
  */
 export async function untilItCounts(page: Page, real = 250): Promise<void> {
+  // Nor while a phone is upright, and it takes the page a moment to hear that it isn't any more.
+  await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(button(page, /^Turn the first card/)).toHaveAttribute('aria-disabled', 'false');
   await page.waitForTimeout(real);
 }
