@@ -60,9 +60,7 @@ export default {
             {
               say: 'Does he know about me?',
               about: 'gus',
-              then: [
-                { who: 'earl', say: 'Not yet. But he knows I never come alone.', about: 'gus' },
-              ],
+              then: [{ who: 'earl', say: 'Not yet. So far you’re a tourist with a sore eye.' }],
             },
             {
               say: 'You said every door here knows you.',

@@ -55,7 +55,7 @@ export const RULE_HANDS: Readonly<Partial<Record<Place, LessonScript>>> = {
         ask: 'play',
         right: 'stand',
         wrong: 'That’s 18 already, and I’m the one with a 6. Leave it.',
-        then: 'No doubling with an ace either. An 18 stands, and a soft 17 or less takes a card.',
+        then: 'No doubling with an ace either. With my 6 showing, an 18 stands and a soft 17 takes a card.',
         source: 'when-a-hand-cant-be-doubled-in-reno',
       },
     ],

@@ -73,7 +73,10 @@ describe('the house rules', () => {
       expect(ten).toBe(true);
       expect(nine).toBe(soft);
       expect(rule).toBe(nine ? 'Double on any first two cards' : 'Double only on 10 or 11');
-      expect(why).toContain(nine ? 'can be doubled here. That helps you' : 'can’t double a 9 here');
+      expect(why).toContain(
+        nine ? 'can be doubled here. That helps you.' : 'can’t double a 9 here',
+      );
+      expect(why.endsWith(nine ? 'That helps you.' : 'That helps the house.')).toBe(true);
       expect(allRules(level)[2]).toBe(
         `${rule}, ${afterSplit ? 'after a split too' : 'and never after a split'}.`,
       );
@@ -103,6 +106,7 @@ describe('the house rules', () => {
       // A shuffled deck comes to zero, which is what the count starts at.
       const all = table.shoe.reduce((sum, { rank }) => sum + hiLoValue(rank), 0);
       expect(all).toBe(0);
+      expect(why.endsWith('Then your count starts at zero again.')).toBe(true);
       return `${rule}, ${words}`;
     });
     expect(said).toEqual([
@@ -282,9 +286,15 @@ describe('the card on arriving in Reno', () => {
     expect(news!.why).toContain(`Every bet is $${reno.smallestBet / 100} or more.`);
     expect(findLevel(5).smallestBet).toBeLessThan(reno.smallestBet);
     expect([findLevel(5).pace, reno.pace]).toEqual(['slow', 'medium']);
+    expect(news!.why).toContain('The dealer goes faster');
     const { table } = deal(reno, '8 6 8 10 3', ['split']);
     expect(whyNot(table, { type: 'double', seat: 0 })).toBe('not-after-a-split');
-    expect(all).toContain('Split a pair, and neither of the two hands can be doubled.');
+    expect(all).toContain(
+      'Split a pair, and neither of the two hands can be doubled. That helps the house too.',
+    );
+    // And the other way around in Las Vegas.
+    const later = rulePages(findLevel(9)).find(({ rule }) => rule === 'Double after a split too')!;
+    expect(later.why).toMatch(/each of the two hands can be doubled\. That helps you\.$/);
   });
 
   test('has hands to try that can’t be doubled there, each with one right play by its own rules', () => {

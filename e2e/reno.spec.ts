@@ -7,7 +7,7 @@ import { findLevel } from '../src/progress/levels.ts';
 import { SaveSlot } from '../src/progress/save.ts';
 import { signed } from '../src/table/words.ts';
 import { decksText } from '../src/ui/game/wording.ts';
-import { decksToCount, HANDS_EACH } from '../src/ui/lessons/reno-test.ts';
+import { decksToCount, HANDS_EACH, SAYS } from '../src/ui/lessons/reno-test.ts';
 import { HANDS } from '../src/ui/lessons/skip-test.ts';
 import { tableFor } from '../src/ui/lessons/table-for.ts';
 import { rulePages } from '../src/ui/levels/rules.ts';
@@ -346,8 +346,8 @@ async function toTheTest(page: Page, name: string): Promise<void> {
 
 /** The twelve hands by the chart. */
 async function playTheHands(page: Page, wrong = 0): Promise<void> {
-  for (const [at, { right, say }] of HANDS.entries()) {
-    await expect(words(page)).toHaveText(say);
+  for (const [at, { right }] of HANDS.entries()) {
+    await expect(words(page)).toHaveText(SAYS[at]!);
     if (right === 'no insurance') await give(page, 'No insurance');
     else
       await give(
@@ -397,7 +397,7 @@ test('whoever has no game any more can show what Hot Springs taught them, and be
   await toTheTest(page, 'Quillon');
   await playTheHands(page);
   await countTheHands(page, 7);
-  await expect(words(page)).toHaveText('You’ve been to Hot Springs, all right. Pack a bag.');
+  await expect(words(page)).toHaveText('That’s my table you learned at, all right. Pack a bag.');
   await screenshot(page, info, 'passed-for-reno');
   // Until now there's no game, and as soon as there is one it's kept.
   expect(await saved(page, GAME)).toBeNull();
@@ -544,9 +544,9 @@ test('the test for Reno can be left at any moment, and Escape is enough on a des
 }) => {
   await open(page, '?seed=7&motion=reduced');
   await toTheTest(page, 'Sam');
-  await expect(words(page)).toHaveText(HANDS[0]!.say);
+  await expect(words(page)).toHaveText(SAYS[0]!);
   await give(page, 'Stand');
-  await expect(words(page)).toHaveText(HANDS[1]!.say);
+  await expect(words(page)).toHaveText(SAYS[1]!);
   if (isPhone(page)) await press(page, button(page, 'Back to the title'));
   else await page.keyboard.press('Escape');
   await expect(button(page, 'Pull up a chair')).toBeVisible();

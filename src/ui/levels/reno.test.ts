@@ -122,12 +122,10 @@ describe('Lorraine and the player', () => {
   const said = saidIn('reno-meeting');
 
   test('have a history that’s set up: a hustle, a bad end, and each sure that it was the other', () => {
-    expect(said).toContain(
-      'the two of you had a little card game in St. Louis. Then the police had it.',
-    );
-    expect(said).toContain(
-      'Somebody had talked. It wasn’t you, so it was her. She can do the same sum.',
-    );
+    expect(said).toContain('a room and a little card game in St. Louis. Then the police had both.');
+    expect(said).toContain('It wasn’t you. That left one person, so you left her.');
+    // What she thinks, she says herself.
+    expect(said).toContain('Talked to any nice policemen lately?');
     // Whatever the player answers, all of it has been said: none of it is only in a reply.
     const always = SCENES.get('reno-meeting')!
       .panels.flatMap(({ steps }) => steps.flatMap((step) => ('say' in step ? step.say : [])))
@@ -140,10 +138,10 @@ describe('Lorraine and the player', () => {
     const everywhere = [...SCENES.keys()].map((id) => [id, saidIn(id)] as const);
     for (const [id, text] of everywhere) {
       if (id === 'opening') continue;
-      expect([id, /Calloway|Pruitt|set (?:you|us|them) up|neither of/i.test(text)]).toEqual([
+      expect([
         id,
-        false,
-      ]);
+        /Calloway|Pruitt|set (?:you|us|them) up|neither of|same sum|wasn’t her/i.test(text),
+      ]).toEqual([id, false]);
     }
     // It's hers and the player's, so nobody else says a word about it, and Earl has no idea.
     const earl = linesOf('reno-meeting').filter(({ who }) => who === 'earl');

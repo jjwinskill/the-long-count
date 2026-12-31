@@ -237,6 +237,18 @@ describe('the numbers in every lesson', () => {
           ...turned(/\bworse(?= for you)/gi, { worse: 'better' }),
           ...turned(/(?<=you’re )ahead/gi, { ahead: 'behind' }),
           ...turned(/(?<=deck is )more/gi, { more: 'less' }),
+          ...turned(/\bmore(?=\.$)/gi, { more: 'less' }),
+          ...turned(/(?<=too )(?:much|little)/gi, { much: 'little', little: 'much' }),
+          ...turned(/(?<=for )(?:you|me)\b/gi, { you: 'me', me: 'you' }),
+          ...turned(/\bhalf(?= as many)/gi, { half: 'twice' }),
+          ...turned(/\b(?:biggest|smallest)(?= bet)/gi, {
+            biggest: 'smallest',
+            smallest: 'biggest',
+          }),
+          ...turned(/\bjust below(?= it)/gi, { 'just below': 'nearest to' }),
+          ...turned(/\b(?:running|true)(?= count)/gi, { running: 'true', true: 'running' }),
+          ...turned(/(?<=decks )left/gi, { left: 'dealt' }),
+          ...turned(/\beverybody’s(?= cards)/gi, { 'everybody’s': 'only your own' }),
           ...turned(/(?<=round )down/gi, { down: 'up' }),
           ...turned(/\b(?:always|never)(?= (?:add )?to the)/gi, {
             always: 'never',

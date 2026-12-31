@@ -3,7 +3,9 @@ import type { SceneScript } from '../script.ts';
 /**
  * Before the lessons at level 6. It sets up what's between the player and Lorraine, and no more than
  * that: they had a small hustle together, it went bad, and each is sure that the other one talked.
- * Earl has no idea. Who it really was comes out in Las Vegas (decision 64).
+ * She says what she thinks, and the narrator what the player does. Nobody says that both of them are
+ * innocent, because then there'd have to be somebody else, and that comes out in Las Vegas
+ * (decision 64). Earl has no idea.
  */
 export default {
   title: 'Reno, and an old friend',
@@ -55,18 +57,21 @@ export default {
               then: [{ who: 'lorraine', say: 'I look terrific. It isn’t for you.' }],
             },
             {
-              say: 'I can explain.',
+              say: 'It isn’t what you think.',
               then: [
-                { who: 'lorraine', say: 'You could always explain. It was listening you hated.' },
+                {
+                  who: 'lorraine',
+                  say: 'You always told me what I thought. It was asking you hated.',
+                },
               ],
             },
           ],
         },
         {
-          say: 'Four years ago the two of you had a little card game in St. Louis. Then the police had it.',
+          say: 'Four years ago the two of you had a room and a little card game in St. Louis. Then the police had both.',
         },
         {
-          say: 'Somebody had talked. It wasn’t you, so it was her. She can do the same sum.',
+          say: 'Somebody had talked. It wasn’t you. That left one person, so you left her.',
           about: 'lorraine',
         },
       ],

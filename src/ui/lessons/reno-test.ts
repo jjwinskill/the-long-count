@@ -10,6 +10,7 @@ import { cardsToShuffle, openTable, type Table } from '../../engine/table.ts';
 import { stripFor } from '../../progress/count-check.ts';
 import { PLAYER, PLAYS, type Stage } from '../game/sitting.ts';
 import { whyNotText } from '../game/wording.ts';
+import { listed } from '../levels/listed.ts';
 import { signed } from '../../table/words.ts';
 import { cardsOf, LessonTable, OTHER } from './lesson-table.ts';
 import type { LessonLevel } from './lesson.ts';
@@ -20,7 +21,7 @@ import {
   PASS_MARK,
   rightIn,
   scoresOf,
-  verdictOn,
+  SUBJECTS,
   type Answer,
 } from './skip-test.ts';
 import type { Keys, Score, Teaching, TeachingView } from './teaching.ts';
@@ -121,6 +122,28 @@ function countsAfter(hands: readonly Deal[]): number[] {
   });
 }
 
+/**
+ * What Earl says over each of the twelve. The same as before level 1, but for the ones that say how
+ * many are left: here there's more to come.
+ */
+const OTHERWISE: Readonly<Record<number, string>> = {
+  6: 'Mm-hm. Go on.',
+  9: 'Two more of these.',
+  10: 'Don’t slow down now.',
+  11: 'Last one by the chart.',
+};
+export const SAYS: readonly string[] = HANDS.map(({ say }, at) => OTHERWISE[at] ?? say);
+
+/** Nobody's taught anything here, so it says what to look at again. */
+function onTheHands(answers: readonly Answer[]): string {
+  const right = rightIn(answers);
+  const count = `${right} out of ${HANDS.length}.`;
+  if (right === 0) return `${count} You sure it was my table?`;
+  const missed = scoresOf(answers).filter(({ right, of }) => right < of);
+  const what = listed(missed.map(({ subject }) => SUBJECTS[subject].called));
+  return `${count} Brush up on ${what}, and come back.`;
+}
+
 export interface RenoTestOptions {
   /** The level whose table it's at, with its bets: the last one in Hot Springs. */
   level: LessonLevel;
@@ -140,7 +163,7 @@ export class RenoTest implements Teaching {
   readonly #counts: boolean[] = [];
   readonly #bets: boolean[] = [];
   #asks: 'play' | 'nothing' | 'bet' | 'count' | 'over' = 'play';
-  #words = HANDS[0]!.say;
+  #words = SAYS[0]!;
   #ready = false;
   #view: TeachingView;
 
@@ -245,7 +268,7 @@ export class RenoTest implements Teaching {
     this.#answers.push(answer);
     const next = HANDS[this.#answers.length];
     if (next) {
-      this.#words = next.say;
+      this.#words = SAYS[this.#answers.length]!;
       this.#ready = false;
       this.#table.deal(next);
       this.#publish();
@@ -277,7 +300,7 @@ export class RenoTest implements Teaching {
   /** What Earl makes of it, in two sentences. */
   get #verdict(): string {
     if (this.#hasPassed) return PASSED;
-    if (!isPassed(this.#answers)) return verdictOn(this.#answers);
+    if (!isPassed(this.#answers)) return onTheHands(this.#answers);
     const short = [['count', this.#counts] as const, ['bets', this.#bets] as const].filter(
       ([, all]) => all.filter((right) => !right).length > MOST_WRONG,
     );
@@ -380,4 +403,4 @@ const AFTER_WRONG = (was: number, isNew: boolean) =>
   isNew
     ? `It was ${signed(was)}, but now I’ve shuffled. Your bet?`
     : `It’s ${signed(was)}, so go on from there. Your bet?`;
-const PASSED = 'You’ve been to Hot Springs, all right. Pack a bag.';
+const PASSED = 'That’s my table you learned at, all right. Pack a bag.';

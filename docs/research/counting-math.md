@@ -535,7 +535,8 @@ Our simulation, with this game's own rules in Hot Springs and the taught chart. 
 
 - **Published:** divide the running count by the decks left, and that's the true count ([Wizard of Odds](https://wizardofodds.com/games/blackjack/card-counting/high-low/), [QFIT](https://www.qfit.com/CalculatingTrueCounts.htm), whose example is +6 with three decks left, a true count of +2). Both were opened in December 2026.
 - **Arithmetic:** a deck has 20 cards worth +1 and 20 worth −1, so all of its values together come to zero. What's been seen and what hasn't add up to that. So at a running count of +4 there are four more high cards than low ones among the cards that nobody has seen, however many those are. With one deck left they're a bigger share of what's coming than with two. "Four extra high cards" in the lesson means exactly that. The burned card is one of those nobody has seen.
-- **The same running count can call for two different bets.** +4 is a true +2 with two decks left, and +4 with one. +9 is a true +2 with four decks left, +3 with three, +4 with two and +9 with one. In Reno +9 always gets the biggest bet, because nobody ever has more than two decks left there. So the lesson shows it as something that comes later, in a town with more decks.
+- **It follows from that,** though neither page says so in as many words, that a new card is added to the running count and never to the true one, which is worked out again before each bet.
+- **The same running count can call for two different bets.** +4 is a true +2 with two decks left, and +4 with one. +9 is a true +2 with four decks left, +3 with three, +4 with two and +9 with one. In Reno +9 always gets the biggest bet, because nobody ever has more than two decks left there. So the lesson shows it with four decks, as something that isn't there yet. The bets it names are Reno's, because it's at a table with those bets.
 
 ### Rounding the true count
 

@@ -34,7 +34,7 @@ export default {
       decks: 2,
       count: 4,
       shares: true,
-      say: 'So share it out over the decks. Plus 4 over two decks is plus 2 for each deck.',
+      say: 'So spread it over the decks. Plus 4 over two decks is plus 2 for each deck.',
       source: 'the-true-count',
     },
     {
@@ -51,7 +51,7 @@ export default {
       count: 6,
       say: 'Plus 6, and two decks left. What’s the true count?',
       ask: 'true count',
-      wrong: 'Share the 6 out over two decks.',
+      wrong: 'Spread the 6 over two decks.',
       then: 'Plus 3. So you can divide.',
       source: 'the-true-count',
     },

@@ -38,8 +38,8 @@ export default {
       say: 'Plus 4, and two decks left. Divide first, then bet.',
       ask: 'bet',
       low: 'The true count’s plus 2, so you’re ahead. Bet more.',
-      high: 'Too much. Share the 4 out over two decks.',
-      then: '$50. The true count’s plus 2.',
+      high: 'Too much. Spread the 4 over two decks.',
+      then: '$50. The true count’s plus 2, and I didn’t have to hold your hand.',
       source: ['the-true-count', 'the-bets-from-level-6'],
     },
     {

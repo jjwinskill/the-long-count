@@ -7,8 +7,10 @@ import { findLevel } from '../../progress/levels.ts';
 import { StandIn } from '../game/stand-in.ts';
 import { cardsOf } from './lesson-table.ts';
 import { sentencesIn, wordsIn } from './problems.ts';
-import { DECKS, decksToCount, HANDS_EACH, MOST_WRONG, RenoTest } from './reno-test.ts';
+import { DECKS, decksToCount, HANDS_EACH, MOST_WRONG, RenoTest, SAYS } from './reno-test.ts';
+import { RENO_TAKES } from '../levels/words.ts';
 import { HANDS, type Answer } from './skip-test.ts';
+import { inDigits } from './testing/numbers.ts';
 import { tableFor } from './table-for.ts';
 
 const LEVEL = tableFor({ kitchen: 'dollars' }, findLevel(5));
@@ -212,7 +214,7 @@ describe('what’s said', () => {
 
   test('at the end is how each part went, and what Reno takes', () => {
     const passed = take(5, { counts: (right, at) => (at === 1 ? right + 1 : right) });
-    expect(passed.said.at(-1)).toBe('You’ve been to Hot Springs, all right. Pack a bag.');
+    expect(passed.said.at(-1)).toBe('That’s my table you learned at, all right. Pack a bag.');
     expect(passed.score).toEqual([
       { name: 'Hands', right: 12, of: 12, enough: true },
       { name: 'Counts', right: 8, of: 9, enough: true },
@@ -232,6 +234,54 @@ describe('what’s said', () => {
   });
 });
 
+describe('what it’s said to be before it begins', () => {
+  test('is as many hands and decks as there are, and about as long as it takes', () => {
+    const said = inDigits(RENO_TAKES.join(' '));
+    expect(said).toContain(`${HANDS.length} hands to play by the chart.`);
+    expect(said).toContain(
+      `Then ${TO_COUNT} more where you bet by the count and keep it, through ${DECKS} decks.`,
+    );
+    const minutes = Number(/about (\d+) minutes/.exec(said)![1]);
+    // As slow as in the lessons: 200 words a minute, and 0.7 seconds for each card that's counted.
+    const all = [1, 2, 3, 4, 5].map((seed) => {
+      const words = take(seed).said.reduce((sum, text) => sum + wordsIn(text), 0);
+      const cards = decksFor(seed).flatMap(({ hands }) => hands.flatMap(cardsOf)).length;
+      const presses = HANDS.length + 2 + TO_COUNT * 4;
+      // A card every 0.6 seconds, four to a hand by the chart.
+      const dealt = 0.6 * (4 * HANDS.length + cards);
+      return (0.3 * words + 0.7 * cards + 0.9 * presses + dealt) / 60;
+    });
+    for (const one of all) expect(Math.abs(one - minutes)).toBeLessThan(1);
+  });
+
+  test('and Earl never says that it’s nearly over while there’s more to come', () => {
+    expect(SAYS).toHaveLength(HANDS.length);
+    expect(SAYS.join(' ')).not.toMatch(/Halfway|Almost|^Two more\.$|Last one\./);
+    // Everything else is what he says before level 1.
+    expect(SAYS.filter((say, at) => say !== HANDS[at]!.say)).toEqual([
+      'Mm-hm. Go on.',
+      'Two more of these.',
+      'Don’t slow down now.',
+      'Last one by the chart.',
+    ]);
+  });
+
+  test('and whoever plays the hands wrong is told what to look at, and never that it’ll be taught', () => {
+    const wrong = (places: number[]): Taker => ({
+      plays: (right, at) => (places.includes(at) ? (right === 'hit' ? 'stand' : 'hit') : right),
+    });
+    const lines = [wrong([1, 8, 11]), { plays: (right: Answer) => other(right) }].map((taker) =>
+      take(1, taker).said.at(-1),
+    );
+    expect(lines).toEqual([
+      '9 out of 12. Brush up on doubling and aces, and come back.',
+      '0 out of 12. You sure it was my table?',
+    ]);
+  });
+});
+const other = (right: Answer): Answer =>
+  right === 'no insurance' ? 'insure' : right === 'hit' ? 'stand' : 'hit';
+
 test('nothing helps on the way, and nothing counts before the cards have landed', () => {
   const stage = new StandIn('full');
   const taking = new RenoTest(stage, {
@@ -246,7 +296,7 @@ test('nothing helps on the way, and nothing counts before the cards have landed'
     expect(taking.view).toMatchObject({
       sign: null,
       score: null,
-      words: HANDS[taking.view.at]!.say,
+      words: SAYS[taking.view.at],
     });
     taking.hurry();
     if (right === 'no insurance') taking.insure(false);

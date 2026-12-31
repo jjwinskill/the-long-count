@@ -46,7 +46,7 @@ export default {
       say: 'Plus 3, and two decks left.',
       ask: 'true count',
       wrong: 'That’s plus 1 and a half. Take the lower one.',
-      then: 'Plus 1. Round down, above zero and below zero.',
+      then: 'Plus 1. Round down above zero, below zero, and when you’d rather not.',
       source: 'rounding-the-true-count',
     },
   ],

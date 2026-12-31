@@ -18,7 +18,7 @@ export default {
       part: 'show',
       decks: 4,
       count: 9,
-      say: 'Some towns use more decks. Plus 9 with four left is a true plus 2, rounded down: $50.',
+      say: 'Say there were four decks left. Plus 9 would be a true plus 2, rounded down: $50.',
       source: ['the-true-count', 'the-bets-from-level-6'],
     },
     {
@@ -35,7 +35,7 @@ export default {
       ask: 'bet',
       low: 'The true count’s plus 2, so you’re ahead. Bet more.',
       high: 'Too much. That’s plus 2 and a half, so take the lower one.',
-      then: '$50. At first you get help with the dividing, so check yourself against it.',
+      then: '$50. Keep that plus 5 in your head, because nobody else will.',
       source: ['the-true-count', 'rounding-the-true-count', 'the-bets-from-level-6'],
     },
   ],

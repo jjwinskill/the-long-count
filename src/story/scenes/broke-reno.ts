@@ -18,7 +18,10 @@ export default {
           say: 'Somebody starts feeding dimes to the slot machine behind you. He doesn’t look your way.',
           about: 'earl',
         },
-        { who: 'earl', say: 'Thank you. There. Somebody ought to say it.' },
+        {
+          who: 'earl',
+          say: 'Don’t wait for a thank-you. I dealt for thirty-one years, and I never said it once.',
+        },
         {
           replies: [
             {
@@ -29,7 +32,7 @@ export default {
             },
             {
               say: 'The count was bad.',
-              then: [{ who: 'earl', say: 'Then I hope it was a small one.' }],
+              then: [{ who: 'earl', say: 'Then I hope it was a small bet.' }],
             },
           ],
         },

@@ -267,7 +267,7 @@ export const RENO_FOR = [
 export const RENO_TAKES = [
   'Twelve hands to play by the chart.',
   'Then nine more where you bet by the count and keep it, through three decks.',
-  'Nothing helps you, and it takes about three minutes.',
+  'Nothing helps you, and it takes about four minutes.',
 ];
 export const RENO_BRINGS = [
   `You have ${amountText(OWN_CASH)}, as everybody does at the beginning.`,

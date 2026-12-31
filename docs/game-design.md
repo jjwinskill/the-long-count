@@ -46,12 +46,14 @@ Each aid goes from **always** shown, to shown on **request** at a cost to the gr
 | 3 | Always | Always, then request | Not yet | Not yet | Request |
 | 4 | Request | Request | Not yet | Not yet | Gone |
 | 5 | Gone | Request | Not yet | Always | Gone |
-| 6 | Gone | Gone | Always | Always, with the new table | Gone |
+| 6 | Gone | Gone | Always, with the decks left | Always, with the new table | Gone |
 | 7 | Gone | Gone | Request | Request | Gone |
 | 8 | Gone | Gone | Gone | Gone | Always for the five count-based plays, then request |
 | 9 and 10 | Gone | Gone | Gone | Gone | Gone |
 
 This table is a draft built from the agreed three-step rule.
+
+**The decks left at level 6:** the lesson before it teaches dividing by them, and judging them comes at level 7. So for that one level the table says how many there are, under the true count: "1½ decks left". They go away with it whenever a count is asked for.
 
 ## Count checks
 
@@ -143,9 +145,11 @@ Same everywhere: blackjack pays 3 to 2, insurance is offered, no surrender, pair
 | Reno | 2 | About 65% | Hits | 10 or 11 only | No |
 | Las Vegas | 4 | About 75% | Stands | Any first two cards | Yes |
 
-**On arriving in each town**, the player gets a **rule card**: what changed since the last town, the rules in plain words, why each matters, and one quick hand to try it. It's one rule at a time, each with two short sentences at the most, and it comes only once. The rules stay a tap away at the table, on top behind the settings button.
+**On arriving in each town**, the player gets a **rule card**: what changed since the last town, the rules in plain words, why each matters, and one quick hand to try it. It's one rule at a time, each with two short sentences at the most, and it comes only once. From the second town on it has only the rules that are different from the last one's, and one page that says that the rest is the same. The rules stay a tap away at the table, on top behind the settings button.
 
 **Hot Springs plays by the same rules as Earl's kitchen**, and the card says so. What's new there is real money, somebody else at the table, and cards that don't wait for a tap.
+
+**Reno takes something back that level 1 taught.** A 9 and a hand with an ace can't be doubled there. The card says so outright, and what to do instead: take a card, and stand with an ace and a 7. The two hands to try are a 9 against a 5, and an ace and a 7 against a 6.
 
 Cards are dealt face up, with a discard tray tipped toward the player.
 
@@ -159,6 +163,19 @@ Every lesson follows **why, show, try**, for people with very short attention sp
 - Splitting, doubling and insurance each get their own short lesson, including when to use them. Insurance is "never" until level 8 explains when it becomes right.
 - Level 1 opens with a quick test. Passing it skips to level 2.
 - Every lesson of the levels so far can be taken again at any time, from the title. That goes for the ones that were skipped too, and nothing in the Story changes by it.
+- Earl teaches at his kitchen table, and Lorraine in her motel room in Reno. She's cold about it, and just as clear.
+
+**The true count, before level 6,** is four lessons, 2½ minutes together: why to divide, rounding down, the new bets, and both counts at once. The decks left are shown as a picture. Counts that come up in Reno are what's practiced. That +9 can mean two different bets is shown with four decks and with two, because in Reno it always gets the biggest.
+
+## Beginning in Reno
+
+Safari clears a saved game after a week without a visit, and so does every other browser on an iPhone. Whoever has no saved game can take a test from the title, and begins at level 6 if they pass:
+
+- **Twelve hands by the chart,** the ones before level 1. Ten have to be right, as there.
+- **Three decks to count down,** three hands each, with somebody else at the table. Before every hand comes a bet, and after it the count. One of the nine counts may be wrong, and one of the bets. After a wrong count the right one is said, as at a table.
+- **No help at all,** and other decks every time. It takes about four minutes, and can be tried as often as anybody likes.
+
+They bring $200, as everybody does at the beginning, and borrow the other $1,800 from Earl, by the rule for starting a level again. It's only offered where there's no saved game that a new one would replace, and that's looked at once more before the game begins.
 
 ## Money
 
@@ -178,7 +195,7 @@ Every lesson follows **why, show, try**, for people with very short attention sp
 - **After a pass**, a montage covers weeks of play, and the grades set what it pays. In Hot Springs it's one week, because levels 3, 4 and 5 are on three Saturdays in a row: March 14, 21 and 28. After the last one every table in town is shut, so there it's money that Earl has put by. A bare pass, with every grade exactly on its line, earns the step from this level's minimum cash to the next one's. Top grades, all at 100%, earn twice that. In between, it goes by how far each grade is from its pass mark to 100%, averaged over the grades that count at that level.
 - **A pass always reaches the next minimum.** If a bad night at the table leaves the player short of it, the montage makes up the difference.
 - **The player starts with $200 of their own**, which stays in their pocket until level 3.
-- **Going broke** means having less than the smallest bet. It brings a short scene and a small stake from Earl, 40 smallest bets, added to what the player owes him. The level goes on from there, at the same table with the same shoe and the same count. The second time in one try it's two lines, the third time one, and so on in turn. In Las Vegas it's out on the street, because no casino there lets Earl in. The player settles up with Earl at the end.
+- **Going broke** means having less than the smallest bet. It brings a short scene and a small stake from Earl, 40 smallest bets, added to what the player owes him. The level goes on from there, at the same table with the same shoe and the same count. The second time in one try it's two lines, the third time one, and so on in turn. In Reno he may be in the casino, as long as he doesn't touch a card, and nobody may see that he knows the player: so the money lies in a newspaper. In Las Vegas it's out on the street, because no casino there lets him in. The player settles up with Earl at the end.
 - **Restarting** a level, or trying again after failing it, gives the player its minimum cash. Whatever they were short of is a loan from Earl too, so starting again never undoes a loss. Whoever has more keeps it.
 - **Matchsticks** aren't money. Everyone sits down with 200, a blackjack pays three on two, and a box that runs out is filled up for nothing.
 - **The Finale** opens with a montage that takes the player from $200,000 to $750,000. Everyone sits down with exactly $750,000, and anything they had above $200,000 is added to what they leave with. The last night is played live for the final $250,000. It can be retried freely, and needs the money and passing grades. It ends as soon as the money's there, and is graded on whatever was played, with no minimum (draft).
@@ -236,7 +253,7 @@ Gritty, dry and about PG-13. Second person. The player types a name, is never sh
 | **Royce Calloway** | Owns the casino in Las Vegas. Charming until he's losing |
 | **Dub Hensley** (draft) | Pit boss, Hot Springs. Friendly in a way that isn't |
 | **Virgil Toomey** (draft) | Dealer, Hot Springs. Friendly in a way that is, and never quiet |
-| **Gus Lindqvist** (draft) | Pit boss, Reno. Has seen everything |
+| **Gus Lindqvist** (draft) | Pit boss, Reno. Has seen everything, and is polite about it. Has known Earl for decades |
 | **Mr. Pruitt** (draft) | Pit boss, Las Vegas. Calloway's man, who set up you and Lorraine |
 
 | Level | Beat |
@@ -246,7 +263,7 @@ Gritty, dry and about PG-13. Second person. The player types a name, is never sh
 | 3 | March 14. Your first night in a real club. Nobody notices you, which is the point |
 | 4 | March 21. You count down a whole deck and know what the last card is. Earl starts to believe it |
 | 5 | March 28, the last night before the town shuts. You bet too steadily, whatever you win, and get beaten up behind the club. Nobody takes your money. Four days later, Las Vegas announces tougher rules, and Earl laughs for the first time |
-| 6 | Reno. Earl introduces the best counter he knows. It's Lorraine, and neither of you is pleased |
+| 6 | Reno, in the second week of April. Gus lets Earl stand around, so you've never met him. In a motel he introduces the best counter he knows. It's Lorraine, and neither of you is pleased. Four years ago you had a card game together in St. Louis, until the police had it. Each of you is sure that the other one talked, and Earl has no idea |
 | 7 | She trains you, coldly. You learn to watch the pit boss, and each other |
 | 8 | A truce, then the second ejection. She could have left you there, and didn't |
 | 9 | The Strip. You work as a pair: she counts, signals, and you sit down. The two of you learn who really talked |
@@ -329,3 +346,4 @@ These are two layouts over one table. Neither is a resized copy of the other. Ho
 - The About page says what the game is, that there's no real money in it, how often even a perfect counter is behind, where to get help with gambling, and who made the sounds, the typefaces and the code. It's one press away on the title and behind every settings button.
 - While the story isn't finished, whoever has passed its last finished level comes to a page that says what's next and leads to Free Play. Their game waits there, and goes on by itself once there's more. Nobody ever comes to a level that has no lessons yet.
 - Without a connection, whatever can't be fetched says so and can be tried again.
+- In a browser that clears a saved game after a week, the game says so, and what to do then. On an iPhone it also says that a game opened from the Home Screen is never cleared, and that it's a new one.

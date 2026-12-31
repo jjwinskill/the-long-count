@@ -19,9 +19,9 @@ It's 1964. A retired dealer with a grudge teaches you to count at his kitchen ta
 
 ## What's there
 
-**The first act and Free Play are finished.** The story goes through Hot Springs: five levels with their lessons and scenes, from which cards to hit to how much to bet at which count. After that it says what's next. Your game waits there, and carries on once Reno is built. The [implementation plan](docs/plan.md) has a table of what's done.
+**Hot Springs, the first night in Reno and Free Play are finished.** That's six levels with their lessons and scenes, from which cards to hit to what a count is worth when there's more than one deck. After that it says what's next. Your game waits there, and carries on once the rest of Reno is built. The [implementation plan](docs/plan.md) has a table of what's done.
 
-- **It teaches the real thing.** Basic strategy, the Hi-Lo count and betting with it. The true count, and the plays that change with it, come with Reno.
+- **It teaches the real thing.** Basic strategy, the Hi-Lo count, the true count, and betting with them. The plays that change with the count come later in Reno.
 - **It takes away the training wheels.** You start with everything shown, and lose a little of it at every level.
 - **It shows you where you slipped.** Get the count wrong, and the cards come again one at a time.
 - **It lets you just play.** Free Play is open from the start, with one to six decks and any rules you like, and it tells you what 6 to 5 costs.
