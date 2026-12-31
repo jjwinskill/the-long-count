@@ -600,10 +600,8 @@ test('leaving the test and coming back to it deals other decks, so nobody can wr
   expect(dealt[1]).not.toBe(dealt[0]);
 });
 
-test('a browser that can’t save tells whoever passes, before they go on, and the title has their game', async ({
-  page,
-}) => {
-  test.slow();
+/** The whole test, passed in a browser that has no room for the game. */
+async function passUnsaved(page: Page): Promise<void> {
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => {
       throw new DOMException('Full', 'QuotaExceededError');
@@ -614,12 +612,25 @@ test('a browser that can’t save tells whoever passes, before they go on, and t
   await playTheHands(page);
   await countTheHands(page, 7);
   await expect(words(page)).toContainText('Pack a bag.');
+}
+
+test('a browser that can’t save tells whoever passes, before they go on', async ({ page }) => {
+  test.slow();
+  await passUnsaved(page);
   await give(page, 'On to Reno');
   await expect(title(page)).toHaveText('You passed');
   await expect(page.locator('.screen-words')).toContainText('This browser isn’t saving your game.');
-  // Whoever goes back to the title instead still has it, for as long as the page is open.
-  await page.keyboard.press('Escape');
-  await expect(button(page, 'Carry on, Sam')).toBeVisible();
+  await goOn(page, 'On to Reno');
+  await expect(line(page)).toContainText('Reno, the second week of April.');
+});
+
+test('and whoever goes back to the title instead finds the game there, for as long as the page is open', async ({
+  page,
+}) => {
+  test.slow();
+  await passUnsaved(page);
+  if (isPhone(page)) await press(page, button(page, 'Back to the title'));
+  else await page.keyboard.press('Escape');
   await expect(page.getByText('This browser isn’t saving your game.')).toBeVisible();
   await press(page, button(page, 'Carry on, Sam'));
   await expect(line(page)).toContainText('Reno, the second week of April.');
