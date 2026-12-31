@@ -91,7 +91,10 @@ const streaks = async (page: Page) => (await seen(page)).streaks;
 /** What was heard while a right answer was on the screen. */
 const heardWithIt = (page: Page) =>
   ears(page, ({ heard }) =>
-    heard.filter(({ answered }) => answered).map(({ file }) => file.replace(/-\d+$/, '')),
+    heard
+      // The room and its music begin whenever they're loaded, which can be just then.
+      .filter(({ file, answered }) => answered && !/^(room|music)/.test(file))
+      .map(({ file }) => file.replace(/-\d+$/, '')),
   );
 
 /** Nothing is heard before the first press. This one mutes the sound, and the next one takes it back. */

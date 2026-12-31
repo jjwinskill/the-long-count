@@ -27,11 +27,19 @@ export const asks = (page: Page) => page.locator('.deck-check h2');
 const A_CARD = /^(\w+) of (?:clubs|spades|hearts|diamonds)\./;
 const NAMES: Readonly<Record<string, Rank>> = { jack: 'J', queen: 'Q', king: 'K', ace: 'A' };
 
+/**
+ * Until the first press counts. There's nothing to turn before the cards are drawn, and right after
+ * that a press may have been meant for the page before this one. `real` is in milliseconds.
+ */
+export async function untilItCounts(page: Page, real = 250): Promise<void> {
+  await expect(button(page, /^Turn the first card/)).toHaveAttribute('aria-disabled', 'false');
+  await page.waitForTimeout(real);
+}
+
 /** Turns cards with the keyboard until the count is asked for, and counts them like anybody would. */
 export async function turnOn(page: Page, count = 0): Promise<number> {
   let now = count;
-  // Right after the page has turned up, a press may have been meant for the one before it.
-  if ((await turned(page)) === 0) await page.waitForTimeout(250);
+  if ((await turned(page)) === 0) await untilItCounts(page);
   for (;;) {
     const before = await turned(page);
     await page.keyboard.press('Space');

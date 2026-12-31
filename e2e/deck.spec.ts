@@ -9,6 +9,7 @@ import {
   settleChance,
   turned,
   turnOn,
+  untilItCounts,
 } from './at-the-clock.ts';
 import { answer, GAME, goOn, open, playedTo, saved, storyIn, TRIAL } from './in-a-level.ts';
 import { line, moving, readScene } from './in-a-scene.ts';
@@ -134,7 +135,7 @@ test('turning cards as fast as anybody can never answers what’s asked, with on
   await settleChance(page, 40);
   const problems = await open(page, '', 1);
   await toTheDeck(page);
-  await page.waitForTimeout(800);
+  await untilItCounts(page, 800);
   await press(page, button(page, /^Turn the first card/));
   const { x, y, width, height } = (await page.locator('.deck-turn').boundingBox())!;
   // One where the button is, which is where the answer will be, and one on the cards.
@@ -199,7 +200,7 @@ test('a press turns one card, however long it lasts, and a finger anywhere will 
   await open(page, '');
   await toTheDeck(page);
   // Nothing but the button begins it: somebody may still be reading.
-  await page.waitForTimeout(250);
+  await untilItCounts(page);
   await page.mouse.click(60, page.viewportSize()!.height - 60);
   expect(await turned(page)).toBe(0);
   await press(page, button(page, /^Turn the first card/));
@@ -282,7 +283,7 @@ test('a deck that nobody can see is put away while the clock runs, and waits whi
     });
   await goAway();
   await expect(page.locator('.deck-before')).toContainText('One card at a time');
-  await page.waitForTimeout(200);
+  await untilItCounts(page);
   await page.keyboard.press('Space');
   await page.keyboard.press('Space');
   await expect.poll(() => turned(page)).toBe(2);
@@ -291,7 +292,7 @@ test('a deck that nobody can see is put away while the clock runs, and waits whi
   expect(await turned(page)).toBe(0);
   if (isPhone(page)) {
     // Turning the phone covers the cards, so it's the same.
-    await page.waitForTimeout(200);
+    await untilItCounts(page);
     await page.keyboard.press('Space');
     await expect.poll(() => turned(page)).toBe(1);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -300,7 +301,6 @@ test('a deck that nobody can see is put away while the clock runs, and waits whi
     await expect(page.locator('.deck-before')).toContainText('You were gone for a moment');
   }
   // While the count is asked for, everything stays where it is.
-  await page.waitForTimeout(200);
   const count = await turnOn(page);
   const stop = await turned(page);
   await goAway();
@@ -445,7 +445,7 @@ test('a deck is in sight in every window at every moment, and nothing keeps anyb
   await open(page, '?motion=reduced');
   await toTheDeck(page);
   await look('before the first card');
-  await page.waitForTimeout(200);
+  await untilItCounts(page);
   await page.keyboard.press('Space');
   await expect.poll(() => turned(page)).toBe(1);
   await look('while the cards are turned');
@@ -471,7 +471,6 @@ test('the keyboard is enough for all of it, and a screen reader hears each card 
   }).toPass();
   await page.keyboard.press('Enter');
   await expect(button(page, /^Turn the first card/)).toBeFocused();
-  await page.waitForTimeout(250);
   const count = await turnOn(page);
   await expect(heardAtTheClock(page)).toHaveText(
     /^\w+ of (clubs|spades|hearts|diamonds)\. Stop there\. What’s the count\?$/,
@@ -548,7 +547,7 @@ test('before level 4 everybody gets a deck of their own, and the story goes on w
   await expect(line(page)).toBeVisible();
   await readScene(page);
   await expect(button(page, /^Turn the first card/)).toBeFocused();
-  await page.waitForTimeout(200);
+  await untilItCounts(page);
   await page.keyboard.press('Space');
   await expect.poll(() => turned(page)).toBe(1);
   await goOn(page, 'Skip this');
@@ -583,7 +582,6 @@ test('a deck that’s settled by the address is none of the player’s own times
   // Going back and forth doesn't bring it again, or somebody could write its counts down.
   await goOn(page, 'To the title');
   await toTheDeck(page);
-  await page.waitForTimeout(250);
   const second = await turnOn(page);
   expect([second, await turned(page), await heardAtTheClock(page).innerText()]).not.toEqual([
     first,
