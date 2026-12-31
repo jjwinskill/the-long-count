@@ -42,8 +42,8 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Call | Why |
 |---|---|
 | **Three right counts in a row make the dealer one speed faster, and a wrong one takes one speed back.** Four speeds, from slow to casino. Worth a look | One right count for each would have been full speed after three hands. This way every step can be noticed, it always comes with the words that explain it, and somebody who gets one in three wrong stays at the level's own speed |
-| It's said right under the right answer: "3 in a row. Virgil deals faster now." | There it's plain that it comes from the answer, and that Virgil hasn't said anything himself. He's still quiet until the next hand |
-| After a wrong count the cards come again, and under them it says "Virgil deals a little slower now." Nothing is said about the streak | The player would wonder otherwise. It's no punishment, and no word of blame |
+| It's said right under the right answer: "3 in a row. Virgil picks up the pace." | There it's plain that it comes from the answer, and that Virgil hasn't said anything himself. He's still quiet until the next hand |
+| After a wrong count the cards come again, and under them it says "Virgil slows down a little." Nothing is said about the streak | The player would wonder otherwise. It's no punishment, and no word of blame |
 | **A right count can be heard now from the second in a row on:** a chip for each, a handful for every third | Until now the rule was that no sound ever says whether anything was right. The owner wants a streak to be heard (decision 69). A single right answer is still as quiet as a wrong one, and none of it is only in the sound |
 | Asking for the running count and then giving it neither adds to a streak nor ends it | It shows nothing, and it has its price on the report card already |
 | Another table goes on at the same speed. Another try, or another level, begins with its own | The speed is for this night's counting |

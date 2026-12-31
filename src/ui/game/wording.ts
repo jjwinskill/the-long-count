@@ -142,10 +142,10 @@ export function verdictText(verdict: Verdict, decks: Rules['decks']): string {
 
 /** Three right counts in a row, or six, or nine. It says who, so that nobody wonders why. */
 export const fasterText = (dealer: string, isFull: boolean) =>
-  isFull ? `${dealer} deals at casino speed now.` : `${dealer} deals faster now.`;
+  isFull ? `${dealer} is up to casino speed.` : `${dealer} picks up the pace.`;
 
 /** After a wrong count that takes some of that back. No more than that, because it's no punishment. */
-export const slowerText = (dealer: string) => `${dealer} deals a little slower now.`;
+export const slowerText = (dealer: string) => `${dealer} slows down a little.`;
 
 /** What else would have been right, if anything. */
 function fine({ question, rightAnswers }: Verdict): string {

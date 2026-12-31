@@ -1,13 +1,14 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { gradePlay } from '../src/counting/grade.ts';
+import { dollars } from '../src/engine/money.ts';
 import { fit, layoutFor } from '../src/table/layout.ts';
 import type { Free } from '../src/ui/free-play/visit.ts';
 import { answerAtOnce, lastAnswer } from '../src/ui/levels/at-once.ts';
 import { Player } from '../src/ui/levels/testing/robot.ts';
 import { button, isPhone, press, resizeTo } from './at-a-table.ts';
-import { atTheTable, heard, listen } from './hearing.ts';
+import { atTheTable, ears, heard, listen } from './hearing.ts';
 import { answer, goOn, open, openAt, playedTo, saved, storyIn, TRIAL } from './in-a-level.ts';
-import { moving } from './in-a-scene.ts';
+import { line, moving, readScene } from './in-a-scene.ts';
 import { screenshot } from './screenshot.ts';
 
 // As in the other tests at a table: what happens matters here, and not how sharp it looks.
@@ -60,6 +61,37 @@ const asked = (level: number, inARow: number, seed = 3) =>
         return check?.verdict === null && one.story.streak.inARow === inARow;
       }),
     seed,
+  );
+
+/**
+ * A right answer is only there for a moment, and so is what's said about it. So the page writes down
+ * every streak it shows, with whether there's a faster speed to get to, and whether there was ever a
+ * word about a play.
+ */
+async function writeDown(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const streaks: { text: string; pips: number }[] = [];
+    const seen = { streaks, words: 0 };
+    Object.assign(window, { seen });
+    new MutationObserver(() => {
+      if (document.querySelector('.at-once')) seen.words += 1;
+      const now = document.querySelector('.streak');
+      const text = now?.textContent ?? '';
+      const pips = now?.querySelectorAll('.streak-pips .full').length ?? 0;
+      if (text && text !== streaks.at(-1)?.text) streaks.push({ text, pips });
+    }).observe(document, { childList: true, subtree: true });
+  });
+}
+interface Seen {
+  streaks: { text: string; pips: number }[];
+  words: number;
+}
+const seen = (page: Page) => page.evaluate(() => (window as unknown as { seen: Seen }).seen);
+const streaks = async (page: Page) => (await seen(page)).streaks;
+/** What was heard while a right answer was on the screen. */
+const heardWithIt = (page: Page) =>
+  ears(page, ({ heard }) =>
+    heard.filter(({ answered }) => answered).map(({ file }) => file.replace(/-\d+$/, '')),
   );
 
 /** Nothing is heard before the first press. This one mutes the sound, and the next one takes it back. */
@@ -179,13 +211,14 @@ test('from level 4 on a wrong play waits for the report card, and the tests say 
   page,
 }) => {
   const { player, play } = aboutToSlip(4, 6);
+  await writeDown(page);
   await openAt(page, player, '?story=4');
   await press(page, button(page, NAMES[play]));
   // Once it has been written down, a word about it would be there.
   await expect.poll(async () => (await now(page)).card.wrong.length).toBeGreaterThan(0);
   expect(answerAtOnce((await now(page)).card.wrong.at(-1)!.note)).not.toBeNull();
-  await page.waitForTimeout(300);
-  await expect(page.locator('.at-once')).toHaveCount(0);
+  await expect(page.locator('.check')).toBeVisible();
+  expect((await seen(page)).words).toBe(0);
 
   // The first hand of both tests is the same: 16 against a 6, and hitting it is wrong.
   for (const address of ['?lesson=skip-test', '?seed=7']) {
@@ -203,7 +236,7 @@ test('from level 4 on a wrong play waits for the report card, and the tests say 
     await press(page, button(page, 'Hit'));
     await expect(page.locator('.lesson-says')).not.toHaveText(first);
     await expect(page.locator('.lesson-says')).not.toHaveAttribute('data-sign', /./);
-    await expect(page.locator('.at-once')).toHaveCount(0);
+    expect((await seen(page)).words).toBe(0);
     expect(await page.locator('.lesson-says').innerText()).not.toMatch(/wrong|against|hit|stand/i);
   }
 });
@@ -212,14 +245,17 @@ test('a second right count in a row is seen and heard, and nothing is said while
   page,
 }) => {
   await page.addInitScript(listen);
+  await writeDown(page);
   await openAt(page, asked(4, 1), '?story=4');
   await expect(page.locator('.check')).toBeVisible();
   await expect(game(page)).toHaveAttribute('data-pace', 'slow');
-  await expect(streak(page)).toHaveText('');
   await wakeUp(page);
+  // Until there's an answer, nobody hears how many it has been.
+  expect(await streaks(page)).toEqual([]);
   await answer(page, await count(page));
-  await expect(streak(page)).toHaveText('2 in a row');
-  await expect.poll(async () => (await atTheTable(page)).at(-1)).toBe('chip-lands');
+  await expect.poll(() => streaks(page)).toEqual([{ text: '2 in a row', pips: 2 }]);
+  await expect(page.locator('.check')).toHaveCount(0);
+  expect(await heardWithIt(page)).toEqual(['chip-lands']);
   await expect(game(page)).toHaveAttribute('data-pace', 'slow');
 });
 
@@ -227,16 +263,19 @@ test('a third one makes Virgil faster and says so, and he still is after closing
   page,
 }, info) => {
   await page.addInitScript(listen);
+  await writeDown(page);
   const problems = await openAt(page, asked(4, 2), '?story=4&motion=reduced');
   await expect(page.locator('.check')).toBeVisible();
   await wakeUp(page);
   await answer(page, await count(page));
-  await expect(streak(page)).toHaveText('3 in a rowVirgil deals faster now.');
+  await expect
+    .poll(() => streaks(page))
+    .toEqual([{ text: '3 in a rowVirgil picks up the pace.', pips: 3 }]);
   await screenshot(page, info, 'streak');
   // It's as plain to see without any movement.
   expect(await moving(page)).toEqual([]);
   await expect(game(page)).toHaveAttribute('data-pace', 'medium');
-  await expect.poll(async () => (await atTheTable(page)).at(-1)).toBe('chips-spill');
+  await expect.poll(() => heardWithIt(page)).toEqual(['chips-spill']);
   await page.reload();
   await expect(game(page)).toHaveAttribute('data-pace', 'medium');
   expect(problems).toEqual([]);
@@ -246,6 +285,7 @@ test('a wrong count ends it without a word of blame, and takes one speed back', 
   page,
 }) => {
   await page.addInitScript(listen);
+  await writeDown(page);
   await openAt(page, asked(4, 7), '?story=4&motion=reduced');
   await expect(page.locator('.check')).toBeVisible();
   await expect(game(page)).toHaveAttribute('data-pace', 'brisk');
@@ -254,7 +294,7 @@ test('a wrong count ends it without a word of blame, and takes one speed back', 
   await expect(page.locator('.verdict')).toContainText('and you said');
   await expect(game(page)).toHaveAttribute('data-pace', 'medium');
   await expect(streak(page)).toHaveText('');
-  await expect(page.locator('.again-said')).toContainText('Virgil deals a little slower now.');
+  await expect(page.locator('.again-said')).toContainText('Virgil slows down a little.');
   const said = await page.locator('.check').innerText();
   expect(said).not.toMatch(/in a row|streak|lost|broke|ended|over|unfortunately|sorry/i);
   // A wrong answer is as quiet as ever.
@@ -269,11 +309,12 @@ test('a wrong count ends it without a word of blame, and takes one speed back', 
 test('where every card waits for a tap, right counts in a row are only counted', async ({
   page,
 }) => {
+  await writeDown(page);
   await openAt(page, asked(2, 5), '?story=2');
   await expect(page.locator('.check')).toBeVisible();
   await answer(page, await count(page));
-  await expect(streak(page)).toHaveText(/^6 in a row$/);
-  await expect(page.locator('.streak-pips')).toHaveCount(0);
+  // Nothing fills up on the way to a faster dealer, because there's none.
+  await expect.poll(() => streaks(page)).toEqual([{ text: '6 in a row', pips: 0 }]);
   await expect(game(page)).toHaveAttribute('data-pace', 'tap');
   // A right answer goes away by itself.
   await expect(page.locator('.check')).toHaveCount(0);
@@ -286,6 +327,7 @@ test('the dealer can be kept at the level’s own speed, and what the settings s
 }) => {
   const settings = page.getByRole('dialog');
   const dealer = page.getByRole('radiogroup', { name: 'Story dealer' });
+  await writeDown(page);
   await openAt(page, asked(4, 5), '?story=4');
   await expect(game(page)).toHaveAttribute('data-pace', 'medium');
   await press(page, button(page, 'Settings'));
@@ -300,7 +342,7 @@ test('the dealer can be kept at the level’s own speed, and what the settings s
   await expect(game(page)).toHaveAttribute('data-pace', 'slow');
   // The sixth in a row is still something, but nobody goes faster for it.
   await answer(page, await count(page));
-  await expect(streak(page)).toHaveText('6 in a row');
+  await expect.poll(() => streaks(page)).toEqual([{ text: '6 in a row', pips: 0 }]);
   await expect(game(page)).toHaveAttribute('data-pace', 'slow');
   await expect(button(page, /^(Deal|Same bet)/)).toBeVisible();
   // It's for the whole game: a new level goes by it too, and the title says how it is.
@@ -319,6 +361,7 @@ test('Free Play stays at the speed that was picked, however many counts are righ
   page,
 }) => {
   const FREE = 'the-long-count.free-play';
+  await writeDown(page);
   await open(page, '?free-play&seed=5', 10);
   const goTo = async (name: string) => {
     if (isPhone(page)) await page.getByRole('tab', { name }).tap();
@@ -346,9 +389,28 @@ test('Free Play stays at the speed that was picked, however many counts are righ
       await expect(page.locator('.check')).toBeVisible({ timeout: 200 });
     }).toPass();
     await answer(page, await right());
-    await expect(page.locator('.check-right')).toBeVisible();
-    await expect(streak(page)).toHaveText('');
-    await expect(game(page)).toHaveAttribute('data-pace', 'brisk');
     await expect(page.locator('.key-deal')).toBeVisible();
+    await expect(game(page)).toHaveAttribute('data-pace', 'brisk');
   }
+  const { seat } = JSON.parse((await saved(page, FREE)).split('\n')[1]!) as Free;
+  expect(seat!.sitting.checks.settled).toBeGreaterThan(0);
+  expect(await streaks(page)).toEqual([]);
+});
+
+test('somebody who goes broke in Reno with a debt already hears both amounts, each in its place', async ({
+  page,
+}) => {
+  // What whoever begins there owes from the first hand on.
+  const player = playedTo({ allIn: true }, 6, (one) => {
+    Object.assign(one.story, { owes: dollars(1_800) });
+    one.playToTable('broke');
+  });
+  const problems = await openAt(page, player, '?story=6&motion=reduced');
+  await expect(line(page)).toBeVisible();
+  const said = await readScene(page);
+  expect(said).toContain('There’s $1,000 in that newspaper. That’s $2,800 you owe me, all told.');
+  await expect(page.locator('.cash')).toHaveText('Cash $1,000');
+  // Whoever has skipped it is told the same.
+  await expect(page.locator('.news')).toContainText('Earl lent you $1,000. You owe him $2,800');
+  expect(problems).toEqual([]);
 });

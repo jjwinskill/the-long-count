@@ -330,9 +330,19 @@ test('every button on the title is in sight and can be pressed in every window, 
       // A finger on any of them gets that one, and nothing on top of it.
       for (const one of await page.locator('.title-choices button').all()) {
         await one.click({ trial: true });
-        const fits = await one.evaluate(
-          (it) => it.scrollWidth <= it.clientWidth + 1 && it.scrollHeight <= it.clientHeight + 1,
-        );
+        // Every word on it is inside it. What runs over the edge isn't part of a button's own size.
+        const fits = await one.evaluate((it) => {
+          const words = document.createRange();
+          words.selectNodeContents(it);
+          const frame = it.getBoundingClientRect();
+          return [...words.getClientRects()].every(
+            ({ left, right, top, bottom }) =>
+              left >= frame.left &&
+              right <= frame.right &&
+              top >= frame.top &&
+              bottom <= frame.bottom,
+          );
+        });
         expect(fits, `${await one.innerText()} ${game}, at ${size.width}`).toBe(true);
       }
     }

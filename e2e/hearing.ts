@@ -4,7 +4,8 @@ import type { Page } from '@playwright/test';
 
 /** What the browser was asked to play. */
 export interface Ears {
-  heard: { file: string; loop: boolean; stopped: boolean }[];
+  /** `answered` is whether a right count was on the screen at that moment. */
+  heard: { file: string; loop: boolean; stopped: boolean; answered: boolean }[];
   contexts: AudioContext[];
 }
 
@@ -45,7 +46,12 @@ export function listen(): void {
   const { stop } = AudioScheduledSourceNode.prototype;
   /* eslint-enable @typescript-eslint/unbound-method */
   AudioBufferSourceNode.prototype.start = function (...when) {
-    const one = { file: names.get(this.buffer!)!, loop: this.loop, stopped: false };
+    const one = {
+      file: names.get(this.buffer!)!,
+      loop: this.loop,
+      stopped: false,
+      answered: document.querySelector('.check-right') !== null,
+    };
     ears.heard.push(one);
     this.stop = (...at) => {
       one.stopped = true;
