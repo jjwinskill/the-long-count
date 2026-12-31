@@ -413,6 +413,7 @@ test('whoever has no game any more can show what Hot Springs taught them, and be
   await expect(words(page)).toHaveText('That’s my table you learned at, all right. Pack a bag.');
   await screenshot(page, info, 'passed-for-reno');
   // By then the game is there, so closing the page now takes nothing away.
+  expect(await saved(page, GAME)).not.toBeNull();
   const atOnce = storyIn(await saved(page, GAME));
   expect([atOnce.name, atOnce.level, atOnce.step]).toEqual(['Quillon', 6, 'lesson']);
   await give(page, 'On to Reno');

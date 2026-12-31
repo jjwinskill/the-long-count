@@ -3978,8 +3978,8 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 
 ### `e2e/accessibility.spec.ts` nothing keeps anybody out of a lesson
 
-- **Broke:** two breaks, one at a time. In `src/ui/game/NumberStrip.tsx` and `CountCheck.tsx`, left the name off the strip and the box. Then, in session 15, wrote the share on a deck in dark brown.
-- **Saw:** "critical", for a field without a name. Then "serious", for letters that hardly stand out.
+- **Broke:** two breaks, one at a time. In `src/ui/game/NumberStrip.tsx` and `CountCheck.tsx`, left the name off the strip and the box. Then, in session 15, in `src/ui/lessons/Decks.tsx`, made each deck a picture without a word on what it is.
+- **Saw:** "critical", for a field without a name. Then "serious", for a picture without a text.
 
 ### `e2e/accessibility.spec.ts` nothing keeps anybody out of a level
 
@@ -4372,12 +4372,12 @@ The breaks are from session 15. Each one for a browser test was seen three times
 ### `e2e/reno.spec.ts` a game from the test version before the first release opens, and can get to Reno
 
 - **Broke:** in `src/ui/levels/LevelsPage.tsx`, let somebody play on at a level that has no lessons yet.
-- **Saw:** a table, where the page that says what’s next was expected.
+- **Saw:** “Level 8”, where “More of Reno to come” was expected.
 
 ### `e2e/reno.spec.ts` the rule card in Reno says what has changed, one thing at a time, in every window, and then has two hands
 
 - **Broke:** two breaks, one at a time. In `src/ui/levels/RuleCard.tsx`, left out what’s new in the room. Then in `src/ui/game/wording.ts`, didn’t say why neither hand can be doubled.
-- **Saw:** another page came first. Then a button that couldn’t be pressed, without a reason.
+- **Saw:** “Double only on 10 or 11” came first. Then “Not right now.” on the button, where the rule was expected.
 
 ### `e2e/reno.spec.ts` the decks in a lesson are all in sight in every window, with the count beside them
 
@@ -4402,17 +4402,17 @@ The breaks are from session 15. Each one for a browser test was seen three times
 ### `e2e/reno.spec.ts` whoever doesn’t pass gets no game, only another try with other decks
 
 - **Broke:** two breaks, one at a time. In `src/ui/lessons/reno-test.ts`, let everybody through. Then in `src/ui/levels/BeginInReno.tsx`, dealt the same decks again.
-- **Saw:** no page that says “Not yet”. Then another count than the second try’s decks come to.
+- **Saw:** “There’s a game here already”, where “Not yet” was expected. Then “Your count slipped, and your bets with it”, where only the count should have been wrong.
 
 ### `e2e/reno.spec.ts` a game that’s there is never offered Reno in its place, and one that’s begun during the test stays
 
 - **Broke:** two breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Put the new game in the place of the other one. Then didn’t take a game from a newer page for one.
-- **Saw:** no page that says that there’s a game already. Then a button to begin in Reno, where none was expected.
+- **Saw:** “The first look at Reno”, where “There’s a game here already” was expected. Then a button to begin in Reno, where none was expected.
 
 ### `e2e/reno.spec.ts` a game that begins while the title is open takes the button away, and pressing it late does nothing
 
 - **Broke:** two breaks, one at a time, in `src/ui/levels/LevelsPage.tsx`. Led on without looking again. Then didn’t hear about another tab.
-- **Saw:** the page about the test, where the title was expected. Then the button was still there.
+- **Saw:** the page about the test, where the title was expected. Then no way to carry on with the game from the other tab.
 
 ### `e2e/reno.spec.ts` a damaged game can’t be carried on, so Reno is offered then too, and so it is only once it’s finished
 
@@ -4422,7 +4422,7 @@ The breaks are from session 15. Each one for a browser test was seen three times
 ### `e2e/reno.spec.ts` without a connection, beginning in Reno says that it didn’t load, and leads back
 
 - **Broke:** in `src/ui/levels/LevelsPage.tsx`, showed nothing.
-- **Saw:** an empty page.
+- **Saw:** an empty page, where “This didn’t load” was expected.
 
 ### `e2e/reno.spec.ts` the test for Reno can be left at any moment, and Escape is enough on a desktop
 
