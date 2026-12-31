@@ -82,9 +82,15 @@ describe('how a check came out', () => {
       'It’s +3, and you said +7. +7 divided by 2 decks, rounded down.',
     );
     expect(verdict('true count', 7, 7, 104, 7)).toBe(
-      'It’s +3, and you said +7. +7 divided by 2 decks, rounded down. +2 to +4 was fine.',
+      'It’s +3, and you said +7. +7 divided by 2 decks, rounded down. Anything from +2 to +4 was fine.',
     );
-    expect(verdict('true count', 0, 2, 26)).toContain('+2 divided by ½ deck, rounded down.');
+    // Where it comes out even there's nothing to round.
+    expect(verdict('true count', 6, 6, 104)).toBe(
+      'It’s +3, and you said +6. +6 divided by 2 decks.',
+    );
+    expect(verdict('true count', 5, 3, 78)).toContain('+3 divided by 1½ decks.');
+    expect(verdict('true count', 5, 4, 78)).toContain('+4 divided by 1½ decks, rounded down.');
+    expect(verdict('true count', 0, 2, 26)).toContain('+2 divided by ½ deck.');
   });
 });
 

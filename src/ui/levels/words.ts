@@ -6,6 +6,7 @@ import {
   GRADES,
   FINISHED_LEVEL,
   LEVELS,
+  showsDecksLeft,
   type AnyLevel,
   type GradeName,
   type LevelAid,
@@ -90,6 +91,9 @@ export function marksText(level: Level): string[] {
     ...skillLines.map((line) => `${skillText(line, level)}: at least half`),
   ];
   // Nobody should find out from a wrong answer.
+  if (level.checks?.trueCount && !before?.checks?.trueCount && judging.within === 1) {
+    lines.push('New: sometimes it asks for the true count. 1 off is fine.');
+  }
   if (before && before.judging.within > judging.within) {
     lines.push('New: the true count has to be exact. Until now, 1 off was fine.');
   }
@@ -131,7 +135,9 @@ export function helpText(level: AnyLevel, broughtBack: readonly Aid[]): string[]
     const usual = level.aids[aid];
     return usual !== 'always' && broughtBack.includes(aid) ? 'always, then on request' : usual;
   };
-  const which = (setting: LevelAid) => AIDS.filter((aid) => now(aid) === setting);
+  const named = (aid: Aid) =>
+    aid === 'true count' && showsDecksLeft(level) ? 'true count, with the decks left,' : aid;
+  const which = (setting: LevelAid) => AIDS.filter((aid) => now(aid) === setting).map(named);
   const lines: string[] = [];
   const always = which('always');
   const atFirst = which('always, then on request');
@@ -184,7 +190,16 @@ const COMING: Readonly<Record<number, Coming>> = {
     meanwhile:
       'In Free Play you can sit down at any table. Pick Hot Springs rules for the one you know.',
   },
-  6: MORE_OF_RENO,
+  6: {
+    title: 'More of Reno to come',
+    lines: [
+      'You can divide now, and you’re not done with this casino.',
+      'The next night there is still being built. You’ll judge the decks left yourself, and Gus will start to watch you.',
+    ],
+    once: 'Once it’s there',
+    meanwhile:
+      'In Free Play you can sit down at any table. Pick two decks and Reno’s rules for the one you know.',
+  },
   7: MORE_OF_RENO,
   8: {
     title: 'Next stop: Las Vegas',

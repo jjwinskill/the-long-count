@@ -64,7 +64,7 @@ export function mainRules({ rules, smallestBet, money }: RuledTable): HouseRule[
  */
 const INSTEAD_OF_DOUBLING: HouseRule = {
   rule: 'Where you’d have doubled',
-  why: 'Take a card with a 9, and with an ace and a 2 through 6. With an ace and a 7, stand.',
+  why: 'With a 9, or an ace and a 2 through 6, take a card. With an ace and a 7, stand.',
 };
 
 /**

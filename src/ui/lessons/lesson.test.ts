@@ -299,7 +299,11 @@ describe('a step that asks for the count', () => {
     // Not before they've all landed.
     expect(student.view).toMatchObject({ words: 'What’s the count?', ready: false });
     student.look();
-    expect(student.view.keys).toEqual({ type: 'count', strip: { low: -20, high: 20, step: 1 } });
+    expect(student.view.keys).toEqual({
+      type: 'count',
+      question: 'running count',
+      strip: { low: -20, high: 20, step: 1 },
+    });
     // Nothing says what it is.
     expect(student.view).toMatchObject({ cardValues: false, running: null });
     for (const wrong of [0, -2, 3]) {
@@ -388,9 +392,126 @@ describe('a step that asks for a bet', () => {
   });
 });
 
+/** Everything from level 6 on: decks to look at, the true count, and bets that go by it. */
+const DIVIDED: LessonScript = {
+  title: 'Divided',
+  motel: true,
+  steps: [
+    {
+      part: 'why',
+      deal: { hand: '6 5', dealer: '6 4', plays: ['double'], next: '9 9' },
+      say: 'What’s the count?',
+      ask: 'count',
+      wrong: 'No.',
+      then: 'Yes.',
+      source: null,
+    },
+    { part: 'show', decks: 2, count: -4, shares: true, say: 'Share it out.', source: null },
+    {
+      part: 'try',
+      decks: 2,
+      count: -5,
+      say: 'And the true count?',
+      ask: 'true count',
+      wrong: 'Divide it.',
+      then: 'That’s it.',
+      source: null,
+    },
+    {
+      part: 'try',
+      decks: 1,
+      say: 'Bet.',
+      ask: 'bet',
+      low: 'More.',
+      high: 'Less.',
+      then: 'Good.',
+      source: null,
+    },
+    {
+      part: 'try',
+      say: 'Bet again.',
+      ask: 'bet',
+      count: 7,
+      high: 'Less.',
+      then: 'Fine.',
+      source: null,
+    },
+  ],
+};
+
+describe('a step with decks to look at', () => {
+  test('says how many are left and what the count is, and writes a share on each only when it’s asked to', () => {
+    const at = (step: number) => new Student(DIVIDED, null, 6).goTo(step).view;
+    expect(at(0)).toMatchObject({ decks: null, running: null });
+    expect(at(1)).toMatchObject({ decks: { left: 2, share: -2 }, running: -4 });
+    expect(at(2)).toMatchObject({ decks: { left: 2, share: null }, running: -5 });
+    // The cards on the table come to 4, and nothing else was said.
+    expect(at(3)).toMatchObject({ decks: { left: 1, share: null }, running: 4 });
+    expect(at(4)).toMatchObject({ decks: null, running: 7 });
+  });
+
+  test('that asks for the true count wants it rounded down, and no card has anything to do with it', () => {
+    const student = new Student(DIVIDED, null, 6).goTo(2);
+    expect(student.view.keys).toEqual({
+      type: 'count',
+      question: 'true count',
+      strip: { low: -78, high: 78, step: 1 },
+    });
+    for (const wrong of [-5, -2, 3]) {
+      student.lesson.count(wrong);
+      expect(student.view).toMatchObject({ words: 'Divide it.', sign: 'wrong', cardValues: false });
+    }
+    student.lesson.count(-3);
+    expect(student.view).toMatchObject({ words: 'That’s it.', sign: 'right' });
+    expect(student.view.keys).toEqual({ type: 'next', name: 'Next' });
+  });
+
+  test('that asks for a bet goes by the count divided by those, or by what’s left at the table', () => {
+    const bet = (step: number, dollars: number) => {
+      const student = new Student(DIVIDED, null, 6).goTo(step);
+      for (let chips = 0; chips < dollars; chips += 25) student.lesson.addChip(2_500);
+      student.lesson.bet();
+      return student.view.words;
+    };
+    // 4 with one deck left is a true 4. With the two at this table it would be 2.
+    expect([bet(3, 50), bet(3, 200), bet(3, 225)]).toEqual(['More.', 'Good.', 'Less.']);
+    // 7 with the two decks that are nearly all still here is 3.
+    expect([bet(4, 100), bet(4, 200)]).toEqual(['Fine.', 'Less.']);
+  });
+
+  test('comes back with the right bet down when the page was closed after it', () => {
+    expect(new Student(DIVIDED, 4, 6).lesson.table.seats[2]!.hands).toEqual([]);
+    const { lesson } = new Student(
+      { ...DIVIDED, steps: [...DIVIDED.steps.slice(0, 4), SAYS] },
+      4,
+      6,
+    );
+    expect(lesson.table.seats[2]!.hands[0]!.bet).toBe(20_000);
+  });
+});
+const SAYS = { part: 'try', say: 'That’s all.', source: null } as const;
+
+test('Lorraine teaches in her motel room, for the level’s own bets and by its own rules', () => {
+  const level = findLevel(6);
+  const { rules, smallestBet, betTable } = level;
+  expect(tableFor({ motel: true }, level)).toEqual({
+    place: 'motel',
+    money: 'dollars',
+    rules,
+    smallestBet,
+    betTable,
+  });
+});
+
 test('Earl teaches at his own table, for matchsticks or for the level’s stakes', () => {
   const level = findLevel(5);
-  expect(tableFor({}, level)).toBe(level);
+  expect(tableFor({}, level)).toEqual({
+    rules: level.rules,
+    smallestBet: 500,
+    betTable: level.betTable,
+    money: 'dollars',
+    place: 'club',
+  });
   expect(tableFor({ kitchen: 'dollars' }, level)).toMatchObject({
     place: 'kitchen',
     money: 'dollars',

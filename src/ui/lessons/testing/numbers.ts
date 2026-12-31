@@ -177,7 +177,7 @@ const READINGS: readonly [words: string, check: Check][] = [
       now.decks === +decks!,
   ],
   [
-    '^(?:no, )?(better|worse)(?=\\.)',
+    '^(better|worse)(?=\\.)',
     ([, how], { now }, measured) => how!.toLowerCase() === withOneDeck(now, measured).toLowerCase(),
   ],
   [`(?:those|it’s still) ${N}(?= are|,)`, ([, n], { now }) => now.count === +n!],
@@ -201,7 +201,10 @@ const READINGS: readonly [words: string, check: Check][] = [
     `share the ${N} out over ${N} decks`,
     ([, n, decks], { now }) => now.count === +n! && now.decks === +decks!,
   ],
-  ['only one deck, so nothing gets shared', (_, { now }) => now.decks === 1],
+  [
+    `only one deck, so that deck gets all ${N}`,
+    ([, n], { now }) => now.decks === 1 && now.count === +n!,
+  ],
   [
     `${N} out of one deck is (more|less) than ${N} out of ${N}`,
     ([, one, how, other, decks], { now }) =>
@@ -240,7 +243,15 @@ const READINGS: readonly [words: string, check: Check][] = [
     `(?:take|always) the (lower|higher) one`,
     ([, which], { now }) => (which === 'lower') === now.trueCount! < now.count / now.decks!,
   ],
-  ['below 0 too|above 0 or below 0', () => over(5, 2) < 5 / 2 && over(-5, 2) < -5 / 2],
+  ['below 0 too', () => over(5, 2) < 5 / 2 && over(-5, 2) < -5 / 2],
+  [
+    'round (down|up), above 0 and below 0',
+    ([, way]) => way === 'down' && over(5, 2) < 5 / 2 && over(-5, 2) < -5 / 2,
+  ],
+  [
+    '(always|never) add to the running count, and (never|always) to the true count',
+    ([, first, second]) => first!.toLowerCase() === 'always' && second === 'never',
+  ],
   [
     'which whole number is just (below|above) it',
     ([, where], { now }) => (where === 'below') === now.trueCount! < now.count / now.decks!,

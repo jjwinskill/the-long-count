@@ -13,6 +13,7 @@ import {
   adviceText,
   ASKING_COSTS,
   chipsToBetWith,
+  decksText,
   nothingBet,
   PLAY_DETAILS,
   PLAY_NAMES,
@@ -295,7 +296,7 @@ export function RunningPlate(props: ControlsProps) {
 }
 
 export function TruePlate(props: ControlsProps) {
-  const { trueCount } = props.view.aids;
+  const { trueCount, decksLeft } = props.view.aids;
   return (
     <Plate
       {...props}
@@ -303,7 +304,12 @@ export function TruePlate(props: ControlsProps) {
       name="True count"
       detail="The running count divided by the decks left, rounded down."
     >
-      {trueCount === null ? null : <b>{signed(trueCount)}</b>}
+      {trueCount === null ? null : (
+        <>
+          <b>{signed(trueCount)}</b>
+          {decksLeft !== null && <small className="plate-decks">{decksText(decksLeft)} left</small>}
+        </>
+      )}
     </Plate>
   );
 }

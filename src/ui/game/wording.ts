@@ -119,7 +119,9 @@ export function verdictText(verdict: Verdict, decks: Rules['decks']): string {
   if (division) {
     const { running, decksLeft } = division;
     const left = answerText('decks left', decksLeft);
-    parts.push(`${signed(running)} divided by ${left} ${decksWord(decksLeft)}, rounded down.`);
+    const isEven = Number.isInteger(running / decksLeft);
+    const sum = `${signed(running)} divided by ${left} ${decksWord(decksLeft)}`;
+    parts.push(isEven ? `${sum}.` : `${sum}, rounded down.`);
   }
   if (question === 'decks left') {
     const inTray = decks - grade.best;
@@ -130,14 +132,23 @@ export function verdictText(verdict: Verdict, decks: Rules['decks']): string {
     );
   }
   const [low, high] = [rightAnswers[0]!, rightAnswers.at(-1)!];
-  if (low !== high)
-    parts.push(`${said(low)} ${high - low > 1 ? 'to' : 'or'} ${said(high)} was fine.`);
+  if (low !== high) {
+    parts.push(
+      high - low > 1
+        ? `Anything from ${said(low)} to ${said(high)} was fine.`
+        : `${said(low)} or ${said(high)} was fine.`,
+    );
+  }
   return parts.join(' ');
 }
 
 function decksWord(decks: number): string {
   return decks > 1 ? 'decks' : 'deck';
 }
+
+/** "1½ decks", and "½ deck" for the last of them. */
+export const decksText = (decks: number) =>
+  `${answerText('decks left', decks)} ${decksWord(decks)}`;
 
 /** The play, and the other one if that's just as right. */
 export function adviceText({ best, alsoRight }: PlayAdvice): string {

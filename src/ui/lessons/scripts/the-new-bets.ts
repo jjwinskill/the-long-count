@@ -20,7 +20,7 @@ export default {
         },
         {
           name: 'Raise',
-          say: 'No, not here. Reno’s rules are worse for you, so you’re only about even.',
+          say: 'No, not here. Reno’s rules are worse for you, so at plus 1 you’re only about even.',
         },
       ],
       source: ['what-a-true-count-is-worth-in-reno', 'the-bets-from-level-6'],

@@ -7,10 +7,10 @@ export default {
   steps: [
     {
       part: 'why',
-      deal: { hand: '5 6', dealer: '4 10', plays: ['hit'], next: '3 6 9' },
+      deal: { hand: '6 5', dealer: '6 4', plays: ['double'], next: '9 9' },
       decks: 2,
       count: 4,
-      say: 'Plus 4 means four extra high cards are left, in two decks. What if only one deck was left?',
+      say: 'Plus 4 means four extra high cards are left, in two decks. If only one deck was left, would you be better off?',
       ask: 'pick',
       picks: [
         {
@@ -20,9 +20,9 @@ export default {
         },
         {
           name: 'The same',
-          say: 'No, better. It’s still four, but with half as many cards around them.',
+          say: 'Better. It’s still four, but with half as many cards around them.',
         },
-        { name: 'Worse', say: 'No, better. Four out of one deck is more than four out of two.' },
+        { name: 'Worse', say: 'Better. Four out of one deck is more than four out of two.' },
       ],
       source: ['the-true-count', 'what-a-true-count-is-worth-in-reno'],
     },
@@ -31,7 +31,7 @@ export default {
       decks: 2,
       count: 4,
       shares: true,
-      say: 'So share the count out. Plus 4 over two decks is plus 2 for each deck.',
+      say: 'So share it out over the decks. Plus 4 over two decks is plus 2 for each deck.',
       source: 'the-true-count',
     },
     {
@@ -58,7 +58,7 @@ export default {
       count: 4,
       say: 'Plus 4, and one deck left.',
       ask: 'true count',
-      wrong: 'There’s only one deck, so nothing gets shared.',
+      wrong: 'There’s only one deck, so that deck gets all 4.',
       then: 'Plus 4. With one deck left, both counts are the same.',
       source: 'the-true-count',
     },

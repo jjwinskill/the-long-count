@@ -336,8 +336,8 @@ test('the lessons so far are all those of every level up to this one, and no oth
     [2, 2],
     [3, 2],
   ]);
-  // Later levels have none yet, and somebody at the end has reached every lesson there is.
+  // Somebody at the end has reached every lesson there is.
   const all = lessonsUpTo(10);
-  expect(all).toEqual(lessonsUpTo(5));
+  expect(all).toEqual(lessonsUpTo(6));
   expect(all.flatMap(({ lessons }) => lessons).toSorted()).toEqual([...LESSONS.keys()].toSorted());
 });

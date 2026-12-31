@@ -11,7 +11,7 @@ export default {
       say: 'At the casino you keep the running count yourself. What is it now?',
       ask: 'count',
       wrong: 'Count everybody’s cards. Low ones are plus 1, and high ones are minus 1.',
-      then: 'Plus 5. Keep adding to that one, and divide it fresh before every bet.',
+      then: 'Plus 5. Always add to the running count, and never to the true count.',
       source: ['the-running-count', 'the-true-count'],
     },
     {
@@ -35,7 +35,7 @@ export default {
       ask: 'bet',
       low: 'The true count’s plus 2, so you’re ahead. Bet more.',
       high: 'Too much. That’s plus 2 and a half, so take the lower one.',
-      then: '$50. At first the table there divides for you, but sometimes it asks.',
+      then: '$50. At the casino you’re shown the true count, but sometimes you’re asked for it.',
       source: ['the-true-count', 'rounding-the-true-count', 'the-bets-from-level-6'],
     },
   ],

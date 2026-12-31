@@ -91,9 +91,12 @@ describe('before a level', () => {
     ]);
   });
 
-  test('it says so at the one level where a true count has to be exact from now on', () => {
+  test('it says so where the true count is asked for from now on, and where it has to be exact', () => {
     const news = LEVELS.filter((level) => marksText(level).some((line) => line.startsWith('New')));
-    expect(news.map(({ level }) => level)).toEqual([8]);
+    expect(news.map(({ level }) => level)).toEqual([6, 8]);
+    expect(marksText(findLevel(6)).at(-1)).toBe(
+      'New: sometimes it asks for the true count. 1 off is fine.',
+    );
     expect(marksText(findLevel(8)).at(-1)).toBe(
       'New: the true count has to be exact. Until now, 1 off was fine.',
     );
@@ -109,7 +112,7 @@ describe('before a level', () => {
       asking,
     ]);
     // Nothing to ask for, so nothing to pay.
-    expect(help(6)).toEqual(['Always there: true count and bet advice.']);
+    expect(help(6)).toEqual(['Always there: true count, with the decks left, and bet advice.']);
     expect(help(9)).toEqual(['None. It’s only you and the cards.']);
     expect(help(9, ['running count', 'bet advice', 'play advice'])).toEqual([
       'There for 20 hands, then only when you ask: running count, bet advice and play advice.',

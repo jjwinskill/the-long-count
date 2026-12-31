@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { gradeInsurance, gradePlay } from '../../counting/grade.ts';
+import { decksLeft } from '../../counting/true-count.ts';
 import { points } from '../../engine/card.ts';
 import { act } from '../../engine/act.ts';
 import { isSoft, total } from '../../engine/hand.ts';
@@ -85,6 +86,22 @@ describe('every lesson', () => {
       }
     }
   });
+});
+
+test('a count that’s said over cards on the table is what those cards come to, and that hand is over', () => {
+  const dealt = all.flatMap(([name, lesson]) =>
+    lesson.steps.flatMap((step, at) =>
+      step.deal && step.count !== undefined ? [{ name, lesson, at, count: step.count }] : [],
+    ),
+  );
+  expect(dealt.length).toBeGreaterThan(2);
+  for (const { name, lesson, at, count } of dealt) {
+    const student = new Student(lesson).goTo(at);
+    expect([name, student.running, student.lesson.table.step]).toEqual([name, count, 'bets']);
+    // And it's with as many decks left as the picture says.
+    const { shoe, next } = student.lesson.table;
+    expect([name, decksLeft(shoe.length - next)]).toEqual([name, lesson.steps[at]!.decks]);
+  }
 });
 
 /** Texts with a number that no test can work out, and why it's right. */
@@ -220,6 +237,11 @@ describe('the numbers in every lesson', () => {
           ...turned(/\bworse(?= for you)/gi, { worse: 'better' }),
           ...turned(/(?<=you’re )ahead/gi, { ahead: 'behind' }),
           ...turned(/(?<=deck is )more/gi, { more: 'less' }),
+          ...turned(/(?<=round )down/gi, { down: 'up' }),
+          ...turned(/\b(?:always|never)(?= (?:add )?to the)/gi, {
+            always: 'never',
+            never: 'always',
+          }),
         ];
         return [...numbers, ...signs].map((text): Said & { name: string } => ({ ...one, text }));
       });

@@ -7,7 +7,7 @@ export default {
   steps: [
     {
       part: 'why',
-      deal: { hand: '6 5', dealer: '4 2', plays: ['hit'], next: '3 K 5' },
+      deal: { hand: '5 6', dealer: '5 2', plays: ['double'], next: '8 3 8' },
       decks: 2,
       count: 5,
       say: 'Plus 5 over two decks is plus 2 and a half. Which whole number do you use?',
@@ -46,7 +46,7 @@ export default {
       say: 'Plus 3, and two decks left.',
       ask: 'true count',
       wrong: 'That’s plus 1 and a half. Take the lower one.',
-      then: 'Plus 1. Take the lower one, above zero or below zero.',
+      then: 'Plus 1. Round down, above zero and below zero.',
       source: 'rounding-the-true-count',
     },
   ],
