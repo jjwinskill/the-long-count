@@ -202,16 +202,6 @@
 
 /* What to bet at each count, one line under the other */
 
-.lesson-bets-by {
-  margin-bottom: -0.35em;
-  color: #f2d48a;
-  font-size: 1.1em;
-}
-
-.around-desktop .lesson-bets-by {
-  font-size: 1.45em;
-}
-
 .lesson-bets li {
   padding-top: 0.1em;
   border-top: 1px solid rgb(110 87 48 / 0.6);

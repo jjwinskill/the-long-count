@@ -200,9 +200,6 @@ function Around({
             <p className="lesson-card">{keys.card}</p>
           )}
           {decks && <Decks {...decks} />}
-          {bets && level.betTable.by === 'true' && (
-            <p className="lesson-bets-by">By the true count:</p>
-          )}
           {bets && (
             <ul className="lesson-score lesson-bets" aria-label="What to bet at each count">
               {bets.map(({ count, bet }) => (

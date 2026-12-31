@@ -2234,7 +2234,7 @@ This one is new. The first test only compared a count below −9 with one just a
 - **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Listed the grades that a level doesn't have. Then said +2 for a good count everywhere.
 - **Saw:** first, "Count: at least 0% right" at level 1. Then "+2 or more" at level 5, where +1 was expected.
 
-### `src/ui/levels/words.test.ts` before a level > it says so at the one level where a true count has to be exact from now on
+### `src/ui/levels/words.test.ts` before a level > it says so where the true count is asked for from now on, and where it has to be exact
 
 - **Broke:** in `src/ui/levels/words.ts`, said it at every level where it has to be exact.
 - **Saw:** levels 8 and 9, where only 8 was expected.
@@ -3092,10 +3092,10 @@ The breaks are made one at a time, each in a copy of the project.
 - **Broke:** in `src/ui/game/sitting.ts`, let him talk while the pit boss is watching.
 - **Saw:** failed: he talked while the pit boss was watching.
 
-### `src/ui/lessons/bet-lines.test.ts` a bet table is shown with the bets that the level goes by, in its own money
+### `src/ui/lessons/bet-lines.test.ts` a bet table is shown with the bets that the level goes by, in its own money, and which count it goes by
 
-- **Broke:** two breaks, one at a time. In `src/ui/lessons/bet-lines.ts`, left out “or higher”. Then wrote every table in fives, whatever the smallest bet is.
-- **Saw:** first, failed: “+3”, where “+3 or higher” was expected. Then $5 at the table where the smallest bet is $25.
+- **Broke:** three breaks, one at a time. In `src/ui/lessons/bet-lines.ts`, left out “or higher”. Then wrote every table in fives, whatever the smallest bet is. Then, in session 15, didn't say that it goes by the true count.
+- **Saw:** first, failed: “+3”, where “+3 or higher” was expected. Then $5 at the table where the smallest bet is $25. Then "+2 $50", where "True +2 $50" was expected.
 
 ### `src/ui/lessons/lesson-table.test.ts` the rest of a hand > goes by the chart, card after card, until there’s nothing more to do
 
@@ -3337,7 +3337,7 @@ The breaks are made one at a time, each in a copy of the project.
 - **Broke:** in `src/ui/levels/words.ts`, had more weeks of play in Hot Springs after everything had shut.
 - **Saw:** failed: “Weeks of play” after level 5, where Earl’s coffee can was expected.
 
-### `e2e/hot-springs.spec.ts` the whole act can be played from the title to what’s next
+### `e2e/hot-springs.spec.ts` the whole act can be played from the title to Reno’s door
 
 - **Broke:** two breaks, one at a time. In `src/ui/levels/parts.ts`, left out the last night. Then in `src/ui/levels/words.ts`, paid for weeks of play after the town had shut.
 - **Saw:** first, failed in both windows: “Past two in the morning” never came. Then “Weeks of play”, where “Earl’s coffee can” was expected.
@@ -3907,7 +3907,7 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 - **Broke:** in `src/ui/levels/address.ts`, ended it where the finished story ends.
 - **Saw:** "Next stop: Reno" where "Level 6" was expected.
 
-### `e2e/release.spec.ts` Safari, which clears what’s saved after a week, says so, and other browsers don’t
+### `e2e/release.spec.ts` Safari, which clears what’s saved after a week, says so, and nobody else is told, nor a game on the Home Screen
 
 - **Broke:** two breaks, one at a time, in `src/ui/forgets.ts`. Never said so. Then said so in every browser.
 - **Saw:** 0 lines where 1 was expected, and then the other way around.
@@ -4157,3 +4157,189 @@ The orchestrator checked all of it again with breaks of its own. Two mistakes ca
 
 - **Broke:** in `src/table/renderers/open.ts`, went for the chip whether or not there's one.
 - **Saw:** no table.
+
+## Reno and level 6
+
+The breaks are from session 15. Each one for a browser test was seen three times in three in every window.
+
+### `src/ui/lessons/lesson.test.ts` a step with decks to look at > says how many are left and what the count is, and writes a share on each only when it’s asked to
+
+- **Broke:** two breaks, one at a time, in `src/ui/lessons/lesson.ts`. Wrote the share on the decks in every step. Then left out the count beside the decks.
+- **Saw:** a share of −2.5, where none was expected. Then no count, where −4 was.
+
+### `src/ui/lessons/lesson.test.ts` a step with decks to look at > that asks for the true count wants it rounded down, and no card has anything to do with it
+
+- **Broke:** three breaks, one at a time. In `src/ui/lessons/lesson.ts`, wanted the running count. Then wrote on every card what it counts after a wrong answer. Then in `src/counting/true-count.ts`, rounded toward zero.
+- **Saw:** −5 was taken for right. Then card values, where none were expected. Then −2 was taken for right.
+
+### `src/ui/lessons/lesson.test.ts` a step with decks to look at > that asks for a bet goes by the count divided by those, or by what’s left at the table
+
+- **Broke:** two breaks, one at a time, in `src/ui/lessons/lesson.ts`. Bet by the running count. Then went by the decks at the table instead of those in the picture.
+- **Saw:** $200 was right at +7 with two decks left, where $100 is. Then $50 was right at +4 with one deck left, where $200 is.
+
+### `src/ui/lessons/lesson.test.ts` a step with decks to look at > comes back with the right bet down when the page was closed after it
+
+- **Broke:** in `src/ui/lessons/lesson.ts`, put down the smallest bet.
+- **Saw:** $25 on the table, where $200 was expected.
+
+### `src/ui/lessons/lesson.test.ts` Lorraine teaches in her motel room, for the level’s own bets and by its own rules
+
+- **Broke:** in `src/ui/lessons/table-for.ts`, taught it at the casino.
+- **Saw:** "reno", where "motel" was expected.
+
+### `src/ui/lessons/lessons.test.ts` a count that’s said over cards on the table is what those cards come to, and that hand is over
+
+- **Broke:** two breaks, one at a time. In `round-down.ts`, dealt other cards than the count that's said. Then in `why-divide.ts`, left the hand in the middle. The first version of both lessons did that.
+- **Saw:** 3, where 5 was expected. Then "play", where the hand should have been over.
+
+**What reads the numbers in the lessons** had an entry already, and got a lot to do. In copies, one at a time: made the biggest bet from level 6 on 6 smallest bets, rounded to the nearest, rounded −1½ to −1, divided by the decks that are gone, and called a bet too small that was too big. Each time the sentences that aren't so any more were named. A reviewer made 39 mistakes like these by hand, in the lessons and around them, and about 25 went through at first. So whatever names a count, divides, or says "too much" or "bet more" has to be read by a rule of its own now, and taking that away for the counts let four sentences through.
+
+### `src/ui/levels/rules.test.ts` the card on arriving in Reno > has what changed since Hot Springs, one thing at a time, and one page for what didn’t
+
+- **Broke:** three breaks, one at a time, in `src/ui/levels/rules.ts`. Showed every rule, changed or not. Then said nothing about doubling after a split. Then told somebody at the club that the rules had changed.
+- **Saw:** "Blackjack pays 3 to 2" and "The dealer hits soft 17" as pages of their own. Then a page was missing. Then three pages at the club, where six were expected.
+
+### `src/ui/levels/rules.test.ts` the card on arriving in Reno > says outright what level 1 taught to double and can’t be doubled here, and what to do instead
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/rules.ts`, had an ace and a 7 take a card. Then in `src/engine/rules.ts`, let Reno double any two cards.
+- **Saw:** "With a 9, or an ace and a 2 through 6, take a card" wasn't there. Then a 9 and every hand with an ace could be doubled.
+
+### `src/ui/levels/rules.test.ts` the card on arriving in Reno > has the smallest bet, the pace and the quiet right, and says that no split hand is doubled
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/rules.ts`, asked for $50. Then in `src/engine/rules.ts`, let a split hand be doubled in Reno.
+- **Saw:** "Every bet is $25 or more" wasn't there. Then the table had nothing against doubling a split hand.
+
+### `src/ui/levels/rules.test.ts` the card on arriving in Reno > has hands to try that can’t be doubled there, each with one right play by its own rules
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/rule-hands.ts`. Dealt a 10 instead of a 9. Then called it right to hit an ace and a 7 against a 6.
+- **Saw:** "double" was the right play, where "hit" was expected. Then "stand", where "hit" was.
+
+### `src/ui/levels/reno.test.ts` what comes before level 6 > is a look at the place, its rule card, Lorraine, and then her four lessons
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/parts.ts`, put the rule card before the place it's about. Then in `round-down.ts`, had Earl teach it.
+- **Saw:** the card came first. Then nobody's name, where "lorraine" was expected.
+
+### `src/ui/levels/reno.test.ts` what comes before level 6 > is only the lessons on another try
+
+- **Broke:** in `src/ui/levels/parts.ts`, showed everything again.
+- **Saw:** seven parts, where four were expected.
+
+### `src/ui/levels/reno.test.ts` Earl in Reno > may be in the casino, and says why: it’s Las Vegas that shuts its doors on him
+
+- **Broke:** two breaks, one at a time. In `broke-reno.ts`, sent him out on the street. Then in `arriving-in-reno.ts`, had Gus say nothing about what he may do there.
+- **Saw:** "strip" among the places. Then "Make yourself at home", where "You can have a drink" was expected.
+
+### `src/ui/levels/reno.test.ts` Earl in Reno > never touches a card, and is never seen to know the player
+
+- **Broke:** two breaks, one at a time. In `broke-reno.ts`, had him hand over the money. Then in `broke-reno-again.ts`, gave him a deck of cards.
+- **Saw:** no newspaper. Then "stand", the picture with the cards, where only "out" was expected.
+
+### `src/ui/levels/reno.test.ts` Earl in Reno > says something else about Gus than he said about Dub
+
+- **Broke:** in `arriving-in-reno.ts`, had Earl say what the draft had: "Don't show him one."
+- **Saw:** that line, which is too close to "So don't give him one."
+
+### `src/ui/levels/reno.test.ts` Lorraine and the player > have a history that’s set up: a hustle, a bad end, and each sure that it was the other
+
+- **Broke:** two breaks, one at a time, in `reno-meeting.ts`. Left it open whom the player suspects. Then told a part of it only after one of the replies.
+- **Saw:** "That left one person" wasn't there. Then "St. Louis" wasn't among what everybody hears.
+
+### `src/ui/levels/reno.test.ts` Lorraine and the player > and not explained: nobody says who it really was, or that there’s more to it
+
+- **Broke:** three breaks, one at a time, in `reno-meeting.ts`. Had her say that somebody set them up. Then had Earl know about St. Louis. Then said it the way the first version did, "She can do the same sum", which makes both of them innocent.
+- **Saw:** the scene was named, twice, and once Earl's line was another one.
+
+### `src/ui/levels/reno.test.ts` nobody chats at the table in Reno, as the rule card says
+
+- **Broke:** in `src/ui/game/dealer-words.ts`, moved what Virgil says to level 6.
+- **Saw:** Virgil, where nobody was expected.
+
+### `src/ui/levels/reno.test.ts` the finished story > goes on to the end of level 6, and waits there
+
+- **Broke:** in `src/progress/levels.ts`, finished level 7.
+- **Saw:** 7, where 6 was expected.
+
+### `src/ui/levels/reno.test.ts` the finished story > has a scene and lessons before every level up to there, and none after it
+
+- **Broke:** the same.
+- **Saw:** level 7 had no scene. The first version of this test crashed there instead of failing, which doesn't count.
+
+### `src/ui/game/in-a-level.test.ts` the decks left, beside the true count > are what the true count was divided by, after every card that has landed
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Went by the tray instead of the cards that have landed. Then said nothing of them to a screen reader.
+- **Saw:** 2 decks, where 1½ were expected. Then "True count −5." with nothing after it.
+
+### `src/ui/game/in-a-level.test.ts` the decks left, beside the true count > are never there without it: not when the count is asked for, and not where nobody asked for them
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/sitting.ts`. Left them there when the true count is hidden. Then showed them at every table.
+- **Saw:** 2 decks, where nothing was expected, both times.
+
+### `src/ui/forgets.test.ts` only Safari’s engine clears a game, and not for whoever opened it from the Home Screen
+
+- **Broke:** two breaks, one at a time, in `src/ui/forgets.ts`. Turned around what the Home Screen means. Then told a Mac about it too.
+- **Saw:** nothing was said on an iPhone. Then a line about the Home Screen on a Mac, which has none.
+
+### `src/ui/forgets.test.ts` what’s said about the Home Screen lets nobody expect this game there, and it opens by itself
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/words.ts`, promised it without a word about this game. Then in `index.html`, left out the tag.
+- **Saw:** "So put it there", where "it's a new one" was expected. Then no such tag.
+
+### `src/ui/lessons/reno-test.test.ts` the decks to count > are real ones: no card twice, and nobody plays anything but the chart
+
+- **Broke:** two breaks, one at a time, in `src/ui/lessons/reno-test.ts`. Began the count again with every hand. Then let hands through with an ace for the dealer.
+- **Saw:** a count of 3, where 2 was expected. Then a hand with "A 2" for the dealer.
+
+### `src/ui/lessons/reno-test.test.ts` the decks to count > are others each time, and good for telling who counts from who doesn’t
+
+- **Broke:** three breaks, one at a time, in `src/ui/lessons/reno-test.ts`. Dealt the same decks every time. Then took any decks, however few good counts there are. Then took decks where going on after a shuffle can be right, which the first version of this test didn't notice.
+- **Saw:** 1 deck, where 200 were expected. Then 1 good count, where at least 3 were. Then a last count of 1 or less before every shuffle.
+
+### `src/ui/lessons/reno-test.test.ts` who gets to Reno > everybody who does what Hot Springs asks, with a slip in each part
+
+- **Broke:** two breaks, one at a time, in `src/ui/lessons/reno-test.ts`. Allowed no slip. Then wanted exactly the bet that the table says, where any raise is right.
+- **Saw:** nobody passed, where all 40 were expected to, both times.
+
+### `src/ui/lessons/reno-test.test.ts` who gets to Reno > nobody with a habit instead of a count
+
+- **Broke:** two breaks, one at a time, in `src/ui/lessons/reno-test.ts`. Let anybody through whatever they bet, and then whatever they count.
+- **Saw:** somebody who never raises passed. Then somebody who says zero every time did.
+
+### `src/ui/lessons/reno-test.test.ts` who gets to Reno > nobody who doesn’t know the chart, and they find out before they’ve counted anything
+
+- **Broke:** in `src/ui/lessons/reno-test.ts`, went on to the counting whatever they had played.
+- **Saw:** they were asked for the count.
+
+### `src/ui/lessons/reno-test.test.ts` who gets to Reno > nobody with two wrong in a part, whatever the others were
+
+- **Broke:** in `src/ui/lessons/reno-test.ts`, allowed two slips.
+- **Saw:** all 40 passed, where nobody was expected to.
+
+### `src/ui/lessons/reno-test.test.ts` what’s said > is two short sentences at the most, and gives the count only once it’s been given wrong
+
+- **Broke:** two breaks, one at a time, in `src/ui/lessons/reno-test.ts`. Never said what the count was. Then said a number after a right answer.
+- **Saw:** it wasn't said once, where 8 times were expected. Then "That's it, +2."
+
+### `src/ui/lessons/reno-test.test.ts` what’s said > at the end is how each part went, and what Reno takes
+
+- **Broke:** two breaks, one at a time, in `src/ui/lessons/reno-test.ts`. Spoke of the count when it was the bets. Then called 8 of 9 too few.
+- **Saw:** "Your count was right 6 times", where the bets were meant. Then a cross where a check mark was expected.
+
+### `src/ui/lessons/reno-test.test.ts` what it’s said to be before it begins > is as many hands and decks as there are, and about as long as it takes
+
+- **Broke:** two breaks, one at a time, in `src/ui/levels/words.ts`. Promised six hands to count. Then said that it takes two minutes.
+- **Saw:** "Then 9 more" wasn't there. Then it was off by more than a minute.
+
+### `src/ui/lessons/reno-test.test.ts` what it’s said to be before it begins > and Earl never says that it’s nearly over while there’s more to come
+
+- **Broke:** in `src/ui/lessons/reno-test.ts`, had him say what he says before level 1.
+- **Saw:** "Halfway there.", with fourteen hands to go.
+
+### `src/ui/lessons/reno-test.test.ts` what it’s said to be before it begins > and whoever plays the hands wrong is told what to look at, and never that it’ll be taught
+
+- **Broke:** in `src/ui/lessons/reno-test.ts`, promised lessons.
+- **Saw:** "We'll work on doubling and aces", where "Brush up on" was expected.
+
+### `src/ui/lessons/reno-test.test.ts` nothing helps on the way, and nothing counts before the cards have landed
+
+- **Broke:** two breaks, one at a time, in `src/ui/lessons/reno-test.ts`. Took a count before the cards had landed. Then showed the count.
+- **Saw:** it was one hand further. Then a running count of 0, where none was expected.
