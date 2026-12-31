@@ -280,7 +280,7 @@ export const NOT_YET_RENO = [
 ];
 export const IS_A_GAME_NOW = [
   'You passed. But a game has been begun in this browser since, and it stays as it is.',
-  'It’s on the title, under “Carry on”.',
+  'You’ll find it on the title.',
 ];
 
 /** When the browser has no room, or no wish, to keep the game. There may still be an older one. */

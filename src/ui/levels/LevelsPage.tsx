@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { FREE_PLAY_UPGRADES } from '../../progress/free-play.ts';
 import { LAST_NIGHT } from '../../progress/levels.ts';
-import { SaveSlot, type Found } from '../../progress/save.ts';
+import { SaveSlot, type Found, type Kept } from '../../progress/save.ts';
 import {
   FIRST_IN_RENO,
   isWaiting,
@@ -153,6 +153,8 @@ export function LevelsPage({ asked }: { asked: Asked }) {
     const same = found.kind === 'game' && found.game.from === asked.from;
     return same ? carryOn() : begin(NOBODY);
   });
+  /** A game that somebody has just begun by passing the test for Reno. */
+  const fromReno = useRef<Playthrough | null>(null);
   /** Where a page without a game begins. */
   const [opensAt, setOpensAt] = useState<'title' | 'free play'>(
     asked.freePlay ? 'free play' : 'title',
@@ -189,9 +191,16 @@ export function LevelsPage({ asked }: { asked: Asked }) {
         drawSeed={drawSeed}
         onReno={(name) => {
           // Asked for at the very last moment: another tab may have begun one during the test.
-          if (isThere(look())) return false;
-          setThrough(play(storyFromReno<SavedSeat>({ name, seed: drawSeed() })));
-          return true;
+          if (isThere(look())) return null;
+          const made = play(storyFromReno<SavedSeat>({ name, seed: drawSeed() }));
+          // Whoever goes back to the title first finds it there, saved or not.
+          if (made.kept === 'not kept') setUnsaved(structuredClone(made.story));
+          fromReno.current = made;
+          return made.kept;
+        }}
+        onGoOnInReno={() => {
+          setUnsaved(null);
+          setThrough(fromReno.current);
         }}
       />
     );
@@ -232,6 +241,7 @@ function Beginning({
   onName,
   drawSeed,
   onReno,
+  onGoOnInReno,
 }: {
   asked: Asked;
   opensAt: 'title' | 'free play';
@@ -247,14 +257,14 @@ function Beginning({
   onCarryOn: () => void;
   onName: (name: string) => void;
   drawSeed: () => number;
-  /** Begins in Reno, unless there's a game. Says whether it did. */
-  onReno: (name: string) => boolean;
+  /** Begins in Reno and says what came of saving it, or null if there's a game. */
+  onReno: (name: string) => Kept | null;
+  onGoOnInReno: () => void;
 }) {
   const [found, setFound] = useState(look);
   const [screen, setScreen] = useState<
     'title' | 'sure' | 'name' | 'free play' | 'lessons' | 'reno'
   >(opensAt);
-  const [renoSeed] = useState(drawSeed);
   const [showsSettings, setShowsSettings] = useState(false);
   const [typed, setTyped] = useState('');
   /** The game that the player has agreed to lose. */
@@ -305,9 +315,10 @@ function Beginning({
       <ToTitle value={toTheTitle}>
         <Suspense fallback={<main className="screen" aria-busy="true" />}>
           <BeginInReno
-            seed={renoSeed}
+            drawSeed={drawSeed}
             reduceMotion={reduceMotion}
             onBegin={onReno}
+            onGoOn={onGoOnInReno}
             onLeave={toTheTitle}
           />
         </Suspense>

@@ -80,6 +80,7 @@ export function SkipTestPage({
 export function RenoTestPage({
   seed,
   reduceMotion,
+  onPassed,
   onPass,
   onFail,
   onLeave,
@@ -87,6 +88,7 @@ export function RenoTestPage({
   /** Settles the decks. */
   seed: number;
   reduceMotion: boolean | null;
+  onPassed: () => void;
   onPass: () => void;
   onFail: () => void;
   onLeave: () => void;
@@ -97,7 +99,7 @@ export function RenoTestPage({
       level={level}
       reduceMotion={reduceMotion}
       onOpen={(screen) =>
-        new RenoTest(screen, { level, random: seededRandom(seed), onPass, onFail })
+        new RenoTest(screen, { level, random: seededRandom(seed), onPassed, onPass, onFail })
       }
       onSkip={onLeave}
       skip={BACK_TO_THE_TITLE}

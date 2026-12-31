@@ -1,45 +1,71 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { Kept } from '../../progress/save.ts';
 import { NameScreen } from '../../story/NameScreen.tsx';
 import { WayOn } from '../game/CountCheck.tsx';
 import { RenoTestPage } from '../lessons/LessonPage.tsx';
 import { StorySound } from '../StorySound.tsx';
 import { ABOUT, Lines, Screen } from './Screen.tsx';
-import { IS_A_GAME_NOW, NOT_YET_RENO, RENO_BRINGS, RENO_FOR, RENO_TAKES } from './words.ts';
+import {
+  IS_A_GAME_NOW,
+  NOT_SAVED,
+  NOT_YET_RENO,
+  RENO_BRINGS,
+  RENO_FOR,
+  RENO_TAKES,
+} from './words.ts';
 
 export interface BeginInRenoProps {
-  /** Settles the decks of the first try. Every other one has others. */
-  seed: number;
+  /** Settles the decks. Asked for anew before every try, or somebody could write the last ones down. */
+  drawSeed: () => number;
   reduceMotion: boolean | null;
   /**
-   * Begins the game, for somebody who has passed. False if there's one by now that wasn't there
-   * before: then nothing has been begun, because it would have taken that one's place.
+   * Begins the game, for somebody who has passed, and says what came of saving it. Null if there's one
+   * by now that wasn't there before: then nothing has been begun, because it would have taken that
+   * one's place.
    */
-  onBegin: (name: string) => boolean;
+  onBegin: (name: string) => Kept | null;
+  /** Into the game that has been begun. */
+  onGoOn: () => void;
   onLeave: () => void;
 }
 
 /**
  * For somebody who has played Hot Springs and has no saved game any more: what beginning in Reno is,
- * their name, and the test. The name comes first, so that whoever passes has a game at once, and
- * closing the page can't take it away again.
+ * their name, and the test. The name comes first, so that whoever passes has a game at that very
+ * moment, and closing the page can't take it away again.
  */
-export function BeginInReno({ seed, reduceMotion, onBegin, onLeave }: BeginInRenoProps) {
-  const [screen, setScreen] = useState<'offer' | 'name' | 'test' | 'failed' | 'taken'>('offer');
+export function BeginInReno({
+  drawSeed,
+  reduceMotion,
+  onBegin,
+  onGoOn,
+  onLeave,
+}: BeginInRenoProps) {
+  const [screen, setScreen] = useState<'offer' | 'name' | 'test' | 'failed' | 'taken' | 'not kept'>(
+    'offer',
+  );
   const [name, setName] = useState('');
-  const [tries, setTries] = useState(0);
+  const [tried, setTried] = useState({ times: 0, seed: 0 });
+  const begun = useRef<Kept | null>(null);
+  const toTheTest = () => {
+    // With a seed in the address it's always the same one, and then each try still has its own decks.
+    setTried({ times: tried.times + 1, seed: drawSeed() + tried.times });
+    setScreen('test');
+  };
   if (screen === 'test') {
     return (
       <RenoTestPage
-        key={tries}
-        seed={seed + tries}
+        key={tried.times}
+        seed={tried.seed}
         reduceMotion={reduceMotion}
+        onPassed={() => {
+          begun.current = onBegin(name);
+        }}
         onPass={() => {
-          if (!onBegin(name)) setScreen('taken');
+          if (begun.current === 'kept') onGoOn();
+          else setScreen(begun.current === null ? 'taken' : 'not kept');
         }}
-        onFail={() => {
-          setTries(tries + 1);
-          setScreen('failed');
-        }}
+        onFail={() => setScreen('failed')}
         onLeave={onLeave}
       />
     );
@@ -78,7 +104,7 @@ export function BeginInReno({ seed, reduceMotion, onBegin, onLeave }: BeginInRen
           reduceMotion={reduceMotion}
           onName={(typed) => {
             setName(typed);
-            setScreen('test');
+            toTheTest();
           }}
         />
       )}
@@ -91,7 +117,7 @@ export function BeginInReno({ seed, reduceMotion, onBegin, onLeave }: BeginInRen
           next={
             <>
               {toTheTitle}
-              <WayOn focus about={ABOUT} onClick={() => setScreen('test')}>
+              <WayOn focus about={ABOUT} onClick={toTheTest}>
                 Try again
               </WayOn>
             </>
@@ -117,6 +143,21 @@ export function BeginInReno({ seed, reduceMotion, onBegin, onLeave }: BeginInRen
           {IS_A_GAME_NOW.map((line) => (
             <p key={line}>{line}</p>
           ))}
+        </Screen>
+      )}
+      {screen === 'not kept' && (
+        <Screen
+          place="reno"
+          above="Begin in Reno"
+          title="You passed"
+          reduceMotion={reduceMotion}
+          next={
+            <WayOn focus about={ABOUT} onClick={onGoOn}>
+              On to Reno
+            </WayOn>
+          }
+        >
+          <p role="status">{NOT_SAVED}</p>
         </Screen>
       )}
       <StorySound place={screen === 'name' ? 'kitchen' : 'reno'} />

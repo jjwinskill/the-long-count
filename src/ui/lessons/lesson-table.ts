@@ -12,7 +12,7 @@ import { ranksIn, stack } from '../game/playing.ts';
 import { PLAYER, type Stage } from '../game/sitting.ts';
 import type { Deal } from './script.ts';
 
-/** What the player sits down with, in smallest bets. Nobody runs out in a lesson. */
+/** What everybody sits down with, in smallest bets. Nobody runs out in a lesson. */
 const CASH = 100;
 /** To the player's right. The seats on the other side are under the words. */
 export const OTHER = 1;
@@ -23,6 +23,8 @@ export const OTHER = 1;
  */
 export class LessonTable {
   readonly #level: Pick<AnyLevel, 'rules' | 'smallestBet'>;
+  /** What the player sits down with, in smallest bets. */
+  readonly #cash: number;
   readonly #stage: Stage;
   #table: Table;
   /** What has happened at the table, but isn't on its way to the screen yet. */
@@ -32,8 +34,9 @@ export class LessonTable {
   /** The count of everything that has landed since the shuffle. */
   #count: Count = newCount();
 
-  constructor(level: Pick<AnyLevel, 'rules' | 'smallestBet'>, stage: Stage) {
+  constructor(level: Pick<AnyLevel, 'rules' | 'smallestBet'>, stage: Stage, cash = CASH) {
     this.#level = level;
+    this.#cash = cash;
     this.#stage = stage;
     this.#table = this.#newTable([]);
     stage.showNow(look(this.#table));
@@ -204,7 +207,7 @@ export class LessonTable {
     const { rules, smallestBet } = this.#level;
     const table = openTable(rules, smallestBet);
     act(table, { type: 'shuffle', shoe: stack(cardsToShuffle(table), wanted) });
-    act(table, { type: 'sit', seat: PLAYER, cash: CASH * smallestBet });
+    act(table, { type: 'sit', seat: PLAYER, cash: this.#cash * smallestBet });
     return table;
   }
 

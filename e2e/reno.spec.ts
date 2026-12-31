@@ -276,7 +276,7 @@ test('a wrong true count in a lesson says how to divide, and the right one has t
     if (answer === -2) await screenshot(page, info, 'wrong-true-count');
   }
   // No card has anything to do with it.
-  await expect(cards(page).filter({ hasText: 'counts' })).toHaveCount(0);
+  await expect(cards(page).filter({ hasText: /\([+−]?\d\)/ })).toHaveCount(0);
   await expect(button(page, 'Next')).toBeVisible();
   expect(problems).toEqual([]);
 });
@@ -357,8 +357,13 @@ async function playTheHands(page: Page, wrong = 0): Promise<void> {
   }
 }
 
-/** And the nine to bet on and to count. `off` is how far off every count is. */
-async function countTheHands(page: Page, seed: number, off = 0): Promise<void> {
+/** And the nine to bet on and to count. `off` is how far off every count is, and `last` comes before the last answer. */
+async function countTheHands(
+  page: Page,
+  seed: number,
+  off = 0,
+  last: () => Promise<void> = async () => {},
+): Promise<void> {
   await expect(words(page)).toContainText('Now I’ll play your hands');
   await give(page, 'Go on');
   for (const [at, count] of countsFor(seed).entries()) {
@@ -368,6 +373,7 @@ async function countTheHands(page: Page, seed: number, off = 0): Promise<void> {
     await giveBet(page, bets * LEVEL_5.smallestBet, LEVEL_5.smallestBet);
     await expect(words(page)).toHaveText('What’s the count now?');
     await expect(button(page, /^That’s it/)).toBeVisible();
+    if (at === countsFor(seed).length - 1) await last();
     await giveCount(page, count + off);
   }
 }
@@ -399,12 +405,13 @@ test('whoever has no game any more can show what Hot Springs taught them, and be
   await countTheHands(page, 7);
   await expect(words(page)).toHaveText('That’s my table you learned at, all right. Pack a bag.');
   await screenshot(page, info, 'passed-for-reno');
-  // Until now there's no game, and as soon as there is one it's kept.
-  expect(await saved(page, GAME)).toBeNull();
+  // By then the game is there, so closing the page now takes nothing away.
+  const atOnce = storyIn(await saved(page, GAME));
+  expect([atOnce.name, atOnce.level, atOnce.step]).toEqual(['Quillon', 6, 'lesson']);
   await give(page, 'On to Reno');
   await expect(line(page)).toContainText('Reno, the second week of April.');
-  const story = storyIn(await saved(page, GAME));
-  expect([story.name, story.level, story.step]).toEqual(['Quillon', 6, 'lesson']);
+  const begun = storyIn(await saved(page, GAME));
+  expect({ ...begun, at: atOnce.at }).toEqual(atOnce);
 
   // All the lessons of Hot Springs are in the list, and the money is what was said.
   await page.reload();
@@ -453,12 +460,13 @@ test('a game that’s there is never offered Reno in its place, and one that’s
   const problems = await open(page, '?seed=7&motion=reduced', 12);
   await toTheTest(page, 'Sam');
   await playTheHands(page);
-  await countTheHands(page, 7);
-  await expect(words(page)).toContainText('Pack a bag.');
   // Another tab, at the very last moment.
   const other = playedTo({}, 3, (player) => player.playToTable('play'), 9);
   const theirs = other.memory.getItem(GAME)!;
-  await page.evaluate(([key, text]) => localStorage.setItem(key!, text!), [GAME, theirs]);
+  await countTheHands(page, 7, 0, () =>
+    page.evaluate(([key, text]) => localStorage.setItem(key!, text!), [GAME, theirs]),
+  );
+  await expect(words(page)).toContainText('Pack a bag.');
   await give(page, 'On to Reno');
   await expect(title(page)).toHaveText('There’s a game here already');
   expect(await saved(page, GAME)).toBe(theirs);
@@ -551,4 +559,50 @@ test('the test for Reno can be left at any moment, and Escape is enough on a des
   else await page.keyboard.press('Escape');
   await expect(button(page, 'Pull up a chair')).toBeVisible();
   expect(await saved(page, GAME)).toBeNull();
+});
+
+test('leaving the test and coming back to it deals other decks, so nobody can write the answers down', async ({
+  page,
+}) => {
+  test.slow();
+  // Without a seed in the address, as for everybody who plays.
+  await open(page, '?motion=reduced', 12);
+  const dealt: string[] = [];
+  for (const round of [1, 2]) {
+    await toTheTest(page, 'Sam');
+    await playTheHands(page);
+    await expect(words(page)).toContainText('Now I’ll play your hands');
+    await give(page, 'Go on');
+    await giveBet(page, LEVEL_5.smallestBet, LEVEL_5.smallestBet);
+    await expect(words(page)).toHaveText('What’s the count now?');
+    await expect(button(page, /^That’s it/)).toBeVisible();
+    // The cards without their suits, or two decks with the same ranks would seem to be others.
+    const all = (await cards(page).allTextContents()).join(' ').replace(/ of \w+/g, '');
+    dealt.push(all);
+    expect([round, all]).toEqual([round, expect.stringMatching(/Dealer: .*Seat [23]: /)]);
+    await press(page, button(page, 'Back to the title'));
+    await expect(button(page, 'Pull up a chair')).toBeVisible();
+  }
+  expect(dealt[1]).not.toBe(dealt[0]);
+});
+
+test('a browser that can’t save tells whoever passes, before they go on, and the title has their game', async ({
+  page,
+}) => {
+  test.slow();
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    };
+  });
+  await open(page, '?seed=7&motion=reduced', 12);
+  await toTheTest(page, 'Sam');
+  await playTheHands(page);
+  await countTheHands(page, 7);
+  await expect(words(page)).toContainText('Pack a bag.');
+  await give(page, 'On to Reno');
+  await expect(title(page)).toHaveText('You passed');
+  await expect(page.locator('.screen-words')).toContainText('This browser isn’t saving your game.');
+  await goOn(page, 'On to Reno');
+  await expect(line(page)).toContainText('Reno, the second week of April.');
 });

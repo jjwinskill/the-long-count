@@ -148,9 +148,17 @@ export interface RenoTestOptions {
   /** The level whose table it's at, with its bets: the last one in Hot Springs. */
   level: LessonLevel;
   random: RandomSource;
+  /** They've passed, at the moment of the last answer. Whatever happens now, nobody takes that away. */
+  onPassed: () => void;
+  /** And they've read so, and want to go on. */
   onPass: () => void;
   onFail: () => void;
 }
+
+/** The most that can be bet on a hand, in smallest bets. */
+const MOST = 100;
+/** Enough to lose that nine times, doubled and split. What's bet is judged, and not what comes of it. */
+const PLENTY = 100 * MOST;
 
 export class RenoTest implements Teaching {
   readonly #options: RenoTestOptions;
@@ -170,7 +178,7 @@ export class RenoTest implements Teaching {
   constructor(stage: Stage, options: RenoTestOptions) {
     this.#options = options;
     this.#stage = stage;
-    this.#table = new LessonTable(options.level, stage);
+    this.#table = new LessonTable(options.level, stage, PLENTY);
     this.#decks = decksToCount(options.level, options.random);
     this.#view = this.#look();
     stage.listen({ caughtUp: () => this.#landed() });
@@ -295,6 +303,7 @@ export class RenoTest implements Teaching {
     this.#asks = 'over';
     this.#words = this.#verdict;
     this.#publish();
+    if (this.#hasPassed) this.#options.onPassed();
   }
 
   /** What Earl makes of it, in two sentences. */
@@ -327,9 +336,12 @@ export class RenoTest implements Teaching {
     ];
   }
 
+  get #most(): Cents {
+    return MOST * this.#options.level.smallestBet;
+  }
+
   #changeBet(bet: Cents): void {
-    const { cash, hands } = this.#table.table.seats[PLAYER]!;
-    this.#table.bet(Math.min(bet, cash + (hands[0]?.bet ?? 0)));
+    this.#table.bet(Math.min(bet, this.#most));
     this.#publish();
   }
 
@@ -345,11 +357,8 @@ export class RenoTest implements Teaching {
         return { type: 'next', name: 'Go on' };
       case 'over':
         return { type: 'next', name: this.#hasPassed ? 'On to Reno' : 'Go on' };
-      case 'bet': {
-        const { cash, hands } = this.#table.table.seats[PLAYER]!;
-        const { bets } = this.#table;
-        return { type: 'bet', bet: bets, most: cash + (hands[0]?.bet ?? 0) };
-      }
+      case 'bet':
+        return { type: 'bet', bet: this.#table.bets, most: this.#most };
       case 'count':
         return {
           type: 'count',

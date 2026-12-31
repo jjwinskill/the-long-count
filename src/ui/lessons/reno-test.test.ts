@@ -37,9 +37,12 @@ interface Seen {
 function take(seed: number, { plays, counts, bets }: Taker = {}) {
   const stage = new StandIn('full');
   const heard: string[] = [];
+  /** What was being said when the pass was handed on. */
+  const kept: string[] = [];
   const taking = new RenoTest(stage, {
     level: LEVEL,
     random: seededRandom(seed),
+    onPassed: () => kept.push(taking.view.words),
     onPass: () => heard.push('passed'),
     onFail: () => heard.push('failed'),
   });
@@ -84,7 +87,7 @@ function take(seed: number, { plays, counts, bets }: Taker = {}) {
         taking.next();
     }
   }
-  return { heard, said, taking, score: taking.view.score };
+  return { heard, kept, said, taking, score: taking.view.score };
 }
 
 describe('the decks to count', () => {
@@ -140,6 +143,22 @@ describe('who gets to Reno', () => {
     };
     expect(passes(slips)).toHaveLength(SEEDS.length);
     expect(MOST_WRONG).toBe(1);
+  });
+
+  test('they have it at the moment of the last answer, and nobody else does', () => {
+    expect(take(4).kept).toEqual(['That’s my table you learned at, all right. Pack a bag.']);
+    expect(take(4, { bets: () => 1 }).kept).toEqual([]);
+    expect(take(4, { plays: other }).kept).toEqual([]);
+  });
+
+  test('however much they raise: nobody runs out of chips or into half a dollar', () => {
+    for (const raise of [2, 5, 20, 40, 100]) {
+      const all = SEEDS.concat([93, 201]).map((seed) => {
+        const { heard, taking } = take(seed, { bets: (right) => (right > 0 ? raise : 1) });
+        return [heard[0], taking.view.at];
+      });
+      expect([raise, new Set(all.map(String))]).toEqual([raise, new Set(['passed,21'])]);
+    }
   });
 
   test('nobody with a habit instead of a count', () => {
@@ -287,6 +306,7 @@ test('nothing helps on the way, and nothing counts before the cards have landed'
   const taking = new RenoTest(stage, {
     level: LEVEL,
     random: seededRandom(9),
+    onPassed: () => {},
     onPass: () => {},
     onFail: () => {},
   });
