@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { levelOf } from '../../progress/story.ts';
+import { seededRandom } from '../../engine/shuffle.ts';
+import { FIRST_IN_RENO, levelOf } from '../../progress/story.ts';
 import type { PartProps } from '../levels/parts.ts';
 import { Lesson } from './lesson.ts';
 import { LESSONS } from './lessons.ts';
 import { tableFor } from './table-for.ts';
+import { RenoTest } from './reno-test.ts';
 import { SkipTest } from './skip-test.ts';
 import { TeachingTable } from './TeachingTable.tsx';
 
@@ -73,3 +75,38 @@ export function SkipTestPage({
     />
   );
 }
+
+/** The test for beginning in Reno, at Earl's own table, with the bets of the last level before it. */
+export function RenoTestPage({
+  seed,
+  reduceMotion,
+  onPass,
+  onFail,
+  onLeave,
+}: {
+  /** Settles the decks. */
+  seed: number;
+  reduceMotion: boolean | null;
+  onPass: () => void;
+  onFail: () => void;
+  onLeave: () => void;
+}) {
+  const level = tableFor({ kitchen: 'dollars' }, levelOf({ level: FIRST_IN_RENO - 1 }));
+  return (
+    <TeachingTable
+      level={level}
+      reduceMotion={reduceMotion}
+      onOpen={(screen) =>
+        new RenoTest(screen, { level, random: seededRandom(seed), onPass, onFail })
+      }
+      onSkip={onLeave}
+      skip={BACK_TO_THE_TITLE}
+    />
+  );
+}
+
+const BACK_TO_THE_TITLE = {
+  name: 'Back to the title',
+  detail: 'Leave the test here.',
+  text: 'Back',
+};

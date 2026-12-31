@@ -8,13 +8,17 @@ Read on December 30, 2026. The game saves in the browser's `localStorage` and no
 | The same, for a page that was added to the Home Screen and opened from there | **Never clears it.** The page is left out of the seven days altogether. What it saves is also kept apart from Safari's, so a game that was begun in Safari isn't there | [WebKit, Tracking Prevention](https://webkit.org/tracking-prevention/), under "Home Screen Web Application Domain Exempt From ITP" |
 | Chrome, Edge and Firefox | Keep it until somebody clears it, or the computer runs out of room | Not looked up again. Nothing here depends on it |
 
-**What the game does about it:** the page after the last finished level and the About page say so, in Safari's engine only (`src/ui/forgets.ts`). A press or a key on the page is enough to start the week again.
+**When an icon on the Home Screen opens as a page of its own:** on every iPhone and iPad if the page has the tag `apple-mobile-web-app-capable` ([Apple, Configuring Web Applications](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html)), and since iOS 26 whether it does or not. Before that, an icon for a page without it only led back into the browser, where the week goes for it too ([WebKit, June 2025](https://webkit.org/blog/16993/news-from-wwdc25-web-technology-coming-this-fall-in-safari-26-beta/)). `index.html` has the tag. `navigator.standalone` says whether a page was opened that way, and only an iPhone or iPad knows that word (Apple, the same page).
+
+**What the game does about it:** the page after the last finished level and the About page say so, in Safari's engine only (`src/ui/forgets.ts`), and not in a game that was opened from the Home Screen. On an iPhone or iPad they also say that a game is kept there, and that this one doesn't come along. A press or a key on the page is enough to start the week again.
+
+**When it has happened:** whoever has no saved game can begin in Reno, by a test of what Hot Springs asks (`src/ui/lessons/reno-test.ts`). It's on the title.
 
 **What doesn't help:** asking the browser to keep it, with `navigator.storage.persist()`. [WebKit's page about storage](https://webkit.org/blog/14403/updates-to-storage-policy/) says that this is about running out of room, and says nothing about the seven days.
 
-**What would:** either of these. Neither is built.
+**What does:**
 
-- **Adding the game to the Home Screen** before beginning it. The announcement of March 2020 said only that such a page counts its days by itself, so that every visit starts them again. WebKit's page about tracking goes further, and leaves it out for good. What the game says today is for Safari itself, and it's wrong for whoever opens it from there: `src/ui/forgets.ts` doesn't tell the two apart.
-- **A code or a file** that a player can take along and type in again.
+- **Adding the game to the Home Screen** before beginning it. The announcement of March 2020 said only that such a page counts its days by itself, so that every visit starts them again. WebKit's page about tracking goes further, and leaves it out for good.
+- **A code or a file** that a player can take along and type in again would. It isn't built.
 
-Until then, somebody who has played all of Hot Springs and comes back a month later in Safari begins again at level 1, or at level 2 with the test.
+**What nobody has tried:** a real iPhone with the game on its Home Screen. All of this is from Apple's own pages.

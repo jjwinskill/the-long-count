@@ -211,8 +211,8 @@ function Around({
           )}
           {score && (
             <ul className="lesson-score" aria-label="How each part went">
-              {score.map(({ name, right, of }) => (
-                <li key={name} className={right === of ? 'enough' : 'short'}>
+              {score.map(({ name, right, of, enough = right === of }) => (
+                <li key={name} className={enough ? 'enough' : 'short'}>
                   <span>{name}</span> <b>{`${right} of ${of}`}</b>
                 </li>
               ))}

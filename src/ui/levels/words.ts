@@ -5,6 +5,7 @@ import { AIDS, type Aid } from '../../progress/aids.ts';
 import {
   GRADES,
   FINISHED_LEVEL,
+  findLevel,
   LEVELS,
   showsDecksLeft,
   type AnyLevel,
@@ -24,7 +25,9 @@ import {
   type GradeOnCard,
   type ReportCard,
 } from '../../progress/report-card.ts';
+import { FIRST_IN_RENO, OWN_CASH } from '../../progress/story.ts';
 import { amountText, signed } from '../../table/words.ts';
+import type { Keeps } from '../forgets.ts';
 import { answerText, PLAY_NAMES } from '../game/wording.ts';
 import { listed } from './listed.ts';
 
@@ -228,19 +231,57 @@ export function comingAfter(finished: number): Coming {
   return COMING[finished] ?? COMING[FINISHED_LEVEL]!;
 }
 
-/** Where the game is while it waits. `forgets` is for a browser that clears it after a while. */
-export function waitingText(coming: Coming, cash: Cents, owes: Cents, forgets: boolean): string[] {
+/** Where the game is while it waits, and how long this browser keeps it. */
+export function waitingText(coming: Coming, cash: Cents, owes: Cents, keeps: Keeps): string[] {
   const debt = owes > 0 ? `, and you owe Earl ${amountText(owes)}` : '';
-  const lines = [
+  return [
     `It’s saved in this browser. You have ${amountText(cash)}${debt}.`,
     `${coming.once}, “Carry on” on the title takes you there.`,
+    ...forgetsText(keeps),
   ];
-  return forgets ? [...lines, FORGETS] : lines;
 }
 
 /** For Safari, and for every other browser on an iPhone. `docs/research/saved-games.md` has the source. */
 export const FORGETS =
   'This browser clears a page you haven’t opened for a week, and your game goes with it. Look in now and then.';
+
+/** What comes after that, for somebody whose game is gone. */
+export const AND_THEN_RENO =
+  'If it’s gone one day, you don’t have to play Hot Springs again. A test on the title gets you to Reno.';
+
+/** For an iPhone or iPad. What's saved there is apart, so nobody may expect to find this game there. */
+export const HOME_SCREEN =
+  'Opened from your Home Screen, a game is never cleared. But it’s a new one, and this one can’t come along.';
+
+/** Everything there is to know about how long this browser keeps a game. Nothing if it always does. */
+export function forgetsText(keeps: Keeps): string[] {
+  if (keeps === 'for good') return [];
+  const lines = [FORGETS, AND_THEN_RENO];
+  return keeps === 'for a week' ? lines : [...lines, HOME_SCREEN];
+}
+
+/** Beginning in Reno: who that's for, what the test is, and what the player has and owes there. */
+export const RENO_FOR = [
+  'You’ve played Hot Springs, and your game is gone. Some browsers clear it after a week.',
+];
+export const RENO_TAKES = [
+  'Twelve hands to play by the chart.',
+  'Then nine more where you bet by the count and keep it, through three decks.',
+  'Nothing helps you, and it takes about three minutes.',
+];
+export const RENO_BRINGS = [
+  `You have ${amountText(OWN_CASH)}, as everybody does at the beginning.`,
+  `Reno takes ${amountText(findLevel(FIRST_IN_RENO).minimumCash)}. Earl lends you the other ${amountText(findLevel(FIRST_IN_RENO).minimumCash - OWN_CASH)}, and you settle up at the end.`,
+  'All the lessons of Hot Springs are in your list, on the title.',
+];
+export const NOT_YET_RENO = [
+  'You can try again as often as you like, and the decks are others each time.',
+  'Or begin in Hot Springs, from the title. Whoever knows the chart is at level 2 in a minute.',
+];
+export const IS_A_GAME_NOW = [
+  'You passed. But a game has been begun in this browser since, and it stays as it is.',
+  'It’s on the title, under “Carry on”.',
+];
 
 /** When the browser has no room, or no wish, to keep the game. There may still be an older one. */
 export const NOT_SAVED =

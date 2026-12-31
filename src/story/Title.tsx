@@ -13,6 +13,8 @@ interface TitleProps {
   carryOn?: { name: string; onCarryOn: () => void };
   /** Straight to a table, without any story. */
   onFreePlay?: () => void;
+  /** Into the middle of the story, for somebody whose game is gone. */
+  onReno?: () => void;
   /** The lessons so far, for somebody who has had any. */
   onLessons?: () => void;
   onSettings?: () => void;
@@ -28,6 +30,7 @@ export function Title({
   onBegin,
   carryOn,
   onFreePlay,
+  onReno,
   onLessons,
   onSettings,
   about,
@@ -77,6 +80,19 @@ export function Title({
               Free Play
               <small id="title-free" aria-hidden="true">
                 Any table you like
+              </small>
+            </button>
+          )}
+          {onReno && (
+            <button
+              type="button"
+              className="title-other"
+              aria-describedby="title-reno"
+              onClick={onReno}
+            >
+              Begin in Reno
+              <small id="title-reno" aria-hidden="true">
+                If you’ve finished Hot Springs
               </small>
             </button>
           )}

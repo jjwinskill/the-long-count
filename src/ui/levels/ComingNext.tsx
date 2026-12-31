@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Kept } from '../../progress/save.ts';
-import { forgetsAfterAWeek } from '../forgets.ts';
+import { howLongKept } from '../forgets.ts';
 import { WayOn } from '../game/CountCheck.tsx';
 import { levelOf } from '../../progress/story.ts';
 import type { Game } from './playthrough.ts';
@@ -57,7 +57,7 @@ export function ComingNext({
         {kept === 'kept' && (
           <Paragraphs
             title="Your game waits"
-            lines={waitingText(coming, cash, owes, forgetsAfterAWeek())}
+            lines={waitingText(coming, cash, owes, howLongKept())}
           />
         )}
         <Paragraphs title="Until then" lines={[coming.meanwhile]} />

@@ -185,13 +185,15 @@ describe('when there’s no more of the story yet', () => {
 
   test('it says where the game is, what’s in it, and that some browsers clear it', () => {
     const coming = comingAfter(5);
-    expect(waitingText(coming, dollars(2_050), 0, false)).toEqual([
+    expect(waitingText(coming, dollars(2_050), 0, 'for good')).toEqual([
       'It’s saved in this browser. You have $2,050.',
       'Once Reno is open, “Carry on” on the title takes you there.',
     ]);
-    const lines = waitingText(coming, dollars(2_050), dollars(200), true);
+    const lines = waitingText(coming, dollars(2_050), dollars(200), 'for a week');
     expect(lines[0]).toBe('It’s saved in this browser. You have $2,050, and you owe Earl $200.');
-    expect(lines.at(-1)).toMatch(/clears a page you haven’t opened for a week/);
+    expect(lines.at(-2)).toMatch(/clears a page you haven’t opened for a week/);
+    // And what to do when that has happened.
+    expect(lines.at(-1)).toMatch(/don’t have to play Hot Springs again.*gets you to Reno/);
   });
 });
 
@@ -576,7 +578,7 @@ test('nothing that’s said around a level gives the player a gender', () => {
         coming.title,
         ...coming.lines,
         coming.meanwhile,
-        ...waitingText(coming, 100, 100, true),
+        ...waitingText(coming, 100, 100, 'for a week'),
       ]),
     ...askedText(card),
     goesOnText(0),

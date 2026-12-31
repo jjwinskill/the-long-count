@@ -60,6 +60,8 @@ export interface Score {
   name: string;
   right: number;
   of: number;
+  /** Whether that's good enough. Only all of them is, if left out. */
+  enough?: boolean;
 }
 
 /** Whoever is running it. The page only shows its view, and hands on what's pressed. */
