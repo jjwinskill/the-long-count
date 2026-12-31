@@ -316,23 +316,24 @@ test('a wrong count ends it without a word of blame, and takes one speed back', 
 test('whatever is said about a wrong count after a long shoe is in the window, and inside its frame', async ({
   page,
 }) => {
-  // Two decks at level 6, most of them out, and a dealer who has something to slow down from.
+  // Two decks at level 8 with most of the cards out, all of them to go through again, and a dealer who
+  // has something to slow down from. After a wrong true count there's the most to say.
   const long = playedTo(
-    { losesCount: 0.2 },
-    6,
+    {},
+    8,
     (one) =>
       one.playUntil(() => {
-        const { sitting, story } = one;
-        const { check } = sitting?.view ?? {};
-        const isLong = (sitting?.saved.count.seen.length ?? 0) > 55;
-        return check?.verdict === null && isLong && story.streak.faster > 0 && story.level === 6;
+        const { check } = one.sitting?.view ?? {};
+        const isTrue = check?.verdict === null && check.question === 'true count';
+        return isTrue && one.sitting!.saved.count.seen.length > 70 && one.story.streak.faster > 0;
       }),
     8,
   );
-  await openAt(page, long, '?story=6&motion=reduced');
+  await openAt(page, long, '?story=8&motion=reduced');
   await expect(page.locator('.check')).toBeVisible();
   await answer(page, -19);
   await goOn(page, 'Show them all');
+  expect(await page.locator('.again li').count()).toBeGreaterThan(70);
   await expect(page.locator('.again-note')).toHaveText('The dealer slows down a little.');
   for (const size of windowsFor(page)) {
     await resizeTo(page, size);

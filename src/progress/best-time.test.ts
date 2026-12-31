@@ -32,7 +32,8 @@ describe('the best time', () => {
   test('is the fastest deck with both counts right, and it’s there for the next page', () => {
     const drawer = new Drawer();
     const page = new BestTime(drawer);
-    expect(page.best).toBeNull();
+    // Nobody is told that nothing can be kept before that has been tried.
+    expect([page.best, page.isKept]).toEqual([null, true]);
     const standings = [took(20, false), took(48), took(50), took(41.3), took(41.3), took(9, false)];
     expect(standings.map((result) => page.offer(result))).toEqual([
       'not right',
@@ -100,6 +101,7 @@ describe('the best time', () => {
     new BestTime(drawer).offer(took(60));
     const trial = new BestTime(drawer, TRIAL_TIME_KEPT_AS);
     expect([trial.best, trial.offer(took(4))]).toEqual([null, 'first']);
+    expect([...texts.keys()]).toEqual([PLACE, 'the-long-count.trial-best-time']);
     const page = new BestTime(drawer);
     expect(page.best).toBe(600);
     // Each only hears about its own, and about somebody clearing everything.
