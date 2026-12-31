@@ -369,9 +369,10 @@ function isTrueCount(one: Player): boolean {
   return isAsked && one.story.streak.faster > 0;
 }
 
-/** Everything that's said about a wrong count, in each window. */
+/** Everything that's said about a wrong count, in each window, and in one on a laptop that's low. */
 async function isAllInside(page: Page): Promise<void> {
-  for (const size of windowsFor(page)) {
+  const low = isPhone(page) ? [] : [{ width: 1024, height: 600 }];
+  for (const size of [...windowsFor(page), ...low]) {
     await resizeTo(page, size);
     const out = await page.locator('.check').evaluate((panel) => {
       const frame = panel.getBoundingClientRect();
