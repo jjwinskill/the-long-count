@@ -1,6 +1,6 @@
 # Implementation plan
 
-The whole build, split into 19 sessions. One orchestrator session runs them in order, following [orchestrator.md](orchestrator.md). What to build is in [game-design.md](game-design.md); why is in [decisions.md](decisions.md) and [adr/](adr/).
+The whole build, split into 19 sessions, with one more, 15b, that the owner added after the first release. One orchestrator session runs them in order, following [orchestrator.md](orchestrator.md). What to build is in [game-design.md](game-design.md); why is in [decisions.md](decisions.md) and [adr/](adr/).
 
 **The rule:** a session is done only when every box in its checklist, and every box in the shared checklist, is checked and the orchestrator has verified it. Nothing that depends on it starts before then.
 
@@ -29,7 +29,8 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 14 | First release | 11, 12, 13 | done | [#16](https://github.com/jjwinskill/the-long-count/pull/16), and [joshua-win #100](https://github.com/jjwinskill/joshua-win/pull/100) |
 | | **Phase 3: Reno** | | | |
 | 15 | Reno and level 6 | 14 | building | |
-| 16 | Levels 7 and 8 | 15 | waiting | |
+| 15b | A livelier table | 15 | waiting | |
+| 16 | Levels 7 and 8 | 15b | waiting | |
 | | **Phase 4: Las Vegas** | | | |
 | 17 | Las Vegas and level 9 | 16 | waiting | |
 | 18 | The Finale | 17 | waiting | |
@@ -381,6 +382,42 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] The warning about that week isn't shown in a game opened from the Home Screen, where it isn't true
 - [ ] Whoever passes level 6 comes to a page that says what's next, in words that were read again, until level 7 is finished
 
+### Session 15b: A livelier table
+
+Added on 2026-12-30: decisions 68 to 70.
+
+**Goal:** less waiting, an answer at once, and a reason to come back.
+
+**Build**
+- Counting down a deck against the clock, in Earl's scene before level 4 and from the title at any time, with a best time to beat
+- A word at once after a wrong play in the early levels, and a streak of right counts that feels good
+- A dealer who speeds up as the counts come out right, and eases off after a slip
+
+**Checklist: a deck against the clock**
+- [ ] The player turns the cards at their own speed, says the count, and sees their time and whether it was right. A wrong count shows where it slipped, as at the table
+- [ ] A best time can't be had by flicking through. A whole deck comes to zero, so with one card left out there are only three possible answers, and the best guess is right 38% of the time. With five it's still 20%. A robot that never counts gets a best time in at most 1 try in 20
+- [ ] The time to aim for traces to its source in `docs/research/counting-math.md`, which was opened and read again
+- [ ] Nobody needs a time, or a right answer, to go on with the Story, and nobody is told off for being slow
+- [ ] It works on a phone, with a keyboard alone, with a screen reader and with reduced motion
+- [ ] The best time is there after closing the page, a second tab can't undo it, and starting a new game doesn't delete it
+
+**Checklist: an answer at once**
+- [ ] At levels 1 to 3 a wrong play is answered right away: what was right, and why, in two short sentences at the most. From level 4 on, plays wait for the report card, as before
+- [ ] It comes after the play has been graded, never where either play is right, and gives nothing away: not the count, the face-down card or a card that hasn't landed
+- [ ] It never covers a card or a button, holds up the hand or changes a grade
+- [ ] A streak of right counts is seen and heard, and felt without sound and with reduced motion too. It ends without a word of blame, and says nothing about an answer that hasn't been given
+
+**Checklist: speed is the reward**
+- [ ] Right count checks make the dealer faster, step by step, and a wrong one eases off a step. It's never slower than the level's own speed, and never faster than full speed. Where the dealer waits for a tap, nothing changes
+- [ ] At level 4, somebody who counts right waits 10 seconds or less for their first decision once they're in their stride, where it's about 20 today. The whole level takes them 15 to 20 minutes, as the design says. Both were measured at real speed
+- [ ] The player notices why it got faster, and can keep the dealer at the level's own speed in the settings. What the settings say about the dealing speed is true again
+- [ ] The speed is the same after closing the page in the middle of a level. In Free Play it stays what the player picked
+
+**Checklist: all three**
+- [ ] The simulator's players pass and fail as often as before
+- [ ] Every saved game from before opens and goes on, the first release's too
+- [ ] Fresh players tried each of the three at real speed, on a phone and at a desktop, and said what they noticed
+
 ### Session 16: Levels 7 and 8
 
 **Build**
@@ -443,4 +480,4 @@ Every session, on top of its own list. These boxes stay empty here, because each
 
 ## Later
 
-Not in this plan: a how-to-play tutorial for complete beginners, practice drills with skill breakdowns, and other counting systems.
+Not in this plan: a how-to-play tutorial for complete beginners, more practice drills with skill breakdowns, and other counting systems.

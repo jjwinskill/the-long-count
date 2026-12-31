@@ -89,8 +89,16 @@ Defaults: English only, no ads, no tracking, no real money, color never the only
 66. **When to stop and ask a person**: a decision turns out impossible or wrong; something costs money or needs a new account or password; it would touch anything outside this repository (except publishing the game to joshua.win, above); or the same session fails its checklist three times. Everything else is decided, logged and carried on. Heat gets an off switch so its fun can be judged later.
 67. **Audio**: sessions may download recordings that are public domain or free to share with credit, logging each file's source and license.
 
+## Round 8 (2026-12-30)
+
+Decided after the first release, from the orchestrator's three suggestions. Session 15b builds them.
+
+68. **A deck against the clock**: the player counts down a deck themselves, where until now they only watched Earl do it. There's a best time to beat, and it can be played again at any time.
+69. **An answer at once**: in the early levels a wrong play gets a word from Earl right away, and not only on the report card. A streak of right counts feels good.
+70. **Speed is the reward**: in the Story the dealer speeds up as the player gets counts right, and eases off after a slip. This changes decision 41: a level's pace is where its dealer begins, and no longer the only speed there.
+
 ## Stretch goals
 
 - An optional tutorial on how to play blackjack, for complete beginners.
-- Practice drills with detailed skill breakdowns, separate from the Story.
+- Practice drills with detailed skill breakdowns, separate from the Story. The first one, a deck against the clock, moved into the plan with decision 68.
 - Other counting systems.
