@@ -4,6 +4,14 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after session 15b, 2026-12-31
+
+| Call | Why |
+|---|---|
+| **Levels 7 and 8 are measured at real speed before they're merged,** and have to take 15 to 20 minutes | Level 4 took 24 minutes, and nobody knew until it was measured. With a dealer who speeds up and a pit boss to look at, these two could be too long, or too fast |
+| What's said about the levers and the five count-based plays has to hold when it's taken for a rule | "It isn't strong enough for twice the bet" was true of the hand it was said about, and would have kept somebody from ever doubling a 9 |
+| Left for session 19: the buttons at a table still go by when the page hears of a tap, and not by when the finger went down | It takes a slow phone that's stuck for most of a second just as somebody taps twice. It has been so since session 6, and nobody has seen it happen |
+
 ## Session 15b: a livelier table, 2026-12-30
 
 **A deck against the clock**
