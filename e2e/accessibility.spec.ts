@@ -1,6 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { FINISHED_LEVEL } from '../src/progress/levels.ts';
 import { Player, type Robot } from '../src/ui/levels/testing/robot.ts';
 import { button, cards, hurry, isPhone, press } from './at-a-table.ts';
 import { LESSONS } from './in-a-lesson.ts';
@@ -88,7 +89,7 @@ const toAnswerIn = (ask: string) =>
 
 test('nothing keeps anybody out of the pages around the game', async ({ page }) => {
   const checked = new Checked(page);
-  const waiting = played({}, 5, (player) => {
+  const waiting = played({}, FINISHED_LEVEL, (player) => {
     player.playTo('report card');
     player.through.goOn();
     player.through.goOn();

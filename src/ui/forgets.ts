@@ -10,6 +10,6 @@ export function howLongKept(): Keeps {
   if (!navigator.vendor.startsWith('Apple')) return 'for good';
   // Only an iPhone or iPad knows this word, and it's true for a page from the Home Screen.
   const { standalone } = navigator as { standalone?: boolean };
-  if (standalone === undefined) return 'for a week';
+  if (typeof standalone !== 'boolean') return 'for a week';
   return standalone ? 'for good' : 'for a week, but for good on the Home Screen';
 }

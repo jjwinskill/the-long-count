@@ -273,7 +273,7 @@ const READINGS: readonly [words: string, check: Check][] = [
       Math.abs(edgesInReno.get(now.trueCount!)!) < 0.25,
   ],
   [
-    `from a true count of ${SIGNED} you’re (ahead|behind), so raise`,
+    `from ${SIGNED} you’re (ahead|behind), so raise`,
     ([, sign, n, how], { level: { betTable } }, { edgesInReno }) => {
       const from = count(sign!, n!);
       const isAhead = (at: number) => edgesInReno.get(at)! > 0.25;

@@ -318,7 +318,7 @@ test('reduce motion goes for every page there is, from the title to a second tab
   await press(page, button(page, 'Pull up a chair'));
   await expect(page.getByRole('textbox')).toBeVisible();
   await isStill();
-  await page.goto('?story=6&before=opening&motion=reduced');
+  await page.goto('?story=6&straight&before=opening&motion=reduced');
   await expect(page.locator('.scene-line')).toBeVisible();
   await isStill();
   await press(page, button(page, /^Skip/));
@@ -393,11 +393,11 @@ test('no two new games are dealt the same cards, unless somebody asks for that',
   const seeds = [
     await seedOf('', GAME),
     await seedOf('', GAME),
-    await seedOf('?story=6', TRIAL),
-    await seedOf('?story=6', TRIAL),
+    await seedOf('?story=6&straight', TRIAL),
+    await seedOf('?story=6&straight', TRIAL),
   ];
   expect(new Set(seeds).size).toBe(4);
-  expect(await seedOf('?story=6&seed=12', TRIAL)).toBe(12);
+  expect(await seedOf('?story=6&straight&seed=12', TRIAL)).toBe(12);
 });
 
 test('a report card has a sign in front of everything it judges, and not only a color', async ({
@@ -491,7 +491,10 @@ test('the title of the game opens without fetching the table', async ({ page }) 
 test('a page that’s closed in the middle of a hand opens at the same hand, bet and all', async ({
   page,
 }) => {
-  const problems = await open(page, '?story=6&seed=4&pace=full&shoe=10 10 9 6 9 5 8 7 6 9');
+  const problems = await open(
+    page,
+    '?story=6&straight&seed=4&pace=full&shoe=10 10 9 6 9 5 8 7 6 9',
+  );
   await goOn(page, 'Sit down');
   await expect(cash(page)).toHaveText('Cash $2,000');
   await press(page, button(page, /^Add \$100/));
@@ -835,7 +838,7 @@ test('a browser that’s full plays on, says so at the table, and isn’t taken 
 test('a game from a newer version isn’t written over by one that was open all along', async ({
   page,
 }) => {
-  await open(page, '?story=6');
+  await open(page, '?story=6&straight');
   await expect(title(page)).toHaveText('The true count');
   const memory = new Memory();
   new SaveSlot(memory, 'trial', 'later', [...UPGRADES, (game) => game]).take({ level: 7 });
@@ -927,7 +930,7 @@ test('leaving a level for the title loses nothing', async ({ page }) => {
 test('a scene can come before a level, and goes on at the same line after closing the page', async ({
   page,
 }) => {
-  await open(page, '?story=6&before=opening&motion=reduced');
+  await open(page, '?story=6&straight&before=opening&motion=reduced');
   const line = page.locator('.scene-line');
   await expect(line).toBeVisible();
   const first = (await line.textContent())!;
@@ -950,7 +953,7 @@ test('a scene can come before a level, and goes on at the same line after closin
     ([key, saved]) => localStorage.setItem(key!, saved!),
     [TRIAL, later.memory.getItem(GAME)!],
   );
-  await page.goto('?story=6&before=opening&motion=reduced');
+  await page.goto('?story=6&straight&before=opening&motion=reduced');
   await expect(page.locator('.screen-title')).toContainText('Level 6, try 2');
   // Whoever has got further since then still begins again at the level they asked for.
   const further = playedTo({}, 6, (one) => {
@@ -962,7 +965,7 @@ test('a scene can come before a level, and goes on at the same line after closin
     ([key, saved]) => localStorage.setItem(key!, saved!),
     [TRIAL, further.memory.getItem(GAME)!],
   );
-  await page.goto('?story=6&before=opening&motion=reduced');
+  await page.goto('?story=6&straight&before=opening&motion=reduced');
   await expect(title(page)).toHaveText('Level 7');
   await press(page, button(page, 'Settings'));
   await press(page, button(page, 'Begin again at level 6'));
@@ -1102,7 +1105,7 @@ test('every page around a level fits, scrolls when it has to, and has a way on t
 });
 
 test('a phone held upright is asked to turn, between the tables too', async ({ page }) => {
-  await open(page, '?story=6');
+  await open(page, '?story=6&straight');
   await expect(title(page)).toBeVisible();
   await expect(page.getByText('Turn your phone sideways')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
