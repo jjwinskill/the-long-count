@@ -1094,12 +1094,13 @@ test('every page around a level fits, scrolls when it has to, and has a way on t
         // Without a limit, a click waits for a button that has just gone.
         if (await more.isVisible()) await more.click({ timeout: 500 });
         await expect(more).toHaveCount(0, { timeout: 200 });
+        // All that's left then is the empty edge below it. Right after the window has changed, a slow
+        // computer hasn't put the button there yet, so it not being there isn't enough.
+        const left = await words(page).evaluate(
+          (place) => place.scrollHeight - place.clientHeight - place.scrollTop,
+        );
+        expect(left).toBeLessThan(40);
       }).toPass({ timeout: 25_000 });
-      // All that's left then is the empty edge below it.
-      const left = await words(page).evaluate(
-        (place) => place.scrollHeight - place.clientHeight - place.scrollTop,
-      );
-      expect(left).toBeLessThan(40);
       await words(page).evaluate((place) => place.scrollTo(0, 0));
     }
   }
