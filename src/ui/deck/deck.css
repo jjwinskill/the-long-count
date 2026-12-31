@@ -165,6 +165,12 @@
   text-wrap: pretty;
 }
 
+.stopwatch + .deck-says,
+.deck .deck-check h2 {
+  text-align: center;
+  text-wrap: balance;
+}
+
 .deck-turn,
 .deck footer .key {
   flex: none;
@@ -211,9 +217,25 @@
   --number: 46px;
 }
 
+.deck .strip {
+  justify-content: center;
+}
+
 .deck .strip .key {
   width: 48px;
   font-size: 24px;
+}
+
+/* Never half of a number: a −3 without its minus is a 3. */
+.deck .strip-window {
+  flex: none;
+  width: calc(3 * var(--number) + 3px);
+}
+
+@media (min-width: 740px) {
+  .deck .strip-window {
+    width: calc(5 * var(--number) + 3px);
+  }
 }
 
 /* However many cards there are, the way on is below them and in sight. */
@@ -328,6 +350,16 @@
 
   .deck .deck-check h2 {
     font-size: 18px;
+  }
+
+  .deck-result {
+    gap: 4px;
+    font-size: 16px;
+    line-height: 1.14;
+  }
+
+  .deck .deck-time {
+    font-size: 25px;
   }
 }
 

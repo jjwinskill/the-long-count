@@ -313,6 +313,50 @@ test('a wrong count ends it without a word of blame, and takes one speed back', 
   await expect.poll(async () => (await now(page)).streak).toMatchObject({ inARow: 0, faster: 1 });
 });
 
+test('whatever is said about a wrong count after a long shoe is in the window, and inside its frame', async ({
+  page,
+}) => {
+  // Two decks at level 6, most of them out, and a dealer who has something to slow down from.
+  const long = playedTo(
+    { losesCount: 0.2 },
+    6,
+    (one) =>
+      one.playUntil(() => {
+        const { sitting, story } = one;
+        const { check } = sitting?.view ?? {};
+        const isLong = (sitting?.saved.count.seen.length ?? 0) > 55;
+        return check?.verdict === null && isLong && story.streak.faster > 0 && story.level === 6;
+      }),
+    8,
+  );
+  await openAt(page, long, '?story=6&motion=reduced');
+  await expect(page.locator('.check')).toBeVisible();
+  await answer(page, -19);
+  await goOn(page, 'Show them all');
+  await expect(page.locator('.again-note')).toHaveText('The dealer slows down a little.');
+  for (const size of windowsFor(page)) {
+    await resizeTo(page, size);
+    const out = await page.locator('.check').evaluate((panel) => {
+      const frame = panel.getBoundingClientRect();
+      const last = panel.querySelector('.again-note')!.getBoundingClientRect();
+      const [next] = panel.querySelectorAll('.key-gold');
+      const way = next!.getBoundingClientRect();
+      return {
+        'below the window': frame.bottom > innerHeight + 0.5,
+        'above it': frame.top < -0.5,
+        'under the frame': last.bottom > frame.bottom - 1,
+        'a button that is too low': way.height < 43.9 || way.bottom > last.top + 0.5,
+        // At least one whole row of cards.
+        'no room for the cards': panel.querySelector('.again')!.clientHeight < 60,
+      };
+    });
+    expect(
+      Object.entries(out).filter(([, is]) => is),
+      `at ${size.width} by ${size.height}`,
+    ).toEqual([]);
+  }
+});
+
 test('where every card waits for a tap, right counts in a row are only counted', async ({
   page,
 }) => {

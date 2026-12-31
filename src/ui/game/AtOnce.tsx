@@ -23,7 +23,7 @@ export function AtOnce({ words, isRemembered }: Answer) {
     <div className={`at-once ${isRemembered ? 'at-once-remembered' : ''}`}>
       <svg
         viewBox={`${x - 190} ${y - 170} 380 380`}
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio="xMidYMid meet"
         style={{ '--haze': haze, '--rim': light.rim } as CSSProperties}
         aria-hidden="true"
       >

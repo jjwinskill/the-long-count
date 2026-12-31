@@ -458,6 +458,7 @@ kbd[data-sign]::before {
   bottom: auto;
   top: 10.4em;
   width: 36em;
+  max-height: calc(100% - 11em);
   gap: 0.9em;
   padding: 1.2em 1.5em 1.4em;
   font-size: 1.45em;
@@ -593,9 +594,9 @@ kbd[data-sign]::before {
   background: #f2d48a;
 }
 
-.streak-faster {
+.around .streak-faster {
   color: #fff;
-  font-size: 1.1em;
+  font-size: max(13px, 1.1em);
 }
 
 .streak-faster::before {
@@ -711,6 +712,15 @@ kbd[data-sign]::before {
   list-style: none;
 }
 
+.around-phone .again {
+  min-height: 5.6em;
+}
+
+/* However much is said about it, all of it is inside. The cards give way, and they scroll. */
+.check:has(.again) > :not(.again) {
+  flex: none;
+}
+
 .again:focus-visible {
   outline: 3px solid #fff;
 }
@@ -789,11 +799,13 @@ kbd[data-sign]::before {
 
 .again-said {
   color: #cbbf9f;
+  font-size: max(12px, 1em);
   text-align: center;
 }
 
 .again-note {
   color: #fff;
+  font-size: max(13px, 1em);
   text-align: center;
 }
 

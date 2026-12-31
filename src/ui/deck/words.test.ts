@@ -69,7 +69,9 @@ describe('what’s said around a deck against the clock', () => {
     expect(beforeText(null)).toContain('Players learn to do a deck in 20 seconds.');
     // Whoever gets there hears so, and nobody else hears that they didn't.
     const said = (tenths: number) => standingText(end('best', tenths, 413));
-    expect(said(200)).toMatch(/It was 41\.3 seconds\. And it’s what players learn to do\.$/);
+    expect(said(200)).toMatch(
+      /It was 41\.3 seconds\. And that’s as fast as players learn to be\.$/,
+    );
     expect(said(201)).toMatch(/It was 41\.3 seconds\.$/);
     expect(standingText(end('not right', 150, 413))).not.toMatch(/players/);
   });

@@ -74,8 +74,9 @@ export function standingText({ standing, result, before }: NonNullable<DeckView[
     'not right': `A count was off, so this time isn’t kept.${best ? ` Your best is still ${best}.` : ' With all of them right, it is.'}`,
   };
   const isThere = standing !== 'not right' && result.tenths <= 10 * TO_AIM_FOR;
-  return isThere ? `${lines[standing]} And it’s what players learn to do.` : lines[standing];
+  return isThere
+    ? `${lines[standing]} And that’s as fast as players learn to be.`
+    : lines[standing];
 }
 
-export const TIME_NOT_KEPT =
-  'This browser doesn’t keep your best time. It’s only there until you close the page.';
+export const TIME_NOT_KEPT = 'This browser doesn’t keep it, so it’s gone once you close the page.';

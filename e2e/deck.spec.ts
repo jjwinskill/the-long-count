@@ -340,7 +340,7 @@ test('a browser that can’t keep anything says so, and the time is there as lon
   await toTheDeck(page);
   await countDown(page);
   await expect(result(page)).toContainText('That’s your time to beat.');
-  await expect(result(page)).toContainText('This browser doesn’t keep your best time.');
+  await expect(result(page)).toContainText('This browser doesn’t keep it');
   for (const size of windowsFor(page)) {
     await page.setViewportSize(size);
     await hasRoom(page, 'once it’s over');

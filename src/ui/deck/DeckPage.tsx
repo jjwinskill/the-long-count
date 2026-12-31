@@ -189,9 +189,12 @@ export function DeckPage({ drawSeed, time, reduceMotion, inStory, onDone }: Deck
           <header>
             <Teacher who="earl" place="kitchen" waits={!isFresh && !end} />
             <h1>A deck against the clock</h1>
-            <WayOn quiet onClick={onDone}>
-              {inStory ? 'Skip this' : 'To the title'}
-            </WayOn>
+            {/* At its end in the Story, the way on is below. */}
+            {!(inStory && end) && (
+              <WayOn quiet onClick={onDone}>
+                {inStory ? 'Skip this' : 'To the title'}
+              </WayOn>
+            )}
           </header>
 
           <div className="deck-middle">
