@@ -249,8 +249,8 @@ describe('the numbers in every lesson', () => {
           ...turned(/\b(?:running|true)(?= count)/gi, { running: 'true', true: 'running' }),
           ...turned(/(?<=decks )left/gi, { left: 'dealt' }),
           ...turned(/\beverybody’s(?= cards)/gi, { 'everybody’s': 'only your own' }),
-          ...turned(/(?<=round )down/gi, { down: 'up' }),
-          ...turned(/(?<=count goes )up/gi, { up: 'down' }),
+          ...turned(/(?<=rounded )down/gi, { down: 'up' }),
+          ...turned(/\bdivide(?= as always)/gi, { divide: 'multiply' }),
           ...turned(/\b(?:always|never)(?= (?:add )?to the)/gi, {
             always: 'never',
             never: 'always',
@@ -264,6 +264,40 @@ describe('the numbers in every lesson', () => {
     // Another way to say something about the card that's face down has to be read by somebody first.
     const unread = { ...said[0]!, text: 'Forget about a face-down card.' };
     expect(wrongNumbers(unread, MEASURED).join()).toContain('nobody can check');
+  });
+
+  test('say nothing new about dividing, rounding or whom to count that nobody has read', () => {
+    // Each of these once got through in place of what's there. There's no number in them that's off.
+    const wrong: Record<string, string[]> = {
+      'the-new-bets': [
+        'Plus 4, and two decks left. Bet first, then divide.',
+        '$200. And when the count drops, leave your bet right there.',
+      ],
+      'why-divide': [
+        'Plus 3. Divide by the decks that have been dealt.',
+        'Plus 4. The fewer decks are left, the less the count is worth.',
+      ],
+      'round-down': [
+        'Plus 6. Always round up, and you’ll never miss a good hand.',
+        'Plus 6. Round up when the cards look good, and down when they don’t.',
+      ],
+      'two-numbers': ['Count your cards and mine. The others at the table don’t matter.'],
+    };
+    for (const [name, texts] of Object.entries(wrong)) {
+      for (const text of texts) {
+        // In every place where something is said that begins like it.
+        const isSaid = (one: Said & { name: string }) =>
+          one.name === name && one.text.startsWith(text.split(' ')[0]!);
+        const places = said.filter(isSaid);
+        expect([text, places.length > 0]).toEqual([text, true]);
+        for (const place of places) {
+          expect([text, wrongNumbers({ ...place, text }, MEASURED).join()]).toEqual([
+            text,
+            expect.stringContaining('nobody can check what’s said about'),
+          ]);
+        }
+      }
+    }
   });
 
   test('make one pick right, and it’s the one that’s marked', () => {

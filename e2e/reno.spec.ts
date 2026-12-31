@@ -215,6 +215,8 @@ test('the decks in a lesson are all in sight in every window, with the count bes
       if (decks === undefined) continue;
       await look(name, at);
       await expect(page.locator('.lesson-deck')).toHaveCount(Math.ceil(decks));
+      // It's written once every card has landed.
+      await expect(page.locator('.plate-running-count')).toBeVisible();
       for (const size of windowsFor(page).toReversed()) {
         await resizeTo(page, size);
         const wrong = await page.evaluate(() => {
@@ -579,10 +581,17 @@ test('leaving the test and coming back to it deals other decks, so nobody can wr
     await expect(words(page)).toContainText('Now I’ll play your hands');
     await give(page, 'Go on');
     await giveBet(page, LEVEL_5.smallestBet, LEVEL_5.smallestBet);
-    await expect(words(page)).toHaveText('What’s the count now?');
-    await expect(button(page, /^That’s it/)).toBeVisible();
-    // The cards without their suits, or two decks with the same ranks would seem to be others.
-    const all = (await cards(page).allTextContents()).join(' ').replace(/ of \w+/g, '');
+    // The first card of the dealer and two of everybody else, while they're there. Without the suits,
+    // or two decks with the same ranks would seem to be others.
+    let all = '';
+    await expect(async () => {
+      const each = await cards(page).allTextContents();
+      all = each
+        .map((one) => /^(?:Dealer: [^,;]+|Seat.*?: [^,;]+, [^,;]+)/.exec(one)?.[0])
+        .join('; ');
+      expect(all).toMatch(/Dealer: .*Seat [23]: .*Seat [23]: /);
+    }).toPass({ intervals: [50] });
+    all = all.replace(/ of \w+/g, '');
     dealt.push(all);
     expect([round, all]).toEqual([round, expect.stringMatching(/Dealer: .*Seat [23]: /)]);
     await press(page, button(page, 'Back to the title'));
@@ -608,6 +617,10 @@ test('a browser that can’t save tells whoever passes, before they go on, and t
   await give(page, 'On to Reno');
   await expect(title(page)).toHaveText('You passed');
   await expect(page.locator('.screen-words')).toContainText('This browser isn’t saving your game.');
-  await goOn(page, 'On to Reno');
+  // Whoever goes back to the title instead still has it, for as long as the page is open.
+  await page.keyboard.press('Escape');
+  await expect(button(page, 'Carry on, Sam')).toBeVisible();
+  await expect(page.getByText('This browser isn’t saving your game.')).toBeVisible();
+  await press(page, button(page, 'Carry on, Sam'));
   await expect(line(page)).toContainText('Reno, the second week of April.');
 });

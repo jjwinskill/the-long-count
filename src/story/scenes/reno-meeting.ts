@@ -71,7 +71,7 @@ export default {
           say: 'Four years ago the two of you had a room and a little card game in St. Louis. Then the police had both.',
         },
         {
-          say: 'Somebody had talked. It wasn’t you. That left one person, so you left her.',
+          say: 'Somebody had talked. You say it was her, and she says it was you.',
           about: 'lorraine',
         },
       ],

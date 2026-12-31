@@ -275,7 +275,7 @@ export const RENO_BRINGS = [
   'Once you’re in, all the lessons of Hot Springs are in your list, on the title.',
 ];
 export const NOT_YET_RENO = [
-  'You can try again as often as you like, and the decks are different each time.',
+  'You can try again as often as you like. The decks you count will be different ones.',
   'Or begin in Hot Springs, from the title. Whoever knows the chart is at level 2 in a minute.',
 ];
 export const IS_A_GAME_NOW = [

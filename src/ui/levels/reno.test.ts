@@ -123,7 +123,7 @@ describe('Lorraine and the player', () => {
 
   test('have a history that’s set up: a hustle, a bad end, and each sure that it was the other', () => {
     expect(said).toContain('a room and a little card game in St. Louis. Then the police had both.');
-    expect(said).toContain('It wasn’t you. That left one person, so you left her.');
+    expect(said).toContain('You say it was her, and she says it was you.');
     // What she thinks, she says herself.
     expect(said).toContain('Talked to any nice policemen lately?');
     // Whatever the player answers, all of it has been said: none of it is only in a reply.

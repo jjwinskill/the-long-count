@@ -55,6 +55,12 @@ export class LessonTable {
     this.#stage.play(events.slice(0, at));
   }
 
+  /** A whole hand, after which the dealer clears the table, as at a casino. */
+  dealAndClear(deal: Deal): void {
+    const events = this.#begin(deal, []);
+    this.#stage.play([...events, ...this.#cleared()]);
+  }
+
   /** A new table with nothing on it, for somebody who bets before the first of these hands. */
   open(coming: readonly Deal[]): void {
     this.#table = this.#newTable(coming.flatMap(cardsOf));

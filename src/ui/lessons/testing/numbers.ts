@@ -1,5 +1,5 @@
 import { TAUGHT_CHART } from '../../../counting/chart.ts';
-import { findLevel } from '../../../progress/levels.ts';
+import { findLevel, showsDecksLeft } from '../../../progress/levels.ts';
 import { follow, newCount } from '../../../counting/count.ts';
 import { betForCount } from '../../../counting/bets.ts';
 import { hiLoValue } from '../../../counting/hi-lo.ts';
@@ -221,24 +221,28 @@ const READINGS: readonly [words: string, check: Check][] = [
   ],
   // Half a deck goes away when both numbers are doubled.
   [
-    `for half decks, double both. ${N} over ${N} and a half is ${N} over ${N}`,
-    ([, n, whole, twice, decks], { now }) =>
+    `with half decks, double both numbers. ${N} over ${N} and a half is ${N} over ${N}, so ${SIGNED}`,
+    ([, n, whole, twice, decks, sign, comes], { now }) =>
       now.count === +n! &&
       now.decks === +whole! + 0.5 &&
       2 * now.count === +twice! &&
-      2 * now.decks === +decks!,
+      2 * now.decks === +decks! &&
+      now.trueCount === count(sign!, comes!),
   ],
   [
     `^${SIGNED}, and half a deck left`,
     ([, sign, n], { now }) => now.count === count(sign!, n!) && now.decks === 0.5,
   ],
   [
-    `double both. That’s ${N} over ${N}`,
+    `double both numbers. That’s ${N} over ${N}`,
     ([, twice, decks], { now }) => 2 * now.count === +twice! && 2 * now.decks! === +decks!,
   ],
   [
-    'under one deck, the count goes (up|down)',
-    ([, way], { now }) => now.decks! < 1 && (way === 'up') === now.trueCount! > now.count,
+    'double both numbers, and then (divide|multiply) as always',
+    ([, how], { now }) =>
+      how === 'divide' &&
+      now.decks! % 1 > 0 &&
+      now.trueCount === over(2 * now.count, 2 * now.decks!),
   ],
   ['with one deck left, both counts are the same', (_, { now }) => now.trueCount === now.count],
   // Rounding. Which way is down has to be what the game's own division does, above zero and below it.
@@ -270,7 +274,7 @@ const READINGS: readonly [words: string, check: Check][] = [
       (which === 'lower') === now.trueCount < now.count / now.decks!,
   ],
   [
-    `always take the (lower|higher) one, so you never bet too (much|little)`,
+    `always the (lower|higher) one, so you never bet too (much|little)`,
     ([, which, how], { now }) =>
       (which === 'lower') === now.trueCount! < now.count / now.decks! &&
       (which === 'lower') === (how === 'much'),
@@ -279,11 +283,11 @@ const READINGS: readonly [words: string, check: Check][] = [
     `(?:take|always) the (lower|higher) one`,
     ([, which], { now }) => (which === 'lower') === now.trueCount! < now.count / now.decks!,
   ],
-  ['below 0 too', () => over(5, 2) < 5 / 2 && over(-5, 2) < -5 / 2],
   [
-    'round (down|up) above 0, below 0, and when you’d rather not',
-    ([, way]) => way === 'down' && over(5, 2) < 5 / 2 && over(-5, 2) < -5 / 2,
+    'the (lower|higher) one again',
+    ([, which], { now }) => (which === 'lower') === now.trueCount! < now.count / now.decks!,
   ],
+  ['below 0 too', () => over(5, 2) < 5 / 2 && over(-5, 2) < -5 / 2],
   [
     '(always|never) add to the running count, and (never|always) to the true count',
     ([, first, second]) => first!.toLowerCase() === 'always' && second === 'never',
@@ -319,7 +323,7 @@ const READINGS: readonly [words: string, check: Check][] = [
     },
   ],
   [
-    `each point more doubles it, up to \\$${N}`,
+    `each point more doubles the bet, up to \\$${N}`,
     ([, most], said) => {
       const { steps } = said.level.betTable;
       const doubles = steps.slice(2).every(({ from, bets }, at) => {
@@ -382,8 +386,10 @@ const READINGS: readonly [words: string, check: Check][] = [
   ],
   // At level 6 the table shows the true count, and nobody keeps the running count for the player.
   [
-    'you keep the (running|true) count yourself',
-    ([, which]) => findLevel(6).aids[`${which as 'running' | 'true'} count`] === 'gone',
+    'in Reno you see the decks left, but you keep the (running|true) count',
+    ([, which]) =>
+      showsDecksLeft(findLevel(6)) &&
+      findLevel(6).aids[`${which as 'running' | 'true'} count`] === 'gone',
   ],
   [
     `keep that ${SIGNED} in your head, because nobody else will`,
@@ -405,6 +411,13 @@ const READINGS: readonly [words: string, check: Check][] = [
   ],
   ['what’s the (running|true) count', ([, which], { step }) => step.ask === `${which} count`],
   ['which whole number do you use', () => true],
+  // Nothing to work out, but any other way to say these has to be read by somebody first.
+  ['so you can divide(?=\\.)', (_, { step }) => step.ask === 'true count'],
+  ['divide first, then bet', (_, { step }) => step.ask === 'bet' && step.decks !== undefined],
+  ['however high the count goes', (_, said) => betAt(said, 99) === topBet(said) / dollars(1)],
+  ['if only one deck was left, would you be better off', () => true],
+  ['big when the count’s good, small when it’s not', (_, said) => betAt(said, 5) > betAt(said, -5)],
+  ['those cards are gone till I shuffle, so keep the count', (_, { now }) => now.decks === null],
   // What's said after a bet or a play that's too small, or about one that's right.
   ['bet (?:more|less) now, or (?:more|less)', () => true],
   [
@@ -819,8 +832,12 @@ const NEEDS_READING = new RegExp(
     '\\b(?:biggest|smallest) bet\\b',
     '\\b(?:half|twice) as many\\b',
     '\\b(?:running|true) count\\b',
-    '\\bdivided\\b',
-    '\\bdecks (?:left|dealt)\\b',
+    '\\bdivid(?:e|es|ed|ing)\\b',
+    '\\bround(?:ed)? (?:up|down)\\b',
+    '\\bdecks?\\b[^,.?!]{0,20}\\b(?:left|dealt|gone)\\b',
+    // Asking for the count says nothing about it.
+    '\\bthe count\\b(?=[^.?!]*[.!])',
+    '\\b(?:everybody|the others)\\b',
     '\\bbet (?:more|less)\\b',
     '\\btoo (?:much|little)\\b',
     '\\b(?:worse|better) for (?:you|me)\\b',

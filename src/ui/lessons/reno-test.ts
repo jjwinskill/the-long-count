@@ -220,7 +220,8 @@ export class RenoTest implements Teaching {
     this.#asks = 'count';
     this.#words = COUNT;
     this.#ready = false;
-    this.#table.deal(this.#hand!);
+    // The cards are gone before the question is asked, or they could be added up then.
+    this.#table.dealAndClear(this.#hand!);
     this.#publish();
   }
 

@@ -270,7 +270,8 @@ describe('what it’s said to be before it begins', () => {
       const cards = decksFor(seed).flatMap(({ hands }) => hands.flatMap(cardsOf)).length;
       const presses = HANDS.length + 2 + TO_COUNT * 4;
       // A card every 0.6 seconds, four to a hand by the chart.
-      const dealt = 0.6 * (4 * HANDS.length + cards);
+      // And the dealer waits a moment before the table is cleared.
+      const dealt = 0.6 * (4 * HANDS.length + cards) + 2.6 * TO_COUNT;
       return (0.3 * words + 0.7 * cards + 0.9 * presses + dealt) / 60;
     });
     for (const one of all) expect(Math.abs(one - minutes)).toBeLessThan(1);
@@ -340,5 +341,7 @@ test('nothing helps on the way, and nothing counts before the cards have landed'
   taking.count(0);
   taking.hurry();
   expect(taking.view).toMatchObject({ at: 12, ready: true, running: null, cardValues: false });
+  // Nothing's left on the table to add up. Whoever didn't count while it was dealt can't do it now.
+  expect(stage.given.at(-1)!.type).toBe('round-over');
   expect(taking.view.keys).toMatchObject({ type: 'count', question: 'running count' });
 });
