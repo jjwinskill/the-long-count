@@ -34,6 +34,6 @@ All in [decisions-log.md](decisions-log.md), for a veto. New since last time:
 - **The pit boss sees your bets and never the count.** Doubling a bet and no more is always safe.
 - **All of the music is one person playing alone,** because with a band it was never clear who had given the rights away.
 
-## Being built now
+## Waiting on you: one click
 
-Session 15: Reno, the true count, and meeting Lorraine. You don't need to do anything. If the app won't let the orchestrator start the next session by itself, this line will say so, and "Carry on with the build." is enough.
+**Session 15 is ready and hasn't started:** Reno, the true count, and meeting Lorraine. The app didn't let the orchestrator start it by itself, as after session 11. There's a card for it in the orchestrator's conversation, and one click starts it. Sending "Carry on with the build." does the same.
