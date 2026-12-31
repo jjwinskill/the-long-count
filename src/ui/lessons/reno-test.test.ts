@@ -153,11 +153,17 @@ describe('who gets to Reno', () => {
 
   test('however much they raise: nobody runs out of chips or into half a dollar', () => {
     for (const raise of [2, 5, 20, 40, 100]) {
-      const all = SEEDS.concat([93, 201]).map((seed) => {
-        const { heard, taking } = take(seed, { bets: (right) => (right > 0 ? raise : 1) });
-        return [heard[0], taking.view.at];
-      });
-      expect([raise, new Set(all.map(String))]).toEqual([raise, new Set(['passed,21'])]);
+      // A table that can't take a bet says so by stopping everything.
+      const outcome = (seed: number) => {
+        try {
+          const { heard, taking } = take(seed, { bets: (right) => (right > 0 ? raise : 1) });
+          return `${heard[0]} after ${taking.view.at}`;
+        } catch (problem) {
+          return String(problem);
+        }
+      };
+      const all = SEEDS.concat([93, 201]).map(outcome);
+      expect([raise, [...new Set(all)]]).toEqual([raise, ['passed after 21']]);
     }
   });
 

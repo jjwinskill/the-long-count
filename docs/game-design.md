@@ -165,15 +165,15 @@ Every lesson follows **why, show, try**, for people with very short attention sp
 - Every lesson of the levels so far can be taken again at any time, from the title. That goes for the ones that were skipped too, and nothing in the Story changes by it.
 - Earl teaches at his kitchen table, and Lorraine in her motel room in Reno. She's cold about it, and just as clear.
 
-**The true count, before level 6,** is four lessons, 2½ minutes together: why to divide, rounding down, the new bets, and both counts at once. The decks left are shown as a picture. Counts that come up in Reno are what's practiced. That +9 can mean two different bets is shown with four decks and with two, because in Reno it always gets the biggest.
+**The true count, before level 6,** is four lessons, just under three minutes together: why to divide, rounding down, the new bets, and both counts at once. The decks left are shown as a picture. Counts that come up in Reno are what's practiced, with half decks too: double both numbers, and 5 over 1½ is 10 over 3. That +9 can mean two different bets is shown with four decks and with two, because in Reno it always gets the biggest.
 
 ## Beginning in Reno
 
 Safari clears a saved game after a week without a visit, and so does every other browser on an iPhone. Whoever has no saved game can take a test from the title, and begins at level 6 if they pass:
 
 - **Twelve hands by the chart,** the ones before level 1. Ten have to be right, as there.
-- **Three decks to count down,** three hands each, with somebody else at the table. Before every hand comes a bet, and after it the count. One of the nine counts may be wrong, and one of the bets. After a wrong count the right one is said, as at a table.
-- **No help at all,** and other decks every time. It takes about four minutes, and can be tried as often as anybody likes.
+- **Three decks to count down,** three hands each, with somebody else at the table. Before every hand comes a bet, and after it the count. One of the nine counts may be wrong, and one of the bets. The cards are cleared away before it's asked for. After a wrong count the right one is said, as at a table.
+- **No help at all,** and other decks every time, though the twelve hands stay the same. It takes about four minutes, and can be tried as often as anybody likes.
 
 They bring $200, as everybody does at the beginning, and borrow the other $1,800 from Earl, by the rule for starting a level again. It's only offered where there's no saved game that a new one would replace, and that's looked at once more before the game begins.
 
@@ -263,7 +263,7 @@ Gritty, dry and about PG-13. Second person. The player types a name, is never sh
 | 3 | March 14. Your first night in a real club. Nobody notices you, which is the point |
 | 4 | March 21. You count down a whole deck and know what the last card is. Earl starts to believe it |
 | 5 | March 28, the last night before the town shuts. You bet too steadily, whatever you win, and get beaten up behind the club. Nobody takes your money. Four days later, Las Vegas announces tougher rules, and Earl laughs for the first time |
-| 6 | Reno, in the second week of April. Gus lets Earl stand around, so you've never met him. In a motel he introduces the best counter he knows. It's Lorraine, and neither of you is pleased. Four years ago you had a card game together in St. Louis, until the police had it. Each of you is sure that the other one talked, and Earl has no idea |
+| 6 | Reno, in the second week of April. Gus lets Earl stand around, so you've never met him. In a motel he introduces the best counter he knows. It's Lorraine, and neither of you is pleased. Four years ago you had a card game together in St. Louis, until the police had it. Each of you says that it was the other one who talked, and Earl has no idea |
 | 7 | She trains you, coldly. You learn to watch the pit boss, and each other |
 | 8 | A truce, then the second ejection. She could have left you there, and didn't |
 | 9 | The Strip. You work as a pair: she counts, signals, and you sit down. The two of you learn who really talked |
