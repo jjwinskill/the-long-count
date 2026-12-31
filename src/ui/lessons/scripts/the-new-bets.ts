@@ -50,7 +50,7 @@ export default {
       ask: 'bet',
       low: 'With one deck the true count’s plus 4. That gets your biggest bet.',
       high: '$200’s the most, however high the count goes.',
-      then: '$200. The same plus 4, and now it gets four times as much.',
+      then: '$200. The same plus 4, and now your bet is four times as big.',
       source: ['the-true-count', 'the-bets-from-level-6'],
     },
   ],

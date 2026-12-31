@@ -35,7 +35,7 @@ interface Seen {
 function take(seed: number, { plays, counts, bets }: Taker = {}) {
   const stage = new StandIn('full');
   const heard: string[] = [];
-  const test = new RenoTest(stage, {
+  const taking = new RenoTest(stage, {
     level: LEVEL,
     random: seededRandom(seed),
     onPass: () => heard.push('passed'),
@@ -47,13 +47,13 @@ function take(seed: number, { plays, counts, bets }: Taker = {}) {
   const seen: Seen = { sinceTheStart: 0, lastHand: 0 };
   const settle = () => {
     stage.playback.advance(60_000);
-    if (said.at(-1) !== test.view.words) said.push(test.view.words);
+    if (said.at(-1) !== taking.view.words) said.push(taking.view.words);
   };
   for (let moves = 0; heard.length === 0; moves++) {
     if (moves > 200) throw new Error('This test has no end.');
     settle();
-    const { keys } = test.view;
-    const hand = test.view.at;
+    const { keys } = taking.view;
+    const hand = taking.view.at;
     const at = hand - HANDS.length;
     /** The count before this hand: nothing after a shuffle. */
     const before = at % HANDS_EACH === 0 ? 0 : (all[at - 1] ?? 0);
@@ -62,27 +62,27 @@ function take(seed: number, { plays, counts, bets }: Taker = {}) {
       case 'insurance': {
         const { right } = HANDS[hand]!;
         const answer = plays?.(right, hand) ?? right;
-        if (answer === 'insure' || answer === 'no insurance') test.insure(answer === 'insure');
-        else test.play(answer);
+        if (answer === 'insure' || answer === 'no insurance') taking.insure(answer === 'insure');
+        else taking.play(answer);
         break;
       }
       case 'bet': {
         const right = RUNNING_COUNT_BETS.steps.findLast(({ from }) => before >= from)!.bets;
         const wanted = bets?.(before, at, seen) ?? right;
-        for (let chips = 0; chips < wanted; chips++) test.addChip(LEVEL.smallestBet);
-        test.bet();
+        for (let chips = 0; chips < wanted; chips++) taking.addChip(LEVEL.smallestBet);
+        taking.bet();
         break;
       }
       case 'count':
         seen.lastHand = all[at]! - before;
         seen.sinceTheStart += seen.lastHand;
-        test.count(counts?.(all[at]!, at, seen) ?? all[at]!);
+        taking.count(counts?.(all[at]!, at, seen) ?? all[at]!);
         break;
       default:
-        test.next();
+        taking.next();
     }
   }
-  return { heard, said, test, score: test.view.score };
+  return { heard, said, taking, score: taking.view.score };
 }
 
 describe('the decks to count', () => {
@@ -113,6 +113,9 @@ describe('the decks to count', () => {
       const before = decks.flatMap(({ counts }) => [0, ...counts.slice(0, -1)]);
       const good = before.filter((count) => count > 0).length;
       expect(good).toBeGreaterThanOrEqual(3);
+      // Before some shuffle it's high, so whoever goes on with it bets too much.
+      const last = decks.slice(0, -1).map(({ counts }) => counts.at(-1)!);
+      expect(Math.max(...last)).toBeGreaterThan(1);
       expect(before.length - good).toBeGreaterThanOrEqual(5);
       expect(
         decks.flatMap(({ counts }) => counts).filter((count) => count === 0).length,
@@ -231,34 +234,38 @@ describe('what’s said', () => {
 
 test('nothing helps on the way, and nothing counts before the cards have landed', () => {
   const stage = new StandIn('full');
-  const test = new RenoTest(stage, {
+  const taking = new RenoTest(stage, {
     level: LEVEL,
     random: seededRandom(9),
     onPass: () => {},
     onFail: () => {},
   });
-  test.play('stand');
-  expect(test.view).toMatchObject({ at: 0, ready: false });
+  taking.play('stand');
+  expect(taking.view).toMatchObject({ at: 0, ready: false });
   for (const { right } of HANDS) {
-    expect(test.view).toMatchObject({ sign: null, score: null, words: HANDS[test.view.at]!.say });
-    test.hurry();
-    if (right === 'no insurance') test.insure(false);
-    else test.play(right as 'hit');
+    expect(taking.view).toMatchObject({
+      sign: null,
+      score: null,
+      words: HANDS[taking.view.at]!.say,
+    });
+    taking.hurry();
+    if (right === 'no insurance') taking.insure(false);
+    else taking.play(right as 'hit');
   }
-  expect(test.view.keys).toEqual({ type: 'next', name: 'Go on' });
-  test.next();
+  expect(taking.view.keys).toEqual({ type: 'next', name: 'Go on' });
+  taking.next();
   // A bet of nothing is no bet, and more than there is can't be bet.
-  test.bet();
-  expect(test.view.keys).toMatchObject({ type: 'bet', bet: 0 });
-  for (let chip = 0; chip < 9; chip++) test.addChip(10_000);
-  const { keys } = test.view;
+  taking.bet();
+  expect(taking.view.keys).toMatchObject({ type: 'bet', bet: 0 });
+  for (let chip = 0; chip < 9; chip++) taking.addChip(10_000);
+  const { keys } = taking.view;
   expect(keys.type === 'bet' && keys.bet === keys.most && keys.bet > 0).toBe(true);
-  test.clearBet();
-  test.addChip(LEVEL.smallestBet);
-  test.bet();
-  expect(test.view).toMatchObject({ ready: false, running: null, bets: null, cardValues: false });
-  test.count(0);
-  test.hurry();
-  expect(test.view).toMatchObject({ at: 12, ready: true, running: null, cardValues: false });
-  expect(test.view.keys).toMatchObject({ type: 'count', question: 'running count' });
+  taking.clearBet();
+  taking.addChip(LEVEL.smallestBet);
+  taking.bet();
+  expect(taking.view).toMatchObject({ ready: false, running: null, bets: null, cardValues: false });
+  taking.count(0);
+  taking.hurry();
+  expect(taking.view).toMatchObject({ at: 12, ready: true, running: null, cardValues: false });
+  expect(taking.view.keys).toMatchObject({ type: 'count', question: 'running count' });
 });

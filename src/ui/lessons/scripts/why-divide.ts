@@ -20,9 +20,12 @@ export default {
         },
         {
           name: 'The same',
-          say: 'Better. It’s still four, but with half as many cards around them.',
+          say: 'No, you’d be better off. It’s still four, with half as many cards around them.',
         },
-        { name: 'Worse', say: 'Better. Four out of one deck is more than four out of two.' },
+        {
+          name: 'Worse',
+          say: 'No, you’d be better off. Four out of one deck is more than four out of two.',
+        },
       ],
       source: ['the-true-count', 'what-a-true-count-is-worth-in-reno'],
     },

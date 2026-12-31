@@ -177,7 +177,7 @@ const READINGS: readonly [words: string, check: Check][] = [
       now.decks === +decks!,
   ],
   [
-    '^(better|worse)(?=\\.)',
+    '^(?:no, you’d be )?(better|worse)(?: off)?(?=\\.)',
     ([, how], { now }, measured) => how!.toLowerCase() === withOneDeck(now, measured).toLowerCase(),
   ],
   [`(?:those|it’s still) ${N}(?= are|,)`, ([, n], { now }) => now.count === +n!],
@@ -306,7 +306,7 @@ const READINGS: readonly [words: string, check: Check][] = [
       (how === undefined || (how === 'ahead') === edgesInReno.get(now.trueCount)! > 0.25),
   ],
   [
-    `^\\$${N}. The same ${SIGNED}, and now it gets ${N} times as much`,
+    `^\\$${N}. The same ${SIGNED}, and now your bet is ${N} times as big`,
     ([, bet, sign, n, times], said) =>
       said.now.count === count(sign!, n!) &&
       betAt(said, toBetBy(said)) === +bet! &&
@@ -322,7 +322,7 @@ const READINGS: readonly [words: string, check: Check][] = [
     ([, bet], said) => said.step.ask === 'bet' && betAt(said, toBetBy(said)) === +bet!,
   ],
   [
-    `${SIGNED} with ${N} left is a true count of ${SIGNED}: \\$${N}`,
+    `${SIGNED} with ${N} left is a true ${SIGNED}, rounded down: \\$${N}`,
     ([, sign, n, decks, comes, to, bet], { now, level }) =>
       now.count === count(sign!, n!) &&
       now.decks === +decks! &&
@@ -330,7 +330,7 @@ const READINGS: readonly [words: string, check: Check][] = [
       betAt({ level } as Said, now.trueCount) === +bet!,
   ],
   [
-    `with ${N} left, that same ${N} is a true count of ${SIGNED}: \\$${N}`,
+    `with ${N} left, that same ${N} is a true ${SIGNED}: \\$${N}`,
     ([, decks, n, comes, to, bet], { now, level }) =>
       now.count === +n! &&
       now.decks === +decks! &&

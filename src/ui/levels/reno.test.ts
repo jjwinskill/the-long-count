@@ -170,7 +170,7 @@ describe('the finished story', () => {
 
   test('has a scene and lessons before every level up to there, and none after it', () => {
     for (let level = 1; level <= FINISHED_LEVEL; level++) {
-      const names = named(PARTS[level]!.before!);
+      const names = named(PARTS[level]?.before ?? []);
       expect([level, names.some((name) => name.startsWith('scene'))]).toEqual([level, true]);
       expect([level, names.some((name) => name.startsWith('lesson'))]).toEqual([level, true]);
     }
