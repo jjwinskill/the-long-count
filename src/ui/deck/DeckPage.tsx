@@ -32,6 +32,7 @@ import {
   standingText,
   TIME_NOT_KEPT,
   timeText,
+  waitsText,
 } from './words.ts';
 import '../../story/fonts.css';
 import '../game/Game.css';
@@ -82,10 +83,11 @@ export function DeckPage({ drawSeed, time, reduceMotion, inStory, onDone }: Deck
     sound.load();
   }, []);
 
-  const turn = () => {
+  /** `at` is when the finger or the key went down. A slow phone may only hear of it later. */
+  const turn = (at: number) => {
     if (!ready || upright) return;
     // A press that was meant for whatever was here before doesn't start the clock.
-    if (isFresh && performance.now() - there.current < SEEN) return;
+    if (isFresh && at - there.current < SEEN) return;
     if (!game.turn()) return;
     sound.play('card lands');
     setAnswer(0);
@@ -115,7 +117,7 @@ export function DeckPage({ drawSeed, time, reduceMotion, inStory, onDone }: Deck
     event.preventDefault();
     byKey.current = true;
     // Holding a key down is one press, however long it lasts.
-    if (!event.repeat) turn();
+    if (!event.repeat) turn(event.timeStamp);
   });
   useEffect(() => {
     const down = (event: KeyboardEvent) => pressed(event);
@@ -151,10 +153,10 @@ export function DeckPage({ drawSeed, time, reduceMotion, inStory, onDone }: Deck
         data-still={reduceMotion ? '' : undefined}
         inert={upright}
         // As soon as a finger is down, and wherever that is. A click comes a moment later.
-        onPointerDown={({ target, button: which }) => {
+        onPointerDown={({ target, button: which, timeStamp }) => {
           if (isFresh || which !== 0) return;
           const on = (target as Element).closest('button');
-          if (!on || on === button.current) turn();
+          if (!on || on === button.current) turn(timeStamp);
         }}
       >
         <div className="deck-table" data-turned={faceUp.length}>
@@ -208,7 +210,7 @@ export function DeckPage({ drawSeed, time, reduceMotion, inStory, onDone }: Deck
             )}
             {turns && !isFresh && (
               <>
-                <Stopwatch runs={runs} deck={number} />
+                <Stopwatch runs={runs} spent={view.spent} deck={number} />
                 {!runs && <p className="deck-says">“{goOnText(view)}”</p>}
               </>
             )}
@@ -250,11 +252,11 @@ export function DeckPage({ drawSeed, time, reduceMotion, inStory, onDone }: Deck
               type="button"
               className="key key-gold deck-turn"
               aria-disabled={!ready}
-              onClick={({ detail }) => {
+              onClick={({ detail, timeStamp }) => {
                 // A finger has turned one already, and so has a key. What's left is a screen reader,
                 // and the first card, which waits for a whole press.
                 if (byKey.current || (detail > 0 && !isFresh)) return;
-                turn();
+                turn(timeStamp);
               }}
             >
               {isFresh ? 'Turn the first card' : 'Next card'}
@@ -289,7 +291,8 @@ export function DeckPage({ drawSeed, time, reduceMotion, inStory, onDone }: Deck
             `${timeText(end.result.tenths)}. ${standingText(end)} ${lastCardText(end.result)}`}
         </p>
       </main>
-      {upright && <TurnPhone waits="The deck is waiting, and the clock stands still." />}
+      {/* Turned while the clock runs, the deck is put away at this very moment. */}
+      {upright && <TurnPhone waits={waitsText(runs || view.wasGone)} />}
       <StorySound place="kitchen" />
     </>
   );

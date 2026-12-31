@@ -2,9 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { RANKS } from '../../engine/card.ts';
 import type { Standing } from '../../progress/best-time.ts';
+import { deckToCount } from '../../progress/deck-clock.ts';
+import { BestTime } from '../../progress/best-time.ts';
+import { seededRandom } from '../../engine/shuffle.ts';
 import { signed } from '../../table/words.ts';
 import { hiLoValue } from '../../counting/hi-lo.ts';
-import type { DeckView } from './deck-game.ts';
+import { DeckGame, type DeckView } from './deck-game.ts';
 import {
   beforeText,
   goOnText,
@@ -17,6 +20,7 @@ import {
   TIME_NOT_KEPT,
   timeText,
   TO_AIM_FOR,
+  waitsText,
 } from './words.ts';
 
 const end = (standing: Standing, tenths: number, before: number | null) =>
@@ -33,6 +37,8 @@ const ALL = [
   HOW_IT_GOES,
   PUT_AWAY,
   TIME_NOT_KEPT,
+  waitsText(true),
+  waitsText(false),
   ...Object.values(QUESTIONS),
   ...beforeText(null),
   ...beforeText(1_234),
@@ -60,6 +66,44 @@ describe('what’s said around a deck against the clock', () => {
       '1:12.5',
       '11:00.5',
     ]);
+  });
+
+  test('says beforehand how often the deck stops, and it stops that often', () => {
+    const stops = new Set(
+      Array.from({ length: 50 }, (_, seed) => deckToCount(seededRandom(seed + 1)).stops.length),
+    );
+    expect(stops.size).toBe(1);
+    const often = ['never', 'once', 'twice', 'three times'][[...stops][0]!];
+    expect(HOW_IT_GOES).toContain(
+      `I’ll stop you ${often} on the way, and once before the last card.`,
+    );
+  });
+
+  test('says what the clock does, and it does that', () => {
+    let now = 0;
+    const game = new DeckGame({ drawSeed: () => 3, now: () => now, best: new BestTime(null) });
+    // "The clock starts with your first card." However long somebody looks at the pile before that.
+    now += 5_000;
+    expect(game.view.runs).toBe(false);
+    // "It stands still whenever I ask." Half a minute at every question changes nothing.
+    for (let asked = 0; asked < 3; asked++) {
+      while (game.turn()) now += 100;
+      expect(game.view).toMatchObject({ runs: false, turns: false });
+      now += 30_000;
+      game.answer(game.view.running);
+    }
+    expect(game.view.end!.result.tenths).toBe(48);
+    expect(beforeText(null)[0]).toBe(
+      'The clock starts with your first card. It stands still whenever I ask.',
+    );
+  });
+
+  test('says what becomes of the deck while the phone is upright', () => {
+    expect(waitsText(false)).toBe('The deck is waiting, and the clock stands still.');
+    // That one is gone, so nothing may sound as if it were still there.
+    expect(waitsText(true)).toBe(
+      'The clock was running, so that deck was put away. A fresh one is waiting.',
+    );
   });
 
   test('names a time to aim for that’s in the research, with the book it’s from', () => {

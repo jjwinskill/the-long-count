@@ -18,6 +18,42 @@ export async function settleChance(page: Page, seed: number): Promise<void> {
   }, seed);
 }
 
+/**
+ * The page's own clock, as `performance.now()` and every press go by it. While a test holds it, it
+ * only moves when it's told to. So nobody can be late because the computer is busy.
+ */
+export interface HeldClock {
+  hold(): void;
+  tick(milliseconds: number): void;
+  letGo(): void;
+}
+export type WithClock = Window & { heldClock: HeldClock };
+
+/** Has to come before the page is opened. Nothing is different until somebody holds the clock. */
+export async function bringTheClock(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const real = performance.now.bind(performance);
+    const pressed = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp')!;
+    let held: number | null = null;
+    let behind = 0;
+    performance.now = () => held ?? real() - behind;
+    Object.defineProperty(Event.prototype, 'timeStamp', {
+      get(this: Event) {
+        return held ?? (pressed.get!.call(this) as number) - behind;
+      },
+    });
+    const heldClock: HeldClock = {
+      hold: () => (held = performance.now()),
+      tick: (milliseconds) => (held! += milliseconds),
+      letGo: () => {
+        behind = real() - held!;
+        held = null;
+      },
+    };
+    Object.assign(window, { heldClock });
+  });
+}
+
 export const turned = (page: Page) =>
   page.locator('.deck-table').evaluate((table) => Number(table.getAttribute('data-turned')));
 /** What a screen reader hears there. */
@@ -38,6 +74,14 @@ export async function untilItCounts(page: Page, real = 250): Promise<void> {
   await page.waitForTimeout(real);
 }
 
+/** What the card on top counts. "7 of clubs." It's all anybody gets, with eyes or without them. */
+export async function topValue(page: Page): Promise<number> {
+  const said = await heardAtTheClock(page).innerText();
+  expect(said).toMatch(A_CARD);
+  const [, rank] = A_CARD.exec(said)!;
+  return hiLoValue(NAMES[rank!] ?? (rank as Rank));
+}
+
 /** Turns cards with the keyboard until the count is asked for, and counts them like anybody would. */
 export async function turnOn(page: Page, count = 0): Promise<number> {
   let now = count;
@@ -46,11 +90,7 @@ export async function turnOn(page: Page, count = 0): Promise<number> {
     const before = await turned(page);
     await page.keyboard.press('Space');
     await expect.poll(() => turned(page)).toBe(before + 1);
-    // "7 of clubs." It's all anybody gets, with eyes or without them.
-    const said = await heardAtTheClock(page).innerText();
-    expect(said).toMatch(A_CARD);
-    const [, rank] = A_CARD.exec(said)!;
-    now += hiLoValue(NAMES[rank!] ?? (rank as Rank));
+    now += await topValue(page);
     if ((await asks(page).count()) > 0) return now;
   }
 }

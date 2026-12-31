@@ -9,7 +9,7 @@ const LONGEST = 4_000;
 
 /** What's different when it comes by surprise, in the middle of a run of presses. */
 const SURPRISE = {
-  /** Nobody can have seen it yet, so until then a press anywhere is one of them. */
+  /** So soon after it was drawn nobody has seen it, so a press anywhere is one of them. */
   blind: 300,
   /** The run goes on for as long as the presses keep their rhythm, give or take a half. */
   pause: (gap: number) => Math.min(PAUSE, Math.max(450, gap * 1.5)),
@@ -36,6 +36,10 @@ interface Down {
  * A finger that was down already when something new came is one of them however long it stays: the
  * browser only says that it was a click when it's lifted, and gives it to whatever is there by then.
  *
+ * All of it goes by when a finger or a key really went down. A slow phone that's stuck for a moment,
+ * which is likeliest just when something new comes, only hears of it afterwards. By then it would look
+ * as if somebody had waited.
+ *
  * `bySurprise` is for something that nobody sees coming, such as a question between two cards.
  */
 export function useLeftoverPresses(isThere: boolean, bySurprise = false): void {
@@ -54,25 +58,26 @@ export function useLeftoverPresses(isThere: boolean, bySurprise = false): void {
   useEffect(() => {
     if (!isThere) return;
     const now = run.current;
-    const begins = () => {
-      now.at = performance.now();
+    const begins = ({ timeStamp }: Event) => {
+      now.at = timeStamp;
       now.gap = now.at - now.start;
       now.start = now.at;
     };
-    const pointerDown = ({ clientX: x, clientY: y }: PointerEvent) => {
-      begins();
+    const pointerDown = (event: PointerEvent) => {
+      begins(event);
+      const { clientX: x, clientY: y } = event;
       now.downs = [...now.downs.slice(-9), { at: now.at, x, y, isLeftover: true }];
     };
-    const keyDown = ({ key, repeat }: KeyboardEvent) => {
-      if (repeat) return;
-      begins();
-      now.held = key;
+    const keyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return;
+      begins(event);
+      now.held = event.key;
     };
     const keyUp = () => (now.held = null);
-    const click = ({ detail }: MouseEvent) => {
+    const click = (event: MouseEvent) => {
       // A screen reader only sends the click, and that has no count.
-      if (detail === 0) begins();
-      else now.at = performance.now();
+      if (event.detail === 0) begins(event);
+      else now.at = event.timeStamp;
     };
     const listen = { capture: true };
     window.addEventListener('pointerdown', pointerDown, listen);
@@ -91,41 +96,43 @@ export function useLeftoverPresses(isThere: boolean, bySurprise = false): void {
   useEffect(() => {
     const now = run.current;
     if (isThere || now.at === -Infinity) return;
-    const since = performance.now();
-    const over = since + (bySurprise ? SURPRISE.longest : LONGEST);
+    /** When it was first drawn. However long a slow phone takes to do that, nobody has seen it yet. */
+    let drawn = Infinity;
+    const frame = requestAnimationFrame(() => (drawn = performance.now()));
+    const longest = bySurprise ? SURPRISE.longest : LONGEST;
     const pause = bySurprise ? SURPRISE.pause(now.gap) : PAUSE;
     const from = now.at - PAUSE;
     let isOver = false;
-    const goesOn = () => {
-      const time = performance.now();
-      return !isOver && time - now.at < pause && time < over;
-    };
+    const isUnseen = ({ timeStamp }: Event) =>
+      bySurprise && !isOver && timeStamp < drawn + SURPRISE.blind;
+    const goesOn = (event: Event) =>
+      isUnseen(event) ||
+      (!isOver && event.timeStamp - now.at < pause && event.timeStamp < drawn + longest);
     const drop = (event: Event) => {
       event.preventDefault();
       event.stopImmediatePropagation();
-      now.at = performance.now();
+      now.at = event.timeStamp;
     };
     const isNear = (event: MouseEvent, { x, y }: Down) =>
       Math.hypot(event.clientX - x, event.clientY - y) < NEAR;
     const pointerDown = (event: PointerEvent) => {
-      const at = performance.now();
-      const isTooSoon = bySurprise && at - since < SURPRISE.blind;
+      const { timeStamp: at, clientX: x, clientY: y } = event;
       const isInPlace = now.downs.some((down) => down.at > from && isNear(event, down));
-      const isLeftover = goesOn() && (isTooSoon || isInPlace);
-      const down = { at, x: event.clientX, y: event.clientY, isLeftover };
+      const isLeftover = isUnseen(event) || (isInPlace && goesOn(event));
+      const down = { at, x, y, isLeftover };
       now.downs = [...now.downs.slice(-9), down];
       if (isLeftover) drop(event);
       else isOver = true;
     };
     const keyDown = (event: KeyboardEvent) => {
       const isHeld = event.repeat && event.key === now.held;
-      if (KEYS.includes(event.key) && (isHeld || goesOn())) drop(event);
+      if (KEYS.includes(event.key) && (isHeld || goesOn(event))) drop(event);
       else if (event.key !== 'Shift') isOver = true;
     };
     const keyUp = () => (now.held = null);
     const click = (event: MouseEvent) => {
       const down = now.downs.findLast((down) => isNear(event, down));
-      if (event.detail === 0 ? goesOn() : down?.isLeftover) drop(event);
+      if (event.detail === 0 ? goesOn(event) : down?.isLeftover) drop(event);
     };
     const listen = { capture: true };
     window.addEventListener('pointerdown', pointerDown, listen);
@@ -133,6 +140,7 @@ export function useLeftoverPresses(isThere: boolean, bySurprise = false): void {
     window.addEventListener('keyup', keyUp, listen);
     window.addEventListener('click', click, listen);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener('pointerdown', pointerDown, listen);
       window.removeEventListener('keydown', keyDown, listen);
       window.removeEventListener('keyup', keyUp, listen);

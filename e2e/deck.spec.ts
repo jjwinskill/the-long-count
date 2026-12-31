@@ -3,13 +3,16 @@ import { expect, test, type Page } from '@playwright/test';
 import { button, hurry, isPhone, press, tab, watchForProblems } from './at-a-table.ts';
 import {
   asks,
+  bringTheClock,
   countDown,
   give,
   heardAtTheClock,
   settleChance,
   turned,
   turnOn,
+  topValue,
   untilItCounts,
+  type WithClock,
 } from './at-the-clock.ts';
 import { answer, GAME, goOn, open, playedTo, saved, storyIn, TRIAL } from './in-a-level.ts';
 import { line, moving, readScene } from './in-a-scene.ts';
@@ -128,17 +131,21 @@ test('a deck is counted down from the title, without a game, and its time is the
   expect(problems).toEqual([]);
 });
 
-/** One press after another, until the question has been there for a whole second. */
+/**
+ * One press every tenth of a second, until the question has been there for a whole one. The page's
+ * clock is held, because a busy computer would lose the rhythm now and then. Whoever has waited for
+ * half a second isn't tapping on any more, so that press would be meant, and has to work.
+ */
 async function keepOn(page: Page, pressIt: () => Promise<void>): Promise<void> {
-  let [last, asked] = [Date.now(), Infinity];
-  while (Date.now() - asked < 1_000) {
+  const clock = (does: 'hold' | 'tick' | 'letGo') =>
+    page.evaluate((does) => (window as unknown as WithClock).heldClock[does](100), does);
+  await clock('hold');
+  for (let since = 0; since < 10;) {
     await pressIt();
-    if (asked === Infinity && (await asks(page).count()) > 0) asked = Date.now();
-    await page.waitForTimeout(20);
-    // A computer that's busy can lose the rhythm. After that it's nobody who was tapping on.
-    if (asked < Infinity && Date.now() - last > 300) return;
-    last = Date.now();
+    if ((await asks(page).count()) > 0) since += 1;
+    await clock('tick');
   }
+  await clock('letGo');
 }
 
 /** Says something at a stop, at the page's real speed, and has a look at the cards if it was wrong. */
@@ -162,6 +169,7 @@ for (const deck of [40, 43])
   }) => {
     // At its real speed, because that's what this is about.
     await settleChance(page, deck);
+    await bringTheClock(page);
     const problems = await open(page, '', 1);
     await toTheDeck(page);
     await untilItCounts(page, 800);
@@ -207,72 +215,225 @@ for (const deck of [40, 43])
     expect(problems).toEqual([]);
   });
 
+interface Place {
+  clientX: number;
+  clientY: number;
+}
+/** A tap on "That's it". All in milliseconds since the question came. */
+interface Tap {
+  /** When the finger goes down. */
+  down: number;
+  /** When the page hears of it, if that isn't at once. A slow phone can be stuck for a moment. */
+  heard?: number;
+}
+interface Tapping {
+  /** Where the cards are turned. On the button, if nobody says. */
+  place?: Place;
+  /** For how long the finger that turned the last card stays down. */
+  holds?: number;
+  /** Whether the question gets drawn before anything else comes. */
+  isDrawn?: boolean;
+  taps?: Tap[];
+}
+
 /**
- * Runs in the page, so that a busy computer can't change how long anything takes. It turns cards in
- * one place with a finger, `every` so often, until the count is asked for. `holds` is for how long
- * that last finger stays down. Then, `then` milliseconds later, another one presses "That's it".
+ * Runs in the page and holds its clock, so that a busy computer can't change how long anything takes.
+ * It turns cards in one place with a finger, eight in a second, until the count is asked for, and
+ * then taps on "That's it". It says where that is.
  */
-async function tapAt(how: { place: Place | null; every: number; holds: number; then?: number }) {
-  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+async function tapOn({ place, holds = 30, isDrawn = true, taps = [] }: Tapping): Promise<Place> {
+  const { heldClock } = window as unknown as WithClock;
   const middle = (of: string) => {
     const { left, top, width, height } = document.querySelector(of)!.getBoundingClientRect();
     return { clientX: left + width / 2, clientY: top + height / 2 };
   };
-  const send = (kind: string, { clientX, clientY }: Place) => {
+  const send = (kind: string, { clientX, clientY }: Place, at = performance.now()) => {
     const Kind = kind === 'click' ? MouseEvent : PointerEvent;
     const detail = kind === 'click' ? 1 : 0;
     const event = new Kind(kind, { bubbles: true, cancelable: true, detail, clientX, clientY });
+    Object.defineProperty(event, 'timeStamp', { value: at });
     // A finger that's lifted presses whatever is there by then.
     document.elementFromPoint(clientX, clientY)!.dispatchEvent(event);
   };
   const isAsked = () => document.querySelector('.deck-check .key-gold') !== null;
-  while (!isAsked()) {
-    const place = how.place ?? middle('.deck-turn');
-    send('pointerdown', place);
-    await wait(30);
-    if (isAsked()) await wait(how.holds);
-    send('click', place);
-    if (!isAsked()) await wait(how.every - 30);
+  const drawn = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+  heldClock.hold();
+  let on = place ?? middle('.deck-turn');
+  for (;;) {
+    send('pointerdown', on);
+    // The page changes right after a press, and before anything of it is drawn.
+    await Promise.resolve();
+    if (isAsked()) break;
+    heldClock.tick(30);
+    send('click', on);
+    heldClock.tick(95);
+    await drawn();
+    on = place ?? middle('.deck-turn');
   }
-  const place = middle('.deck-check .key-gold');
-  if (how.then === undefined) return place;
-  await wait(how.then);
-  send('pointerdown', place);
-  send('click', place);
-  return place;
+  const asked = performance.now();
+  const upTo = (time: number) => heldClock.tick(asked + time - performance.now());
+  const answer = middle('.deck-check .key-gold');
+  if (isDrawn) await drawn();
+  // A page that's stuck already hears of this one late too.
+  upTo(isDrawn ? holds : taps[0]!.heard!);
+  send('click', on, asked + holds);
+  for (const { down, heard = down } of taps) {
+    upTo(heard);
+    send('pointerdown', answer, asked + down);
+    send('click', answer, asked + down);
+    await Promise.resolve();
+  }
+  heldClock.letGo();
+  return answer;
 }
-interface Place {
-  clientX: number;
-  clientY: number;
+
+/** Whether something has answered since then. */
+async function isAnswered(page: Page, question: string): Promise<boolean> {
+  // In a window for a mouse nobody can say 0 by pressing: it asks for something to be typed.
+  if (!isPhone(page)) return (await page.locator('.deck-check .problem').count()) > 0;
+  return page.evaluate((question) => {
+    return document.querySelector('.deck-check h2')?.textContent !== question;
+  }, question);
+}
+const STOP = 'Stop there. What’s the count?';
+const END = 'One card left. What’s the count?';
+
+/** From the title to right after the first card, at the page's real speed and with its clock. */
+async function toTheFirstCard(page: Page, deck: number): Promise<void> {
+  await settleChance(page, deck);
+  await bringTheClock(page);
+  await open(page, '', 1);
+  await toTheDeck(page);
+  await untilItCounts(page, 800);
+  await press(page, button(page, /^Turn the first card/));
 }
 
 test('no press from before the question answers it, nor one right after it, and one that’s meant works at once', async ({
   page,
 }) => {
-  await settleChance(page, 45);
+  await toTheFirstCard(page, 45);
+  // A tenth of a second after it came, nobody has seen it yet, wherever they press.
+  const place = await page.evaluate(tapOn, { taps: [{ down: 100 }] });
+  expect(await isAnswered(page, STOP)).toBe(false);
+  await sayAnything(page);
+  // The thumb that turned the last card was down before the question, and stays where the answer is.
+  await page.evaluate(tapOn, { place, holds: 1_700 });
+  expect(await isAnswered(page, STOP)).toBe(false);
+  await sayAnything(page);
+  // And whoever has read it doesn't have to press twice.
+  await page.evaluate(tapOn, { place, taps: [{ down: 700 }] });
+  await expect.poll(() => isAnswered(page, END)).toBe(true);
+});
+
+test('a phone that’s stuck when the question comes takes no tap for an answer that wasn’t one', async ({
+  page,
+}) => {
+  await toTheFirstCard(page, 45);
+  const cards = { clientX: 100, clientY: page.viewportSize()!.height - 60 };
+  // It hasn't even drawn the question. Somebody has waited half a second, but for the next card.
+  const place = await page.evaluate(tapOn, {
+    place: cards,
+    isDrawn: false,
+    taps: [{ down: 500, heard: 700 }],
+  });
+  expect(await isAnswered(page, STOP)).toBe(false);
+  await sayAnything(page);
+  // It's drawn, and the other thumb comes down before anybody can have seen it.
+  await page.evaluate(tapOn, { place: cards, taps: [{ down: 200, heard: 800 }] });
+  expect(await isAnswered(page, STOP)).toBe(false);
+  await sayAnything(page);
+  // Somebody taps on in the same rhythm, and the page hears of all that at once.
+  const taps = [120, 240, 360, 480].map((down) => ({ down, heard: 1_000 }));
+  await page.evaluate(tapOn, { place, taps });
+  expect(await isAnswered(page, END)).toBe(false);
+});
+
+test('a tap that’s meant is an answer, however late the page hears of it', async ({ page }) => {
+  await toTheFirstCard(page, 45);
+  await page.evaluate(tapOn, { taps: [{ down: 900, heard: 1_600 }] });
+  await expect.poll(() => isAnswered(page, STOP)).toBe(true);
+});
+
+test('a press that was meant for the title doesn’t start the clock, and one that’s for the deck does', async ({
+  page,
+}) => {
+  await settleChance(page, 47);
+  await open(page, '', 1);
+  await expect(oneDeck(page)).toBeVisible();
+  // From the first moment there's a card to turn, which is when somebody presses for the second time.
+  await page.evaluate(() => {
+    /** `ago` is how long the page took to hear of it. */
+    const pressAll = (ago: number) => {
+      const on = document.querySelector<HTMLElement>('.deck-turn')!;
+      const all = [
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+        new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }),
+        new MouseEvent('click', { detail: 1, bubbles: true, cancelable: true }),
+        // As a screen reader does it.
+        new MouseEvent('click', { detail: 0, bubbles: true, cancelable: true }),
+      ];
+      const at = performance.now() - ago;
+      for (const one of all) {
+        Object.defineProperty(one, 'timeStamp', { value: at });
+        on.dispatchEvent(one);
+      }
+    };
+    const isThere = () => document.querySelector('.deck-turn[aria-disabled="false"]') !== null;
+    const watch = new MutationObserver(() => {
+      if (!isThere()) return;
+      watch.disconnect();
+      const since = performance.now();
+      pressAll(0);
+      // A slow phone is stuck for a second, and hears of it then.
+      setTimeout(() => {
+        pressAll(performance.now() - since - 300);
+        document.body.dataset['pressed'] = 'twice';
+      }, 1_000);
+    });
+    watch.observe(document, { attributes: true, childList: true, subtree: true });
+  });
+  await press(page, oneDeck(page));
+  await expect(page.locator('body')).toHaveAttribute('data-pressed', 'twice');
+  expect(await turned(page)).toBe(0);
+  await expect(page.locator('.deck-before')).toBeVisible();
+  // By now anybody has read what's on the button.
+  await page.keyboard.press('Enter');
+  await expect.poll(() => turned(page)).toBe(1);
+});
+
+/** How far the hand of the watch has gone around, in degrees. It takes a minute for all of them. */
+const handAt = (page: Page) =>
+  page.locator('.stopwatch-hand').evaluate((hand) => {
+    const { a, b } = new DOMMatrix(getComputedStyle(hand).transform);
+    return (Math.round((Math.atan2(b, a) * 1_800) / Math.PI) / 10 + 360) % 360;
+  });
+
+test('the hand of the watch goes around with the clock, stands still with it, and goes on from there', async ({
+  page,
+}) => {
+  await settleChance(page, 48);
+  // At its real speed, or the hand would be slower than the clock.
   await open(page, '', 1);
   await toTheDeck(page);
   await untilItCounts(page, 800);
-  await press(page, button(page, /^Turn the first card/));
-  // In a window for a mouse nobody can say 0 by pressing: it asks for something to be typed.
-  const isTaken = async () =>
-    isPhone(page)
-      ? (await asks(page).innerText()) !== question
-      : (await page.locator('.deck-check .problem').count()) > 0;
-  let question = 'Stop there. What’s the count?';
-
-  // A tenth of a second after it came, nobody has seen it yet, wherever they press.
-  const place = await page.evaluate(tapAt, { place: null, every: 120, holds: 0, then: 100 });
-  expect(await isTaken()).toBe(false);
-  await sayAnything(page);
-  // The thumb that turned the last card was down before the question, and stays where the answer is.
-  await page.evaluate(tapAt, { place, every: 120, holds: 1_700 });
-  expect(await isTaken()).toBe(false);
-  await sayAnything(page);
-  // And whoever has read it doesn't have to press twice.
-  question = 'One card left. What’s the count?';
-  await page.evaluate(tapAt, { place, every: 120, holds: 0, then: 700 });
-  await expect.poll(isTaken).toBe(true);
+  await page.keyboard.press('Space');
+  await expect.poll(() => turned(page)).toBe(1);
+  // Two seconds are 12 degrees.
+  await page.waitForTimeout(2_000);
+  const running = await handAt(page);
+  expect(running).toBeGreaterThan(11);
+  const count = await turnOn(page, await topValue(page));
+  // Longer than any rhythm that the cards were turned in.
+  await page.waitForTimeout(1_000);
+  await answer(page, count);
+  await expect(page.locator('.deck-says')).toContainText('Go on.');
+  // It isn't back at the top, and doesn't move however long somebody takes.
+  const stopped = await handAt(page);
+  expect(stopped).toBeGreaterThan(running);
+  await page.waitForTimeout(700);
+  expect(await handAt(page)).toBe(stopped);
+  await page.keyboard.press('Space');
+  await expect.poll(() => handAt(page)).toBeGreaterThan(stopped + 1);
 });
 
 test('a press turns one card, however long it lasts, and a finger anywhere will do', async ({
@@ -377,8 +538,22 @@ test('a deck that nobody can see is put away while the clock runs, and waits whi
     await untilItCounts(page);
     await page.keyboard.press('Space');
     await expect.poll(() => turned(page)).toBe(1);
+    // A screen reader may read out whatever is there first, so everything is kept.
+    await page.evaluate(() => {
+      const warned: string[] = [];
+      Object.assign(window, { warned });
+      new MutationObserver(() => {
+        const says = document.querySelector('[role="alert"] p:last-child')?.textContent;
+        if (says && says !== warned.at(-1)) warned.push(says);
+      }).observe(document, { childList: true, characterData: true, subtree: true });
+    });
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByRole('alert')).toContainText('the clock stands still');
+    await expect(page.getByRole('alert')).toBeVisible();
+    // That deck is gone at this moment, so nobody may hear that it's waiting for them.
+    const warned = () => page.evaluate(() => (window as unknown as { warned: string[] }).warned);
+    expect(await warned()).toEqual([
+      'The clock was running, so that deck was put away. A fresh one is waiting.',
+    ]);
     await page.setViewportSize(PHONES[0]!);
     await expect(page.locator('.deck-before')).toContainText('You were gone for a moment');
   }
@@ -387,6 +562,15 @@ test('a deck that nobody can see is put away while the clock runs, and waits whi
   const stop = await turned(page);
   await goAway();
   expect(await turned(page)).toBe(stop);
+  if (isPhone(page)) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByRole('alert')).toContainText(
+      'The deck is waiting, and the clock stands still.',
+    );
+    await page.setViewportSize(PHONES[0]!);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    expect(await turned(page)).toBe(stop);
+  }
   await give(page, count);
   await expect(page.locator('.deck-says')).toContainText('That’s it');
 });

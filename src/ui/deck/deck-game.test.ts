@@ -50,9 +50,16 @@ describe('a deck against the clock', () => {
     const turned = 1 + turnOn();
     expect(game.view).toMatchObject({ turns: false, runs: false, asks: 'at a stop' });
     expect(game.view.faceUp).toHaveLength(turned);
+    // The first two came at the same moment, and every other one half a second later.
+    expect(game.view.spent).toBe(500 * (turned - 2));
     // Nothing goes on before there's an answer.
     expect(game.turn()).toBe(false);
     expect(game.view.faceUp).toHaveLength(turned);
+    // And from there on the watch goes on from where it was.
+    game.answer(game.view.running);
+    expect(game.view.spent).toBe(500 * (turned - 2));
+    const more = turnOn();
+    expect(game.view.spent).toBe(500 * (turned - 2) + 500 * (more - 1));
   });
 
   test('goes on right away after a right count, and after a wrong one once the cards have been seen', () => {

@@ -4450,8 +4450,8 @@ The breaks are from session 15b. Each one for a browser test was seen three time
 
 ### `src/ui/deck/deck-game.test.ts` a deck against the clock > begins face down with the clock standing still, and turns one card for each press
 
-- **Broke:** in `src/progress/deck-clock.ts`, never stopped on the way.
-- **Saw:** the first question was the one “at the end”, where the one “at a stop” was expected.
+- **Broke:** two breaks, one at a time. In `src/progress/deck-clock.ts`, never stopped on the way. In `src/ui/deck/deck-game.ts`, never told the watch what the clock was at.
+- **Saw:** the first question was the one “at the end”, where the one “at a stop” was expected. Then 0 on the clock, where 10 seconds were expected.
 
 ### `src/ui/deck/deck-game.test.ts` a deck against the clock > goes on right away after a right count, and after a wrong one once the cards have been seen
 
@@ -4492,6 +4492,21 @@ The breaks are from session 15b. Each one for a browser test was seen three time
 
 - **Broke:** two breaks, one at a time. In `src/ui/deck/words.ts`, wrote 1:0.0 for a minute. Left out the tenths.
 - **Saw:** “1:0.0”, where “1:00.0” was expected. Then “48 seconds” for 48.3.
+
+### `src/ui/deck/words.test.ts` what’s said around a deck against the clock > says beforehand how often the deck stops, and it stops that often
+
+- **Broke:** two breaks, one at a time. In `src/ui/deck/words.ts`, spoke of one stop. In `src/progress/deck-clock.ts`, only stopped once.
+- **Saw:** “I’ll stop you once on the way”, where “twice” was expected. Then the other way around.
+
+### `src/ui/deck/words.test.ts` what’s said around a deck against the clock > says what the clock does, and it does that
+
+- **Broke:** two breaks, one at a time. In `src/ui/deck/words.ts`, said that it runs on. In `src/progress/deck-clock.ts`, let it run on while the count is asked for.
+- **Saw:** “It runs on while I ask.”, where “It stands still whenever I ask.” was expected. Then a clock that was running at the first question.
+
+### `src/ui/deck/words.test.ts` what’s said around a deck against the clock > says what becomes of the deck while the phone is upright
+
+- **Broke:** in `src/ui/deck/words.ts`, swapped the two.
+- **Saw:** “The clock was running, so that deck was put away.”, where “The deck is waiting, and the clock stands still.” was expected.
 
 ### `src/ui/deck/words.test.ts` what’s said around a deck against the clock > names a time to aim for that’s in the research, with the book it’s from
 
@@ -4535,8 +4550,8 @@ The breaks are from session 15b. Each one for a browser test was seen three time
 
 ### `src/ui/levels/at-once.test.ts` a word right after a wrong play > gives a reason that’s true of that hand, against that card, worked out from the rules
 
-- **Broke:** four breaks, one at a time. In `src/ui/levels/at-once.ts`, drew the line at 13 against a 4. Called a 7 trouble for the dealer. Gave a 16 the reason that’s for 17 and up. Had everything that’s doubled be doubled against a 2 as well.
-- **Saw:** each time a list of what isn’t so. First “don’t hit hard 13 or more” for a 12 against a 4, then a 13 against a 7 that got the reason for a 12, then “Never take a card on hard 17 or more” for a 16 against a 2, and then “9 doubles only against 2 to 6”.
+- **Broke:** six breaks, one at a time. In `src/ui/levels/at-once.ts`, drew the line at 13 against a 4. Called a 7 trouble for the dealer. Gave a 16 the reason that’s for 17 and up. Had everything that’s doubled be doubled against a 2 as well. Said that a 9 is never strong enough for twice the bet. Called a hard 13 only 13 where it says what’s never doubled.
+- **Saw:** each time a list of what isn’t so. First “don’t hit hard 13 or more” for a 12 against a 4, then a 13 against a 7 that got the reason for a 12, then “Never take a card on hard 17 or more” for a 16 against a 2, then “9 doubles only against 2 to 6”, then “9 is never strong enough for twice the bet” for a 9 against a 7, and then “12 is never strong enough”, which leaves out that it’s a hard one.
 
 ### `src/ui/levels/at-once.test.ts` a word right after a wrong play > is two short sentences at the most
 
@@ -4621,12 +4636,32 @@ The breaks are from session 15b. Each one for a browser test was seen three time
 ### `e2e/deck.spec.ts` turning cards as fast as anybody can never answers what’s asked, with one thumb or two, in deck 43
 
 - **Broke:** in `src/ui/game/use-leftover-presses.ts`, let a finger through that was down before the question, on a phone.
-- **Saw:** the question was gone. The thumb that turned the last card had answered it when it was lifted. With deck 40 alone nobody noticed, which is why there are two.
+- **Saw:** the question was gone. The thumb that turned the last card had answered it when it was lifted. There are two decks because nobody noticed with deck 40 alone, while the test still tapped at whatever pace the computer had. With the page’s clock held, both notice.
 
 ### `e2e/deck.spec.ts` no press from before the question answers it, nor one right after it, and one that’s meant works at once
 
 - **Broke:** three breaks, one at a time. In `src/ui/game/use-leftover-presses.ts`, let a finger through that was down before the question. Took a press for an answer a tenth of a second after the question. Had whoever has read it wait as long as at the end of a scene.
 - **Saw:** an answer was taken where there was none, twice. Then none was taken from somebody who meant it, 0.7 seconds after the question.
+
+### `e2e/deck.spec.ts` a phone that’s stuck when the question comes takes no tap for an answer that wasn’t one
+
+- **Broke:** three breaks, one at a time. In `src/ui/game/use-leftover-presses.ts`, took it for seen before it was drawn. Went by when the page hears of a tap in the first moment. Went by it for the rhythm.
+- **Saw:** an answer was taken where there was none, each time. The game did the same before this test was there: on a phone, a tap that came late had answered “0”.
+
+### `e2e/deck.spec.ts` a tap that’s meant is an answer, however late the page hears of it
+
+- **Broke:** in `src/ui/game/use-leftover-presses.ts`, dropped whatever the page only heard later.
+- **Saw:** no answer was taken from somebody who tapped 0.9 seconds after the question.
+
+### `e2e/deck.spec.ts` a press that was meant for the title doesn’t start the clock, and one that’s for the deck does
+
+- **Broke:** two breaks, one at a time. In `src/ui/deck/DeckPage.tsx`, took every press for the deck. Went by when the page hears of it.
+- **Saw:** five cards had been turned, where none was expected. Then three, by the presses that the page heard of a second later.
+
+### `e2e/deck.spec.ts` the hand of the watch goes around with the clock, stands still with it, and goes on from there
+
+- **Broke:** three breaks, one at a time. In `src/ui/deck/DeckPage.tsx`, let the hand go on while the clock stands still. Began at the top again after every stop. In `src/ui/deck/deck.css`, never moved it.
+- **Saw:** the hand went on from 14.8 to 18.7 degrees while the clock stood still. Then it was back at 0 after a stop, where more than 12 were expected. Then it was still at 0 after two seconds.
 
 ### `e2e/deck.spec.ts` a press turns one card, however long it lasts, and a finger anywhere will do
 
@@ -4640,8 +4675,8 @@ The breaks are from session 15b. Each one for a browser test was seen three time
 
 ### `e2e/deck.spec.ts` a deck that nobody can see is put away while the clock runs, and waits while it doesn’t
 
-- **Broke:** two breaks, one at a time. In `src/ui/deck/DeckPage.tsx`, didn’t hear that the page was hidden. Didn’t hear that the phone was turned, on a phone.
-- **Saw:** no “You were gone for a moment”, both times.
+- **Broke:** five breaks, one at a time. In `src/ui/deck/DeckPage.tsx`, didn’t hear that the page was hidden. The other four are for a phone: didn’t hear that it was turned. Said that a deck is waiting which has just been put away. Said so for a moment before it said what became of it. Said that it was put away while the count is asked for.
+- **Saw:** no “You were gone for a moment”, the first two times. Then “The deck is waiting, and the clock stands still.”, where that deck was gone, alone and then as the first of two. Then “The clock was running, so that deck was put away.” at a stop, where it was still there.
 
 ### `e2e/deck.spec.ts` a best time can’t be undone in a second tab, and is there in both at once
 

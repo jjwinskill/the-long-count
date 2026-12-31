@@ -44,6 +44,13 @@ export function beforeText(best: number | null): string[] {
 /** Somebody looked away, or turned the phone. The clock can't tell what happened in between. */
 export const PUT_AWAY = 'You were gone for a moment, so I put that deck away. Here’s a fresh one.';
 
+/** What becomes of the deck while a phone is held upright, and nobody can see it. */
+export function waitsText(isPutAway: boolean): string {
+  return isPutAway
+    ? 'The clock was running, so that deck was put away. A fresh one is waiting.'
+    : 'The deck is waiting, and the clock stands still.';
+}
+
 export const QUESTIONS: Readonly<Record<NonNullable<DeckRun['asks']>, string>> = {
   'at a stop': 'Stop there. What’s the count?',
   'at the end': 'One card left. What’s the count?',

@@ -47,6 +47,13 @@ export function hurry(faster: number): void {
   window.requestAnimationFrame = (draw) => frame((time) => draw(time * faster));
   const clock = performance.now.bind(performance);
   performance.now = () => clock() * faster;
+  // When something was pressed goes by the same clock.
+  const pressed = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp')!;
+  Object.defineProperty(Event.prototype, 'timeStamp', {
+    get(this: Event) {
+      return (pressed.get!.call(this) as number) * faster;
+    },
+  });
   Object.assign(window, {
     setTimeout: (then: () => void, time = 0) => wait(then, time / faster),
   });

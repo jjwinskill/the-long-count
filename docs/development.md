@@ -318,7 +318,7 @@ sitting.deal();
 | Make a report card | `onNote`. It hears every bet, play, insurance answer and count check with its grade, and every aid that was asked for, in the order they happened |
 | Change the aids or the checks at the table | `setAids` and `setChecks` |
 | Test a table without a page | `StandIn` in `stand-in.ts`, which has the same timing and draws nothing |
-| Drop the presses that were meant for what was there before | `useLeftoverPresses(isThere)`. A run of presses in the same place, or with the keys that turned a page, does nothing. Anything else works at once. A finger that was down already is one of them however long it stays. Give it `true` as well for something that comes by surprise: then no press can be meant for the first 0.3 seconds, and after that the run lasts only as long as it keeps its rhythm |
+| Drop the presses that were meant for what was there before | `useLeftoverPresses(isThere)`. A run of presses in the same place, or with the keys that turned a page, does nothing. Anything else works at once. A finger that was down already is one of them however long it stays. Give it `true` as well for something that comes by surprise: then no press can be meant before it's drawn, nor for the first 0.3 seconds after that, and from there on the run lasts only as long as it keeps its rhythm. It goes by `event.timeStamp`, which is when the finger went down. `performance.now()` in a listener is when the page hears of it, and on a slow phone that can be half a second later |
 | Add a button | `Key`, which explains itself and keeps the focus while it's off. What it says beside the table changes along with the button, so a reason is never there any longer than it's so. Use an empty `whyNot` while cards are moving. It goes inside a `Spot` on one of the areas in `layout.keptFree`. Put it in both `PhoneControls.tsx` and `DesktopControls.tsx`, and its letter in `HOTKEYS`. Make it `careful` if it can't be taken back: then quick taps that were meant for whatever was there before don't count |
 
 **The rules behind it** are in `src/progress/`, without a browser:
@@ -439,6 +439,7 @@ The rules are in `src/progress/deck-clock.ts`, without a browser and without a c
 | Know the best time | `useBestTime(bestTime)` in a component, in tenths of a second. `bestTime.offer(result)` compares and keeps it. It's in the browser's storage as `the-long-count.best-time`, and only a better one ever replaces it. Whoever tries out a level by its address has another one, `trialTime` |
 | Settle the order of the cards | `seed` in the address. Each deck after the first is still another one, and the times are none of the player's own. A browser test that's about those uses `settleChance` in `e2e/at-the-clock.ts` |
 | Count one down in a browser test | `countDown(page)` in the same file, with mistakes if you want them |
+| Test how fast somebody taps, or when | `bringTheClock(page)` in the same file, before the page is opened. The test then holds the page's clock and moves it on, 100 milliseconds for each press. A busy computer loses half a second now and then, and a press that comes that late is one that's meant |
 
 ## Using the settings
 

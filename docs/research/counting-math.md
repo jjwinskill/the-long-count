@@ -537,7 +537,14 @@ Our simulation, with this game's own rules in Hot Springs and the taught chart. 
 
 - **Arithmetic:** a deck has 20 cards that count +1 and 20 that count −1, so a whole one comes to zero. With one card left, the count is the opposite of what that card counts.
 - **The time to aim for** is in [section 8](#8-skill-benchmarks): 20 seconds.
-- **How far a guess gets,** in our own simulation (`src/ui/deck/guessers.test.ts`). The count is asked for twice on the way and once before the last card. From one stop to the next it changes by anything from −6 to +6, each as likely as any other, and the last card is a low one, a high one or neither, whatever came before it. So somebody who turns the cards without looking gets all three right about 1 time in 500. The best possible guesser, who has learned from thousands of these decks which count was the likeliest, gets there 1 time in 200 by adding up the last three cards at every question, 1 in 100 with the last seven, and 1 in 30 with the last twelve.
+- **How far a guess gets,** in our own simulation (`src/ui/deck/guessers.test.ts`). The count is asked for twice on the way and once before the last card. From one stop to the next it changes by anything from −6 to +6, each as likely as any other, and the last card is a low one, a high one or neither, whatever came before it. So somebody who turns the cards without looking gets all three right about 1 time in 500. Whoever adds up the last few cards at every question, and says what's likeliest then, gets further:
+
+  | Who | The last 3 cards | The last 7 | The last 12 | The last 13 |
+  |---|---|---|---|---|
+  | The robot in the test, which has learned from 25,000 of these decks | 1 in 201 | 1 in 113 | 1 in 34 | 1 in 26 |
+  | The best there can be | 1 in 168 | 1 in 89 | 1 in 27 | 1 in 19 |
+
+  They aren't the same guesser. The robot only knows roughly how many cards have been turned since the last question, in threes, and whether the count was above or below zero there. The best there can be knows both exactly, and how these decks are put together. That row is worked out, from how likely every mix of low, high and neutral cards is in each part of the deck. The same calculation gives 1 in 471 for whoever sees nothing at all. Both rows were then played on 100,000 decks, and the second came out within what chance does to it: 1 in 164, 91, 27 and 19. Knowing which cards they were, and not only what they add up to, hardly changes it: 1 in 26 with the last twelve
 - **What that doesn't stop:** somebody who counts up to the second stop and then turns the rest without counting still guesses the end right 1 time in 3. Somebody who guesses at the first stop and counts from there on gets through 1 time in 13. Both have counted most of the deck.
 
 ### The true count

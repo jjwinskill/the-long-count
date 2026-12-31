@@ -269,9 +269,19 @@ const REASONS: readonly [RegExp, (said: Said, found: RegExpExecArray) => boolean
       stand(Number(sum), points(dealer)) > hit(asSum(hand), points(dealer)),
   ],
   [
-    /^It isn’t strong enough for twice the bet\.$/,
-    ({ hand, dealer }) =>
-      double(asSum(hand), points(dealer)) < playedOut(asSum(hand), points(dealer)),
+    /^(.+) is only strong enough for twice the bet against (?:(\d) (or|to) |a )(\d)\.$/,
+    (said, [, hand, from, between, to]) =>
+      named(said.hand) === hand &&
+      isWorseDoubled(said) &&
+      (between !== 'or' || Number(to) === Number(from) + 1) &&
+      // As a rule: against all of those it's doubled, and this isn't one of them.
+      doubledAgainst(said.hand).join() ===
+        RANGE.slice(Number(from ?? to) - 2, Number(to) - 1).join(),
+  ],
+  [
+    /^(.+) is never strong enough for twice the bet\.$/,
+    (said, [, hand]) =>
+      named(said.hand) === hand && isWorseDoubled(said) && doubledAgainst(said.hand).length === 0,
   ],
   [
     /^With a ten, each of them makes 21\.$/,
@@ -324,6 +334,24 @@ const REASONS: readonly [RegExp, (said: Said, found: RegExpExecArray) => boolean
   ],
 ];
 
+/** From 12 on there are two of each, and what's so of one of them isn't of the other. */
+function named(hand: readonly Card[]): string {
+  if (isSoft(hand)) return `Soft ${total(hand)}`;
+  return total(hand) >= 12 ? `Hard ${total(hand)}` : String(total(hand));
+}
+const RANGE = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+/** What the dealer has to show for this to be doubled, by the chart. An ace is 11. */
+function doubledAgainst(hand: readonly Card[]): number[] {
+  const row = TAUGHT_CHART[isSoft(hand) ? 'soft' : 'hard'][total(hand)]!;
+  return RANGE.filter((shows) => row[shows - 2]!.startsWith('D'));
+}
+function isWorseDoubled({ hand, dealer }: Said): boolean {
+  const shows = points(dealer);
+  return (
+    !doubledAgainst(hand).includes(shows) &&
+    double(asSum(hand), shows) < playedOut(asSum(hand), shows)
+  );
+}
 const called = (hand: readonly Card[]) => `${isSoft(hand) ? 'soft ' : ''}${total(hand)}`;
 
 function cantBust({ hand }: Said): boolean {

@@ -22,6 +22,8 @@ export interface DeckView {
   turns: boolean;
   /** Whether the clock is running. */
   runs: boolean;
+  /** What the clock was at when it stopped the last time, in thousandths of a second. */
+  spent: number;
   asks: DeckRun['asks'];
   /** The last answer, once it's been given, and whether its cards are being gone through again. */
   verdict: Verdict | null;
@@ -131,13 +133,14 @@ export class DeckGame {
   }
 
   #look(): DeckView {
-    const { count, asks, since, verdicts } = this.#run;
+    const { count, asks, since, spent, verdicts } = this.#run;
     const end = this.#looksAgain ? null : this.#end;
     return {
       number: this.#number,
       faceUp: end ? [...count.seen, end.result.last] : [...count.seen],
       turns: asks === null && !this.#looksAgain && !this.#end,
       runs: since !== null,
+      spent,
       asks,
       verdict: verdicts.at(-1) ?? null,
       looksAgain: this.#looksAgain,
