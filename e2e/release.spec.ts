@@ -4,6 +4,7 @@ import { FINISHED_LEVEL, LAST_NIGHT } from '../src/progress/levels.ts';
 import { SaveSlot } from '../src/progress/save.ts';
 import { levelOf } from '../src/progress/story.ts';
 import { Memory, Player } from '../src/ui/levels/testing/robot.ts';
+import { comingAfter, meantimeAfter } from '../src/ui/levels/words.ts';
 import { button, cards, hurry, isPhone, press, watchForProblems } from './at-a-table.ts';
 import { screenshot } from './screenshot.ts';
 
@@ -24,6 +25,8 @@ const windowsFor = (page: Page) =>
         { width: 1024, height: 768 },
         { width: 1440, height: 900 },
       ];
+/** What the page after the last finished level is called. */
+const NEXT = comingAfter(FINISHED_LEVEL).title;
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
 const words = (page: Page) => page.locator('.screen-words');
 
@@ -66,7 +69,6 @@ test('whoever plays on after the last level that’s finished comes to what’s 
   await press(page, button(page, 'Carry on, Sam'));
   await expect(title(page)).toHaveText('You passed');
   await goOn(page, 'Go on');
-  await press(page, button(page, /^Skip/));
   // It's paid first, and the button promises nothing that isn't there.
   await expect(page.locator('.paid')).toBeVisible();
   await expect(button(page, /^On to level/)).toHaveCount(0);
@@ -77,7 +79,7 @@ test('whoever plays on after the last level that’s finished comes to what’s 
   await goOn(page, 'Keep my game');
   await press(page, button(page, 'Carry on, Sam'));
   await goOn(page, 'Go on');
-  await expect(title(page)).toHaveText('Next stop: Reno');
+  await expect(title(page)).toHaveText(NEXT);
   const { cash } = storyIn(await saved(page));
   await expect(words(page)).toContainText(`You have $${(cash / 100).toLocaleString('en-US')}`);
   await expect(words(page)).toContainText('“Carry on” on the title takes you there.');
@@ -98,7 +100,7 @@ test('whoever plays on after the last level that’s finished comes to what’s 
   const kept = storyIn(await saved(page));
   await goOn(page, 'To the title');
   await press(page, button(page, 'Carry on, Sam'));
-  await expect(title(page)).toHaveText('Next stop: Reno');
+  await expect(title(page)).toHaveText(NEXT);
   await page.reload();
   await press(page, button(page, 'Start over'));
   await expect(words(page)).toContainText('You’ve played all there is so far.');
@@ -123,7 +125,7 @@ test('a game that waits for the rest of the story goes on by itself once that’
   player.through.goOn();
   const problems = await openWith(page, player, '?motion=reduced');
   await press(page, button(page, 'Carry on, Sam'));
-  await expect(title(page)).toHaveText('Next stop: Reno');
+  await expect(title(page)).toHaveText(NEXT);
   const before = storyIn(await saved(page));
 
   // The same page with one more level finished.
@@ -152,7 +154,8 @@ test('whatever the first release left in a browser opens on this page, right whe
     'out-of-money-at-the-club': '.broke-scene .scene-line',
     'a-second-try-at-level-4': '.key-stand',
     'a-wrong-count-at-level-5': '.check-wrong',
-    'waiting-for-the-next-town': '.screen',
+    // The next town is there now.
+    'waiting-for-the-next-town': '.scene-line',
   };
   const folder = 'src/ui/testing/releases/first-release';
   expect(readdirSync(folder)).toHaveLength(Object.keys(there).length);
@@ -171,7 +174,7 @@ test('whatever the first release left in a browser opens on this page, right whe
     await expect(page.locator(what).first(), moment).toBeVisible();
   }
   // The last of them had been to Free Play, and had changed every setting.
-  await expect(page.locator('.screen-still')).toBeVisible();
+  await expect(page.locator('[data-motion="reduced"]').first()).toBeVisible();
   await expect(button(page, 'Turn the sound on')).toBeVisible();
   await page.goto('?free-play');
   await expect(page.locator('.setup-summary')).toContainText('in the middle of a hand');
@@ -255,27 +258,44 @@ test('a level that’s tried out by its address goes on past the finished story'
   expect(problems).toEqual([]);
 });
 
-test('Safari, which clears what’s saved after a week, says so, and other browsers don’t', async ({
+test('Safari, which clears what’s saved after a week, says so, and nobody else is told, nor a game on the Home Screen', async ({
   page,
 }) => {
   const player = passedTheLast();
   player.through.goOn();
   player.through.goOn();
-  for (const [vendor, says] of [
-    ['Apple Computer, Inc.', 1],
-    ['Google Inc.', 0],
+  const APPLE = 'Apple Computer, Inc.';
+  // A Mac, an iPhone, an iPhone with the game on its Home Screen, and everybody else.
+  for (const [vendor, standalone, says, offers] of [
+    [APPLE, undefined, 1, 0],
+    [APPLE, false, 1, 1],
+    [APPLE, true, 0, 0],
+    ['Google Inc.', undefined, 0, 0],
   ] as const) {
-    await page.addInitScript((vendor) => {
-      Object.defineProperty(navigator, 'vendor', { get: () => vendor, configurable: true });
-    }, vendor);
+    await page.addInitScript(
+      ([vendor, standalone]) => {
+        Object.defineProperty(navigator, 'vendor', { get: () => vendor, configurable: true });
+        Object.defineProperty(navigator, 'standalone', {
+          get: () => standalone,
+          configurable: true,
+        });
+      },
+      [vendor, standalone] as const,
+    );
     await openWith(page, player, '?motion=reduced');
     await press(page, button(page, 'Carry on, Sam'));
-    await expect(title(page)).toHaveText('Next stop: Reno');
+    await expect(title(page)).toHaveText(NEXT);
     const forgets = page.getByText('This browser clears a page you haven’t opened for a week');
+    const then = page.getByText('you don’t have to play Hot Springs again');
+    const home = page.getByText('Opened from your Home Screen, a game is never cleared.');
     await expect(forgets).toHaveCount(says);
+    await expect(then).toHaveCount(says);
+    await expect(home).toHaveCount(offers);
     await page.goto('?about');
     await expect(page.getByRole('heading', { name: 'Your game' })).toBeVisible();
     await expect(forgets).toHaveCount(says);
+    await expect(then).toHaveCount(says);
+    await expect(home).toHaveCount(offers);
   }
 });
 
@@ -627,10 +647,9 @@ test('a browser that’s full says so on every page between two tables, and neve
   await carryOn(passedTheLast().memory.getItem(GAME)!, '');
   await isClear('You passed');
   await goOn(page, 'Go on');
-  await press(page, button(page, /^Skip/));
-  await isClear('Earl’s coffee can');
+  await isClear(meantimeAfter(FINISHED_LEVEL).title);
   await goOn(page, 'Go on');
-  await isClear('Next stop: Reno');
+  await isClear(NEXT);
   await screenshot(page, info, 'whats-next-not-kept');
   // Nothing beside the note says that it's saved after all.
   await expect(words(page)).not.toContainText('It’s saved in this browser');
