@@ -47,13 +47,15 @@ A session's report is a claim. Check the work itself.
 
 
 - Check out the branch in a clean worktree and run `npm run check`, `npm run e2e` and `npm run prove`. Run the first two one after the other, twice, with nothing else running: side by side on this computer they slow each other down until something runs out of time, as it did in session 11. The proof uses every processor core for minutes, so run it by itself, and compare its result with the pipeline's. Wait for each command. Nothing may be left running when the turn ends, for the reason under Known limits.
+- The browser tests are too long for one command since session 14, with four windows. Run them in quarters, two at a time, each in a copy of its own: `E2E_SITE` for the build, `--output` for the results, and `--shard=1/4` and so on.
 - Go through both checklists box by box, and find the evidence for each. No evidence means not checked.
 - **Look for shaky browser tests.** In a copy, make the page appear late: wait a second and a half before the first import in `src/main.tsx`, then run them all. A test that reads the page without waiting then fails every time. One from session 9 passed several clean runs before it failed. When comparing two runs, compare how each test came out, not only which ones ran.
-- Pick two tests from the break log, repeat their breaks, and confirm they fail as described. Give each break its own copy of the worktree (`cp -Rc` is instant on a Mac), so they can run side by side. Run a browser test several times against its break (`--repeat-each=6`): one of session 11's noticed it only every other time, and so did three older ones.
+- Pick two tests from the break log, repeat their breaks, and confirm they fail as described. Make sure that each break still changes the code, and that the test fails for the reason it gives. After session 14's last commit three of its breaks changed nothing any more, and one of the orchestrator's only crashed. Give each break its own copy of the worktree (`cp -Rc` is instant on a Mac), so they can run side by side. Run a browser test several times against its break (`--repeat-each=6`): one of session 11's noticed it only every other time, and so did three older ones.
 - Run every new browser test by itself, a dozen times in each window with eight at once (`--repeat-each=12 --workers=8`). One of session 12's passed for the session and in the pipeline, and failed 2 times in 26.
 - For core code there's no break log. Break it by hand in ways the session didn't list, the way a real mistake would, and see whether a test notices. The proof breaks a chart one row at a time, so after any change to a chart, change each cell too.
 - Anything the later sessions stand on also needs a few fresh reviewers, each with one question and its own copy, and someone else to try to refute what they report. In session 2 this found three tests that promised more than they checked. Reviewers run in the background, so the session being built runs them itself, before it opens its pull request, and reports what they found.
 - Open the game and look at anything visible, in both layouts.
+- Try by hand what no test covers: a browser that can't draw, one that can't save, no connection, the smallest window. Both of session 14's mistakes turned up that way.
 - Read the change for work outside the session's scope, removed tests, and loosened checks.
 - Look for private paths and names in every commit of the branch, and not only in the end result: `git log -p origin/main..HEAD`. A test tool's leftover file got into one commit of session 10 that way, and was taken out again before the pull request.
 
@@ -110,10 +112,11 @@ Allowed from session 14, once the pipeline exists, for this game only:
 
 - Follow the site repository's own instructions, and copy how it ships Mahjitos: a pinned commit, changed in a pull request there.
 - Touch only what serves this game, and add no link to it. That's the owner's call.
-- First merge the release here, then pin that commit of `main` there. A commit of a branch is gone after a squash merge.
+- First merge the release here, then pin that merge there. Its browser tests ran on the pull request. A later note pushed straight to `main` never had them, and a commit of a branch isn't on `main` after a squash merge. The how-to is `docs/agents/the-long-count.md` in the site's repository.
 - The site says that the owner merges the Mahjitos pull requests in person. That's about Mahjitos. For this game the owner's OK came when the build began (decision 65).
 - Never name the game in a robots.txt. As of December 2026 the site has none, and keeps every page out of search engines with a header. The game inherits that. If either has changed, stop and ask.
-- Merge the site's pull request only when its own checks pass, then open the live page and check it.
+- Merge the site's pull request only when its own checks pass, then open the live page and check it. "Checks" has to say success, and not skipped.
+- Never rewrite the history of `main` here, because the site's pin points into it. Going back to an older version is only safe while it can read the games that a newer one has saved.
 
 ## Known limits
 

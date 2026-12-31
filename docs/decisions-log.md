@@ -4,6 +4,15 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after session 14, 2026-12-30
+
+| Call | Why |
+|---|---|
+| **The game is on joshua.win,** at `/skill/the-long-count/`, built from the merge of pull request 16 | Decisions 46 and 65. The next version goes there after level 8, when Reno is finished. Until then the test version is ahead of it |
+| **Two of the site's own checks changed with it.** A pull request there is blocked when a game's build fails, and the accessibility check waits until a page has been drawn. **Worth a look** | GitHub lets a pull request merge when a required check was skipped, and a failed build skipped it. Mahjitos had opened that hole, and a second game would have doubled it. The other one failed 26 times in 30 without the wait. Both make the site's checks stricter. The price: if the build of either game ever breaks, nothing on the site can be merged until that's fixed |
+| **Somebody who finished Hot Springs and lost the saved game can begin in Reno.** Session 15 decides how, and a short test like the one before level 1 would fit | Safari clears a game after a week without a visit, and nobody knows when Reno comes. Few people would play five levels a second time to get there |
+| The README still sends people to the test version | Sending them to joshua.win is the owner's call, as a link on the site is |
+
 ## Session 14: the first release, 2026-12-30
 
 **After Hot Springs**

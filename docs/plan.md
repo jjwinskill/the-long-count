@@ -26,7 +26,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | 11 | Levels 3 to 5 | 10 | done | [#13](https://github.com/jjwinskill/the-long-count/pull/13) |
 | 12 | Free Play and settings | 7, 8 | done | [#14](https://github.com/jjwinskill/the-long-count/pull/14), [#15](https://github.com/jjwinskill/the-long-count/pull/15) |
 | 13 | Sound | 5, 9 | done | [#9](https://github.com/jjwinskill/the-long-count/pull/9) |
-| 14 | First release | 11, 12, 13 | building | [#16](https://github.com/jjwinskill/the-long-count/pull/16) is merged, joshua.win comes next |
+| 14 | First release | 11, 12, 13 | done | [#16](https://github.com/jjwinskill/the-long-count/pull/16), and [joshua-win #100](https://github.com/jjwinskill/joshua-win/pull/100) |
 | | **Phase 3: Reno** | | | |
 | 15 | Reno and level 6 | 14 | waiting | |
 | 16 | Levels 7 and 8 | 15 | waiting | |
@@ -73,6 +73,7 @@ Every session, on top of its own list. These boxes stay empty here, because each
 
 - [ ] The feature was built, then tested, then broken on purpose, in that order
 - [ ] Every new test has been seen to fail: `npm run prove` passes for core code, and every other test has an entry in `docs/break-log.md`. A browser test noticed its break three times in a row in each window, because one that looks too early only notices it now and then
+- [ ] Every new or changed browser test passed a dozen times by itself in each of its windows, eight at once
 - [ ] Tests that aren't about chance use mocks or a stacked shoe. Tests that are about chance use a fixed seed
 - [ ] The full test run passes twice in a row with identical results
 - [ ] `npm run check` passes: types, lint, formatting, unit tests, build
@@ -347,20 +348,20 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - Fixes from a full playthrough, the About page (with the current national gambling helpline, checked at its source because the number changed in 2026), a README with screenshots, and the release pipeline to joshua.win
 
 **Checklist**
-- [ ] A full playthrough in both layouts, with every problem fixed or logged
-- [ ] Whoever plays on after Hot Springs in the released game comes to something that looks finished and says what's next, and never to a level without its lessons. Their saved game carries on from there once Reno is out
-- [ ] The full proof, `npm run prove:all`, passes on all core code
-- [ ] Breaks are also made in the code around the table (`src/ui/game/`) and in the levels' screens, as session 7 did. Each one that a player could notice and no test did gets a test
-- [ ] An automated accessibility check finds nothing serious on any screen, Free Play and the lists included, and the keys that screen readers announce have names and not symbols
-- [ ] The credits for the sound are on the live page, as their licenses ask
-- [ ] The browser tests also pass in WebKit, the engine behind Safari on an iPhone, because every earlier session tested in Chromium only
-- [ ] The first screen is ready in under 3 seconds on a simulated mid-range phone
-- [ ] Saved games made by the released version are kept in the tests, because from here on people have progress to lose. Two tabs, coming back with the Back button and a private window were tried in WebKit too
-- [ ] The game works when it's built for `/skill/the-long-count/` and served from there: every address, sound, credit and license
-- [ ] After this repository's pull request is merged, the site builds it at a pinned commit of `main` and serves it at `/skill/the-long-count/`, following the site's own instructions for Mahjitos
-- [ ] The live page still tells search engines not to list it, and the game isn't named in any robots.txt
-- [ ] The typefaces' license is on the live page beside the game, as it asks
-- [ ] `docs/morning-notes.md` tells the owner what to play and what to judge, starting with heat
+- [x] A full playthrough in both layouts, with every problem fixed or logged
+- [x] Whoever plays on after Hot Springs in the released game comes to something that looks finished and says what's next, and never to a level without its lessons. Their saved game carries on from there once Reno is out
+- [x] The full proof, `npm run prove:all`, passes on all core code
+- [x] Breaks are also made in the code around the table (`src/ui/game/`) and in the levels' screens, as session 7 did. Each one that a player could notice and no test did gets a test
+- [x] An automated accessibility check finds nothing serious on any screen, Free Play and the lists included, and the keys that screen readers announce have names and not symbols
+- [x] The credits for the sound are on the live page, as their licenses ask
+- [x] The browser tests also pass in WebKit, the engine behind Safari on an iPhone, because every earlier session tested in Chromium only
+- [x] The first screen is ready in under 3 seconds on a simulated mid-range phone
+- [x] Saved games made by the released version are kept in the tests, because from here on people have progress to lose. Two tabs, coming back with the Back button and a private window were tried in WebKit too
+- [x] The game works when it's built for `/skill/the-long-count/` and served from there: every address, sound, credit and license
+- [x] After this repository's pull request is merged, the site builds it at a pinned commit of `main` and serves it at `/skill/the-long-count/`, following the site's own instructions for Mahjitos
+- [x] The live page still tells search engines not to list it, and the game isn't named in any robots.txt
+- [x] The typefaces' license is on the live page beside the game, as it asks
+- [x] `docs/morning-notes.md` tells the owner what to play and what to judge, starting with heat
 
 ## Phase 3: Reno
 
@@ -376,6 +377,9 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] The scenes set up Lorraine's history without explaining it all
 - [ ] Going broke in Reno has Earl in the casino. Either he can be there in this story, or that scene changes
 - [ ] Saves from the first release carry on into Reno
+- [ ] Somebody who finished Hot Springs and lost the saved game to Safari's week can begin in Reno without playing five levels again. Nobody gets there by accident, and a game that's there is never touched by it
+- [ ] The warning about that week isn't shown in a game opened from the Home Screen, where it isn't true
+- [ ] Whoever passes level 6 comes to a page that says what's next, in words that were read again, until level 7 is finished
 
 ### Session 16: Levels 7 and 8
 
@@ -390,7 +394,9 @@ Every session, on top of its own list. These boxes stay empty here, because each
 - [ ] Each of the five plays gets a hand where the count changes the answer
 - [ ] Earl says that "never take insurance" has changed, as he promised at level 1
 - [ ] With heat off, both levels still work and the ejection still happens
-- [ ] Reno is released to joshua.win, and the release checks from session 14 pass again
+- [ ] The settings say from which level on the pit boss is there, as nobody could get that far before
+- [ ] Free Play no longer says that the Story teaches the count-based plays "later". A test fails on purpose until it's changed
+- [ ] Reno is released to joshua.win, and the release checks from session 14 pass again. What the released version saves is kept in the tests, as the first release's is
 
 ## Phase 4: Las Vegas
 
