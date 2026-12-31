@@ -78,13 +78,23 @@ describe('how a check came out', () => {
   });
 
   test('shows the division behind a true count', () => {
-    expect(verdict('true count', 7, 7, 104)).toBe(
-      'It’s +3, and you said +7. +7 divided by 2 decks, rounded down.',
+    expect(verdict('true count', 1, 7, 104)).toBe(
+      'It’s +3, and you said +1. The running count is +7, divided by 2 decks, rounded down.',
     );
+    expect(verdict('true count', 0, 7, 104, 7)).toBe(
+      'It’s +3, and you said 0. The running count is +7, divided by 2 decks, rounded down. Anything from +2 to +4 was fine.',
+    );
+    // Whoever didn't divide at all is told what it was that they gave.
     expect(verdict('true count', 7, 7, 104, 7)).toBe(
-      'It’s +3, and you said +7. +7 divided by 2 decks, rounded down. +2 to +4 was fine.',
+      'It’s +3, and +7 is the running count. Divide it by 2 decks, and round down. Anything from +2 to +4 was fine.',
     );
-    expect(verdict('true count', 0, 2, 26)).toContain('+2 divided by ½ deck, rounded down.');
+    // Where it comes out even there's nothing to round.
+    expect(verdict('true count', 6, 6, 104, 7)).toBe(
+      'It’s +3, and +6 is the running count. Divide it by 2 decks. Anything from +2 to +4 was fine.',
+    );
+    expect(verdict('true count', 5, 3, 78)).toContain('is +3, divided by 1½ decks.');
+    expect(verdict('true count', 5, 4, 78)).toContain('is +4, divided by 1½ decks, rounded down.');
+    expect(verdict('true count', 0, 2, 26)).toContain('is +2, divided by ½ deck.');
   });
 });
 

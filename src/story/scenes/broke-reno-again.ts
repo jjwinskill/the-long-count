@@ -10,7 +10,10 @@ export default {
       shot: 'close',
       people: [{ who: 'earl', pose: 'out', at: 44, facing: 'right' }],
       steps: [
-        { who: 'earl', say: '{stake}. {owed} by now. People will take me for a bank.' },
+        {
+          who: 'earl',
+          say: 'Don’t turn around. {stake}, so that’s {owed}. People will take me for a bank.',
+        },
         {
           who: 'earl',
           say: 'Go on. The count hasn’t moved.',

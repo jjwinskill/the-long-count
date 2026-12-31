@@ -246,7 +246,7 @@ test('the title, the name and the question before starting over have the sound o
   await press(page, button(page, 'That’s me'));
   await expect(page.locator('.scene-line')).toBeVisible();
   // A scene brings the sound of its own place, and not of the level's.
-  await page.goto('?story=6&before=opening');
+  await page.goto('?story=6&straight&before=opening');
   await expect(page.locator('.scene-line')).toBeVisible();
   await page.waitForTimeout(500);
   await page.getByRole('main').click({ position: { x: 300, y: 150 } });

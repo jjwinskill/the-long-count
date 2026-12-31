@@ -1,6 +1,6 @@
-import { FORGETS } from './levels/words.ts';
+import { forgetsText } from './levels/words.ts';
 import { Screen } from './levels/Screen.tsx';
-import { forgetsAfterAWeek } from './forgets.ts';
+import { howLongKept } from './forgets.ts';
 import { useSettings } from './settings.ts';
 
 const CODE = 'https://github.com/jjwinskill/the-long-count';
@@ -65,7 +65,9 @@ export function AboutPage() {
           <p>
             It’s saved in this browser and nowhere else. Clear the browser’s data, and it’s gone.
           </p>
-          {forgetsAfterAWeek() && <p>{FORGETS}</p>}
+          {forgetsText(howLongKept()).map((line) => (
+            <p key={line}>{line}</p>
+          ))}
         </section>
         <section aria-labelledby="about-who">
           <h2 id="about-who">Who made what</h2>

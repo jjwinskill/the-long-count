@@ -73,27 +73,30 @@ describe('before a level', () => {
   test('it says how long it is and what it takes, with nothing that isn’t graded', () => {
     expect(marksText(findLevel(1))).toEqual(['At least 40 hands', 'Plays: at least 90% right']);
     expect(marksText(findLevel(5)).at(-1)).toBe(
-      'Raising your bet at a good count (+1 or more): at least half',
+      'Raising your bet at a good count (+1 or more): at least half right',
     );
     expect(marksText(findLevel(9))).toEqual([
       'At least 60 hands',
       'Count: at least 95% right',
       'Bets: at least 95% right',
       'Plays: at least 98% right',
-      'True counts where you have to divide: at least half',
-      'Raising your bet at a good count (+2 or more): at least half',
-      'Plays where the count overrules the chart: at least half',
-      'Count-based plays other than standing on 16 against a 10: at least half',
+      'True counts where you have to divide: at least half right',
+      'Raising your bet at a good count (+2 or more): at least half right',
+      'Plays where the count overrules the chart: at least half right',
+      'Count-based plays other than standing on 16 against a 10: at least half right',
     ]);
     expect(marksText(findLevel(7)).slice(-2)).toEqual([
-      'Judging the decks left, early in the shoe: at least half',
-      'Judging the decks left, late in the shoe: at least half',
+      'Judging the decks left, early in the shoe: at least half right',
+      'Judging the decks left, late in the shoe: at least half right',
     ]);
   });
 
-  test('it says so at the one level where a true count has to be exact from now on', () => {
+  test('it says so where the true count is asked for from now on, and where it has to be exact', () => {
     const news = LEVELS.filter((level) => marksText(level).some((line) => line.startsWith('New')));
-    expect(news.map(({ level }) => level)).toEqual([8]);
+    expect(news.map(({ level }) => level)).toEqual([6, 8]);
+    expect(marksText(findLevel(6)).at(-1)).toBe(
+      'New: sometimes it asks for the true count. 1 off is fine.',
+    );
     expect(marksText(findLevel(8)).at(-1)).toBe(
       'New: the true count has to be exact. Until now, 1 off was fine.',
     );
@@ -109,7 +112,7 @@ describe('before a level', () => {
       asking,
     ]);
     // Nothing to ask for, so nothing to pay.
-    expect(help(6)).toEqual(['Always there: true count and bet advice.']);
+    expect(help(6)).toEqual(['Always there: true count, with the decks left, and bet advice.']);
     expect(help(9)).toEqual(['None. It’s only you and the cards.']);
     expect(help(9, ['running count', 'bet advice', 'play advice'])).toEqual([
       'There for 20 hands, then only when you ask: running count, bet advice and play advice.',
@@ -182,13 +185,15 @@ describe('when there’s no more of the story yet', () => {
 
   test('it says where the game is, what’s in it, and that some browsers clear it', () => {
     const coming = comingAfter(5);
-    expect(waitingText(coming, dollars(2_050), 0, false)).toEqual([
+    expect(waitingText(coming, dollars(2_050), 0, 'for good')).toEqual([
       'It’s saved in this browser. You have $2,050.',
       'Once Reno is open, “Carry on” on the title takes you there.',
     ]);
-    const lines = waitingText(coming, dollars(2_050), dollars(200), true);
+    const lines = waitingText(coming, dollars(2_050), dollars(200), 'for a week');
     expect(lines[0]).toBe('It’s saved in this browser. You have $2,050, and you owe Earl $200.');
-    expect(lines.at(-1)).toMatch(/clears a page you haven’t opened for a week/);
+    expect(lines.at(-2)).toMatch(/clears a page you haven’t opened for a week/);
+    // And what to do when that has happened.
+    expect(lines.at(-1)).toMatch(/don’t have to play Hot Springs again.*gets you to Reno/);
   });
 });
 
@@ -573,7 +578,7 @@ test('nothing that’s said around a level gives the player a gender', () => {
         coming.title,
         ...coming.lines,
         coming.meanwhile,
-        ...waitingText(coming, 100, 100, true),
+        ...waitingText(coming, 100, 100, 'for a week'),
       ]),
     ...askedText(card),
     goesOnText(0),

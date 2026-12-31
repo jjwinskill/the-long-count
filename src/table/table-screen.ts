@@ -56,6 +56,7 @@ export class TableScreen {
   readonly #room = new Sprite();
   readonly #things = new Container({ sortableChildren: true });
   readonly #nodes = new Map<string, Node>();
+  readonly #laidOut = new Set<() => void>();
   readonly #placed = new Set<(placement: Placement) => void>();
   readonly #cleanups: (() => void)[] = [];
   readonly #system = matchMedia('(prefers-reduced-motion: reduce)');
@@ -141,6 +142,12 @@ export class TableScreen {
     this.#shown = shownFrom(view);
     this.#scene = this.#sceneOf(this.#shown);
     this.#wake();
+    for (const listener of this.#laidOut) listener();
+  }
+
+  /** Hears when something is on the table that never moved there. */
+  onShowNow(listener: () => void): void {
+    this.#laidOut.add(listener);
   }
 
   /**

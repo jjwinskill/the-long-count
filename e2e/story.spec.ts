@@ -279,7 +279,7 @@ test('any name fits in every line it’s in, and nothing else is pushed off the 
       ['opening', '2.3'],
       ['opening', '4.1'],
       ['opening', '2.4'],
-      ['reno-meeting', '4.2'],
+      ['reno-meeting', '4.4'],
       // "Carry on, …", for somebody who has been here before.
       ['title', ''],
     ]) {

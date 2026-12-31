@@ -21,8 +21,10 @@ export interface TeachingView {
   /** Whether the cards have landed. Until then nothing can be pressed. */
   ready: boolean;
   cardValues: boolean;
-  /** The running count, where the player is asked to bet by it. */
+  /** The running count, where the player is asked to go by it. */
   running: number | null;
+  /** The decks left to look at, and what's written on each of them. */
+  decks: { left: number; share: number | null } | null;
   /** What to bet at each count, one line for each. */
   bets: readonly BetLine[] | null;
   /** How each part of the test went. */
@@ -38,7 +40,7 @@ export type Keys =
   | { type: 'pick'; picks: readonly PickKey[] }
   /** The card that's asked about, such as "The 6 of hearts". */
   | { type: 'value'; card: string; tried: readonly number[] }
-  | { type: 'count'; strip: Strip }
+  | { type: 'count'; question: 'running count' | 'true count'; strip: Strip }
   /** What's on the table for the next hand, and the most that can be. */
   | { type: 'bet'; bet: Cents; most: Cents };
 
@@ -58,6 +60,8 @@ export interface Score {
   name: string;
   right: number;
   of: number;
+  /** Whether that's good enough. Only all of them is, if left out. */
+  enough?: boolean;
 }
 
 /** Whoever is running it. The page only shows its view, and hands on what's pressed. */
@@ -69,7 +73,7 @@ export interface Teaching {
   insure(take: boolean): void;
   pick(index: number): void;
   call(value: number): void;
-  /** The running count, as the player has it. */
+  /** The count that's asked for, as the player has it. */
   count(answer: number): void;
   /** One more chip on the next bet, or none at all. */
   addChip(chip: Cents): void;

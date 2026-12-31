@@ -25,7 +25,7 @@ test('before a level everything comes in its order, and before another try only 
     'a screen',
   ]);
   expect(names(at(3, { triesBefore: 1 }), PLAIN)).toEqual(['two-at-a-time', 'a-whole-hand']);
-  expect(names(at(6), PLAIN)).toEqual([]);
+  expect(names(at(7), PLAIN)).toEqual([]);
   expect(names(at(3), { ...PLAIN, straight: true })).toEqual([]);
 });
 
@@ -62,6 +62,6 @@ test('the list has the lessons of every level so far, and no level without any',
   expect(lessonsUpTo(1).map(({ level }) => level)).toEqual([1]);
   expect(lessonsUpTo(3).map(({ level }) => level)).toEqual([1, 2, 3]);
   expect(lessonsUpTo(3).at(-1)!.lessons).toEqual(['two-at-a-time', 'a-whole-hand']);
-  // Level 6 has none yet, so whoever waits there sees those of Hot Springs.
+  // Level 7 has none yet, so whoever waits there sees those up to level 6.
   for (const { lessons } of lessonsUpTo(9)) expect(lessons.length).toBeGreaterThan(0);
 });

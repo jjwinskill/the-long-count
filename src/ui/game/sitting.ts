@@ -2,7 +2,7 @@ import { bestBet, mostToBet, type BetTable } from '../../counting/bets.ts';
 import { follow, newCount, type Count } from '../../counting/count.ts';
 import { gradeBet, gradeInsurance, gradePlay } from '../../counting/grade.ts';
 import { bestPlay } from '../../counting/strategy.ts';
-import { cardsLeft, trueCount } from '../../counting/true-count.ts';
+import { cardsLeft, decksLeft, trueCount } from '../../counting/true-count.ts';
 import { act } from '../../engine/act.ts';
 import type { Card } from '../../engine/card.ts';
 import type { Play, TableEvent } from '../../engine/events.ts';
@@ -88,7 +88,7 @@ import {
   type NotNow,
 } from './pit-words.ts';
 import { Announcer, yourHand } from './spoken.ts';
-import { newsText } from './wording.ts';
+import { decksText, newsText } from './wording.ts';
 
 /** The player sits in the middle, and the seats beside it fill first. */
 export const PLAYER = 2;
@@ -140,6 +140,8 @@ export interface SittingOptions {
   aids: Aids;
   /** Null never asks for the count. */
   checks: CheckRules | null;
+  /** Says how many decks are left wherever the true count is. No, if left out. */
+  showsDecksLeft?: boolean;
   /** The two ways in for chance: the order of the cards, and the moments of the count checks. */
   shuffle: (cards: readonly Card[]) => readonly Card[];
   random: RandomSource;
@@ -245,6 +247,8 @@ export interface View {
     cardValues: boolean;
     running: number | null;
     trueCount: number | null;
+    /** What that was divided by, where nobody has to judge it themselves yet. */
+    decksLeft: number | null;
     bet: Cents | null;
     /** `'by the chart'` for a hand that the advice isn't for. */
     play: PlayAdvice | 'by the chart' | null;
@@ -1160,7 +1164,10 @@ export class Sitting {
       case 'running count':
         return aids.running === null ? '' : `Running count ${signed(aids.running)}.`;
       case 'true count':
-        return aids.trueCount === null ? '' : `True count ${signed(aids.trueCount)}.`;
+        if (aids.trueCount === null) return '';
+        return aids.decksLeft === null
+          ? `True count ${signed(aids.trueCount)}.`
+          : `True count ${signed(aids.trueCount)}, with ${decksText(aids.decksLeft)} left.`;
       case 'bet advice':
         return aids.bet === null ? '' : `Advice: bet ${amountText(aids.bet, this.#options.money)}.`;
       case 'play advice':
@@ -1216,7 +1223,7 @@ export class Sitting {
    * which is what every step but `'watch'` means.
    */
   #look(): View {
-    const { playsBy, judging, betTable } = this.#options;
+    const { playsBy, judging, betTable, showsDecksLeft = false } = this.#options;
     const [table, step] = [this.#table, this.#step];
     const { running, cardsLeft: inShoe } = this.#count;
     const betting = step === 'bet';
@@ -1253,6 +1260,7 @@ export class Sitting {
         cardValues: shows('card values'),
         running: shows('running count') ? running : null,
         trueCount: shows('true count') ? trueCount(running, inShoe) : null,
+        decksLeft: shows('true count') && showsDecksLeft ? decksLeft(inShoe) : null,
         bet: shows('bet advice') ? bestBet(table, PLAYER, running, betTable) : null,
         play:
           advice && playing

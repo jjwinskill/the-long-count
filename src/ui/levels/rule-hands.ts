@@ -34,4 +34,30 @@ export const RULE_HANDS: Readonly<Partial<Record<Place, LessonScript>>> = {
       },
     ],
   },
+  reno: {
+    title: 'Try a hand',
+    who: 'dealer',
+    steps: [
+      {
+        part: null,
+        deal: { hand: '5 4', dealer: '5 10', next: 'K 9' },
+        say: 'This one’s only for fun. You’ve got 9, and I’ve got a 5.',
+        ask: 'play',
+        right: 'hit',
+        wrong: 'You can’t bust with one card. Take it.',
+        then: 'In some places you’d have doubled that. Here it takes 10 or 11.',
+        source: 'when-a-hand-cant-be-doubled-in-reno',
+      },
+      {
+        part: null,
+        deal: { hand: 'A 7', dealer: '6 10', next: '9' },
+        say: 'And now? You’ve got an ace and a 7.',
+        ask: 'play',
+        right: 'stand',
+        wrong: 'That’s 18 already, and I’m the one with a 6. Leave it.',
+        then: 'No doubling with an ace either. With my 6 showing, an 18 stands and a soft 17 takes a card.',
+        source: 'when-a-hand-cant-be-doubled-in-reno',
+      },
+    ],
+  },
 };

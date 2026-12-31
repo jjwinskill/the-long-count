@@ -315,7 +315,15 @@ export const LAST_NIGHT: LastNight = {
  * and their game waits there. It carries on by itself once this is higher, so that's all that has to
  * change when another level gets its lessons and scenes.
  */
-export const FINISHED_LEVEL = 5;
+export const FINISHED_LEVEL = 6;
+
+/**
+ * Whether the table says how many decks are left, along with the true count. It does once dividing by
+ * them has been taught, and only until judging them is: from then on, that's what the level asks for.
+ */
+export function showsDecksLeft({ checks }: Pick<AnyLevel, 'checks'>): boolean {
+  return checks !== null && checks.trueCount !== null && checks.decksLeft === null;
+}
 
 /** The ones that aren't for matchsticks. */
 export const MONEY_LEVELS = LEVELS.filter(({ money }) => money === 'dollars');

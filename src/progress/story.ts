@@ -105,6 +105,18 @@ export function newStory<Seat>(
   };
 }
 
+/** The first level after Hot Springs. */
+export const FIRST_IN_RENO = LEVELS.find(({ place }) => place === 'reno')!.level;
+
+/**
+ * A game that begins in Reno, for somebody who has shown that they can do what Hot Springs asks. They
+ * have what everybody begins with, and nothing was played, so nothing was won. What the table takes
+ * beyond that is a loan from Earl, by the same rule as when a level is started again.
+ */
+export function storyFromReno<Seat>(who: { name: string; seed: number }): Story<Seat> {
+  return { ...newStory<Seat>(who), level: FIRST_IN_RENO };
+}
+
 /** The level that the player is at. After the last one there is that's still the one. */
 export function levelOf({ level }: Pick<Story, 'level'>): Level {
   return findLevel(Math.min(level, LEVELS.length));

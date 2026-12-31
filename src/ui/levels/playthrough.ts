@@ -1,7 +1,7 @@
 import type { Cents } from '../../engine/money.ts';
 import { shuffle } from '../../engine/shuffle.ts';
 import { chanceAt, type Drawn } from '../../progress/chance.ts';
-import type { Place } from '../../progress/levels.ts';
+import { showsDecksLeft, type Place } from '../../progress/levels.ts';
 import {
   aidsAt,
   finishShoe,
@@ -181,6 +181,7 @@ export class Playthrough extends KeptGame<Game> {
       playsBy: playsByAt(level, story.broughtBack),
       aids: aids(),
       checks,
+      showsDecksLeft: showsDecksLeft(level),
       shuffle: (cards) => {
         const isFirst = story.tables === 0 && chance.drawn.cards === 0;
         const shoe = shuffle(cards, chance.cards);

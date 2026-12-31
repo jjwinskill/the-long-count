@@ -5,7 +5,7 @@ import { Lesson } from '../lessons/lesson.ts';
 import { TeachingTable } from '../lessons/TeachingTable.tsx';
 import type { PartProps } from './parts.ts';
 import { RULE_HANDS } from './rule-hands.ts';
-import { mainRules, WHATS_NEW } from './rules.ts';
+import { rulePages } from './rules.ts';
 import { ABOUT, Screen } from './Screen.tsx';
 import { PLACE_NAMES } from './words.ts';
 
@@ -18,7 +18,7 @@ const RULE = 'house-rule';
  */
 export function RuleCard({ level: number, bookmark, onMove, onDone, reduceMotion }: PartProps) {
   const level = levelOf({ level: number });
-  const pages = [...(WHATS_NEW[level.place] ?? []), ...mainRules(level)];
+  const pages = rulePages(level);
   const hand = RULE_HANDS[level.place];
   const last = pages.length + (hand?.steps.length ?? 0) - 1;
   // The pages first, and then the steps of the hand.

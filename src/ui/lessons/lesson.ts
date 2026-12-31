@@ -1,6 +1,7 @@
 import { betForCount, mostToBet } from '../../counting/bets.ts';
 import { hiLoValue } from '../../counting/hi-lo.ts';
-import type { Card } from '../../engine/card.ts';
+import { trueCount } from '../../counting/true-count.ts';
+import { decksOf, type Card } from '../../engine/card.ts';
 import type { Play } from '../../engine/events.ts';
 import type { Cents } from '../../engine/money.ts';
 import type { Table } from '../../engine/table.ts';
@@ -137,9 +138,10 @@ export class Lesson implements Teaching {
 
   count(answer: number): void {
     const step = this.#step;
-    if (!this.#canAnswer || step.ask !== 'count') return;
-    if (answer !== this.#table.running) {
-      this.#helped = true;
+    if (!this.#canAnswer || (step.ask !== 'count' && step.ask !== 'true count')) return;
+    if (answer !== this.#rightCount) {
+      // The cards have nothing to do with a count that's only made up.
+      this.#helped = step.ask === 'count';
       this.#wrong(answer, step.wrong);
       return;
     }
@@ -161,7 +163,7 @@ export class Lesson implements Teaching {
     const step = this.#step;
     const { bets } = this.#table;
     if (!this.#canAnswer || step.ask !== 'bet' || bets === 0) return;
-    const right = this.#rightBetAt(this.#countToBetBy);
+    const right = this.#rightBetAt(step);
     if (bets !== right) {
       this.#wrong(bets, (bets < right ? step.low : undefined) ?? step.high);
       return;
@@ -184,15 +186,29 @@ export class Lesson implements Teaching {
     return this.#table.running;
   }
 
-  /** What the level's own table says. */
-  #rightBetAt(count: number): Cents {
+  /** What the level's own table says at the count that's shown in a step. */
+  #rightBetAt(step: StepScript): Cents {
     const { betTable, smallestBet } = this.#options.level;
+    const count = betTable.by === 'true' ? this.#trueCountIn(step) : this.#runningIn(step);
     return betForCount(betTable, count, smallestBet);
   }
 
-  get #countToBetBy(): number {
+  /** The right answer to whichever count is asked for. */
+  get #rightCount(): number {
     const step = this.#step;
-    return (step.ask === 'bet' ? step.count : undefined) ?? this.#table.running;
+    return step.ask === 'true count' ? this.#trueCountIn(step) : this.#table.running;
+  }
+
+  /** The running count that a step is about. */
+  #runningIn({ count }: StepScript): number {
+    return count ?? this.#table.running;
+  }
+
+  /** The same by the decks that are shown, or by those at this table if none are. */
+  #trueCountIn(step: StepScript): number {
+    const { shoe, next } = this.#table.table;
+    const inShoe = step.decks === undefined ? shoe.length - next : step.decks * DECK;
+    return trueCount(this.#runningIn(step), inShoe);
   }
 
   get #mostToBet(): Cents {
@@ -243,7 +259,7 @@ export class Lesson implements Teaching {
     }
     if (step.ask === 'bet') {
       this.#table.clear();
-      this.#table.bet(this.#rightBetAt(step.count ?? this.#table.running));
+      this.#table.bet(this.#rightBetAt(step));
     }
     this.#stage.skip();
   }
@@ -363,9 +379,11 @@ export class Lesson implements Teaching {
           card: this.#card ? `The ${cardText(this.#card)}` : '',
           tried: this.#tried as number[],
         };
-      case 'count': {
+      case 'count':
+      case 'true count': {
         const { decks } = this.#options.level.rules;
-        return { type: 'count', strip: stripFor('running count', decks) };
+        const question = step.ask === 'count' ? 'running count' : 'true count';
+        return { type: 'count', question, strip: stripFor(question, decks) };
       }
       case 'bet':
         return { type: 'bet', bet: this.#table.bets, most: this.#mostToBet };
@@ -380,7 +398,9 @@ export class Lesson implements Teaching {
   #look(): TeachingView {
     const { title, who = 'earl', steps } = this.script;
     const step = this.#step;
-    const { part, cardValues = false, betTable = false } = step;
+    const { part, cardValues = false, betTable = false, decks, shares } = step;
+    const running = this.#runningIn(step);
+    const isShown = step.ask === 'bet' || decks !== undefined;
     return {
       who,
       title,
@@ -392,12 +412,16 @@ export class Lesson implements Teaching {
       keys: this.#keys,
       ready: this.#ready,
       cardValues: cardValues || this.#helped,
-      running: step.ask === 'bet' ? this.#countToBetBy : null,
+      // Ahead of the cards it would be a riddle: they're on their way, and it's what they come to.
+      running: isShown && (this.#ready || !step.deal) ? running : null,
+      decks: decks === undefined ? null : { left: decks, share: shares ? running / decks : null },
       bets: betTable ? betLines(this.#options.level) : null,
       score: null,
     };
   }
 }
+
+const DECK = decksOf(1).length;
 
 /** After one of several that all have to be tried. */
 export const AND_THE_OTHER = 'Now try the other one.';

@@ -262,6 +262,7 @@ export class SkipTest implements Teaching {
       ready: this.#ready,
       cardValues: false,
       running: null,
+      decks: null,
       bets: null,
       score: done ? scoresOf(this.#answers) : null,
     };

@@ -54,7 +54,7 @@ Every browser test runs in Chromium and in WebKit, the engine behind Safari and 
 | Whatever is being fetched when somebody leaves is an error, which nobody sees | `watchForProblems` leaves that one out |
 | The same picture is never drawn quite the same twice | Compare with `difference`, not dot for dot |
 | Playwright can't hold a finger down there, or turn a wheel on a phone | `isWebKit`, `wheel`, and events that the page would hear |
-| What's saved is gone after a week without a visit: [saved-games.md](research/saved-games.md) | The page says so, by `src/ui/forgets.ts` |
+| What's saved is gone after a week without a visit, but not for a page opened from the Home Screen: [saved-games.md](research/saved-games.md) | The page says so, by `howLongKept` in `src/ui/forgets.ts` |
 
 **What only a real iPhone can show:** the notch, the keyboard over the name, the first tap that starts the sound and the switch on the side, a phone call in the middle of a hand, how it feels to flick the strip of numbers, and how fast it is.
 
@@ -372,9 +372,11 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 | Read a report card | `gradesOf`, `failedOn`, `isPassed`, and `skills` for the skill lines, all in `report-card.ts` |
 | Know which aids there are right now | `aidsAt(level, broughtBack, hands)` |
 | Work out the chance of going broke | `chanceOfGoingBroke` in `going-broke.ts`. For a new town, `npm run simulate count-facts` measures what it needs |
+| Let somebody begin further on | `storyFromReno` in `story.ts` is a new game that begins at level 6. The test before it is `RenoTest` in `src/ui/lessons/reno-test.ts`, its screens are in `BeginInReno.tsx`, and `Beginning` in `LevelsPage.tsx` decides who gets to see it: `isThere` says whether a new game would take another one's place |
+| Say how many decks are left | `showsDecksLeft` in `SittingOptions`. The levels go by `showsDecksLeft` in `levels.ts`: only between the lesson on dividing and the one on judging |
 | Say something around a level | `words.ts` in `src/ui/levels/`, which a test checks for words that give the player a gender |
 | **Say how far the finished story goes** | `FINISHED_LEVEL` in `src/progress/levels.ts`, and nothing else. Whoever has passed that level comes to a page that says what's next (`ComingNext.tsx`), and carries on from there by themselves once the number is higher. What it says for each level is in `COMING` in `words.ts`. A level that's tried out by its address (`?story=6`) goes on past it |
-| **Give a town its rule card** | `{ screen: RuleCard }` in the town's first level. The rules come from `mainRules` in `rules.ts`, which are made from the engine's own and played out by `rules.test.ts`. What's new there is a line in `WHATS_NEW`, and the hand to try is one in `RULE_HANDS`, written like a lesson with `part: null` |
+| **Give a town its rule card** | `{ screen: RuleCard }` in the town's first level. The pages come from `rulePages` in `rules.ts`: a line in `WHATS_NEW`, then every rule that isn't the last town's, then one page for those that are. They're made from the engine's own and played out by `rules.test.ts`. The hands to try are in `RULE_HANDS`, written like a lesson with `part: null` |
 | Say what the time after a level brought in | `meantimeAfter` in `words.ts` |
 | Change the scene for going broke, or give another place one | `BROKE` in `broke.ts`: one for the first time in a try, and two short ones that take turns. Such a scene has `lends: true`, and its lines can say `{stake}` and `{owed}`. The line about the count needs a `shuffled` beside its `say`: that's what's said when the dealer has just shuffled. Where the player is in it is kept in `story.at`, which nothing else uses at the table |
 | Have a dealer talk | `TALK` in `src/ui/game/dealer-words.ts`, by level, and `TALK_IN_FREE_PLAY`. `setTalk` quiets one at once. `dealer-words.test.ts` keeps it off the game: no cards, bets, counts, or whether anything was right. What's said right after a shuffle comes soon after a count check, so read it as an answer to one |
@@ -627,12 +629,15 @@ Then:
 | Have every card called as it lands | `ask: 'each card'`. The one that's face down is asked about once it's turned over |
 | Write on every card what it counts | `cardValues: true` |
 | Ask for the running count | `ask: 'count'`, on the strip or typed as at the table. What's right is never written down: it's what the cards come to that have landed since the shuffle. After a wrong answer every card says what it counts |
-| Ask for a bet | `ask: 'bet'`, with chips on a clear table. What's right is what the level's bet table says at the count so far, or at `count` if the step has one. `low` and `high` are for a bet that's too small or too big |
+| Ask for a bet | `ask: 'bet'`, with chips on a clear table. What's right is what the level's bet table says at the count so far, or at `count` if the step has one, divided by `decks` if the table goes by the true count. `low` and `high` are for a bet that's too small or too big |
 | Show the bet table | `betTable: true` |
 | Seat somebody beside the player | `other: 'J 9'` in `deal`. They go before the player, and play by the chart with the cards in `next` |
 | Go on with the same deck | `sameDeck: true` in `deal`. The last hand is cleared away, and the count goes on |
 | Shuffle | `shuffles: true`. The count is 0 then |
 | Teach it in Earl's kitchen, whatever the level | `kitchen: 'matchsticks'`, or `kitchen: 'dollars'` for the level's own bets |
+| Teach it in Lorraine's motel room | `motel: true`, with the level's own bets |
+| Show decks to divide by | `decks`, on any step: ½, 1, 1½, 2, 3 or 4. The running count is beside them: `count`, or what the cards on the table come to. `shares: true` writes on each deck what it gets, where that comes out even |
+| Ask for the true count | `ask: 'true count'`, with `decks` and `count`. What's right is never written down |
 | Have somebody else teach | `who: 'lorraine'` |
 | Ask for something else that's new | Another kind of step: a shape in `script.ts`, what happens in `lesson.ts`, its buttons in `TeachingTable.tsx`, its texts in `textsIn` in `problems.ts`, and what a good student does in `testing/student.ts` |
 
@@ -644,7 +649,7 @@ Then:
 - **A source for every step:** a heading in [counting-math.md](research/counting-math.md), written as a link to it has it. When one isn't enough, a list of them. Null is for a step that says nothing about the game, and it can't have a number in it.
 - **Only what no chart disagrees with.** Write each rule down as data too, in `teaches`. It's held against every published chart, for one deck to six and with both kinds of dealer. A hand that's asked about has to have one right play in all three towns. The words are read as well, wherever they say "against": "Double it against a 3 through 6" needs a rule in `teaches` with the same cards and the same play, and "only" needs rules for all the other cards too. Say it another way, and nobody checks it but you.
 - **Nothing that gives the player a gender,** as for every other text. See below.
-- **Numbers are worked out.** `testing/numbers.ts` reads every number in every text and works it out again: a count, a total or a bust from the cards that are on the table at that moment, what a card counts from the counting code, a rule from `teaches` and the charts, a bet from the bet table, and how often or how much from the tables in `docs/research/`. Then every number is changed by one, every plus to a minus, and a few words that say which way is good, such as "higher" and "your side", or when a card counts. Each of those has to be noticed. Whatever is said about a face-down card has to be read as well, because turning that rule around touches no number. The pick that's right is worked out too. When it says "nobody can check the 7", either say it the way another text does, or add a line to `READINGS` that reads yours.
+- **Numbers are worked out.** `testing/numbers.ts` reads every number in every text and works it out again: a count, a total or a bust from the cards that are on the table at that moment, what a card counts from the counting code, a rule from `teaches` and the charts, a true count from the count and the decks beside it, a bet from the bet table, and how often or how much from the tables in `docs/research/`. Then every number is changed by one, every plus to a minus, and a few words that say which way is good, such as "higher" and "your side", or when a card counts. Each of those has to be noticed. Whatever is said about a face-down card has to be read as well, because turning that rule around touches no number. The same goes for dividing, rounding, the decks left, “the count” and whom to count: `NEEDS_READING` has the words. A wrong sentence without any of those words, and without a number, still gets through, so somebody has to read it. The pick that's right is worked out too. When it says "nobody can check the 7", either say it the way another text does, or add a line to `READINGS` that reads yours.
 
 **What no test can work out,** so somebody has to read it:
 

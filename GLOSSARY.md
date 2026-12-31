@@ -117,6 +117,10 @@ _Avoid_: pair, which is two cards of the same rank
 Twelve hands before the first lesson. Whoever knows the chart goes straight to level 2, and anybody else to the lessons they need.
 _Avoid_: exam, quiz, placement test
 
+**Test for Reno**:
+What somebody without a saved game takes from the title to begin in Reno: the twelve hands of the skip test, and nine more to bet on and to count. Everything that Hot Springs asks, with no help.
+_Avoid_: exam, entry test, the skip test
+
 **Aid**:
 Help shown on the table that a player loses as they improve: card values, running count, true count, bet advice or play advice.
 _Avoid_: training wheel, hint, assist
@@ -207,7 +211,7 @@ The least a table accepts, and the unit every bet is measured against. There is 
 _Avoid_: base bet, unit, minimum
 
 **Rule card**:
-What the player is shown once, on arriving in a town: what's new there, its table rules one at a time, and a hand to try.
+What the player is shown once, on arriving in a town: what's new there, the table rules one at a time, and a hand to try. After the first town it has only the rules that are different from the last one.
 
 **House rules**:
 The rules of the table the player sits at, behind the settings button from the first rule card on. In Free Play they're a town's, or the player's own.

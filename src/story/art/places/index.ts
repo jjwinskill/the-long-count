@@ -3,6 +3,7 @@ import { calloways } from './calloways.tsx';
 import { club } from './club.tsx';
 import { dark } from './dark.tsx';
 import { kitchen, kitchenInApril, kitchenInLateMarch, kitchenInMidMarch } from './kitchen.tsx';
+import { motel } from './motel.tsx';
 import { reno } from './reno.tsx';
 import { road } from './road.tsx';
 import { strip } from './strip.tsx';
@@ -17,6 +18,7 @@ export const PLACES = {
   alley,
   club,
   reno,
+  motel,
   strip,
   calloways,
   road,

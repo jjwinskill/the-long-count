@@ -5,6 +5,7 @@ import type { Aid } from './aids.ts';
 import { findLevel, FINISHED_LEVEL, LAST_NIGHT, LEVELS, type Level } from './levels.ts';
 import { newReportCard, type ReportCard } from './report-card.ts';
 import {
+  FIRST_IN_RENO,
   getUp,
   goOn,
   isWaiting,
@@ -20,6 +21,7 @@ import {
   skipLevel,
   stakeAt,
   startLevelOver,
+  storyFromReno,
   wonAt,
   type Story,
 } from './story.ts';
@@ -464,4 +466,17 @@ test('every dollar comes from the beginning, the cards, a montage or Earl, whate
   }
   expect(wrong).toEqual([]);
   expect(Math.min(...Object.values(seen))).toBeGreaterThan(50);
+});
+
+test('a game that begins in Reno has what everybody begins with, and borrows the rest to sit down', () => {
+  const story = storyFromReno({ name: 'Sam', seed: 7 });
+  const fromTheStart = newStory({ name: 'Sam', seed: 7 });
+  expect(findLevel(FIRST_IN_RENO)).toMatchObject({ level: 6, place: 'reno' });
+  // Everything else is as in any new game: nothing is known, tried or owed, and it's no trial.
+  expect(story).toEqual({ ...fromTheStart, level: 6 });
+  expect([story.cash, shortOf(story), story.owes]).toEqual([dollars(200), dollars(1_800), 0]);
+  goOn(story);
+  expect([story.step, story.cash, story.owes]).toEqual(['table', dollars(2_000), dollars(1_800)]);
+  // It isn't what trying a level out begins with, where nothing's owed.
+  expect(newStory({ name: 'You', seed: 7 }, 6).cash).toBe(dollars(2_000));
 });

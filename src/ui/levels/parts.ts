@@ -76,6 +76,18 @@ export const PARTS: Readonly<
     // For everybody who passes, whatever they won or lost.
     after: [{ scene: 'last-night' }],
   },
+  // A first look at the place, what's different there, and then somebody who can explain it.
+  6: {
+    before: [
+      { scene: 'arriving-in-reno' },
+      { screen: RuleCard },
+      { scene: 'reno-meeting' },
+      { lesson: 'why-divide' },
+      { lesson: 'round-down' },
+      { lesson: 'the-new-bets' },
+      { lesson: 'two-numbers' },
+    ],
+  },
 };
 
 /** What there is to see at this step before its own page, for somebody who's got this far. */

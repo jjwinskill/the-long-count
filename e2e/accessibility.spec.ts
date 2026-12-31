@@ -1,6 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { FINISHED_LEVEL } from '../src/progress/levels.ts';
 import { Player, type Robot } from '../src/ui/levels/testing/robot.ts';
 import { button, cards, hurry, isPhone, press } from './at-a-table.ts';
 import { LESSONS } from './in-a-lesson.ts';
@@ -82,11 +83,13 @@ async function at(
 
 /** What an answer in a lesson is given with, once it can be. */
 const toAnswerIn = (ask: string) =>
-  ask === 'count' ? '.moves input, .moves [role="slider"]' : '.moves button[aria-disabled="false"]';
+  /count$/.test(ask)
+    ? '.moves input, .moves [role="slider"]'
+    : '.moves button[aria-disabled="false"]';
 
 test('nothing keeps anybody out of the pages around the game', async ({ page }) => {
   const checked = new Checked(page);
-  const waiting = played({}, 5, (player) => {
+  const waiting = played({}, FINISHED_LEVEL, (player) => {
     player.playTo('report card');
     player.through.goOn();
     player.through.goOn();
@@ -147,12 +150,14 @@ test('nothing keeps anybody out of a lesson', async ({ page }) => {
       if (!asks.has(ask)) asks.set(ask, `?lesson=${name}&at=${index + 1}`);
     }
   }
-  expect(asks.size).toBe(6);
+  expect(asks.size).toBe(7);
   for (const [ask, address] of asks) {
     await at(page, checked, `a lesson that asks for ${ask}`, address, toAnswerIn(ask));
   }
+  // Decks with something written on them, which no step that asks for anything has.
+  await at(page, checked, 'a share of the count', '?lesson=why-divide&at=2', '.lesson-deck b');
   expect(checked.found).toEqual([]);
-  expect(checked.looked.length).toBe(7);
+  expect(checked.looked.length).toBe(9);
 });
 
 test('nothing keeps anybody out of a level', async ({ page }) => {

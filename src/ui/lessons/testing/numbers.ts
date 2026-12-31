@@ -1,6 +1,9 @@
-import { betForCount } from '../../../counting/bets.ts';
+import { TAUGHT_CHART } from '../../../counting/chart.ts';
+import { findLevel, showsDecksLeft } from '../../../progress/levels.ts';
 import { follow, newCount } from '../../../counting/count.ts';
+import { betForCount } from '../../../counting/bets.ts';
 import { hiLoValue } from '../../../counting/hi-lo.ts';
+import { trueCount } from '../../../counting/true-count.ts';
 import { points, RANKS, type Card, type Rank } from '../../../engine/card.ts';
 import { total } from '../../../engine/hand.ts';
 import { dollars, insuranceWins } from '../../../engine/money.ts';
@@ -22,6 +25,8 @@ export interface Measured {
   busts: ReadonlyMap<number, number>;
   /** The player's edge at each running count with one deck, in percent. */
   edges: ReadonlyMap<number, number>;
+  /** The same at each true count in Reno. */
+  edgesInReno: ReadonlyMap<number, number>;
   /** What 100 hands of level 5 win, in smallest bets. */
   flat: number;
   byTheTable: number;
@@ -55,12 +60,25 @@ const topBet = ({ level: { betTable, smallestBet } }: Said) =>
   betTable.steps.at(-1)!.bets * smallestBet;
 const betAt = ({ level }: Said, at: number) =>
   betForCount(level.betTable, at, level.smallestBet) / dollars(1);
+/** The count that the bet goes by: the true one wherever decks are shown. */
+const toBetBy = ({ now }: Said) => now.trueCount ?? now.count;
+/** The game's own division, for so many whole decks. */
+const over = (count: number, decks: number) => trueCount(count, decks * 52);
+const many = (word: string) => (word === 'one' ? 1 : Number(word));
+/** "minus 1 and a half" is −1.5. */
+const andAHalf = (sign: string, whole: string) => count(sign, whole) + count(sign, '0.5');
 
 /** Whether the game's own count goes by a card that's still face down. */
 function countsFaceDown(): boolean {
   const count = newCount();
   follow(count, { type: 'dealer-dealt-face-down' });
   return count.seen.length > 0;
+}
+
+/** Whether a count would be better for the player with only one deck left. */
+function withOneDeck({ count, decks }: Facts, { edgesInReno }: Measured): string {
+  const [one, all] = [1, decks!].map((left) => edgesInReno.get(over(count, left))!);
+  return one! > all! ? 'Better' : one! < all! ? 'Worse' : 'The same';
 }
 
 /** The ones above go first, and no number is read twice. */
@@ -131,8 +149,8 @@ const READINGS: readonly [words: string, check: Check][] = [
     ([, which], { about }) => about === { low: 1, middle: 0, high: -1 }[which!.toLowerCase()],
   ],
   [
-    'it’s gone. (good|bad) for you',
-    ([, how], { about }) => about === (/good/i.test(how!) ? 1 : -1),
+    'it’s gone. (good|bad) for (you|me)',
+    ([, how, whom], { about }) => about === (/good/i.test(how!) === (whom === 'you') ? 1 : -1),
   ],
   ['it (doesn’t count|counts)(?=\\.)', ([, how], { about }) => /n’t/i.test(how!) === (about === 0)],
   [
@@ -149,8 +167,277 @@ const READINGS: readonly [words: string, check: Check][] = [
     ([, n, how], { now }) => now.mine[1]?.rank === n && /n’t/i.test(how!) !== countsFaceDown(),
   ],
   ['so (don’t )?start (?:over|again)', ([, not], { now }) => (now.had !== null) === Boolean(not)],
+  // The true count: what's shown is a running count and the decks left. There are more high cards left
+  // than low ones by the count, because a deck has as many of each.
+  [
+    `^${SIGNED} means ${N} extra (high|low) cards are left, in ${N} decks`,
+    ([, sign, n, extra, which, decks], { now }) =>
+      now.count === count(sign!, n!) &&
+      now.count === +extra! &&
+      which === 'high' &&
+      now.decks === +decks!,
+  ],
+  [
+    '^(?:no, you’d be )?(better|worse)(?: off)?(?=\\.)',
+    ([, how], { now }, measured) => how!.toLowerCase() === withOneDeck(now, measured).toLowerCase(),
+  ],
+  [`(?:those|it’s still) ${N}(?= are|,)`, ([, n], { now }) => now.count === +n!],
+  [
+    'with (half|twice) as many cards around them',
+    ([, how], { now }) => how === 'half' && now.decks === 2,
+  ],
+  ['so spread it over the decks(?=\\.)', (_, { now }) => now.decks! > 1],
+  [
+    `${SIGNED} over ${N} decks is ${SIGNED} for each deck`,
+    ([, sign, n, decks, shares, share], { now }) =>
+      now.count === count(sign!, n!) &&
+      now.decks === +decks! &&
+      now.count / now.decks === count(shares!, share!),
+  ],
+  [
+    'that’s the (true|running) count: the (true|running) count, (divided by|times) the decks (left|dealt)',
+    ([, which, from, how, what], { now }) =>
+      which === 'true' &&
+      from === 'running' &&
+      what === 'left' &&
+      (how === 'divided by') === over(now.count, now.decks!) < now.count,
+  ],
+  [
+    `(?:^|same )${SIGNED},? (?:and|but) (one|\\d+) decks? left`,
+    ([, sign, n, decks], { now }) => now.count === count(sign!, n!) && now.decks === many(decks!),
+  ],
+  [
+    `spread the ${N} over ${N} decks`,
+    ([, n, decks], { now }) => now.count === +n! && now.decks === +decks!,
+  ],
+  [
+    `only one deck, so that deck gets all ${N}`,
+    ([, n], { now }) => now.decks === 1 && now.count === +n!,
+  ],
+  [
+    `${N} out of one deck is (more|less) than ${N} out of ${N}`,
+    ([, one, how, other, decks], { now }) =>
+      +one! === now.count && +other! === now.count && how === 'more' && +decks! === now.decks,
+  ],
+  // Half a deck goes away when both numbers are doubled.
+  [
+    `with half decks, double both numbers. ${N} over ${N} and a half is ${N} over ${N}, so ${SIGNED}`,
+    ([, n, whole, twice, decks, sign, comes], { now }) =>
+      now.count === +n! &&
+      now.decks === +whole! + 0.5 &&
+      2 * now.count === +twice! &&
+      2 * now.decks === +decks! &&
+      now.trueCount === count(sign!, comes!),
+  ],
+  [
+    `^${SIGNED}, and half a deck left`,
+    ([, sign, n], { now }) => now.count === count(sign!, n!) && now.decks === 0.5,
+  ],
+  [
+    `double both numbers. That’s ${N} over ${N}`,
+    ([, twice, decks], { now }) => 2 * now.count === +twice! && 2 * now.decks! === +decks!,
+  ],
+  [
+    'double both numbers, and then (divide|multiply) as always',
+    ([, how], { now }) =>
+      how === 'divide' &&
+      now.decks! % 1 > 0 &&
+      now.trueCount === over(2 * now.count, 2 * now.decks!),
+  ],
+  ['with one deck left, both counts are the same', (_, { now }) => now.trueCount === now.count],
+  // Rounding. Which way is down has to be what the game's own division does, above zero and below it.
+  [
+    `${SIGNED} over ${N} decks is ${SIGNED} and a half`,
+    ([, sign, n, decks, half, whole], { now }) =>
+      now.count === count(sign!, n!) &&
+      now.decks === +decks! &&
+      now.count / now.decks === andAHalf(half!, whole!),
+  ],
+  [
+    `the whole number just (below|above) ${SIGNED} and a half`,
+    ([, where, half, whole], { now }) =>
+      now.count / now.decks! === andAHalf(half!, whole!) &&
+      (where === 'below') === now.trueCount! < now.count / now.decks!,
+  ],
+  [
+    `${SIGNED} is too (high|low)`,
+    ([, sign, n, how], { now }) => now.trueCount! + 1 === count(sign!, n!) && how === 'high',
+  ],
+  [
+    `that’s ${SIGNED} and a half`,
+    ([, half, whole], { now }) => now.count / now.decks! === andAHalf(half!, whole!),
+  ],
+  [
+    `the (lower|higher) one is ${SIGNED}`,
+    ([, which, sign, n], { now }) =>
+      now.trueCount === count(sign!, n!) &&
+      (which === 'lower') === now.trueCount < now.count / now.decks!,
+  ],
+  [
+    `always the (lower|higher) one, so you never bet too (much|little)`,
+    ([, which, how], { now }) =>
+      (which === 'lower') === now.trueCount! < now.count / now.decks! &&
+      (which === 'lower') === (how === 'much'),
+  ],
+  [
+    `(?:take|always) the (lower|higher) one`,
+    ([, which], { now }) => (which === 'lower') === now.trueCount! < now.count / now.decks!,
+  ],
+  [
+    'the (lower|higher) one again',
+    ([, which], { now }) => (which === 'lower') === now.trueCount! < now.count / now.decks!,
+  ],
+  ['below 0 too', () => over(5, 2) < 5 / 2 && over(-5, 2) < -5 / 2],
+  [
+    '(always|never) add to the running count, and (never|always) to the true count',
+    ([, first, second]) => first!.toLowerCase() === 'always' && second === 'never',
+  ],
+  [
+    'which whole number is (just below|just above|nearest to) it',
+    ([, where], { now }) => where === 'just below' && now.trueCount! < now.count / now.decks!,
+  ],
+  // What it's worth in Reno, and what to bet by it
+  [
+    `that’s a true count of ${SIGNED}`,
+    ([, sign, n], { now }) => now.trueCount === count(sign!, n!),
+  ],
+  [
+    'Reno’s rules are (worse|better) for (you|me)',
+    ([, how, whom], _, { edges, edgesInReno }) =>
+      ((how === 'worse') === (whom === 'you')) === edgesInReno.get(0)! < edges.get(0)!,
+  ],
+  [
+    `(?:so at ${SIGNED}|so) you’re only about even`,
+    ([, sign, n], { now }, { edgesInReno }) =>
+      (sign === undefined || now.trueCount === count(sign, n!)) &&
+      Math.abs(edgesInReno.get(now.trueCount!)!) < 0.25,
+  ],
+  [
+    `from a true ${SIGNED} you’re (ahead|behind), so raise`,
+    ([, sign, n, how], { level: { betTable } }, { edgesInReno }) => {
+      const from = count(sign!, n!);
+      const isAhead = (at: number) => edgesInReno.get(at)! > 0.25;
+      return (
+        betTable.steps[1]!.from === from && how === 'ahead' && isAhead(from) && !isAhead(from - 1)
+      );
+    },
+  ],
+  [
+    `each point more doubles the bet, up to \\$${N}`,
+    ([, most], said) => {
+      const { steps } = said.level.betTable;
+      const doubles = steps.slice(2).every(({ from, bets }, at) => {
+        const before = steps[at + 1]!;
+        return from === before.from + 1 && bets === 2 * before.bets;
+      });
+      return doubles && topBet(said) === dollars(+most!);
+    },
+  ],
+  [
+    `true count’s ${SIGNED}. That gets your (biggest|smallest) bet`,
+    ([, sign, n, which], said) =>
+      which === 'biggest' &&
+      said.now.trueCount === count(sign!, n!) &&
+      betAt(said, said.now.trueCount) === topBet(said) / dollars(1),
+  ],
+  [
+    `the true count’s ${SIGNED}(?:, so you’re (ahead|behind). Bet (more|less))?`,
+    ([, sign, n, how, bet], { now }, { edgesInReno }) =>
+      now.trueCount === count(sign!, n!) &&
+      (how === undefined ||
+        (how === 'ahead' && bet === 'more') === edgesInReno.get(now.trueCount)! > 0.25),
+  ],
+  [
+    `^\\$${N}. The same ${SIGNED}, and now your bet is ${N} times as big`,
+    ([, bet, sign, n, times], said) =>
+      said.now.count === count(sign!, n!) &&
+      betAt(said, toBetBy(said)) === +bet! &&
+      // The step before it was the same count with two decks.
+      betAt(said, over(said.now.count, 2)) * +times! === +bet!,
+  ],
+  [
+    `^\\$${N}’s the most`,
+    ([, most], said) => topBet(said) === dollars(+most!) && betAt(said, toBetBy(said)) === +most!,
+  ],
+  [
+    `^\\$${N}(?=\\.)`,
+    ([, bet], said) => said.step.ask === 'bet' && betAt(said, toBetBy(said)) === +bet!,
+  ],
+  [
+    `there were ${N} decks left. ${SIGNED} would be a true ${SIGNED}, rounded down: \\$${N}`,
+    ([, decks, sign, n, comes, to, bet], { now, level }) =>
+      now.count === count(sign!, n!) &&
+      now.decks === +decks! &&
+      now.trueCount === count(comes!, to!) &&
+      betAt({ level } as Said, now.trueCount) === +bet!,
+  ],
+  [
+    `with ${N} left, that same ${N} is a true ${SIGNED}: \\$${N}`,
+    ([, decks, n, comes, to, bet], { now, level }) =>
+      now.count === +n! &&
+      now.decks === +decks! &&
+      now.trueCount === count(comes!, to!) &&
+      betAt({ level } as Said, now.trueCount) === +bet!,
+  ],
+  [
+    `your own ${SIGNED}, and ${N} decks left`,
+    ([, sign, n, decks], { now }) =>
+      now.running === count(sign!, n!) && now.count === now.running && now.decks === +decks!,
+  ],
+  // At level 6 the table shows the true count, and nobody keeps the running count for the player.
+  [
+    'in Reno you see the decks left, but you keep the (running|true) count',
+    ([, which]) =>
+      showsDecksLeft(findLevel(6)) &&
+      findLevel(6).aids[`${which as 'running' | 'true'} count`] === 'gone',
+  ],
+  [
+    `keep that ${SIGNED} in your head, because nobody else will`,
+    ([, sign, n], { now }) =>
+      now.running === count(sign!, n!) && findLevel(6).aids['running count'] === 'gone',
+  ],
+  [
+    `low ones are ${SIGNED}, and high ones are ${SIGNED}`,
+    ([, up, one, down, other]) =>
+      hiLoValue('5') === count(up!, one!) && hiLoValue('10') === count(down!, other!),
+  ],
+  [
+    'count (everybody’s|only your own) cards',
+    ([, whose]) => whose!.toLowerCase() !== 'only your own',
+  ],
+  [
+    'that’s the (running|true) count, and you keep it going until I shuffle',
+    ([, which], { now }) => which === 'running' && now.decks === null,
+  ],
+  ['what’s the (running|true) count', ([, which], { step }) => step.ask === `${which} count`],
+  ['which whole number do you use', () => true],
+  // Nothing to work out, but any other way to say these has to be read by somebody first.
+  ['so you can divide(?=\\.)', (_, { step }) => step.ask === 'true count'],
+  ['divide first, then bet', (_, { step }) => step.ask === 'bet' && step.decks !== undefined],
+  ['however high the count goes', (_, said) => betAt(said, 99) === topBet(said) / dollars(1)],
+  ['if only one deck was left, would you be better off', () => true],
+  ['big when the count’s good, small when it’s not', (_, said) => betAt(said, 5) > betAt(said, -5)],
+  ['those cards are gone till I shuffle, so keep the count', (_, { now }) => now.decks === null],
+  // What's said after a bet or a play that's too small, or about one that's right.
+  ['bet (?:more|less) now, or (?:more|less)', () => true],
+  [
+    'bet (?:a little )?(more|less)(?=\\.)',
+    ([, how], said) => {
+      const { step, now, level } = said;
+      if (step.ask === 'play') return how === 'more' && step.right === 'double';
+      return (
+        (how === 'more') ===
+        betAt(said, level.betTable.by === 'true' ? now.trueCount! : now.count) > betAt(said, 0)
+      );
+    },
+  ],
+  ['^too (much|little)', ([, how], { step }) => step.ask === 'bet' && how === 'much'],
   // The count
-  [`^${SIGNED}(?=\\.)`, ([, sign, n], { now }) => now.running === count(sign!, n!)],
+  // The one that was asked for: the true count wherever decks are shown.
+  [
+    `^${SIGNED}(?=\\.)`,
+    ([, sign, n], { now }) => (now.trueCount ?? now.running) === count(sign!, n!),
+  ],
   ['^0(?=[.,])', (_, { now }) => now.running === 0],
   ['start at 0', (_, { asked }) => asked.had === null],
   [
@@ -162,10 +449,8 @@ const READINGS: readonly [words: string, check: Check][] = [
   [`what those ${N} count`, ([, n], { now }) => now.all.length === +n!],
   [
     '(\\d+|one) low cards?, (\\d+|one) (?:high ones?|10)',
-    ([, low, high], { now }) => {
-      const many = (word: string) => (word === 'one' ? 1 : +word);
-      return values(now.all, 1) === many(low!) && values(now.all, -1) === many(high!);
-    },
+    ([, low, high], { now }) =>
+      values(now.all, 1) === many(low!) && values(now.all, -1) === many(high!),
   ],
   [
     `that’s ${N} up and (\\d+|one) down`,
@@ -440,6 +725,26 @@ const READINGS: readonly [words: string, check: Check][] = [
   [`an? ${N} is used up`, ([, n], { now }) => has(yours(now), n!)],
   [`that ${N} can’t save me`, ([, n], { now }) => has(yours(now), n!)],
   // The hand on a rule card
+  [
+    `it takes ${N} or ${N}(?=\\.)`,
+    ([, one, other], { level: { rules } }) =>
+      rules.doubleOn === '10-or-11' && +one! === 10 && +other! === 11,
+  ],
+  [
+    `you’ve got an ace and an? ${N}`,
+    ([, n], { now }) => has(yours(now), 'A') && has(yours(now), n!),
+  ],
+  [`that’s ${N} already`, yourTotal],
+  [
+    `with my ${N} showing, an ${N} stands and a soft ${N} takes a card`,
+    ([, dealer, stands, takes], { now }) => {
+      const says = (total: number) => TAUGHT_CHART.soft[total]?.[+dealer! - 2];
+      if (now.mine[0]!.rank !== dealer) return false;
+      // Where they'd be doubled if that were allowed.
+      return +takes! + 1 === +stands! && says(+stands!) === 'Ds' && says(+takes!) === 'Dh';
+    },
+  ],
+  [`I’m the one with an? (\\d+|ace)`, myCard],
   [`(?:^with|do with your) ${N}`, yourTotal],
   [
     `^ace and ${N} is a soft ${N}, so I had to hit. I got ${N}, and you lose`,
@@ -469,7 +774,7 @@ const READINGS: readonly [words: string, check: Check][] = [
       );
     },
   ],
-  [`^you’ve got ${N}`, yourTotal],
+  [`(?:^|\\. )you’ve got ${N}`, yourTotal],
   [`^same ${N}`, yourTotal],
   [`^play your ${N}`, yourTotal],
   [`^${N} isn’t much`, yourTotal],
@@ -519,7 +824,27 @@ export function inDigits(text: string): string {
 }
 
 /** A rule about these can be turned around without touching a number, so they have to be read too. */
-const NEEDS_READING = /face[- ]down/gi;
+const NEEDS_READING = new RegExp(
+  [
+    'face[- ]down',
+    '\\b(?:lower|higher|below|above) (?:one|it)\\b',
+    '\\bdoubles\\b',
+    '\\b(?:biggest|smallest) bet\\b',
+    '\\b(?:half|twice) as many\\b',
+    '\\b(?:running|true) count\\b',
+    '\\bdivid(?:e|es|ed|ing)\\b',
+    '\\bround(?:ed)? (?:up|down)\\b',
+    '\\bdecks?\\b[^,.?!]{0,20}\\b(?:left|dealt|gone)\\b',
+    // Asking for the count says nothing about it.
+    '\\bthe count\\b(?=[^.?!]*[.!])',
+    '\\b(?:everybody|the others)\\b',
+    '\\bbet (?:more|less)\\b',
+    '\\btoo (?:much|little)\\b',
+    '\\b(?:worse|better) for (?:you|me)\\b',
+    '\\bwhole number\\b',
+  ].join('|'),
+  'gi',
+);
 
 /** What's wrong with the numbers in one text, or with one that nobody can read. */
 export function wrongNumbers(said: Said, measured: Measured): string[] {
@@ -570,11 +895,14 @@ export function wrongNumbers(said: Said, measured: Measured): string[] {
 export function rightPick(
   step: PickScript,
   { now, text }: Said,
-  { edges }: Measured,
+  measured: Measured,
 ): string | null {
+  const { edges, edgesInReno } = measured;
   const names = step.picks.map(({ name }) => name);
   const each = (pattern: RegExp) => names.every((name) => pattern.test(name));
-  if (each(/^(?:[+−]\d+|0)$/)) return signed(now.running);
+  if (each(/^(?:[+−]\d+|0)$/)) return signed(now.trueCount ?? now.running);
+  if (each(/^(?:Raise|Not yet)$/))
+    return edgesInReno.get(now.trueCount!)! > 0.25 ? 'Raise' : 'Not yet';
   if (each(/^(?:Up|Down) 1$|^Zero$/)) {
     const [, rank] = /\ban? (\d+) is used up/i.exec(text) ?? [];
     const value = rank ? hiLoValue(rank as Rank) : null;
@@ -592,6 +920,7 @@ export function rightPick(
     return value === 0 ? null : value > 0 ? 'Good' : 'Bad';
   }
   if (each(/^(?:More|Less)$/)) return edges.get(now.running)! > 0 ? 'More' : 'Less';
+  if (each(/^(?:Better|Worse|The same)$/)) return withOneDeck(now, measured);
   if (each(/^At (?:[+−]\d+|0)$/)) {
     const worth = (name: string) => edges.get(Number(name.slice(3).replace('−', '-')))!;
     return names.toSorted((one, other) => worth(other) - worth(one))[0]!;

@@ -1,8 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { FREE_PLAY_UPGRADES } from '../../progress/free-play.ts';
 import { LAST_NIGHT } from '../../progress/levels.ts';
-import { SaveSlot, type Found } from '../../progress/save.ts';
-import { isWaiting, levelOf, newStory } from '../../progress/story.ts';
+import { SaveSlot, type Found, type Kept } from '../../progress/save.ts';
+import {
+  FIRST_IN_RENO,
+  isWaiting,
+  levelOf,
+  newStory,
+  storyFromReno,
+} from '../../progress/story.ts';
 import { look, resume } from '../../story/reader.ts';
 import { ScenePlayer } from '../../story/ScenePlayer.tsx';
 import { SCENES } from '../../story/scenes.ts';
@@ -20,6 +26,7 @@ import { ToTitle } from '../to-title.ts';
 import { TryAgain } from '../TryAgain.tsx';
 import type { Asked } from './address.ts';
 import { BeforeLevel } from './BeforeLevel.tsx';
+import type { BeginInRenoProps } from './BeginInReno.tsx';
 import { ComingNext } from './ComingNext.tsx';
 import type { LessonsPageProps } from './LessonsPage.tsx';
 import type { LevelTableProps } from './LevelTable.tsx';
@@ -66,6 +73,15 @@ const LessonsPage = lazy(() =>
   ),
 );
 
+const BeginInReno = lazy(() =>
+  import('./BeginInReno.tsx').then(
+    ({ BeginInReno }) => ({ default: BeginInReno }),
+    () => ({
+      default: ({ reduceMotion }: BeginInRenoProps) => <NotThere reduceMotion={reduceMotion} />,
+    }),
+  ),
+);
+
 function LevelNotThere({ through, reduceMotion }: LevelTableProps) {
   return <NoTable level={through.story.level} reduceMotion={reduceMotion} />;
 }
@@ -94,6 +110,9 @@ function takeOverHeat(found: Found<Game>): void {
   if (off && !settings.has('heat')) settings.set({ heat: false });
 }
 
+/** Whether there's a game that a new one would take the place of, readable by this page or not. */
+const isThere = ({ kind }: Found<Game>) => kind === 'game' || kind === 'newer';
+
 /** For whoever tries out a level: there's nobody to ask for a name. */
 const NOBODY = 'You';
 
@@ -117,16 +136,14 @@ export function LevelsPage({ asked }: { asked: Asked }) {
   /** A game that couldn't be saved, for as long as this page is open. */
   const [unsaved, setUnsaved] = useState<Game | null>(null);
   const look = () => slot.lookPast(unsaved);
-  const begin = (name: string) => {
-    // Chance enters here and nowhere else: the seed settles every shoe and every question.
-    const seed = asked.seed ?? Math.floor(Math.random() * 2 ** 31);
-    const story = newStory<SavedSeat>({ name, seed }, asked.from ?? 1);
-    return new Playthrough(slot, story, asked.firstShoe, () => settings.all);
-  };
+  // Chance enters here and nowhere else: the seed settles every shoe and every question.
+  const drawSeed = () => asked.seed ?? Math.floor(Math.random() * 2 ** 31);
+  const play = (story: Game) => new Playthrough(slot, story, asked.firstShoe, () => settings.all);
+  const begin = (name: string) =>
+    play(newStory<SavedSeat>({ name, seed: drawSeed() }, asked.from ?? 1));
   const carryOn = () => {
     const found = look();
-    if (found.kind !== 'game') return null;
-    return new Playthrough(slot, found.game, asked.firstShoe, () => settings.all);
+    return found.kind === 'game' ? play(found.game) : null;
   };
   const [through, setThrough] = useState<Playthrough | null>(() => {
     if (asked.from === null) return null;
@@ -136,6 +153,8 @@ export function LevelsPage({ asked }: { asked: Asked }) {
     const same = found.kind === 'game' && found.game.from === asked.from;
     return same ? carryOn() : begin(NOBODY);
   });
+  /** A game that somebody has just begun by passing the test for Reno. */
+  const fromReno = useRef<Playthrough | null>(null);
   /** Where a page without a game begins. */
   const [opensAt, setOpensAt] = useState<'title' | 'free play'>(
     asked.freePlay ? 'free play' : 'title',
@@ -145,8 +164,8 @@ export function LevelsPage({ asked }: { asked: Asked }) {
     setOpensAt(to);
     setUnsaved(through?.kept === 'not kept' ? structuredClone(through.story) : null);
     // One from a newer version is never written over without asking.
-    const isThere = slot.look().kind === 'newer';
-    setThrough(asked.from === null || isThere ? null : begin(NOBODY));
+    const isNewer = slot.look().kind === 'newer';
+    setThrough(asked.from === null || isNewer ? null : begin(NOBODY));
   };
 
   if (!through) {
@@ -168,6 +187,20 @@ export function LevelsPage({ asked }: { asked: Asked }) {
         onName={(name) => {
           setUnsaved(null);
           setThrough(begin(name));
+        }}
+        drawSeed={drawSeed}
+        onReno={(name) => {
+          // Asked for at the very last moment: another tab may have begun one during the test.
+          if (isThere(look())) return null;
+          const made = play(storyFromReno<SavedSeat>({ name, seed: drawSeed() }));
+          // Whoever goes back to the title first finds it there, saved or not.
+          if (made.kept === 'not kept') setUnsaved(structuredClone(made.story));
+          fromReno.current = made;
+          return made.kept;
+        }}
+        onGoOnInReno={() => {
+          setUnsaved(null);
+          setThrough(fromReno.current);
         }}
       />
     );
@@ -206,6 +239,9 @@ function Beginning({
   reduceMotion,
   onCarryOn,
   onName,
+  drawSeed,
+  onReno,
+  onGoOnInReno,
 }: {
   asked: Asked;
   opensAt: 'title' | 'free play';
@@ -220,11 +256,15 @@ function Beginning({
   reduceMotion: boolean | null;
   onCarryOn: () => void;
   onName: (name: string) => void;
+  drawSeed: () => number;
+  /** Begins in Reno and says what came of saving it, or null if there's a game. */
+  onReno: (name: string) => Kept | null;
+  onGoOnInReno: () => void;
 }) {
   const [found, setFound] = useState(look);
-  const [screen, setScreen] = useState<'title' | 'sure' | 'name' | 'free play' | 'lessons'>(
-    opensAt,
-  );
+  const [screen, setScreen] = useState<
+    'title' | 'sure' | 'name' | 'free play' | 'lessons' | 'reno'
+  >(opensAt);
   const [showsSettings, setShowsSettings] = useState(false);
   const [typed, setTyped] = useState('');
   /** The game that the player has agreed to lose. */
@@ -236,8 +276,7 @@ function Beginning({
   const startOver = (next: () => void) => {
     const now = look();
     setFound(now);
-    const isThere = now.kind === 'game' || now.kind === 'newer';
-    if (isThere && agreed.current !== JSON.stringify(now)) setScreen('sure');
+    if (isThere(now) && agreed.current !== JSON.stringify(now)) setScreen('sure');
     else next();
   };
   const toTheTitle = () => {
@@ -271,6 +310,21 @@ function Beginning({
       </ToTitle>
     );
   }
+  if (screen === 'reno') {
+    return (
+      <ToTitle value={toTheTitle}>
+        <Suspense fallback={<main className="screen" aria-busy="true" />}>
+          <BeginInReno
+            drawSeed={drawSeed}
+            reduceMotion={reduceMotion}
+            onBegin={onReno}
+            onGoOn={onGoOnInReno}
+            onLeave={toTheTitle}
+          />
+        </Suspense>
+      </ToTitle>
+    );
+  }
   if (screen === 'name') {
     return (
       <>
@@ -278,7 +332,7 @@ function Beginning({
           name={typed}
           // Until there's a name, nothing has changed, and nobody should have to guess that.
           back={{
-            name: found.kind === 'game' || found.kind === 'newer' ? 'Keep my game' : 'To the title',
+            name: isThere(found) ? 'Keep my game' : 'To the title',
             onBack: () => {
               agreed.current = null;
               toTheTitle();
@@ -355,6 +409,15 @@ function Beginning({
         // Going there and back would lose whatever only this page has.
         about={{ address: '?about', beside: notKept !== null }}
         {...(found.kind === 'game' && { onLessons: () => setScreen('lessons') })}
+        // Only for whoever has no game, and only once Reno is there.
+        {...(!isThere(found) &&
+          asked.finished >= FIRST_IN_RENO && {
+            onReno: () => {
+              const now = look();
+              setFound(now);
+              if (!isThere(now)) setScreen('reno');
+            },
+          })}
         {...(found.kind === 'game' && {
           carryOn: {
             name: found.game.name,
@@ -373,7 +436,7 @@ function Beginning({
         )}
         {found.kind === 'damaged' && (
           <p className="title-note" role="status">
-            Your saved game was damaged and can’t be read. You’ll have to start from the beginning.
+            Your saved game was damaged and can’t be read. You’ll have to begin again.
           </p>
         )}
         {found.kind === 'newer' && (

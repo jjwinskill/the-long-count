@@ -5,7 +5,9 @@ import { AIDS, type Aid } from '../../progress/aids.ts';
 import {
   GRADES,
   FINISHED_LEVEL,
+  findLevel,
   LEVELS,
+  showsDecksLeft,
   type AnyLevel,
   type GradeName,
   type LevelAid,
@@ -23,7 +25,9 @@ import {
   type GradeOnCard,
   type ReportCard,
 } from '../../progress/report-card.ts';
+import { FIRST_IN_RENO, OWN_CASH } from '../../progress/story.ts';
 import { amountText, signed } from '../../table/words.ts';
+import type { Keeps } from '../forgets.ts';
 import { answerText, PLAY_NAMES } from '../game/wording.ts';
 import { listed } from './listed.ts';
 
@@ -87,9 +91,12 @@ export function marksText(level: Level): string[] {
       const mark = passMarks[grade];
       return mark === null ? [] : [`${GRADE_NAMES[grade]}: at least ${percent(mark)} right`];
     }),
-    ...skillLines.map((line) => `${skillText(line, level)}: at least half`),
+    ...skillLines.map((line) => `${skillText(line, level)}: at least half right`),
   ];
   // Nobody should find out from a wrong answer.
+  if (level.checks?.trueCount && !before?.checks?.trueCount && judging.within === 1) {
+    lines.push('New: sometimes it asks for the true count. 1 off is fine.');
+  }
   if (before && before.judging.within > judging.within) {
     lines.push('New: the true count has to be exact. Until now, 1 off was fine.');
   }
@@ -131,7 +138,9 @@ export function helpText(level: AnyLevel, broughtBack: readonly Aid[]): string[]
     const usual = level.aids[aid];
     return usual !== 'always' && broughtBack.includes(aid) ? 'always, then on request' : usual;
   };
-  const which = (setting: LevelAid) => AIDS.filter((aid) => now(aid) === setting);
+  const named = (aid: Aid) =>
+    aid === 'true count' && showsDecksLeft(level) ? 'true count, with the decks left,' : aid;
+  const which = (setting: LevelAid) => AIDS.filter((aid) => now(aid) === setting).map(named);
   const lines: string[] = [];
   const always = which('always');
   const atFirst = which('always, then on request');
@@ -184,7 +193,16 @@ const COMING: Readonly<Record<number, Coming>> = {
     meanwhile:
       'In Free Play you can sit down at any table. Pick Hot Springs rules for the one you know.',
   },
-  6: MORE_OF_RENO,
+  6: {
+    title: 'More of Reno to come',
+    lines: [
+      'You can divide now, and you’re not done with this casino.',
+      'The next night there is still being built. You’ll judge the decks left yourself, and Gus will start to watch you.',
+    ],
+    once: 'Once it’s there',
+    meanwhile:
+      'In Free Play you can sit down at any table. Pick two decks and Reno’s rules for the one you know.',
+  },
   7: MORE_OF_RENO,
   8: {
     title: 'Next stop: Las Vegas',
@@ -213,19 +231,57 @@ export function comingAfter(finished: number): Coming {
   return COMING[finished] ?? COMING[FINISHED_LEVEL]!;
 }
 
-/** Where the game is while it waits. `forgets` is for a browser that clears it after a while. */
-export function waitingText(coming: Coming, cash: Cents, owes: Cents, forgets: boolean): string[] {
+/** Where the game is while it waits, and how long this browser keeps it. */
+export function waitingText(coming: Coming, cash: Cents, owes: Cents, keeps: Keeps): string[] {
   const debt = owes > 0 ? `, and you owe Earl ${amountText(owes)}` : '';
-  const lines = [
+  return [
     `It’s saved in this browser. You have ${amountText(cash)}${debt}.`,
     `${coming.once}, “Carry on” on the title takes you there.`,
+    ...forgetsText(keeps),
   ];
-  return forgets ? [...lines, FORGETS] : lines;
 }
 
 /** For Safari, and for every other browser on an iPhone. `docs/research/saved-games.md` has the source. */
 export const FORGETS =
   'This browser clears a page you haven’t opened for a week, and your game goes with it. Look in now and then.';
+
+/** What comes after that, for somebody whose game is gone. */
+export const AND_THEN_RENO =
+  'If it’s gone one day, you don’t have to play Hot Springs again. A test on the title gets you to Reno.';
+
+/** For an iPhone or iPad. What's saved there is apart, so nobody may expect to find this game there. */
+export const HOME_SCREEN =
+  'Opened from your Home Screen, a game is never cleared. But it’s a new one, and this one can’t come along.';
+
+/** Everything there is to know about how long this browser keeps a game. Nothing if it always does. */
+export function forgetsText(keeps: Keeps): string[] {
+  if (keeps === 'for good') return [];
+  const lines = [FORGETS, AND_THEN_RENO];
+  return keeps === 'for a week' ? lines : [...lines, HOME_SCREEN];
+}
+
+/** Beginning in Reno: who that's for, what the test is, and what the player has and owes there. */
+export const RENO_FOR = [
+  'You’ve played Hot Springs, and your game is gone. Some browsers clear it after a week.',
+];
+export const RENO_TAKES = [
+  'Twelve hands to play by the chart. Ten have to be right, and nobody says which until the end.',
+  'Then nine more where you bet by the count and keep it, through three decks. Eight of each have to be right.',
+  'Nothing helps you, and it takes about four minutes.',
+];
+export const RENO_BRINGS = [
+  `You have ${amountText(OWN_CASH)}, as everybody does at the beginning.`,
+  `Reno takes ${amountText(findLevel(FIRST_IN_RENO).minimumCash)}. Earl lends you the other ${amountText(findLevel(FIRST_IN_RENO).minimumCash - OWN_CASH)}, and you settle up at the end.`,
+  'Once you’re in, all the lessons of Hot Springs are in your list, on the title.',
+];
+export const NOT_YET_RENO = [
+  'You can try again as often as you like. The decks you count will be different ones.',
+  'Or begin in Hot Springs, from the title. Whoever knows the chart is at level 2 in a minute.',
+];
+export const IS_A_GAME_NOW = [
+  'You passed. But a game has been begun in this browser since, and it stays as it is.',
+  'You’ll find it on the title.',
+];
 
 /** When the browser has no room, or no wish, to keep the game. There may still be an older one. */
 export const NOT_SAVED =

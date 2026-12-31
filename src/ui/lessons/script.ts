@@ -17,6 +17,8 @@ export interface LessonScript {
    * if left out.
    */
   kitchen?: Money;
+  /** In Lorraine's motel room in Reno, for the level's own bets. */
+  motel?: true;
   steps: readonly StepScript[];
 }
 
@@ -47,6 +49,12 @@ interface Words {
   cardValues?: true;
   /** Shows what to bet at each count, from the level's own table. */
   betTable?: true;
+  /** Shows this many decks left, also half ones, whatever is left at this table, with the running count beside them. */
+  decks?: number;
+  /** The running count that's shown. What the cards so far come to if left out. */
+  count?: number;
+  /** Writes on each deck its share of the count. Only where that comes out even. */
+  shares?: true;
 }
 
 /** Cards by their ranks, in the order they're dealt. */
@@ -68,7 +76,7 @@ export interface Deal {
 }
 
 export type StepScript =
-  TellScript | PlayScript | PickScript | CallScript | CountScript | BetScript;
+  TellScript | PlayScript | PickScript | CallScript | CountScript | TrueCountScript | BetScript;
 
 /** Something to know, and a button to go on. */
 export type TellScript = Words & { ask?: undefined };
@@ -122,13 +130,24 @@ export type CountScript = Words & {
 };
 
 /**
+ * The true count, on the strip or typed, from the running count and the decks left that are shown.
+ * What's right is what the game's own division comes to.
+ */
+export type TrueCountScript = Words & {
+  ask: 'true count';
+  decks: number;
+  count: number;
+  wrong: string;
+  then: string;
+};
+
+/**
  * A bet on the next hand, with chips. What's right isn't written here either: it's what the level's
- * bet table says at the count that's shown.
+ * bet table says at the count that's shown, divided by the decks that are shown if it goes by the
+ * true count.
  */
 export type BetScript = Words & {
   ask: 'bet';
-  /** The count to bet at. The one that the cards so far come to if left out. */
-  count?: number;
   /** After a bet that's too small. Left out where the smallest is right. */
   low?: string;
   /** After one that's too big. */

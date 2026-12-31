@@ -1,25 +1,33 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bestBet } from '../src/counting/bets.ts';
-import { bestPlay } from '../src/counting/strategy.ts';
 import { findLevel, LEVELS } from '../src/progress/levels.ts';
 import { DESKTOP, PHONE } from '../src/table/layout.ts';
 import { TALK } from '../src/ui/game/dealer-words.ts';
 import { HANDS } from '../src/ui/lessons/skip-test.ts';
-import type { Game } from '../src/ui/levels/playthrough.ts';
 import { allRules, mainRules, WHATS_NEW } from '../src/ui/levels/rules.ts';
 import { RULE_HANDS } from '../src/ui/levels/rule-hands.ts';
-import { Player, type Robot } from '../src/ui/levels/testing/robot.ts';
 import { meantimeAfter } from '../src/ui/levels/words.ts';
-import { button, cards, hurry, isPhone, press, resizeTo, watchForProblems } from './at-a-table.ts';
+import { button, cards, isPhone, press, resizeTo } from './at-a-table.ts';
 import { LESSONS, through } from './in-a-lesson.ts';
+import {
+  answer,
+  cash,
+  GAME,
+  goOn,
+  open,
+  openAt,
+  playedTo,
+  playOut,
+  robotPlaysOn,
+  saved,
+  storyIn,
+  TRIAL,
+} from './in-a-level.ts';
 import { line, moving, nextLine, readScene } from './in-a-scene.ts';
 import { screenshot } from './screenshot.ts';
 
 // As in the other tests at a table: what happens matters here, and not how sharp it looks.
 test.use({ deviceScaleFactor: 1 });
 
-const GAME = 'the-long-count.game';
-const TRIAL = 'the-long-count.trial';
 const PHONES = [
   { width: 844, height: 390 },
   { width: 667, height: 375 },
@@ -31,144 +39,11 @@ const DESKTOPS = [
 ];
 
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
-const cash = (page: Page) => page.locator('.cash');
 const words = (page: Page) => page.locator('.screen-words');
 const virgil = (page: Page) => page.locator('.dealer-words');
 
-async function open(page: Page, address: string, faster = 5): Promise<string[]> {
-  await page.addInitScript(hurry, faster);
-  const problems = watchForProblems(page);
-  await page.goto(address);
-  return problems;
-}
-
-/** Carries on with a game that a robot has played this far. */
-async function openAt(
-  page: Page,
-  player: Player,
-  address: string,
-  faster?: number,
-): Promise<string[]> {
-  await page.addInitScript(
-    ({ key, saved }) => {
-      // Only the first time. After that the page's own saves count.
-      if (sessionStorage.getItem('begun')) return;
-      sessionStorage.setItem('begun', 'yes');
-      localStorage.setItem(key, saved);
-    },
-    { key: TRIAL, saved: player.memory.getItem(GAME)! },
-  );
-  return open(page, address, faster);
-}
-
-function playedTo(robot: Robot, level: number, until: (player: Player) => void, seed = 5): Player {
-  const player = new Player(robot, level, seed);
-  until(player);
-  return player;
-}
-
-/** Presses a button that has just turned up. A press right away doesn't count, on purpose. */
-async function goOn(page: Page, name: string | RegExp): Promise<void> {
-  await expect(button(page, name)).toBeVisible();
-  await page.waitForTimeout(150);
-  await press(page, button(page, name));
-}
-
 const settings = (page: Page) => page.getByRole('dialog');
-const saved = (page: Page, key: string) => page.evaluate((key) => localStorage.getItem(key)!, key);
-const storyIn = (text: string) => JSON.parse(text.split('\n')[1]!) as Game;
-
-/** A robot plays on from here in the player's own game, and hands it back shortly before the end. */
-async function robotPlaysOn(page: Page, address: string, name: string): Promise<void> {
-  const player = new Player({}, 1, 1);
-  player.load(await saved(page, GAME));
-  // One hand short of enough, so that what's left is to play up to the shuffle.
-  player.playUntil(() => player.story.card.hands >= 39 && player.isAt('bet'));
-  await page.goto('about:blank');
-  await page.goto('?table');
-  await page.evaluate(
-    ([key, text]) => localStorage.setItem(key!, text!),
-    [GAME, player.memory.getItem(GAME)!],
-  );
-  await page.goto(address);
-  await press(page, button(page, `Carry on, ${name}`));
-  await expect(cash(page)).toBeVisible();
-}
-
-/** Plays every hand from here right, up to the end of the level. */
-async function playOut(page: Page, level: number): Promise<void> {
-  const { betTable, smallestBet, money } = findLevel(level);
-  const chip = money === 'matchsticks' ? /^Add 1 / : 'Add $5';
-  for (let moves = 0; moves < 1_000; moves++) {
-    // All in one look, because anything can have gone by the time of the next one.
-    const { step, text } = await page.evaluate((key) => {
-      const has = (what: string) => document.querySelector(what) !== null;
-      const step = () => {
-        if (has('.leaving')) return 'over';
-        if (has('.verdict p')) return 'verdict';
-        if (has('.check')) return 'check';
-        if (has('.key-hit[aria-disabled="false"]')) return 'play';
-        if (has('.key-decline')) return 'insurance';
-        return has('.key-chip') ? 'bet' : 'watch';
-      };
-      return { step: step(), text: localStorage.getItem(key)! };
-    }, GAME);
-    const { table, count } = storyIn(text).seat?.sitting ?? {};
-    const click = (name: string | RegExp) =>
-      button(page, name)
-        .first()
-        .click({ timeout: 1_000 })
-        .catch(() => {});
-    switch (step) {
-      case 'over':
-        await goOn(page, 'See how you did');
-        return;
-      case 'bet': {
-        const wanted = level < 5 ? smallestBet : bestBet(table!, 2, count!.running, betTable);
-        const bet = table!.seats[2]!.hands[0]?.bet ?? 0;
-        if (bet < wanted) await click(chip);
-        else await click('Deal');
-        break;
-      }
-      case 'insurance':
-        await click('No insurance');
-        break;
-      case 'play': {
-        const names = { hit: 'Hit', stand: 'Stand', double: 'Double', split: 'Split' };
-        await click(names[bestPlay(table!, null)]);
-        break;
-      }
-      case 'check':
-        await answer(page, count!.running);
-        break;
-      case 'verdict':
-        await click(/^(Next hand|Show them all)$/);
-        break;
-      default:
-        await page.waitForTimeout(40);
-    }
-  }
-  throw new Error('This level has no end.');
-}
-
-/** Gives the running count when it's asked for between two hands. */
-async function answer(page: Page, count: number): Promise<void> {
-  if (!isPhone(page)) await page.getByRole('textbox').fill(String(count));
-  else {
-    const strip = page.getByRole('slider');
-    await strip.focus();
-    for (let steps = 0; steps < Math.abs(count); steps++) {
-      await page.keyboard.press(count > 0 ? 'ArrowRight' : 'ArrowLeft');
-    }
-    const text = count > 0 ? `+${count}` : count < 0 ? `−${-count}` : '0';
-    await expect(strip)
-      .toHaveAttribute('aria-valuetext', text)
-      .catch(() => {});
-  }
-  await button(page, /^That’s it/).click();
-}
-
-test('the whole act can be played from the title to what’s next', async ({ page }, info) => {
+test('the whole act can be played from the title to Reno’s door', async ({ page }, info) => {
   test.slow();
   const address = '?seed=1964&pace=full&motion=reduced';
   // Everything on the page still happens, but there's a lot of it.
@@ -214,8 +89,7 @@ test('the whole act can be played from the title to what’s next', async ({ pag
     await expect(title(page)).toHaveText(meantimeAfter(level).title);
     await expect(words(page)).toContainText(meantimeAfter(level).lines[0]!);
     await expect(page.locator('.paid')).toHaveText(/^\+\$[\d,.]+$/);
-    // After the last one there's no other level to go on to yet.
-    await goOn(page, level < 5 ? `On to level ${level + 1}` : 'Go on');
+    await goOn(page, `On to level ${level + 1}`);
   };
 
   await press(page, button(page, /^Skip/));
@@ -269,9 +143,8 @@ test('the whole act can be played from the title to what’s next', async ({ pag
   expect(after - before).toBe(brought);
   await paid(5);
 
-  // And that's all there is so far.
-  await expect(title(page)).toHaveText('Next stop: Reno');
-  await expect(words(page)).toContainText('Reno is still being built.');
+  // And that's Hot Springs.
+  await expect(line(page)).toContainText('Reno, the second week of April.');
   expect(problems).toEqual([]);
 });
 

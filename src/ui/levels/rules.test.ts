@@ -8,9 +8,14 @@ import { cardsToShuffle, openTable, type Table } from '../../engine/table.ts';
 import { whyNot } from '../../engine/why-not.ts';
 import { rulesOf, USUAL_TABLE } from '../../progress/free-play.ts';
 import { findLevel, LAST_NIGHT, LEVELS, type AnyLevel } from '../../progress/levels.ts';
+import { gradePlay } from '../../counting/grade.ts';
+import { bestPlay } from '../../counting/strategy.ts';
 import { ranksIn, stack } from '../game/playing.ts';
+import { LESSONS } from '../lessons/lessons.ts';
+import { Student } from '../lessons/testing/student.ts';
 import { sentencesIn, wordsIn } from '../lessons/problems.ts';
-import { allRules, mainRules, WHATS_NEW } from './rules.ts';
+import { RULE_HANDS } from './rule-hands.ts';
+import { allRules, mainRules, rulePages, WHATS_NEW } from './rules.ts';
 
 /** One level in each town, and each says something else. */
 const TOWNS = [findLevel(3), findLevel(6), findLevel(9)] as const;
@@ -68,7 +73,10 @@ describe('the house rules', () => {
       expect(ten).toBe(true);
       expect(nine).toBe(soft);
       expect(rule).toBe(nine ? 'Double on any first two cards' : 'Double only on 10 or 11');
-      expect(why).toContain(nine ? 'can be doubled here. That helps you' : 'can’t be doubled here');
+      expect(why).toContain(
+        nine ? 'can be doubled here. That helps you.' : 'can’t double a 9 here',
+      );
+      expect(why.endsWith(nine ? 'That helps you.' : 'That helps the house.')).toBe(true);
       expect(allRules(level)[2]).toBe(
         `${rule}, ${afterSplit ? 'after a split too' : 'and never after a split'}.`,
       );
@@ -98,6 +106,7 @@ describe('the house rules', () => {
       // A shuffled deck comes to zero, which is what the count starts at.
       const all = table.shoe.reduce((sum, { rank }) => sum + hiLoValue(rank), 0);
       expect(all).toBe(0);
+      expect(why.endsWith('Then your count starts at zero again.')).toBe(true);
       return `${rule}, ${words}`;
     });
     expect(said).toEqual([
@@ -173,7 +182,7 @@ test('the rules of a table in Free Play are what the engine does, whatever has b
 });
 
 test('everything on a rule card is two short sentences at the most', () => {
-  const cards = [...Object.values(WHATS_NEW).flat(), ...TOWNS.flatMap(mainRules)];
+  const cards = [...TOWNS.flatMap(rulePages), ...TOWNS.flatMap(mainRules)];
   expect(cards.length).toBeGreaterThan(12);
   for (const { rule, why } of cards) {
     expect(wordsIn(rule)).toBeLessThan(8);
@@ -193,4 +202,117 @@ test('the club is said to play by the same rules as the kitchen, and it does', (
   expect([kitchen.others, club.others]).toEqual([0, 1]);
   expect([kitchen.pace, club.pace]).toEqual(['tap', 'slow']);
   expect(WHATS_NEW.club![1]!.why).toMatch(/Somebody plays beside you.*don’t wait for a tap/);
+});
+
+describe('the card on arriving in Reno', () => {
+  const reno = findLevel(6);
+  const pages = rulePages(reno);
+  const all = pages.map(({ rule, why }) => `${rule}. ${why}`).join(' ');
+
+  test('has what changed since Hot Springs, one thing at a time, and one page for what didn’t', () => {
+    expect(pages.map(({ rule }) => rule)).toEqual([
+      'A bigger, faster room',
+      'Double only on 10 or 11',
+      'What to do instead',
+      'Two decks',
+      'No doubling after a split',
+      'The rest is the same',
+    ]);
+    // What's the same is on one page, and it is: every rule there was on the last town's card.
+    const before = mainRules(findLevel(5)).map(({ rule }) => rule);
+    const same = mainRules(reno).filter(({ rule }) => before.includes(rule));
+    expect(same.map(({ rule }) => rule)).toEqual([
+      'Blackjack pays 3 to 2',
+      'The dealer hits soft 17',
+    ]);
+    expect(pages.at(-1)!.why).toBe(
+      'Blackjack pays 3 to 2, and the dealer hits soft 17. It’s all behind the settings button at the table.',
+    );
+    // Nobody who comes to a club with Earl's own rules is told that they've changed.
+    expect(rulePages(findLevel(3))).toEqual([...WHATS_NEW.club!, ...mainRules(findLevel(3))]);
+    expect(rulePages(findLevel(9)).map(({ rule }) => rule)).toEqual([
+      'The dealer stands on soft 17',
+      'Double on any first two cards',
+      'Four decks',
+      'Double after a split too',
+      'The rest is the same',
+    ]);
+  });
+
+  test('says outright what level 1 taught to double and can’t be doubled here, and what to do instead', () => {
+    const taught = LESSONS.get('doubling')!.steps.concat(LESSONS.get('aces')!.steps);
+    const doubled = taught
+      .flatMap(({ teaches }) => teaches ?? [])
+      .filter(({ play }) => play === 'double')
+      .flatMap(({ hands, against }) => {
+        const [kind, totals] = hands.split(' ') as [string, string];
+        const [from, to = from] = totals.split('-').map(Number) as [number, number?];
+        const [low] = against.split('-');
+        return Array.from({ length: to - from + 1 }, (_, more) => ({
+          kind,
+          total: from + more,
+          low,
+        }));
+      });
+    const cardsFor = ({ kind, total, low }: (typeof doubled)[number]) => {
+      const [one, two] = kind === 'soft' ? ['A', total - 11] : [total - 4, 4];
+      // The player's first, the dealer's, the player's second, and the one that's face down.
+      return `${one} ${low} ${two} 10`;
+    };
+    const outcomes = doubled.map((hand) => {
+      const { table } = deal(reno, cardsFor(hand));
+      const may = whyNot(table, { type: 'double', seat: 0 }) === null;
+      return [`${hand.kind} ${hand.total}`, may ? 'double' : bestPlay(table, null)];
+    });
+    expect(Object.fromEntries(outcomes)).toEqual({
+      'hard 9': 'hit',
+      'hard 10': 'double',
+      'hard 11': 'double',
+      'soft 13': 'hit',
+      'soft 14': 'hit',
+      'soft 15': 'hit',
+      'soft 16': 'hit',
+      'soft 17': 'hit',
+      'soft 18': 'stand',
+    });
+    expect(all).toContain('You can’t double a 9 here, or a hand with an ace.');
+    // All of them take a card but one, an ace and a 7, and that's what the card says.
+    const stands = outcomes.filter(([, play]) => play === 'stand');
+    expect(stands).toEqual([['soft 18', 'stand']]);
+    expect(all).toContain(
+      'If you’d have doubled, take a card instead. Only with an ace and a 7 do you stand.',
+    );
+  });
+
+  test('has the smallest bet, the pace and the quiet right, and says that no split hand is doubled', () => {
+    const [news] = WHATS_NEW.reno!;
+    expect(news!.why).toContain(`Every bet is $${reno.smallestBet / 100} or more.`);
+    expect(findLevel(5).smallestBet).toBeLessThan(reno.smallestBet);
+    expect([findLevel(5).pace, reno.pace]).toEqual(['slow', 'medium']);
+    expect(news!.why).toContain('The dealer goes faster');
+    const { table } = deal(reno, '8 6 8 10 3', ['split']);
+    expect(whyNot(table, { type: 'double', seat: 0 })).toBe('not-after-a-split');
+    expect(all).toContain(
+      'Split a pair, and neither of the two hands can be doubled. That helps the house too.',
+    );
+    // And the other way around in Las Vegas.
+    const later = rulePages(findLevel(9)).find(({ rule }) => rule === 'Double after a split too')!;
+    expect(later.why).toMatch(/each of the two hands can be doubled\. That helps you\.$/);
+  });
+
+  test('has hands to try that can’t be doubled there, each with one right play by its own rules', () => {
+    const script = RULE_HANDS.reno!;
+    const right = script.steps.map((step, at) => {
+      if (step.ask !== 'play') return null;
+      const { lesson, view } = new Student(script, null, reno.level).goTo(at);
+      const { rightPlays } = gradePlay(lesson.table, 'hit', null);
+      expect(rightPlays).toEqual([step.right]);
+      const { keys } = view;
+      expect(keys.type === 'play' && keys.whyNot.double).toBe(
+        'Here you can only double on 10 or 11.',
+      );
+      return step.deal!.hand;
+    });
+    expect(right).toEqual(['5 4', 'A 7']);
+  });
 });

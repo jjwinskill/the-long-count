@@ -4,6 +4,71 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 15: Reno and level 6, 2026-12-30
+
+**Beginning in Reno**
+
+| Call | Why |
+|---|---|
+| **Whoever has no saved game can take a test from the title and begin at level 6. Worth a look** | Safari clears a game after a week, and Reno comes months after Hot Springs. It's a third button on the title, under a first visitor's eyes too, with "If you've finished Hot Springs" on it. Somewhere less in sight, nobody who needs it would find it |
+| The test is the twelve hands from before level 1, and then three decks to bet on and to count, three hands each | It's everything that the five levels ask, in about four minutes. The hands were proved already: every chart agrees on them, and guessing doesn't get through |
+| The twelve hands are the same on every try, and the decks aren't | Somebody could learn the twelve by trying again, in about five tries. Then they know the chart for those hands and still have to count. Whoever gets past that belongs at level 6 |
+| The table is cleared before the test asks for the count | As at a casino. While the cards lay there, anybody could add them up at leisure without having counted |
+| Any bet up to 100 smallest ones goes, and what's judged is whether it was raised or not | That's how level 5 judges it. The first version ran out of chips for somebody who raised a lot |
+| One wrong count of nine and one wrong bet of nine is still a pass, and two aren't | Level 5 takes 90% and 85%. One of nine is 89%. Every habit we could think of was played through 40 tests each: never raising, always raising, counting only the last hand, never starting again after a shuffle. None passed once |
+| After a wrong count the test says the right one | At a table it does too. Otherwise one slip would cost every answer after it |
+| There's no limit to how often, with other decks every time, also after going back to the title | Nobody gets through by writing the counts down. Whoever can do it on the third try can do it |
+| **They have $200 of their own, and Earl lends them the other $1,800** | The rule for starting a level again. They had more before, but nobody can know how much, and a gift would make losing a game worth something |
+| The name comes before the test, and the game begins the moment somebody passes | Closing the page after three minutes of work can't take it away again |
+| Closing the page in the middle of the test loses the test | Nothing is saved until there's a game, so that nothing can be in a game's place |
+| It isn't offered where there's a game, whatever level that's at, nor one from a newer version. That's looked at again before the test and once more when it's passed | A game that's begun in another tab in the meantime stays, and the page says so |
+| It's offered for a damaged game too | That's just as gone |
+
+**The scenes**
+
+| Call | Why |
+|---|---|
+| **Earl can be in the casino in Reno, as long as he doesn't touch a card.** Gus says so himself. In Las Vegas they shut the door on him | He dealt in Nevada for decades, and it was Calloway who had him shut out of Las Vegas. So going broke in Reno can stay in the casino |
+| Nobody in there may see that he knows the player. He walks in two minutes later, and the money lies in a newspaper | Everybody in the pit knows him, so somebody seen with him would be watched from the first hand. In Hot Springs it was the same |
+| The arrival and the meeting are two scenes, with the rule card in between | Three short things, one after the other: look around, read the rules, meet somebody who can explain the third |
+| **Lorraine lives and teaches in a motel room,** which is a new picture. It has the kitchen's table when it's played at | Nobody would explain counting out loud in front of a pit boss. Level 7 can use it |
+| What's between her and the player: a little card game in St. Louis four years ago, and then the police had it. "Somebody had talked. You say it was her, and she says it was you" | It says what each believes. It doesn't say what happened that night, that they were a couple, or that anybody else is in question. An earlier version did the sum for both of them, "It wasn't you, and she can do the same sum", and then a third person is all that's left. That's for Las Vegas to find out. Every reply leads to the same lines, so nobody misses it |
+| Earl says "So you two have met", and goes to see about some ice | He has no idea, and he can tell that something's wrong |
+| Reno begins in the second week of April | The radio was on April 1, and the black eye is still there |
+
+**The rule card and the lessons**
+
+| Call | Why |
+|---|---|
+| From the second town on, the card has only what's different, and one page for what isn't | Two of the four rules are the same as in Hot Springs. Reading them again would hide the one that matters |
+| "What to do instead" has a page of its own: take a card, and only with an ace and a 7 stand | The page before says what can't be done, and somebody who just learned to double a 9 needs to hear what then. The ace and a 7 is the one place where it isn't "take a card" |
+| **The lesson on the true count is four short ones, just under 3 minutes together** | Each has one idea: why, rounding, the bets, and both counts at once. As three, one of them took 55 seconds, and 45 is the most |
+| They're taught with counts from −5 to +6, and with two decks left, one and a half, one, and half a deck | Those come up in Reno. +9 with four decks left and with two is only shown: "Say there were four decks left." Reno never has more than two, and there +9 always gets the biggest bet |
+| **Half decks are taught as "double both numbers":** 5 over 1½ is 10 over 3 | The table counts by halves, so 1½ comes up on the second or third hand. Doubling both is the one way that works for every half and needs no fraction. "With half a deck left, you double the count" is true too, but both people who read it did it for 1½ as well |
+| **"Extra high cards" is what a count means:** at +4 there are four more high cards than low ones left | A deck has as many of each, so it's exact. Hot Springs only said that there are plenty of tens left. It's what makes dividing make sense |
+| It says to raise from plus 2 because that's where the player is ahead in Reno, and that plus 1 is about even | From our own simulation of this game's rules |
+| Sixteen readers who knew nothing of a true count read it, in eight rounds with a rewrite after each of the first seven. All of them had every answer right, also for counts that aren't in it | They weren't people but copies of Claude that saw nothing except the lesson, so a person may still trip where they didn't. The rewrites were for sentences that could be taken another way. The worst one was "The half is worth nothing till it's whole": it makes −1½ into −1 |
+
+**At the table of level 6**
+
+| Call | Why |
+|---|---|
+| **The table says how many decks are left, under the true count. Worth a look** | The lesson says to divide by them, and nobody has taught the player to judge them yet. It's only there at level 6, and goes away with the true count when it's asked for. The grading is as it was |
+| "1 off is fine" is said before the level, and after a wrong answer "Anything from +2 to +4 was fine" | It said "+2 to +4 was fine", which sounded as if the answer could have been a range |
+| Whoever gives the running count instead of the true one is told so: "It's +3, and +7 is the running count" | It's the usual slip, and the cards that come again end on that very number. Without a name for it, it looked as if they had been right |
+| "Rounded down" is only said where something was | "+6 divided by 2 decks, rounded down" made people look for what was rounded |
+| Left alone: at level 6 the true count can be read off the table a moment before it's asked for | Level 6 shows the true count all the time, by the table of what helps where. Hiding it earlier would hide it from whoever is betting by it, and at level 7 it's only there when asked for |
+| Left alone: a game from the test version that was left at the table of level 6 goes on there, without the lessons | They're in the list on the title. Only the owner can have such a game |
+| A new table that's laid out at once is there for a screen reader at once too | Until something moved, it still had the last hand. Only the new test gets there |
+
+**The week in Safari**
+
+| Call | Why |
+|---|---|
+| In a game that was opened from the Home Screen nothing is said about the week | It isn't so there |
+| **On an iPhone and iPad it says that a game on the Home Screen is never cleared, that it's a new one, and that this one can't come along** | It's true and cheap, and nobody should delete the wrong one |
+| The page has the tag that makes an icon open as a page of its own | Before iOS 26 an icon without it only leads back into Safari, and then the promise would be false. Nobody has tried it on a real iPhone |
+
 ## Orchestrator, after session 14, 2026-12-30
 
 | Call | Why |

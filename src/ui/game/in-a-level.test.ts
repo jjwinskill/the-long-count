@@ -419,3 +419,55 @@ test('matchsticks are never called dollars, on the table or by a screen reader',
   expect(all).toContain('You have 325 matchsticks, up 125.');
   expect(all).not.toContain('$');
 });
+
+describe('the decks left, beside the true count', () => {
+  const both = { ...aids('gone'), 'true count': 'always' } as const;
+  const shown = (change: Partial<SittingOptions> = {}) =>
+    atALevel({
+      level: { aids: () => both, isOver: () => false },
+      aids: both,
+      showsDecksLeft: true,
+      ...change,
+    });
+
+  test('are what the true count was divided by, after every card that has landed', () => {
+    const table = shown();
+    expect(table.sitting.view.aids).toMatchObject({ trueCount: 0, decksLeft: 2 });
+    let looked = 0;
+    for (let hand = 0; hand < 9; hand++) {
+      table.bet();
+      const { count } = table.sitting.saved;
+      const { trueCount, decksLeft } = table.sitting.view.aids;
+      expect(decksLeft).toBe(Math.round(count.cardsLeft / 26) / 2);
+      expect(trueCount).toBe(Math.floor(count.running / decksLeft!));
+      looked += decksLeft === 2 ? 0 : 1;
+      if (table.sitting.view.step === 'play') table.sitting.play('stand');
+      table.settle();
+      if (table.sitting.view.step === 'check') {
+        table.sitting.answer(0);
+        table.sitting.carryOn();
+      }
+    }
+    // Some of it with fewer than two left, or it says nothing.
+    expect(looked).toBeGreaterThan(2);
+    expect(table.sitting.view.says.words).toMatch(
+      /True count [+−]?\d+, with (?:1½|1|½) decks? left\./,
+    );
+  });
+
+  test('are never there without it: not when the count is asked for, and not where nobody asked for them', () => {
+    const table = shown({ checks: EVERY_HAND });
+    playHands(table, 1);
+    expect(table.sitting.view.step).toBe('check');
+    expect(table.sitting.view.aids).toMatchObject({ trueCount: null, decksLeft: null });
+    expect(shown({ showsDecksLeft: false }).sitting.view.aids).toMatchObject({
+      trueCount: 0,
+      decksLeft: null,
+    });
+    const gone = shown({
+      level: { aids: () => aids('gone'), isOver: () => false },
+      aids: aids('gone'),
+    });
+    expect(gone.sitting.view.aids).toMatchObject({ trueCount: null, decksLeft: null });
+  });
+});

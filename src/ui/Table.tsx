@@ -48,12 +48,14 @@ export function Table(props: TableProps) {
   const opened = useEffectEvent((open: TableScreen) => {
     open.setPace(pace);
     open.setReduceMotion(reduceMotion);
-    open.listen({ shown: () => setLanded(structuredClone(open.shown)) });
+    const land = () => setLanded(structuredClone(open.shown));
+    open.listen({ shown: land });
+    // A table that's already in progress, or a new one, is on the screen without anything having moved.
+    open.onShowNow(land);
     setScreen(open);
     playTable(open, sound);
     onOpen(open);
-    // A table that was already in progress is on the screen without anything having moved.
-    setLanded(structuredClone(open.shown));
+    land();
     // The table is up, so now there's time to fetch the recordings.
     sound.load();
   });

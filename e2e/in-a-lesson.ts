@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { readdirSync } from 'node:fs';
 import { betForCount } from '../src/counting/bets.ts';
 import { hiLoValue } from '../src/counting/hi-lo.ts';
+import { trueCount } from '../src/counting/true-count.ts';
 import type { Rank } from '../src/engine/card.ts';
 import { findLevel } from '../src/progress/levels.ts';
 import { StandIn } from '../src/ui/game/stand-in.ts';
@@ -9,6 +10,7 @@ import { Lesson } from '../src/ui/lessons/lesson.ts';
 import type { LessonScript } from '../src/ui/lessons/script.ts';
 import { tableFor } from '../src/ui/lessons/table-for.ts';
 import { signed } from '../src/table/words.ts';
+import { decksText } from '../src/ui/game/wording.ts';
 import { button, cards, isPhone } from './at-a-table.ts';
 
 /** What the browser tests that go through a lesson share. */
@@ -48,32 +50,42 @@ export const PLAY_NAMES = { hit: 'Hit', stand: 'Stand', double: 'Double', split:
 
 /**
  * What's right in a step, from the same code as the page: the count, the bet, and what has to be
- * there to answer by. `shown` is null for a count that the player has to know.
+ * there to answer by. `shown` is null for a count that the player has to know, and `count` is the
+ * true count wherever there are decks to divide by.
  */
 function rightAt(script: LessonScript, at: number) {
-  const level = tableFor(script, findLevel(5));
+  const level = tableFor(script, findLevel(script.motel ? 6 : 5));
   const stage = new StandIn('full');
   const nothing = () => {};
   const lesson = new Lesson(script, stage, { level, from: at, onMove: nothing, onDone: nothing });
   stage.skip();
-  const { running: shown, bets } = lesson.view;
-  const count = shown ?? lesson.running;
-  return { count, bet: betForCount(level.betTable, count, level.smallestBet), shown, bets };
+  const { running: shown, bets, decks } = lesson.view;
+  const running = shown ?? lesson.running;
+  const count = decks ? trueCount(running, decks.left * 52) : running;
+  const bet = betForCount(level.betTable, count, level.smallestBet);
+  return { count, bet, chip: level.smallestBet, shown, bets, decks };
 }
 
-/** The number to bet by and the bets for each count are on the page, right, exactly when they should be. */
+/** The count, the decks and the bets to go by are on the page, right, exactly when they should be. */
 async function seesWhatToGoBy(page: Page, script: LessonScript, at: number): Promise<void> {
-  const { shown, bets } = rightAt(script, at);
+  const { shown, bets, decks } = rightAt(script, at);
   const count = page.locator('.plate-running-count');
   await expect(count).toHaveText(shown === null ? [] : [`Running count ${signed(shown)}`]);
   const rows = page.getByRole('list', { name: 'What to bet at each count' }).getByRole('listitem');
   await expect(rows).toHaveText((bets ?? []).map((one) => `${one.count} ${one.bet}`));
-  for (const one of [...(await count.all()), ...(await rows.all())])
+  const left = decks?.left ?? 0;
+  const pictures = page.locator('.lesson-deck');
+  await expect(pictures).toHaveCount(Math.ceil(left));
+  const share = decks?.share == null ? '' : `, ${signed(decks.share)} for each`;
+  await expect(page.locator('.lesson-decks p')).toHaveText(
+    decks ? [`${decksText(left)} left${share}`] : [],
+  );
+  for (const one of [...(await count.all()), ...(await rows.all()), ...(await pictures.all())])
     await expect(one).toBeVisible();
 }
 
 /** Gives a count on the strip or in the box, the way it's done at the table. */
-async function giveCount(page: Page, count: number): Promise<void> {
+export async function giveCount(page: Page, count: number): Promise<void> {
   if (isPhone(page)) {
     const by = button(page, count > 0 ? 'Higher' : 'Lower');
     await expect(page.getByRole('slider')).toBeVisible();
@@ -87,9 +99,9 @@ async function giveCount(page: Page, count: number): Promise<void> {
   await page.keyboard.press('Enter');
 }
 
-/** Puts down a bet with chips of $5, and says that it's the one. */
-async function giveBet(page: Page, bet: number): Promise<void> {
-  for (let chips = 0; chips < bet; chips += 500) await give(page, 'Add $5');
+/** Puts down a bet with the smallest chip, and says that it's the one. */
+export async function giveBet(page: Page, bet: number, chip: number): Promise<void> {
+  for (let chips = 0; chips < bet; chips += chip) await give(page, `Add $${chip / 100}`);
   await expect(cards(page)).toHaveText(`Seat 3: bet $${bet / 100}`);
   // The key has to work wherever the focus is, and after a click on the table it's nowhere.
   if (!isPhone(page)) await page.evaluate(() => (document.activeElement as HTMLElement).blur());
@@ -131,13 +143,16 @@ export async function through(page: Page, script: LessonScript, at: number): Pro
       break;
     }
     case 'count':
+    case 'true count':
       await giveCount(page, rightAt(script, at).count);
       await expect(words(page)).toHaveText(step.then);
       break;
-    case 'bet':
-      await giveBet(page, rightAt(script, at).bet);
+    case 'bet': {
+      const { bet, chip } = rightAt(script, at);
+      await giveBet(page, bet, chip);
       await expect(words(page)).toHaveText(step.then);
       break;
+    }
     case undefined:
   }
   await give(page, isLast ? 'Got it' : 'Next');

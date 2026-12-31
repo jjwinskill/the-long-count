@@ -12,10 +12,10 @@ import { ranksIn, stack } from '../game/playing.ts';
 import { PLAYER, type Stage } from '../game/sitting.ts';
 import type { Deal } from './script.ts';
 
-/** What the player sits down with, in smallest bets. Nobody runs out in a lesson. */
+/** What everybody sits down with, in smallest bets. Nobody runs out in a lesson. */
 const CASH = 100;
 /** To the player's right. The seats on the other side are under the words. */
-const OTHER = 1;
+export const OTHER = 1;
 
 /**
  * Plays chosen hands at a real table, with the game's own rules, one after another. Everything that
@@ -23,6 +23,8 @@ const OTHER = 1;
  */
 export class LessonTable {
   readonly #level: Pick<AnyLevel, 'rules' | 'smallestBet'>;
+  /** What the player sits down with, in smallest bets. */
+  readonly #cash: number;
   readonly #stage: Stage;
   #table: Table;
   /** What has happened at the table, but isn't on its way to the screen yet. */
@@ -32,8 +34,9 @@ export class LessonTable {
   /** The count of everything that has landed since the shuffle. */
   #count: Count = newCount();
 
-  constructor(level: Pick<AnyLevel, 'rules' | 'smallestBet'>, stage: Stage) {
+  constructor(level: Pick<AnyLevel, 'rules' | 'smallestBet'>, stage: Stage, cash = CASH) {
     this.#level = level;
+    this.#cash = cash;
     this.#stage = stage;
     this.#table = this.#newTable([]);
     stage.showNow(look(this.#table));
@@ -50,6 +53,20 @@ export class LessonTable {
     const at = deal.holds ? turned + 1 : events.length;
     this.#later = events.slice(at);
     this.#stage.play(events.slice(0, at));
+  }
+
+  /** A whole hand, after which the dealer clears the table, as at a casino. */
+  dealAndClear(deal: Deal): void {
+    const events = this.#begin(deal, []);
+    this.#stage.play([...events, ...this.#cleared()]);
+  }
+
+  /** A new table with nothing on it, for somebody who bets before the first of these hands. */
+  open(coming: readonly Deal[]): void {
+    this.#table = this.#newTable(coming.flatMap(cardsOf));
+    this.#clearing = [];
+    this.#stage.showNow(look(this.#table));
+    this.#count = newCount();
   }
 
   /** The same hand again, up to where it stopped, but at once and with other cards to come. */
@@ -90,12 +107,16 @@ export class LessonTable {
     return whyNot(this.#table, { type: play, seat: PLAYER });
   }
 
-  /** Clears the table, bets and all, and shuffles everything that's been dealt. */
-  shuffle(): void {
+  /**
+   * Clears the table, bets and all, and shuffles everything that's been dealt. `coming` are the hands
+   * that the new deck begins with.
+   */
+  shuffle(coming: readonly Deal[] = []): void {
     this.clear();
     const events: TableEvent[] = [];
     if (!this.#table.shuffleDue) this.#do({ type: 'call-shuffle' }, events);
-    this.#do({ type: 'shuffle', shoe: stack(cardsToShuffle(this.#table), []) }, events);
+    const wanted = coming.flatMap(cardsOf);
+    this.#do({ type: 'shuffle', shoe: stack(cardsToShuffle(this.#table), wanted) }, events);
     this.#stage.play(events);
   }
 
@@ -136,12 +157,7 @@ export class LessonTable {
   #begin(deal: Deal, later: readonly Deal[]): TableEvent[] {
     const clearing = deal.sameDeck ? this.#cleared() : [];
     const events: TableEvent[] = [];
-    if (!deal.sameDeck) {
-      this.#table = this.#newTable([deal, ...later].flatMap(cardsOf));
-      this.#clearing = [];
-      this.#stage.showNow(look(this.#table));
-      this.#count = newCount();
-    }
+    if (!deal.sameDeck) this.open([deal, ...later]);
     const isThere = this.#table.seats[OTHER] !== null;
     if (isThere !== (deal.other !== undefined)) {
       this.#do(
@@ -197,7 +213,7 @@ export class LessonTable {
     const { rules, smallestBet } = this.#level;
     const table = openTable(rules, smallestBet);
     act(table, { type: 'shuffle', shoe: stack(cardsToShuffle(table), wanted) });
-    act(table, { type: 'sit', seat: PLAYER, cash: CASH * smallestBet });
+    act(table, { type: 'sit', seat: PLAYER, cash: this.#cash * smallestBet });
     return table;
   }
 
