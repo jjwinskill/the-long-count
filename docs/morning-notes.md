@@ -43,10 +43,10 @@ From before:
 - **Earl may be in the casino in Reno,** as long as he doesn't touch a card. It's Las Vegas that shuts its doors on him.
 - **joshua.win gets its next version when Reno is finished,** after session 16. The [test version](https://jjwinskill.github.io/the-long-count/) is ahead of it from now on.
 
-## Being built now, and next
+## Next
 
 **Session 16:** levels 7 and 8. You learn to judge the decks that are left by eye, the pit boss becomes part of the story, five plays change with the count, and Lorraine calls a truce. Then Reno goes to joshua.win.
 
 **If you can, play heat before that's finished.** Taking it out gets more expensive the longer it's in.
 
-You don't need to do anything else. The app sometimes doesn't let the orchestrator start the next session by itself, as after sessions 11 and 14. If that happens again, this line will say so, and one click or "Carry on with the build." is enough.
+**One click is needed for it.** The app didn't let the orchestrator start session 16 by itself, as after sessions 11 and 14. Start "S16 Levels 7 and 8" from its card, or say "Carry on with the build." to the orchestrator. After that you don't need to do anything else.
