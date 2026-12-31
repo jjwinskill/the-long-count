@@ -21,10 +21,9 @@ export default {
     },
     {
       place: 'reno',
-      shot: 'medium',
       people: [
-        { who: 'earl', pose: 'out', at: 34, facing: 'right', enters: 'left' },
-        { who: 'gus', pose: 'stand', at: 66, facing: 'left' },
+        { who: 'earl', pose: 'out', at: 36, facing: 'right', enters: 'left' },
+        { who: 'gus', pose: 'stand', at: 64, facing: 'left' },
       ],
       steps: [
         { who: 'gus', say: 'Tackett. I heard you were dead.' },

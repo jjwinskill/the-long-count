@@ -165,6 +165,12 @@
   filter: drop-shadow(0 0.1em 0.2em rgb(0 0 0 / 0.6));
 }
 
+/* With more of them there's less room for each, or the words beside them break in three. */
+.lesson-deck:nth-last-of-type(n + 3),
+.lesson-deck:nth-last-of-type(n + 3) ~ .lesson-deck {
+  width: 2.7em;
+}
+
 /* Its share of the count, across the front of it. */
 .lesson-deck b {
   position: absolute;

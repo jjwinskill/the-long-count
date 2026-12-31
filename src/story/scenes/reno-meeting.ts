@@ -13,9 +13,7 @@ export default {
       move: 'right',
       people: [{ who: 'earl', pose: 'out', at: 34, facing: 'right', enters: 'left' }],
       steps: [
-        {
-          say: 'A motel behind the bus station. Earl knocks like somebody who owes money.',
-        },
+        { say: 'A motel behind the bus station. One glass, two decks of cards, and nobody in.' },
         {
           who: 'earl',
           say: 'Two decks means dividing, and I count on my fingers. So I called the best counter I know.',
