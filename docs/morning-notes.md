@@ -45,8 +45,6 @@ From before:
 
 ## Next
 
-**Session 16:** levels 7 and 8. You learn to judge the decks that are left by eye, the pit boss becomes part of the story, five plays change with the count, and Lorraine calls a truce. Then Reno goes to joshua.win.
+**Session 16, being built now:** levels 7 and 8. You learn to judge the decks that are left by eye, the pit boss becomes part of the story, five plays change with the count, and Lorraine calls a truce. Then Reno goes to joshua.win.
 
 **If you can, play heat before that's finished.** Taking it out gets more expensive the longer it's in.
-
-**One click is needed for it.** The app didn't let the orchestrator start session 16 by itself, as after sessions 11 and 14. Start "S16 Levels 7 and 8" from its card, or say "Carry on with the build." to the orchestrator. After that you don't need to do anything else.
