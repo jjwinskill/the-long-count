@@ -2481,8 +2481,8 @@ This one is new. The first test only compared a count below −9 with one just a
 
 ### `e2e/levels.spec.ts` every page has this player’s own numbers on it, and not some other ones
 
-- **Broke:** eight breaks, one at a time. In `src/ui/levels/BeforeLevel.tsx`, left out what Earl lends, and then the help that had come back. In `ReportCard.tsx`, said lost for won, worked out the chance of going broke from the cash that's left, wrote "Needs 90%" everywhere, and named the level where the game began. In `Montage.tsx`, said that the weeks had paid all of the cash. Then in `LevelsPage.tsx`, said "From the top" at the end of the real game.
-- **Saw:** each time the page had something else where the player's own number was expected, such as "you won $10,765.50" for a loss.
+- **Broke:** eight breaks, one at a time. In `src/ui/levels/BeforeLevel.tsx`, left out what Earl lends, and then the help that had come back. In `ReportCard.tsx`, said lost for won, worked out the chance of going broke from the cash that's left, wrote "Needs 90%" everywhere, and named the level where the game began. In `Montage.tsx`, said that the weeks had paid all of the cash. Then in `LevelsPage.tsx`, said "From the top" at the end of the real game. In session 16, in `src/ui/levels/BeforeLevel.tsx`, forgot the help that’s back when saying what’s new.
+- **Saw:** each time the page had something else where the player's own number was expected, such as "you won $10,765.50" for a loss. Then “nobody tells you what to bet any more” on a try where somebody does.
 
 ### `e2e/levels.spec.ts` every level has a table of its own: how fast, with whom, and for how much
 
@@ -2491,8 +2491,8 @@ This one is new. The first test only compared a count below −9 with one just a
 
 ### `e2e/levels.spec.ts` a table in the middle of a game belongs to that game, and so does what’s behind its settings
 
-- **Broke:** six breaks, one at a time, in `src/ui/levels/LevelTable.tsx`. Named the level where the game began. Forgot the help that had come back. Let the speed of a level be changed. Left out what was owed before. Put Dub into every pit. Then in `LevelsPage.tsx`, showed the pit boss as watching when an older game had switched them off.
-- **Saw:** "Level 1" at level 7. Then no bet advice in the list. Then no "Dealing speed: Slow". Then "You’ll owe him $1,000", where $1,700 was expected. Then Dub hung up instead of Mr. Pruitt. Then "Off" wasn't chosen.
+- **Broke:** six breaks, one at a time, in `src/ui/levels/LevelTable.tsx`. Named the level where the game began. Forgot the help that had come back. Let the speed of a level be changed. Left out what was owed before. Put Dub into every pit. Then in `LevelsPage.tsx`, showed the pit boss as watching when an older game had switched them off. In session 16, two more in `LevelTable.tsx`: forgot the help that’s back when saying what’s new, and told everybody what leaving a shoe costs.
+- **Saw:** "Level 1" at level 7. Then no bet advice in the list. Then no "Dealing speed: Slow". Then "You’ll owe him $1,000", where $1,700 was expected. Then Dub hung up instead of Mr. Pruitt. Then "Off" wasn't chosen. Then “nobody tells you what to bet any more” with that help on the table, and “if you leave during a shoe” without a pit boss.
 
 ### `e2e/levels.spec.ts` no two new games are dealt the same cards, unless somebody asks for that
 
@@ -2596,8 +2596,8 @@ This one is new. The first test only compared a count below −9 with one just a
 
 ### `e2e/levels.spec.ts` the settings at a level switch off the pit boss for good, and start it over
 
-- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, made "Start this level over" do nothing. Then in `src/ui/settings.ts`, kept no setting after the page was closed.
-- **Saw:** "try 2" was missing. Then the pit boss was back.
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, made "Start this level over" do nothing. Then in `src/ui/settings.ts`, kept no setting after the page was closed. In session 16, in `LevelTable.tsx`, told everybody what leaving a shoe costs.
+- **Saw:** "try 2" was missing. Then the pit boss was back. Then “if you leave during a shoe” was still there with the pit boss off.
 
 ### `e2e/levels.spec.ts` leaving a level for the title loses nothing
 
@@ -4780,7 +4780,7 @@ The breaks are in the order of the files. Each was made in a copy of the project
 ### `src/ui/testing/releases.test.ts` whatever a released version left in a browser > has the best time for a deck in it, from the release on that had one
 
 - **Broke:** in `src/progress/best-time.ts`, looked for it in another place.
-- **Saw:** null for the release that has one, where 16 tenths were expected.
+- **Saw:** null for the release that has one, where 14 tenths were expected.
 
 ### `src/ui/testing/releases.test.ts` a game that waited on the test version after level 6 > goes on with level 7, with every dollar, and then to the end of Reno
 
@@ -5012,6 +5012,16 @@ The breaks are in the order of the files. Each was made in a copy of the project
 - **Broke:** in `src/progress/levels.ts`, judged level 8 as loosely as level 7.
 - **Saw:** one deck was called right at level 8 with a deck and a half left.
 
+### `src/ui/levels/skills.test.ts` a level asks more often only for what hasn’t come up, and not once it has
+
+- **Broke:** in `src/ui/levels/playthrough.ts`, took every skill of the level for missing all along. Somebody else had found that no test noticed this.
+- **Saw:** 121 questions about the decks left in six tries at level 7, where less than 95 was expected.
+
+### `src/ui/levels/skills.test.ts` one wrong count doesn’t cost anybody level 8, and two do
+
+- **Broke:** two breaks, one at a time, in `src/progress/levels.ts`. Asked as seldom as before, after one hand in four and at least 10 times. Then passed level 8 with 90% of the counts.
+- **Saw:** all twelve tries with one wrong count failed on the counts, where a pass was expected. Then all twelve with two wrong ones passed.
+
 ### `e2e/levels-7-8.spec.ts` a game that waited after level 6 goes on through levels 7 and 8, and then there’s only Las Vegas
 
 - **Broke:** two breaks, one at a time. In `src/progress/levels.ts`, had the story stop after level 7. Then in `src/ui/levels/parts.ts`, left the second ejection out.
@@ -5032,6 +5042,11 @@ The breaks are in the order of the files. Each was made in a copy of the project
 - **Broke:** two breaks, one at a time. In `src/table/tray.ts`, drew every pile a third too high. Then in `src/ui/lessons/TeachingTable.tsx`, put the marks where the decks left would be.
 - **Saw:** a pile 11 dots high on a phone, where 8 were expected. Then marks at 2 and 1 half decks, where 1 and 2 were.
 
+### `e2e/levels-7-8.spec.ts` the number of the level lies on nothing, in a window of any shape
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/Pit.css`. Put it where it was before, by the shorter side of the window. Then let it stay on a phone, where there’s no room for it. The first was a real mistake, which somebody had seen on a tablet.
+- **Saw:** “Walk away” and “Sit out” under it at 1024 by 768. Then it was 74 dots wide on a phone, where 1 was expected.
+
 ### `e2e/levels-7-8.spec.ts` Lorraine’s table is her own: no kitchen matches, no oilcloth and no felt
 
 - **Broke:** two breaks, one at a time. In `src/table/table-look.ts`, taught at Earl’s oilcloth. Then taught on felt.
@@ -5040,7 +5055,7 @@ The breaks are in the order of the files. Each was made in a copy of the project
 ### `e2e/release.spec.ts` whatever the release with all of Reno left in a browser opens on this page too, with the best time and a dealer at one speed
 
 - **Broke:** two breaks, one at a time. In `src/progress/settings.ts`, took “One speed” for something it doesn’t know. Then in `src/progress/best-time.ts`, looked for the best time in another place.
-- **Saw:** “Speeds up” was picked, where “One speed” was expected. Then “Against the clock” on the title, where “Your best: 1.6 s” was.
+- **Saw:** “Speeds up” was picked, where “One speed” was expected. Then “Against the clock” on the title, where “Your best: 1.4 s” was.
 
 ### `e2e/sound.spec.ts` nothing about the pit boss can be heard, and the next table brings its sound along
 

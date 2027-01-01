@@ -148,6 +148,19 @@ describe('the three grades', () => {
   });
 });
 
+test('one wrong count alone never fails level 8, because it can’t end before 20 have been asked', () => {
+  const level = findLevel(8);
+  const { checks } = level.length;
+  const wrong = (many: number, asked: number) =>
+    passes(level, { counts: [asked - many, many], bets: [30, 0], plays: [40, 0] });
+  // However long it takes after that. Two are too many for as long as anybody plays there.
+  for (let asked = checks; asked < 40; asked++) {
+    expect([asked, wrong(1, asked), wrong(2, asked)]).toEqual([asked, true, false]);
+  }
+  // With one fewer it would have to be all of them.
+  expect(wrong(1, checks - 1)).toBe(false);
+});
+
 describe('asking for an aid', () => {
   test('costs as much as a wrong answer, in the grade that it helps with', () => {
     const level = findLevel(8);

@@ -43,6 +43,8 @@ export interface Robot {
   always?: number;
   /** Loses the count this often, unless it's on the table until the question comes. */
   losesCount?: number;
+  /** Gives this many counts wrong, the first ones that nothing helps with, and all others right. */
+  slips?: number;
   /** Only once more than this many cards are out. A few cards anybody can count. */
   afterCards?: number;
   /** Uses the aid that helps wherever they'd otherwise be wrong, and asks for it if they have to. */
@@ -79,6 +81,7 @@ export class Player {
   #page: Page;
   #pages = 0;
   #hopped = 0;
+  #slipped = 0;
 
   readonly #settings: () => TableSettings;
 
@@ -214,8 +217,13 @@ export class Player {
         return;
       case 'check': {
         const { question, verdict } = view.check!;
+        const canSlip = question !== 'decks left' && sitting.saved.check!.aided === 'no';
         if (verdict) sitting.carryOn();
-        else if (always !== undefined) sitting.answer(always);
+        else if (canSlip && this.#slipped < (this.#robot.slips ?? 0)) {
+          this.#slipped += 1;
+          // Too far off for any way to read the tray.
+          sitting.answer((question === 'true count' ? divided : count.running) + 9);
+        } else if (always !== undefined) sitting.answer(always);
         else if (question === 'decks left') sitting.answer(decks ?? decksLeft(inShoe));
         else if (question === 'running count') {
           const isThere = sitting.saved.check!.aided === 'always there';

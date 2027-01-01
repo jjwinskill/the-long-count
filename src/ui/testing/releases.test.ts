@@ -138,7 +138,7 @@ describe('whatever a released version left in a browser', () => {
   test('has the best time for a deck in it, from the release on that had one', () => {
     const best = (release: string) =>
       new BestTime(browserOf(release, 'waiting-for-the-next-town')).best;
-    expect([best('first-release'), best('reno')]).toEqual([null, 16]);
+    expect([best('first-release'), best('reno')]).toEqual([null, 14]);
   });
 });
 

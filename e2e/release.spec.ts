@@ -214,7 +214,7 @@ test('whatever the release with all of Reno left in a browser opens on this page
   });
   await expect(title(page)).toHaveText(NEXT);
   await goOn(page, 'To the title');
-  await expect(button(page, /^One deck/)).toContainText('Your best: 1.6 s');
+  await expect(button(page, /^One deck/)).toContainText('Your best: 1.4 s');
   await press(page, button(page, 'Settings'));
   const dealer = page.getByRole('radiogroup', { name: 'Story dealer' });
   await expect(dealer.getByRole('radio', { name: 'One speed' })).toBeChecked();

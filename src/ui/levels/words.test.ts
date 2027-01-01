@@ -261,7 +261,7 @@ describe('in the middle of a level', () => {
     const level = findLevel(8);
     const card = withSkills(
       level,
-      cardWith(level, { counts: [10, 0], bets: [30, 0], plays: [40, 0] }),
+      cardWith(level, { counts: [20, 0], bets: [30, 0], plays: [40, 0] }),
     );
     const after = (hands: number) => progressText({ ...card, hands }, level);
     expect(after(39)).toBe('39 hands of at least 40. It ends at a shuffle.');
@@ -279,10 +279,10 @@ describe('in the middle of a level', () => {
     expect(after(71)).toBe(
       '71 hands. It goes on until there’s been enough of this: 30 bets that you had enough to raise; plays where the count overrules the chart.',
     );
-    Object.assign(card, cardWith(level, { counts: [9, 0], plays: [39, 0] }));
+    Object.assign(card, cardWith(level, { counts: [19, 0], plays: [39, 0] }));
     card.bets.asked = 30;
     expect(progressText({ ...withSkills(level, card), hands: 71 }, level)).toBe(
-      '71 hands. It goes on until there’s been enough of this: 10 count checks; 40 plays.',
+      '71 hands. It goes on until there’s been enough of this: 20 count checks; 40 plays.',
     );
   });
 

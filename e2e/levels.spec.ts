@@ -193,6 +193,16 @@ test('every page has this player’s own numbers on it, and not some other ones'
   await has('You have $1,234.50. You need at least $5,000 to sit down.');
   await has('Earl lends you the $3,765.50 that’s missing.', 'You owe Earl $4,565.50.');
 
+  // Nobody tells them what to bet at level 8, unless that help has come back for another try.
+  const alone = 'New: nobody tells you what to bet any more.';
+  const beforeEight = playedTo({}, 8, () => {});
+  const at = { part: 99, bookmark: null };
+  await opened('reno', beforeEight, { at });
+  await has('New: the true count has to be exact.', alone);
+  await opened('reno', beforeEight, { at, triesBefore: 1, broughtBack: ['bet advice'] });
+  await has('Level 8, try 2', 'New: the true count has to be exact.');
+  await expect(page.locator('.screen')).not.toContainText(alone);
+
   const robot = { chartAlone: true, neverRaises: true };
   const chartAlone = playedTo(robot, 8, (one) => one.playTo('report card'));
   const staked = Array.from({ length: 60 }, (_, at) => ({ count: at % 5, bet: 8 }));
@@ -270,9 +280,21 @@ test('a table in the middle of a game belongs to that game, and so does what’s
   await press(page, button(page, 'Settings'));
   await expect(settings).toContainText('Level 7: Judging the decks left');
   await expect(settings).toContainText('There for 12 hands, then only when you ask: bet advice.');
+  // What it takes to pass is said for this player too: nobody's there to walk away from.
+  await expect(settings).toContainText('New: it asks for the decks left too');
+  await expect(settings).not.toContainText('if you leave during a shoe');
   // Switched off in this very game, from before there were settings for all of it.
   const boss = settings.getByRole('radiogroup', { name: 'Pit boss' });
   await expect(boss.getByRole('radio', { name: 'Off' })).toBeChecked();
+  // And at level 8 nobody tells them what to bet, unless that help has come back.
+  const atEight = playedTo({}, 8, (one) => one.playTo('table'));
+  for (const broughtBack of [[], ['bet advice']] satisfies Aid[][]) {
+    await openChanged(page, atEight, { broughtBack });
+    await press(page, button(page, 'Settings'));
+    await expect(settings).toContainText('New: the true count has to be exact.');
+    const alone = settings.getByText('New: nobody tells you what to bet any more.');
+    await expect(alone).toHaveCount(broughtBack.length === 0 ? 1 : 0);
+  }
   // The settings go for the whole game, so they're the same at a level where nobody watches yet.
   await openChanged(
     page,
@@ -905,7 +927,10 @@ test('the settings at a level switch off the pit boss for good, and start it ove
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Level 7: Judging the decks left');
   await screenshot(page, info, 'level-settings');
+  const leaving = 'New: if you leave during a shoe, right answers from it don’t count.';
+  await expect(dialog).toContainText(leaving);
   await page.getByRole('radiogroup', { name: 'Pit boss' }).getByLabel('Off').check();
+  await expect(dialog).not.toContainText(leaving);
   await press(page, button(page, 'Done'));
   await expect(page.locator('.pit')).toHaveCount(0);
   await page.reload();

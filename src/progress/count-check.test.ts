@@ -93,7 +93,7 @@ describe('when the count is asked for', () => {
       };
     });
     const about = (every: number) => ({ average: every, shortest: 1, longest: 2 * every - 1 });
-    expect(averages).toEqual([3, 4, 4, 5, 5].map(about));
+    expect(averages).toEqual([3, 4, 2, 5, 5].map(about));
   });
 
   test('is always before a shuffle from level 4 on, on top of the others', () => {
@@ -163,9 +163,9 @@ describe('what is asked', () => {
       { nothing: 0, running: 0, true: 12_000, decks: 0 },
       { nothing: 0, running: 0, true: 12_000, decks: 0 },
     ]);
-    // One in four at level 8 and one in five at level 9, less the third that asks for the decks.
+    // One in two at level 8 and one in five at level 9, less the third that asks for the decks.
     const [eight, nine] = asked.slice(2) as [ReturnType<typeof tally>, ReturnType<typeof tally>];
-    expect((eight.true + eight.running + eight.decks) / 12_000).toBeCloseTo(1 / 4, 1);
+    expect((eight.true + eight.running + eight.decks) / 12_000).toBeCloseTo(1 / 2, 1);
     expect((nine.true + nine.running + nine.decks) / 12_000).toBeCloseTo(1 / 5, 1);
     // Then it's as often the running count, so that being asked for that one says nothing.
     for (const { true: times, running } of [eight, nine]) {

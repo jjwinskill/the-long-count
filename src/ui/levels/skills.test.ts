@@ -76,6 +76,28 @@ test('nobody is kept at level 7 or 8 for long, whoever they are', PATIENCE, () =
   expect(Math.max(...jumps)).toBeLessThan(80);
 });
 
+test('a level asks more often only for what hasn’t come up, and not once it has', PATIENCE, () => {
+  const asked = (level: number, which: 'trueCounts' | 'decksLeft') =>
+    [1, 2, 3, 4, 5, 6].reduce((sum, seed) => {
+      return sum + play({}, level, 10 * level + seed).story.card[which].asked;
+    }, 0);
+  // In six tries. Asked for all along, it would be 121, 49 and 150.
+  expect(asked(7, 'decksLeft')).toBeLessThan(95);
+  expect(asked(8, 'trueCounts')).toBeLessThan(35);
+  expect(asked(9, 'trueCounts')).toBeLessThan(40);
+});
+
+test('one wrong count doesn’t cost anybody level 8, and two do', PATIENCE, () => {
+  const tries = (slips: number) =>
+    Array.from({ length: 12 }, (_, seed) => {
+      const { story } = play({ slips }, 8, 801 + seed);
+      const wrong = story.card.wrong.filter(({ note }) => note.type === 'count-check');
+      return [wrong.length, story.card.hands < 60, failedOn(story.card, findLevel(8)).join()];
+    });
+  expect(tries(1)).toEqual(Array(12).fill([1, true, '']));
+  expect(tries(2)).toEqual(Array(12).fill([2, true, 'counts']));
+});
+
 describe('somebody who’s missing the level’s skill', () => {
   test('never passes, whatever they do about the pit boss', PATIENCE, () => {
     const walks = { pulls: { often: 0.2 } };

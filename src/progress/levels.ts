@@ -113,7 +113,7 @@ const FROM_LEVEL_4: CheckRules = { ...EVERY_HAND, beforeShuffle: true };
 const FROM_LEVEL_6: CheckRules = { ...FROM_LEVEL_4, atRandom: true, trueCount: 'every chance' };
 const FROM_LEVEL_8: CheckRules = {
   ...FROM_LEVEL_6,
-  every: 4,
+  every: 2,
   trueCount: 'in turn',
   decksLeft: 'any time',
 };
@@ -293,7 +293,8 @@ export const LEVELS: readonly Level[] = [
   {
     ...reno,
     level: 8,
-    length: EARLY,
+    // Of 20 counts, 95% leaves room for one wrong one. Of any fewer it would have to be all of them.
+    length: { ...EARLY, checks: 20 },
     helpedHands: A_THIRD,
     picksShoes: true,
     skill: 'Plays that change with the count',

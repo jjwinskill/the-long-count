@@ -88,6 +88,8 @@ describe('what comes up in a shoe', () => {
     // An ace at a true count below 3, and at 3.
     expect(traps(EIGHT, '5 4 9 5 A 9 5 9 6 9')).toBe(1);
     expect(traps(EIGHT, '5 4 6 5 A 6 5 4 6 9')).toBe(0);
+    // At plus 5 the tray can be read as two decks or as one and a half, so insuring is fine too.
+    expect(traps(EIGHT, '5 4 6 5 A 9 5 9 6 9')).toBe(0);
     // 16 against a 10 below zero, and above it.
     expect(traps(EIGHT, '10 9 10 10 10 10 9 6 10 7 5 5')).toBe(1);
     expect(traps(EIGHT, '5 9 10 5 10 9 9 6 9 7 10 10 10')).toBe(0);

@@ -245,6 +245,56 @@ test('the pile in the tray is as high as its cards, and the marks beside it say 
   }
 });
 
+test('the number of the level lies on nothing, in a window of any shape', async ({ page }) => {
+  const problems = await open(page, '?story=7&straight&motion=reduced&seed=1', 12);
+  await goOn(page, 'Sit down');
+  // Everything there is beside a table: two aids to ask for, four levers and the bets.
+  await expect(button(page, 'Deal')).toBeVisible();
+  await expect(page.locator('.levers .key')).toHaveCount(4);
+  const name = page.locator('.level-name');
+  await expect(name).toHaveText('Level 7');
+  const sizes = isPhone(page)
+    ? [
+        { width: 932, height: 430 },
+        { width: 844, height: 390 },
+        { width: 568, height: 320 },
+      ]
+    : [
+        // Tablets held sideways, a window that's higher than it's wide, and two that are wide.
+        { width: 1024, height: 768 },
+        { width: 1180, height: 820 },
+        { width: 1366, height: 1024 },
+        { width: 768, height: 1024 },
+        { width: 1280, height: 800 },
+        { width: 1440, height: 700 },
+      ];
+  for (const size of sizes) {
+    await resizeTo(page, size);
+    if (isPhone(page)) {
+      // A phone has no room for it next to the levers, so it's only there to be read out.
+      await expect(name).toHaveCSS('width', '1px');
+      continue;
+    }
+    const under = await name.evaluate((one) => {
+      const range = document.createRange();
+      range.selectNodeContents(one);
+      const own = range.getBoundingClientRect();
+      const others = '.key, .plate, .cash, .news, .pit, .note, .lever-note, .tray-marks';
+      return [...document.querySelectorAll(others)]
+        .filter((other) => {
+          const { left, top, right, bottom } = other.getBoundingClientRect();
+          const isApart =
+            left >= own.right || right <= own.left || top >= own.bottom || bottom <= own.top;
+          return !isApart;
+        })
+        .map((other) => `${other.className} ${other.textContent}`);
+    });
+    expect([size.width, size.height, ...under]).toEqual([size.width, size.height]);
+    await expect(name).toBeInViewport({ ratio: 1 });
+  }
+  expect(problems).toEqual([]);
+});
+
 test('Lorraine’s table is her own: no kitchen matches, no oilcloth and no felt', async ({
   page,
 }, info) => {
