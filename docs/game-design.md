@@ -111,7 +111,7 @@ This table is a draft built from the agreed three-step rule.
 | Plays where the count overrules the chart | From 8 | Count-based plays and insurance where the chart is wrong |
 | Count-based plays other than standing on 16 against a 10 | From 8 | The same without that one, and hitting 16 against a 10 below a true count of 0 |
 
-At least one has to have come up, and at least half of them have to be right. One that hasn't come up in 240 hands isn't needed any more. One the player asked for help with counts as not right. While an aid is there that goes away later in the level, its answers don't count either way. By the three grades alone, a player who never divides passes level 6 more than half the time. With these it's never, in 20,000 tries. Guessing sometimes works: about 1 try in 20 at levels 7 and 8, and 1 in 8 at level 9. The last two are there because one habit could pass for the skill: saying the same number of decks every time, or always standing on 16. The finale has none.
+At least one has to have come up, and at least half of them have to be right. One that hasn't come up in 240 hands isn't needed any more. One the player asked for help with counts as not right. While an aid is there that goes away later in the level, its answers don't count either way. By the three grades alone, a player who never divides passes level 6 more than half the time. With these it's never, in 20,000 tries. Guessing sometimes works: about 1 try in 25 at level 7, 1 in 10 at level 8, and 1 in 8 at level 9. The last two are there because one habit could pass for the skill: saying the same number of decks every time, or always standing on 16. The finale has none.
 
 ## The math the lessons teach
 
