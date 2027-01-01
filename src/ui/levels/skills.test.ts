@@ -56,20 +56,24 @@ test(
 );
 
 test('nobody is kept at level 7 or 8 for long, whoever they are', PATIENCE, () => {
-  const long: [Robot, level: number, seed: number][] = [
-    // These went on for 103, 95 and 72 hands, because a true count or the decks left never came up.
-    [{}, 8, 641_439],
-    [{}, 8, 285_084],
-    [{}, 7, 134_623],
-    // And these for 285, because the pit boss never let them see the end of a shoe.
-    [{ jumps: true }, 7, 7_142],
-    [{ jumps: true }, 7, 21_426],
-    [{ jumps: true }, 8, 7_142],
-  ];
-  const hands = long.map(([robot, level, seed]) => play(robot, level, seed).story.card.dealt);
-  // Whoever is thrown out loses the shoe they're in, so for them it's a few more.
-  expect(Math.max(...hands)).toBeLessThan(80);
-  expect(Math.min(...hands)).toBeGreaterThanOrEqual(40);
+  const handsIn = (robot: Robot, tries: readonly (readonly [level: number, seed: number])[]) =>
+    tries.map(([level, seed]) => play(robot, level, seed).story.card.dealt);
+  // Left to chance, a true count or the decks left didn't come up for 79, 70 and 57 hands here.
+  const right = handsIn({}, [
+    [8, 570_168],
+    [8, 1_053_227],
+    [7, 435_545],
+  ]);
+  expect(Math.max(...right)).toBeLessThan(50);
+  expect(Math.min(...right)).toBeGreaterThanOrEqual(40);
+  // And the first of these went on for 459, because the pit boss never let them see the end of a
+  // shoe. Whoever is thrown out loses the shoe they're in, so for them it's still a few more.
+  const jumps = handsIn({ jumps: true }, [
+    [7, 7_142],
+    [7, 3],
+    [8, 7_142],
+  ]);
+  expect(Math.max(...jumps)).toBeLessThan(80);
 });
 
 describe('somebody who’s missing the level’s skill', () => {
