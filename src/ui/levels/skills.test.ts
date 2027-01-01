@@ -58,11 +58,12 @@ test(
 test('nobody is kept at level 7 or 8 for long, whoever they are', PATIENCE, () => {
   const handsIn = (robot: Robot, tries: readonly (readonly [level: number, seed: number])[]) =>
     tries.map(([level, seed]) => play(robot, level, seed).story.card.dealt);
-  // Left to chance, a true count or the decks left didn't come up for 79, 70 and 57 hands here.
+  // Left to chance, a true count or the decks left didn't come up for 122, 102 and 73 hands here. If
+  // one of these levels asks more or less often one day, look for three such games again.
   const right = handsIn({}, [
-    [8, 570_168],
-    [8, 1_053_227],
-    [7, 435_545],
+    [8, 1_210],
+    [8, 5_443],
+    [7, 6_432],
   ]);
   expect(Math.max(...right)).toBeLessThan(50);
   expect(Math.min(...right)).toBeGreaterThanOrEqual(40);

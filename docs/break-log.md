@@ -5000,7 +5000,7 @@ The breaks are in the order of the files. Each was made in a copy of the project
 ### `src/ui/levels/skills.test.ts` nobody is kept at level 7 or 8 for long, whoever they are
 
 - **Broke:** two breaks, one at a time. In `src/progress/report-card.ts`, waited for a skill though the level was failed already. Then in `src/ui/levels/playthrough.ts`, left a question that’s missing to chance.
-- **Saw:** 459 hands, where less than 80 was expected. Then 68 for somebody who gets everything right, where less than 50 was.
+- **Saw:** 459 hands, where less than 80 was expected. Then 122 for somebody who gets everything right, where less than 50 was. When level 8 began to ask more often, this test didn’t notice the second one any more, and got three other games.
 
 ### `src/ui/levels/words.test.ts` before a level > it says everything that’s new at a level, so that nobody finds out from a wrong answer
 
