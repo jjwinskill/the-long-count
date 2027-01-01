@@ -116,7 +116,7 @@ describe('what comes before level 7', () => {
     expect(always[1]!.say).toContain('Her suitcase is still packed.');
     const hers = always.filter(({ who }) => who === 'lorraine').map(({ say }) => say);
     expect(hers.join(' ')).toContain(
-      'The last time I took my eyes off you, the police had my card room by morning. So this time I’m staying where I can see you.',
+      'The last time I took my eyes off you, the police had my card room by morning. I’ve had four years of wondering where you are. This time I’m staying where I can see you.',
     );
     // It's been weeks by then, as the page after level 6 says.
     expect(meantimeAfter(6).title).toBe('Weeks of play');
@@ -155,7 +155,9 @@ describe('what comes before level 8', () => {
     expect(first).toMatchObject({ ask: 'play', right: 'insurance' });
     // And before that, for whoever has skipped it there, in the scene.
     const earl = linesOf('the-truce').filter(({ who }) => who === 'earl');
-    expect(earl.at(-1)!.say).toMatch(/insurance, and I have to take it back\.$/);
+    expect(earl.at(-1)!.say).toMatch(
+      /I always say never take insurance\. That was before you could count\.$/,
+    );
   });
 });
 
@@ -196,7 +198,7 @@ describe('the second ejection', () => {
       expect([text, found >= 0]).toEqual([text, true]);
       return found;
     };
-    expect(at('nobody has ever seen you talk')).toBeLessThan(
+    expect(at('nobody has ever seen the two of you talk')).toBeLessThan(
       at('Lorraine could finish her drink and walk out the front.'),
     );
     expect(at('She puts it down.')).toBe(
@@ -205,13 +207,17 @@ describe('the second ejection', () => {
     expect(at('I’ve been counting your cards since May, Gus.')).toBeGreaterThan(
       at('She puts it down.'),
     );
-    expect(at('nobody in it knew her face')).toBeGreaterThan(at('I’ve been counting your cards'));
+    expect(at('nobody in it knew that she could count')).toBeGreaterThan(
+      at('I’ve been counting your cards'),
+    );
     // And she hasn't changed her mind about anything.
-    expect(at('I still say it was you, {name}.')).toBeGreaterThan(at('nobody in it knew her face'));
+    expect(at('I still say it was you, {name}.')).toBeGreaterThan(
+      at('nobody in it knew that she could count'),
+    );
   });
 
   test('sends them somewhere else for the weeks that the page after it pays for', () => {
-    expect(saidIn('shown-out')).toContain('Up at Lake Tahoe there’s a whole street of rooms');
+    expect(saidIn('shown-out')).toContain('Up at Lake Tahoe there’s a whole street that hasn’t.');
     expect(meantimeAfter(8).title).toBe('Up at the lake');
   });
 });
@@ -232,8 +238,8 @@ describe('Earl in Reno', () => {
   });
 
   test('is never in the same picture as the player’s table there, once Gus has begun to ask', () => {
-    // He told Gus that he had never seen the player before.
-    expect(saidIn('one-week')).toContain('I said I’d never seen you before.');
+    // He told Gus that they had never met.
+    expect(saidIn('one-week')).toContain('I said we’d never met.');
     const inThere = linesOf('shown-out').filter(({ place }) => place === 'reno');
     expect(inThere.filter(({ who }) => who === 'earl')).toEqual([]);
   });

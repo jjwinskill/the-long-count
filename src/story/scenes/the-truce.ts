@@ -92,7 +92,7 @@ export default {
         },
         {
           who: 'earl',
-          say: 'The first one’s mine. I told you something once about insurance, and I have to take it back.',
+          say: 'The first one’s mine. I always say never take insurance. That was before you could count.',
         },
       ],
     },

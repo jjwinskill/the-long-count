@@ -390,7 +390,7 @@ const THE_LAKE: Meantime = {
   title: 'Up at the lake',
   picture: 'motel',
   lines: [
-    'There’s a whole street of casinos up there, and none of them has heard of you yet.',
+    'There’s a whole street of casinos up there, and they’re open all night.',
     'This is what weeks of playing like that bring in.',
   ],
   brings: () => 'That was the last level in Reno. The night isn’t over yet.',

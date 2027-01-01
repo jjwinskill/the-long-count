@@ -18,7 +18,7 @@ export default {
           about: 'lorraine',
         },
         {
-          say: 'Her suitcase is still packed. It hasn’t moved off the bed since the day she got here.',
+          say: 'Her suitcase is still packed. It has stood by the door since the day she got here.',
           about: 'lorraine',
         },
       ],
@@ -41,7 +41,7 @@ export default {
             },
             {
               say: 'You could just leave.',
-              then: [{ who: 'lorraine', say: 'And wonder what you’re up to? I’ve tried that.' }],
+              then: [{ who: 'lorraine', say: 'And wonder what you’re up to? No, thank you.' }],
             },
           ],
         },
@@ -49,7 +49,10 @@ export default {
           who: 'lorraine',
           say: 'The last time I took my eyes off you, the police had my card room by morning.',
         },
-        { who: 'lorraine', say: 'So this time I’m staying where I can see you.' },
+        {
+          who: 'lorraine',
+          say: 'I’ve had four years of wondering where you are. This time I’m staying where I can see you.',
+        },
         {
           who: 'lorraine',
           say: 'And as long as I have to look at you, you might as well learn something.',
@@ -66,13 +69,13 @@ export default {
       ],
       steps: [
         {
-          say: 'She puts a tray of smoked glass on the table. There’s a casino’s name on the bottom.',
+          say: 'She puts a casino’s discard tray on the table. There’s room in it for two decks, and a name on the bottom.',
           about: 'lorraine',
         },
         { who: 'lorraine', say: 'I borrowed it. They have others.' },
         {
           who: 'earl',
-          say: 'Gus asked me about you last night. Very politely. I said I’d never seen you before.',
+          say: 'Gus asked me about you last night, {name}. Very politely. I said we’d never met.',
         },
         {
           who: 'lorraine',

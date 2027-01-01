@@ -20,10 +20,10 @@ export default {
       ],
       steps: [
         {
-          say: 'Past four in the morning. Whoever’s still here is losing, or gets paid for it.',
+          say: 'Past four in the morning. Whoever’s still here has nowhere better to be.',
         },
         {
-          say: 'Lorraine is two tables away with a drink. In here, nobody has ever seen you talk.',
+          say: 'Lorraine is two tables away with a drink. In here, nobody has ever seen the two of you talk.',
         },
       ],
     },
@@ -44,8 +44,8 @@ export default {
         {
           replies: [
             {
-              say: 'I was looking at my drink.',
-              then: [{ who: 'gus', say: 'You haven’t touched it since midnight.' }],
+              say: 'I was looking for a clock.',
+              then: [{ who: 'gus', say: 'We don’t have one. That’s on purpose.' }],
             },
             {
               say: 'Is there a rule against looking?',
@@ -116,7 +116,7 @@ export default {
       people: [{ who: 'lorraine', pose: 'stand', at: 60, facing: 'left' }],
       steps: [
         {
-          say: 'That was the best room in Reno. Until tonight, nobody in it knew her face.',
+          say: 'That was the best room in Reno. Until tonight, nobody in it knew that she could count.',
           about: 'lorraine',
         },
         {
@@ -139,10 +139,8 @@ export default {
             },
           ],
         },
-        {
-          who: 'lorraine',
-          say: 'I still say it was you, {name}. But that’s mine to be mad about. It isn’t theirs.',
-        },
+        { who: 'lorraine', say: 'I know, we shook on it. I still say it was you, {name}.' },
+        { who: 'lorraine', say: 'But that’s mine to be mad about. It isn’t theirs.' },
       ],
     },
     {
@@ -154,7 +152,7 @@ export default {
       steps: [
         {
           who: 'earl',
-          say: 'So that’s Reno. Up at Lake Tahoe there’s a whole street of rooms that never heard of you.',
+          say: 'By breakfast every room in Reno will have heard. Up at Lake Tahoe there’s a whole street that hasn’t.',
         },
         {
           who: 'earl',
