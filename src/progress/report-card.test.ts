@@ -73,7 +73,7 @@ describe('the three grades', () => {
     expect(lines).toEqual(LEVELS.map(({ level }) => [level, true, true, true, true]));
   });
 
-  test('are what the owner decided, whatever else a level asks for', () => {
+  test('are what the owner decided, but for two at level 7, which has fewer hands to show them in', () => {
     const marks = LEVELS.map(({ passMarks: { counts, bets, plays } }) => [counts, bets, plays]);
     expect(marks).toEqual([
       [null, null, 0.9],
@@ -82,7 +82,7 @@ describe('the three grades', () => {
       [0.9, null, 0.95],
       [0.9, 0.85, 0.95],
       [0.9, 0.85, 0.95],
-      [0.9, 0.85, 0.95],
+      [0.92, 0.92, 0.95],
       [0.95, 0.95, 0.98],
       [0.95, 0.95, 0.98],
     ]);
@@ -146,6 +146,19 @@ describe('the three grades', () => {
     addNote(card, kinder, asking('running count'));
     expect(isPassed(card, kinder)).toBe(false);
   });
+});
+
+test('one wrong count alone never fails level 8, because it can’t end before 20 have been asked', () => {
+  const level = findLevel(8);
+  const { checks } = level.length;
+  const wrong = (many: number, asked: number) =>
+    passes(level, { counts: [asked - many, many], bets: [30, 0], plays: [40, 0] });
+  // However long it takes after that. Two are too many for as long as anybody plays there.
+  for (let asked = checks; asked < 40; asked++) {
+    expect([asked, wrong(1, asked), wrong(2, asked)]).toEqual([asked, true, false]);
+  }
+  // With one fewer it would have to be all of them.
+  expect(wrong(1, checks - 1)).toBe(false);
 });
 
 describe('asking for an aid', () => {
@@ -556,10 +569,11 @@ describe('a level', () => {
   const enough = (level: Level) => {
     const { length } = level;
     const card = withSkills(level, newReportCard());
+    const allRight = (asked: number) => ({ right: asked, asked });
     card.hands = length.hands;
-    card.bets.asked = length.bets;
-    card.plays.asked = length.plays;
-    card.runningCounts.asked = length.checks;
+    card.bets = allRight(length.bets);
+    card.plays = allRight(length.plays);
+    card.runningCounts = allRight(length.checks);
     return card;
   };
 
@@ -630,6 +644,30 @@ describe('a level', () => {
     expect(isLongEnough(card, level)).toBe(false);
   });
 
+  test('waits for no skill once a grade isn’t good enough, where the shoes are picked for it', () => {
+    const missing = (number: number, change: Partial<ReturnType<typeof enough>> = {}) => {
+      const level = { ...findLevel(number), skillLines: ['true counts', 'raised bets'] as const };
+      const card = Object.assign(enough(level), change);
+      card.skills['true counts'] = { right: 0, asked: 0 };
+      return [waitsFor(card, level), failedOn(card, level)];
+    };
+    const badBets = { bets: { right: 10, asked: 30 } };
+    // They have to try again whatever came of it, and nobody has it wrong who was never asked.
+    expect(missing(7, badBets)).toEqual([[], ['bets']]);
+    expect(missing(8, { plays: { right: 30, asked: 40 } })).toEqual([[], ['plays']]);
+    // With everything good so far, it's waited for, and until then it isn't a pass.
+    expect(missing(7)).toEqual([['true counts'], ['true counts']]);
+    // Nobody gets to the end any sooner by it.
+    expect(missing(7, { ...badBets, hands: 39 })).toEqual([['hands', 'true counts'], ['bets']]);
+    // Where nobody picks a shoe it's as it was.
+    expect(missing(6, badBets)).toEqual([['true counts'], ['bets']]);
+    // And one that was asked for, and was wrong, is still said.
+    const level = findLevel(7);
+    const card = Object.assign(enough(level), badBets);
+    card.skills['decks left late'] = { right: 0, asked: 1 };
+    expect(failedOn(card, level)).toEqual(['bets', 'decks left late']);
+  });
+
   test('counts every kind of check, and insurance as a play', () => {
     const level = findLevel(8);
     const card = enough(level);
@@ -691,8 +729,8 @@ describe('an aid that comes back', () => {
     expect(asks('true count')).toEqual(['true count']);
     expect(asks('running count')).toEqual(['running count']);
     // Exactly enough of the running counts is enough, and one less isn't.
-    expect(back({ right: 9, asked: 10 }, half, none)).toEqual(['true count']);
-    expect(back({ right: 8, asked: 10 }, half, none)).toEqual(['running count']);
+    expect(back({ right: 23, asked: 25 }, half, none)).toEqual(['true count']);
+    expect(back({ right: 22, asked: 25 }, half, none)).toEqual(['running count']);
     // Before the true count there's only one thing that can go wrong.
     const early = findLevel(4);
     expect(aidsToBringBack(cardWith(early, { counts: [5, 5] }), early)).toEqual(['running count']);

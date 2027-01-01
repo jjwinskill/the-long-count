@@ -9,6 +9,7 @@ import { findLevel, MONEY_LEVELS } from '../../src/progress/levels.ts';
 import { barePass, cashAfterMontage, topGrades } from '../../src/progress/montage.ts';
 import { chanceOfGoingBroke } from '../../src/progress/going-broke.ts';
 import { countForBets } from '../../src/progress/note.ts';
+import { nextShoe } from '../../src/progress/next-shoe.ts';
 import { isLongEnough, isPassed, type ReportCard } from '../../src/progress/report-card.ts';
 import type { Cents } from '../../src/engine/money.ts';
 
@@ -202,6 +203,7 @@ export function playGraded({ level: number, skill, tries, seed }: GradedOptions)
   return Array.from({ length: tries }, (_, one) => {
     const game = new SimulatedGame(level, skill, ENDLESS, seed + one);
     const { watch, card } = gradeAll(level, moments(seed + one));
+    game.shoeFrom = (cards, random) => nextShoe(cards, random, level, card);
     do game.playRound(watch);
     while (game.table.waitingFor !== 'shuffle' || !isLongEnough(card, level));
     // Nobody here goes through what was wrong, and it would take most of the memory.

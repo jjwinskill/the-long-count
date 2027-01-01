@@ -6,6 +6,7 @@ import { seededRandom } from '../engine/shuffle.ts';
 import { cards } from '../engine/testing/stacked.ts';
 import {
   answerCheck,
+  canAsk,
   followChecks,
   newChecks,
   questionAfterHand,
@@ -13,9 +14,10 @@ import {
   stripFor,
   type BetweenHands,
   type CheckRules,
+  type Checks,
   type Question,
 } from './count-check.ts';
-import { findLevel, LAST_NIGHT } from './levels.ts';
+import { findLevel, LAST_NIGHT, type SkillLine } from './levels.ts';
 
 const levelAt = (level: number) => (level === LAST_NIGHT.level ? LAST_NIGHT : findLevel(level));
 const checksAt = (level: number) => levelAt(level).checks;
@@ -44,10 +46,18 @@ function between(
 }
 
 /** What gets asked over many hands, all with the same count and the same cards left. */
-function askedOver(hands: number, rules: CheckRules, now: BetweenHands, seed = 1964) {
+function askedOver(
+  hands: number,
+  rules: CheckRules,
+  now: BetweenHands,
+  seed = 1964,
+  missing: readonly SkillLine[] = [],
+) {
   const random = seededRandom(seed);
   const checks = newChecks(rules, random);
-  return Array.from({ length: hands }, () => questionAfterHand(checks, rules, now, random));
+  return Array.from({ length: hands }, () =>
+    questionAfterHand(checks, rules, now, random, missing),
+  );
 }
 
 /** How many of each there are. */
@@ -83,7 +93,7 @@ describe('when the count is asked for', () => {
       };
     });
     const about = (every: number) => ({ average: every, shortest: 1, longest: 2 * every - 1 });
-    expect(averages).toEqual([3, 4, 4, 5, 5].map(about));
+    expect(averages).toEqual([3, 4, 2, 5, 5].map(about));
   });
 
   test('is always before a shuffle from level 4 on, on top of the others', () => {
@@ -153,9 +163,9 @@ describe('what is asked', () => {
       { nothing: 0, running: 0, true: 12_000, decks: 0 },
       { nothing: 0, running: 0, true: 12_000, decks: 0 },
     ]);
-    // One in four at level 8 and one in five at level 9, less the third that asks for the decks.
+    // One in two at level 8 and one in five at level 9, less the third that asks for the decks.
     const [eight, nine] = asked.slice(2) as [ReturnType<typeof tally>, ReturnType<typeof tally>];
-    expect((eight.true + eight.running + eight.decks) / 12_000).toBeCloseTo(1 / 4, 1);
+    expect((eight.true + eight.running + eight.decks) / 12_000).toBeCloseTo(1 / 2, 1);
     expect((nine.true + nine.running + nine.decks) / 12_000).toBeCloseTo(1 / 5, 1);
     // Then it's as often the running count, so that being asked for that one says nothing.
     for (const { true: times, running } of [eight, nine]) {
@@ -182,7 +192,7 @@ describe('what is asked', () => {
     expect(shareOfDecks(6, 1, 104)).toBe(0);
   });
 
-  test('is the decks left at level 7 after every other hand, where the same answer won’t do', () => {
+  test('is the decks left at level 7 after three hands in five, where the same answer won’t do', () => {
     const after = (inShoe: number, { running = 0, shuffleDue = false } = {}) => {
       const now = between(running, inShoe, { level: 7, shuffleDue });
       const asked = tally(askedOver(24_000, checksAt(7)!, now));
@@ -192,8 +202,8 @@ describe('what is asked', () => {
     // still asked for after a quarter of the hands that are left.
     for (const inShoe of [104, 85, 58, 45]) {
       const { decks, others } = after(inShoe);
-      expect(decks).toBeCloseTo(1 / 2, 1);
-      expect(others).toBeCloseTo(1 / 8, 1);
+      expect(decks).toBeCloseTo(3 / 5, 2);
+      expect(others).toBeCloseTo(1 / 10, 2);
     }
     // Between those one deck is right, and so is one and a half.
     for (const inShoe of [72, 65]) {
@@ -204,6 +214,76 @@ describe('what is asked', () => {
     // Where dividing matters, that always comes first.
     expect(after(104, { running: 8 })).toEqual({ decks: 0, others: 1 });
     expect(after(104, { shuffleDue: true })).toEqual({ decks: 0, others: 1 });
+  });
+});
+
+describe('what a level can’t end without', () => {
+  /** Chance says yes only to what comes up half of the time, and it's long until the next check. */
+  const ask = (
+    level: number,
+    now: BetweenHands,
+    missing: readonly SkillLine[],
+    rules: Partial<CheckRules> = {},
+    chance = 0.49,
+  ) => {
+    const checks: Checks = { handsToGo: 9, settled: 0, askedAt: 0 };
+    const question = questionAfterHand(
+      checks,
+      { ...checksAt(level)!, ...rules },
+      now,
+      () => chance,
+      missing,
+    );
+    return [question, checks.askedAt, checks.handsToGo];
+  };
+
+  test('is asked at every other chance, without waiting for a check, and no sooner', () => {
+    // A running count of 8 over two decks at level 8, where that's asked for only now and then.
+    const divides = between(8, 104, { level: 8 });
+    expect(ask(8, divides, ['true counts'])).toEqual(['true count', 8, 8]);
+    expect(ask(8, divides, [])).toEqual([null, 0, 8]);
+    // At the other half nothing is asked, so that it doesn't mean anything: if it did every time,
+    // not being asked would say that the count is close to 0.
+    expect(ask(8, divides, ['true counts'], {}, 0.5)).toEqual([null, 0, 8]);
+    const asked = tally(askedOver(900, checksAt(8)!, divides, 7, ['true counts']));
+    expect(asked.true / 900).toBeCloseTo(1 / 2 + (1 / 2) * (1 / 4) * (2 / 3) * (1 / 2), 1);
+    // And when it's time for a check, the running count is still asked for now and then.
+    expect(asked.running).toBeGreaterThan(20);
+    // With one deck left dividing changes nothing, and the right answer would say nothing either.
+    expect(ask(8, between(8, 52, { level: 8 }), ['true counts'])).toEqual([null, 0, 8]);
+  });
+
+  test('goes for the decks left too, in the part of the shoe that’s missing', () => {
+    const [early, middle, late] = [90, 65, 45].map((inShoe) => between(0, inShoe, { level: 7 }));
+    const both = ['decks left early', 'decks left late'] as const;
+    expect([early!, middle!, late!].map((now) => ask(7, now, both, {}, 0.99)[0])).toEqual([
+      'decks left',
+      null,
+      'decks left',
+    ]);
+    expect(ask(7, early!, ['decks left late'], {}, 0.99)[0]).toBeNull();
+    expect(ask(7, late!, ['decks left early'], {}, 0.99)[0]).toBeNull();
+    // Asking for the decks says nothing about the count, so that hasn't been asked for.
+    expect(ask(7, early!, both, {}, 0.99)).toEqual(['decks left', 0, 8]);
+    // Before a shuffle it's the count, as always.
+    const last = between(0, 45, { level: 7, shuffleDue: true });
+    expect(ask(7, last, both)[0]).toBe('running count');
+  });
+
+  test('is the count first, when it could be either', () => {
+    const now = between(8, 90, { level: 7 });
+    expect(ask(7, now, ['decks left early', 'true counts'])[0]).toBe('true count');
+    expect(ask(7, now, ['decks left early'])[0]).toBe('decks left');
+    // The decks left don't wait for chance: looking at the tray says as much as not being asked.
+    expect(ask(7, now, ['decks left early'], {}, 0.99)[0]).toBe('decks left');
+  });
+
+  test('is never something that the level doesn’t ask for', () => {
+    const now = between(8, 90, { level: 7 });
+    const all = ['true counts', 'decks left early'] as const;
+    expect(ask(7, now, all, { trueCount: null, decksLeft: null })).toEqual([null, 0, 8]);
+    expect(canAsk(checksAt(5)!, now)).toEqual([]);
+    expect(canAsk(checksAt(7)!, now)).toEqual(['true counts', 'decks left early']);
   });
 });
 

@@ -196,12 +196,12 @@ describe('the table of a level', () => {
     expect(adviceAt(9, ['play advice'])).toHaveProperty('best');
   });
 
-  test('keeps to the first 20 hands of help, even if some of them don’t count any more', () => {
+  test('keeps to the first hands of help, 12 at this level, even if some of them don’t count any more', () => {
     const after = (dealt: number, hands: number) => {
       const { sitting } = sitDownAt(8, {}, ({ card }) => Object.assign(card, { dealt, hands }));
       return sitting.view.settings['play advice'];
     };
-    expect([after(19, 19), after(20, 0)]).toEqual(['always', 'on request']);
+    expect([after(11, 11), after(12, 0)]).toEqual(['always', 'on request']);
   });
 
   test('has the bets of its level: by the running count at level 5, and by the true count after it', () => {
@@ -331,7 +331,7 @@ describe('the table of a level', () => {
       const { through, sitting } = sitDownAt(7);
       const card = withSkills(
         findLevel(7),
-        cardWith(findLevel(7), { counts: [20, 0], bets: [60, 0], plays: [60, 0] }),
+        cardWith(findLevel(7), { counts: [20, 0], bets: [40, 0], plays: [60, 0] }),
       );
       card.shoe = { hands, right: [] };
       (through.story as Game).card = card;

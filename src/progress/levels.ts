@@ -72,6 +72,8 @@ export interface AnyLevel {
   /** Whether a pit boss is watching, unless the player has switched that off. */
   watched: boolean;
   aids: Readonly<Record<Aid, LevelAid>>;
+  /** An aid that isn't there for the whole level is there for this many hands. */
+  helpedHands: number;
   /** Null for a level that never asks for the count. */
   checks: CheckRules | null;
   judging: Judging;
@@ -87,6 +89,11 @@ export interface AnyLevel {
 
 export interface Level extends AnyLevel {
   length: Length;
+  /**
+   * Whether the dealer gets a shoe in which it comes up, when something on its list of skills hasn't
+   * after the first hands. By chance alone that can take three times as long: see `next-shoe.ts`.
+   */
+  picksShoes: boolean;
 }
 
 /** Ends when the money's there, and is graded on whatever was played. Session 18 builds it. */
@@ -106,7 +113,7 @@ const FROM_LEVEL_4: CheckRules = { ...EVERY_HAND, beforeShuffle: true };
 const FROM_LEVEL_6: CheckRules = { ...FROM_LEVEL_4, atRandom: true, trueCount: 'every chance' };
 const FROM_LEVEL_8: CheckRules = {
   ...FROM_LEVEL_6,
-  every: 4,
+  every: 2,
   trueCount: 'in turn',
   decksLeft: 'any time',
 };
@@ -132,6 +139,11 @@ const NO_AIDS: AnyLevel['aids'] = {
 
 const EARLY: Length = { hands: 40, checks: 10, plays: 40, bets: 30 };
 const LATER: Length = { ...EARLY, hands: 60 };
+/**
+ * Of a short level that grades as much as a long one, no more than about a third. With half of it
+ * helped, somebody who can't keep the count would pass a second try twice as often.
+ */
+const A_THIRD = 12;
 
 const kitchen = {
   place: 'kitchen',
@@ -149,6 +161,8 @@ const kitchen = {
   answersAtOnce: true,
   skillLines: [],
   wrongCountsLetThrough: 0,
+  helpedHands: 20,
+  picksShoes: false,
 } as const satisfies Partial<Level>;
 
 const club = {
@@ -262,21 +276,27 @@ export const LEVELS: readonly Level[] = [
   {
     ...reno,
     level: 7,
-    length: LATER,
+    length: EARLY,
+    helpedHands: A_THIRD,
+    picksShoes: true,
     skill: 'Judging the decks left',
     minimumCash: dollars(5_000),
     others: 3,
-    pace: 'medium',
+    pace: 'brisk',
     watched: true,
     aids: { ...NO_AIDS, 'true count': 'on request', 'bet advice': 'on request' },
     checks: { ...FROM_LEVEL_6, every: 4, decksLeft: 'early or late' },
-    passMarks: { counts: 0.9, bets: 0.85, plays: 0.95 },
+    // In so few hands one more slip would pass too often: docs/research/simulation-results.md.
+    passMarks: { counts: 0.92, bets: 0.92, plays: 0.95 },
     skillLines: ['true counts', 'raised bets', 'decks left early', 'decks left late'],
   },
   {
     ...reno,
     level: 8,
-    length: LATER,
+    // Of 20 counts, 95% leaves room for one wrong one. Of any fewer it would have to be all of them.
+    length: { ...EARLY, checks: 20 },
+    helpedHands: A_THIRD,
+    picksShoes: true,
     skill: 'Plays that change with the count',
     minimumCash: dollars(10_000),
     others: 3,
@@ -321,7 +341,7 @@ export const LAST_NIGHT: LastNight = {
  * and their game waits there. It carries on by itself once this is higher, so that's all that has to
  * change when another level gets its lessons and scenes.
  */
-export const FINISHED_LEVEL = 6;
+export const FINISHED_LEVEL = 8;
 
 /**
  * Whether the table says how many decks are left, along with the true count. It does once dividing by

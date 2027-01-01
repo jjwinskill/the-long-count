@@ -72,6 +72,8 @@ export class SimulatedGame {
   shuffles = 0;
   /** Give it a list to have everything that happens added to it. That takes about twice as long. */
   events: TableEvent[] | undefined;
+  /** How the next shoe is made from all of its cards. It's only shuffled, if left out. */
+  shoeFrom: ((cards: readonly Card[], random: RandomSource) => readonly Card[]) | undefined;
 
   readonly #cards: RandomSource;
   readonly #slips: RandomSource;
@@ -120,7 +122,7 @@ export class SimulatedGame {
     if (this.table.waitingFor !== 'shuffle') return;
     const shoe = this.#deck
       ? shuffleTop(this.#deck, this.#cards)
-      : shuffle(cardsToShuffle(this.table), this.#cards);
+      : [...(this.shoeFrom ?? shuffle)(cardsToShuffle(this.table), this.#cards)];
     if (this.#gone) {
       const at = shoe.indexOf(this.#gone);
       [shoe[0], shoe[at]] = [this.#gone, shoe[0]!];

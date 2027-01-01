@@ -216,18 +216,25 @@ test('every lesson can be done to its end by thumb, or with the keyboard alone',
 test('there’s something to answer within 10 seconds of a lesson opening', async ({ page }) => {
   test.slow();
   for (const [name, { steps }] of LESSONS) {
-    // At its real speed.
-    await open(page, `?lesson=${name}`, 1);
-    await expect(words(page)).toHaveText(steps[0]!.say);
-    const opened = Date.now();
-    await expect(toAnswer(page).first()).toBeVisible();
-    const cardsTook = Date.now() - opened;
     // A slow reader, at 200 words a minute.
     const reading = steps[0]!.say.split(' ').length * 300;
-    expect([name, Math.max(cardsTook, reading) < 10_000]).toEqual([name, true]);
+    // At its real speed. A slow computer only ever makes it longer, so the best of three counts:
+    // `lessons.test.ts` has the same promise by the lesson's own clock.
+    let shortest = Infinity;
+    for (let opening = 0; opening < 3 && shortest >= 10_000; opening++) {
+      await open(page, `?lesson=${name}`, 1);
+      await expect(words(page)).toHaveText(steps[0]!.say);
+      const opened = Date.now();
+      await expect(toAnswer(page).first()).toBeVisible();
+      shortest = Math.min(shortest, Date.now() - opened);
+    }
+    expect([name, Math.max(shortest, reading) < 10_000]).toEqual([name, true]);
     // Buttons to choose from, or a box that takes any number.
     const isBox = (await page.getByRole('textbox').count()) > 0;
-    expect(isBox || (await ready(page).count()) > 1).toBe(true);
+    // Only one of the levers can be pulled, but where it is has to be found.
+    const isLever = steps[0]!.ask === 'lever';
+    if (isLever) await expect(page.locator('.levers button')).toHaveCount(4);
+    expect(isLever || isBox || (await ready(page).count()) > 1).toBe(true);
   }
 });
 
@@ -301,6 +308,30 @@ test('in every step of every lesson the words fit, and nothing is on top of the 
               if (isUnder(box(key))) found.push(`${called} is under the words`);
               if (key.scrollWidth > key.clientWidth + 1) {
                 found.push(`${called} is too long for its button`);
+              }
+            }
+            const moved = document.querySelector('.table')!.scrollTop;
+            if (moved > 0) found.push(`the table has moved up by ${moved}`);
+            const how = document.querySelector('#check-how');
+            if (how && box(how).bottom > innerHeight) found.push('how to answer is cut off');
+            // The pit boss, what they say, and the marks beside the discard tray.
+            const keys = [...document.querySelectorAll('.around button')];
+            for (const one of document.querySelectorAll(
+              '.pit-picture, .pit-words, .tray-marks li',
+            )) {
+              const { left, top, right, bottom } = box(one);
+              const called = `${one.className || 'mark'} ${one.textContent}`;
+              const isIn = left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
+              if (!isIn) found.push(`${called} is outside the window`);
+              if (isUnder(box(one))) found.push(`${called} is under the words`);
+              for (const key of keys) {
+                const its = box(key);
+                const isOn =
+                  its.left < right - 1 &&
+                  its.right > left + 1 &&
+                  its.top < bottom - 1 &&
+                  its.bottom > top + 1;
+                if (isOn) found.push(`${called} is on top of ${key.textContent}`);
               }
             }
             return found;

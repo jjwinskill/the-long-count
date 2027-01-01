@@ -4,6 +4,65 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 16: levels 7 and 8, 2026-12-31
+
+**How long the two levels take**
+
+| Call | Why |
+|---|---|
+| **Levels 7 and 8 have at least 40 hands, where they had 60. Worth a look** | Measured at real speed, with somebody who gets everything right: level 7 took 28 and 30 minutes, and level 8 took 27 and 33. The design says 15 to 20. With three others at the table a hand takes the dealer 18 seconds at full speed and the player about 9 more, so sixty of them can't be had in 20 minutes at any speed. Forty are what levels 1 to 5 have |
+| **When something hasn't come up after 12 hands, one of the shoes after that is picked so that it does** | A level goes on until each of its skills has been asked for. At level 8 that took one try in ten 110 hands, which is 50 minutes, and the longest 245. Now nearly every try ends within 46. The page before the level says that there may be such a shoe, and nobody can tell which one it is. In the first version it was always the last one, and a reviewer passed level 8 with the chart alone by standing on everything in it, 42 times in 100. Now that works 6 times in 100, and it was 5 with 60 hands. It costs the player about $40 a try at level 8, because the hands it's picked for are bad ones to have. Letting people through without having been asked would have been easier to pass |
+| Help that comes back, or is there at first, covers 12 hands at levels 7 and 8, and 20 at all the others | Of sixty hands 20 were a third. Of forty they'd be half, and then somebody who can't keep the count passed a second try twice as often as before |
+| At levels 7 and 8 nobody waits for a skill any more once a grade isn't good enough | They have to try again whatever comes of it. Somebody who kept upsetting Gus never saw the end of a shoe, and would have been at level 7 for 459 hands |
+| **Level 7 asks for 92% of the counts and of the bets, where it was 90 and 85. Worth a look** | In fewer hands chance decides more. With 90% of the counts, somebody who misses one card in a hundred would have passed 28% of the time, where it was 23%. Now it's 23% again. With 85% of the bets, somebody who bets big through one shoe and hopes for the best would have passed a second try one time in five. Now it's one in eleven, and it was one in 17. Nobody who bets by the count notices either. They're decision 58's numbers, which were to be adjusted after play |
+| At level 7 the decks left are asked for after three in five of the hands early or late in the shoe, where it was every other one | For the same reason: otherwise somebody who only guesses them would have passed 12% of the time, where it was 7. Now it's 4 |
+| **Level 8 asks for the count after every other hand, where it was one in four, and never ends before it has asked 20 times. Worth a look** | The mark is 95%, which has always left room for one slip. In 40 hands it asked about 16 times, and 95% of 16 is all of them, so a single wrong count failed the level. What's new there is the five plays. Now it asks about 25 times, as often as level 7 does, and one wrong count never fails it by itself. Two do. The mark stays as decided, every page is as true as before, and it takes 24 seconds more. Letting one wrong count through without asking more often comes to nearly the same, but 93% with a tick beside "Needs 95%" would need explaining |
+| **That makes level 8 easier than it was with 60 hands, for everybody who slips now and then** | In fewer hands there are fewer cards to miss. Somebody who misses one card in 400 passes 72 tries of 100, where it was 50, and with one in 200 it's 41, where it was 17. **With one in 100 it's 9, where it was 2,** and 21 on a second try with the running count back, where it was 6. They get four counts in five right, and need about five tries, where it was about 17. With one in 50 it's 1 try in 200. Whoever never looks at the tray passes 3 or 4 tries of 100, where it was 2. Never raising, never dividing and playing the chart alone still never pass |
+| Left alone: level 9 doesn't ask more often | Whether one wrong count is let through there is a question for the owner, and has been since session 8 |
+| Level 7 begins at the same speed as level 8 | That's one of the twenty minutes, and it can't make anything easier. Somebody who slips is never slower than that |
+| Left alone: somebody who counts and bets right, but goes by only the cards on the table for the five plays, passes level 8 in 28 tries of 100, where it was 22. If they also divide that by the decks left, it's 46, where it was 37 | They know all five hands and which way the count has to go, and have the right count in their head. All they have to do is use it |
+| Left alone: level 6 takes about 25 minutes by the same measure, and level 9 will take longer than that | Neither is this session's. The same two things would help there: 40 hands, and `picksShoes` in `levels.ts`. Level 9 asks only 19 times in 60 hands, so with 40 it would have to ask more often too |
+
+**Judging the decks left**
+
+| Call | Why |
+|---|---|
+| The tray is drawn as it was | The source says that a deck is 0.24 to 0.25 of a card's width high, and it's drawn at 0.245 |
+| A lesson about "a quarter as high as it's wide", and marks beside the tray that go away as soon as somebody is asked | It can be used at a real table, where there are no marks. It says to look at the white edges, because the back of the top card is on the screen too |
+| Half decks get a lesson of their own, though level 7 still takes whole ones | The plan has them in that order. From level 8 on it takes the nearest half, and the page before that level says so |
+
+**The pit boss in the Story**
+
+| Call | Why |
+|---|---|
+| **His two lessons come last before level 7, and are left out for somebody who has switched him off** | Nothing else in the level needs them. Taking heat out for good means deleting two files, two lines in `parts.ts` and the words about leaving a shoe |
+| They're at the level's own table, with Lorraine, and by his own rules | The levers are where they'll be, and each does what it does there. What he says comes from the same place |
+| "Doubling your last bet is always safe, and right when the advice says more" | Both halves hold for every bet and every count: a test asks the code that he goes by, and the one that grades bets |
+| A tip makes no sound any more | It was the very chip that says "right again" after a count check. Everything that can be done about him is silent now |
+| The second ejection never mentions bets | It comes for everybody, also for whoever bet so carefully that nobody looked up, and with the pit boss switched off. What gives the player away is that they look at the tray, which everybody has done by then. Real casinos watch for that too |
+
+**The plays that go by the count**
+
+| Call | Why |
+|---|---|
+| Insurance is Earl's, and the other four are Lorraine's | He promised at level 1 to say when "never take it" changes. He says so in the scene, and again in the lesson for whoever skips it |
+| No trick for telling the two 12s apart | They go by +2 against a 3, and by +3 against a 2. "Always five together" was in the first version, and two of the first three readers took it for a rule about other hands, or for nothing at all |
+| One lesson says that a pair of 8s is still split | "Stand on 16 against a 10" would take it along. "The count only changes a hard 16" covers a 16 with an ace as well |
+| The example hands have cards where the play is right to the card: 9 and 7 against a 10 at 0, and 8 and 4 against a 3 at +2 | With a 10 in the hand, hitting would have been better by about 1% of a bet, because one ten fewer is left. A reviewer worked it out |
+| Left as it is: no lesson says that two 6s against a 3 are split at any count | It's a 12 as well. It comes up once in about 12,000 hands |
+| Left as it is: 12 against a 2 in Reno would be a little better from +4 | It costs 0.6% of a bet, once in about 1,700 hands. +3 is the published number, and right everywhere else |
+| The last of the four lessons has no help at all | It's where the player hears that the true count has to be exact and that nobody tells them what to bet. The page before the level says both again |
+
+**The story**
+
+| Call | Why |
+|---|---|
+| **Lorraine stays because of what happened the last time she looked away: "the police had my card room by morning."** Worth a look | It's cold, it's about what's between the two of them, and it says nothing about who's right. Her suitcase has been packed on that bed since the first picture of the room |
+| The truce is on the Fourth of July, and not because anybody has changed their mind: "I still say it was you. You still say it was me." | Nobody may hint that both are innocent before Las Vegas |
+| At the second ejection she gives herself away, and the best room in Reno with it | She has to lose something by it, or it isn't a choice. She still says it was the player, "but that's mine to be mad about. It isn't theirs" |
+| After level 8 the weeks of play are "up at the lake" | Gus has just asked them not to come back. There really were casinos at Lake Tahoe then |
+| Lorraine's table has a look of its own: a laminate top, her glass, and the key to room 9 where Earl has his matches | The table in her room said "Kitchen matches" |
+
 ## Orchestrator, after session 15b, 2026-12-31
 
 | Call | Why |

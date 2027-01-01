@@ -10,7 +10,11 @@ import { NoTable } from './NoTable.tsx';
  * `src/ui/lessons/scripts/`, or a screen, such as a rule card. They come one after another, and the
  * game keeps which one the player has got to, and where in it.
  */
-export type Part = { scene: string } | { lesson: string } | { screen: ComponentType<ScreenProps> };
+export type Part =
+  | { scene: string }
+  /** `watched` is for a lesson about the pit boss. It's only there while he is. */
+  | { lesson: string; watched?: true }
+  | { screen: ComponentType<ScreenProps> };
 
 export interface PartProps {
   /** The level that it's a part of. */
@@ -112,16 +116,44 @@ export const PARTS: Readonly<
       { lesson: 'two-numbers' },
     ],
   },
+  7: {
+    before: [
+      { scene: 'one-week' },
+      { lesson: 'the-tray' },
+      { lesson: 'half-decks' },
+      // Last, because whoever has switched him off doesn't get them.
+      { lesson: 'gus', watched: true },
+      { lesson: 'sit-or-walk', watched: true },
+    ],
+  },
+  8: {
+    before: [
+      { scene: 'the-truce' },
+      { lesson: 'insurance-now' },
+      { lesson: 'sixteen-fifteen' },
+      { lesson: 'twelve' },
+      { lesson: 'by-heart' },
+    ],
+    // For everybody who passes, whether or not anybody was watching.
+    after: [{ scene: 'shown-out' }],
+  },
 };
+
+/** A lesson about the pit boss. It comes after all the others, so leaving it out moves none of them. */
+const isAboutHim = (part: Part) => 'lesson' in part && part.watched === true;
 
 /** What there is to see at this step before its own page, for somebody who's got this far. */
 export function partsFor(
   story: Pick<Story, 'step' | 'level' | 'from' | 'triesBefore' | 'known'>,
   asked: Pick<Asked, 'straight' | 'before' | 'from'>,
+  /** Whether the pit boss is there, which the player can change at any moment. */
+  isWatched = true,
 ): readonly Part[] {
   if (story.step === 'montage') return PARTS[story.level - 1]?.after ?? [];
   if (story.step !== 'lesson') return [];
-  const all = asked.straight ? [] : (PARTS[story.level]?.before ?? []);
+  const all = asked.straight
+    ? []
+    : (PARTS[story.level]?.before ?? []).filter((part) => isWatched || !isAboutHim(part));
   if (story.triesBefore > 0) return all.filter((part) => 'lesson' in part);
   const needed = all.filter((part) => !('lesson' in part && story.known.includes(part.lesson)));
   const isAsked = asked.before && story.level === asked.from;
@@ -129,10 +161,15 @@ export function partsFor(
 }
 
 /** The lessons of every level up to this one, for somebody who wants to take one again. */
-export function lessonsUpTo(reached: number): { level: number; lessons: string[] }[] {
+export function lessonsUpTo(
+  reached: number,
+  isWatched = true,
+): { level: number; lessons: string[] }[] {
   return Object.entries(PARTS).flatMap(([number, { before = [] }]) => {
     const level = Number(number);
-    const lessons = before.flatMap((part) => ('lesson' in part ? [part.lesson] : []));
+    const lessons = before
+      .filter((part) => isWatched || !isAboutHim(part))
+      .flatMap((part) => ('lesson' in part ? [part.lesson] : []));
     return level <= reached && lessons.length > 0 ? [{ level, lessons }] : [];
   });
 }

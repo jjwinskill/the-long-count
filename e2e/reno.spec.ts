@@ -87,7 +87,8 @@ test('a game that the first release left waiting for Reno goes on through level 
   page,
 }, info) => {
   test.slow();
-  const address = '?pace=full&motion=reduced';
+  // As it was while level 7 was still being built.
+  const address = '?pace=full&motion=reduced&finished=6';
   const problems = await openWith(page, BROWSERS['the first release'], address);
   const before = storyIn(await saved(page, GAME));
   await press(page, button(page, 'Carry on, Sam'));
@@ -140,7 +141,7 @@ test('a game from the test version before the first release opens, and can get t
   page,
 }) => {
   // Somebody in a hand at level 8, who has been past everything that's finished.
-  const problems = await openWith(page, BROWSERS['the test version'], '?motion=reduced');
+  const problems = await openWith(page, BROWSERS['the test version'], '?motion=reduced&finished=6');
   const { name } = storyIn(await saved(page, GAME));
   await press(page, button(page, `Carry on, ${name}`));
   await expect(title(page)).toHaveText(comingAfter(6).title);
@@ -429,7 +430,7 @@ test('whoever has no game any more can show what Hot Springs taught them, and be
   await page.goto('?seed=7&motion=reduced&straight');
   await press(page, button(page, 'Carry on, Quillon'));
   const before = page.locator('.screen-words');
-  await expect(before).toContainText('You have $200. You need $2,000 to sit down.');
+  await expect(before).toContainText('You have $200. You need at least $2,000 to sit down.');
   await expect(before).toContainText('Earl lends you the $1,800 that’s missing.');
   await goOn(page, 'Sit down');
   await expect(cash(page)).toHaveText('Cash $2,000');

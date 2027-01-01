@@ -3,9 +3,9 @@ import { chanceOfGoingBroke } from '../../progress/going-broke.ts';
 import { GRADES } from '../../progress/levels.ts';
 import {
   aidsToBringBack,
+  failedOn,
   gradesOf,
   isPassed,
-  isShown,
   type GradeOnCard,
 } from '../../progress/report-card.ts';
 import { levelOf, montageFor, purseOf, wonAt, type Story } from '../../progress/story.ts';
@@ -111,10 +111,10 @@ function Grades({ story }: { story: Readonly<Story> }) {
           <ul className="skill-lines">
             {level.skillLines.map((line) => {
               const { right, asked } = card.skills[line];
-              const enough = isShown(card, line);
+              const enough = !failedOn(card, level).includes(line);
               return (
-                <li key={line} className={enough ? 'enough' : 'short'}>
-                  <Enough enough={enough} />
+                <li key={line} className={asked === 0 ? 'unasked' : enough ? 'enough' : 'short'}>
+                  {asked > 0 && <Enough enough={enough} />}
                   {skillText(line, level)}: {asked === 0 ? 'never came up' : `${right} of ${asked}`}
                 </li>
               );

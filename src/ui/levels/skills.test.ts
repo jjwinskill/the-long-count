@@ -55,6 +55,50 @@ test(
   },
 );
 
+test('nobody is kept at level 7 or 8 for long, whoever they are', PATIENCE, () => {
+  const handsIn = (robot: Robot, tries: readonly (readonly [level: number, seed: number])[]) =>
+    tries.map(([level, seed]) => play(robot, level, seed).story.card.dealt);
+  // Left to chance, a true count or the decks left didn't come up for 122, 102 and 73 hands here. If
+  // one of these levels asks more or less often one day, look for three such games again.
+  const right = handsIn({}, [
+    [8, 1_210],
+    [8, 5_443],
+    [7, 6_432],
+  ]);
+  expect(Math.max(...right)).toBeLessThan(50);
+  expect(Math.min(...right)).toBeGreaterThanOrEqual(40);
+  // And the first of these went on for 459, because the pit boss never let them see the end of a
+  // shoe. Whoever is thrown out loses the shoe they're in, so for them it's still a few more.
+  const jumps = handsIn({ jumps: true }, [
+    [7, 7_142],
+    [7, 3],
+    [8, 7_142],
+  ]);
+  expect(Math.max(...jumps)).toBeLessThan(80);
+});
+
+test('a level asks more often only for what hasn’t come up, and not once it has', PATIENCE, () => {
+  const asked = (level: number, which: 'trueCounts' | 'decksLeft') =>
+    [1, 2, 3, 4, 5, 6].reduce((sum, seed) => {
+      return sum + play({}, level, 10 * level + seed).story.card[which].asked;
+    }, 0);
+  // In six tries. Asked for all along, it would be 121, 49 and 150.
+  expect(asked(7, 'decksLeft')).toBeLessThan(95);
+  expect(asked(8, 'trueCounts')).toBeLessThan(35);
+  expect(asked(9, 'trueCounts')).toBeLessThan(40);
+});
+
+test('one wrong count doesn’t cost anybody level 8, and two do', PATIENCE, () => {
+  const tries = (slips: number) =>
+    Array.from({ length: 12 }, (_, seed) => {
+      const { story } = play({ slips }, 8, 801 + seed);
+      const wrong = story.card.wrong.filter(({ note }) => note.type === 'count-check');
+      return [wrong.length, story.card.hands < 60, failedOn(story.card, findLevel(8)).join()];
+    });
+  expect(tries(1)).toEqual(Array(12).fill([1, true, '']));
+  expect(tries(2)).toEqual(Array(12).fill([2, true, 'counts']));
+});
+
 describe('somebody who’s missing the level’s skill', () => {
   test('never passes, whatever they do about the pit boss', PATIENCE, () => {
     const walks = { pulls: { often: 0.2 } };

@@ -145,6 +145,39 @@
   color: #ffb27a;
 }
 
+/* How high the pile in the discard tray is with so many decks in it. Sizes are the tray's own. */
+
+.around .tray-marks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tray-marks li {
+  position: absolute;
+  z-index: 1;
+  height: 2px;
+  /* Beside the pile and not across it: it's the white edges that count, and not the card on top. */
+  background: linear-gradient(90deg, #ffe6a6 11%, transparent 11% 89%, #ffe6a6 89%);
+  transform: translateY(-1px);
+}
+
+/* On alternating sides, or on a phone two of them would lie on each other. */
+.tray-marks li > :first-child {
+  position: absolute;
+  top: -0.72em;
+  right: calc(100% + 0.25em);
+  color: #ffe6a6;
+  font-size: 1.15em;
+  line-height: 1.2;
+  text-shadow: 0 1px 3px #000;
+}
+
+.tray-marks li:nth-child(even) > :first-child {
+  right: auto;
+  left: calc(100% + 0.25em);
+}
+
 /* The decks that are left, one beside the other */
 
 .lesson-decks {

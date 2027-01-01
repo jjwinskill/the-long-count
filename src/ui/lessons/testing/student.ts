@@ -3,7 +3,7 @@ import type { Play } from '../../../engine/events.ts';
 import type { Rules } from '../../../engine/rules.ts';
 import { hiLoValue } from '../../../counting/hi-lo.ts';
 import { betForCount } from '../../../counting/bets.ts';
-import { trueCount } from '../../../counting/true-count.ts';
+import type { Lever } from '../../../heat/heat.ts';
 import { findLevel } from '../../../progress/levels.ts';
 import { CHIPS } from '../../../table/chips.ts';
 import { describe } from '../../../table/describe.ts';
@@ -15,7 +15,7 @@ import { Lesson } from '../lesson.ts';
 import { LESSONS } from '../lessons.ts';
 import { tableFor, type TaughtAt } from '../table-for.ts';
 import { wordsIn } from '../problems.ts';
-import type { LessonScript } from '../script.ts';
+import type { LessonScript, StepScript } from '../script.ts';
 import type { TeachingView } from '../teaching.ts';
 
 /** Slow for a grown-up: 200 words a minute, in thousandths of a second for each. */
@@ -68,9 +68,14 @@ export class Student {
 
   /** What's on the table, as a screen reader has it. */
   get table(): string[] {
+    return describe(this.shown);
+  }
+
+  /** Everything that's on the screen. */
+  get shown(): Shown {
     const shown: Shown = shownFrom(this.stage.opened!);
     for (const event of this.stage.given) show(shown, event);
-    return describe(shown);
+    return shown;
   }
 
   /** Reads what's there, and waits for the cards if they take longer. */
@@ -107,7 +112,10 @@ export class Student {
         lesson.play((step as { right: Play }).right);
         break;
       case 'insurance':
-        lesson.insure(false);
+        lesson.insure((step as { right: string }).right === 'insurance');
+        break;
+      case 'lever':
+        lesson.pull((step as { lever: Lever }).lever);
         break;
       case 'pick': {
         if (step.ask !== 'pick') break;
@@ -121,6 +129,11 @@ export class Student {
         lesson.call(hiLoValue(this.lastCard.rank));
         break;
       case 'count': {
+        if (view.keys.question === 'decks left') {
+          this.#wait(TO_DIVIDE);
+          lesson.count(this.decksLeft);
+          break;
+        }
         if (view.keys.question === 'true count') {
           const right = this.trueCount;
           this.#wait(TO_DIVIDE + Math.abs(right) * TO_SET);
@@ -153,21 +166,54 @@ export class Student {
     }
   }
 
+  /** Whether this step is about a true count that isn't shown, also once it's been answered. */
+  get asksToDivide(): boolean {
+    const { ask, decks } = this.#script.steps[this.view.at]!;
+    const byTrue = this.level.betTable.by === 'true';
+    return decks === undefined && (ask === 'true count' || (ask === 'bet' && byTrue));
+  }
+
   /** The last card that has landed face up. */
   get lastCard(): Card {
     const event = this.stage.given.findLast((event) => 'card' in event);
     return (event as { card: Card }).card;
   }
 
-  /** The running count of every card since the shuffle, from what has been on the screen. */
+  /**
+   * The running count of every card since the shuffle, from what has been on the screen, and from what
+   * it was when they came to a shoe that was under way.
+   */
   get running(): number {
-    return this.#seen.reduce((sum, { rank }) => sum + hiLoValue(rank), 0);
+    return this.#seen.reduce((sum, { rank }) => sum + hiLoValue(rank), this.#before);
   }
 
-  /** What the count on the page comes to, divided by the decks on the page. */
+  /** The count that the lesson says the shoe had before the first card they saw of it. */
+  get #before(): number {
+    const { at } = this.view;
+    const isNew = ({ deal, after }: StepScript) => after !== undefined || (deal && !deal.sameDeck);
+    return this.#script.steps.slice(0, at + 1).findLast(isNew)?.after?.count ?? 0;
+  }
+
+  /**
+   * The decks left by the discard tray, which is all there is to go by, to the nearest half. The cards
+   * that are still on the table aren't in it, and a card that's face down is one of those.
+   */
+  get decksLeft(): number {
+    const shown = this.shown;
+    const onTheTable = [
+      ...shown.seats.flatMap((seat) => seat?.hands ?? []),
+      { cards: shown.dealer },
+    ]
+      .map(({ cards }) => cards.length)
+      .reduce((sum, many) => sum + many, 0);
+    const left = this.level.rules.decks * 52 - shown.discards - onTheTable;
+    return Math.max(1, Math.round(left / 26)) / 2;
+  }
+
+  /** What the count comes to, divided by the decks on the page, or else by what the tray says. */
   get trueCount(): number {
     const { running, decks } = this.view;
-    return trueCount(running!, decks!.left * 52);
+    return Math.floor((running ?? this.running) / (decks?.left ?? this.decksLeft));
   }
 
   /** How many cards that is. */

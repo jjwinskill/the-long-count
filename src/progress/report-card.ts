@@ -44,7 +44,8 @@ export interface ReportCard {
 
 type TallyName = 'runningCounts' | 'trueCounts' | 'decksLeft' | 'bets' | 'plays' | 'insurance';
 
-type Graded = Extract<Note, { grade: unknown }>;
+/** Anything that was right or wrong. */
+export type Graded = Extract<Note, { grade: unknown }>;
 
 export function newReportCard(): ReportCard {
   const none = (): Tally => ({ right: 0, asked: 0 });
@@ -177,7 +178,7 @@ export function walkOut(card: ReportCard): void {
 const BOTH: SkillLine[] = ['count-based plays', 'other count-based plays'];
 
 /** The skills it takes to get this right. None for anything that can be right without one. */
-function skillsIn(note: Graded): SkillLine[] {
+export function skillsIn(note: Graded): SkillLine[] {
   switch (note.type) {
     case 'count-check': {
       if (note.question === 'true count') return ['true counts'];
@@ -260,11 +261,18 @@ export function isShown({ skills, hands }: ReportCard, line: SkillLine): boolean
 
 /** The grades and skill lines that aren't good enough. None at all is a pass. */
 export function failedOn(card: ReportCard, level: AnyLevel): (GradeName | SkillLine)[] {
-  const grades = gradesOf(card, level);
+  const failed = failedGrades(card, level);
+  // One that never came up because the level had been failed by then isn't anybody's fault.
+  const neverAsked = (line: SkillLine) => failed.length > 0 && card.skills[line].asked === 0;
   return [
-    ...GRADES.filter((name) => grades[name]?.passed === false),
-    ...level.skillLines.filter((line) => !isShown(card, line)),
+    ...failed,
+    ...level.skillLines.filter((line) => !isShown(card, line) && !neverAsked(line)),
   ];
+}
+
+function failedGrades(card: ReportCard, level: AnyLevel): GradeName[] {
+  const grades = gradesOf(card, level);
+  return GRADES.filter((name) => grades[name]?.passed === false);
 }
 
 export function isPassed(card: ReportCard, level: AnyLevel): boolean {
@@ -274,9 +282,13 @@ export function isPassed(card: ReportCard, level: AnyLevel): boolean {
 /**
  * What there hasn't been enough of yet for the level to end. It goes on until the player has had a
  * chance to show the level's own skill, so that nobody passes or fails for want of one.
+ *
+ * Where the shoes are picked for that, nobody waits for it once a grade isn't good enough: they'd
+ * have to try again whatever came of it. Somebody the pit boss won't leave alone may never see the
+ * end of a shoe, and had been kept there for two hours to be asked about it.
  */
 export function waitsFor(card: ReportCard, level: Level): (keyof Length | SkillLine)[] {
-  const { length, passMarks, skillLines } = level;
+  const { length, passMarks, skillLines, picksShoes } = level;
   const enough: Record<keyof Length, boolean> = {
     hands: card.hands >= length.hands,
     checks:
@@ -285,9 +297,13 @@ export function waitsFor(card: ReportCard, level: Level): (keyof Length | SkillL
     bets: passMarks.bets === null || card.bets.asked >= length.bets,
     plays: card.plays.asked + card.insurance.asked >= length.plays,
   };
+  const short = (['hands', 'checks', 'bets', 'plays'] as const).filter((what) => !enough[what]);
+  const isLost = picksShoes && short.length === 0 && failedGrades(card, level).length > 0;
   return [
-    ...(['hands', 'checks', 'bets', 'plays'] as const).filter((what) => !enough[what]),
-    ...skillLines.filter((line) => card.skills[line].asked === 0 && card.hands < LONGEST_WAIT),
+    ...short,
+    ...(isLost || card.hands >= LONGEST_WAIT
+      ? []
+      : skillLines.filter((line) => card.skills[line].asked === 0)),
   ];
 }
 
@@ -310,16 +326,13 @@ export function aidsToBringBack(card: ReportCard, level: AnyLevel): Aid[] {
   return AIDS.filter((aid) => wanted.includes(aid));
 }
 
-/** An aid that isn't there for the whole level is there for this many hands. */
-export const HELPED_HANDS = 20;
-
 /** The aids at this moment of a level, after this many hands. */
 export function aidsAt(level: AnyLevel, broughtBack: readonly Aid[], hands: number): Aids {
   const setting = (aid: Aid) => {
     const usual = level.aids[aid];
     if (usual === 'always') return usual;
     if (usual !== 'always, then on request' && !broughtBack.includes(aid)) return usual;
-    return hands < HELPED_HANDS ? 'always' : 'on request';
+    return hands < level.helpedHands ? 'always' : 'on request';
   };
   return Object.fromEntries(AIDS.map((aid) => [aid, setting(aid)])) as Aids;
 }

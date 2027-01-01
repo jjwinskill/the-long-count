@@ -1,0 +1,85 @@
+import type { LessonScript } from '../script.ts';
+
+/** Level 8: a hard 12 against a 3 and against a 2. */
+export default {
+  title: 'Twelve',
+  who: 'lorraine',
+  motel: true,
+  steps: [
+    {
+      part: 'why',
+      after: { cards: 50, count: 0 },
+      deal: { hand: '8 4', dealer: '3 10', next: 'K' },
+      trueCount: true,
+      say: 'The chart hits 12 against a 3. But from a true plus 2 up, stand.',
+      ask: 'play',
+      right: 'stand',
+      wrong: 'That’s the chart. At a true plus 2 or more, the count overrules it.',
+      then: 'The more tens are left, the more often a dealer’s 3 busts.',
+      source: 'the-plays-that-go-by-the-count',
+      teaches: [
+        { hands: 'hard 12', against: '3', play: 'stand', from: 2 },
+        { hands: 'hard 12', against: '3', play: 'hit', below: 2 },
+      ],
+    },
+    {
+      part: 'show',
+      say: 'Against a 3, stand from plus 2 up. Against a 2, stand from plus 3 up.',
+      source: 'the-plays-that-go-by-the-count',
+      teaches: [
+        { hands: 'hard 12', against: '2', play: 'stand', from: 3 },
+        { hands: 'hard 12', against: '2', play: 'hit', below: 3 },
+        { hands: 'hard 12', against: '3', play: 'stand', from: 2 },
+        { hands: 'hard 12', against: '3', play: 'hit', below: 2 },
+      ],
+    },
+    {
+      part: 'try',
+      after: { cards: 50, count: -1 },
+      deal: { hand: '9 3', dealer: '3 10', next: '8 9' },
+      trueCount: true,
+      say: 'Plus 1. I’ve got a 3.',
+      ask: 'play',
+      right: 'hit',
+      wrong: 'Not yet. Against a 3 it takes plus 2.',
+      then: 'Plus 1 isn’t enough.',
+      source: 'the-plays-that-go-by-the-count',
+      teaches: [
+        { hands: 'hard 12', against: '3', play: 'stand', from: 2 },
+        { hands: 'hard 12', against: '3', play: 'hit', below: 2 },
+      ],
+    },
+    {
+      part: 'try',
+      after: { cards: 50, count: 1 },
+      deal: { hand: '7 5', dealer: '2 10', next: 'J' },
+      trueCount: true,
+      say: 'Plus 3, and I’ve got a 2.',
+      ask: 'play',
+      right: 'stand',
+      wrong: 'This is plus 3. Against a 2, that’s enough to stand.',
+      then: 'Plus 3 is enough there.',
+      source: 'the-plays-that-go-by-the-count',
+      teaches: [
+        { hands: 'hard 12', against: '2', play: 'stand', from: 3 },
+        { hands: 'hard 12', against: '2', play: 'hit', below: 3 },
+      ],
+    },
+    {
+      part: 'try',
+      after: { cards: 50, count: 1 },
+      deal: { hand: '10 2', dealer: '2 9', next: '9 10' },
+      trueCount: true,
+      say: 'Plus 2. A 2 again.',
+      ask: 'play',
+      right: 'hit',
+      wrong: 'Plus 2 is for a 3. Against a 2 it takes plus 3.',
+      then: 'Plus 2 isn’t enough there.',
+      source: 'the-plays-that-go-by-the-count',
+      teaches: [
+        { hands: 'hard 12', against: '2', play: 'stand', from: 3 },
+        { hands: 'hard 12', against: '2', play: 'hit', below: 3 },
+      ],
+    },
+  ],
+} satisfies LessonScript;

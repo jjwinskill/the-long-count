@@ -79,13 +79,15 @@ test('the levels are played where, against whom and how fast the design says', (
 });
 
 test('the levels last as long as the design says', () => {
-  expect(design).toContain('about 40 hands early and 60 later');
-  expect(LEVELS.map(({ length }) => length.hands)).toEqual([40, 40, 40, 40, 40, 60, 60, 60, 60]);
   expect(design).toContain(
-    'at least 10 count checks, 40 plays and, where bets are graded, 30 bets',
+    'about 40 hands at levels 1 to 5, and again at 7 and 8, and 60 at levels 6 and 9',
   );
-  for (const { length } of LEVELS) {
-    expect(length).toMatchObject({ checks: 10, plays: 40, bets: 30 });
+  expect(LEVELS.map(({ length }) => length.hands)).toEqual([40, 40, 40, 40, 40, 60, 40, 40, 60]);
+  expect(design).toContain(
+    'at least 10 count checks, or 20 at level 8, 40 plays and, where bets are graded, 30 bets',
+  );
+  for (const { level, length } of LEVELS) {
+    expect(length).toMatchObject({ checks: level === 8 ? 20 : 10, plays: 40, bets: 30 });
   }
 });
 
@@ -123,7 +125,7 @@ test('the levels ask for the count as often as the design says', () => {
   const asks = design.split('- **How often')[1]!.split('\n')[0]!;
   expect(asks).toContain('every hand in levels 2 to 4; every other hand in level 5');
   expect(asks).toContain(
-    '1 hand in 3 in level 6, 1 in 4 in levels 7 and 8, and 1 in 5 from level 9',
+    '1 hand in 3 in level 6, 1 in 4 in level 7, every other one in level 8, and 1 in 5 from level 9',
   );
   expect(everyLevel.map(({ checks }) => checks && checks.every)).toEqual([
     null,
@@ -133,7 +135,7 @@ test('the levels ask for the count as often as the design says', () => {
     2,
     3,
     4,
-    4,
+    2,
     5,
     5,
   ]);

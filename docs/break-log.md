@@ -1506,11 +1506,6 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** three breaks, one at a time, in `src/ui/table-sounds.ts`. Left out the cut card, then the cards that go back into the shoe in the middle of a round, then the dealer sweeping up.
 - **Saw:** nothing where a sound was expected, each time.
 
-### `src/ui/table-sounds.test.ts` the table’s sounds > a tip is a chip like any other, and new chips are silent, whoever takes them
-
-- **Broke:** three breaks, one at a time, in `src/ui/table-sounds.ts`. Left out the tip. Then gave new chips the same sound. Then the chips that the others take, too.
-- **Saw:** first nothing for a tip. Then a chip where nothing was expected, once for the player and once for the seat beside them.
-
 ### `src/ui/table-sounds.test.ts` the table’s sounds > each seat is heard from the side it’s on, and further away than the player’s own
 
 - **Broke:** three breaks, one at a time, in `src/ui/table-sounds.ts`. Swapped left and right. Then put every seat all the way to its side. Then made each as loud as the player's own.
@@ -1570,11 +1565,6 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 - **Broke:** in `src/ui/Table.tsx`, removed `playTable`.
 - **Saw:** failed in both windows: no "chip-lands" where one was expected.
-
-### `e2e/sound.spec.ts` a tip is a chip like any other, and the next table brings its sound along
-
-- **Broke:** three breaks, one at a time. In `src/ui/Table.tsx`, only gave the first table its sounds. Then in `src/ui/table-sounds.ts`, left out the tip. Then in `src/ui/game/playing.ts`, dealt a blackjack at the second table.
-- **Saw:** failed in both windows each time. First nothing after the tip, where a card and a chip were expected at the next table. Then nothing for the tip. Then the player never had a turn. The seed dealt that blackjack at first, and the test only passed because it had looked before the chips were paid. In the pipeline it once looked later.
 
 ### `e2e/sound.spec.ts` mute is one tap away, takes effect at once, and is remembered
 
@@ -2491,8 +2481,8 @@ This one is new. The first test only compared a count below −9 with one just a
 
 ### `e2e/levels.spec.ts` every page has this player’s own numbers on it, and not some other ones
 
-- **Broke:** eight breaks, one at a time. In `src/ui/levels/BeforeLevel.tsx`, left out what Earl lends, and then the help that had come back. In `ReportCard.tsx`, said lost for won, worked out the chance of going broke from the cash that's left, wrote "Needs 90%" everywhere, and named the level where the game began. In `Montage.tsx`, said that the weeks had paid all of the cash. Then in `LevelsPage.tsx`, said "From the top" at the end of the real game.
-- **Saw:** each time the page had something else where the player's own number was expected, such as "you won $10,765.50" for a loss.
+- **Broke:** eight breaks, one at a time. In `src/ui/levels/BeforeLevel.tsx`, left out what Earl lends, and then the help that had come back. In `ReportCard.tsx`, said lost for won, worked out the chance of going broke from the cash that's left, wrote "Needs 90%" everywhere, and named the level where the game began. In `Montage.tsx`, said that the weeks had paid all of the cash. Then in `LevelsPage.tsx`, said "From the top" at the end of the real game. In session 16, in `src/ui/levels/BeforeLevel.tsx`, forgot the help that’s back when saying what’s new.
+- **Saw:** each time the page had something else where the player's own number was expected, such as "you won $10,765.50" for a loss. Then “nobody tells you what to bet any more” on a try where somebody does.
 
 ### `e2e/levels.spec.ts` every level has a table of its own: how fast, with whom, and for how much
 
@@ -2501,8 +2491,8 @@ This one is new. The first test only compared a count below −9 with one just a
 
 ### `e2e/levels.spec.ts` a table in the middle of a game belongs to that game, and so does what’s behind its settings
 
-- **Broke:** six breaks, one at a time, in `src/ui/levels/LevelTable.tsx`. Named the level where the game began. Forgot the help that had come back. Let the speed of a level be changed. Left out what was owed before. Put Dub into every pit. Then in `LevelsPage.tsx`, showed the pit boss as watching when an older game had switched them off.
-- **Saw:** "Level 1" at level 7. Then no bet advice in the list. Then no "Dealing speed: Slow". Then "You’ll owe him $1,000", where $1,700 was expected. Then Dub hung up instead of Mr. Pruitt. Then "Off" wasn't chosen.
+- **Broke:** six breaks, one at a time, in `src/ui/levels/LevelTable.tsx`. Named the level where the game began. Forgot the help that had come back. Let the speed of a level be changed. Left out what was owed before. Put Dub into every pit. Then in `LevelsPage.tsx`, showed the pit boss as watching when an older game had switched them off. In session 16, two more in `LevelTable.tsx`: forgot the help that’s back when saying what’s new, and told everybody what leaving a shoe costs.
+- **Saw:** "Level 1" at level 7. Then no bet advice in the list. Then no "Dealing speed: Slow". Then "You’ll owe him $1,000", where $1,700 was expected. Then Dub hung up instead of Mr. Pruitt. Then "Off" wasn't chosen. Then “nobody tells you what to bet any more” with that help on the table, and “if you leave during a shoe” without a pit boss.
 
 ### `e2e/levels.spec.ts` no two new games are dealt the same cards, unless somebody asks for that
 
@@ -2606,8 +2596,8 @@ This one is new. The first test only compared a count below −9 with one just a
 
 ### `e2e/levels.spec.ts` the settings at a level switch off the pit boss for good, and start it over
 
-- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, made "Start this level over" do nothing. Then in `src/ui/settings.ts`, kept no setting after the page was closed.
-- **Saw:** "try 2" was missing. Then the pit boss was back.
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, made "Start this level over" do nothing. Then in `src/ui/settings.ts`, kept no setting after the page was closed. In session 16, in `LevelTable.tsx`, told everybody what leaving a shoe costs.
+- **Saw:** "try 2" was missing. Then the pit boss was back. Then “if you leave during a shoe” was still there with the pit boss off.
 
 ### `e2e/levels.spec.ts` leaving a level for the title loses nothing
 
@@ -2900,8 +2890,8 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `e2e/lessons.spec.ts` there’s something to answer within 10 seconds of a lesson opening
 
-- **Broke:** in `src/ui/lessons/TeachingTable.tsx`, had every card wait for a tap.
-- **Saw:** failed in both windows: no button could be pressed.
+- **Broke:** in `src/ui/lessons/TeachingTable.tsx`, had every card wait for a tap. In session 16, when the best of three openings began to count, dealt the lessons at the speed of level 6.
+- **Saw:** failed in both windows: no button could be pressed. Then a lesson took longer than 10 seconds in each of its three openings.
 
 ### `e2e/lessons.spec.ts` in every step of every lesson the words fit, and nothing is on top of the cards
 
@@ -3822,11 +3812,6 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 - **Broke:** two breaks, one at a time. Kept the settings under another name, in `src/progress/settings.ts`. Then the volumes, in `src/audio/volumes.ts`.
 - **Saw:** the usual settings, and then the usual volumes with the sound on.
 
-### `src/ui/free-play/words.test.ts` whoever comes from the Story is told that the count decides on some plays here, as long as it hasn’t taught them
-
-- **Broke:** two breaks, one at a time. In `src/ui/free-play/words.ts`, said that it's five plays. Then in `src/progress/levels.ts`, finished the story up to level 8, which teaches them.
-- **Saw:** "insurance and five other plays". Then that the last finished level goes by the count.
-
 ### `src/ui/free-play/words.test.ts` a table in words > is what somebody would leave behind by sitting down at another one
 
 - **Broke:** two breaks, one at a time, in `src/ui/free-play/words.ts`. Didn't say what stays behind, which is how it was. Then said that it's $0 in the middle of a hand.
@@ -4263,11 +4248,6 @@ The breaks are from session 15. Each one for a browser test was seen three times
 
 - **Broke:** in `src/ui/game/dealer-words.ts`, moved what Virgil says to level 6.
 - **Saw:** Virgil, where nobody was expected.
-
-### `src/ui/levels/reno.test.ts` the finished story > goes on to the end of level 6, and waits there
-
-- **Broke:** in `src/progress/levels.ts`, finished level 7.
-- **Saw:** 7, where 6 was expected.
 
 ### `src/ui/levels/reno.test.ts` the finished story > has a scene and lessons before every level up to there, and none after it
 
@@ -4756,7 +4736,7 @@ The breaks are from session 15b. Each one for a browser test was seen three time
 ### `e2e/livelier.spec.ts` whatever is said about a wrong count after a long shoe is in the window, and inside its frame
 
 - **Broke:** two breaks, one at a time. In `src/ui/game/Game.css`, let the panel grow as far as it likes, at a desktop. Had the cards give way to nothing, on a phone.
-- **Saw:** the panel ended below the window at 1024 by 600. Then the last line was under its frame at 844 by 390. At first no window was low enough to notice the first one.
+- **Saw:** the panel ended below the window at 1024 by 600. Then the last line was under its frame at 844 by 390. At first no window was low enough to notice the first one. The same again in session 16, when it began to count only the cards that really come again.
 
 ### `e2e/livelier.spec.ts` the longest explanation of a wrong count leaves room for everything under it
 
@@ -4782,3 +4762,302 @@ The breaks are from session 15b. Each one for a browser test was seen three time
 
 - **Broke:** two breaks, one at a time. In `src/ui/levels/LevelTable.tsx`, swapped what he lends and what he’s owed. Left out what he has just lent.
 - **Saw:** “There’s $2,800 in that newspaper”, where $1,000 was expected. Then “That’s $1,800 you owe me”, where $2,800 was.
+
+## Levels 7 and 8
+
+The breaks are in the order of the files. Each was made in a copy of the project, one at a time.
+
+### `src/ui/table-sounds.test.ts` the table’s sounds > nothing that’s done about a pit boss can be heard, and neither can new chips
+
+- **Broke:** in `src/ui/table-sounds.ts`, had a tip sound like a chip again.
+- **Saw:** a chip was heard, where silence was expected.
+
+### `src/ui/free-play/words.test.ts` whoever comes from the Story is told that the count decides on some plays here, and where it teaches them
+
+- **Broke:** in `src/ui/free-play/words.ts`, said “later” again.
+- **Saw:** the sentence had “The Story teaches them later.”, where “at level 8” was expected.
+
+### `src/ui/testing/releases.test.ts` whatever a released version left in a browser > has the best time for a deck in it, from the release on that had one
+
+- **Broke:** in `src/progress/best-time.ts`, looked for it in another place.
+- **Saw:** null for the release that has one, where 14 tenths were expected.
+
+### `src/ui/testing/releases.test.ts` a game that waited on the test version after level 6 > goes on with level 7, with every dollar, and then to the end of Reno
+
+- **Broke:** two breaks, one at a time. In `src/progress/levels.ts`, had the story end with level 6. Then in `src/progress/story.ts`, lost a cent with every step.
+- **Saw:** it still waited, where it should have gone on. Then $8,149.99, where $8,150 was expected.
+
+### `src/ui/lessons/count-plays.test.ts` the published list is the five plays that were decided on, each with its number
+
+- **Broke:** in `docs/research/counting-math.md`, wrote +3 for a 15.
+- **Saw:** a 3 in the list, where a 4 was expected.
+
+### `src/ui/lessons/count-plays.test.ts` every sentence about a play that goes by the count > is so at every count, for the hand it’s about and for every other one it takes in
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/scripts/twelve.ts`, had them stand one count too early against a 3. Then in `src/ui/lessons/scripts/by-heart.ts`, said it of a 9, which nobody on that table is holding.
+- **Saw:** “12 3 at 1: hit, and not stand”. Then 19 such lines, from “16 9 at 2: hit, and not stand” on.
+
+### `src/ui/lessons/count-plays.test.ts` every sentence about a play that goes by the count > is read here, or it isn’t about when to do something
+
+- **Broke:** in `src/ui/lessons/scripts/sixteen-fifteen.ts`, said it in a way that nothing here reads.
+- **Saw:** a list with that sentence in it, where an empty one was expected.
+
+### `src/ui/lessons/count-plays.test.ts` every sentence about a play that goes by the count > would be noticed if its number were another one
+
+- **Broke:** in the test itself, had everything stand from +2 on, so that wrong numbers pass.
+- **Saw:** a lesson with a wrong number that nobody had noticed.
+
+### `src/ui/lessons/count-plays.test.ts` the list of all five is the published one
+
+- **Broke:** in `src/counting/count-plays.ts`, swapped the two for a 12.
+- **Saw:** +3 and +2 for a 12, where +2 and +3 were expected.
+
+### `src/ui/lessons/count-plays.test.ts` the scene before the lessons says how many there are, and nothing that they’d contradict
+
+- **Broke:** in `src/story/scenes/the-truce.ts`, spoke of six.
+- **Saw:** the scene without “There are 5 plays worth learning where the count overrules the chart”.
+
+### `src/ui/lessons/count-plays.test.ts` at the table of level 8 > every hard hand, of two cards or more, is graded and explained as the list has it
+
+- **Broke:** two breaks, one at a time. In `src/counting/strategy.ts`, had each play begin one count later. Then in `src/ui/levels/words.ts`, said “or less” where it’s below.
+- **Saw:** “hit” on 12 against a 2 at +3, where “stand” was expected. Then “because the true count was +3 or less”, where “below +3” was.
+
+### `src/ui/lessons/count-plays.test.ts` at the table of level 8 > insurance is right from the published count on, whatever the player has
+
+- **Broke:** in `src/counting/count-plays.ts`, took it from +2 on.
+- **Saw:** insurance called right at +2, where it should have been wrong.
+
+### `src/ui/lessons/count-plays.test.ts` at the table of level 8 > a hand with an ace that counts as 11, and a pair of 8s, have none of these plays
+
+- **Broke:** in `src/counting/strategy.ts`, turned hard and soft around.
+- **Saw:** “stand” on an ace and a 5 at 0, where “hit” was expected.
+
+### `src/ui/lessons/lesson-table.test.ts` a shoe that’s under way > has so many cards in the tray, and they really come to the count that’s said
+
+- **Broke:** in `src/ui/lessons/lesson-table.ts`, forgot that the burned card is in the tray too.
+- **Saw:** a 9 as the first card to come, where the 10 was expected.
+
+### `src/ui/lessons/lesson-table.test.ts` a shoe that’s under way > goes on from there: the count, the tray and what’s left all fit each other
+
+- **Broke:** three breaks, one at a time. In `src/ui/lessons/lesson-table.ts`, began counting at 0. Then left the tray empty. Then had the dealer shuffle right away.
+- **Saw:** a count of 0, where 4 was expected. Then 1 card in the tray, where 50 were. Then a shuffle that was due.
+
+### `src/ui/lessons/lesson-table.test.ts` a shoe that’s under way > can be one with nothing on the table, for somebody who bets or looks at the tray first
+
+- **Broke:** in `src/ui/lessons/lesson-table.ts`, put the smallest bet down whatever they had bet.
+- **Saw:** a bet of $25, where $100 was expected.
+
+### `src/ui/lessons/lesson-table.test.ts` a shoe that’s under way > says so when no cards come to that count
+
+- **Broke:** in `src/ui/lessons/lesson-table.ts`, took whatever came closest.
+- **Saw:** no error, where one was expected.
+
+### `src/ui/lessons/lesson-table.test.ts` what somebody can do about a pit boss > takes a chip for the dealer, and nothing else
+
+- **Broke:** in `src/ui/lessons/lesson-table.ts`, gave the chip to the player.
+- **Saw:** $2,525, where $2,475 was expected.
+
+### `src/ui/lessons/lesson-table.test.ts` what somebody can do about a pit boss > lets the others play a hand without them, whose cards still count
+
+- **Broke:** in `src/ui/lessons/lesson-table.ts`, bet for somebody who sits out.
+- **Saw:** a hand with a bet on it in the player’s seat, where none was expected.
+
+### `src/ui/lessons/lesson-table.test.ts` what somebody can do about a pit boss > empties their chair, and clears away what’s on the table
+
+- **Broke:** in `src/ui/lessons/lesson-table.ts`, left the last hand lying there.
+- **Saw:** two cards of the dealer’s still on the table.
+
+### `src/ui/lessons/lesson-table.test.ts` what somebody can do about a pit boss > a hand can be cleared into the tray as soon as it’s over
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/lesson-table.ts`, never cleared one. Then cleared every hand.
+- **Saw:** 48 cards in the tray, where 52 were expected. Then 52, where 48 were.
+
+### `src/ui/lessons/lesson.test.ts` judging the decks left > takes whole decks at first, then half decks, and never anything finer
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/scripts/the-tray.ts`, asked for half decks at once. Then in `src/progress/count-check.ts`, put quarters on the strip.
+- **Saw:** “half” where “whole” was expected. Then steps of 0.25 on the strip, where 0.5 was.
+
+### `src/ui/lessons/lesson.test.ts` judging the decks left > goes by what’s really in the tray, and so does a true count that comes from it
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/lesson.ts`, divided by two decks whatever is in the tray. Then in `src/ui/lessons/scripts/half-decks.ts`, asked halfway between two answers.
+- **Saw:** the right answer was called wrong. Then a tray 0.46 of a step away from the nearest mark, where less than 0.25 was expected.
+
+### `src/ui/lessons/lesson.test.ts` judging the decks left > takes only the exact true count from then on, with the tray to divide by
+
+- **Broke:** in `src/ui/lessons/lesson.ts`, let one more through.
+- **Saw:** −2 and −1 both taken, where only −2 was expected.
+
+### `src/ui/lessons/lesson.test.ts` judging the decks left > has marks beside the tray only while they’re explained, and never when it’s asked for
+
+- **Broke:** in `src/ui/lessons/scripts/the-tray.ts`, left the marks there for the question.
+- **Saw:** marks there in the third step, where none were expected.
+
+### `src/ui/lessons/lesson.test.ts` a hand that goes by the count > has its true count beside it, which stays while the rest of the hand is played
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/lesson.ts`, went on dividing while the rest of the hand was played. Then showed it before the cards were there.
+- **Saw:** a true count of 0 after the hand, where −1 was expected. Then one that was there before the cards.
+
+### `src/ui/lessons/lesson.test.ts` a hand that goes by the count > can be insured where that’s right, and then turning it down is wrong
+
+- **Broke:** in `src/ui/lessons/lesson.ts`, took both buttons for a no.
+- **Saw:** “wrong” after taking it, where “right” was expected.
+
+### `src/ui/lessons/lesson.test.ts` a hand that goes by the count > is at the count that’s said, in every one of these lessons
+
+- **Broke:** in `src/ui/lessons/scripts/twelve.ts`, had less than a deck left.
+- **Saw:** half a deck less than one, where one deck was expected.
+
+### `src/ui/lessons/lesson.test.ts` the pit boss in a lesson > looks up at a bet that’s eight times the last one, as he would at the table
+
+- **Broke:** in `src/ui/lessons/lesson.ts`, compared the bet with itself.
+- **Saw:** he stayed elsewhere, where he should have glanced over.
+
+### `src/ui/lessons/lesson.test.ts` the pit boss in a lesson > has each of the four levers pulled once, and every one gets him off the phone
+
+- **Broke:** three breaks, one at a time. In `src/ui/lessons/lesson.ts`, let any lever be pulled. Then had him stay on the phone after a hand sat out. Then in `src/ui/lessons/scripts/gus.ts`, taught the tip twice.
+- **Saw:** the step was over after the wrong lever. Then he was still on the phone after the hand sat out. Then a list with two tips and no drink.
+
+### `src/ui/lessons/lesson.test.ts` the pit boss in a lesson > does with each of them what it does at the table
+
+- **Broke:** three breaks, one at a time. In `src/ui/lessons/lesson.ts`, let the tip cost nothing. Then had the stranger say nothing. Then left the player in the chair.
+- **Saw:** a tip that cost nothing, where $25 was expected. Then no stranger. Then $2,500 in front of an empty chair.
+
+### `src/ui/lessons/lesson.test.ts` the pit boss in a lesson > is at the level’s own table, where nobody is in a lesson without him
+
+- **Broke:** in `src/ui/lessons/scripts/gus.ts`, had Gus in Lorraine’s room.
+- **Saw:** a motel room, where none was expected.
+
+### `src/ui/levels/parts.test.ts` the lessons about the pit boss are only there while he is, and nothing moves without them
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/parts.ts`, put the first of them before the tray. Then listed them for somebody who has switched him off.
+- **Saw:** his lesson right after the scene, where the tray was expected. Then both of his lessons in a list that should have had none.
+
+### `src/ui/levels/playthrough.test.ts` the table of a level > keeps to the first hands of help, 12 at this level, even if some of them don’t count any more
+
+- **Broke:** in `src/progress/levels.ts`, had help for half of the level again.
+- **Saw:** the help was still there by itself after 12 hands.
+
+### `src/ui/levels/reno.test.ts` Lorraine teaches in Reno, in her room or at the table, and Earl only what he promised
+
+- **Broke:** in `src/ui/lessons/scripts/insurance-now.ts`, had Lorraine keep Earl’s promise.
+- **Saw:** “lorraine”, where “earl” was expected.
+
+### `src/ui/levels/reno.test.ts` what comes before level 7 > is why she’s still there, the tray, half decks, and what to do about Gus
+
+- **Broke:** in `src/ui/levels/parts.ts`, left the scene out.
+- **Saw:** a list without the scene.
+
+### `src/ui/levels/reno.test.ts` what comes before level 7 > takes up that she said one week, and gives a reason in her own words that isn’t a reply
+
+- **Broke:** in `src/story/scenes/one-week.ts`, left out why she stays.
+- **Saw:** her lines without the one about staying where she can see the player.
+
+### `src/ui/levels/reno.test.ts` what comes before level 8 > is the truce, what Earl has to take back, and the other four plays
+
+- **Broke:** in `src/ui/levels/parts.ts`, left out Earl’s lesson.
+- **Saw:** a list without his lesson.
+
+### `src/ui/levels/reno.test.ts` what comes before level 8 > is a truce in which each of them still says that it was the other one
+
+- **Broke:** in `src/story/scenes/the-truce.ts`, had her doubt it.
+- **Saw:** the scene without “I still say it was you. You still say it was me.”
+
+### `src/ui/levels/reno.test.ts` what comes before level 8 > has Earl say that “never take it” has changed, as he promised at level 1
+
+- **Broke:** in `src/ui/lessons/scripts/insurance-now.ts`, had him say nothing of his promise.
+- **Saw:** “The true count’s plus 3.”, where his promise was expected first.
+
+### `src/ui/levels/reno.test.ts` the second ejection > comes for everybody who passes level 8, with the pit boss switched off too, and for nobody else
+
+- **Broke:** in `src/ui/levels/parts.ts`, showed it only to somebody who was being watched.
+- **Saw:** no scene for somebody who had switched him off.
+
+### `src/ui/levels/reno.test.ts` the second ejection > never says how the night went, or that a bet gave the player away
+
+- **Broke:** in `src/story/scenes/shown-out.ts`, had Gus speak of the bets.
+- **Saw:** the word “bets” in the scene.
+
+### `src/ui/levels/reno.test.ts` the second ejection > is one that Lorraine could have walked away from, and didn’t
+
+- **Broke:** in `src/story/scenes/shown-out.ts`, left out the moment when she decides.
+- **Saw:** no “She puts it down.”
+
+### `src/ui/levels/reno.test.ts` the second ejection > sends them somewhere else for the weeks that the page after it pays for
+
+- **Broke:** in `src/ui/levels/words.ts`, had them play on in Reno for weeks.
+- **Saw:** “Weeks of play”, where “Up at the lake” was expected.
+
+### `src/ui/levels/reno.test.ts` Earl in Reno > is never in the same picture as the player’s table there, once Gus has begun to ask
+
+- **Broke:** in `src/story/scenes/shown-out.ts`, had Earl at the casino that night.
+- **Saw:** a line of Earl’s in the casino, where none was expected.
+
+### `src/ui/levels/reno.test.ts` the finished story > goes on to the end of Reno, and waits there
+
+- **Broke:** in `src/progress/levels.ts`, went on into Las Vegas.
+- **Saw:** level 9, where 8 was expected.
+
+### `src/ui/levels/skills.test.ts` nobody is kept at level 7 or 8 for long, whoever they are
+
+- **Broke:** two breaks, one at a time. In `src/progress/report-card.ts`, waited for a skill though the level was failed already. Then in `src/ui/levels/playthrough.ts`, left a question that’s missing to chance.
+- **Saw:** 459 hands, where less than 80 was expected. Then 122 for somebody who gets everything right, where less than 50 was. When level 8 began to ask more often, this test didn’t notice the second one any more, and got three other games.
+
+### `src/ui/levels/words.test.ts` before a level > it says everything that’s new at a level, so that nobody finds out from a wrong answer
+
+- **Broke:** three breaks, one at a time. In `src/ui/levels/words.ts`, said nothing about half decks. Then told somebody who has switched him off about leaving a shoe. Then said that nobody tells them what to bet, on a try where that help is back.
+- **Saw:** the line about half decks was missing. Then there was one about leaving a shoe, for somebody who can’t. Then one that said nobody tells them what to bet.
+
+### `src/ui/levels/words.test.ts` before a level > the nearest whole deck really is fine at level 7, and the nearest half is what it takes at 8
+
+- **Broke:** in `src/progress/levels.ts`, judged level 8 as loosely as level 7.
+- **Saw:** one deck was called right at level 8 with a deck and a half left.
+
+### `src/ui/levels/skills.test.ts` a level asks more often only for what hasn’t come up, and not once it has
+
+- **Broke:** in `src/ui/levels/playthrough.ts`, took every skill of the level for missing all along. Somebody else had found that no test noticed this.
+- **Saw:** 121 questions about the decks left in six tries at level 7, where less than 95 was expected.
+
+### `src/ui/levels/skills.test.ts` one wrong count doesn’t cost anybody level 8, and two do
+
+- **Broke:** two breaks, one at a time, in `src/progress/levels.ts`. Asked as seldom as before, after one hand in four and at least 10 times. Then passed level 8 with 90% of the counts.
+- **Saw:** all twelve tries with one wrong count failed on the counts, where a pass was expected. Then all twelve with two wrong ones passed.
+
+### `e2e/levels-7-8.spec.ts` a game that waited after level 6 goes on through levels 7 and 8, and then there’s only Las Vegas
+
+- **Broke:** two breaks, one at a time. In `src/progress/levels.ts`, had the story stop after level 7. Then in `src/ui/levels/parts.ts`, left the second ejection out.
+- **Saw:** the page didn’t go on to level 8. Then there was no “Good morning, Sam.” after it. Three times in three in each of the four windows, as for all of the browser tests here.
+
+### `e2e/levels-7-8.spec.ts` with the pit boss switched off, level 7 has no word about him, and they’re still thrown out after level 8
+
+- **Broke:** two breaks, one at a time. In `src/ui/levels/LevelsPage.tsx`, gave everybody the lessons about him. Then in `src/ui/levels/BeforeLevel.tsx`, told everybody what leaving a shoe costs.
+- **Saw:** a lesson about him, where the page before level 7 was expected. Then “leave during a shoe” on that page.
+
+### `e2e/levels-7-8.spec.ts` each of the four ways out does in the lesson what it does at the table, and looks the same there
+
+- **Broke:** two breaks, one at a time. In `src/ui/lessons/lesson.ts`, left the player in the chair. Then in `src/ui/lessons/TeachingTable.tsx`, let every lever be pressed at any time.
+- **Saw:** the cards of the last hand were still there after walking away. Then a lever that could be pressed before anybody asked for it.
+
+### `e2e/levels-7-8.spec.ts` the pile in the tray is as high as its cards, and the marks beside it say how many decks that is
+
+- **Broke:** two breaks, one at a time. In `src/table/tray.ts`, drew every pile a third too high. Then in `src/ui/lessons/TeachingTable.tsx`, put the marks where the decks left would be.
+- **Saw:** a pile 11 dots high on a phone, where 8 were expected. Then marks at 2 and 1 half decks, where 1 and 2 were.
+
+### `e2e/levels-7-8.spec.ts` the number of the level lies on nothing, in a window of any shape
+
+- **Broke:** two breaks, one at a time, in `src/ui/game/Pit.css`. Put it where it was before, by the shorter side of the window. Then let it stay on a phone, where there’s no room for it. The first was a real mistake, which somebody had seen on a tablet.
+- **Saw:** “Walk away” and “Sit out” under it at 1024 by 768. Then it was 74 dots wide on a phone, where 1 was expected.
+
+### `e2e/levels-7-8.spec.ts` Lorraine’s table is her own: no kitchen matches, no oilcloth and no felt
+
+- **Broke:** two breaks, one at a time. In `src/table/table-look.ts`, taught at Earl’s oilcloth. Then taught on felt.
+- **Saw:** the red and brown of Earl’s oilcloth on her table. Then the green of a casino’s felt.
+
+### `e2e/release.spec.ts` whatever the release with all of Reno left in a browser opens on this page too, with the best time and a dealer at one speed
+
+- **Broke:** two breaks, one at a time. In `src/progress/settings.ts`, took “One speed” for something it doesn’t know. Then in `src/progress/best-time.ts`, looked for the best time in another place.
+- **Saw:** “Speeds up” was picked, where “One speed” was expected. Then “Against the clock” on the title, where “Your best: 1.4 s” was.
+
+### `e2e/sound.spec.ts` nothing about the pit boss can be heard, and the next table brings its sound along
+
+- **Broke:** in `src/ui/table-sounds.ts`, had a tip sound like a chip again.
+- **Saw:** a chip was heard, where nothing was expected.

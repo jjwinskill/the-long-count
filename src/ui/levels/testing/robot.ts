@@ -9,7 +9,8 @@ import { SaveSlot } from '../../../progress/save.ts';
 import { levelOf, newStory } from '../../../progress/story.ts';
 import { PLAYER, type Sitting, type View } from '../../game/sitting.ts';
 import { StandIn } from '../../game/stand-in.ts';
-import { Playthrough, type Game } from '../playthrough.ts';
+import { USUAL_SETTINGS } from '../../../progress/settings.ts';
+import { Playthrough, type Game, type TableSettings } from '../playthrough.ts';
 
 /** Storage that's only a list. */
 export class Memory implements Keeper {
@@ -36,10 +37,14 @@ export interface Robot {
   standsOn16?: boolean;
   /** Bets all they have on every hand. */
   allIn?: boolean;
+  /** Bets the smallest and eight times that in turn, which is what upsets a pit boss most. */
+  jumps?: boolean;
   /** Gives this instead of a count. */
   always?: number;
   /** Loses the count this often, unless it's on the table until the question comes. */
   losesCount?: number;
+  /** Gives this many counts wrong, the first ones that nothing helps with, and all others right. */
+  slips?: number;
   /** Only once more than this many cards are out. A few cards anybody can count. */
   afterCards?: number;
   /** Uses the aid that helps wherever they'd otherwise be wrong, and asks for it if they have to. */
@@ -76,9 +81,19 @@ export class Player {
   #page: Page;
   #pages = 0;
   #hopped = 0;
+  #slipped = 0;
 
-  constructor(robot: Robot, level: number, seed: number) {
+  readonly #settings: () => TableSettings;
+
+  constructor(
+    robot: Robot,
+    level: number,
+    seed: number,
+    /** With a pit boss wherever there is one, if left out. */
+    settings: () => TableSettings = () => USUAL_SETTINGS,
+  ) {
     this.#robot = robot;
+    this.#settings = settings;
     this.#random = seededRandom(seed);
     this.#leaving = seededRandom(-seed);
     this.#page = this.#open(newStory({ name: 'Sam', seed }, level));
@@ -148,7 +163,7 @@ export class Player {
 
   #open(story: Game): Page {
     this.#pages += 1;
-    const through = new Playthrough(this.#slot(`page${this.#pages}`), story);
+    const through = new Playthrough(this.#slot(`page${this.#pages}`), story, null, this.#settings);
     return { through, stage: new StandIn(), sitting: null };
   }
 
@@ -202,8 +217,13 @@ export class Player {
         return;
       case 'check': {
         const { question, verdict } = view.check!;
+        const canSlip = question !== 'decks left' && sitting.saved.check!.aided === 'no';
         if (verdict) sitting.carryOn();
-        else if (always !== undefined) sitting.answer(always);
+        else if (canSlip && this.#slipped < (this.#robot.slips ?? 0)) {
+          this.#slipped += 1;
+          // Too far off for any way to read the tray.
+          sitting.answer((question === 'true count' ? divided : count.running) + 9);
+        } else if (always !== undefined) sitting.answer(always);
         else if (question === 'decks left') sitting.answer(decks ?? decksLeft(inShoe));
         else if (question === 'running count') {
           const isThere = sitting.saved.check!.aided === 'always there';
@@ -276,6 +296,10 @@ export class Player {
     const { table, count } = sitting.saved;
     const { betTable, smallestBet } = levelOf(this.story);
     if (this.#robot.allIn) return sitting.view.most;
+    if (this.#robot.jumps) {
+      const isHigh = this.story.card.dealt % 2 === 1;
+      return Math.min(isHigh ? 8 * smallestBet : smallestBet, sitting.view.most);
+    }
     const best = bestBet(table, PLAYER, count.running, betTable);
     if (this.#robot.neverRaises) {
       return best > smallestBet && ask('bet advice') ? best : smallestBet;

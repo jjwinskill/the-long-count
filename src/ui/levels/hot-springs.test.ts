@@ -161,9 +161,9 @@ describe('the last night', () => {
       // Also for somebody who's only trying the levels out.
       expect(named(partsFor(story, { ...PLAYING, from: 5, straight: true }))).toHaveLength(1);
     }
-    // And after no other level.
+    // And after no other level but the one where they're thrown out again.
     const others = Object.entries(PARTS).filter(([, { after }]) => after);
-    expect(others.map(([level]) => level)).toEqual(['5']);
+    expect(others.map(([level]) => level)).toEqual(['5', '8']);
   });
 
   test('costs nobody a cent, played or skipped, and however often the page is closed', () => {
@@ -355,6 +355,6 @@ test('the lessons so far are all those of every level up to this one, and no oth
   ]);
   // Somebody at the end has reached every lesson there is.
   const all = lessonsUpTo(10);
-  expect(all).toEqual(lessonsUpTo(6));
+  expect(all).toEqual(lessonsUpTo(8));
   expect(all.flatMap(({ lessons }) => lessons).toSorted()).toEqual([...LESSONS.keys()].toSorted());
 });

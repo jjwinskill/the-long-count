@@ -21,6 +21,12 @@ Add `&pace=full` for a quicker dealer, `&checks=never` to leave out the count qu
 2. **Carefully.** Never more than double your bet, whatever the advice says: 25, 50, 100, 200. That's always safe, and still right. Is it a clever trick you're glad to know, or does it take the fun out of it?
 3. **Recklessly.** From $25 to $200 and back, over and over. You'll be out in about 12 hands.
 
+## In the Story
+
+He watches from level 7 on. Before that level Lorraine teaches each of the four buttons by having you use it once: [the first two](https://jjwinskill.github.io/the-long-count/?lesson=gus) and [the other two](https://jjwinskill.github.io/the-long-count/?lesson=sit-or-walk). Somebody who has switched him off never sees those lessons, and both levels work the same without him. They're still shown out of Reno after level 8, because that's the story, and it never mentions a bet.
+
+If he goes for good, [development.md](development.md#taking-heat-out) has the five steps.
+
 ## What to watch for
 
 - **Did you notice him** without looking for him? Or did he get in the way of counting?

@@ -9,6 +9,7 @@ import { decksLeft, fairReadings, type CardsLeft, type Marks } from '../counting
 import type { TableEvent } from '../engine/events.ts';
 import type { Rules } from '../engine/rules.ts';
 import type { RandomSource } from '../engine/shuffle.ts';
+import type { SkillLine } from './levels.ts';
 
 /** What a count check can ask for. */
 export type Question = 'running count' | 'true count' | 'decks left';
@@ -85,7 +86,7 @@ export interface BetweenHands {
 /** Of the checks that could ask for the decks left, this many do. */
 const SHARE_OF_DECKS_LEFT = 1 / 3;
 /** And of the hands early or late in the shoe, this many. Any fewer, and guessing would often do. */
-const SHARE_EARLY_OR_LATE = 1 / 2;
+const SHARE_EARLY_OR_LATE = 3 / 5;
 
 /**
  * Where dividing changes the answer, this many ask for the true count, and the others for the
@@ -93,26 +94,50 @@ const SHARE_EARLY_OR_LATE = 1 / 2;
  * close to 0.
  */
 const SHARE_OF_TRUE_COUNTS = 1 / 2;
+/**
+ * The same for one that a level can't end without, whether or not it's time for a check. That's soon
+ * enough, because there's a chance after most hands.
+ */
+const SHARE_ONCE_MISSING = 1 / 2;
 
 /**
  * Call it once after every hand. Says what to ask before the next one, or null to play on.
  *
  * Before a shuffle it's always a count and never the decks left, because that's when a player finds
  * out whether the whole shoe went right.
+ *
+ * `missing` is what the level can't end without. That's asked at one of the first chances there are,
+ * also when it isn't time for a check, or somebody could be waiting for it for an hour.
  */
 export function questionAfterHand(
   checks: Checks,
   rules: CheckRules,
   now: BetweenHands,
   random: RandomSource,
+  missing: readonly SkillLine[] = [],
 ): Question | null {
   checks.handsToGo -= 1;
   const itsTime = checks.handsToGo <= 0;
   if (itsTime) checks.handsToGo = gap(rules, random);
+  const chances = canAsk(rules, now).filter((line) => missing.includes(line));
+  if (chances.includes('true counts') && random() < SHARE_ONCE_MISSING) {
+    checks.askedAt = now.count.seen.length;
+    return 'true count';
+  }
+  if (chances.some((line) => line !== 'true counts')) return 'decks left';
   const due = itsTime || (rules.beforeShuffle && now.shuffleDue);
-  const everyChance = rules.trueCount === 'every chance' && dividing(now);
+  const everyChance = rules.trueCount === 'every chance' && asksToDivide(now);
   if (!everyChance && !now.shuffleDue && asksForDecks(rules, due, now, random)) return 'decks left';
   return due || everyChance ? askForTheCount(checks, rules, now, random) : null;
+}
+
+/** The skills that a question after this hand could show, if it's asked. */
+export function canAsk(rules: CheckRules, now: BetweenHands): SkillLine[] {
+  const part = partOfShoe(fairReadings(now.cards, now.judging.marks));
+  return [
+    ...(rules.trueCount !== null && asksToDivide(now) ? (['true counts'] as const) : []),
+    ...(rules.decksLeft !== null && part && !now.shuffleDue ? [`decks left ${part}` as const] : []),
+  ];
 }
 
 function asksForDecks(
@@ -159,13 +184,13 @@ function askForTheCount(
   random: RandomSource,
 ): Question {
   checks.askedAt = now.count.seen.length;
-  if (rules.trueCount === null || !dividing(now)) return 'running count';
+  if (rules.trueCount === null || !asksToDivide(now)) return 'running count';
   if (rules.trueCount === 'every chance') return 'true count';
   return random() < SHARE_OF_TRUE_COUNTS ? 'true count' : 'running count';
 }
 
 /** Whether a player who gives the running count when asked for the true count would be wrong. */
-function dividing({ count, cards, judging: { marks, within } }: BetweenHands): boolean {
+export function asksToDivide({ count, cards, judging: { marks, within } }: BetweenHands): boolean {
   const { running } = count;
   return !gradeTrueCount(running, { running, marks }, cards, within).right;
 }

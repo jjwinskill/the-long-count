@@ -173,18 +173,20 @@ describe('the table’s sounds', () => {
     expect(sounds({ ...settled, result: 'win', net: 2500 })).toEqual(['|', 'chips spill']);
   });
 
-  test('a tip is a chip like any other, and new chips are silent, whoever takes them', () => {
-    const heard = (seat: number, change: number, cash = 50_000) => {
-      const event: TableEvent = { type: 'cash-changed', seat, change, cash };
-      return [setOff(event), landing(event)];
-    };
-    expect(heard(2, -2_500)).toEqual([[], [{ sound: 'chip lands' }]]);
-    // It doesn't say how much it was, or how much is left.
-    expect(heard(2, -1_000_000, 0)).toEqual(heard(2, -2_500));
-    expect([heard(2, 200_000), heard(1, 500_000)]).toEqual([
-      [[], []],
-      [[], []],
-    ]);
+  test('nothing that’s done about a pit boss can be heard, and neither can new chips', () => {
+    // After a count check, a chip says that the answer was right. So nothing else there may sound so.
+    for (const seat of [1, 2]) {
+      for (const change of [-2_500, -1_000_000, 200_000]) {
+        const event: TableEvent = { type: 'cash-changed', seat, change, cash: 50_000 };
+        expect([setOff(event), landing(event)]).toEqual([[], []]);
+      }
+    }
+    // Walking away, and an early shuffle that he has asked for.
+    const others: TableEvent[] = [
+      { type: 'seat-emptied', seat: 2, cash: 50_000 },
+      { type: 'shuffle-called' },
+    ];
+    for (const event of others) expect([setOff(event), landing(event)]).toEqual([[], []]);
   });
 
   test('each seat is heard from the side it’s on, and further away than the player’s own', () => {

@@ -10,8 +10,15 @@ import {
   type BetweenHands,
   type Question,
 } from '../../src/progress/count-check.ts';
-import { findLevel, GRADES, LAST_NIGHT, type AnyLevel } from '../../src/progress/levels.ts';
+import {
+  findLevel,
+  GRADES,
+  LAST_NIGHT,
+  type AnyLevel,
+  type Level,
+} from '../../src/progress/levels.ts';
 import type { Shares } from '../../src/progress/montage.ts';
+import { missingIn } from '../../src/progress/next-shoe.ts';
 import { countForBets, type Aided } from '../../src/progress/note.ts';
 import {
   addNote,
@@ -82,7 +89,8 @@ export function gradeAll(
         shuffleDue: table.waitingFor === 'shuffle',
         judging,
       };
-      const question = questionAfterHand(checks, rules, now, random);
+      const missing = 'picksShoes' in level ? missingIn(level as Level, card) : [];
+      const question = questionAfterHand(checks, rules, now, random, missing);
       if (!question) return;
       const answers: Record<Question, number> = {
         'running count': thinks,

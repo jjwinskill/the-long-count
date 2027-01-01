@@ -522,6 +522,7 @@ function Playing({
   useSyncExternalStore(through.subscribe, through.changes);
   useOthers(isAt, () => through.look());
 
+  const { heat } = useSettings();
   const { story, kept } = through;
   const { reduceMotion } = asked;
   const { place } = levelOf(story);
@@ -582,7 +583,7 @@ function Playing({
     );
   }
 
-  const parts = partsFor(story, asked);
+  const parts = partsFor(story, asked, heat);
   const part = parts[story.at.part];
   if (part) return <OnePart key={story.at.part} {...{ part, through, asked, deckSeed, time }} />;
   return (

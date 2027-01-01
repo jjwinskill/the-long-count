@@ -69,7 +69,7 @@ The marker in the shoe. Once it comes out, the round is finished and then the ca
 _Avoid_: shuffle card, marker
 
 **Discard tray**:
-Where used cards go. Its height is how a player judges the decks left.
+Where used cards go. How high they are in it is how a player judges the decks left: a deck is about a quarter as high as a card is wide.
 _Avoid_: discard pile, rack
 
 **Rail**:
@@ -162,7 +162,7 @@ How far the pit boss has come: watching somebody else, glancing over, closer, at
 _Avoid_: level, which is a part of the Story
 
 **Lever**:
-One of the four things a player can do about heat: walk away, sit out, tip, or order a drink.
+One of the four things a player can do about heat: walk away, sit out, tip, or order a drink. Players never see the word: the lessons and the buttons say what each one is.
 _Avoid_: power-up, ability
 
 **Jump**:
@@ -191,6 +191,10 @@ _Avoid_: hint, correction, feedback, tip, which is money for the dealer
 **Report card**:
 The three grades shown after a level, for count, bets and plays, with the skill lines and the chance of going broke.
 _Avoid_: score screen, results
+
+**Picked shoe**:
+A shoe that was shuffled until it had what the level still has to ask for. Only at levels 7 and 8, after the first 12 hands. The player is told beforehand that there may be one, and not which one it is.
+_Avoid_: rigged, stacked shoe, which is one that a test puts together card by card
 
 **Skill line**:
 A line on the report card for what only the level's own skill gets right: raising the bet, the true count, the decks left, or the count-based plays. At least one has to have come up, and at least half of them have to be right.

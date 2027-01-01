@@ -24,7 +24,14 @@ import {
   SUBJECTS,
   type Answer,
 } from './skip-test.ts';
-import type { Keys, Score, Teaching, TeachingView } from './teaching.ts';
+import {
+  BOTH,
+  ONLY_CARDS,
+  type Keys,
+  type Score,
+  type Teaching,
+  type TeachingView,
+} from './teaching.ts';
 
 /**
  * The test for beginning in Reno, for somebody who has played Hot Springs and has no saved game any
@@ -251,6 +258,9 @@ export class RenoTest implements Teaching {
   pick(): void {}
   call(): void {}
 
+  /** Nobody watches here. */
+  pull(): void {}
+
   hurry(): void {
     this.#stage.skip();
   }
@@ -367,7 +377,7 @@ export class RenoTest implements Teaching {
           strip: stripFor('running count', this.#options.level.rules.decks),
         };
       case 'play': {
-        if (this.#isInsurance) return { type: 'insurance', whyNot: null };
+        if (this.#isInsurance) return { type: 'insurance', whyNot: BOTH };
         const all = PLAYS.map((play) => {
           const refusal = this.#table.whyNot(play);
           return [play, refusal && whyNotText(refusal)];
@@ -397,8 +407,7 @@ export class RenoTest implements Teaching {
       cardValues: false,
       // It's what they're asked for.
       running: null,
-      decks: null,
-      bets: null,
+      ...ONLY_CARDS,
       score: this.#asks === 'over' ? this.#scores : null,
     };
   }

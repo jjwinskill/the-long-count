@@ -100,7 +100,7 @@ export const ABOUT_NUMBERS = `${ABOUT_HELP} A visit begins when you pick a table
 
 /** Whoever comes from Hot Springs has learned never to insure, and is marked wrong for it here. */
 export const ABOUT_PLAYS =
-  'Here the count decides on insurance and four other plays. The Story teaches them later.';
+  'Here the count decides on insurance and four other plays. The Story teaches them at level 8.';
 
 /** What's still at the table from the last time. */
 export interface Waiting {

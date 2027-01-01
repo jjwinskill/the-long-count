@@ -93,9 +93,9 @@ test('a setting is the same everywhere: at the title, in Free Play, at every tab
   await expect(level.locator('.pit')).toHaveCount(1);
   await expect(level.locator('.game')).not.toHaveClass(/game-still/);
   // The dealing speed of a level is its own.
-  await expect(level.locator('.game')).toHaveAttribute('data-pace', 'medium');
+  await expect(level.locator('.game')).toHaveAttribute('data-pace', 'brisk');
   await press(level, button(level, 'Settings'));
-  await expect(dialog(level)).toContainText('Dealing speed: Medium');
+  await expect(dialog(level)).toContainText('Dealing speed: Brisk');
   await expect(group(level, 'Dealing speed')).toHaveCount(0);
   await press(level, button(level, 'Done'));
 

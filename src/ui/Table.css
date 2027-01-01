@@ -3,6 +3,8 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  /* A hidden edge can still be scrolled past, and a box that gets the focus does that by itself. */
+  overflow: clip;
 }
 
 /* Clear of the notch, on a phone that has one. */

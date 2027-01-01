@@ -1,6 +1,6 @@
 # Where to get help with gambling
 
-What the [About page](../../src/ui/AboutPage.tsx) and the [README](../../README.md) say about it, and where it's from. Read on December 30, 2026, on the organizations' own pages. **Read them again before every release:** the number changed once already.
+What the [About page](../../src/ui/AboutPage.tsx) and the [README](../../README.md) say about it, and where it's from. Read on December 30, 2026, on the organizations' own pages, and again on December 31, with nothing changed. **Read them again before every release:** the number changed once already.
 
 ## In the United States
 

@@ -1,9 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { HOT_SPRINGS } from '../../engine/rules.ts';
+import { hiLoValue } from '../../counting/hi-lo.ts';
+import type { Card } from '../../engine/card.ts';
+import { HOT_SPRINGS, RENO } from '../../engine/rules.ts';
+import { cardsToShuffle, openTable } from '../../engine/table.ts';
 import { describe as inWords } from '../../table/describe.ts';
 import { show, shownFrom } from '../../table/shown.ts';
+import { ranksIn } from '../game/playing.ts';
 import { StandIn } from '../game/stand-in.ts';
-import { cardsOf, LessonTable } from './lesson-table.ts';
+import { cardsOf, inTheMiddle, LessonTable } from './lesson-table.ts';
 
 /** A table to teach at, with what's on it in words. */
 function open() {
@@ -41,7 +45,7 @@ describe('the rest of a hand', () => {
       'Seat 3, hand 2: 8, 5; 13 Win; bet +$2',
     ]);
     table.deal({ hand: '10 6', dealer: 'A 8', next: '3' });
-    table.turnDownInsurance();
+    table.insure(false);
     land();
     expect(onIt()).toEqual(['Dealer: ace, 8; 19', 'Seat 3: 10, 6, 3; 19 Push; bet $2']);
   });
@@ -60,7 +64,7 @@ describe('somebody beside the player', () => {
     ]);
     // They turn down insurance, and they're gone when there's nobody there the next time.
     table.deal({ other: 'K 8', hand: '10 9', dealer: 'A 7' });
-    table.turnDownInsurance();
+    table.insure(false);
     land();
     expect(onIt()[1]).toBe('Seat 2: king, 8; 18 Push; bet $2');
     table.deal({ sameDeck: true, hand: '9 10', dealer: '7 10' });
@@ -139,4 +143,125 @@ test('a bet can be changed and taken back, and the next hand is played with it',
   table.clear();
   // There's nothing left to clear away.
   expect(table.clear()).toBe(false);
+});
+
+describe('a shoe that’s under way', () => {
+  const RENO_BETS = { rules: RENO, smallestBet: 2_500 };
+  const sitAt = () => {
+    const stage = new StandIn('full');
+    const table = new LessonTable(RENO_BETS, stage);
+    const shown = () => {
+      const now = shownFrom(stage.opened!);
+      for (const event of stage.given) show(now, event);
+      return now;
+    };
+    return { stage, table, shown, land: () => stage.playback.advance(60_000) };
+  };
+  const counted = (cards: readonly Card[]) =>
+    cards.reduce((sum, { rank }) => sum + hiLoValue(rank), 0);
+
+  test('has so many cards in the tray, and they really come to the count that’s said', () => {
+    for (const cards of [1, 12, 26, 52, 57, 70]) {
+      for (const count of cards === 1 ? [0] : [-6, -1, 0, 3, 7]) {
+        const all = cardsToShuffle(openTable(RENO, 2_500));
+        const shoe = inTheMiddle(all, ranksIn('10 6 10 7 K'), { cards, count });
+        // The first was burned, and nobody has counted it.
+        expect([cards, count, counted(shoe.slice(1, cards))]).toEqual([cards, count, count]);
+        expect(shoe.slice(cards, cards + 5).map(({ rank }) => rank)).toEqual(
+          ranksIn('10 6 10 7 K'),
+        );
+        const inOrder = (some: readonly Card[]) =>
+          some.map((one) => one.rank + one.suit).toSorted();
+        expect(inOrder(shoe)).toEqual(inOrder(all));
+      }
+    }
+  });
+
+  test('goes on from there: the count, the tray and what’s left all fit each other', () => {
+    const { table, shown, land } = sitAt();
+    table.deal({ hand: '10 6', dealer: '10 7', next: '5' }, [], { cards: 50, count: 4 });
+    expect([table.running, shown().discards]).toEqual([4, 50]);
+    land();
+    // Two tens and a 6. The 7 is face down, and counts nothing anyway.
+    expect([table.running, shown().discards, shown().cardsLeft]).toEqual([3, 50, 50]);
+    expect(table.table.next).toBe(54);
+    table.play('hit');
+    land();
+    // However far along the shoe is, there's time for the hands that are meant to come from it.
+    expect([table.running, table.table.shuffleDue]).toEqual([4, false]);
+  });
+
+  test('can be one with nothing on the table, for somebody who bets or looks at the tray first', () => {
+    const { table, shown, land } = sitAt();
+    const coming = { sameDeck: true, hand: '10 6', dealer: 'Q 5', next: '9' } as const;
+    table.open([coming], { cards: 52, count: 3 });
+    expect([shown().discards, shown().dealer, table.running]).toEqual([52, [], 3]);
+    table.bet(10_000);
+    table.deal(coming);
+    land();
+    expect([shown().seats[2]!.hands[0]!.bet, table.running]).toEqual([10_000, 2]);
+  });
+
+  test('says so when no cards come to that count', () => {
+    const all = cardsToShuffle(openTable(RENO, 2_500));
+    expect(() => inTheMiddle(all, [], { cards: 4, count: 9 })).toThrow(
+      'No 4 cards come to 9 here.',
+    );
+  });
+});
+
+describe('what somebody can do about a pit boss', () => {
+  const sit = () => {
+    const stage = new StandIn('full');
+    const table = new LessonTable({ rules: RENO, smallestBet: 2_500 }, stage);
+    const seats = () => {
+      const now = shownFrom(stage.opened!);
+      for (const event of stage.given) show(now, event);
+      return now;
+    };
+    return { stage, table, seats, land: () => stage.playback.advance(60_000) };
+  };
+
+  test('takes a chip for the dealer, and nothing else', () => {
+    const { table, seats, land } = sit();
+    const before = seats().seats[2]!.cash;
+    table.tip(2_500);
+    land();
+    expect(seats().seats[2]!.cash).toBe(before - 2_500);
+  });
+
+  test('lets the others play a hand without them, whose cards still count', () => {
+    const { table, seats, land } = sit();
+    const before = seats().seats[2]!.cash;
+    table.deal({ other: '10 8', hand: '', dealer: '5 10', next: '9' }, [], {
+      cards: 27,
+      count: -4,
+    });
+    land();
+    const { seats: all, dealer } = seats();
+    expect([all[2]!.hands, all[2]!.cash, all[1]!.hands[0]!.cards.length]).toEqual([[], before, 2]);
+    // Two tens, the 5, and nothing for the 8 and the 9.
+    expect([dealer.length, table.running]).toEqual([3, -5]);
+  });
+
+  test('empties their chair, and clears away what’s on the table', () => {
+    const { table, seats, land } = sit();
+    table.deal({ other: '10 8', hand: '10 9', dealer: '10 7', plays: ['stand'] });
+    land();
+    table.leave();
+    land();
+    expect([seats().seats[2], seats().dealer]).toEqual([null, []]);
+  });
+
+  test('a hand can be cleared into the tray as soon as it’s over', () => {
+    const { table, seats, land } = sit();
+    const deal = { hand: '10 9', dealer: '10 7', plays: ['stand'] } as const;
+    table.deal({ ...deal, clears: true }, [], { cards: 48, count: 0 });
+    land();
+    expect([seats().discards, seats().dealer]).toEqual([52, []]);
+    // Only if it says so.
+    table.deal(deal, [], { cards: 48, count: 0 });
+    land();
+    expect([seats().discards, seats().dealer.length]).toEqual([48, 2]);
+  });
 });

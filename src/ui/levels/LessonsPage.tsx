@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { findLevel } from '../../progress/levels.ts';
 import { WayOn } from '../game/CountCheck.tsx';
 import { LESSONS } from '../lessons/lessons.ts';
+import { useSettings } from '../settings.ts';
 import { StorySound } from '../StorySound.tsx';
 import { NoTable } from './NoTable.tsx';
 import { lessonsUpTo } from './parts.ts';
@@ -26,6 +27,7 @@ export interface LessonsPageProps {
  * not they've had it. None of it touches the game: it's only told how far that is.
  */
 export function LessonsPage({ reached, reduceMotion, onDone }: LessonsPageProps) {
+  const { heat } = useSettings();
   const [open, setOpen] = useState<{ level: number; lesson: string } | null>(null);
   /** The one they've just come back from, so that a keyboard is where it was. */
   const [last, setLast] = useState<string | null>(null);
@@ -63,7 +65,7 @@ export function LessonsPage({ reached, reduceMotion, onDone }: LessonsPageProps)
           </WayOn>
         }
       >
-        {lessonsUpTo(reached).map(({ level, lessons }) => (
+        {lessonsUpTo(reached, heat).map(({ level, lessons }) => (
           <section key={level} className="lessons-of" aria-labelledby={`lessons-${level}`}>
             <h2 id={`lessons-${level}`}>
               Level {level}: {findLevel(level).skill}

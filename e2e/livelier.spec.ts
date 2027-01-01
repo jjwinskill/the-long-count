@@ -325,17 +325,17 @@ test('whatever is said about a wrong count after a long shoe is in the window, a
 }) => {
   // Two decks at level 8 with most of the cards out, all of them to go through again, and a dealer who
   // has something to slow down from.
-  const long = playedTo(
-    {},
-    8,
-    (one) => one.playUntil(() => isTrueCount(one) && one.sitting!.saved.count.seen.length > 70),
-    8,
-  );
+  // Only the cards since the last right count come again, so it's those that have to be many.
+  const isLong = ({ sitting }: Player) => {
+    const { count, checks } = sitting!.saved;
+    return count.seen.length - checks.settled > 80;
+  };
+  const long = playedTo({}, 8, (one) => one.playUntil(() => isTrueCount(one) && isLong(one)), 49);
   await openAt(page, long, '?story=8&motion=reduced');
   await expect(page.locator('.check')).toBeVisible();
   await answer(page, -19);
   await goOn(page, 'Show them all');
-  expect(await page.locator('.again li').count()).toBeGreaterThan(70);
+  expect(await page.locator('.again li').count()).toBeGreaterThan(80);
   await expect(page.locator('.again-note')).toHaveText('The dealer slows down a little.');
   await isAllInside(page);
 });

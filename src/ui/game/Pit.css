@@ -166,7 +166,7 @@
 }
 
 /* With the levers there, the name of the game makes room. A phone has none left to give it. */
-.app:has(.levers) h1 {
+.app:has(.levers) > h1 {
   width: 1px;
   height: 1px;
   overflow: hidden;
@@ -174,8 +174,9 @@
 }
 
 @media (min-height: 521px) and (min-width: 520px) {
-  .app:has(.levers) h1 {
-    bottom: calc(100dvh - 85.5vmin);
+  .app:has(.levers) > h1 {
+    /* Right above the levers. The table is 16 by 10, and as big as the window lets it be. */
+    bottom: calc(100dvh - min(85.5dvh, 53.4vw));
     left: 26px;
     width: auto;
     height: auto;

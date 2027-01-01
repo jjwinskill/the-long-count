@@ -1,7 +1,7 @@
 import type { Cents } from '../../engine/money.ts';
-import { shuffle } from '../../engine/shuffle.ts';
 import { chanceAt, type Drawn } from '../../progress/chance.ts';
 import { showsDecksLeft, type Place } from '../../progress/levels.ts';
+import { nextShoe, missingIn } from '../../progress/next-shoe.ts';
 import {
   aidsAt,
   finishShoe,
@@ -185,7 +185,7 @@ export class Playthrough extends KeptGame<Game> {
       showsDecksLeft: showsDecksLeft(level),
       shuffle: (cards) => {
         const isFirst = story.tables === 0 && chance.drawn.cards === 0;
-        const shoe = shuffle(cards, chance.cards);
+        const shoe = nextShoe(cards, chance.cards, level, story.card);
         return isFirst && this.#firstShoe ? this.#firstShoe(cards) : shoe;
       },
       random: chance.moments,
@@ -202,6 +202,7 @@ export class Playthrough extends KeptGame<Game> {
       level: {
         aids,
         isOver: () => isLongEnough(story.card, level),
+        missing: () => missingIn(level, story.card),
         ...(level.answersAtOnce && {
           answer: answerAtOnce,
           lastAnswer: () => lastAnswer(story.card),

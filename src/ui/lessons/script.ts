@@ -1,5 +1,7 @@
 import type { Rank } from '../../engine/card.ts';
 import type { Play } from '../../engine/events.ts';
+import type { Marks } from '../../counting/true-count.ts';
+import type { Lever, Stage as PitStage } from '../../heat/heat.ts';
 import type { Money } from '../../progress/levels.ts';
 import type { PersonId } from '../../story/art/people/index.ts';
 
@@ -43,6 +45,11 @@ interface Words {
   teaches?: readonly Rule[];
   /** Deals a new hand. Without it, whatever is on the table stays there. */
   deal?: Deal;
+  /**
+   * A new table in the middle of a shoe, with what has gone before in the discard tray. A hand that
+   * this step deals comes from the rest of it.
+   */
+  after?: Before;
   /** The dealer clears the table and shuffles. */
   shuffles?: true;
   /** Writes on every card what it counts. */
@@ -53,13 +60,23 @@ interface Words {
   decks?: number;
   /** The running count that's shown. What the cards so far come to if left out. */
   count?: number;
+  /** Shows the running count of this very table, also where nothing else asks for it. */
+  running?: true;
   /** Writes on each deck its share of the count. Only where that comes out even. */
   shares?: true;
+  /** Marks beside the discard tray, where the pile reaches with this many decks in it. */
+  trayMarks?: readonly number[];
+  /** Shows the true count that the hand on the table is played by, from that very table. */
+  trueCount?: true;
+  /** Shows the five plays that go by the count, each with its number. */
+  countPlays?: true;
+  /** The pit boss stands beside the table and is doing this when the step begins. */
+  pit?: PitStage;
 }
 
 /** Cards by their ranks, in the order they're dealt. */
 export interface Deal {
-  /** The player's two, as in `'10 6'`. */
+  /** The player's two, as in `'10 6'`. Empty for a hand that they sit out. */
   hand: string;
   /** The dealer's: the one that shows, then the one that's face down. */
   dealer: string;
@@ -69,14 +86,33 @@ export interface Deal {
   other?: string;
   /** From what's left of the deck after the hand before this one. So the count goes on. */
   sameDeck?: true;
+  /** The dealer clears the hand away at the end, so that all of it goes into the tray. */
+  clears?: true;
+  /** What the player bets on it, and what they bet on the hand before, in smallest bets. 1 if left out. */
+  bets?: { last: number; now: number };
   /** What the player does before anybody is asked anything. */
   plays?: readonly Play[];
   /** Stops right before the dealer takes a card, for the player to say which. */
   holds?: true;
 }
 
+/** How much of a shoe is gone, and what the running count is by then. */
+export interface Before {
+  /** With the burned card, which nobody has seen. All of these are in the discard tray. */
+  cards: number;
+  count: number;
+}
+
 export type StepScript =
-  TellScript | PlayScript | PickScript | CallScript | CountScript | TrueCountScript | BetScript;
+  | TellScript
+  | PlayScript
+  | PickScript
+  | CallScript
+  | CountScript
+  | TrueCountScript
+  | DecksLeftScript
+  | BetScript
+  | LeverScript;
 
 /** Something to know, and a button to go on. */
 export type TellScript = Words & { ask?: undefined };
@@ -84,7 +120,7 @@ export type TellScript = Words & { ask?: undefined };
 /** A hand to play, with the same buttons as at the table. It's played to its end after that. */
 export type PlayScript = Words & {
   ask: 'play';
-  right: Play | 'no insurance';
+  right: Play | 'insurance' | 'no insurance';
   /** After any other button. The player can try again. */
   wrong: string;
   /** Once the hand is over. */
@@ -131,13 +167,34 @@ export type CountScript = Words & {
 
 /**
  * The true count, on the strip or typed, from the running count and the decks left that are shown.
- * What's right is what the game's own division comes to.
+ * Without decks, the player has to look at the discard tray for them. What's right is what the
+ * game's own division comes to, and nothing else.
  */
 export type TrueCountScript = Words & {
   ask: 'true count';
-  decks: number;
-  count: number;
   wrong: string;
+  then: string;
+};
+
+/**
+ * How many decks are left, by what's in the discard tray. Whatever a level would take is right: to
+ * the nearest whole deck or the nearest half, and never anything finer.
+ */
+export type DecksLeftScript = Words & {
+  ask: 'decks left';
+  marks: Marks;
+  wrong: string;
+  then: string;
+};
+
+/**
+ * One of the four things to do about a pit boss, with the button from the table. It does what it does
+ * there: the chip is gone, the stranger talks, the others play a hand, or the player's chair is empty.
+ */
+export type LeverScript = Words & {
+  ask: 'lever';
+  pit: PitStage;
+  lever: Lever;
   then: string;
 };
 
@@ -163,4 +220,7 @@ export interface Rule {
   against: string;
   /** What's right, or what never is. */
   play: Play | `not ${Play}`;
+  /** Only from this true count on, or only below it. Then it's held against the count-based plays. */
+  from?: number;
+  below?: number;
 }
