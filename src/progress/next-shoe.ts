@@ -11,8 +11,13 @@ import type { Card } from '../engine/card.ts';
 import { countForPlays } from './advice.ts';
 import { canAsk } from './count-check.ts';
 import type { Level, SkillLine } from './levels.ts';
-import { HELPED_HANDS, LONGEST_WAIT, skillsIn, type ReportCard } from './report-card.ts';
-import type { Graded } from './report-card.ts';
+import {
+  HELPED_HANDS,
+  LONGEST_WAIT,
+  skillsIn,
+  type Graded,
+  type ReportCard,
+} from './report-card.ts';
 
 /**
  * What a level teaches can take a long time to come up by chance. One of the five count-based plays

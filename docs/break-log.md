@@ -1506,11 +1506,6 @@ The first group needs no browser. Each break was made in a copy of the project, 
 - **Broke:** three breaks, one at a time, in `src/ui/table-sounds.ts`. Left out the cut card, then the cards that go back into the shoe in the middle of a round, then the dealer sweeping up.
 - **Saw:** nothing where a sound was expected, each time.
 
-### `src/ui/table-sounds.test.ts` the table’s sounds > a tip is a chip like any other, and new chips are silent, whoever takes them
-
-- **Broke:** three breaks, one at a time, in `src/ui/table-sounds.ts`. Left out the tip. Then gave new chips the same sound. Then the chips that the others take, too.
-- **Saw:** first nothing for a tip. Then a chip where nothing was expected, once for the player and once for the seat beside them.
-
 ### `src/ui/table-sounds.test.ts` the table’s sounds > each seat is heard from the side it’s on, and further away than the player’s own
 
 - **Broke:** three breaks, one at a time, in `src/ui/table-sounds.ts`. Swapped left and right. Then put every seat all the way to its side. Then made each as loud as the player's own.
@@ -1570,11 +1565,6 @@ The first group needs no browser. Each break was made in a copy of the project, 
 
 - **Broke:** in `src/ui/Table.tsx`, removed `playTable`.
 - **Saw:** failed in both windows: no "chip-lands" where one was expected.
-
-### `e2e/sound.spec.ts` a tip is a chip like any other, and the next table brings its sound along
-
-- **Broke:** three breaks, one at a time. In `src/ui/Table.tsx`, only gave the first table its sounds. Then in `src/ui/table-sounds.ts`, left out the tip. Then in `src/ui/game/playing.ts`, dealt a blackjack at the second table.
-- **Saw:** failed in both windows each time. First nothing after the tip, where a card and a chip were expected at the next table. Then nothing for the tip. Then the player never had a turn. The seed dealt that blackjack at first, and the test only passed because it had looked before the chips were paid. In the pipeline it once looked later.
 
 ### `e2e/sound.spec.ts` mute is one tap away, takes effect at once, and is remembered
 
@@ -3822,11 +3812,6 @@ All browser tests run in four windows from here on: a phone and a desktop, each 
 - **Broke:** two breaks, one at a time. Kept the settings under another name, in `src/progress/settings.ts`. Then the volumes, in `src/audio/volumes.ts`.
 - **Saw:** the usual settings, and then the usual volumes with the sound on.
 
-### `src/ui/free-play/words.test.ts` whoever comes from the Story is told that the count decides on some plays here, as long as it hasn’t taught them
-
-- **Broke:** two breaks, one at a time. In `src/ui/free-play/words.ts`, said that it's five plays. Then in `src/progress/levels.ts`, finished the story up to level 8, which teaches them.
-- **Saw:** "insurance and five other plays". Then that the last finished level goes by the count.
-
 ### `src/ui/free-play/words.test.ts` a table in words > is what somebody would leave behind by sitting down at another one
 
 - **Broke:** two breaks, one at a time, in `src/ui/free-play/words.ts`. Didn't say what stays behind, which is how it was. Then said that it's $0 in the middle of a hand.
@@ -4263,11 +4248,6 @@ The breaks are from session 15. Each one for a browser test was seen three times
 
 - **Broke:** in `src/ui/game/dealer-words.ts`, moved what Virgil says to level 6.
 - **Saw:** Virgil, where nobody was expected.
-
-### `src/ui/levels/reno.test.ts` the finished story > goes on to the end of level 6, and waits there
-
-- **Broke:** in `src/progress/levels.ts`, finished level 7.
-- **Saw:** 7, where 6 was expected.
 
 ### `src/ui/levels/reno.test.ts` the finished story > has a scene and lessons before every level up to there, and none after it
 

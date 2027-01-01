@@ -68,7 +68,7 @@ test('a game that waited after level 6 goes on through levels 7 and 8, and then 
   // Why she's still there, and that it's been weeks.
   await expect(line(page)).toContainText('One week, she said.');
   const stays = await readScene(page);
-  expect(stays).toContain('So this time I’m staying where I can see you.');
+  expect(stays).toContain('This time I’m staying where I can see you.');
   await takeAll(page, LESSONS_BEFORE[7]);
   const now = storyIn(await saved(page, GAME));
   expect([now.level, now.cash, now.owes]).toEqual([7, before.cash, before.owes]);
@@ -128,7 +128,7 @@ test('with the pit boss switched off, level 7 has no word about him, and they’
   await expect(page.locator('.screen-title')).toContainText('Level 7');
   const beforeIt = page.locator('.screen-words');
   await expect(beforeIt).toContainText('New: it asks for the decks left too');
-  await expect(beforeIt).not.toContainText('leave in the middle of a shoe');
+  await expect(beforeIt).not.toContainText('leave during a shoe');
   await goOn(page, 'Sit down');
   await expect(button(page, 'Deal')).toBeVisible();
   for (const lever of LEVERS) await expect(button(page, LEVER_NAMES[lever])).toHaveCount(0);
@@ -178,7 +178,7 @@ test('each of the four ways out does in the lesson what it does at the table, an
   await expect(table).not.toContainText('Seat 3');
   await page.goto('?lesson=sit-or-walk&at=3&motion=reduced');
   await giveLever(page, 'walk away');
-  await expect(words(page)).toContainText('You keep every dollar.');
+  await expect(words(page)).toContainText('You keep every dollar');
   await expect(pit).toHaveCount(0);
   await expect(table).not.toContainText('Dealer');
   expect(problems).toEqual([]);

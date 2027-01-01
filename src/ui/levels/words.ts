@@ -106,9 +106,7 @@ export function marksText(
     lines.push('New: sometimes it asks for the true count. 1 off is fine.');
   }
   if (level.picksShoes) {
-    lines.push(
-      'If one of these hasn’t come up after 20 hands, one of the shoes after that is picked for it.',
-    );
+    lines.push('If one of these hasn’t come up after 20 hands, a later shoe is picked for it.');
   }
   if (!before) return lines;
   if (level.checks?.decksLeft && !before.checks?.decksLeft) {
@@ -117,9 +115,7 @@ export function marksText(
     );
   }
   if (level.watched && !before.watched && isWatched) {
-    lines.push(
-      'New: if you leave in the middle of a shoe, right answers from it don’t count. Mistakes do.',
-    );
+    lines.push('New: if you leave during a shoe, right answers from it don’t count. Mistakes do.');
   }
   if (before.playsBy === 'chart' && level.playsBy === 'count-based plays') {
     lines.push('New: the count decides on insurance and four other plays.');
