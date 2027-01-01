@@ -105,7 +105,7 @@ describe('before a level', () => {
       'New: it asks for the decks left too, early and late in the shoe. The nearest whole deck is fine for now.';
     expect(news(7)).toEqual([
       decks,
-      'New: if you leave in the middle of a shoe, what you got right in it doesn’t count. Mistakes do.',
+      'New: if you leave in the middle of a shoe, right answers from it don’t count. Mistakes do.',
     ]);
     // Without a pit boss there's no way to leave, so nobody has to know what it would cost.
     expect(news(7, false)).toEqual([decks]);

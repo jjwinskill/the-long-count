@@ -321,7 +321,7 @@ const READINGS: readonly [words: string, check: Check][] = [
       (how === 'still') === (now.running !== asked.running),
   ],
   [
-    `^${N} in a row is the most. Then the dealer wants to see you bet`,
+    `^you can sit out ${N} in a row. Then the dealer wants to see you bet`,
     ([, most]) => {
       const heat = heatAt('on the phone');
       let rests = 0;
@@ -333,7 +333,7 @@ const READINGS: readonly [words: string, check: Check][] = [
     },
   ],
   [
-    'you keep every dollar. But what you got right in that shoe won’t count, only your (mistakes|right answers)',
+    'you keep every dollar, but (right|wrong) answers from that shoe don’t count. Mistakes do',
     ([, what], { asked, now }) => {
       const card = newReportCard();
       card.plays = { right: 1, asked: 2 };
@@ -341,7 +341,7 @@ const READINGS: readonly [words: string, check: Check][] = [
       walkOut(card);
       const isSo = card.plays.right === 0 && card.plays.asked === 1;
       // The chair is empty then, so whatever was on the table is with the player.
-      return isSo && what === 'mistakes' && asked.cash > 0 && now.cash === 0;
+      return isSo && what === 'right' && asked.cash > 0 && now.cash === 0;
     },
   ],
   // Level 8: the plays that go by the count.
@@ -350,11 +350,17 @@ const READINGS: readonly [words: string, check: Check][] = [
     ([, , , sign, n]) => TAUGHT_NUMBERS.insureFrom === count(sign!, n!),
   ],
   [
-    'you lost the hand and won the insurance, so you’re even',
-    (_, { now }) => {
-      const half = 100;
+    `you lost \\$${N} on the hand, and won \\$${N} on the insurance. You’re even`,
+    ([, lost, won], { now, asked, level }) => {
+      const bet = level.smallestBet;
       const isBlackjack = now.mine.length === 2 && total(now.mine) === 21;
-      return isBlackjack && now.hands[0]!.won === -1 && insuranceWins(half) === 2 * half;
+      return (
+        isBlackjack &&
+        now.hands[0]!.won * bet === -dollars(+lost!) &&
+        insuranceWins(bet / 2) === dollars(+won!) &&
+        // The chips of a hand that's lost are still counted for as long as it's on the table.
+        now.cash - now.hands[0]!.bets === asked.cash
+      );
     },
   ],
   [
@@ -419,25 +425,24 @@ const READINGS: readonly [words: string, check: Check][] = [
     ([, where], { now }) => where === 'Below' && byTheCount(now)?.from === 0 && now.trueCount! < 0,
   ],
   [
-    `only an? (hard|soft) ${N}, though. Not 2 ${N}s or an ace with an? ${N}`,
-    ([, how, hand, eight, five], { asked }) => {
+    `the count only changes an? (hard|soft) ${N}. 2 ${N}s you (always|never) split`,
+    ([, how, hand, eight, often], { asked }) => {
       const mine = points(asked.mine[0]!);
       return (
         how === 'hard' &&
         countPlayFor(+hand!, mine) !== undefined &&
         2 * +eight! === +hand! &&
-        11 + +five! === +hand! &&
-        TAUGHT_CHART.pair[+eight!]![mine - 2] === 'P' &&
+        (often === 'always') === TAUGHT_CHART.pair[+eight!]!.every((cell) => cell === 'P') &&
         TAUGHT_CHART.soft[+hand!]![mine - 2] === 'H'
       );
     },
   ],
   [
-    `stand on ${N} against an? ${N} too, once it’s ${SIGNED}`,
+    `stand on an? hard ${N} against an? ${N} too, once it’s ${SIGNED}`,
     ([, hand, mine, sign, n]) => countPlayFor(+hand!, +mine!)?.from === count(sign!, n!),
   ],
   [
-    `this is ${SIGNED}. That’s enough`,
+    `this is ${SIGNED}. (?:Against an? \\d+, that’s enough to stand|That’s enough)`,
     ([, sign, n], { now }) => {
       const at = count(sign!, n!);
       return now.trueCount === at && at >= (byTheCount(now)?.from ?? NaN);
@@ -1319,16 +1324,21 @@ const NEEDS_READING = new RegExp(
     '\\bhung up\\b',
     '\\blooks up at\\b',
     '\\beach tip\\b',
-    '\\bshoe you leave\\b',
+    '\\bin that shoe\\b',
+    '\\bthrows you out\\b',
+    '\\bit’s free\\b',
     // The plays that go by the count
     '\\bthe chart\\b(?=[^.?!]*\\bagainst\\b)',
     '\\boverrules\\b',
     '\\bthe more\\b[^.?!]*\\bleft\\b',
-    '\\bwon the insurance\\b',
+    '\\bon the insurance\\b',
     '\\bcards (?:don’t )?matter\\b',
     '\\bby the count\\b',
     '\\bat any count\\b',
     '\\bwhat to bet\\b',
+    '\\bcount to stand\\b',
+    '\\bonly changes\\b',
+    '\\balways split\\b',
   ].join('|'),
   'gi',
 );

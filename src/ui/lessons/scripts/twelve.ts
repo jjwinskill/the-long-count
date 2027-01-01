@@ -57,7 +57,7 @@ export default {
       say: 'Plus 3, and I’ve got a 2.',
       ask: 'play',
       right: 'stand',
-      wrong: 'Against a 2 it takes plus 3. You’ve got it.',
+      wrong: 'This is plus 3. Against a 2, that’s enough to stand.',
       then: 'Plus 3 is enough there.',
       source: 'the-plays-that-go-by-the-count',
       teaches: [

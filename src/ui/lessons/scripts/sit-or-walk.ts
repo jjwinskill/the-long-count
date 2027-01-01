@@ -19,7 +19,7 @@ export default {
     },
     {
       part: 'show',
-      say: 'Two in a row is the most. Then the dealer wants to see you bet.',
+      say: 'You can sit out two in a row. Then the dealer wants to see you bet.',
       source: 'what-makes-a-pit-boss-look-up',
     },
     {
@@ -28,7 +28,7 @@ export default {
       say: 'And when nothing helps any more, get up. Walk away.',
       ask: 'lever',
       lever: 'walk away',
-      then: 'You keep every dollar. But what you got right in that shoe won’t count, only your mistakes.',
+      then: 'You keep every dollar, but right answers from that shoe don’t count. Mistakes do.',
       source: 'what-makes-a-pit-boss-look-up',
     },
   ],

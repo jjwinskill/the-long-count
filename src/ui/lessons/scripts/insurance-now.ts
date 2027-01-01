@@ -14,7 +14,7 @@ export default {
       ask: 'play',
       right: 'insurance',
       wrong: 'I know what I said. From plus 3 up, take it.',
-      then: 'You lost the hand and won the insurance, so you’re even.',
+      then: 'You lost $25 on the hand, and won $25 on the insurance. You’re even.',
       source: ['insurance-is-a-bet-on-a-ten', 'the-plays-that-go-by-the-count'],
     },
     {

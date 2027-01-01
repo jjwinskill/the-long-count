@@ -74,7 +74,7 @@ test('a game that waited after level 6 goes on through levels 7 and 8, and then 
   expect([now.level, now.cash, now.owes]).toEqual([7, before.cash, before.owes]);
   const beforeIt = page.locator('.screen-words');
   await expect(beforeIt).toContainText('New: it asks for the decks left too, early and late');
-  await expect(beforeIt).toContainText('what you got right in it doesn’t count');
+  await expect(beforeIt).toContainText('right answers from it don’t count');
   await screenshot(page, info, 'before-level-7');
   await goOn(page, 'Sit down');
   await expect(cash(page)).toBeVisible();

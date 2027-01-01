@@ -78,7 +78,7 @@ const WAYS: readonly [words: string, claims: (read: string[], about: string) => 
   ['below 0, hit (\\d+) against an? (\\d+)', ([, hand, mine]) => both(`${hand} ${mine}`, 0)],
   ['below 0 it’s a hit', (_, about) => both(about, 0)],
   [
-    `stand on (\\d+) against an? (\\d+) too, once it’s ${S}`,
+    `stand on an? hard (\\d+) against an? (\\d+) too, once it’s ${S}`,
     ([, hand, mine, sign, n]) => both(`${hand} ${mine}`, at(sign, n)),
   ],
   [`it takes ${S} to stand on (\\d+)`, ([, sign, n, hand]) => both(`${hand} 10`, at(sign, n))],
@@ -99,7 +99,10 @@ const WAYS: readonly [words: string, claims: (read: string[], about: string) => 
   [`below ${S}, it’s still never`, ([, sign, n]) => both('insurance', at(sign, n))],
   // These only go one way: what isn't enough here isn't enough for anything less.
   [`${S} isn’t enough`, ([, sign, n], about) => [both(about, at(sign, n) + 1)[1]!]],
-  [`this is ${S}\\. that’s enough`, ([, sign, n], about) => [both(about, at(sign, n))[0]!]],
+  [
+    `this is ${S}\\. (?:against an? \\d+, that’s enough to stand|that’s enough)`,
+    ([, sign, n], about) => [both(about, at(sign, n))[0]!],
+  ],
 ];
 
 const both = (hand: string, from: number): Claim[] => [

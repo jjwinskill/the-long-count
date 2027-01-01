@@ -109,7 +109,7 @@ export function marksText(level: Level, isWatched = true): string[] {
   }
   if (level.watched && !before.watched && isWatched) {
     lines.push(
-      'New: if you leave in the middle of a shoe, what you got right in it doesn’t count. Mistakes do.',
+      'New: if you leave in the middle of a shoe, right answers from it don’t count. Mistakes do.',
     );
   }
   if (before.playsBy === 'chart' && level.playsBy === 'count-based plays') {
