@@ -2,8 +2,10 @@ import type { Rules } from '../engine/rules.ts';
 import type { Area } from './geometry.ts';
 
 /**
- * How thick a deck is beside how wide a card is. A new casino deck is about 15.5 millimeters high
- * and 63 wide, so the pile looks as it would on a real table, whatever its size on the screen.
+ * How thick a deck is beside how wide a card is, so that the pile looks as it would on a real table,
+ * whatever its size on the screen. Bicycle cards were measured at 14.9 to 15.2 millimeters, a page
+ * about counting says 15.9, and a card is 63 wide. This is between the two:
+ * docs/research/counting-math.md, "How thick a deck looks".
  */
 const DECK_THICKNESS = 0.245;
 

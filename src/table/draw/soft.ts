@@ -38,6 +38,7 @@ export function drawChipShadow(): HTMLCanvasElement {
 /** Light takes the color of the cloth it falls on. */
 const POOLS: Readonly<Record<TableLook, readonly [string, string, string]>> = {
   casino: ['rgba(96, 150, 96, 0.8)', 'rgba(80, 130, 82, 0.42)', 'rgba(60, 100, 64, 0)'],
+  motel: ['rgba(206, 120, 112, 0.7)', 'rgba(160, 76, 90, 0.38)', 'rgba(107, 37, 80, 0)'],
   kitchen: ['rgba(196, 128, 62, 0.8)', 'rgba(160, 92, 44, 0.42)', 'rgba(120, 60, 28, 0)'],
 };
 

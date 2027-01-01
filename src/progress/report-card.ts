@@ -44,7 +44,8 @@ export interface ReportCard {
 
 type TallyName = 'runningCounts' | 'trueCounts' | 'decksLeft' | 'bets' | 'plays' | 'insurance';
 
-type Graded = Extract<Note, { grade: unknown }>;
+/** Anything that was right or wrong. */
+export type Graded = Extract<Note, { grade: unknown }>;
 
 export function newReportCard(): ReportCard {
   const none = (): Tally => ({ right: 0, asked: 0 });
@@ -177,7 +178,7 @@ export function walkOut(card: ReportCard): void {
 const BOTH: SkillLine[] = ['count-based plays', 'other count-based plays'];
 
 /** The skills it takes to get this right. None for anything that can be right without one. */
-function skillsIn(note: Graded): SkillLine[] {
+export function skillsIn(note: Graded): SkillLine[] {
   switch (note.type) {
     case 'count-check': {
       if (note.question === 'true count') return ['true counts'];

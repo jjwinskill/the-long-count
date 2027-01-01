@@ -11,18 +11,29 @@ import {
 import type { Play } from '../../engine/events.ts';
 import type { Area } from '../../table/geometry.ts';
 import type { Placement, TableScreen } from '../../table/table-screen.ts';
+import { LEVERS, type Lever } from '../../heat/heat.ts';
+import { placePile } from '../../table/tray.ts';
 import { signed } from '../../table/words.ts';
 import { CHIPS } from '../../table/chips.ts';
 import { ChipKeys, ClearKey, HOTKEYS } from '../game/controls.tsx';
 import { FlickedAnswer, TypedAnswer, type AnswerProps } from '../game/CountCheck.tsx';
 import { Key } from '../game/Key.tsx';
+import { LeverKey } from '../game/levers.tsx';
+import { Pit } from '../game/Pit.tsx';
 import { MuteKey } from '../game/MuteKey.tsx';
 import { PLAYS } from '../game/sitting.ts';
 import { NO_HIGHER, Spot } from '../game/Spot.tsx';
 import { watchTaps } from '../game/taps.ts';
 import { TurnPhone, useUpright } from '../game/TurnPhone.tsx';
 import { useFocus } from '../game/use-focus.ts';
-import { chipsToBetWith, nothingBet, PLAY_DETAILS, PLAY_NAMES } from '../game/wording.ts';
+import {
+  answerText,
+  chipsToBetWith,
+  decksText,
+  nothingBet,
+  PLAY_DETAILS,
+  PLAY_NAMES,
+} from '../game/wording.ts';
 import { toggleMute, usePlace } from '../sound.ts';
 import { Table } from '../Table.tsx';
 import { CardPicture } from './CardPicture.tsx';
@@ -45,6 +56,12 @@ const PART_NAMES: Readonly<Record<Part, string>> = { why: 'Why', show: 'How', tr
 const WORDS: Readonly<Record<Placement['layout']['name'], Area>> = {
   phone: { x: 14, y: 112, w: 304, h: 278 },
   desktop: { x: 92, y: 250, w: 440, h: 400 },
+};
+
+/** With a pit boss there, everything he takes up has to be free: his own place, and the levers. */
+const WORDS_BESIDE_HIM: Readonly<Record<Placement['layout']['name'], Area>> = {
+  phone: { x: 70, y: 112, w: 256, h: 208 },
+  desktop: WORDS.desktop,
 };
 
 /** On a phone, the strip needs more room than the corner has. It's below the other player's bet. */
@@ -102,8 +119,7 @@ export function TeachingTable({
           rules={level.rules}
           pace={PACE}
           money={level.money}
-          // Neither table has any felt on it.
-          inKitchen={level.place === 'kitchen' || level.place === 'motel'}
+          home={level.place === 'kitchen' || level.place === 'motel' ? level.place : null}
           reduceMotion={reduceMotion}
           cardValues={view?.cardValues ?? false}
           paused={upright}
@@ -153,6 +169,8 @@ function Around({
   const { layout, scale } = placement;
   const phone = layout.name === 'phone';
   const { who, title, part, at, of, words, sign, ready, score, running, decks, bets, keys } = view;
+  const { trueCount, countPlays, trayMarks, pit } = view;
+  const beside = pit ? WORDS_BESIDE_HIM : WORDS;
   // Only the way on is ever gold. When there's none, it's all of them together.
   useFocus(group, 'gold', paused);
   useKeys(teaching, view, level, paused, onSkip);
@@ -169,7 +187,8 @@ function Around({
       // go on, after somebody has clicked there.
       onMouseDown={(event) => event.preventDefault()}
     >
-      <Spot placement={placement} area={WORDS[layout.name]} look="lesson">
+      {trayMarks && <TrayMarks placement={placement} decks={level.rules.decks} marks={trayMarks} />}
+      <Spot placement={placement} area={beside[layout.name]} look="lesson">
         <section className="lesson-words" aria-labelledby="lesson-title">
           <header>
             <Teacher who={who} place={level.place} waits={!ready} />
@@ -209,6 +228,18 @@ function Around({
               ))}
             </ul>
           )}
+          {countPlays && (
+            <ul
+              className="lesson-score lesson-bets"
+              aria-label="The true count each play begins at"
+            >
+              {countPlays.map(({ hand, from }) => (
+                <li key={hand}>
+                  <span>{hand}</span> <b>{from}</b>
+                </li>
+              ))}
+            </ul>
+          )}
           {score && (
             <ul className="lesson-score" aria-label="How each part went">
               {score.map(({ name, right, of, enough = right === of }) => (
@@ -236,18 +267,31 @@ function Around({
           </div>
         </Spot>
       )}
-      {running !== null && (
-        // Where it is at the table, and under the same name. On a phone the words are below it.
+      {(running !== null || trueCount !== null) && (
+        // Where they are at the table, and under the same names. On a phone the words are below them.
         <Spot
           placement={placement}
           area={phone ? { ...aids!, h: WORDS.phone.y - 6 - aids!.y } : aids!}
           look={`${phone ? 'column' : 'row'} plates`}
         >
-          <p className="plate plate-running-count">
-            <small>Running count</small> <b>{signed(running)}</b>
-          </p>
+          {running !== null && (
+            <p className="plate plate-running-count">
+              <small>Running count</small> <b>{signed(running)}</b>
+            </p>
+          )}
+          {trueCount !== null && (
+            <p className="plate plate-true-count">
+              <small>True count</small> <b>{signed(trueCount)}</b>
+            </p>
+          )}
         </Spot>
       )}
+      {pit && (
+        <Spot placement={placement} area={layout.keptFree.notes[0]!} look="pit">
+          <Pit heat={{ ...pit, nearlyOut: null }} boss="gus" player={phone ? 'right' : 'left'} />
+        </Spot>
+      )}
+      {pit && <Levers {...pressing} placement={placement} />}
       <Spot placement={placement} area={menu!} look="column menu">
         <MuteKey keys={!phone} tell={setNote} />
         {onSkip && (
@@ -265,6 +309,81 @@ function Around({
       </Spot>
       {phone && note && note !== TRIED && <p className="news lesson-note">{note}</p>}
     </div>
+  );
+}
+
+/**
+ * Where the pile in the discard tray reaches with so many decks in it. A real tray has no such marks,
+ * so they're only there while somebody learns what to look for.
+ */
+function TrayMarks({
+  placement: { layout, scale, x, y },
+  decks,
+  marks,
+}: {
+  placement: Placement;
+  decks: TaughtAt['rules']['decks'];
+  marks: readonly number[];
+}) {
+  const { bottom, card, full, x: middle } = placePile(layout.tray, decks, 0);
+  return (
+    <ul className="tray-marks" aria-label="Marks beside the discard tray">
+      {marks.map((inTray) => (
+        <li
+          key={inTray}
+          style={{
+            left: x + (middle - card * 0.6) * scale,
+            top: y + (bottom - (full * inTray) / decks) * scale,
+            width: card * 1.2 * scale,
+          }}
+        >
+          <span aria-hidden="true">{answerText('decks left', inTray)}</span>
+          <span className="lesson-at">{decksText(inTray)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The levers, each in its own place at the table. Only one of them is what the lesson is about. */
+function Levers({
+  teaching,
+  view: { keys, ready },
+  tell,
+  letters,
+  placement,
+}: Pressing & { placement: Placement }) {
+  const [first, second] = placement.layout.keptFree.levers as [Area, Area | undefined];
+  const isAsked = keys.type === 'lever';
+  const some = (only: readonly Lever[]) =>
+    only.map((lever) => (
+      <LeverKey
+        key={lever}
+        lever={lever}
+        tip={isAsked ? keys.tip : 0}
+        whyNot={isAsked && ready ? keys.whyNot[lever] : ''}
+        tell={tell}
+        keys={letters}
+        onPress={() => teaching.pull(lever)}
+      />
+    ));
+  const look = `levers ${isAsked && ready ? 'urgent' : ''}`;
+  if (!second) {
+    return (
+      <Spot placement={placement} area={first} look={`row ${look}`}>
+        {some(LEVERS)}
+      </Spot>
+    );
+  }
+  return (
+    <>
+      <Spot placement={placement} area={first} look={`column ${look}`} noHigher={NO_HIGHER.levers}>
+        {some(['walk away', 'sit out', 'tip'])}
+      </Spot>
+      <Spot placement={placement} area={second} look={`row ${look}`}>
+        {some(['drink'])}
+      </Spot>
+    </>
   );
 }
 
@@ -459,7 +578,7 @@ function Keys({ plays, ...pressing }: Pressing & { plays: readonly Play[] }): Re
             look="key-decline"
             hotkey={letters ? HOTKEYS.decline : undefined}
             detail="Play on without it."
-            whyNot={off(null)}
+            whyNot={off(keys.whyNot.decline)}
             tell={tell}
             onPress={() => teaching.insure(false)}
           >
@@ -470,7 +589,7 @@ function Keys({ plays, ...pressing }: Pressing & { plays: readonly Play[] }): Re
             look="key-insure"
             hotkey={letters ? HOTKEYS.insure : undefined}
             detail="Half your bet more. It pays 2 to 1 if the dealer has blackjack."
-            whyNot={off(keys.whyNot)}
+            whyNot={off(keys.whyNot.take)}
             tell={tell}
             onPress={() => teaching.insure(true)}
           >
@@ -516,6 +635,9 @@ function Keys({ plays, ...pressing }: Pressing & { plays: readonly Play[] }): Re
           {signed(value)}
         </Key>
       ));
+    case 'lever':
+      // They have a place of their own.
+      return null;
     case 'count':
       return <CountKeys {...pressing} />;
     case 'bet':
@@ -580,6 +702,9 @@ function useKeys(
         if (said) teaching.call(said.value);
         break;
       }
+      case 'lever':
+        for (const lever of LEVERS) if (letter === HOTKEYS[lever]) teaching.pull(lever);
+        break;
       case 'count':
         // The box to type in has the focus, and takes these itself.
         break;

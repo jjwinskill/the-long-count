@@ -30,25 +30,29 @@ interface Holder {
   lip: string;
 }
 
-/** Dark glass, or a cigar box without its lid. */
+/** What every casino has. */
+const GLASS: Holder = {
+  floor: 'rgba(14, 20, 18, 0.85)',
+  back: [
+    [0, 'rgba(150, 190, 185, 0.32)'],
+    [0.08, 'rgba(30, 44, 40, 0.5)'],
+    [0.35, 'rgba(120, 160, 150, 0.22)'],
+    [0.5, 'rgba(24, 36, 32, 0.46)'],
+    [0.92, 'rgba(24, 36, 32, 0.5)'],
+    [1, 'rgba(150, 190, 185, 0.32)'],
+  ],
+  ends: [
+    [0, 'rgba(190, 222, 214, 0.5)'],
+    [1, 'rgba(120, 156, 148, 0.3)'],
+  ],
+  rim: 'rgba(222, 243, 236, 0.62)',
+  lip: 'rgba(150, 190, 180, 0.45)',
+};
+
+/** Dark glass, or a cigar box without its lid. Lorraine has borrowed hers from a casino. */
 const LOOKS: Readonly<Record<TableLook, Holder>> = {
-  casino: {
-    floor: 'rgba(14, 20, 18, 0.85)',
-    back: [
-      [0, 'rgba(150, 190, 185, 0.32)'],
-      [0.08, 'rgba(30, 44, 40, 0.5)'],
-      [0.35, 'rgba(120, 160, 150, 0.22)'],
-      [0.5, 'rgba(24, 36, 32, 0.46)'],
-      [0.92, 'rgba(24, 36, 32, 0.5)'],
-      [1, 'rgba(150, 190, 185, 0.32)'],
-    ],
-    ends: [
-      [0, 'rgba(190, 222, 214, 0.5)'],
-      [1, 'rgba(120, 156, 148, 0.3)'],
-    ],
-    rim: 'rgba(222, 243, 236, 0.62)',
-    lip: 'rgba(150, 190, 180, 0.45)',
-  },
+  casino: GLASS,
+  motel: GLASS,
   kitchen: {
     floor: '#1c0f08',
     back: [

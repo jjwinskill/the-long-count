@@ -202,11 +202,15 @@ test('a wrong play costs nothing: it says why, that button is off, and the hand 
 test('insurance has buttons of its own, and taking it is wrong', () => {
   const student = new Student(SHORT, 4);
   student.look();
-  expect(student.view.keys).toEqual({ type: 'insurance', whyNot: null });
+  const whyNot = { take: null, decline: null };
+  expect(student.view.keys).toEqual({ type: 'insurance', whyNot });
   student.lesson.play('stand');
   expect(student.view.words).toBe('Insurance?');
   student.lesson.insure(true);
-  expect(student.view).toMatchObject({ words: 'Never.', keys: { whyNot: TRIED } });
+  expect(student.view).toMatchObject({
+    words: 'Never.',
+    keys: { whyNot: { ...whyNot, take: TRIED } },
+  });
   student.lesson.insure(false);
   student.look();
   expect(student.view.words).toBe('Good.');

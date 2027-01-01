@@ -3,6 +3,7 @@ import type { Rules } from '../engine/rules.ts';
 import type { Money } from '../progress/levels.ts';
 import { describe } from '../table/describe.ts';
 import type { Pace } from '../table/pace.ts';
+import type { Home } from '../table/table-look.ts';
 import { NotFetched } from '../table/renderers/open.ts';
 import type { Shown } from '../table/shown.ts';
 import { TableScreen } from '../table/table-screen.ts';
@@ -19,8 +20,8 @@ interface TableProps {
   pace: Pace;
   /** What the bets are written in. Dollars if left out. */
   money?: Money;
-  /** On the oilcloth of a kitchen, even for money. */
-  inKitchen?: boolean;
+  /** On somebody's own table, in a kitchen or a motel, and not in a casino. */
+  home?: Home | null;
   /** Null follows the computer's own setting. */
   reduceMotion?: boolean | null;
   /** Writes on every card what it counts. */
@@ -38,7 +39,7 @@ interface TableProps {
 /** The table, filling the space it's given, with what's on it written out for screen readers. */
 export function Table(props: TableProps) {
   const { rules, pace, reduceMotion = null, cardValues = false, paused = false } = props;
-  const { money, inKitchen = false, onOpen, onTap, children } = props;
+  const { money, home = null, onOpen, onTap, children } = props;
   const host = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<TableScreen | null>(null);
   // A copy, because the screen's own is ahead of what has landed while a card is moving.
@@ -63,7 +64,7 @@ export function Table(props: TableProps) {
   useEffect(() => {
     let open: TableScreen | null = null;
     let gone = false;
-    TableScreen.open(host.current!, { rules, pace: 'full', money, inKitchen }).then(
+    TableScreen.open(host.current!, { rules, pace: 'full', money, home }).then(
       (made) => {
         if (gone) {
           made.destroy();
@@ -85,7 +86,7 @@ export function Table(props: TableProps) {
       setScreen(null);
       setLanded(null);
     };
-  }, [rules, money, inKitchen]);
+  }, [rules, money, home]);
 
   useEffect(() => {
     screen?.setPace(pace);

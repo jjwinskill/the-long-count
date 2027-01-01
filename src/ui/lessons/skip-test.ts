@@ -5,7 +5,14 @@ import { whyNotText } from '../game/wording.ts';
 import { listed } from '../levels/listed.ts';
 import { LessonTable } from './lesson-table.ts';
 import type { Deal } from './script.ts';
-import type { Keys, Score, Teaching, TeachingView } from './teaching.ts';
+import {
+  BOTH,
+  ONLY_CARDS,
+  type Keys,
+  type Score,
+  type Teaching,
+  type TeachingView,
+} from './teaching.ts';
 
 /**
  * The test before the first lesson: twelve hands, and nothing's said about any of them until the
@@ -202,6 +209,9 @@ export class SkipTest implements Teaching {
   clearBet(): void {}
   bet(): void {}
 
+  /** Nobody watches here. */
+  pull(): void {}
+
   hurry(): void {
     this.#stage.skip();
   }
@@ -234,7 +244,7 @@ export class SkipTest implements Teaching {
     if (!hand) {
       return { type: 'next', name: isPassed(this.#answers) ? 'On to level 2' : 'Show me' };
     }
-    if (hand.right === 'no insurance') return { type: 'insurance', whyNot: null };
+    if (hand.right === 'no insurance') return { type: 'insurance', whyNot: BOTH };
     const all = PLAYS.map((play) => {
       const refusal = this.#table.whyNot(play);
       return [play, refusal && whyNotText(refusal)];
@@ -262,8 +272,7 @@ export class SkipTest implements Teaching {
       ready: this.#ready,
       cardValues: false,
       running: null,
-      decks: null,
-      bets: null,
+      ...ONLY_CARDS,
       score: done ? scoresOf(this.#answers) : null,
     };
   }

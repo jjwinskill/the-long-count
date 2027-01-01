@@ -32,6 +32,10 @@ const SOURCES = new Set(
 );
 
 const all = [...LESSONS];
+const TOWNS = [HOT_SPRINGS, { ...RENO, doubleOn: 'any-two-cards' as const }, LAS_VEGAS];
+/** Whether a lesson is for a level where the count decides on some plays. */
+const goesByTheCount = (lesson: string) =>
+  LEVELS.some(({ level, playsBy }) => playsBy !== 'chart' && lessonsBefore(level).includes(lesson));
 const lessonsBefore = (level: number) =>
   (AROUND[level]?.before ?? []).flatMap((part) => ('lesson' in part ? [part.lesson] : []));
 
@@ -71,17 +75,22 @@ describe('every lesson', () => {
     );
     expect(asked.length).toBeGreaterThan(12);
     for (const { name, lesson, step, at } of asked) {
-      for (const rules of [
-        HOT_SPRINGS,
-        { ...RENO, doubleOn: 'any-two-cards' as const },
-        LAS_VEGAS,
-      ]) {
-        const { table } = new Student(lesson, at, undefined, rules).lesson;
+      // With another number of decks the same cards would be another true count.
+      for (const rules of goesByTheCount(name) ? [RENO] : TOWNS) {
+        const student = new Student(lesson, at, undefined, rules);
+        const { table } = student.lesson;
+        student.look();
+        // From level 8 on it goes by the count as well, by exactly what's on the table.
+        const count = goesByTheCount(name)
+          ? { running: student.running, marks: 'half' as const }
+          : null;
         const where = `${name}: ${step.say}`;
-        if (step.right === 'no insurance') {
-          expect(gradeInsurance(table, false, null), where).toMatchObject({ best: false });
+        if (step.right === 'insurance' || step.right === 'no insurance') {
+          const best = step.right === 'insurance';
+          const grade = gradeInsurance(table, best, count);
+          expect(grade, where).toMatchObject({ best, eitherIsRight: false });
         } else {
-          expect(gradePlay(table, step.right, null).rightPlays, where).toEqual([step.right]);
+          expect(gradePlay(table, step.right, count).rightPlays, where).toEqual([step.right]);
         }
       }
     }
@@ -142,6 +151,21 @@ const MEASURED: Measured = {
       .concat(rowsAfter(RESULTS.split('<!-- counts -->')[1]!, '**Reno**'))
       .filter(([count]) => /^[+-]?\d+$/.test(count!))
       .map(([count, , edge]) => [Number(count), parseFloat(edge!)]),
+  ),
+  insurance: new Map(
+    rowsAfter(RESULTS, '<!-- count-plays -->')
+      .filter(
+        ([rules, play], row) => row === 0 || (rules === '2, H17' && play === 'Taking insurance'),
+      )
+      .reduce<[number, number][]>(
+        (_, cells, row, [counts]) =>
+          row === 0
+            ? []
+            : cells
+                .slice(2)
+                .map((won, at) => [Number(counts![at + 2]!.replace('−', '-')), parseFloat(won)]),
+        [],
+      ),
   ),
   flat: parseFloat(level5![1]!),
   byTheTable: parseFloat(level5![2]!),
@@ -251,6 +275,31 @@ describe('the numbers in every lesson', () => {
           ...turned(/\beverybody’s(?= cards)/gi, { 'everybody’s': 'only your own' }),
           ...turned(/(?<=rounded )down/gi, { down: 'up' }),
           ...turned(/\bdivide(?= as always)/gi, { divide: 'multiply' }),
+          // The tray
+          ...turned(/\b(?:quarter|half)(?= (?:as high|a deck in the tray|of one))/gi, {
+            quarter: 'half',
+            half: 'a quarter',
+          }),
+          ...turned(/\b(?:half|twice)(?= as (?:much|big))/gi, { half: 'twice', twice: 'half' }),
+          // The pit boss
+          ...turned(/\balways(?= safe)/gi, { always: 'never' }),
+          ...turned(/(?<=still )right(?= at a good)/gi, { right: 'wrong' }),
+          ...turned(/(?<=more than )twice/gi, { twice: 'half' }),
+          ...turned(/(?<=you )don’t(?= have to\.)/gi, { 'don’t': 'always' }),
+          ...turned(/(?<=Each tip does )less/gi, { less: 'more' }),
+          ...turned(/\bbad(?=, and Gus)/gi, { bad: 'good' }),
+          ...turned(/(?<=those cards )still/gi, { still: 'don’t' }),
+          ...turned(/(?<=only your )mistakes/gi, { mistakes: 'right answers' }),
+          // The plays that go by the count
+          ...turned(/(?<=\d )up(?=,)/gi, { up: 'down' }),
+          ...turned(/(?<=or )more(?=, the count)/gi, { more: 'less' }),
+          ...turned(/\bmore(?= than one card| than an? \d| often)/gi, { more: 'less' }),
+          ...turned(/\bhits(?= \d)/gi, { hits: 'stands on' }),
+          ...turned(/\bbelow(?= 0 it’s)/gi, { below: 'above' }),
+          ...turned(/(?<=\d )isn’t(?= enough| your biggest)/gi, { 'isn’t': 'is' }),
+          ...turned(/(?<=cards )don’t(?= matter)/gi, { 'don’t': 'really' }),
+          ...turned(/(?<=always round )down/gi, { down: 'up' }),
+          ...turned(/(?<=counts )up(?=, you insure)/gi, { up: 'down' }),
           ...turned(/\b(?:always|never)(?= (?:add )?to the)/gi, {
             always: 'never',
             never: 'always',

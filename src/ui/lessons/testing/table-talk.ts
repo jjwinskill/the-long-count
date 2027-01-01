@@ -1,6 +1,7 @@
 import type { Card } from '../../../engine/card.ts';
 import type { Cents } from '../../../engine/money.ts';
-import { show, shownFrom, type Shown } from '../../../table/shown.ts';
+import type { Stage as PitStage } from '../../../heat/heat.ts';
+import type { Shown } from '../../../table/shown.ts';
 import { PLAYER } from '../../game/sitting.ts';
 import type { LessonScript, StepScript } from '../script.ts';
 import type { TaughtAt } from '../table-for.ts';
@@ -21,7 +22,18 @@ export interface Facts {
   count: number;
   /** The decks left that are shown, and what the count is with those. Null when none are. */
   decks: number | null;
+  /**
+   * What the count is with those. Or what it is at this table, where the lesson shows that or asks
+   * for it. Null otherwise.
+   */
   trueCount: number | null;
+  /** How many cards are in the discard tray, and how many decks that leaves, to the nearest half. */
+  tray: number;
+  left: number;
+  /** What the pit boss is doing, if he's there. */
+  pit: PitStage | null;
+  /** What the player has, in smallest bets, with what's bet. */
+  cash: number;
   /** What the player last gave as the count, and how many cards they've seen since. */
   had: number | null;
   since: number;
@@ -34,6 +46,8 @@ export interface Said {
   now: Facts;
   asked: Facts;
   level: TaughtAt;
+  /** What the button says that was pressed, for what's said about one of several answers. */
+  picked?: string;
   /** What the card counts that this is about, when it's said to somebody who has called it wrong. */
   about?: number;
 }
@@ -53,8 +67,15 @@ export function everythingSaid(script: LessonScript, level?: number): Said[] {
   for (const [at, step] of script.steps.entries()) {
     student.goTo(at);
     const asked = facts();
-    const say = (text: string, now = asked) =>
-      said.push({ text, step, now, asked, level: student.level });
+    const say = (text: string, now = asked, picked?: string) =>
+      said.push({
+        text,
+        step,
+        now,
+        asked,
+        level: student.level,
+        ...(picked !== undefined && { picked }),
+      });
     say(step.say);
     switch (step.ask) {
       case undefined:
@@ -65,12 +86,14 @@ export function everythingSaid(script: LessonScript, level?: number): Said[] {
             student.answer();
             student.look();
           }
-          say(pick.say, step.all || pick.right ? facts() : asked);
+          say(pick.say, step.all || pick.right ? facts() : asked, pick.name);
         }
         break;
       default: {
         const { ask } = step;
-        if (ask === 'play' || ask === 'count' || ask === 'true count') say(step.wrong);
+        if (ask === 'play' || ask === 'count' || ask === 'true count' || ask === 'decks left') {
+          say(step.wrong);
+        }
         if (ask === 'each card') {
           const { plus, zero, minus } = step.wrong;
           for (const [text, about] of [
@@ -98,12 +121,12 @@ export function everythingSaid(script: LessonScript, level?: number): Said[] {
 }
 
 function factsOf(student: Student): Omit<Facts, 'had' | 'since'> {
-  const shown: Shown = shownFrom(student.stage.opened!);
-  for (const event of student.stage.given) show(shown, event);
+  const { shown } = student;
   const faces = (cards: Shown['dealer']) => cards.flatMap(({ card }) => card ?? []);
   const inBets = (cents: Cents) => cents / student.level.smallestBet;
   const mine = faces(shown.dealer);
-  const { decks } = student.view;
+  const { decks, trueCount } = student.view;
+  const seat = shown.seats[PLAYER];
   return {
     hands: (shown.seats[PLAYER]?.hands ?? []).map(({ cards, bet, net }) => ({
       cards: faces(cards),
@@ -119,6 +142,10 @@ function factsOf(student: Student): Omit<Facts, 'had' | 'since'> {
     running: student.running,
     count: student.view.running ?? student.running,
     decks: decks && decks.left,
-    trueCount: decks && student.trueCount,
+    trueCount: trueCount ?? (decks || student.asksToDivide ? student.trueCount : null),
+    tray: shown.discards,
+    left: student.decksLeft,
+    pit: student.view.pit?.stage ?? null,
+    cash: seat ? inBets(seat.cash + seat.hands.reduce((sum, { bet }) => sum + bet, 0)) : 0,
   };
 }

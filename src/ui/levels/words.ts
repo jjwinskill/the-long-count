@@ -20,6 +20,7 @@ import {
   gradesOf,
   helpedAtFirst,
   HELPED_HANDS,
+  playsByAt,
   requestsFor,
   waitsFor,
   type GradeOnCard,
@@ -81,8 +82,8 @@ export function skillText(line: SkillLine, { betTable }: AnyLevel): string {
 
 export const percent = (share: number) => `${Math.floor(100 * share + 1e-9)}%`;
 
-/** What it takes to pass, one line each. */
-export function marksText(level: Level): string[] {
+/** What it takes to pass, one line each. `isWatched` is whether there's a pit boss to walk away from. */
+export function marksText(level: Level, isWatched = true): string[] {
   const { passMarks, skillLines, length, judging } = level;
   const before = LEVELS.find((one) => one.level === level.level - 1);
   const lines = [
@@ -97,8 +98,26 @@ export function marksText(level: Level): string[] {
   if (level.checks?.trueCount && !before?.checks?.trueCount && judging.within === 1) {
     lines.push('New: sometimes it asks for the true count. 1 off is fine.');
   }
-  if (before && before.judging.within > judging.within) {
+  if (level.picksShoes) {
+    lines.push('If one of these hasn’t come up by then, the dealer gets a shoe in which it does.');
+  }
+  if (!before) return lines;
+  if (level.checks?.decksLeft && !before.checks?.decksLeft) {
+    lines.push(
+      'New: it asks for the decks left too, early and late in the shoe. The nearest whole deck is fine.',
+    );
+  }
+  if (level.watched && !before.watched && isWatched) {
+    lines.push('New: if you leave in the middle of a shoe, only what you got wrong in it counts.');
+  }
+  if (before.judging.within > judging.within) {
     lines.push('New: the true count has to be exact. Until now, 1 off was fine.');
+  }
+  if (before.judging.marks === 'whole' && judging.marks === 'half') {
+    lines.push('New: the decks left have to be right to the nearest half.');
+  }
+  if (before.aids['bet advice'] !== 'gone' && level.aids['bet advice'] === 'gone') {
+    lines.push('New: nobody tells you what to bet any more.');
   }
   return lines;
 }
@@ -138,8 +157,11 @@ export function helpText(level: AnyLevel, broughtBack: readonly Aid[]): string[]
     const usual = level.aids[aid];
     return usual !== 'always' && broughtBack.includes(aid) ? 'always, then on request' : usual;
   };
-  const named = (aid: Aid) =>
-    aid === 'true count' && showsDecksLeft(level) ? 'true count, with the decks left,' : aid;
+  const named = (aid: Aid) => {
+    if (aid === 'true count' && showsDecksLeft(level)) return 'true count, with the decks left,';
+    const isForFive = playsByAt(level, broughtBack) === 'count-based plays';
+    return aid === 'play advice' && isForFive ? 'play advice, for the five count-based plays' : aid;
+  };
   const which = (setting: LevelAid) => AIDS.filter((aid) => now(aid) === setting).map(named);
   const lines: string[] = [];
   const always = which('always');
@@ -207,7 +229,7 @@ const COMING: Readonly<Record<number, Coming>> = {
   8: {
     title: 'Next stop: Las Vegas',
     lines: [
-      'There’s nothing left to learn in Reno.',
+      'You’ve learned all there is to learn in Reno, and Gus has asked you not to come back.',
       'Las Vegas is still being built. It has four decks, and nobody there deals slowly.',
     ],
     once: 'Once Las Vegas is open',
@@ -329,7 +351,7 @@ export function loanText(stake: Cents, owed: Cents): string {
 export interface Meantime {
   title: string;
   /** The picture, if it isn't where the level was played. */
-  picture?: 'kitchenInApril';
+  picture?: 'kitchenInApril' | 'motel';
   lines: readonly string[];
   /** On the report card, with the amount, unless that would give something away. */
   brings: (paid: string) => string;
@@ -356,9 +378,21 @@ const COFFEE_CAN: Meantime = {
   brings: () => 'That was the last level here. The night isn’t over yet.',
 };
 
+/** Gus has just shown them out, so the weeks after that are played somewhere else. */
+const THE_LAKE: Meantime = {
+  title: 'Up at the lake',
+  picture: 'motel',
+  lines: [
+    'There are a dozen rooms up there, and none of them has heard of you yet.',
+    'This is what weeks of playing like that bring in.',
+  ],
+  brings: () => 'That was the last level in Reno. The night isn’t over yet.',
+};
+
 /** By the level that was passed. */
 export function meantimeAfter(level: number): Meantime {
   if (level === 5) return COFFEE_CAN;
+  if (level === 8) return THE_LAKE;
   return level < 5 ? A_WEEK : WEEKS;
 }
 

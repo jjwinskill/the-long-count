@@ -14,7 +14,7 @@ import type { About } from './story/script.ts';
  * The only ones that may have a word like "he" in them, letter for letter, and who that is. A new one
  * has to be added here, and one that's gone has to be taken out.
  */
-const ABOUT_SOMEBODY_ELSE: readonly [file: string, text: string, about: About][] = [
+const ABOUT_SOMEBODY_ELSE: readonly (readonly [file: string, text: string, about: About])[] = [
   ['src/ui/game/pit-words.ts', '{boss} goes back to his coffee.', 'gus'],
   ['src/ui/game/pit-words.ts', '{boss} hangs up. He’s staying, though.', 'gus'],
   ['src/ui/game/pit-words.ts', '{boss} looks up from his notes.', 'pruitt'],
@@ -36,6 +36,17 @@ const ABOUT_SOMEBODY_ELSE: readonly [file: string, text: string, about: About][]
   ],
   ['src/ui/game/pit-words.ts', 'You won for a long time, and he had seen enough.', 'gus'],
   ['src/ui/levels/words.ts', '. You owe him ', 'earl'],
+  ...[
+    'No, that’s four times your last bet. He looks up at more than twice.',
+    'Say it’s too late, and he’s on the phone about you. Tip the dealer.',
+    'He hung up, because the dealer spoke up for you. Each tip does less than the last.',
+    'He’s calling again. Order a drink, because counters don’t.',
+  ].map((text) => ['src/ui/lessons/scripts/gus.ts', text, 'gus'] as const),
+  [
+    'src/ui/lessons/scripts/sit-or-walk.ts',
+    'It cost you nothing, and he hung up. But those cards still count.',
+    'gus',
+  ],
 ];
 
 /** Files that are about these words, or that say who's in a picture. Scenes are checked by `read.ts`. */

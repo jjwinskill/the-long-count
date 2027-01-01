@@ -8,6 +8,7 @@ import { apart, blank, fade, fill, glow, line, type Pen } from './canvas.ts';
 import { tile, trace, type View } from './cloth.ts';
 import { font, PRINT } from './fonts.ts';
 import { drawKitchen } from './kitchen.ts';
+import { drawMotel } from './motel.ts';
 import { drawRack } from './rack.ts';
 import { drawShoeBox } from './shoe.ts';
 
@@ -21,7 +22,7 @@ export interface Window {
 
 /**
  * Everything that never moves: the floor, the wooden rail, the felt and what's printed on it. Or a
- * kitchen, and the cloth on its table. It's one picture, drawn when the window opens or changes size.
+ * kitchen or a motel room, and the table there. It's one picture, drawn when the window opens or changes size.
  */
 export function drawRoom(
   layout: Layout,
@@ -38,8 +39,9 @@ export function drawRoom(
   const dot = 1 / (scale * sharpness);
   const random = seededRandom(1964);
 
-  if (look === 'kitchen') {
-    drawKitchen(pen, layout, view, random, dot);
+  if (look !== 'casino') {
+    const draw = look === 'kitchen' ? drawKitchen : drawMotel;
+    draw(pen, layout, view, random, dot);
     return picture;
   }
   drawFloor(pen, layout, view, random, dot);

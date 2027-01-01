@@ -14,7 +14,7 @@ import { Playback, type Listener } from './playback.ts';
 import { openRenderer } from './renderers/open.ts';
 import { sceneOf, type Scene, type Thing } from './scene.ts';
 import { nothingShown, show, shownFrom, type Shown } from './shown.ts';
-import { lookFor, type TableLook } from './table-look.ts';
+import { lookFor, type Home, type TableLook } from './table-look.ts';
 
 export interface TableScreenOptions {
   rules: Rules;
@@ -23,8 +23,8 @@ export interface TableScreenOptions {
   reduceMotion?: boolean | null;
   /** What's played for. Matchsticks are for a kitchen table. Dollars if left out. */
   money?: Money | undefined;
-  /** A kitchen table, whatever is played for. */
-  inKitchen?: boolean;
+  /** Somebody's own table, whatever is played for. */
+  home?: Home | null;
 }
 
 /** Where the layout is on the page: multiply by `scale`, then add `x` and `y`. */
@@ -99,7 +99,7 @@ export class TableScreen {
     this.#renderer = renderer;
     this.#rules = options.rules;
     this.#money = options.money;
-    this.#look = lookFor(options.money, options.inKitchen);
+    this.#look = lookFor(options.money, options.home);
     this.#reduceMotion = options.reduceMotion ?? null;
     this.#playback = new Playback(options.pace);
     this.#playback.listen({

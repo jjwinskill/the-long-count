@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Cents } from '../../engine/money.ts';
 import { LEVERS, STAGES, type Lever } from '../../heat/heat.ts';
 import { moneyText } from '../../table/words.ts';
 import { HOTKEYS, type ControlsProps } from './controls.tsx';
@@ -40,24 +41,53 @@ export function LeverKeys({ only, ...props }: { only: readonly Lever[] } & Contr
   return LEVERS.filter((lever) => only.includes(lever) && lever in heat.levers).map((lever) => {
     const notNow = heat.levers[lever] ?? null;
     return (
-      <Key
+      <LeverKey
         key={lever}
-        careful
-        look={`key-lever key-${lever.replace(' ', '-')}`}
-        hotkey={keys ? HOTKEYS[lever] : undefined}
-        detail={LEVER_DETAILS[lever]}
+        lever={lever}
+        tip={heat.tip}
         whyNot={notNow && NOT_NOW_WORDS[notNow]}
         tell={tellAboutLevers}
+        keys={keys}
         onPress={() => sitting.pull(lever)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          {PICTURES[lever]}
-        </svg>
-        <span>
-          {LEVER_NAMES[lever]}
-          {lever === 'tip' && ` ${moneyText(heat.tip)}`}
-        </span>
-      </Key>
+      />
     );
   });
+}
+
+/** One of them, at a table or in a lesson. */
+export function LeverKey({
+  lever,
+  tip,
+  whyNot,
+  tell,
+  keys,
+  onPress,
+}: {
+  lever: Lever;
+  /** What the dealer gets. Not said if it's 0. */
+  tip: Cents;
+  whyNot: string | null;
+  tell: (text: string | null) => void;
+  keys: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Key
+      careful
+      look={`key-lever key-${lever.replace(' ', '-')}`}
+      hotkey={keys ? HOTKEYS[lever] : undefined}
+      detail={LEVER_DETAILS[lever]}
+      whyNot={whyNot}
+      tell={tell}
+      onPress={onPress}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {PICTURES[lever]}
+      </svg>
+      <span>
+        {LEVER_NAMES[lever]}
+        {lever === 'tip' && tip > 0 && ` ${moneyText(tip)}`}
+      </span>
+    </Key>
+  );
 }

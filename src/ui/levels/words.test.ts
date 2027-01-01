@@ -557,7 +557,7 @@ test('nothing that’s said around a level gives the player a gender', () => {
   const card = newReportCard();
   for (const aid of all) card.requests[aid] = 1;
   const said = [
-    ...LEVELS.flatMap(marksText),
+    ...LEVELS.flatMap((level) => marksText(level)),
     ...[...LEVELS, LAST_NIGHT].flatMap((level) => [
       level.skill,
       placeText(level),

@@ -1,0 +1,70 @@
+import type { LessonScript } from '../script.ts';
+
+/** Level 8: a hard 16 and a hard 15 against a 10. */
+export default {
+  title: '16 and 15',
+  who: 'lorraine',
+  motel: true,
+  steps: [
+    {
+      part: 'why',
+      after: { cards: 50, count: 1 },
+      deal: { hand: '10 6', dealer: '10 6', next: 'K' },
+      trueCount: true,
+      say: 'The chart hits 16 against a 10. But from a true 0 up, stand.',
+      ask: 'play',
+      right: 'stand',
+      wrong: 'That’s the chart. At a true 0 or more, the count overrules it.',
+      then: 'The more tens are left, the more often a hit busts you.',
+      source: 'the-plays-that-go-by-the-count',
+      teaches: [
+        { hands: 'hard 16', against: '10', play: 'stand', from: 0 },
+        { hands: 'hard 16', against: '10', play: 'hit', below: 0 },
+      ],
+    },
+    {
+      part: 'show',
+      after: { cards: 50, count: 0 },
+      deal: { hand: '9 7', dealer: 'K 8', next: '4' },
+      trueCount: true,
+      say: 'Minus 1. Below 0, hit 16 against a 10 by the chart.',
+      ask: 'play',
+      right: 'hit',
+      wrong: 'Look at the count. Below 0 it’s a hit.',
+      then: 'As always. And a pair of 8s you still split, at any count.',
+      source: ['the-plays-that-go-by-the-count', 'when-to-double-and-when-to-split'],
+      teaches: [
+        { hands: 'hard 16', against: '10', play: 'hit', below: 0 },
+        { hands: 'pair 8', against: '2-11', play: 'split' },
+      ],
+    },
+    {
+      part: 'try',
+      after: { cards: 50, count: 5 },
+      deal: { hand: '10 5', dealer: 'J 5', next: 'Q' },
+      trueCount: true,
+      say: 'Stand on 15 against a 10 too, once it’s plus 4.',
+      ask: 'play',
+      right: 'stand',
+      wrong: 'This is plus 4. That’s enough.',
+      then: 'It takes more than a 16, because a 15 doesn’t bust as often.',
+      source: 'the-plays-that-go-by-the-count',
+      teaches: [
+        { hands: 'hard 15', against: '10', play: 'stand', from: 4 },
+        { hands: 'hard 15', against: '10', play: 'hit', below: 4 },
+      ],
+    },
+    {
+      part: 'try',
+      after: { cards: 50, count: 4 },
+      deal: { hand: '8 7', dealer: '10 9', next: '5' },
+      trueCount: true,
+      say: 'Plus 3, and another 15.',
+      ask: 'play',
+      right: 'hit',
+      wrong: 'It takes plus 4 to stand on 15.',
+      then: 'Right. Plus 3 isn’t enough.',
+      source: 'the-plays-that-go-by-the-count',
+    },
+  ],
+} satisfies LessonScript;

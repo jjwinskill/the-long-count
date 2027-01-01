@@ -80,7 +80,7 @@ export function PlayerSettings({ level }: { level?: LevelSpeed }) {
   const isKept = useSettingsKept();
   return (
     <section className="settings-player" data-part="settings">
-      <WatchingChoice about="In Free Play, and later in the Story" />
+      <WatchingChoice about="In Free Play, and from level 7 in the Story" />
       <Choice
         name="Virgil"
         about="The dealer at the club in Hot Springs"

@@ -1,5 +1,16 @@
 import { TAUGHT_CHART } from '../../../counting/chart.ts';
+import { countPlayFor, TAUGHT_NUMBERS } from '../../../counting/count-plays.ts';
+import { shouldInsure } from '../../../counting/strategy.ts';
+import { act } from '../../../engine/act.ts';
+import { RENO } from '../../../engine/rules.ts';
+import { cardsToShuffle, openTable, type Table } from '../../../engine/table.ts';
+import { drink, heatAt, mayRest, newHeat, noticeBet, noticeHand, tip } from '../../../heat/heat.ts';
+import { stripFor } from '../../../progress/count-check.ts';
 import { findLevel, showsDecksLeft } from '../../../progress/levels.ts';
+import { newReportCard, walkOut } from '../../../progress/report-card.ts';
+import { pileHeight } from '../../../table/tray.ts';
+import { stack } from '../../game/playing.ts';
+import { cardsOf } from '../lesson-table.ts';
 import { follow, newCount } from '../../../counting/count.ts';
 import { betForCount } from '../../../counting/bets.ts';
 import { hiLoValue } from '../../../counting/hi-lo.ts';
@@ -27,6 +38,8 @@ export interface Measured {
   edges: ReadonlyMap<number, number>;
   /** The same at each true count in Reno. */
   edgesInReno: ReadonlyMap<number, number>;
+  /** What insurance wins in Reno at each true count, in percent of what it costs. */
+  insurance: ReadonlyMap<number, number>;
   /** What 100 hands of level 5 win, in smallest bets. */
   flat: number;
   byTheTable: number;
@@ -68,6 +81,51 @@ const many = (word: string) => (word === 'one' ? 1 : Number(word));
 /** "minus 1 and a half" is −1.5. */
 const andAHalf = (sign: string, whole: string) => count(sign, whole) + count(sign, '0.5');
 
+/** Whether so many cards are so many decks, as near as anybody can see. */
+const isAbout = (cards: number, decks: number) => Math.abs(cards - decks * 52) <= 6;
+
+/** Every bet there is from one smallest to forty, in smallest bets. */
+const BETS = Array.from({ length: 40 }, (_, one) => one + 1);
+
+/** Whether a pit boss who was watching somebody else notices this bet, by his own rules. */
+const looksUp = (last: number, bet: number) => noticeBet(newHeat(), { bet, last }) !== null;
+
+/** Whether the second tip cools things less than the first one. */
+function tipsWearOff(): boolean {
+  const heat = heatAt('on the phone');
+  const by = [1, 2].map(() => {
+    const before = heat.suspicion;
+    tip(heat);
+    return before - heat.suspicion;
+  });
+  return by[1]! < by[0]! && by[1]! > 0;
+}
+
+const hardPoints = (rank: Rank) => (rank === 'A' ? 1 : points(card(rank)));
+
+/** The count-based play of the hand on the table, whatever the count is. */
+const byTheCount = (now: Facts) => countPlayFor(total(yours(now)), points(now.mine[0]!));
+/** What the count has to be for the hand that's asked about, or for insurance against an ace. */
+const takes = (now: Facts) =>
+  now.mine[0]?.rank === 'A' ? TAUGHT_NUMBERS.insureFrom : byTheCount(now)?.from;
+
+/** From which true count on somebody with these cards should insure, asked of a real table. */
+function insuresBy(hand: string): number {
+  const counts = Array.from({ length: 21 }, (_, at) => at - 10);
+  return counts.find((count) => shouldInsure(tableWith(hand), count))!;
+}
+
+/** The dealer shows an ace, and asks somebody with these cards about insurance. */
+function tableWith(hand: string): Table {
+  const table = openTable(RENO, dollars(25));
+  const shoe = stack(cardsToShuffle(table), cardsOf({ hand, dealer: 'A 9' }));
+  act(table, { type: 'shuffle', shoe });
+  act(table, { type: 'sit', seat: 2, cash: dollars(1_000) });
+  act(table, { type: 'bet', seat: 2, bet: dollars(25) });
+  act(table, { type: 'deal' });
+  return table;
+}
+
 /** Whether the game's own count goes by a card that's still face down. */
 function countsFaceDown(): boolean {
   const count = newCount();
@@ -83,6 +141,357 @@ function withOneDeck({ count, decks }: Facts, { edgesInReno }: Measured): string
 
 /** The ones above go first, and no number is read twice. */
 const READINGS: readonly [words: string, check: Check][] = [
+  // Level 7: judging the decks left from the tray.
+  [
+    'from tonight nobody tells you the decks left',
+    () => showsDecksLeft(findLevel(6)) && !showsDecksLeft(findLevel(7)),
+  ],
+  [
+    `one deck’s in that tray, out of ${N}: how many are left`,
+    ([, decks], { now, level }) => isAbout(now.tray, 1) && level.rules.decks === +decks!,
+  ],
+  [`^no, ${N} is what you began with`, ([, decks], { level }) => level.rules.decks === +decks!],
+  [
+    'one deck is about a (quarter|third|half) as high as it’s wide',
+    ([, part]) => {
+      const high = pileHeight(52, 1);
+      return { quarter: 1 / 4, third: 1 / 3, half: 1 / 2 }[part!.toLowerCase()]! - high < 0.02;
+    },
+  ],
+  [`^${N}. Hardly anything’s gone`, ([, n], { now }) => now.left === +n! && now.tray < 20],
+  ['hardly anything in the tray, so nearly all of it is left', (_, { now }) => now.tray < 20],
+  [
+    `there’s about (one|half a) deck in the tray. Take that away from ${N}`,
+    ([, tray, decks], { now, level }) =>
+      isAbout(now.tray, tray === 'one' ? 1 : 0.5) && level.rules.decks === +decks!,
+  ],
+  [
+    `^(one). Look at the tray, and take it away from ${N}`,
+    ([, left, decks], { now, level }) =>
+      now.left === many(left!.toLowerCase()) && level.rules.decks === +decks!,
+  ],
+  [
+    `^${SIGNED}. Look at the tray: how many decks are really left`,
+    ([, sign, n], { now }) => now.running === count(sign!, n!),
+  ],
+  [
+    'that would be a whole deck in the tray. It’s only (half|a quarter) of one',
+    ([, part], { now }) => part === 'half' && isAbout(now.tray, 0.5),
+  ],
+  [
+    `^one and a half. So it’s a true ${SIGNED}, and your bet’s (twice|half) as big`,
+    ([, sign, n, how], said) => {
+      const { running, left } = said.now;
+      const [right, close] = [over(running, left), over(running, 2)];
+      const times = betAt(said, right) / betAt(said, close);
+      return left === 1.5 && right === count(sign!, n!) && times === (how === 'twice' ? 2 : 0.5);
+    },
+  ],
+  [
+    'then you’d bet (half|twice) as much as you should',
+    ([, how], said) => {
+      const { running, left } = said.now;
+      const times = betAt(said, over(running, 2)) / betAt(said, over(running, left));
+      return times === (how === 'half' ? 0.5 : 2);
+    },
+  ],
+  ['half decks are as fine as it gets', () => stripFor('decks left', 2).step === 0.5],
+  ['^one and a half(?=\\.$)', (_, { now }) => now.left === 1.5],
+  [
+    `^${SIGNED}. Look at the tray, and divide`,
+    ([, sign, n], { now }) => now.running === count(sign!, n!),
+  ],
+  [
+    `one and a half left. Double both numbers: that’s ${N} over ${N}`,
+    ([, twice, decks], { now }) =>
+      now.left === 1.5 && 2 * now.running === +twice! && 2 * now.left === +decks!,
+  ],
+  [
+    `^${SIGNED}. That gets your (biggest|smallest) bet`,
+    ([, sign, n, which], said) =>
+      which === 'biggest' &&
+      said.now.trueCount === count(sign!, n!) &&
+      betAt(said, said.now.trueCount) === topBet(said) / dollars(1),
+  ],
+  // The pit boss. What he does is asked of the code that he goes by.
+  [
+    `you went from \\$${N} to \\$${N}, and Gus looked up`,
+    ([, last, now], { step, level, asked }) => {
+      const { bets } = step.deal!;
+      const inDollars = level.smallestBet / dollars(1);
+      return (
+        bets!.last * inDollars === +last! &&
+        bets!.now * inDollars === +now! &&
+        asked.pit === 'glancing'
+      );
+    },
+  ],
+  [
+    `^\\$${N}. Doubling your last bet is (always|never) safe, and still (right|wrong) at a good count`,
+    ([, bet, safe, right], said) => {
+      const { betTable, smallestBet } = said.level;
+      const { last } = said.step.deal!.bets!;
+      const isSafe = BETS.every((one) => !looksUp(one, 2 * one));
+      // At a good count twice the smallest bet or more is right, so twice anything is.
+      const isRight = BETS.every((one) => 2 * one >= 2) && betTable.steps[1]!.bets === 2;
+      return (
+        2 * last * smallestBet === dollars(+bet!) &&
+        (safe === 'always') === isSafe &&
+        (right === 'right') === isRight
+      );
+    },
+  ],
+  [
+    `that’s ${N} times your last bet. He looks up at more than (twice|half)`,
+    ([, times, most], { picked, level, step }) =>
+      dollars(Number(picked!.slice(1))) === +times! * step.deal!.bets!.last * level.smallestBet &&
+      most === 'twice' &&
+      BETS.every((one) => looksUp(one, 2 * one + 1) && !looksUp(one, 2 * one)),
+  ],
+  [
+    'when the bet advice jumps, you (don’t )?have to. Double now, and again next hand',
+    ([, not], { level }) => {
+      const bets = level.betTable.steps.map((step) => step.bets);
+      const [least, most] = [bets[0]!, bets.at(-1)!];
+      // It can go from the smallest to the biggest in one hand, and that's seen. Doubling never is.
+      return not !== undefined && looksUp(least, most) && !looksUp(1, 2) && !looksUp(2, 4);
+    },
+  ],
+  ['he’s on the phone about you', (_, { now }) => now.pit === 'on the phone'],
+  ['^he’s calling again', (_, { now }) => now.pit === 'on the phone'],
+  [
+    '^he hung up, because the dealer spoke up for you. Each tip does (less|more) than the last',
+    ([, how], { asked, now }) =>
+      asked.pit === 'on the phone' && now.pit !== asked.pit && (how === 'less') === tipsWearOff(),
+  ],
+  [
+    `a stranger talks to you for ${N} hands. Keep counting`,
+    ([, hands], { asked, now }) => {
+      const heat = heatAt('on the phone');
+      drink(heat);
+      return heat.drinkLasts === +hands! && asked.pit === 'on the phone' && now.pit !== asked.pit;
+    },
+  ],
+  [
+    'the count’s (bad|good), and Gus is on the phone. So don’t bet: sit one out',
+    ([, how], said) =>
+      how === 'bad' &&
+      betAt(said, over(said.now.running, said.now.left)) === betAt(said, -5) &&
+      said.now.running < 0 &&
+      said.now.pit === 'on the phone',
+  ],
+  [
+    'it cost you (nothing|a bet), and he hung up. But those cards (still|don’t) count',
+    ([, what, how], { asked, now }) =>
+      (what === 'nothing') === (now.cash === asked.cash) &&
+      asked.pit === 'on the phone' &&
+      now.pit !== asked.pit &&
+      (how === 'still') === (now.running !== asked.running),
+  ],
+  [
+    `^${N} in a row is the most. Then the dealer wants to see you bet`,
+    ([, most]) => {
+      const heat = heatAt('on the phone');
+      let rests = 0;
+      for (; mayRest(heat) && rests < 9; rests++) {
+        noticeBet(heat, { bet: 0, last: 1 });
+        noticeHand(heat, 0);
+      }
+      return rests === +most!;
+    },
+  ],
+  [
+    'you keep every dollar. But in a shoe you leave, only your (mistakes|right answers) count',
+    ([, what], { asked, now }) => {
+      const card = newReportCard();
+      card.plays = { right: 1, asked: 2 };
+      card.shoe = { hands: 2, right: ['plays'] };
+      walkOut(card);
+      const isSo = card.plays.right === 0 && card.plays.asked === 1;
+      // The chair is empty then, so whatever was on the table is with the player.
+      return isSo && what === 'mistakes' && asked.cash > 0 && now.cash === 0;
+    },
+  ],
+  // Level 8: the plays that go by the count.
+  [
+    `^from ${SIGNED} up, take it|i know what i said. From ${SIGNED} up, take it`,
+    ([, , , sign, n]) => TAUGHT_NUMBERS.insureFrom === count(sign!, n!),
+  ],
+  [
+    'you lost the hand and won the insurance, so you’re even',
+    (_, { now }) => {
+      const half = 100;
+      const isBlackjack = now.mine.length === 2 && total(now.mine) === 21;
+      return isBlackjack && now.hands[0]!.won === -1 && insuranceWins(half) === 2 * half;
+    },
+  ],
+  [
+    `from a true ${SIGNED}, (more|less) than one card in ${N} is a ${N}`,
+    ([, sign, n, how, many, ten], _, { insurance }) => {
+      const from = count(sign!, n!);
+      // It pays 2 to 1, so it wins as soon as more than one in three are.
+      const pays = insuranceWins(1) + 1 === +many! && +ten! === 10;
+      return pays && how === 'more' && insurance.get(from)! > 0 && insurance.get(from - 1)! < 0;
+    },
+  ],
+  [
+    `^${SIGNED}, and (?:my ace again|now you’ve got a (blackjack)|another ${N}|I’ve got a ${N})`,
+    ([, sign, n, blackjack, other, mine], { now }) =>
+      now.trueCount === count(sign!, n!) &&
+      (!blackjack || (yours(now).length === 2 && total(yours(now)) === 21)) &&
+      (!other || total(yours(now)) === +other) &&
+      (!mine || now.mine[0]?.rank === mine),
+  ],
+  [
+    `below ${SIGNED}, it’s still never`,
+    ([, sign, n]) => count(sign!, n!) === TAUGHT_NUMBERS.insureFrom,
+  ],
+  [
+    'your own cards (don’t )?matter. The count does',
+    ([, not]) => not !== undefined && insuresBy('10 9') === insuresBy('A K'),
+  ],
+  [
+    'whatever you’re holding, it only goes by the count',
+    () => new Set(['10 9', 'A K', '2 3', '8 8'].map(insuresBy)).size === 1,
+  ],
+  [
+    `the chart (hits|stands on) ${N} against an? ${N}`,
+    ([, play, hand, mine], { asked }) =>
+      total(yours(asked)) === +hand! &&
+      points(asked.mine[0]!) === +mine! &&
+      TAUGHT_CHART.hard[+hand!]?.[+mine! - 2] === (play === 'hits' ? 'H' : 'S'),
+  ],
+  [
+    `but from a true (?:${SIGNED}|0) up, (stand|hit)`,
+    ([, sign, n, play], { now, step }) => {
+      const from = sign ? count(sign, n!) : 0;
+      return play === 'stand' && step.ask === 'play' && byTheCount(now)?.from === from;
+    },
+  ],
+  [
+    `at a true (?:${SIGNED}|0) or (more|less), the count overrules it`,
+    ([, sign, n, how], { now }) =>
+      how === 'more' && byTheCount(now)?.from === (sign ? count(sign, n!) : 0),
+  ],
+  [
+    'the more 10s are left, the (more|less) often (?:a hit busts you|I bust)',
+    ([, how], { asked }) =>
+      how === 'more' && total(yours(asked)) + 10 > 21 && total(yours(asked)) + 9 <= 21 + 4,
+  ],
+  [
+    `below 0, hit ${N} against an? ${N} by the chart`,
+    ([, hand, mine]) => countPlayFor(+hand!, +mine!)?.from === 0,
+  ],
+  [
+    'look at the count. (Below|Above) 0 it’s a hit',
+    ([, where], { now }) => where === 'Below' && byTheCount(now)?.from === 0 && now.trueCount! < 0,
+  ],
+  [
+    `a pair of ${N}s you still split, at any count`,
+    ([, n]) => TAUGHT_CHART.pair[+n!]!.every((cell) => cell === 'P'),
+  ],
+  [
+    `stand on ${N} against an? ${N} too, once it’s ${SIGNED}`,
+    ([, hand, mine, sign, n]) => countPlayFor(+hand!, +mine!)?.from === count(sign!, n!),
+  ],
+  [
+    `this is ${SIGNED}. That’s enough`,
+    ([, sign, n], { now }) => {
+      const at = count(sign!, n!);
+      return now.trueCount === at && at >= (byTheCount(now)?.from ?? NaN);
+    },
+  ],
+  [
+    `it takes (more|less) than an? ${N}, because an? ${N} doesn’t bust as often`,
+    ([, how, other, hand], { asked }) => {
+      const mine = points(asked.mine[0]!);
+      const [one = NaN, two = NaN] = [hand, other].map((sum) => countPlayFor(+sum!, mine)?.from);
+      const busts = (sum: number) => RANKS.filter((r) => sum + Math.min(10, hardPoints(r)) > 21);
+      return how === 'more' && one > two && busts(+hand!).length < busts(+other!).length;
+    },
+  ],
+  [
+    `it takes ${SIGNED} to stand on ${N}`,
+    ([, sign, n, hand], { now }) =>
+      byTheCount(now)?.from === count(sign!, n!) && total(yours(now)) === +hand!,
+  ],
+  [
+    `against an? ${N} it takes ${SIGNED}`,
+    ([, mine, sign, n]) => countPlayFor(12, +mine!)?.from === count(sign!, n!),
+  ],
+  [`it takes ${SIGNED}(?=\\.)`, ([, sign, n], { now }) => takes(now) === count(sign!, n!)],
+  [
+    `always ${N} together|^${N} and ${N} makes ${N}`,
+    ([, all, one, two, sum]) => {
+      const [three, other] = [countPlayFor(12, 3)!.from, countPlayFor(12, 2)!.from];
+      if (all) return three + other === +all && three === 2 && other === 3;
+      return +one! === three && +two! === other && three + other === +sum!;
+    },
+  ],
+  [
+    `^stand at ${SIGNED} against an? ${N}, and at ${SIGNED} against an? ${N}`,
+    ([, sign, n, mine, other, m, two]) =>
+      countPlayFor(12, +mine!)?.from === count(sign!, n!) &&
+      countPlayFor(12, +two!)?.from === count(other!, m!),
+  ],
+  [
+    `^${N} and ${N}(?=\\. Against)`,
+    ([, one, two]) => countPlayFor(12, 3)!.from === +one! && countPlayFor(12, 2)!.from === +two!,
+  ],
+  [
+    `${SIGNED} (isn’t|is) enough(?: there)?(?=\\.)`,
+    ([, sign, n, how], { asked }) => {
+      const at = count(sign!, n!);
+      return asked.trueCount === at && (how === 'is') === at >= (byTheCount(asked)?.from ?? NaN);
+    },
+  ],
+  [
+    `${SIGNED} is for a ${N}`,
+    ([, sign, n, mine]) => countPlayFor(12, +mine!)?.from === count(sign!, n!),
+  ],
+  [`\\. An? ${N} again`, ([, mine], { now }) => now.mine[0]?.rank === mine],
+  [
+    'being one off used to be fine. Now only the exact true count is right',
+    () => findLevel(7).judging.within === 1 && findLevel(8).judging.within === 0,
+  ],
+  [
+    `one and a half left, so that’s ${SIGNED} over ${N}`,
+    ([, sign, twice, decks], { now }) =>
+      now.left === 1.5 && 2 * now.running === count(sign!, twice!) && 2 * now.left === +decks!,
+  ],
+  ['then you hit it', () => true],
+  [
+    `^${SIGNED}. ${SIGNED} would’ve been wrong, because you always round (down|up)`,
+    ([, sign, n, other, m, how], { now }) =>
+      now.trueCount === count(sign!, n!) &&
+      count(other!, m!) === now.trueCount + 1 &&
+      (how === 'down') === now.trueCount < now.running / now.left,
+  ],
+  [
+    `^all ${N}. From these true counts (up|down), you insure or you stand`,
+    ([, all, way]) => way === 'up' && +all! === TAUGHT_NUMBERS.plays.length + 1,
+  ],
+  [
+    'nobody tells you what to bet any more',
+    () => findLevel(8).aids['bet advice'] === 'gone' && findLevel(7).aids['bet advice'] !== 'gone',
+  ],
+  [
+    `one deck left, so the true count’s ${SIGNED}. Bet (more|less)`,
+    ([, sign, n, how], { now }) =>
+      now.left === 1 && now.trueCount === count(sign!, n!) && how === 'more',
+  ],
+  [
+    `^too much. ${SIGNED} (isn’t|is) your biggest bet`,
+    ([, sign, n, how], said) =>
+      said.now.trueCount === count(sign!, n!) &&
+      (how === 'isn’t') === betAt(said, said.now.trueCount) < topBet(said) / dollars(1),
+  ],
+  [
+    `you’re at ${SIGNED}, and there’s one deck left. Stand from 0 up`,
+    ([, sign, n], { now }) =>
+      now.running === count(sign!, n!) && now.left === 1 && byTheCount(now)?.from === 0,
+  ],
+  ['nobody told you that count', (_, { step }) => !step.trueCount],
   // What a card counts
   [
     `an? ${N} through ${N} is ${SIGNED}`,
@@ -294,7 +703,8 @@ const READINGS: readonly [words: string, check: Check][] = [
   ],
   [
     'which whole number is (just below|just above|nearest to) it',
-    ([, where], { now }) => where === 'just below' && now.trueCount! < now.count / now.decks!,
+    ([, where], { now }) =>
+      where === 'just below' && now.trueCount! < now.count / (now.decks ?? now.left),
   ],
   // What it's worth in Reno, and what to bet by it
   [
@@ -842,6 +1252,28 @@ const NEEDS_READING = new RegExp(
     '\\btoo (?:much|little)\\b',
     '\\b(?:worse|better) for (?:you|me)\\b',
     '\\bwhole number\\b',
+    // What the tray says, and how finely.
+    '\\bhalf as much\\b',
+    '\\bas fine as\\b',
+    '^one and a half\\b',
+    '\\bas high as it’s\\b',
+    // The pit boss, and what can be done about him
+    '\\balways safe\\b',
+    '\\bbet advice\\b',
+    '\\bon the phone\\b',
+    '\\bhung up\\b',
+    '\\blooks up at\\b',
+    '\\beach tip\\b',
+    '\\bshoe you leave\\b',
+    // The plays that go by the count
+    '\\bthe chart\\b(?=[^.?!]*\\bagainst\\b)',
+    '\\boverrules\\b',
+    '\\bthe more\\b[^.?!]*\\bleft\\b',
+    '\\bwon the insurance\\b',
+    '\\bcards (?:don’t )?matter\\b',
+    '\\bby the count\\b',
+    '\\bat any count\\b',
+    '\\bwhat to bet\\b',
   ].join('|'),
   'gi',
 );
@@ -894,13 +1326,22 @@ export function wrongNumbers(said: Said, measured: Measured): string[] {
 /** The pick that's right by the cards and by the game's own numbers, or null if that can't be said. */
 export function rightPick(
   step: PickScript,
-  { now, text }: Said,
+  { now, text, level }: Said,
   measured: Measured,
 ): string | null {
   const { edges, edgesInReno } = measured;
   const names = step.picks.map(({ name }) => name);
   const each = (pattern: RegExp) => names.every((name) => pattern.test(name));
   if (each(/^(?:[+−]\d+|0)$/)) return signed(now.trueCount ?? now.running);
+  if (each(/^(?:One|Two|½|1½)$/)) return { 0.5: '½', 1: 'One', 1.5: '1½', 2: 'Two' }[now.left]!;
+  if (each(/^\$\d+$/)) {
+    // The most that nobody looks up at.
+    const { last } = step.deal!.bets!;
+    const inBets = (name: string) => dollars(Number(name.slice(1))) / level.smallestBet;
+    return names
+      .toSorted((a, b) => inBets(b) - inBets(a))
+      .find((name) => !looksUp(last, inBets(name)))!;
+  }
   if (each(/^(?:Raise|Not yet)$/))
     return edgesInReno.get(now.trueCount!)! > 0.25 ? 'Raise' : 'Not yet';
   if (each(/^(?:Up|Down) 1$|^Zero$/)) {

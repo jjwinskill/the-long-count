@@ -41,7 +41,7 @@ describe('the rest of a hand', () => {
       'Seat 3, hand 2: 8, 5; 13 Win; bet +$2',
     ]);
     table.deal({ hand: '10 6', dealer: 'A 8', next: '3' });
-    table.turnDownInsurance();
+    table.insure(false);
     land();
     expect(onIt()).toEqual(['Dealer: ace, 8; 19', 'Seat 3: 10, 6, 3; 19 Push; bet $2']);
   });
@@ -60,7 +60,7 @@ describe('somebody beside the player', () => {
     ]);
     // They turn down insurance, and they're gone when there's nobody there the next time.
     table.deal({ other: 'K 8', hand: '10 9', dealer: 'A 7' });
-    table.turnDownInsurance();
+    table.insure(false);
     land();
     expect(onIt()[1]).toBe('Seat 2: king, 8; 18 Push; bet $2');
     table.deal({ sameDeck: true, hand: '9 10', dealer: '7 10' });

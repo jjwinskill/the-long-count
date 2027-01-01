@@ -1,4 +1,5 @@
 import { exactChart, TAUGHT_CHART, type Chart } from '../../counting/chart.ts';
+import { countPlayFor } from '../../counting/count-plays.ts';
 import { LAS_VEGAS } from '../../engine/rules.ts';
 import type { Play } from '../../engine/events.ts';
 import { PLAYS } from '../game/sitting.ts';
@@ -192,7 +193,10 @@ export function textsIn(step: StepScript): string[] {
       return [step.say, ...Object.values(step.wrong), step.then];
     case 'count':
     case 'true count':
+    case 'decks left':
       return [step.say, step.wrong, step.then];
+    case 'lever':
+      return [step.say, step.then];
     case 'bet':
       return [step.say, ...(step.low ? [step.low] : []), step.high, step.then];
   }
@@ -220,9 +224,14 @@ const CHARTS: readonly { name: string; chart: Chart }[] = [
   ),
 ];
 
-/** Where a rule isn't so: which hand, against what, and in which chart. */
-export function notSo({ hands, against, play }: Rule): string[] {
+/**
+ * Where a rule isn't so: which hand, against what, and in which chart. One that only holds from a
+ * count on, or below it, is held against the count-based plays at every count there can be.
+ */
+export function notSo(rule: Rule): string[] {
+  const { hands, against, play, from, below } = rule;
   const [kind, totals] = hands.split(' ') as [keyof Chart, string];
+  if (from !== undefined || below !== undefined) return notSoByCount(rule);
   return range(totals).flatMap((total) =>
     range(against).flatMap((dealer) =>
       CHARTS.flatMap(({ name, chart }) =>
@@ -233,6 +242,27 @@ export function notSo({ hands, against, play }: Rule): string[] {
         }),
       ),
     ),
+  );
+}
+
+/** More than a true count ever gets to, either way. */
+const FURTHEST = 78;
+
+function notSoByCount({ hands, against, play, from, below }: Rule): string[] {
+  const [kind, totals] = hands.split(' ') as [keyof Chart, string];
+  const counts = range(`0-${2 * FURTHEST}`)
+    .map((step) => step - FURTHEST)
+    .filter((count) => count >= (from ?? -FURTHEST) && count < (below ?? Infinity));
+  return range(totals).flatMap((total) =>
+    range(against).flatMap((dealer) => {
+      const first = counts.find((count) => {
+        const byCount = kind === 'hard' ? countPlayFor(total, dealer) : undefined;
+        const stands = byCount !== undefined && count >= byCount.from;
+        const says = stands ? 'stand' : playIn(TAUGHT_CHART, kind, total, dealer, false);
+        return play.startsWith('not ') ? play === `not ${says}` : play !== says;
+      });
+      return first === undefined ? [] : [`not with ${hands} against ${dealer} at a true ${first}`];
+    }),
   );
 }
 

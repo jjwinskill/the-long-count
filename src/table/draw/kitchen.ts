@@ -181,7 +181,7 @@ function drawCoffeeRing(pen: Pen, x: number, y: number, r: number, random: Rando
   }
 }
 
-function castShadow(pen: Pen, r: number, draw: () => void): void {
+export function castShadow(pen: Pen, r: number, draw: () => void): void {
   apart(pen, () => {
     const { a } = pen.getTransform();
     pen.shadowColor = 'rgba(0, 0, 0, 0.75)';
@@ -192,7 +192,7 @@ function castShadow(pen: Pen, r: number, draw: () => void): void {
 }
 
 /** An ashtray with a history, and the cigarette that's been going since supper. */
-function drawAshtray(pen: Pen, x: number, y: number, r: number): void {
+export function drawAshtray(pen: Pen, x: number, y: number, r: number): void {
   const disk = (size: number) => () => pen.arc(x, y, r * size, 0, Math.PI * 2);
   castShadow(pen, r, () => fill(pen, '#6b2c1d', disk(1)));
   fill(

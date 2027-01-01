@@ -85,7 +85,7 @@ export interface BetweenHands {
 /** Of the checks that could ask for the decks left, this many do. */
 const SHARE_OF_DECKS_LEFT = 1 / 3;
 /** And of the hands early or late in the shoe, this many. Any fewer, and guessing would often do. */
-const SHARE_EARLY_OR_LATE = 1 / 2;
+const SHARE_EARLY_OR_LATE = 3 / 5;
 
 /**
  * Where dividing changes the answer, this many ask for the true count, and the others for the
@@ -110,7 +110,7 @@ export function questionAfterHand(
   const itsTime = checks.handsToGo <= 0;
   if (itsTime) checks.handsToGo = gap(rules, random);
   const due = itsTime || (rules.beforeShuffle && now.shuffleDue);
-  const everyChance = rules.trueCount === 'every chance' && dividing(now);
+  const everyChance = rules.trueCount === 'every chance' && asksToDivide(now);
   if (!everyChance && !now.shuffleDue && asksForDecks(rules, due, now, random)) return 'decks left';
   return due || everyChance ? askForTheCount(checks, rules, now, random) : null;
 }
@@ -159,13 +159,13 @@ function askForTheCount(
   random: RandomSource,
 ): Question {
   checks.askedAt = now.count.seen.length;
-  if (rules.trueCount === null || !dividing(now)) return 'running count';
+  if (rules.trueCount === null || !asksToDivide(now)) return 'running count';
   if (rules.trueCount === 'every chance') return 'true count';
   return random() < SHARE_OF_TRUE_COUNTS ? 'true count' : 'running count';
 }
 
 /** Whether a player who gives the running count when asked for the true count would be wrong. */
-function dividing({ count, cards, judging: { marks, within } }: BetweenHands): boolean {
+export function asksToDivide({ count, cards, judging: { marks, within } }: BetweenHands): boolean {
   const { running } = count;
   return !gradeTrueCount(running, { running, marks }, cards, within).right;
 }

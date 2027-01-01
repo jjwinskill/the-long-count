@@ -157,6 +157,7 @@ function LevelMenu({
   onLeave: () => void;
 }) {
   useSyncExternalStore(through.subscribe, through.changes);
+  const { heat } = useSettings();
   const { story } = through;
   const level = levelOf(story);
   return (
@@ -165,7 +166,7 @@ function LevelMenu({
         <p>{progressText(story.card, level)}</p>
         <h3>To pass</h3>
         <ul>
-          {marksText(level).map((line) => (
+          {marksText(level, heat).map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>

@@ -561,6 +561,40 @@ Our simulation, with this game's own rules in Hot Springs and the taught chart. 
 - **Some do it another way:** the [Wizard of Odds](https://wizardofodds.com/games/blackjack/card-counting/high-low/) rounds 1.75 up to 2 in his example, "to keep it simple". The lesson says how it's done here, and not that everybody does.
 - **Never more than there is:** the lower number is never above the exact one, so nobody bets on half a point.
 
+### How thick a deck looks
+
+Opened and read on December 31, 2026:
+
+- **Measured:** a collector put a digital caliper on 52 cards each of about seventy kinds of deck, nearly all made by the United States Playing Card Company ([Playing Card Forum, pages 1 and 2](https://www.playingcardforum.com/index.php?topic=12807.25)). They run from 12.5 to 15.7 millimeters. Today's Bicycle cards are 14.9 to 15.2, and decks with a casino's name on them 12.9 to 15.1: Showboat 12.85 to 13.10, Golden Nugget (1974) 14.50 to 14.55, Dunes 14.75 to 14.80, Emerald 15.00 to 15.05.
+- **A page about counting** gives "roughly five-eighths of an inch" for a deck, which is 15.9 millimeters ([Blackjackman](http://blackjackman.com/cardcounting.html)).
+- **Used cards are a little thicker than new ones,** says a card counter who practices with them ([BlackjackInfo forum](https://www.blackjackinfo.com/community/threads/deck-estimation.9732/)). Nobody there measured it.
+- **Width:** 63 millimeters, or 2½ inches, for the wide size, and 56 for the narrow one ([MakePlayingCards](https://www.makeplayingcards.com/printed-card-types.aspx)).
+- **Arithmetic:** 14.5 to 15.9 millimeters beside 63 is 0.23 to 0.25 of the width. So a deck is about a quarter as high as a card is wide, and two are about half.
+
+| Where | A deck, in card widths | In millimeters, for a card 63 wide |
+|---|---|---|
+| Bicycle, measured | 0.24 | 14.9 to 15.2 |
+| "Five-eighths of an inch" | 0.25 | 15.9 |
+| The tray in this game (`src/table/tray.ts`) | 0.245 | 15.4 |
+
+- **The game draws it as it is,** so nothing had to be changed. What's learned from this tray holds at a real one with the same cards. With the narrow ones a deck looks a little thicker.
+- **Not true everywhere:** the thinnest decks that were measured are a fifth thinner. A counter who means it looks at the tray of their own casino first.
+
+### What makes a pit boss look up
+
+This is about the pit boss in the game, and everything in it is how `src/heat/heat.ts` works. [Section 7](#7-bet-spreads-and-getting-noticed) has what real ones look for, and [simulation-results.md](simulation-results.md#heat) how the numbers were settled.
+
+- **He looks up when a bet is more than twice the last one.** No step of the bet table is more than a doubling, so one step at a time is never noticed. Two or three at once are, and the count can jump that far in one hand. Going back down never is.
+- **Doubling the last bet and no more is always safe, and at a good count it's still right:** from twice the smallest bet up, every bet at a good count is right ([decision 62](../decisions.md)).
+- **On the phone** he's describing the player, and after three hands they're out. The first time, each of the four ways out gets him to hang up.
+
+| What to do | What it does | What it costs |
+|---|---|---|
+| Tip the dealer | He hangs up. Each tip does 0.6 of what the last one did | One smallest bet, $25 in Reno |
+| Order a drink | The same, and a little more for each of the next four hands | A stranger talks through those |
+| Sit a hand out | The same. Each one does 0.9 of what the last one did | No bet, and the cards still count. After two, the dealer wants to see three bets for each |
+| Walk away | It's over, and the player keeps their money | The shoe. Only what went wrong in it counts |
+
 ### What a true count is worth in Reno
 
 Our simulation, with this game's own rules in Reno and the taught chart. It's from [simulation-results.md](simulation-results.md#what-each-count-is-worth), where every count from −8 to +8 is:
@@ -587,6 +621,25 @@ Our simulation, with this game's own rules in Reno and the taught chart. It's fr
 
 - Decision 30. How it compares with other tables is in [simulation-results.md](simulation-results.md#the-four-steps-against-other-bet-tables).
 - **It's the owner's to change,** in `TRUE_COUNT_BETS`. The lesson's list comes from there, and a test holds every bet that's said to it.
+
+### The plays that go by the count
+
+Decision 57, with the published numbers from [section 5](#5-count-based-plays):
+
+| Play | From a true count of | Below it |
+|---|---|---|
+| Take insurance | +3 | Never |
+| Stand on 16 against a 10 | 0 | Hit |
+| Stand on 15 against a 10 | +4 | Hit |
+| Stand on 12 against a 3 | +2 | Hit |
+| Stand on 12 against a 2 | +3 | Hit |
+
+- **They're for hard hands of any number of cards,** and the count is the one at that moment, with the player's own cards in it.
+- **Insurance breaks even when 1 card in 3 is a ten** ([above](#insurance-is-a-bet-on-a-ten)). In Reno it wins 1.6% of what it costs at a true +3, which is 33.9% tens, and loses 0.9% at +2, which is 33.0% ([weighed again](simulation-results.md#the-count-based-plays-weighed-again)). It doesn't matter what the player holds. Taking it with a 19 and losing to a blackjack comes out even: the bet is lost, and insurance wins twice its half.
+- **A pair of 8s is split at every count.** It's a pair before it's a 16. And no hand with an ace that counts as 11 has one of these plays.
+- **Why standing gets better:** a high count means more tens among the cards to come. A ten busts a hard 12 to 16, and it busts the dealer's too.
+- **"Two and three":** against a 3 it takes +2, and against a 2 it takes +3. The two numbers always add up to five. That's chance, and only there to remember them by.
+- **Nothing here says to double.** At a true +4 doubling 10 against a 10 would pay too, in [section 5](#5-count-based-plays), but it isn't one of the five.
 
 ### When a hand can't be doubled in Reno
 
@@ -653,5 +706,6 @@ How much the player's edge changes when one card is taken out of the deck, in pe
 - **Schlesinger's original values** for each count-based play.
 - **A numeric pass mark** used by any trainer or team.
 - **How accurately people judge decks left.**
+- **How thick a casino's used cards are.** Nobody was found who measured them.
 - **Four-deck depth and spreads in real casinos**, beyond the one plan cited.
 - **The best four-deck bet plan.** The starter plan above is known to be too cautious.

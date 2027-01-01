@@ -87,6 +87,11 @@ export interface AnyLevel {
 
 export interface Level extends AnyLevel {
   length: Length;
+  /**
+   * Whether the dealer gets a shoe in which it comes up, once the level is nearly long enough and
+   * something on its list of skills hasn't. By chance alone that can take three times as long.
+   */
+  picksShoes: boolean;
 }
 
 /** Ends when the money's there, and is graded on whatever was played. Session 18 builds it. */
@@ -149,6 +154,7 @@ const kitchen = {
   answersAtOnce: true,
   skillLines: [],
   wrongCountsLetThrough: 0,
+  picksShoes: false,
 } as const satisfies Partial<Level>;
 
 const club = {
@@ -262,21 +268,24 @@ export const LEVELS: readonly Level[] = [
   {
     ...reno,
     level: 7,
-    length: LATER,
+    length: EARLY,
+    picksShoes: true,
     skill: 'Judging the decks left',
     minimumCash: dollars(5_000),
     others: 3,
-    pace: 'medium',
+    pace: 'brisk',
     watched: true,
     aids: { ...NO_AIDS, 'true count': 'on request', 'bet advice': 'on request' },
     checks: { ...FROM_LEVEL_6, every: 4, decksLeft: 'early or late' },
-    passMarks: { counts: 0.9, bets: 0.85, plays: 0.95 },
+    // In so few hands one more slip would pass too often: docs/research/simulation-results.md.
+    passMarks: { counts: 0.92, bets: 0.85, plays: 0.95 },
     skillLines: ['true counts', 'raised bets', 'decks left early', 'decks left late'],
   },
   {
     ...reno,
     level: 8,
-    length: LATER,
+    length: EARLY,
+    picksShoes: true,
     skill: 'Plays that change with the count',
     minimumCash: dollars(10_000),
     others: 3,
@@ -321,7 +330,7 @@ export const LAST_NIGHT: LastNight = {
  * and their game waits there. It carries on by itself once this is higher, so that's all that has to
  * change when another level gets its lessons and scenes.
  */
-export const FINISHED_LEVEL = 6;
+export const FINISHED_LEVEL = 8;
 
 /**
  * Whether the table says how many decks are left, along with the true count. It does once dividing by

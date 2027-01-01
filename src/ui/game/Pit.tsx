@@ -10,7 +10,7 @@ export function Pit({
   boss,
   player,
 }: {
-  heat: NonNullable<View['heat']>;
+  heat: Pick<NonNullable<View['heat']>, 'stage' | 'nearlyOut' | 'words' | 'chatter'>;
   boss: Boss;
   /** Which side of it the player is on. */
   player: 'left' | 'right';
