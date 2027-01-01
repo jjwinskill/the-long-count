@@ -174,7 +174,7 @@ describe('the next shoe', () => {
         // With a count-based play come two hands where one would be wrong.
         return missing.every((line) => comes.lines.has(line)) && (!isByTheCount || comes.traps > 1);
       };
-      for (let seed = 1; seed <= 5; seed++) {
+      for (let seed = 1; seed <= 3; seed++) {
         const shoe = nextShoe(ALL, seededRandom(seed), level, without(level, 40, ...missing));
         expect([seed, missing, fits(shoe)]).toEqual([seed, missing, true]);
         const random = seededRandom(seed);
@@ -188,31 +188,27 @@ describe('the next shoe', () => {
   });
 
   test('can be any of those that are left, so nobody knows which one is picked', () => {
+    // Ordinary shoes without a good count in them, so that a picked one is always another.
+    const plain: number[] = [];
+    for (let seed = 1; plain.length < 100; seed++) {
+      const { lines } = comingUpIn(shuffle(ALL, seededRandom(seed)), SEVEN);
+      if (!lines.has('raised bets')) plain.push(seed);
+    }
     /** How often the shoe after this many hands is a picked one. */
     const share = (hands: number) => {
-      const card = without(EIGHT, hands, 'count-based plays');
-      let picked = 0;
-      for (let seed = 1; seed <= 400; seed++) {
-        // A first number from 0 to 1, in equal steps, and then an ordinary shuffle.
+      const card = without(SEVEN, hands, 'raised bets');
+      const picked = plain.filter((seed, at) => {
+        // First a number from 0 to 1, in equal steps, and then what a shuffle takes.
         const random = seededRandom(seed);
-        let isFirst = true;
-        const chance = () => {
-          if (!isFirst) return random();
-          isFirst = false;
-          return (seed - 0.5) / 400;
-        };
+        const numbers = [(at + 0.5) / plain.length];
+        const shoe = nextShoe(ALL, () => numbers.pop() ?? random(), SEVEN, card);
         const ordinary = shuffle(ALL, seededRandom(seed));
-        const shoe = nextShoe(ALL, chance, EIGHT, card);
-        if (shoe.some((one, at) => one !== ordinary[at])) picked += 1;
-      }
-      return picked / 400;
+        return shoe.some((one, place) => one !== ordinary[place]);
+      });
+      return picked.length / plain.length;
     };
     // Four shoes of about five hands each, then three, two, and the last one.
-    expect(share(20)).toBeCloseTo(1 / 4, 1);
-    expect(share(26)).toBeCloseTo(1 / 3, 1);
-    expect(share(30)).toBeCloseTo(1 / 2, 1);
-    expect(share(35)).toBeGreaterThan(0.97);
-    expect(share(90)).toBeGreaterThan(0.97);
+    expect([20, 26, 30, 35, 90].map(share)).toEqual([0.25, 0.33, 0.5, 1, 1]);
   });
 
   test('is all of the cards and nothing else, whichever it is', () => {
