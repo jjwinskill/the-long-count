@@ -2890,8 +2890,8 @@ The breaks are made one at a time, each in a copy of the project.
 
 ### `e2e/lessons.spec.ts` there’s something to answer within 10 seconds of a lesson opening
 
-- **Broke:** in `src/ui/lessons/TeachingTable.tsx`, had every card wait for a tap.
-- **Saw:** failed in both windows: no button could be pressed.
+- **Broke:** in `src/ui/lessons/TeachingTable.tsx`, had every card wait for a tap. In session 16, when the best of three openings began to count, dealt the lessons at the speed of level 6.
+- **Saw:** failed in both windows: no button could be pressed. Then a lesson took longer than 10 seconds in each of its three openings.
 
 ### `e2e/lessons.spec.ts` in every step of every lesson the words fit, and nothing is on top of the cards
 
