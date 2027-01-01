@@ -331,7 +331,7 @@ describe('the table of a level', () => {
       const { through, sitting } = sitDownAt(7);
       const card = withSkills(
         findLevel(7),
-        cardWith(findLevel(7), { counts: [20, 0], bets: [60, 0], plays: [60, 0] }),
+        cardWith(findLevel(7), { counts: [20, 0], bets: [40, 0], plays: [60, 0] }),
       );
       card.shoe = { hands, right: [] };
       (through.story as Game).card = card;

@@ -25,8 +25,24 @@ test('before a level everything comes in its order, and before another try only 
     'a screen',
   ]);
   expect(names(at(3, { triesBefore: 1 }), PLAIN)).toEqual(['two-at-a-time', 'a-whole-hand']);
-  expect(names(at(7), PLAIN)).toEqual([]);
+  expect(names(at(9), PLAIN)).toEqual([]);
   expect(names(at(3), { ...PLAIN, straight: true })).toEqual([]);
+});
+
+test('the lessons about the pit boss are only there while he is, and nothing moves without them', () => {
+  const [watched, alone] = [names(at(7), PLAIN), names(at(7), PLAIN, false)];
+  expect(watched).toEqual([...alone, 'gus', 'sit-or-walk']);
+  expect(alone).toEqual(['scene one-week', 'the-tray', 'half-decks']);
+  // A part is kept by its number. So at every level what may be left out is at the end.
+  for (const level of Object.keys(PARTS).map(Number)) {
+    const [all, rest] = [names(at(level), PLAIN), names(at(level), PLAIN, false)];
+    expect(all.slice(0, rest.length)).toEqual(rest);
+    const again = (isWatched: boolean) => names(at(level, { triesBefore: 1 }), PLAIN, isWatched);
+    expect(again(true).slice(0, again(false).length)).toEqual(again(false));
+  }
+  // And nobody finds one in the list that's about somebody who isn't there.
+  expect(lessonsUpTo(7, false).at(-1)!.lessons).toEqual(['the-tray', 'half-decks']);
+  expect(lessonsUpTo(7).at(-1)!.lessons).toHaveLength(4);
 });
 
 test('a lesson that somebody has shown they can do without is left out, and nothing else is', () => {
@@ -62,6 +78,6 @@ test('the list has the lessons of every level so far, and no level without any',
   expect(lessonsUpTo(1).map(({ level }) => level)).toEqual([1]);
   expect(lessonsUpTo(3).map(({ level }) => level)).toEqual([1, 2, 3]);
   expect(lessonsUpTo(3).at(-1)!.lessons).toEqual(['two-at-a-time', 'a-whole-hand']);
-  // Level 7 has none yet, so whoever waits there sees those up to level 6.
+  // Level 9 has none yet, so whoever waits there sees those up to level 8.
   for (const { lessons } of lessonsUpTo(9)) expect(lessons.length).toBeGreaterThan(0);
 });

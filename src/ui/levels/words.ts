@@ -131,7 +131,8 @@ export function progressText(card: ReportCard, level: Level): string {
   if (hands < length.hands) {
     return `${handsText(hands)} of at least ${length.hands}. It ends at a shuffle.`;
   }
-  const waiting = waitsFor(card, level).map((what) => {
+  const waits = waitsFor(card, level);
+  const waiting = waits.map((what) => {
     switch (what) {
       case 'hands':
       case 'plays':
@@ -144,9 +145,10 @@ export function progressText(card: ReportCard, level: Level): string {
         return skillText(what, level).toLowerCase();
     }
   });
-  return waiting.length > 0
-    ? `${handsText(hands)}. It goes on until there’s been enough of this: ${waiting.join('; ')}.`
-    : `${handsText(hands)}. It ends at the next shuffle.`;
+  if (waiting.length === 0) return `${handsText(hands)}. It ends at the next shuffle.`;
+  const goesOn = `${handsText(hands)}. It goes on until there’s been enough of this: ${waiting.join('; ')}.`;
+  const isForSkills = level.picksShoes && waits.every((what) => what in card.skills);
+  return isForSkills ? `${goesOn} The next shoe is picked for that.` : goesOn;
 }
 
 export const ASKING = 'Asking for help counts as much as a wrong answer.';

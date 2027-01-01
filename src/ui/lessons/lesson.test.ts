@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
+import { LEVERS } from '../../heat/heat.ts';
 import { findLevel } from '../../progress/levels.ts';
 import { cardText } from '../../table/describe.ts';
+import { CHATTER } from '../game/pit-words.ts';
+import { typedAnswer } from '../game/wording.ts';
+import { NOT_THIS_ONE } from './lesson.ts';
 import { LESSONS } from './lessons.ts';
 import { tableFor } from './table-for.ts';
 import type { LessonScript } from './script.ts';
@@ -549,4 +553,222 @@ test('it says where it is, and who’s talking', () => {
   });
   expect(student.kept).toEqual([1]);
   expect(new Student(SHORT).view.who).toBe('earl');
+});
+
+describe('judging the decks left', () => {
+  const at = (name: string, step: number) => {
+    const student = new Student(LESSONS.get(name)!, step - 1);
+    student.look();
+    return student;
+  };
+  const HALVES = [0, 0.5, 1, 1.5, 2];
+  /** Every answer on the strip that a step takes, with so many cards in the tray. */
+  const taken = (name: string, step: number) =>
+    HALVES.filter((answer) => {
+      const student = at(name, step);
+      student.lesson.count(answer);
+      return student.view.sign === 'right';
+    });
+
+  test('takes whole decks at first, then half decks, and never anything finer', () => {
+    const asked = ['the-tray', 'half-decks'].flatMap((name) =>
+      LESSONS.get(name)!.steps.flatMap((step, place) =>
+        step.ask === 'decks left'
+          ? [{ name, marks: step.marks, cards: step.after!.cards, takes: taken(name, place + 1) }]
+          : [],
+      ),
+    );
+    expect(asked).toEqual([
+      // 12 of 104 cards: two decks left, or one and a half if somebody looks that closely already.
+      { name: 'the-tray', marks: 'whole', cards: 12, takes: [1.5, 2] },
+      { name: 'the-tray', marks: 'whole', cards: 57, takes: [1] },
+      // And then only the nearest half.
+      { name: 'half-decks', marks: 'half', cards: 29, takes: [1.5] },
+    ]);
+    // There's no way to give anything finer: not on the strip, and not by typing it.
+    const { keys } = at('half-decks', 3).view;
+    expect(keys).toMatchObject({ type: 'count', question: 'decks left', strip: { step: 0.5 } });
+    const strip = keys.type === 'count' ? keys.strip : null;
+    expect(['1.25', '1¼', '0.75', '1.5', '1½'].map((text) => typedAnswer(text, strip!))).toEqual([
+      null,
+      null,
+      null,
+      1.5,
+      1.5,
+    ]);
+  });
+
+  test('goes by what’s really in the tray, and so does a true count that comes from it', () => {
+    for (const name of ['the-tray', 'half-decks', 'by-heart']) {
+      for (const [place, step] of LESSONS.get(name)!.steps.entries()) {
+        if (step.ask !== 'decks left' && step.ask !== 'true count') continue;
+        const student = at(name, place + 1);
+        const { shoe, next, discards } = student.lesson.table;
+        // What's seen is what's there, to the card.
+        expect([name, place, student.shown.discards]).toEqual([name, place, discards]);
+        expect(shoe.length - next).toBe(104 - discards);
+        // Nobody has to guess between two readings: it's near a whole deck, or near a half.
+        const marks = step.ask === 'decks left' && step.marks === 'whole' ? 1 : 2;
+        const left = (marks * (104 - discards)) / 52;
+        expect(Math.abs(left - Math.round(left))).toBeLessThan(1 / 4);
+        student.answer();
+        expect([name, place, student.view.sign]).toEqual([name, place, 'right']);
+      }
+    }
+  });
+
+  test('takes only the exact true count from then on, with the tray to divide by', () => {
+    const right = [-4, -3, -2, -1, 0].filter((answer) => {
+      const student = at('by-heart', 1);
+      student.lesson.count(answer);
+      return student.view.sign === 'right';
+    });
+    expect(right).toEqual([-2]);
+  });
+
+  test('has marks beside the tray only while they’re explained, and never when it’s asked for', () => {
+    for (const name of ['the-tray', 'half-decks']) {
+      for (const [place, step] of LESSONS.get(name)!.steps.entries()) {
+        const { trayMarks } = at(name, place + 1).view;
+        const isHard = step.ask === 'decks left' || step.ask === 'true count';
+        expect([name, place, trayMarks === null]).toEqual([name, place, isHard]);
+      }
+    }
+  });
+});
+
+describe('a hand that goes by the count', () => {
+  test('has its true count beside it, which stays while the rest of the hand is played', () => {
+    const student = new Student(LESSONS.get('sixteen-fifteen')!, 1);
+    // Ahead of the cards it would give away what's coming.
+    expect(student.view.trueCount).toBeNull();
+    student.look();
+    expect([student.view.trueCount, student.running]).toEqual([-1, -1]);
+    student.answer();
+    student.look();
+    // A 4 and the dealer's 8 have come since.
+    expect([student.view.trueCount, student.running]).toEqual([-1, 0]);
+  });
+
+  test('can be insured where that’s right, and then turning it down is wrong', () => {
+    const student = new Student(LESSONS.get('insurance-now')!);
+    student.look();
+    student.lesson.insure(false);
+    expect(student.view).toMatchObject({
+      sign: 'wrong',
+      keys: { type: 'insurance', whyNot: { take: null, decline: TRIED } },
+    });
+    student.lesson.insure(true);
+    student.look();
+    expect(student.view).toMatchObject({ sign: 'right', keys: { type: 'next' } });
+  });
+
+  test('is at the count that’s said, in every one of these lessons', () => {
+    for (const name of ['insurance-now', 'sixteen-fifteen', 'twelve']) {
+      for (const [place, step] of LESSONS.get(name)!.steps.entries()) {
+        if (!step.trueCount) continue;
+        const student = new Student(LESSONS.get(name)!, place);
+        student.look();
+        const { table, running } = student.lesson;
+        // One deck left, as near as can be, so both counts are the same.
+        expect([name, place, Math.round((table.shoe.length - table.next) / 26)]).toEqual([
+          name,
+          place,
+          2,
+        ]);
+        expect([name, place, student.view.trueCount]).toEqual([name, place, running]);
+      }
+    }
+  });
+});
+
+describe('the pit boss in a lesson', () => {
+  const at = (name: string, step: number) => {
+    const student = new Student(LESSONS.get(name)!, step - 1);
+    student.look();
+    return student;
+  };
+  const LEVER_STEPS = ['gus', 'sit-or-walk'].flatMap((name) =>
+    LESSONS.get(name)!.steps.flatMap((step, place) =>
+      step.ask === 'lever' ? [{ name, place: place + 1, lever: step.lever }] : [],
+    ),
+  );
+
+  test('looks up at a bet that’s eight times the last one, as he would at the table', () => {
+    const student = new Student(LESSONS.get('gus')!);
+    expect(student.view.pit).toMatchObject({ stage: 'glancing', chatter: null });
+    expect(student.view.pit!.words).toBe('That was a big jump. Gus looks over.');
+    student.look();
+    expect(student.table.join(' ')).toContain('+$200');
+  });
+
+  test('has each of the four levers pulled once, and every one gets him off the phone', () => {
+    expect(LEVER_STEPS.map(({ lever }) => lever).toSorted()).toEqual([...LEVERS].toSorted());
+    for (const { name, place, lever } of LEVER_STEPS) {
+      const student = at(name, place);
+      expect([lever, student.view.pit!.stage]).toEqual([lever, 'on the phone']);
+      const { keys } = student.view;
+      if (keys.type !== 'lever') throw new Error('There’s no lever to pull.');
+      // Only the one that it's about. The others say so.
+      for (const other of LEVERS) {
+        expect([lever, other, keys.whyNot[other]]).toEqual([
+          lever,
+          other,
+          other === lever ? null : NOT_THIS_ONE,
+        ]);
+        if (other !== lever) student.lesson.pull(other);
+      }
+      expect(student.view.keys.type).toBe('lever');
+      student.lesson.pull(lever);
+      student.look();
+      expect([lever, student.view.keys.type]).toEqual([lever, 'next']);
+      expect([lever, student.view.pit?.stage ?? 'nobody']).toEqual([
+        lever,
+        lever === 'walk away' ? 'nobody' : 'at the table',
+      ]);
+      // Once is all it takes.
+      const { given } = student.stage;
+      const { length } = given;
+      student.lesson.pull(lever);
+      expect(given.length).toBe(length);
+    }
+  });
+
+  test('does with each of them what it does at the table', () => {
+    const before = new Map<string, number>();
+    const cash = (student: Student) => student.shown.seats[2]?.cash ?? null;
+    for (const { name, place, lever } of LEVER_STEPS) {
+      const student = at(name, place);
+      before.set(lever, cash(student)!);
+      const { running } = student;
+      student.lesson.pull(lever);
+      student.look();
+      const now = cash(student);
+      switch (lever) {
+        case 'tip':
+          expect(before.get(lever)! - now!).toBe(2_500);
+          break;
+        case 'drink':
+          expect(now).toBe(before.get(lever));
+          expect(CHATTER).toContain(student.view.pit!.chatter);
+          break;
+        case 'sit out':
+          expect(now).toBe(before.get(lever));
+          expect(student.shown.seats[2]!.hands).toEqual([]);
+          expect(student.shown.dealer.length).toBeGreaterThan(1);
+          expect(student.running).not.toBe(running);
+          break;
+        case 'walk away':
+          expect(now).toBeNull();
+      }
+    }
+  });
+
+  test('is at the level’s own table, where nobody is in a lesson without him', () => {
+    for (const [name, script] of all) {
+      const isAboutHim = script.steps.some(({ pit }) => pit);
+      expect([name, isAboutHim]).toEqual([name, ['gus', 'sit-or-walk'].includes(name)]);
+      if (isAboutHim) expect([script.motel, script.kitchen]).toEqual([undefined, undefined]);
+    }
+  });
 });

@@ -27,7 +27,8 @@ describe('a game that was saved by any version so far', () => {
       expect([file, story.step, story.level, story.from]).toEqual([file, 'table', 8, 8]);
       const { hands } = story.card;
       player.playTo('report card');
-      expect(player.story.card.hands).toBeGreaterThan(hands + 50);
+      // The level had sixty hands when the first of these were saved, and it has forty now.
+      expect(player.story.card.hands).toBeGreaterThan(hands + 30);
       player.playTo('lesson');
       expect(player.story.tables).toBeGreaterThan(0);
     }

@@ -73,7 +73,7 @@ describe('the three grades', () => {
     expect(lines).toEqual(LEVELS.map(({ level }) => [level, true, true, true, true]));
   });
 
-  test('are what the owner decided, whatever else a level asks for', () => {
+  test('are what the owner decided, but for the count at level 7, which has fewer hands to show it in', () => {
     const marks = LEVELS.map(({ passMarks: { counts, bets, plays } }) => [counts, bets, plays]);
     expect(marks).toEqual([
       [null, null, 0.9],
@@ -82,7 +82,7 @@ describe('the three grades', () => {
       [0.9, null, 0.95],
       [0.9, 0.85, 0.95],
       [0.9, 0.85, 0.95],
-      [0.9, 0.85, 0.95],
+      [0.92, 0.85, 0.95],
       [0.95, 0.95, 0.98],
       [0.95, 0.95, 0.98],
     ]);
@@ -691,8 +691,8 @@ describe('an aid that comes back', () => {
     expect(asks('true count')).toEqual(['true count']);
     expect(asks('running count')).toEqual(['running count']);
     // Exactly enough of the running counts is enough, and one less isn't.
-    expect(back({ right: 9, asked: 10 }, half, none)).toEqual(['true count']);
-    expect(back({ right: 8, asked: 10 }, half, none)).toEqual(['running count']);
+    expect(back({ right: 23, asked: 25 }, half, none)).toEqual(['true count']);
+    expect(back({ right: 22, asked: 25 }, half, none)).toEqual(['running count']);
     // Before the true count there's only one thing that can go wrong.
     const early = findLevel(4);
     expect(aidsToBringBack(cardWith(early, { counts: [5, 5] }), early)).toEqual(['running count']);

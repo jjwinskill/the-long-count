@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { gradeDecksLeft } from '../../counting/grade.ts';
 import { dollars } from '../../engine/money.ts';
 import { AIDS, type Aid } from '../../progress/aids.ts';
 import {
@@ -85,19 +86,59 @@ describe('before a level', () => {
       'Plays where the count overrules the chart: at least half right',
       'Count-based plays other than standing on 16 against a 10: at least half right',
     ]);
-    expect(marksText(findLevel(7)).slice(-2)).toEqual([
-      'Judging the decks left, early in the shoe: at least half right',
-      'Judging the decks left, late in the shoe: at least half right',
+    expect(marksText(findLevel(7)).slice(0, 2)).toEqual([
+      'At least 40 hands',
+      'Count: at least 92% right',
     ]);
+    // Where the dealer gets another shoe for it, that's said beforehand, and nowhere else.
+    const picked =
+      'If one of these hasn’t come up by then, the dealer gets a shoe in which it does.';
+    const says = LEVELS.filter((level) => marksText(level).includes(picked));
+    expect(says.map(({ level }) => level)).toEqual([7, 8]);
+    expect(says.every(({ picksShoes }) => picksShoes)).toBe(true);
+  });
+
+  test('it says everything that’s new at a level, so that nobody finds out from a wrong answer', () => {
+    const news = (level: number, isWatched = true) =>
+      marksText(findLevel(level), isWatched).filter((line) => line.startsWith('New'));
+    const decks =
+      'New: it asks for the decks left too, early and late in the shoe. The nearest whole deck is fine.';
+    expect(news(7)).toEqual([
+      decks,
+      'New: if you leave in the middle of a shoe, only what you got wrong in it counts.',
+    ]);
+    // Without a pit boss there's no way to leave, so nobody has to know what it would cost.
+    expect(news(7, false)).toEqual([decks]);
+    expect(news(8)).toEqual([
+      'New: the true count has to be exact. Until now, 1 off was fine.',
+      'New: the decks left have to be right to the nearest half.',
+      'New: nobody tells you what to bet any more.',
+    ]);
+    expect(news(8, false)).toEqual(news(8));
+  });
+
+  test('the nearest whole deck really is fine at level 7, and the nearest half is what it takes at 8', () => {
+    const { judging: whole, rules } = findLevel(7);
+    const { judging: half } = findLevel(8);
+    // From the first hand to long after the dealer would have shuffled.
+    for (let inShoe = 26; inShoe <= rules.decks * 52; inShoe++) {
+      const cards = { inShoe, notInTray: inShoe };
+      const [nearestWhole, nearestHalf] = [Math.round(inShoe / 52), Math.round(inShoe / 26) / 2];
+      const right = (marks: typeof whole) => gradeDecksLeft(nearestWhole, cards, marks.marks).right;
+      expect([inShoe, right(whole)]).toEqual([inShoe, true]);
+      expect(gradeDecksLeft(nearestHalf, cards, half.marks).right).toBe(true);
+    }
+    const middle = { inShoe: 78, notInTray: 78 };
+    expect(gradeDecksLeft(1, middle, half.marks).right).toBe(false);
   });
 
   test('it says so where the true count is asked for from now on, and where it has to be exact', () => {
     const news = LEVELS.filter((level) => marksText(level).some((line) => line.startsWith('New')));
-    expect(news.map(({ level }) => level)).toEqual([6, 8]);
+    expect(news.map(({ level }) => level)).toEqual([6, 7, 8]);
     expect(marksText(findLevel(6)).at(-1)).toBe(
       'New: sometimes it asks for the true count. 1 off is fine.',
     );
-    expect(marksText(findLevel(8)).at(-1)).toBe(
+    expect(marksText(findLevel(8))).toContain(
       'New: the true count has to be exact. Until now, 1 off was fine.',
     );
   });
@@ -125,6 +166,15 @@ describe('before a level', () => {
       asking,
     ]);
     expect(help(6, ['bet advice'])).toEqual(help(6));
+    // At level 8 it's only for the plays that are new, until it has come back for all of them.
+    expect(help(8)).toEqual([
+      'There for 20 hands, then only when you ask: play advice, for the five count-based plays.',
+      asking,
+    ]);
+    expect(help(8, ['play advice'])).toEqual([
+      'There for 20 hands, then only when you ask: play advice.',
+      asking,
+    ]);
   });
 
   test('it says what the player has, what’s missing, and what they owe with that', () => {
@@ -205,13 +255,17 @@ describe('in the middle of a level', () => {
       cardWith(level, { counts: [10, 0], bets: [30, 0], plays: [40, 0] }),
     );
     const after = (hands: number) => progressText({ ...card, hands }, level);
-    expect(after(59)).toBe('59 hands of at least 60. It ends at a shuffle.');
-    expect(after(1)).toBe('1 hand of at least 60. It ends at a shuffle.');
-    expect(after(60)).toBe('60 hands. It ends at the next shuffle.');
+    expect(after(39)).toBe('39 hands of at least 40. It ends at a shuffle.');
+    expect(after(1)).toBe('1 hand of at least 40. It ends at a shuffle.');
+    expect(after(40)).toBe('40 hands. It ends at the next shuffle.');
     card.skills['count-based plays'] = { right: 0, asked: 0 };
-    expect(after(59)).toBe('59 hands of at least 60. It ends at a shuffle.');
+    expect(after(39)).toBe('39 hands of at least 40. It ends at a shuffle.');
     expect(after(71)).toBe(
-      '71 hands. It goes on until there’s been enough of this: plays where the count overrules the chart.',
+      '71 hands. It goes on until there’s been enough of this: plays where the count overrules the chart. The next shoe is picked for that.',
+    );
+    // By chance alone, at a level where nobody picks one.
+    expect(progressText({ ...card, hands: 71 }, { ...level, picksShoes: false })).toMatch(
+      /overrules the chart\.$/,
     );
     // Somebody who hasn't got enough to raise could go on for hours, and should know why.
     card.bets.asked = 29;
@@ -251,9 +305,15 @@ describe('in the middle of a level', () => {
       [5, 'Earl’s coffee can'],
       [6, 'Weeks of play'],
       [7, 'Weeks of play'],
-      [8, 'Weeks of play'],
+      // After the second ejection, in other rooms.
+      [8, 'Up at the lake'],
       [9, 'Weeks of play'],
     ]);
+    const after8 = meantimeAfter(8);
+    expect([after8.picture, ...after8.lines].join(' ')).toMatch(/^motel There are a dozen rooms/);
+    expect(after8.lines.join(' ')).toContain('weeks of playing');
+    // Nothing on the report card gives away what comes before it.
+    expect(after8.brings('$600')).not.toContain('$600');
     expect([3, 5, 6].map((level) => meantimeAfter(level).brings('$600'))).toEqual([
       'The week after this brings you $600.',
       'That was the last level here. The night isn’t over yet.',

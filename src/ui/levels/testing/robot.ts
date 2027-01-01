@@ -9,7 +9,8 @@ import { SaveSlot } from '../../../progress/save.ts';
 import { levelOf, newStory } from '../../../progress/story.ts';
 import { PLAYER, type Sitting, type View } from '../../game/sitting.ts';
 import { StandIn } from '../../game/stand-in.ts';
-import { Playthrough, type Game } from '../playthrough.ts';
+import { USUAL_SETTINGS } from '../../../progress/settings.ts';
+import { Playthrough, type Game, type TableSettings } from '../playthrough.ts';
 
 /** Storage that's only a list. */
 export class Memory implements Keeper {
@@ -77,8 +78,17 @@ export class Player {
   #pages = 0;
   #hopped = 0;
 
-  constructor(robot: Robot, level: number, seed: number) {
+  readonly #settings: () => TableSettings;
+
+  constructor(
+    robot: Robot,
+    level: number,
+    seed: number,
+    /** With a pit boss wherever there is one, if left out. */
+    settings: () => TableSettings = () => USUAL_SETTINGS,
+  ) {
     this.#robot = robot;
+    this.#settings = settings;
     this.#random = seededRandom(seed);
     this.#leaving = seededRandom(-seed);
     this.#page = this.#open(newStory({ name: 'Sam', seed }, level));
@@ -148,7 +158,7 @@ export class Player {
 
   #open(story: Game): Page {
     this.#pages += 1;
-    const through = new Playthrough(this.#slot(`page${this.#pages}`), story);
+    const through = new Playthrough(this.#slot(`page${this.#pages}`), story, null, this.#settings);
     return { through, stage: new StandIn(), sitting: null };
   }
 

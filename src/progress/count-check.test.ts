@@ -182,7 +182,7 @@ describe('what is asked', () => {
     expect(shareOfDecks(6, 1, 104)).toBe(0);
   });
 
-  test('is the decks left at level 7 after every other hand, where the same answer won’t do', () => {
+  test('is the decks left at level 7 after three hands in five, where the same answer won’t do', () => {
     const after = (inShoe: number, { running = 0, shuffleDue = false } = {}) => {
       const now = between(running, inShoe, { level: 7, shuffleDue });
       const asked = tally(askedOver(24_000, checksAt(7)!, now));
@@ -192,8 +192,8 @@ describe('what is asked', () => {
     // still asked for after a quarter of the hands that are left.
     for (const inShoe of [104, 85, 58, 45]) {
       const { decks, others } = after(inShoe);
-      expect(decks).toBeCloseTo(1 / 2, 1);
-      expect(others).toBeCloseTo(1 / 8, 1);
+      expect(decks).toBeCloseTo(3 / 5, 2);
+      expect(others).toBeCloseTo(1 / 10, 2);
     }
     // Between those one deck is right, and so is one and a half.
     for (const inShoe of [72, 65]) {
