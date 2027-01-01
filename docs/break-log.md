@@ -4736,7 +4736,7 @@ The breaks are from session 15b. Each one for a browser test was seen three time
 ### `e2e/livelier.spec.ts` whatever is said about a wrong count after a long shoe is in the window, and inside its frame
 
 - **Broke:** two breaks, one at a time. In `src/ui/game/Game.css`, let the panel grow as far as it likes, at a desktop. Had the cards give way to nothing, on a phone.
-- **Saw:** the panel ended below the window at 1024 by 600. Then the last line was under its frame at 844 by 390. At first no window was low enough to notice the first one.
+- **Saw:** the panel ended below the window at 1024 by 600. Then the last line was under its frame at 844 by 390. At first no window was low enough to notice the first one. The same again in session 16, when it began to count only the cards that really come again.
 
 ### `e2e/livelier.spec.ts` the longest explanation of a wrong count leaves room for everything under it
 
