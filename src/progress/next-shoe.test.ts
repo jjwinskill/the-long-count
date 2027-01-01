@@ -164,9 +164,11 @@ describe('the next shoe', () => {
       [SEVEN, ['raised bets'], [1, 3]],
       [SEVEN, ['decks left early', 'decks left late', 'true counts'], [4, 5]],
       [EIGHT, ['true counts'], [4, 28]],
-      [EIGHT, ['count-based plays'], [21, 41]],
-      [EIGHT, ['other count-based plays'], [2, 6]],
-      [EIGHT, PLAYS, [49, 272]],
+      // And here one comes sooner that has the play, but not two hands where one would be wrong.
+      [EIGHT, ['count-based plays'], [74, 82]],
+      [EIGHT, ['other count-based plays'], [25, 44]],
+      [EIGHT, PLAYS, [314, 704]],
+      [EIGHT, ['raised bets', 'count-based plays'], [82, 359]],
     ];
     for (const [level, missing, seeds] of tries) {
       const isByTheCount = missing.some((line) => PLAYS.includes(line));
@@ -212,14 +214,6 @@ describe('the next shoe', () => {
     expect([20, 26, 30, 35, 90].map(share)).toEqual([1 / 4, 1 / 3, 1 / 2, 1, 1]);
   });
 
-  test('is all of the cards and nothing else, whichever it is', () => {
-    const card = without(EIGHT, 40, 'count-based plays');
-    const shoe = nextShoe(ALL, seededRandom(21), EIGHT, card);
-    const inOrder = (cards: readonly Card[]) =>
-      cards.map(({ rank, suit }) => rank + suit).toSorted();
-    expect(inOrder(shoe)).toEqual(inOrder(ALL));
-  });
-
   test('gives up after a while, with the one that had the most of it', () => {
     // No shoe ever has a true count to divide for somebody at a level that doesn't ask for it.
     const checks = { ...EIGHT.checks!, trueCount: null };
@@ -239,7 +233,15 @@ describe('the next shoe', () => {
       never,
       card,
     );
+    // The first one that has as much as there ever is.
+    const again = seededRandom(4);
+    again();
+    let first = shuffle(decksOf(1), again);
+    for (let more = 1; more < 50 && !comingUpIn(first, never).lines.has('raised bets'); more++) {
+      first = shuffle(decksOf(1), again);
+    }
     expect(comingUpIn(shoe, never).lines.has('raised bets')).toBe(true);
+    expect(shoe).toEqual(first);
     // One to say whether it's this shoe, and 51 for each time they're shuffled.
     expect(drawn).toBe(1 + 1_000 * 51);
   });

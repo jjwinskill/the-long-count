@@ -49,13 +49,14 @@ export function nextShoe(
   let best = shuffle(cards, random);
   if (!isPicked) return best;
   const needsTraps = missing.some((line) => BY_THE_COUNT.includes(line));
-  const enough = missing.length + (needsTraps ? 1 : 0);
+  // What's missing comes first. A shoe with only the traps in it would be no use to anybody.
+  const enough = 2 * missing.length + (needsTraps ? 1 : 0);
   let most = 0;
   for (let shuffles = 1; ; shuffles++) {
     const shoe = shuffles === 1 ? best : shuffle(cards, random);
     const { lines, traps } = comingUpIn(shoe, level);
     const many = missing.filter((line) => lines.has(line)).length;
-    const fits = many + (needsTraps && many > 0 && traps >= TRAPS ? 1 : 0);
+    const fits = 2 * many + (needsTraps && traps >= TRAPS ? 1 : 0);
     if (fits > most) [best, most] = [shoe, fits];
     if (most === enough || shuffles === MOST_SHUFFLES) return best;
   }
