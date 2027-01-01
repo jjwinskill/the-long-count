@@ -434,7 +434,7 @@ From level 5 on, the three grades aren't enough. The report card also has a line
 | Never raises the bet | 5 | 100.0% |  |  | 72.6% | 100.0% | 5.3 ± 0.3% | 0 in 20,000 |
 | Never raises the bet | 6 | 100.0% | 100.0% |  | 80.1% | 100.0% | 28.4 ± 0.6% | 0 in 20,000 |
 | Never raises the bet | 7 | 100.0% | 100.0% | 100.0% | 80.1% | 100.0% | 7.3 ± 0.4% | 0 in 20,000 |
-| Never raises the bet | 8 | 100.0% | 100.0% | 100.0% | 79.6% | 100.0% | 3.1 ± 0.2% | 0 in 20,000 |
+| Never raises the bet | 8 | 100.0% | 100.0% | 100.0% | 79.5% | 100.0% | 3.1 ± 0.2% | 0 in 20,000 |
 | Never raises the bet | 9 | 100.0% | 100.0% | 100.0% | 82.2% | 100.0% | 4.0 ± 0.3% | 0 in 20,000 |
 | Never divides | 6 | 100.0% | 0.0% |  | 98.4% | 100.0% | 61.1 ± 0.7% | 0 in 20,000 |
 | Never divides | 7 | 100.0% | 0.0% | 100.0% | 98.2% | 100.0% | 66.4 ± 0.7% | 0 in 20,000 |
@@ -444,16 +444,16 @@ From level 5 on, the three grades aren't enough. The report card also has a line
 | Takes every shoe for one deck | 8 | 100.0% | 0.0% | 55.5% | 96.6% | 99.6% | 6 in 20,000 | 0 in 20,000 |
 | Takes every shoe for one deck | 9 | 100.0% | 0.0% | 13.4% | 86.7% | 98.7% | 0 in 20,000 | 0 in 20,000 |
 | Never looks at the tray, and divides by one and a half | 7 | 100.0% | 100.0% | 65.5% | 98.2% | 100.0% | 11.2 ± 0.4% | 0 in 20,000 |
-| Never looks at the tray, and divides by one and a half | 8 | 100.0% | 32.5% | 55.7% | 98.2% | 99.5% | 2.1 ± 0.2% | 1.8 ± 0.2% |
+| Never looks at the tray, and divides by one and a half | 8 | 100.0% | 32.5% | 55.6% | 98.2% | 99.5% | 2.1 ± 0.2% | 1.8 ± 0.2% |
 | Never looks at the tray, and divides by one and a half | 9 | 100.0% | 33.7% | 13.4% | 92.0% | 99.4% | 0.1 ± 0.0% | 0.1 ± 0.0% |
 | The same, but guesses when asked how many decks are left | 7 | 100.0% | 100.0% | 50.2% | 98.2% | 100.0% | 4.0 ± 0.3% | 3.9 ± 0.3% |
 | The same, but guesses when asked how many decks are left | 8 | 100.0% | 32.5% | 61.3% | 98.2% | 99.5% | 2.7 ± 0.2% | 2.4 ± 0.2% |
 | The same, but guesses when asked how many decks are left | 9 | 100.0% | 33.7% | 20.7% | 92.0% | 99.4% | 0.1 ± 0.0% | 0.1 ± 0.0% |
 | Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 96.8% | 40.4 ± 0.7% | 0 in 20,000 |
 | Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.8% | 47.7 ± 0.7% | 0.1 ± 0.1% |
-| The same, but always stands on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 96.6% | 35.1 ± 0.7% | 0 in 20,000 |
+| The same, but always stands on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 96.6% | 35.2 ± 0.7% | 0 in 20,000 |
 | The same, but always stands on 16 against a 10 | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.8% | 47.0 ± 0.7% | 0.1 ± 0.0% |
-| The same, but guesses on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 96.7% | 36.3 ± 0.7% | 9.8 ± 0.4% |
+| The same, but guesses on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 96.7% | 36.3 ± 0.7% | 9.7 ± 0.4% |
 | The same, but guesses on 16 against a 10 | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.8% | 45.4 ± 0.7% | 13.0 ± 0.5% |
 
 **How many hands a level takes, for somebody who gets everything right**
@@ -499,7 +499,7 @@ Who passes now, and who passed with 60 hands. The first rows are from 4,000 trie
 | Gets 3 answers in 100 wrong | 84% | 74% | 21% | 27% |
 | Misses 1 card in 100 | 23.0% | 23.2% | 1.7% | 2.5% |
 | Guesses the decks left | 7.4% | 3.9% | 1.6% | 2.4% |
-| Guesses on 16 against a 10 | | | 8.7% | 9.8% |
+| Guesses on 16 against a 10 | | | 8.7% | 9.7% |
 | Never raises, never divides, or plays the chart alone | Never | Never | Never, or 1 in 1,000 | Never |
 
 A try is a little harder for a good counter, and a third shorter, so getting through takes less time than before for everybody.
