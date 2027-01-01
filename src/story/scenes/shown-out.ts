@@ -44,8 +44,8 @@ export default {
         {
           replies: [
             {
-              say: 'I like trays.',
-              then: [{ who: 'gus', say: 'So do I. Mine come with a sandwich.' }],
+              say: 'I was looking at my drink.',
+              then: [{ who: 'gus', say: 'You haven’t touched it since midnight.' }],
             },
             {
               say: 'Is there a rule against looking?',
@@ -89,8 +89,8 @@ export default {
       shot: 'medium',
       on: 'lorraine',
       people: [
-        { who: 'lorraine', pose: 'stand', at: 42, facing: 'right', enters: 'left' },
-        { who: 'gus', pose: 'stand', at: 72, facing: 'left' },
+        { who: 'lorraine', pose: 'stand', at: 36, facing: 'right', enters: 'left' },
+        { who: 'gus', pose: 'stand', at: 62, facing: 'left' },
       ],
       steps: [
         {
@@ -154,7 +154,7 @@ export default {
       steps: [
         {
           who: 'earl',
-          say: 'So that’s Reno. Up at the lake there’s a whole street of rooms that never heard of you.',
+          say: 'So that’s Reno. Up at Lake Tahoe there’s a whole street of rooms that never heard of you.',
         },
         {
           who: 'earl',

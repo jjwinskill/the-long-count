@@ -92,7 +92,7 @@ describe('before a level', () => {
     ]);
     // Where the dealer gets another shoe for it, that's said beforehand, and nowhere else.
     const picked =
-      'If one of these hasn’t come up by then, the dealer gets a shoe in which it does.';
+      'If one of these hasn’t come up by then, the next shoe is picked so that it does.';
     const says = LEVELS.filter((level) => marksText(level).includes(picked));
     expect(says.map(({ level }) => level)).toEqual([7, 8]);
     expect(says.every(({ picksShoes }) => picksShoes)).toBe(true);
@@ -102,14 +102,15 @@ describe('before a level', () => {
     const news = (level: number, isWatched = true) =>
       marksText(findLevel(level), isWatched).filter((line) => line.startsWith('New'));
     const decks =
-      'New: it asks for the decks left too, early and late in the shoe. The nearest whole deck is fine.';
+      'New: it asks for the decks left too, early and late in the shoe. The nearest whole deck is fine for now.';
     expect(news(7)).toEqual([
       decks,
-      'New: if you leave in the middle of a shoe, only what you got wrong in it counts.',
+      'New: if you leave in the middle of a shoe, what you got right in it doesn’t count. Mistakes do.',
     ]);
     // Without a pit boss there's no way to leave, so nobody has to know what it would cost.
     expect(news(7, false)).toEqual([decks]);
     expect(news(8)).toEqual([
+      'New: the count decides on insurance and four other plays.',
       'New: the true count has to be exact. Until now, 1 off was fine.',
       'New: the decks left have to be right to the nearest half.',
       'New: nobody tells you what to bet any more.',
@@ -180,10 +181,10 @@ describe('before a level', () => {
   test('it says what the player has, what’s missing, and what they owe with that', () => {
     const [level, some] = [findLevel(6), dollars(1_200)];
     expect(moneyBefore(level, dollars(2_000), 0, 0)).toEqual([
-      'You have $2,000. You need $2,000 to sit down.',
+      'You have $2,000. You need at least $2,000 to sit down.',
     ]);
     expect(moneyBefore(level, some, dollars(800), 0)).toEqual([
-      'You have $1,200. You need $2,000 to sit down.',
+      'You have $1,200. You need at least $2,000 to sit down.',
       'Earl lends you the $800 that’s missing.',
       'You owe Earl $800. You settle up at the end.',
     ]);

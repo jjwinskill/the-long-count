@@ -83,15 +83,16 @@ const WAYS: readonly [words: string, claims: (read: string[], about: string) => 
   ],
   [`it takes ${S} to stand on (\\d+)`, ([, sign, n, hand]) => both(`${hand} 10`, at(sign, n))],
   [
-    `^stand at ${S} against an? (\\d+), and at ${S} against an? (\\d+)`,
-    ([, sign, n, mine, other, m, two]) => [
-      ...both(`12 ${mine}`, at(sign, n)),
-      ...both(`12 ${two}`, at(other, m)),
-    ],
+    `against an? (\\d+), stand from ${S} up`,
+    ([, mine, sign, n]) => both(`12 ${mine}`, at(sign, n)),
+  ],
+  [`^${S} is enough there`, ([, sign, n], about) => [both(about, at(sign, n))[0]!]],
+  [
+    `so it’s a true ${S}\\. stand on (\\d+) against an? (\\d+)`,
+    ([, sign, n, hand, mine]) => [both(`${hand} ${mine}`, at(sign, n))[0]!],
   ],
   [`against an? (\\d+) it takes ${S}`, ([, mine, sign, n]) => both(`12 ${mine}`, at(sign, n))],
   [`${S} is for a (\\d+)`, ([, sign, n, mine]) => both(`12 ${mine}`, at(sign, n))],
-  ['one deck left\\. stand from 0 up', (_, about) => both(about, 0)],
   [`from ${S} up, take it`, ([, sign, n]) => both('insurance', at(sign, n))],
   [`from a true ${S}, more than one card in 3`, ([, sign, n]) => both('insurance', at(sign, n))],
   [`it takes ${S}\\.$`, ([, sign, n], about) => both(about, at(sign, n))],
@@ -178,7 +179,7 @@ describe('every sentence about a play that goes by the count', () => {
   test('is read here, or it isn’t about when to do something', () => {
     // Only says what the count is, how many decks there are, or what to bet.
     const NO_CLAIM =
-      /^(?:Plus|Minus) \d(?:, and| over|\.$)|^Minus \d would’ve been wrong|the true count’s plus \d\.$|minus 4 over 3|isn’t your biggest bet|you’re at plus 2|^Well, |makes \d/i;
+      /^(?:Plus|Minus) \d(?:, and| over|\.$)|^Minus \d would’ve been wrong|the true count’s plus \d\.$|^Minus 2 over one and a half is minus 1\.|isn’t your biggest bet|^Well, /i;
     const unread = SAID.flatMap(({ text, about }) =>
       sentencesIn(read(text, about).rest)
         .filter((sentence) => /\b(?:plus|minus) \d|\btrue\b.*\d/i.test(sentence))
@@ -200,7 +201,7 @@ describe('every sentence about a play that goes by the count', () => {
           // The number wasn't part of what's claimed, such as the count that the hand is at.
           if (inCounts(now) === inCounts(claims)) continue;
           // And what goes only one way is still so a step further that way.
-          if (/isn’t enough|that’s enough/i.test(text)) continue;
+          if (/isn’t enough|is enough|that’s enough|so it’s a true/i.test(text)) continue;
           changed += 1;
           expect([lesson, other, now.flatMap(wrongAt).length > 0]).toEqual([lesson, other, true]);
         }
@@ -223,7 +224,9 @@ test('the scene before the lessons says how many there are, and nothing that the
   const said = SCENES.get('the-truce')!
     .panels.flatMap(({ steps }) => steps.flatMap((step) => ('say' in step ? step.say : [])))
     .join(' ');
-  expect(inDigits(said)).toContain(`There are ${PUBLISHED.size} plays where the chart’s wrong`);
+  expect(inDigits(said)).toContain(
+    `There are ${PUBLISHED.size} plays where the count can overrule the chart`,
+  );
 });
 
 describe('at the table of level 8', () => {

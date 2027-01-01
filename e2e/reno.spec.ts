@@ -430,7 +430,7 @@ test('whoever has no game any more can show what Hot Springs taught them, and be
   await page.goto('?seed=7&motion=reduced&straight');
   await press(page, button(page, 'Carry on, Quillon'));
   const before = page.locator('.screen-words');
-  await expect(before).toContainText('You have $200. You need $2,000 to sit down.');
+  await expect(before).toContainText('You have $200. You need at least $2,000 to sit down.');
   await expect(before).toContainText('Earl lends you the $1,800 that’s missing.');
   await goOn(page, 'Sit down');
   await expect(cash(page)).toHaveText('Cash $2,000');

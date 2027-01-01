@@ -31,11 +31,12 @@ export default {
       ask: 'play',
       right: 'hit',
       wrong: 'Look at the count. Below 0 it’s a hit.',
-      then: 'As always. And a pair of 8s you still split, at any count.',
+      then: 'Only a hard 16, though. Not two 8s or an ace with a 5.',
       source: ['the-plays-that-go-by-the-count', 'when-to-double-and-when-to-split'],
       teaches: [
         { hands: 'hard 16', against: '10', play: 'hit', below: 0 },
-        { hands: 'pair 8', against: '2-11', play: 'split' },
+        { hands: 'pair 8', against: '10', play: 'split' },
+        { hands: 'soft 16', against: '10', play: 'hit' },
       ],
     },
     {
@@ -47,7 +48,7 @@ export default {
       ask: 'play',
       right: 'stand',
       wrong: 'This is plus 4. That’s enough.',
-      then: 'It takes more than a 16, because a 15 doesn’t bust as often.',
+      then: 'Hitting a 15 busts less often, so it takes a higher count to stand.',
       source: 'the-plays-that-go-by-the-count',
       teaches: [
         { hands: 'hard 15', against: '10', play: 'stand', from: 4 },

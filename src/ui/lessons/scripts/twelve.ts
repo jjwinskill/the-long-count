@@ -15,7 +15,7 @@ export default {
       ask: 'play',
       right: 'stand',
       wrong: 'That’s the chart. At a true plus 2 or more, the count overrules it.',
-      then: 'The more tens are left, the more often I bust too.',
+      then: 'The more tens are left, the more often the dealer busts too.',
       source: 'the-plays-that-go-by-the-count',
       teaches: [
         { hands: 'hard 12', against: '3', play: 'stand', from: 2 },
@@ -24,7 +24,7 @@ export default {
     },
     {
       part: 'show',
-      say: 'Stand at plus 2 against a 3, and at plus 3 against a 2. Always five together.',
+      say: 'Against a 3, stand from plus 2 up. Against a 2, stand from plus 3 up.',
       source: 'the-plays-that-go-by-the-count',
       teaches: [
         { hands: 'hard 12', against: '2', play: 'stand', from: 3 },
@@ -41,7 +41,7 @@ export default {
       say: 'Plus 1. I’ve got a 3.',
       ask: 'play',
       right: 'hit',
-      wrong: 'Two and three. Against a 3 it takes plus 2.',
+      wrong: 'Not yet. Against a 3 it takes plus 2.',
       then: 'Plus 1 isn’t enough.',
       source: 'the-plays-that-go-by-the-count',
       teaches: [
@@ -58,7 +58,7 @@ export default {
       ask: 'play',
       right: 'stand',
       wrong: 'Against a 2 it takes plus 3. You’ve got it.',
-      then: 'Two and three makes five.',
+      then: 'Plus 3 is enough there.',
       source: 'the-plays-that-go-by-the-count',
       teaches: [
         { hands: 'hard 12', against: '2', play: 'stand', from: 3 },

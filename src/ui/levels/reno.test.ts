@@ -211,7 +211,7 @@ describe('the second ejection', () => {
   });
 
   test('sends them somewhere else for the weeks that the page after it pays for', () => {
-    expect(saidIn('shown-out')).toContain('Up at the lake there’s a whole street of rooms');
+    expect(saidIn('shown-out')).toContain('Up at Lake Tahoe there’s a whole street of rooms');
     expect(meantimeAfter(8).title).toBe('Up at the lake');
   });
 });

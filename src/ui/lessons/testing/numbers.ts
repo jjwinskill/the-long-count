@@ -21,6 +21,7 @@ import { dollars, insuranceWins } from '../../../engine/money.ts';
 import { signed } from '../../../table/words.ts';
 import { cardsAgainst, range, sentencesIn } from '../problems.ts';
 import type { PickScript, Rule } from '../script.ts';
+import type { TaughtAt } from '../table-for.ts';
 import type { Facts, Said } from './table-talk.ts';
 
 /**
@@ -101,6 +102,28 @@ function tipsWearOff(): boolean {
   return by[1]! < by[0]! && by[1]! > 0;
 }
 
+/** Whether a bet counts as right at every count where the advice is to bet more than that. */
+const isRightWhenMoreIsAdvised = (bet: number, { betTable: { steps } }: TaughtAt) =>
+  // Once raising is right, any raise is: `gradeBet` has no upper limit, and the least is the second step.
+  steps.every((step) => step.bets <= bet || bet >= steps[1]!.bets);
+
+/** Whether somebody who goes on with the smallest bet while he's on the phone is thrown out. */
+function isThrownOutIfNothingIsDone(): boolean {
+  const heat = heatAt('on the phone');
+  for (let hands = 0; hands < 4 && !heat.out; hands++) {
+    noticeBet(heat, { bet: 1, last: 1 });
+    noticeHand(heat, 0);
+  }
+  return heat.out;
+}
+
+/** Whether a hard hand stands at this true count, by the chart and the plays that overrule it. */
+function standsAt(hand: number, mine: number, trueCount: number): boolean {
+  const play = countPlayFor(hand, mine);
+  if (play && trueCount >= play.from) return true;
+  return TAUGHT_CHART.hard[hand]?.[mine - 2] === 'S';
+}
+
 const hardPoints = (rank: Rank) => (rank === 'A' ? 1 : points(card(rank)));
 
 /** The count-based play of the hand on the table, whatever the count is. */
@@ -171,8 +194,9 @@ const READINGS: readonly [words: string, check: Check][] = [
       now.left === many(left!.toLowerCase()) && level.rules.decks === +decks!,
   ],
   [
-    `^${SIGNED}. Look at the tray: how many decks are really left`,
-    ([, sign, n], { now }) => now.running === count(sign!, n!),
+    `^${SIGNED}, and (half a|one) deck’s in the tray. How many are really left`,
+    ([, sign, n, tray], { now }) =>
+      now.running === count(sign!, n!) && isAbout(now.tray, tray === 'one' ? 1 : 0.5),
   ],
   [
     'that would be a whole deck in the tray. It’s only (half|a quarter) of one',
@@ -227,13 +251,13 @@ const READINGS: readonly [words: string, check: Check][] = [
     },
   ],
   [
-    `^\\$${N}. Doubling your last bet is (always|never) safe, and still (right|wrong) at a good count`,
+    `^\\$${N}. Doubling your last bet is (always|never) safe, and (right|wrong) when the advice says more`,
     ([, bet, safe, right], said) => {
-      const { betTable, smallestBet } = said.level;
+      const { smallestBet } = said.level;
       const { last } = said.step.deal!.bets!;
       const isSafe = BETS.every((one) => !looksUp(one, 2 * one));
-      // At a good count twice the smallest bet or more is right, so twice anything is.
-      const isRight = BETS.every((one) => 2 * one >= 2) && betTable.steps[1]!.bets === 2;
+      // Whatever they bet before, and whatever it is that the advice says now.
+      const isRight = BETS.every((one) => isRightWhenMoreIsAdvised(2 * one, said.level));
       return (
         2 * last * smallestBet === dollars(+bet!) &&
         (safe === 'always') === isSafe &&
@@ -257,7 +281,10 @@ const READINGS: readonly [words: string, check: Check][] = [
       return not !== undefined && looksUp(least, most) && !looksUp(1, 2) && !looksUp(2, 4);
     },
   ],
-  ['he’s on the phone about you', (_, { now }) => now.pit === 'on the phone'],
+  [
+    'he’s on the phone about you. Next he throws you out',
+    (_, { now }) => now.pit === 'on the phone' && isThrownOutIfNothingIsDone(),
+  ],
   ['^he’s calling again', (_, { now }) => now.pit === 'on the phone'],
   [
     '^he hung up, because the dealer spoke up for you. Each tip does (less|more) than the last',
@@ -265,11 +292,16 @@ const READINGS: readonly [words: string, check: Check][] = [
       asked.pit === 'on the phone' && now.pit !== asked.pit && (how === 'less') === tipsWearOff(),
   ],
   [
-    `a stranger talks to you for ${N} hands. Keep counting`,
-    ([, hands], { asked, now }) => {
+    `it’s (free|not free), but now a stranger talks to you for ${N} hands. Keep counting`,
+    ([, cost, hands], { asked, now }) => {
       const heat = heatAt('on the phone');
       drink(heat);
-      return heat.drinkLasts === +hands! && asked.pit === 'on the phone' && now.pit !== asked.pit;
+      return (
+        (cost === 'free') === (now.cash === asked.cash) &&
+        heat.drinkLasts === +hands! &&
+        asked.pit === 'on the phone' &&
+        now.pit !== asked.pit
+      );
     },
   ],
   [
@@ -301,7 +333,7 @@ const READINGS: readonly [words: string, check: Check][] = [
     },
   ],
   [
-    'you keep every dollar. But in a shoe you leave, only your (mistakes|right answers) count',
+    'you keep every dollar. But what you got right in that shoe won’t count, only your (mistakes|right answers)',
     ([, what], { asked, now }) => {
       const card = newReportCard();
       card.plays = { right: 1, asked: 2 };
@@ -374,7 +406,7 @@ const READINGS: readonly [words: string, check: Check][] = [
       how === 'more' && byTheCount(now)?.from === (sign ? count(sign, n!) : 0),
   ],
   [
-    'the more 10s are left, the (more|less) often (?:a hit busts you|I bust)',
+    'the more 10s are left, the (more|less) often (?:a hit busts you|the dealer busts)',
     ([, how], { asked }) =>
       how === 'more' && total(yours(asked)) + 10 > 21 && total(yours(asked)) + 9 <= 21 + 4,
   ],
@@ -387,8 +419,18 @@ const READINGS: readonly [words: string, check: Check][] = [
     ([, where], { now }) => where === 'Below' && byTheCount(now)?.from === 0 && now.trueCount! < 0,
   ],
   [
-    `a pair of ${N}s you still split, at any count`,
-    ([, n]) => TAUGHT_CHART.pair[+n!]!.every((cell) => cell === 'P'),
+    `only an? (hard|soft) ${N}, though. Not 2 ${N}s or an ace with an? ${N}`,
+    ([, how, hand, eight, five], { asked }) => {
+      const mine = points(asked.mine[0]!);
+      return (
+        how === 'hard' &&
+        countPlayFor(+hand!, mine) !== undefined &&
+        2 * +eight! === +hand! &&
+        11 + +five! === +hand! &&
+        TAUGHT_CHART.pair[+eight!]![mine - 2] === 'P' &&
+        TAUGHT_CHART.soft[+hand!]![mine - 2] === 'H'
+      );
+    },
   ],
   [
     `stand on ${N} against an? ${N} too, once it’s ${SIGNED}`,
@@ -402,12 +444,18 @@ const READINGS: readonly [words: string, check: Check][] = [
     },
   ],
   [
-    `it takes (more|less) than an? ${N}, because an? ${N} doesn’t bust as often`,
-    ([, how, other, hand], { asked }) => {
+    `hitting an? ${N} busts (less|more) often, so it takes a (higher|lower) count to stand`,
+    ([, hand, often, how], { asked }) => {
       const mine = points(asked.mine[0]!);
+      const other = '16';
       const [one = NaN, two = NaN] = [hand, other].map((sum) => countPlayFor(+sum!, mine)?.from);
       const busts = (sum: number) => RANKS.filter((r) => sum + Math.min(10, hardPoints(r)) > 21);
-      return how === 'more' && one > two && busts(+hand!).length < busts(+other!).length;
+      return (
+        how === 'higher' &&
+        one > two &&
+        often === 'less' &&
+        busts(+hand!).length < busts(+other).length
+      );
     },
   ],
   [
@@ -421,22 +469,8 @@ const READINGS: readonly [words: string, check: Check][] = [
   ],
   [`it takes ${SIGNED}(?=\\.)`, ([, sign, n], { now }) => takes(now) === count(sign!, n!)],
   [
-    `always ${N} together|^${N} and ${N} makes ${N}`,
-    ([, all, one, two, sum]) => {
-      const [three, other] = [countPlayFor(12, 3)!.from, countPlayFor(12, 2)!.from];
-      if (all) return three + other === +all && three === 2 && other === 3;
-      return +one! === three && +two! === other && three + other === +sum!;
-    },
-  ],
-  [
-    `^stand at ${SIGNED} against an? ${N}, and at ${SIGNED} against an? ${N}`,
-    ([, sign, n, mine, other, m, two]) =>
-      countPlayFor(12, +mine!)?.from === count(sign!, n!) &&
-      countPlayFor(12, +two!)?.from === count(other!, m!),
-  ],
-  [
-    `^${N} and ${N}(?=\\. Against)`,
-    ([, one, two]) => countPlayFor(12, 3)!.from === +one! && countPlayFor(12, 2)!.from === +two!,
+    `against an? ${N}, stand from ${SIGNED} (up|down)`,
+    ([, mine, sign, n, way]) => way === 'up' && countPlayFor(12, +mine!)?.from === count(sign!, n!),
   ],
   [
     `${SIGNED} (isn’t|is) enough(?: there)?(?=\\.)`,
@@ -455,9 +489,12 @@ const READINGS: readonly [words: string, check: Check][] = [
     () => findLevel(7).judging.within === 1 && findLevel(8).judging.within === 0,
   ],
   [
-    `one and a half left, so that’s ${SIGNED} over ${N}`,
-    ([, sign, twice, decks], { now }) =>
-      now.left === 1.5 && 2 * now.running === count(sign!, twice!) && 2 * now.left === +decks!,
+    `^${SIGNED} over one and a half is ${SIGNED}\\.${N}`,
+    ([, sign, n, other, whole, tenths], { now }) =>
+      now.left === 1.5 &&
+      now.running === count(sign!, n!) &&
+      Math.trunc((10 * now.running) / now.left) ===
+        Math.sign(count(other!, '1')) * (10 * +whole! + +tenths!),
   ],
   ['then you hit it', () => true],
   [
@@ -487,11 +524,29 @@ const READINGS: readonly [words: string, check: Check][] = [
       (how === 'isn’t') === betAt(said, said.now.trueCount) < topBet(said) / dollars(1),
   ],
   [
-    `you’re at ${SIGNED}, and there’s one deck left. Stand from 0 up`,
-    ([, sign, n], { now }) =>
-      now.running === count(sign!, n!) && now.left === 1 && byTheCount(now)?.from === 0,
+    `one deck left, so it’s a true ${SIGNED}. (Stand on|Hit) ${N} against an? ${N}`,
+    ([, sign, n, play, hand, mine], { now }) => {
+      const stands = standsAt(+hand!, +mine!, count(sign!, n!));
+      return (
+        now.left === 1 &&
+        over(now.running, 1) === count(sign!, n!) &&
+        total(yours(now)) === +hand! &&
+        (play === 'Stand on') === stands
+      );
+    },
   ],
-  ['nobody told you that count', (_, { step }) => !step.trueCount],
+  [
+    'that’s the (running|true) count, with these cards in it. Divide, and play your hand',
+    ([, which], { now, step }) =>
+      which === 'running' &&
+      step.ask === 'play' &&
+      now.all.some(({ rank }) => hiLoValue(rank) !== 0) &&
+      now.count === now.running,
+  ],
+  [
+    'nobody told you the (running|true) count',
+    ([, which], { step }) => which === 'true' && !step.trueCount,
+  ],
   // What a card counts
   [
     `an? ${N} through ${N} is ${SIGNED}`,

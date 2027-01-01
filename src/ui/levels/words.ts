@@ -99,16 +99,21 @@ export function marksText(level: Level, isWatched = true): string[] {
     lines.push('New: sometimes it asks for the true count. 1 off is fine.');
   }
   if (level.picksShoes) {
-    lines.push('If one of these hasn’t come up by then, the dealer gets a shoe in which it does.');
+    lines.push('If one of these hasn’t come up by then, the next shoe is picked so that it does.');
   }
   if (!before) return lines;
   if (level.checks?.decksLeft && !before.checks?.decksLeft) {
     lines.push(
-      'New: it asks for the decks left too, early and late in the shoe. The nearest whole deck is fine.',
+      'New: it asks for the decks left too, early and late in the shoe. The nearest whole deck is fine for now.',
     );
   }
   if (level.watched && !before.watched && isWatched) {
-    lines.push('New: if you leave in the middle of a shoe, only what you got wrong in it counts.');
+    lines.push(
+      'New: if you leave in the middle of a shoe, what you got right in it doesn’t count. Mistakes do.',
+    );
+  }
+  if (before.playsBy === 'chart' && level.playsBy === 'count-based plays') {
+    lines.push('New: the count decides on insurance and four other plays.');
   }
   if (before.judging.within > judging.within) {
     lines.push('New: the true count has to be exact. Until now, 1 off was fine.');
@@ -317,7 +322,7 @@ export const FREE_PLAY_NOT_SAVED =
 export function moneyBefore(level: AnyLevel, cash: Cents, short: Cents, owes: Cents): string[] {
   if (level.money === 'matchsticks') return ['Your own money stays in your pocket.'];
   const lines = [
-    `You have ${amountText(cash)}. You need ${amountText(level.minimumCash)} to sit down.`,
+    `You have ${amountText(cash)}. You need at least ${amountText(level.minimumCash)} to sit down.`,
   ];
   if (short > 0) lines.push(`Earl lends you the ${amountText(short)} that’s missing.`);
   if (short + owes > 0) {

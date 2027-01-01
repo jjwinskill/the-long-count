@@ -24,7 +24,7 @@ export default {
         {
           name: '$50',
           right: true,
-          say: '$50. Doubling your last bet is always safe, and still right at a good count.',
+          say: '$50. Doubling your last bet is always safe, and right when the advice says more.',
         },
         {
           name: '$100',
@@ -41,7 +41,7 @@ export default {
     {
       part: 'try',
       pit: 'on the phone',
-      say: 'Say it’s too late, and he’s on the phone about you. Tip the dealer.',
+      say: 'Say he’s on the phone about you. Next he throws you out, so tip the dealer.',
       ask: 'lever',
       lever: 'tip',
       then: 'He hung up, because the dealer spoke up for you. Each tip does less than the last.',
@@ -53,7 +53,7 @@ export default {
       say: 'He’s calling again. Order a drink, because counters don’t.',
       ask: 'lever',
       lever: 'drink',
-      then: 'Now you’re a tourist, and a stranger talks to you for four hands. Keep counting.',
+      then: 'It’s free, but now a stranger talks to you for four hands. Keep counting.',
       source: 'what-makes-a-pit-boss-look-up',
     },
   ],

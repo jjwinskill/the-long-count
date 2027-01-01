@@ -28,7 +28,7 @@ export default {
       say: 'And when nothing helps any more, get up. Walk away.',
       ask: 'lever',
       lever: 'walk away',
-      then: 'You keep every dollar. But in a shoe you leave, only your mistakes count.',
+      then: 'You keep every dollar. But what you got right in that shoe won’t count, only your mistakes.',
       source: 'what-makes-a-pit-boss-look-up',
     },
   ],

@@ -27,7 +27,7 @@ export default {
           say: 'I don’t know what it is with you two, and I’m not asking. But you can’t count through it.',
         },
         {
-          say: 'Then he goes to see about some ice. Nobody needs that much ice.',
+          say: 'Then he goes to see about some ice, and takes his time.',
           about: 'earl',
         },
       ],
@@ -71,7 +71,7 @@ export default {
         },
         {
           who: 'lorraine',
-          say: 'I still say it was you. You still say it was me. That’ll keep till Christmas.',
+          say: 'I still say it was you. You still say it was me. That’ll keep.',
         },
         {
           say: 'She holds out her hand, for the first time in four years. You shake on it.',
@@ -88,7 +88,7 @@ export default {
       steps: [
         {
           who: 'lorraine',
-          say: 'Now sit. There are five plays where the chart’s wrong and the count is right.',
+          say: 'Now sit. There are five plays where the count can overrule the chart.',
         },
         {
           who: 'earl',

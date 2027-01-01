@@ -12,7 +12,7 @@ export default {
       deal: { hand: '10 9', dealer: '10 7', plays: ['stand'], clears: true },
       trayMarks: [0.5, 1],
       running: true,
-      say: 'Plus 5. Look at the tray: how many decks are really left?',
+      say: 'Plus 5, and half a deck’s in the tray. How many are really left?',
       ask: 'pick',
       picks: [
         { name: 'One', say: 'No, that would be a whole deck in the tray. It’s only half of one.' },
