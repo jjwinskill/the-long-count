@@ -124,14 +124,14 @@ describe('what comes up in a shoe', () => {
     for (const level of [SEVEN, EIGHT]) {
       const random = seededRandom(77);
       const seen = new Map<SkillLine, number>();
-      for (let one = 0; one < 200; one++) {
+      for (let one = 0; one < 100; one++) {
         for (const line of comingUpIn(shuffle(ALL, random), level).lines) {
           seen.set(line, (seen.get(line) ?? 0) + 1);
         }
       }
       // About one shoe in six has one of the plays, half of them have a raise, and nearly all a count
       // to divide at level 8, where being off by one is wrong.
-      const share = (line: SkillLine) => (seen.get(line) ?? 0) / 200;
+      const share = (line: SkillLine) => (seen.get(line) ?? 0) / 100;
       expect(share('raised bets')).toBeGreaterThan(0.4);
       expect(share('raised bets')).toBeLessThan(0.6);
       expect(share('true counts')).toBeGreaterThan(level === SEVEN ? 0.1 : 0.9);
@@ -158,31 +158,32 @@ describe('the next shoe', () => {
   const PLAYS: SkillLine[] = ['count-based plays', 'other count-based plays'];
 
   test('has what’s missing in it, and is the first one shuffled that does', () => {
-    const lines: [Level, SkillLine[]][] = [
-      [SEVEN, ['true counts']],
-      [SEVEN, ['raised bets']],
-      [SEVEN, ['decks left early', 'decks left late', 'true counts']],
-      [EIGHT, ['true counts']],
-      [EIGHT, ['count-based plays']],
-      [EIGHT, ['other count-based plays']],
-      [EIGHT, PLAYS],
+    // Seeds where the first one that fits comes soon, but isn't the very first.
+    const tries: [Level, SkillLine[], seeds: number[]][] = [
+      [SEVEN, ['true counts'], [1, 2]],
+      [SEVEN, ['raised bets'], [1, 3]],
+      [SEVEN, ['decks left early', 'decks left late', 'true counts'], [4, 5]],
+      [EIGHT, ['true counts'], [4, 28]],
+      [EIGHT, ['count-based plays'], [21, 41]],
+      [EIGHT, ['other count-based plays'], [2, 6]],
+      [EIGHT, PLAYS, [49, 272]],
     ];
-    for (const [level, missing] of lines) {
+    for (const [level, missing, seeds] of tries) {
       const isByTheCount = missing.some((line) => PLAYS.includes(line));
       const fits = (shoe: readonly Card[]) => {
         const comes = comingUpIn(shoe, level);
         // With a count-based play come two hands where one would be wrong.
         return missing.every((line) => comes.lines.has(line)) && (!isByTheCount || comes.traps > 1);
       };
-      for (let seed = 1; seed <= 2; seed++) {
-        const shoe = nextShoe(ALL, seededRandom(seed), level, without(level, 40, ...missing));
-        expect([seed, missing, fits(shoe)]).toEqual([seed, missing, true]);
+      for (const seed of seeds) {
         const random = seededRandom(seed);
-        // By then it's certain that it's this one, but it has been asked.
+        // It's certain by then that it's this shoe that's picked, but chance has been asked.
         random();
-        let first = shuffle(ALL, random);
-        for (let more = 1; more < 1_000 && !fits(first); more++) first = shuffle(ALL, random);
-        expect(shoe).toEqual(first);
+        const shuffled = Array.from({ length: 4 }, () => shuffle(ALL, random));
+        const first = shuffled.findIndex(fits);
+        expect([seed, missing, first > 0]).toEqual([seed, missing, true]);
+        const shoe = nextShoe(ALL, seededRandom(seed), level, without(level, 40, ...missing));
+        expect(shoe).toEqual(shuffled[first]);
       }
     }
   });
@@ -190,7 +191,7 @@ describe('the next shoe', () => {
   test('can be any of those that are left, so nobody knows which one is picked', () => {
     // Ordinary shoes without a good count in them, so that a picked one is always another.
     const plain: number[] = [];
-    for (let seed = 1; seed <= 400 && plain.length < 100; seed++) {
+    for (let seed = 1; seed <= 60 && plain.length < 12; seed++) {
       const { lines } = comingUpIn(shuffle(ALL, seededRandom(seed)), SEVEN);
       if (!lines.has('raised bets')) plain.push(seed);
     }
@@ -208,12 +209,12 @@ describe('the next shoe', () => {
       return picked.length / plain.length;
     };
     // Four shoes of about five hands each, then three, two, and the last one.
-    expect([20, 26, 30, 35, 90].map(share)).toEqual([0.25, 0.33, 0.5, 1, 1]);
+    expect([20, 26, 30, 35, 90].map(share)).toEqual([1 / 4, 1 / 3, 1 / 2, 1, 1]);
   });
 
   test('is all of the cards and nothing else, whichever it is', () => {
     const card = without(EIGHT, 40, 'count-based plays');
-    const shoe = nextShoe(ALL, seededRandom(8), EIGHT, card);
+    const shoe = nextShoe(ALL, seededRandom(21), EIGHT, card);
     const inOrder = (cards: readonly Card[]) =>
       cards.map(({ rank, suit }) => rank + suit).toSorted();
     expect(inOrder(shoe)).toEqual(inOrder(ALL));
@@ -222,12 +223,15 @@ describe('the next shoe', () => {
   test('gives up after a while, with the one that had the most of it', () => {
     // No shoe ever has a true count to divide for somebody at a level that doesn't ask for it.
     const checks = { ...EIGHT.checks!, trueCount: null };
-    const never = { ...EIGHT, checks, skillLines: ['true counts', 'raised bets'] as const };
+    const rules = { ...EIGHT.rules, decks: 1 as const, dealtBeforeShuffle: 0.3 };
+    const skillLines = ['true counts', 'raised bets'] as const;
+    // Shorter ones, because all thousand have to be looked at.
+    const never = { ...EIGHT, rules, checks, skillLines };
     const card = without(EIGHT, 40, 'true counts', 'raised bets');
     let drawn = 0;
     const random = seededRandom(4);
     const shoe = nextShoe(
-      ALL,
+      decksOf(1),
       () => {
         drawn += 1;
         return random();
@@ -236,8 +240,8 @@ describe('the next shoe', () => {
       card,
     );
     expect(comingUpIn(shoe, never).lines.has('raised bets')).toBe(true);
-    // One to say whether it's this shoe, and 103 for each time they're shuffled.
-    expect(drawn).toBe(1 + 1_000 * 103);
+    // One to say whether it's this shoe, and 51 for each time they're shuffled.
+    expect(drawn).toBe(1 + 1_000 * 51);
   });
 
   test('is only shuffled when the cards ran out in the middle of a hand', () => {

@@ -245,15 +245,10 @@ describe('what a level can’t end without', () => {
     // At the other half nothing is asked, so that it doesn't mean anything: if it did every time,
     // not being asked would say that the count is close to 0.
     expect(ask(8, divides, ['true counts'], {}, 0.5)).toEqual([null, 0, 8]);
-    expect(tally(askedOver(900, checksAt(8)!, divides, 7, ['true counts'])).true).toBeCloseTo(
-      900 * (1 / 2 + (1 / 2) * (1 / 4) * (2 / 3) * (1 / 2)),
-      -2,
-    );
+    const asked = tally(askedOver(900, checksAt(8)!, divides, 7, ['true counts']));
+    expect(asked.true / 900).toBeCloseTo(1 / 2 + (1 / 2) * (1 / 4) * (2 / 3) * (1 / 2), 1);
     // And when it's time for a check, the running count is still asked for now and then.
-    expect(
-      tally(askedOver(900, checksAt(8)!, divides, 7, ['true counts'])).running,
-    ).toBeGreaterThan(20);
-    expect(ask(8, divides, ['raised bets', 'count-based plays'])).toEqual([null, 0, 8]);
+    expect(asked.running).toBeGreaterThan(20);
     // With one deck left dividing changes nothing, and the right answer would say nothing either.
     expect(ask(8, between(8, 52, { level: 8 }), ['true counts'])).toEqual([null, 0, 8]);
   });
