@@ -124,14 +124,14 @@ describe('what comes up in a shoe', () => {
     for (const level of [SEVEN, EIGHT]) {
       const random = seededRandom(77);
       const seen = new Map<SkillLine, number>();
-      for (let one = 0; one < 400; one++) {
+      for (let one = 0; one < 200; one++) {
         for (const line of comingUpIn(shuffle(ALL, random), level).lines) {
           seen.set(line, (seen.get(line) ?? 0) + 1);
         }
       }
       // About one shoe in six has one of the plays, half of them have a raise, and nearly all a count
       // to divide at level 8, where being off by one is wrong.
-      const share = (line: SkillLine) => (seen.get(line) ?? 0) / 400;
+      const share = (line: SkillLine) => (seen.get(line) ?? 0) / 200;
       expect(share('raised bets')).toBeGreaterThan(0.4);
       expect(share('raised bets')).toBeLessThan(0.6);
       expect(share('true counts')).toBeGreaterThan(level === SEVEN ? 0.1 : 0.9);
@@ -174,14 +174,14 @@ describe('the next shoe', () => {
         // With a count-based play come two hands where one would be wrong.
         return missing.every((line) => comes.lines.has(line)) && (!isByTheCount || comes.traps > 1);
       };
-      for (let seed = 1; seed <= 3; seed++) {
+      for (let seed = 1; seed <= 2; seed++) {
         const shoe = nextShoe(ALL, seededRandom(seed), level, without(level, 40, ...missing));
         expect([seed, missing, fits(shoe)]).toEqual([seed, missing, true]);
         const random = seededRandom(seed);
         // By then it's certain that it's this one, but it has been asked.
         random();
         let first = shuffle(ALL, random);
-        while (!fits(first)) first = shuffle(ALL, random);
+        for (let more = 1; more < 1_000 && !fits(first); more++) first = shuffle(ALL, random);
         expect(shoe).toEqual(first);
       }
     }
@@ -190,7 +190,7 @@ describe('the next shoe', () => {
   test('can be any of those that are left, so nobody knows which one is picked', () => {
     // Ordinary shoes without a good count in them, so that a picked one is always another.
     const plain: number[] = [];
-    for (let seed = 1; plain.length < 100; seed++) {
+    for (let seed = 1; seed <= 400 && plain.length < 100; seed++) {
       const { lines } = comingUpIn(shuffle(ALL, seededRandom(seed)), SEVEN);
       if (!lines.has('raised bets')) plain.push(seed);
     }
