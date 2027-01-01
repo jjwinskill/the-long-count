@@ -4,11 +4,13 @@ For the owner, 2027-01-01. The orchestrator writes this. Current state is the st
 
 **All of Reno is live: [joshua.win/skill/the-long-count/](https://joshua.win/skill/the-long-count/).** That's levels 1 to 8 with their lessons and scenes, one deck against the clock, and Free Play. Nothing on the site links to it, and search engines are told to stay away. 17 of 20 sessions are done. Las Vegas, the last night and the finished release are left.
 
+**One click is needed:** the app didn't let the orchestrator start session 17 by itself. Start it from the card in the orchestrator's session, or write "Start session 17" there. Everything else goes on from there.
+
 ## What to play, and what to judge
 
 Hold a phone sideways. In any order, but start with the first.
 
-1. **Is heat fun?** It stays only if you say so. [Open Free Play](https://joshua.win/skill/the-long-count/?free-play), pick one deck, leave the pit boss on "Watching", and raise your bets with the count for 20 hands. Then ask yourself one thing: did you want to look up at him? Two lessons before level 7 teach him now: [what to do about Gus](https://joshua.win/skill/the-long-count/?lesson=gus) takes two minutes. [heat-notes.md](heat-notes.md) has more ways to try him.
+1. **Is heat fun?** It stays only if you say so. [Open Free Play](https://joshua.win/skill/the-long-count/?free-play), pick one deck, leave the pit boss on "Watching", and raise your bets with the count for 20 hands. Then ask yourself one thing: did you want to look up at him? Two lessons before level 7 teach him now: [what to do about Gus](https://joshua.win/skill/the-long-count/?lesson=gus) is the first. [heat-notes.md](heat-notes.md) has more ways to try him.
 2. **One deck against the clock:** "One deck" on [the title](https://joshua.win/skill/the-long-count/). It takes about a minute. Did you want to beat your time?
 3. **A night at the club,** [level 4](https://joshua.win/skill/the-long-count/?story=4) by itself. Does it feel good when Virgil picks up the pace, or like being hurried? Can you still count while he talks, and is he funny? It takes about 19 minutes.
 4. **The first ten minutes,** [from the title](https://joshua.win/skill/the-long-count/), on your own phone. Does Earl sound right, also when he tells you that a play was wrong? Do you want to go on? Nobody has tried a real iPhone yet, so watch the notch, the keyboard when you type your name, and whether the sound starts at your first tap.
@@ -41,6 +43,6 @@ All in [decisions-log.md](decisions-log.md), for a veto. New since last time:
 
 ## Next
 
-**Session 17:** Las Vegas and level 9. Four decks, a faster table with things going on around it, and Lorraine, who counts a table and signals you to sit down. And the two of you find out who really talked.
+**Session 17, waiting for that click:** Las Vegas and level 9. Four decks, a faster table with things going on around it, and Lorraine, who counts a table and signals you to sit down. And the two of you find out who really talked.
 
 **If you can, play heat before the last night is built.** Taking it out gets more expensive the longer it's in.
