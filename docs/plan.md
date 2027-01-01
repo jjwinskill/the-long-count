@@ -428,20 +428,20 @@ Added on 2026-12-30: decisions 68 to 70.
 - Judging the discard tray, heat in the Story, the five count-based plays, the truce, the second ejection
 
 **Checklist**
-- [ ] The tray lesson accepts whole decks, then half decks, and never anything finer
-- [ ] The player is told before level 7 begins that it also asks for the decks left, early and late in the shoe, and that a shoe they leave only counts for what went wrong in it
-- [ ] How thick a deck looks in the tray traces to a source in `docs/research/`, before a lesson teaches players to judge it
-- [ ] The heat lesson introduces each lever by using it, and says that doubling the bet and no more is always safe and still right
-- [ ] Each of the five plays gets a hand where the count changes the answer
-- [ ] Earl says that "never take insurance" has changed, as he promised at level 1
-- [ ] With heat off, both levels still work and the ejection still happens
-- [ ] Nothing about heat sounds like the chip that lands after a right count, because that sound says something about an answer now
-- [ ] Somebody who counts right needs 15 to 20 minutes for level 7, and as long for level 8. Both were measured at real speed, with a dealer who speeds up and a pit boss to look at
-- [ ] What's said about the levers and the five plays still holds when somebody takes it for a rule. A test checks each sentence about a play against the whole chart
-- [ ] The settings say from which level on the pit boss is there, as nobody could get that far before
-- [ ] Free Play no longer says that the Story teaches the count-based plays "later". A test fails on purpose until it's changed
-- [ ] Lorraine said "One week" before level 6. The scene before level 7 says why she's still there
-- [ ] The table in her motel room doesn't say "Kitchen matches", as the one in Earl's kitchen does
+- [x] The tray lesson accepts whole decks, then half decks, and never anything finer
+- [x] The player is told before level 7 begins that it also asks for the decks left, early and late in the shoe, and that a shoe they leave only counts for what went wrong in it
+- [x] How thick a deck looks in the tray traces to a source in `docs/research/`, before a lesson teaches players to judge it
+- [x] The heat lesson introduces each lever by using it, and says that doubling the bet and no more is always safe and still right
+- [x] Each of the five plays gets a hand where the count changes the answer
+- [x] Earl says that "never take insurance" has changed, as he promised at level 1
+- [x] With heat off, both levels still work and the ejection still happens
+- [x] Nothing about heat sounds like the chip that lands after a right count, because that sound says something about an answer now
+- [x] Somebody who counts right needs 15 to 20 minutes for level 7, and as long for level 8. Both were measured at real speed, with a dealer who speeds up and a pit boss to look at
+- [x] What's said about the levers and the five plays still holds when somebody takes it for a rule. A test checks each sentence about a play against the whole chart
+- [x] The settings say from which level on the pit boss is there, as nobody could get that far before
+- [x] Free Play no longer says that the Story teaches the count-based plays "later". A test fails on purpose until it's changed
+- [x] Lorraine said "One week" before level 6. The scene before level 7 says why she's still there
+- [x] The table in her motel room doesn't say "Kitchen matches", as the one in Earl's kitchen does
 - [ ] Reno is released to joshua.win, and the release checks from session 14 pass again. What the released version saves is kept in the tests, as the first release's is, with a best time and a dealer held at one speed in it
 
 ## Phase 4: Las Vegas
@@ -458,6 +458,17 @@ Added on 2026-12-30: decisions 68 to 70.
 - [ ] The player sits down mid-shoe at the right count, with the tray at the right height
 - [ ] Distractions never cover a card or a control
 - [ ] Every aid is gone
+- [ ] Somebody who counts right needs 15 to 20 minutes for level 9, and as long for level 6. Both were measured at real speed. After session 16 they took about 31 and 25
+- [ ] However the two get shorter, nobody gets through more often without the skill than before, on a first try or a second. Everybody who has tried to cheat at levels 7 and 8 tries these two as well
+- [ ] Level 9 keeps its pass marks and lets no wrong count through, as long as the owner hasn't said otherwise. The report says what its new length does to somebody who slips once
+- [ ] The scene says who really talked, and nothing before it does
+- [ ] Joining in the middle of a shoe survives closing the page, leaving the table, and a second try
+- [ ] Lorraine's signal can be followed without color, without sound, with reduced motion and with a screen reader
+- [ ] Nothing that distracts moves with reduced motion on, and nothing in it sounds or looks like a word about an answer
+- [ ] "Deal", the settings and the sound button are inside every window that isn't a phone's, also one that's higher than it's wide. Since session 6 a part of "Deal" has been outside in a window less than 850 pixels wide, and all of it in one of 720
+- [ ] Tests that play one particular game still notice their breaks after levels 6 and 9 have changed. In session 16 one had gone blind that way
+- [ ] No browser test fails because the pipeline's computer is slow. The one that sits down in Free Play after two taps did, and the slowest part takes up to 15 minutes
+- [ ] Whoever has finished Las Vegas sees what's next, and every game saved by the release with Reno opens and goes on
 
 ### Session 18: The Finale
 
@@ -483,6 +494,7 @@ Added on 2026-12-30: decisions 68 to 70.
 - [ ] Every Story line was reread for tone, period and continuity
 - [ ] The full proof, `npm run prove:all`, passes on all core code
 - [ ] Every entry in `docs/decisions-log.md` is up to date for the owner's veto
+- [ ] The page before each level says first what matters most. Before level 8 there are 13 lines under "To pass", and that's a lot to read
 - [ ] The buttons at a table, and the ones that lead on, go by when a finger went down and not by when the page hears of it, as the deck against the clock does. On a phone that's stuck for a moment, the second tap of a double tap could press what has only just appeared
 - [ ] The complete game is live on joshua.win, and the release checks from session 14 pass again
 

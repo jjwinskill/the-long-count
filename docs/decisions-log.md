@@ -4,6 +4,16 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Orchestrator, after session 16, 2027-01-01
+
+| Call | Why |
+|---|---|
+| **One wrong count had to stop failing level 8 before it was merged** | With 60 hands it was let through nearly every time, because 95% of 20 counts leaves room for one. With 40 hands it would have been asked 16 times, and passed 5 times in 100. Nobody had decided that. How it was repaired, and that the level is easier than before for somebody who slips now and then, is under session 16 |
+| Session 17 also brings levels 6 and 9 to 15 to 20 minutes | That's what the design promises for every level. Measured the same way as levels 7 and 8, they take about 25 and 31 |
+| Level 9 still lets no wrong count through | That's the owner's question, and it's been open since session 8. A shorter level mustn't answer it by accident, so session 17 has to say what its changes do to it |
+| **Session 17 also puts "Deal" back inside a window that's higher than it's wide** | On a tablet held upright, or in half of a screen, a part of it is outside, and in a window 720 pixels wide all of it is. Then only the Enter key deals. It has been so since session 6, and the orchestrator never looked at that shape before. A phone isn't affected. Nothing links to the game yet, so Reno didn't have to wait for it |
+| joshua.win gets its next version when the whole game is finished, after session 19 | Decision 45: after Reno come Las Vegas and the Finale together. The test version is ahead of it again from session 17 on |
+
 ## Session 16: levels 7 and 8, 2026-12-31
 
 **How long the two levels take**
