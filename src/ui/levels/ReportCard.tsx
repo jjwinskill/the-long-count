@@ -113,8 +113,8 @@ function Grades({ story }: { story: Readonly<Story> }) {
               const { right, asked } = card.skills[line];
               const enough = !failedOn(card, level).includes(line);
               return (
-                <li key={line} className={enough ? 'enough' : 'short'}>
-                  <Enough enough={enough} />
+                <li key={line} className={asked === 0 ? 'unasked' : enough ? 'enough' : 'short'}>
+                  {asked > 0 && <Enough enough={enough} />}
                   {skillText(line, level)}: {asked === 0 ? 'never came up' : `${right} of ${asked}`}
                 </li>
               );

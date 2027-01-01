@@ -46,10 +46,18 @@ function between(
 }
 
 /** What gets asked over many hands, all with the same count and the same cards left. */
-function askedOver(hands: number, rules: CheckRules, now: BetweenHands, seed = 1964) {
+function askedOver(
+  hands: number,
+  rules: CheckRules,
+  now: BetweenHands,
+  seed = 1964,
+  missing: readonly SkillLine[] = [],
+) {
   const random = seededRandom(seed);
   const checks = newChecks(rules, random);
-  return Array.from({ length: hands }, () => questionAfterHand(checks, rules, now, random));
+  return Array.from({ length: hands }, () =>
+    questionAfterHand(checks, rules, now, random, missing),
+  );
 }
 
 /** How many of each there are. */
@@ -210,29 +218,41 @@ describe('what is asked', () => {
 });
 
 describe('what a level can’t end without', () => {
-  /** Chance says no to everything, and it's a long time until the next check. */
+  /** Chance says yes only to what comes up half of the time, and it's long until the next check. */
   const ask = (
     level: number,
     now: BetweenHands,
     missing: readonly SkillLine[],
     rules: Partial<CheckRules> = {},
+    chance = 0.49,
   ) => {
     const checks: Checks = { handsToGo: 9, settled: 0, askedAt: 0 };
     const question = questionAfterHand(
       checks,
       { ...checksAt(level)!, ...rules },
       now,
-      () => 0.99,
+      () => chance,
       missing,
     );
     return [question, checks.askedAt, checks.handsToGo];
   };
 
-  test('is asked as soon as there’s a chance, and no sooner', () => {
+  test('is asked at every other chance, without waiting for a check, and no sooner', () => {
     // A running count of 8 over two decks at level 8, where that's asked for only now and then.
     const divides = between(8, 104, { level: 8 });
     expect(ask(8, divides, ['true counts'])).toEqual(['true count', 8, 8]);
     expect(ask(8, divides, [])).toEqual([null, 0, 8]);
+    // At the other half nothing is asked, so that it doesn't mean anything: if it did every time,
+    // not being asked would say that the count is close to 0.
+    expect(ask(8, divides, ['true counts'], {}, 0.5)).toEqual([null, 0, 8]);
+    expect(tally(askedOver(900, checksAt(8)!, divides, 7, ['true counts'])).true).toBeCloseTo(
+      900 * (1 / 2 + (1 / 2) * (1 / 4) * (2 / 3) * (1 / 2)),
+      -2,
+    );
+    // And when it's time for a check, the running count is still asked for now and then.
+    expect(
+      tally(askedOver(900, checksAt(8)!, divides, 7, ['true counts'])).running,
+    ).toBeGreaterThan(20);
     expect(ask(8, divides, ['raised bets', 'count-based plays'])).toEqual([null, 0, 8]);
     // With one deck left dividing changes nothing, and the right answer would say nothing either.
     expect(ask(8, between(8, 52, { level: 8 }), ['true counts'])).toEqual([null, 0, 8]);
@@ -241,15 +261,15 @@ describe('what a level can’t end without', () => {
   test('goes for the decks left too, in the part of the shoe that’s missing', () => {
     const [early, middle, late] = [90, 65, 45].map((inShoe) => between(0, inShoe, { level: 7 }));
     const both = ['decks left early', 'decks left late'] as const;
-    expect([early!, middle!, late!].map((now) => ask(7, now, both)[0])).toEqual([
+    expect([early!, middle!, late!].map((now) => ask(7, now, both, {}, 0.99)[0])).toEqual([
       'decks left',
       null,
       'decks left',
     ]);
-    expect(ask(7, early!, ['decks left late'])[0]).toBeNull();
-    expect(ask(7, late!, ['decks left early'])[0]).toBeNull();
+    expect(ask(7, early!, ['decks left late'], {}, 0.99)[0]).toBeNull();
+    expect(ask(7, late!, ['decks left early'], {}, 0.99)[0]).toBeNull();
     // Asking for the decks says nothing about the count, so that hasn't been asked for.
-    expect(ask(7, early!, both)).toEqual(['decks left', 0, 8]);
+    expect(ask(7, early!, both, {}, 0.99)).toEqual(['decks left', 0, 8]);
     // Before a shuffle it's the count, as always.
     const last = between(0, 45, { level: 7, shuffleDue: true });
     expect(ask(7, last, both)[0]).toBe('running count');
@@ -259,6 +279,8 @@ describe('what a level can’t end without', () => {
     const now = between(8, 90, { level: 7 });
     expect(ask(7, now, ['decks left early', 'true counts'])[0]).toBe('true count');
     expect(ask(7, now, ['decks left early'])[0]).toBe('decks left');
+    // The decks left don't wait for chance: looking at the tray says as much as not being asked.
+    expect(ask(7, now, ['decks left early'], {}, 0.99)[0]).toBe('decks left');
   });
 
   test('is never something that the level doesn’t ask for', () => {

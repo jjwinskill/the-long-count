@@ -19,7 +19,6 @@ import {
   failedOn,
   gradesOf,
   helpedAtFirst,
-  HELPED_HANDS,
   playsByAt,
   requestsFor,
   waitsFor,
@@ -106,7 +105,9 @@ export function marksText(
     lines.push('New: sometimes it asks for the true count. 1 off is fine.');
   }
   if (level.picksShoes) {
-    lines.push('If one of these hasn’t come up after 20 hands, a later shoe is picked for it.');
+    lines.push(
+      `If one of these hasn’t come up after ${level.helpedHands} hands, a later shoe may be picked for it.`,
+    );
   }
   if (!before) return lines;
   if (level.checks?.decksLeft && !before.checks?.decksLeft) {
@@ -159,8 +160,8 @@ export function progressText(card: ReportCard, level: Level): string {
   });
   if (waiting.length === 0) return `${handsText(hands)}. It ends at the next shuffle.`;
   const goesOn = `${handsText(hands)}. It goes on until there’s been enough of this: ${waiting.join('; ')}.`;
-  const isForSkills = level.picksShoes && waits.every((what) => what in card.skills);
-  return isForSkills ? `${goesOn} The next shoe is picked for that.` : goesOn;
+  // That the next shoe is picked for it stays a secret: whoever knows could stand on everything.
+  return goesOn;
 }
 
 export const ASKING = 'Asking for help counts as much as a wrong answer.';
@@ -183,12 +184,12 @@ export function helpText(level: AnyLevel, broughtBack: readonly Aid[]): string[]
   const asked = which('on request');
   if (always.length > 0) lines.push(`Always there: ${listed(always)}.`);
   if (atFirst.length > 0) {
-    lines.push(`There for ${HELPED_HANDS} hands, then only when you ask: ${listed(atFirst)}.`);
+    lines.push(`There for ${level.helpedHands} hands, then only when you ask: ${listed(atFirst)}.`);
   }
   const notYet = helpedAtFirst(level, broughtBack).flatMap((line) => SHORT_NAMES[line] ?? []);
   if (notYet.length > 0) {
     lines.push(
-      `In those ${HELPED_HANDS} hands, ${listed(notYet)} can’t go toward “at least half right”.`,
+      `In those ${level.helpedHands} hands, ${listed(notYet)} can’t go toward “at least half right”.`,
     );
   }
   if (asked.length > 0) lines.push(`When you ask: ${listed(asked)}.`);
@@ -537,7 +538,7 @@ const SHORT_NAMES: Readonly<Partial<Record<SkillLine, string>>> = {
 export function notCountedText(level: AnyLevel, broughtBack: readonly Aid[]): string | null {
   const names = helpedAtFirst(level, broughtBack).flatMap((line) => SHORT_NAMES[line] ?? []);
   if (names.length === 0) return null;
-  return `The first ${HELPED_HANDS} hands don’t count for ${listed(names)}, because help was on the table.`;
+  return `The first ${level.helpedHands} hands don’t count for ${listed(names)}, because help was on the table.`;
 }
 
 /** What help there is on the next try with what failed. */
@@ -546,7 +547,7 @@ export function backText(level: AnyLevel, back: readonly Aid[]): string[] {
   const lines = back.filter((aid) => !comes.includes(aid)).map((aid) => ALL_ALONG[aid]);
   if (comes.length > 0) {
     const verb = comes.length > 1 ? 'are' : 'is';
-    lines.push(`The ${listed(comes)} ${verb} there for the first ${HELPED_HANDS} hands.`);
+    lines.push(`The ${listed(comes)} ${verb} there for the first ${level.helpedHands} hands.`);
   }
   return lines;
 }

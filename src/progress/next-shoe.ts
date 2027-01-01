@@ -11,13 +11,7 @@ import type { Card } from '../engine/card.ts';
 import { countForPlays } from './advice.ts';
 import { canAsk } from './count-check.ts';
 import type { Level, SkillLine } from './levels.ts';
-import {
-  HELPED_HANDS,
-  LONGEST_WAIT,
-  skillsIn,
-  type Graded,
-  type ReportCard,
-} from './report-card.ts';
+import { LONGEST_WAIT, skillsIn, type Graded, type ReportCard } from './report-card.ts';
 
 /**
  * What a level teaches can take a long time to come up by chance. One of the five count-based plays
@@ -74,7 +68,7 @@ const BY_THE_COUNT: readonly SkillLine[] = ['count-based plays', 'other count-ba
  * so that it wouldn't count.
  */
 export function missingIn(level: Level, { hands, skills }: ReportCard): SkillLine[] {
-  if (!level.picksShoes || hands < HELPED_HANDS || hands >= LONGEST_WAIT) return [];
+  if (!level.picksShoes || hands < level.helpedHands || hands >= LONGEST_WAIT) return [];
   return level.skillLines.filter((line) => skills[line].asked === 0);
 }
 

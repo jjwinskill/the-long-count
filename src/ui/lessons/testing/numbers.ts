@@ -328,21 +328,21 @@ const READINGS: readonly [words: string, check: Check][] = [
       (how === 'still') === (now.running !== asked.running),
   ],
   [
-    `^you can sit out ${N} in a row. After that, the dealer wants to see a few bets first`,
-    ([, most]) => {
+    `^${N} in a row is the most. For each one, the dealer wants to see ${N} bets`,
+    ([, most, wanted]) => {
       const heat = heatAt('on the phone');
       let rests = 0;
       for (; mayRest(heat) && rests < 9; rests++) {
         noticeBet(heat, { bet: 0, last: 1 });
         noticeHand(heat, 0);
       }
-      // And how many bets it takes until they may again. One isn't enough.
+      // And how many bets it takes until they may again. That pays for one of them.
       let bets = 0;
       for (; !mayRest(heat) && bets < 9; bets++) {
         noticeBet(heat, { bet: 1, last: 1 });
         noticeHand(heat, 0);
       }
-      return rests === +most! && bets >= 2 && bets <= 4;
+      return rests === +most! && bets === +wanted!;
     },
   ],
   [
@@ -531,7 +531,7 @@ const READINGS: readonly [words: string, check: Check][] = [
     ([, all, way]) => way === 'up' && +all! === TAUGHT_NUMBERS.plays.length + 1,
   ],
   [
-    'nobody tells you what to bet any more',
+    'nobody’s telling you what to bet',
     () => findLevel(8).aids['bet advice'] === 'gone' && findLevel(7).aids['bet advice'] !== 'gone',
   ],
   [

@@ -72,6 +72,8 @@ export interface AnyLevel {
   /** Whether a pit boss is watching, unless the player has switched that off. */
   watched: boolean;
   aids: Readonly<Record<Aid, LevelAid>>;
+  /** An aid that isn't there for the whole level is there for this many hands. */
+  helpedHands: number;
   /** Null for a level that never asks for the count. */
   checks: CheckRules | null;
   judging: Judging;
@@ -137,6 +139,11 @@ const NO_AIDS: AnyLevel['aids'] = {
 
 const EARLY: Length = { hands: 40, checks: 10, plays: 40, bets: 30 };
 const LATER: Length = { ...EARLY, hands: 60 };
+/**
+ * Of a short level that grades as much as a long one, no more than about a third. With half of it
+ * helped, somebody who can't keep the count would pass a second try twice as often.
+ */
+const A_THIRD = 12;
 
 const kitchen = {
   place: 'kitchen',
@@ -154,6 +161,7 @@ const kitchen = {
   answersAtOnce: true,
   skillLines: [],
   wrongCountsLetThrough: 0,
+  helpedHands: 20,
   picksShoes: false,
 } as const satisfies Partial<Level>;
 
@@ -269,6 +277,7 @@ export const LEVELS: readonly Level[] = [
     ...reno,
     level: 7,
     length: EARLY,
+    helpedHands: A_THIRD,
     picksShoes: true,
     skill: 'Judging the decks left',
     minimumCash: dollars(5_000),
@@ -285,6 +294,7 @@ export const LEVELS: readonly Level[] = [
     ...reno,
     level: 8,
     length: EARLY,
+    helpedHands: A_THIRD,
     picksShoes: true,
     skill: 'Plays that change with the count',
     minimumCash: dollars(10_000),

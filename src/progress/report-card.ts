@@ -326,16 +326,13 @@ export function aidsToBringBack(card: ReportCard, level: AnyLevel): Aid[] {
   return AIDS.filter((aid) => wanted.includes(aid));
 }
 
-/** An aid that isn't there for the whole level is there for this many hands. */
-export const HELPED_HANDS = 20;
-
 /** The aids at this moment of a level, after this many hands. */
 export function aidsAt(level: AnyLevel, broughtBack: readonly Aid[], hands: number): Aids {
   const setting = (aid: Aid) => {
     const usual = level.aids[aid];
     if (usual === 'always') return usual;
     if (usual !== 'always, then on request' && !broughtBack.includes(aid)) return usual;
-    return hands < HELPED_HANDS ? 'always' : 'on request';
+    return hands < level.helpedHands ? 'always' : 'on request';
   };
   return Object.fromEntries(AIDS.map((aid) => [aid, setting(aid)])) as Aids;
 }

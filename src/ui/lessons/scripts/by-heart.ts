@@ -25,7 +25,7 @@ export default {
     {
       part: 'try',
       after: { cards: 52, count: 3 },
-      say: 'And nobody tells you what to bet any more. So?',
+      say: 'Nobody’s telling you what to bet. So?',
       ask: 'bet',
       low: 'One deck left, so the true count’s plus 3. Bet more.',
       high: 'Too much. Plus 3 isn’t your biggest bet yet.',

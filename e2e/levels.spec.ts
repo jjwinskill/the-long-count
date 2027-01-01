@@ -210,7 +210,7 @@ test('every page has this player’s own numbers on it, and not some other ones'
     ...failedText(lost.card, levelOf(lost)),
     'don’t count for raising your bet and the plays',
   );
-  await has('The bet advice and play advice are there for the first 20 hands.');
+  await has('The bet advice and play advice are there for the first 12 hands.');
   await has('At the table you lost $10,765.50.', 'Earl lent you $2,000 on the way.');
   await has('You have $1,234.50.', 'You owe Earl $5,500.');
   const chance = (cash: number) => brokeChanceText(chanceOfGoingBroke(levelOf(lost), staked, cash));
@@ -269,7 +269,7 @@ test('a table in the middle of a game belongs to that game, and so does what’s
   await expect(title(page)).toHaveText('Level 7');
   await press(page, button(page, 'Settings'));
   await expect(settings).toContainText('Level 7: Judging the decks left');
-  await expect(settings).toContainText('There for 20 hands, then only when you ask: bet advice.');
+  await expect(settings).toContainText('There for 12 hands, then only when you ask: bet advice.');
   // Switched off in this very game, from before there were settings for all of it.
   const boss = settings.getByRole('radiogroup', { name: 'Pit boss' });
   await expect(boss.getByRole('radio', { name: 'Off' })).toBeChecked();
@@ -427,6 +427,14 @@ test('a report card has a sign in front of everything it judges, and not only a 
   await expect(page.locator('.grades h2')).toHaveText(['Count', 'Bets', 'Plays']);
   expect(await signs('.grades h2')).toEqual(['✓', '✕', '✓']);
   expect(await signs('.skill-lines li')).toEqual(['✓', '✕', '✓', '✓']);
+  // A level that was failed anyway doesn't wait for the last of them, and that one gets no sign.
+  const player = playedTo(robot, 7, (one) => one.playTo('report card'));
+  const { card } = player.story;
+  const skills = { ...card.skills, 'decks left late': { right: 0, asked: 0 } };
+  await openChanged(page, player, { card: { ...card, skills } });
+  const last = page.locator('.skill-lines li').last();
+  await expect(last).toHaveText('Judging the decks left, late in the shoe: never came up');
+  expect(await signs('.skill-lines li')).toEqual(['✓', '✕', '✓', 'nothing']);
 });
 
 test('a report card says which lines leave out the hands with help, and nothing when none does', async ({
@@ -461,7 +469,7 @@ test('a report card says which lines leave out the hands with help, and nothing 
       continue;
     }
     await expect(note).toHaveText(
-      `The first 20 hands don’t count for ${names}, because help was on the table.`,
+      `The first ${level === 9 ? 20 : 12} hands don’t count for ${names}, because help was on the table.`,
     );
     const cutOff = await note.evaluate((line) => {
       const around = line.closest('.screen-words')!;
@@ -620,7 +628,7 @@ test('a failed level says what was wrong, and brings back the help for it and no
   await openAt(page, player, '?story=7&straight&pace=full&motion=reduced');
   await expect(title(page)).toHaveText('Not this time');
   await expect(page.locator('.outcome')).toContainText('You raised your bet at 0 of');
-  await expect(words(page)).toContainText('The bet advice is there for the first 20 hands.');
+  await expect(words(page)).toContainText('The bet advice is there for the first 12 hands.');
   await expect(page.locator('.skill-lines .short')).toContainText('0 of');
   await expect(page.locator('.wrong li').first()).toHaveText(
     /^Hand \d+ You bet \$25 at a true count of \+\d+\. That’s a good count: \$50 or more\.$/,

@@ -23,7 +23,7 @@ export default {
           say: 'Past four in the morning. Whoever’s still here has nowhere better to be.',
         },
         {
-          say: 'Lorraine is two tables away with a drink. In here, nobody has ever seen the two of you talk.',
+          say: 'Lorraine is two tables away with a drink. In here, the two of you have never met.',
         },
       ],
     },

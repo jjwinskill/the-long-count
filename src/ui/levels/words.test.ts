@@ -91,7 +91,8 @@ describe('before a level', () => {
       'Count: at least 92% right',
     ]);
     // Where the dealer gets another shoe for it, that's said beforehand, and nowhere else.
-    const picked = 'If one of these hasn’t come up after 20 hands, a later shoe is picked for it.';
+    const picked =
+      'If one of these hasn’t come up after 12 hands, a later shoe may be picked for it.';
     const says = LEVELS.filter((level) => marksText(level).includes(picked));
     expect(says.map(({ level }) => level)).toEqual([7, 8]);
     expect(says.every(({ picksShoes }) => picksShoes)).toBe(true);
@@ -166,21 +167,21 @@ describe('before a level', () => {
     ]);
     // One that comes back isn't there twice, and one that never went doesn't come back.
     expect(help(7, ['true count'])).toEqual([
-      'There for 20 hands, then only when you ask: true count.',
-      'In those 20 hands, the true counts can’t go toward “at least half right”.',
+      'There for 12 hands, then only when you ask: true count.',
+      'In those 12 hands, the true counts can’t go toward “at least half right”.',
       'When you ask: bet advice.',
       asking,
     ]);
     expect(help(6, ['bet advice'])).toEqual(help(6));
     // At level 8 it's only for the plays that are new, until it has come back for all of them.
     expect(help(8)).toEqual([
-      'There for 20 hands, then only when you ask: play advice, for the five count-based plays.',
-      'In those 20 hands, the plays can’t go toward “at least half right”.',
+      'There for 12 hands, then only when you ask: play advice, for the five count-based plays.',
+      'In those 12 hands, the plays can’t go toward “at least half right”.',
       asking,
     ]);
     expect(help(8, ['play advice'])).toEqual([
-      'There for 20 hands, then only when you ask: play advice.',
-      'In those 20 hands, the plays can’t go toward “at least half right”.',
+      'There for 12 hands, then only when you ask: play advice.',
+      'In those 12 hands, the plays can’t go toward “at least half right”.',
       asking,
     ]);
   });
@@ -269,12 +270,10 @@ describe('in the middle of a level', () => {
     card.skills['count-based plays'] = { right: 0, asked: 0 };
     expect(after(39)).toBe('39 hands of at least 40. It ends at a shuffle.');
     expect(after(71)).toBe(
-      '71 hands. It goes on until there’s been enough of this: plays where the count overrules the chart. The next shoe is picked for that.',
+      '71 hands. It goes on until there’s been enough of this: plays where the count overrules the chart.',
     );
-    // By chance alone, at a level where nobody picks one.
-    expect(progressText({ ...card, hands: 71 }, { ...level, picksShoes: false })).toMatch(
-      /overrules the chart\.$/,
-    );
+    // Nobody is told that the next shoe is picked for it, or they could stand on everything in it.
+    expect(after(71)).toBe(progressText({ ...card, hands: 71 }, { ...level, picksShoes: false }));
     // Somebody who hasn't got enough to raise could go on for hours, and should know why.
     card.bets.asked = 29;
     expect(after(71)).toBe(
@@ -459,14 +458,14 @@ describe('the report card', () => {
 
   test('says which lines leave out the first hands, and nothing when none does', () => {
     const text = (level: number, ...back: Aid[]) => notCountedText(findLevel(level), back);
-    const but = (what: string) =>
-      `The first 20 hands don’t count for ${what}, because help was on the table.`;
+    const but = (what: string, hands = 12) =>
+      `The first ${hands} hands don’t count for ${what}, because help was on the table.`;
     // At level 8 the play advice is always there at first. The running count shows no skill by itself.
     expect(text(8)).toBe(but('the plays'));
     expect(text(8, 'running count')).toBe(but('the plays'));
     expect(text(8, 'true count')).toBe(but('the true counts and the plays'));
     expect(text(9, 'true count', 'bet advice', 'play advice')).toBe(
-      but('the true counts, raising your bet and the plays'),
+      but('the true counts, raising your bet and the plays', 20),
     );
     expect(text(7, 'bet advice')).toBe(but('raising your bet'));
     // Nothing ever helps with the decks left.
@@ -485,10 +484,10 @@ describe('the report card', () => {
     const back = (number: number, aids: Aid[]) => backText(findLevel(number), aids);
     expect(back(8, [])).toEqual([]);
     expect(back(8, ['running count'])).toEqual([
-      'The running count is there for the first 20 hands.',
+      'The running count is there for the first 12 hands.',
     ]);
     expect(back(8, ['running count', 'bet advice'])).toEqual([
-      'The running count and bet advice are there for the first 20 hands.',
+      'The running count and bet advice are there for the first 12 hands.',
     ]);
     expect(back(6, ['running count', 'bet advice'])).toEqual([
       'The bet advice is on the table the whole time. When it goes up, bet that much.',

@@ -32,11 +32,11 @@ function shoeWith(ranks: string): Card[] {
 
 describe('what a level still has to ask', () => {
   test('is what hasn’t come up yet, once no help with it is there by itself any more', () => {
-    const missing = without(EIGHT, 20, 'count-based plays', 'raised bets');
+    const missing = without(EIGHT, 12, 'count-based plays', 'raised bets');
     // In the level's own order.
     expect(missingIn(EIGHT, missing)).toEqual(['raised bets', 'count-based plays']);
-    // Before that, what comes up may not count: see `HELPED_HANDS`.
-    expect(missingIn(EIGHT, { ...missing, hands: 19 })).toEqual([]);
+    // Before that, what comes up may not count: see `helpedHands`.
+    expect(missingIn(EIGHT, { ...missing, hands: 11 })).toEqual([]);
     expect(missingIn(EIGHT, { ...missing, hands: 60 })).toHaveLength(2);
     expect(missingIn(EIGHT, without(EIGHT, 40))).toEqual([]);
   });
@@ -151,7 +151,7 @@ describe('the next shoe', () => {
   test('is an ordinary one, as long as nothing is missing', () => {
     const card = without(EIGHT, 40);
     expect(nextShoe(ALL, seededRandom(3), EIGHT, card)).toEqual(shuffle(ALL, seededRandom(3)));
-    const early = without(EIGHT, 12, 'count-based plays');
+    const early = without(EIGHT, 11, 'count-based plays');
     expect(nextShoe(ALL, seededRandom(3), EIGHT, early)).toEqual(shuffle(ALL, seededRandom(3)));
   });
 

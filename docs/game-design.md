@@ -35,7 +35,7 @@ Full speed is a card about every 0.6 seconds during the deal (start).
 
 **Why levels 7 and 8 have 40 hands:** with three others at the table a hand takes the dealer 18 seconds at full speed, and the player about 9 more. Sixty of them were 28 to 33 minutes, measured at real speed, and waiting for one of the plays of level 8 to come up made it 50 for one try in ten. Forty are 18 to 20.
 
-**A shoe that's picked, at levels 7 and 8:** when something on the level's list of skills hasn't come up after 20 hands, one of the shoes after that is picked for it. Which one is left to chance, so nobody knows. It's shuffled like any other until the skill comes up in it. One that's picked for a count-based play also has two hands in it where a count-based play would be wrong, so always standing, or always insuring, fails on the plays. A question that's still missing by then is asked at the first chance. The player is told beforehand. Nearly every try ends after 42 to 45 hands that way.
+**A shoe that's picked, at levels 7 and 8:** when something on the level's list of skills hasn't come up after 12 hands, one of the shoes after that is picked for it. Which one is left to chance, so nobody knows. It's shuffled like any other until the skill comes up in it. One that's picked for a count-based play also has two hands in it where a count-based play would be wrong, so always standing, or always insuring, fails on the plays. A question that's still missing by then is asked at one of the first chances. The player is told beforehand. Nearly every try ends after 42 to 45 hands that way.
 
 **Another table in the middle of a level:** walking away or being thrown out doesn't end it. The hands, the grades and the cash come along, and so does what the pit boss knows. The count is asked for first, as before a shuffle. **A shoe that the player leaves in the middle only counts for what went wrong in it.** Its hands have to be played again, and so does whatever they got right. The beginning of a shoe is the easy part, so otherwise somebody who loses a long count could pass by playing a hand each at a lot of tables. If enough has been graded by then, that's the end of the level.
 
@@ -53,8 +53,8 @@ At levels 1 to 3 a wrong play is answered right away: what was right, and why, i
 Each aid goes from **always** shown, to shown on **request** at a cost to the grade, to **gone**. Failing a level brings back the aid tied to the failed grade for the retry.
 
 - **Asking costs as much as a wrong answer**, in the grade the aid helps with: counts for the first three, bets, or plays.
-- **"Always, then request"** means always for the first 20 hands of a try.
-- **An aid that comes back** is there like that too: always for 20 hands, then on request, until the level is passed. A failed count brings back the running count, a failed line for the true count or the decks left the true count, bets or raising the bet advice, and plays of any kind the play advice.
+- **"Always, then request"** means always for the first 20 hands of a try, and for the first 12 at levels 7 and 8, which grade as much in fewer hands.
+- **An aid that comes back** is there like that too: always for 20 hands, or 12 at levels 7 and 8, then on request, until the level is passed. A failed count brings back the running count, a failed line for the true count or the decks left the true count, bets or raising the bet advice, and plays of any kind the play advice.
 
 | Level | Card values | Running count | True count | Bet advice | Play advice |
 |---|---|---|---|---|---|

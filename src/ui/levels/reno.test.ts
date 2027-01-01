@@ -198,7 +198,7 @@ describe('the second ejection', () => {
       expect([text, found >= 0]).toEqual([text, true]);
       return found;
     };
-    expect(at('nobody has ever seen the two of you talk')).toBeLessThan(
+    expect(at('In here, the two of you have never met.')).toBeLessThan(
       at('Lorraine could finish her drink and walk out the front.'),
     );
     expect(at('She puts it down.')).toBe(

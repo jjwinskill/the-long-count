@@ -223,6 +223,12 @@
   color: #ffb27a;
 }
 
+/* One that never came up is neither. */
+.skill-lines .unasked::before {
+  content: '– ' / '';
+  color: var(--dim);
+}
+
 .fine-print {
   color: var(--dim);
 }

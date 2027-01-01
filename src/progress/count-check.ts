@@ -94,6 +94,11 @@ const SHARE_EARLY_OR_LATE = 3 / 5;
  * close to 0.
  */
 const SHARE_OF_TRUE_COUNTS = 1 / 2;
+/**
+ * The same for one that a level can't end without, whether or not it's time for a check. That's soon
+ * enough, because there's a chance after most hands.
+ */
+const SHARE_ONCE_MISSING = 1 / 2;
 
 /**
  * Call it once after every hand. Says what to ask before the next one, or null to play on.
@@ -101,8 +106,8 @@ const SHARE_OF_TRUE_COUNTS = 1 / 2;
  * Before a shuffle it's always a count and never the decks left, because that's when a player finds
  * out whether the whole shoe went right.
  *
- * `missing` is what the level can't end without. That's asked as soon as there's a chance, and not
- * only by chance, or somebody could be waiting for it for an hour.
+ * `missing` is what the level can't end without. That's asked at one of the first chances there are,
+ * also when it isn't time for a check, or somebody could be waiting for it for an hour.
  */
 export function questionAfterHand(
   checks: Checks,
@@ -115,11 +120,11 @@ export function questionAfterHand(
   const itsTime = checks.handsToGo <= 0;
   if (itsTime) checks.handsToGo = gap(rules, random);
   const chances = canAsk(rules, now).filter((line) => missing.includes(line));
-  if (chances.includes('true counts')) {
+  if (chances.includes('true counts') && random() < SHARE_ONCE_MISSING) {
     checks.askedAt = now.count.seen.length;
     return 'true count';
   }
-  if (chances.length > 0) return 'decks left';
+  if (chances.some((line) => line !== 'true counts')) return 'decks left';
   const due = itsTime || (rules.beforeShuffle && now.shuffleDue);
   const everyChance = rules.trueCount === 'every chance' && asksToDivide(now);
   if (!everyChance && !now.shuffleDue && asksForDecks(rules, due, now, random)) return 'decks left';
