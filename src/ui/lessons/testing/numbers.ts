@@ -274,16 +274,22 @@ const READINGS: readonly [words: string, check: Check][] = [
       BETS.every((one) => looksUp(one, 2 * one + 1) && !looksUp(one, 2 * one)),
   ],
   [
-    'when the bet advice jumps, you (don’t )?have to. Double now, and again next hand',
-    ([, not], { level }) => {
+    'when the bet advice jumps, you (don’t )?have to. Double now, and again next hand if the count’s still (good|bad)',
+    ([, not, how], { level }) => {
       const bets = level.betTable.steps.map((step) => step.bets);
       const [least, most] = [bets[0]!, bets.at(-1)!];
       // It can go from the smallest to the biggest in one hand, and that's seen. Doubling never is.
-      return not !== undefined && looksUp(least, most) && !looksUp(1, 2) && !looksUp(2, 4);
+      return (
+        not !== undefined &&
+        how === 'good' &&
+        looksUp(least, most) &&
+        !looksUp(1, 2) &&
+        !looksUp(2, 4)
+      );
     },
   ],
   [
-    'he’s on the phone about you. Next he throws you out',
+    'once he’s on the phone, small bets don’t help, and next you’re out',
     (_, { now }) => now.pit === 'on the phone' && isThrownOutIfNothingIsDone(),
   ],
   ['^he’s calling again', (_, { now }) => now.pit === 'on the phone'],
@@ -322,7 +328,7 @@ const READINGS: readonly [words: string, check: Check][] = [
       (how === 'still') === (now.running !== asked.running),
   ],
   [
-    `^you can sit out ${N} in a row. Then the dealer wants to see you bet`,
+    `^you can sit out ${N} in a row. After that, the dealer wants to see a few bets first`,
     ([, most]) => {
       const heat = heatAt('on the phone');
       let rests = 0;
@@ -330,7 +336,13 @@ const READINGS: readonly [words: string, check: Check][] = [
         noticeBet(heat, { bet: 0, last: 1 });
         noticeHand(heat, 0);
       }
-      return rests === +most!;
+      // And how many bets it takes until they may again. One isn't enough.
+      let bets = 0;
+      for (; !mayRest(heat) && bets < 9; bets++) {
+        noticeBet(heat, { bet: 1, last: 1 });
+        noticeHand(heat, 0);
+      }
+      return rests === +most! && bets >= 2 && bets <= 4;
     },
   ],
   [
@@ -413,9 +425,13 @@ const READINGS: readonly [words: string, check: Check][] = [
       how === 'more' && byTheCount(now)?.from === (sign ? count(sign, n!) : 0),
   ],
   [
-    'the more 10s are left, the (more|less) often (?:a hit busts you|the dealer busts)',
-    ([, how], { asked }) =>
-      how === 'more' && total(yours(asked)) + 10 > 21 && total(yours(asked)) + 9 <= 21 + 4,
+    'the more 10s are left, the (more|less) often (?:a hit busts you|a dealer’s (\\d+) busts)',
+    ([, how, shows], { asked }) =>
+      // More tens make a low card bust more often, and a high one less: section 1 of the research.
+      (shows === undefined || (+shows === points(asked.mine[0]!) && +shows <= 6)) &&
+      how === 'more' &&
+      total(yours(asked)) + 10 > 21 &&
+      total(yours(asked)) + 9 <= 21 + 4,
   ],
   [
     `below 0, hit ${N} against an? ${N} by the chart`,

@@ -19,7 +19,7 @@ export default {
     },
     {
       part: 'show',
-      say: 'You can sit out two in a row. Then the dealer wants to see you bet.',
+      say: 'You can sit out two in a row. After that, the dealer wants to see a few bets first.',
       source: 'what-makes-a-pit-boss-look-up',
     },
     {

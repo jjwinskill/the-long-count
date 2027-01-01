@@ -166,7 +166,7 @@ function LevelMenu({
         <p>{progressText(story.card, level)}</p>
         <h3>To pass</h3>
         <ul>
-          {marksText(level, heat).map((line) => (
+          {marksText(level, heat, story.broughtBack).map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>

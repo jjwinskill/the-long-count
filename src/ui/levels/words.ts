@@ -82,8 +82,15 @@ export function skillText(line: SkillLine, { betTable }: AnyLevel): string {
 
 export const percent = (share: number) => `${Math.floor(100 * share + 1e-9)}%`;
 
-/** What it takes to pass, one line each. `isWatched` is whether there's a pit boss to walk away from. */
-export function marksText(level: Level, isWatched = true): string[] {
+/**
+ * What it takes to pass, one line each. `isWatched` is whether there's a pit boss to walk away from,
+ * and `broughtBack` is the help that has come back for another try.
+ */
+export function marksText(
+  level: Level,
+  isWatched = true,
+  broughtBack: readonly Aid[] = [],
+): string[] {
   const { passMarks, skillLines, length, judging } = level;
   const before = LEVELS.find((one) => one.level === level.level - 1);
   const lines = [
@@ -121,7 +128,9 @@ export function marksText(level: Level, isWatched = true): string[] {
   if (before.judging.marks === 'whole' && judging.marks === 'half') {
     lines.push('New: the decks left have to be right to the nearest half.');
   }
-  if (before.aids['bet advice'] !== 'gone' && level.aids['bet advice'] === 'gone') {
+  const isGone = (aid: Aid) =>
+    before.aids[aid] !== 'gone' && level.aids[aid] === 'gone' && !broughtBack.includes(aid);
+  if (isGone('bet advice')) {
     lines.push('New: nobody tells you what to bet any more.');
   }
   return lines;

@@ -88,7 +88,7 @@ export default {
       steps: [
         {
           who: 'lorraine',
-          say: 'Now sit. There are five plays where the count can overrule the chart.',
+          say: 'Now sit. There are five plays worth learning where the count overrules the chart.',
         },
         {
           who: 'earl',

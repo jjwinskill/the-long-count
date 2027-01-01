@@ -15,6 +15,7 @@ import { build, preview } from 'vite';
 import { FINISHED_LEVEL } from '../src/progress/levels.ts';
 import { Player, type Robot } from '../src/ui/levels/testing/robot.ts';
 import { hurry } from './at-a-table.ts';
+import { countDown } from './at-the-clock.ts';
 
 const [, , name] = process.argv;
 if (!name) throw new Error('Give the release a name, such as first-release.');
@@ -133,7 +134,62 @@ const wrong = async () => {
   await page.waitForTimeout(300);
   await keep(page, 'a-wrong-count-at-level-5');
 };
-// Everything played that there is, an evening of Free Play since, and every setting changed.
+// In the middle of what Lorraine has to say about Gus, with one of the levers just pulled.
+const gus = async () => {
+  const page = await at({}, 7, (player) => {
+    for (let parts = 0; parts < 3; parts++) player.through.finishPart(parts);
+  });
+  await page.locator('.lesson-says').waitFor();
+  await press(page, '$50');
+  await press(page, 'Next');
+  await press(page, 'Next');
+  await press(page, /^Tip/);
+  await page.waitForTimeout(500);
+  await keep(page, 'in-a-lesson-about-gus');
+};
+// At his table, asked how many decks are left.
+const tray = async () => {
+  const page = await at({}, 7, (player) => {
+    player.playUntil(() => {
+      const check = player.sitting?.view.check;
+      const isLate = player.story.card.hands > 20;
+      return player.isAt('check') && check?.question === 'decks left' && isLate;
+    });
+  });
+  await page.locator('.check').waitFor();
+  await page.waitForTimeout(300);
+  await keep(page, 'asked-for-the-decks-at-level-7');
+};
+// The second try at the plays that go by the count, in a hand, with the play advice there again.
+const eight = async () => {
+  const page = await at({ chartAlone: true }, 8, (player) => {
+    player.playTo('report card');
+  });
+  await press(page, 'Try again');
+  for (let lessons = 0; lessons < 4; lessons++) {
+    await page.locator('.lesson-says').waitFor();
+    await press(page, 'Skip this lesson');
+  }
+  await press(page, 'Sit down');
+  while (!(await inAHand(page, 'Add $25'))) {
+    await page.getByRole('textbox').fill('0');
+    await press(page, /^That’s it/);
+    await press(page, /^(Show them all|Next hand)$/);
+  }
+  await keep(page, 'a-second-try-at-level-8');
+};
+// On the way out of Reno, in the middle of the scene.
+const shownOut = async () => {
+  const page = await at({}, 8, (player) => {
+    player.playTo('report card');
+  });
+  await press(page, 'Go on');
+  for (let lines = 0; lines < 3; lines++) await press(page, /^Next/);
+  await page.waitForTimeout(500);
+  await keep(page, 'shown-out-of-reno');
+};
+// Everything played that there is, a deck counted down and an evening of Free Play since, and every
+// setting changed.
 const waiting = async () => {
   const page = await at({}, FINISHED_LEVEL, (player) => {
     player.playTo('report card');
@@ -141,6 +197,10 @@ const waiting = async () => {
   await press(page, 'Go on');
   await press(page, /^Skip/);
   await press(page, 'Go on');
+  await press(page, 'To the title');
+  await press(page, /^One deck/);
+  await countDown(page);
+  await press(page, 'To the title');
   await press(page, 'Free Play');
   await pick(page, 'House rules', 'My own');
   await pick(page, 'Blackjack pays', '6 to 5');
@@ -178,12 +238,16 @@ const waiting = async () => {
   await pick(page, 'Virgil', 'Quiet');
   await pick(page, 'Reduce motion', 'On');
   await pick(page, 'Dealing speed', 'Brisk');
+  await pick(page, 'Story dealer', 'One speed');
   await page.getByLabel('Mute everything').check();
   await page.getByRole('slider', { name: 'Music' }).fill('3');
   await page.waitForTimeout(300);
   await keep(page, 'waiting-for-the-next-town');
 };
-await Promise.all([first(), kitchen(), broke(), again(), wrong(), waiting()]);
+await Promise.all([first(), kitchen(), broke(), again(), wrong()]);
+await Promise.all([gus(), tray(), eight(), shownOut()]);
+// By itself, because a deck against the clock can't wait for a busy computer.
+await waiting();
 await browser.close();
 await server.close();
 

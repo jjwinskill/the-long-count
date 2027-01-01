@@ -32,7 +32,7 @@ To change one, say so in any session. The orchestrator then updates `game-design
 |---|---|
 | **His two lessons come last before level 7, and are left out for somebody who has switched him off** | Nothing else in the level needs them. Taking heat out for good means deleting two files, two lines in `parts.ts` and the words about leaving a shoe |
 | They're at the level's own table, with Lorraine, and by his own rules | The levers are where they'll be, and each does what it does there. What he says comes from the same place |
-| "Doubling your last bet is always safe, and still right at a good count" | Both halves hold for every bet: a test asks the code that he goes by |
+| "Doubling your last bet is always safe, and right when the advice says more" | Both halves hold for every bet and every count: a test asks the code that he goes by, and the one that grades bets |
 | A tip makes no sound any more | It was the very chip that says "right again" after a count check. Everything that can be done about him is silent now |
 | The second ejection never mentions bets | It comes for everybody, also for whoever bet so carefully that nobody looked up, and with the pit boss switched off. What gives the player away is that they look at the tray, which everybody has done by then. Real casinos watch for that too |
 
@@ -41,8 +41,8 @@ To change one, say so in any session. The orchestrator then updates `game-design
 | Call | Why |
 |---|---|
 | Insurance is Earl's, and the other four are Lorraine's | He promised at level 1 to say when "never take it" changes. He says so in the scene, and again in the lesson for whoever skips it |
-| "Two and three, always five" | 12 against a 3 goes by +2 and 12 against a 2 by +3, and that's easy to mix up. That they add up to five is chance, and only there to remember them by |
-| One lesson says that a pair of 8s is still split | "Stand on 16 against a 10" would take it along |
+| No trick for telling the two 12s apart | They go by +2 against a 3, and by +3 against a 2. "Always five together" was in the first version, and two of the first three readers took it for a rule about other hands, or for nothing at all |
+| One lesson says that a pair of 8s is still split | "Stand on 16 against a 10" would take it along. "The count only changes a hard 16" covers a 16 with an ace as well |
 | Left as it is: 12 against a 2 in Reno would be a little better from +4 | It costs 0.6% of a bet, once in about 1,700 hands. +3 is the published number, and right everywhere else |
 | The last of the four lessons has no help at all | It's where the player hears that the true count has to be exact and that nobody tells them what to bet. The page before the level says both again |
 

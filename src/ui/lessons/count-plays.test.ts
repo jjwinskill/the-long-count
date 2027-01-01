@@ -228,7 +228,7 @@ test('the scene before the lessons says how many there are, and nothing that the
     .panels.flatMap(({ steps }) => steps.flatMap((step) => ('say' in step ? step.say : [])))
     .join(' ');
   expect(inDigits(said)).toContain(
-    `There are ${PUBLISHED.size} plays where the count can overrule the chart`,
+    `There are ${PUBLISHED.size} plays worth learning where the count overrules the chart`,
   );
 });
 

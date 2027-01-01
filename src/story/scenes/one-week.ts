@@ -18,7 +18,7 @@ export default {
           about: 'lorraine',
         },
         {
-          say: 'Her suitcase is still packed. It has stood by the door since the day she got here.',
+          say: 'Her suitcase is still packed. It has been on that bed since the day she got here.',
           about: 'lorraine',
         },
       ],

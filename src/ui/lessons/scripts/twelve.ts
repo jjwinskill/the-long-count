@@ -8,14 +8,14 @@ export default {
   steps: [
     {
       part: 'why',
-      after: { cards: 50, count: 1 },
-      deal: { hand: '10 2', dealer: '3 10', next: 'K' },
+      after: { cards: 50, count: 0 },
+      deal: { hand: '8 4', dealer: '3 10', next: 'K' },
       trueCount: true,
       say: 'The chart hits 12 against a 3. But from a true plus 2 up, stand.',
       ask: 'play',
       right: 'stand',
       wrong: 'That’s the chart. At a true plus 2 or more, the count overrules it.',
-      then: 'The more tens are left, the more often the dealer busts too.',
+      then: 'The more tens are left, the more often a dealer’s 3 busts.',
       source: 'the-plays-that-go-by-the-count',
       teaches: [
         { hands: 'hard 12', against: '3', play: 'stand', from: 2 },

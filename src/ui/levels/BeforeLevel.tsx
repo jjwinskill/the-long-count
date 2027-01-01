@@ -36,7 +36,7 @@ export function BeforeLevel({
         </WayOn>
       }
     >
-      <Lines title="To pass" lines={marksText(level, heat)} />
+      <Lines title="To pass" lines={marksText(level, heat, broughtBack)} />
       <Lines title="Help at the table" lines={helpText(level, broughtBack)} />
       <Lines title="Money" lines={moneyBefore(level, cash, shortOf(story), owes)} />
     </Screen>

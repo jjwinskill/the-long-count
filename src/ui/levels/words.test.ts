@@ -116,6 +116,10 @@ describe('before a level', () => {
       'New: nobody tells you what to bet any more.',
     ]);
     expect(news(8, false)).toEqual(news(8));
+    // On another try the bet advice may be back for a while, and then that isn't so.
+    const again = marksText(findLevel(8), true, ['bet advice']);
+    expect(again.filter((line) => line.startsWith('New'))).toEqual(news(8).slice(0, -1));
+    expect(helpText(findLevel(8), ['bet advice']).join(' ')).toContain('bet advice');
   });
 
   test('the nearest whole deck really is fine at level 7, and the nearest half is what it takes at 8', () => {

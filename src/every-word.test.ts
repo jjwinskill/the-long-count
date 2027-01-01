@@ -38,7 +38,7 @@ const ABOUT_SOMEBODY_ELSE: readonly (readonly [file: string, text: string, about
   ['src/ui/levels/words.ts', '. You owe him ', 'earl'],
   ...[
     'No, that’s four times your last bet. He looks up at more than twice.',
-    'Say he’s on the phone about you. Next he throws you out, so tip the dealer.',
+    'Once he’s on the phone, small bets don’t help, and next you’re out. Tip the dealer.',
     'He hung up, because the dealer spoke up for you. Each tip does less than the last.',
     'He’s calling again. Order a drink, because counters don’t.',
   ].map((text) => ['src/ui/lessons/scripts/gus.ts', text, 'gus'] as const),

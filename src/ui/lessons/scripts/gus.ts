@@ -35,13 +35,13 @@ export default {
     },
     {
       part: 'show',
-      say: 'So when the bet advice jumps, you don’t have to. Double now, and again next hand.',
+      say: 'So when the bet advice jumps, you don’t have to. Double now, and again next hand if the count’s still good.',
       source: 'what-makes-a-pit-boss-look-up',
     },
     {
       part: 'try',
       pit: 'on the phone',
-      say: 'Say he’s on the phone about you. Next he throws you out, so tip the dealer.',
+      say: 'Once he’s on the phone, small bets don’t help, and next you’re out. Tip the dealer.',
       ask: 'lever',
       lever: 'tip',
       then: 'He hung up, because the dealer spoke up for you. Each tip does less than the last.',

@@ -9,7 +9,7 @@ export default {
     {
       part: 'why',
       after: { cards: 50, count: 1 },
-      deal: { hand: '10 6', dealer: '10 6', next: 'K' },
+      deal: { hand: '9 7', dealer: '10 6', next: 'K' },
       trueCount: true,
       say: 'The chart hits 16 against a 10. But from a true 0 up, stand.',
       ask: 'play',
@@ -25,7 +25,7 @@ export default {
     {
       part: 'show',
       after: { cards: 50, count: 0 },
-      deal: { hand: '9 7', dealer: 'K 8', next: '4' },
+      deal: { hand: '10 6', dealer: 'K 8', next: '4' },
       trueCount: true,
       say: 'Minus 1. Below 0, hit 16 against a 10 by the chart.',
       ask: 'play',
