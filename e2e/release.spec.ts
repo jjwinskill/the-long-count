@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { FINISHED_LEVEL, LAST_NIGHT } from '../src/progress/levels.ts';
 import { SaveSlot } from '../src/progress/save.ts';
 import { levelOf } from '../src/progress/story.ts';
+import { amountText } from '../src/table/words.ts';
 import { Memory, Player } from '../src/ui/levels/testing/robot.ts';
 import { comingAfter, meantimeAfter } from '../src/ui/levels/words.ts';
 import { button, cards, hurry, isPhone, press, watchForProblems } from './at-a-table.ts';
@@ -83,7 +84,7 @@ test('whoever plays on after the last level that’s finished comes to what’s 
   await goOn(page, 'Go on');
   await expect(title(page)).toHaveText(NEXT);
   const { cash } = storyIn(await saved(page));
-  await expect(words(page)).toContainText(`You have $${(cash / 100).toLocaleString('en-US')}`);
+  await expect(words(page)).toContainText(`You have ${amountText(cash)}`);
   await expect(words(page)).toContainText('“Carry on” on the title takes you there.');
   await screenshot(page, info, 'whats-next');
 
@@ -136,9 +137,7 @@ test('a game that waits for the rest of the story goes on by itself once that’
   await expect(page.locator('.screen-title')).toContainText(`Level ${FINISHED_LEVEL + 1}`);
   expect(storyIn(await saved(page))).toEqual(before);
   await goOn(page, 'Sit down');
-  await expect(page.locator('.cash')).toHaveText(
-    `Cash $${(before.cash / 100).toLocaleString('en-US')}`,
-  );
+  await expect(page.locator('.cash')).toHaveText(`Cash ${amountText(before.cash)}`);
   await press(page, button(page, /^Add \$25/));
   await press(page, button(page, 'Deal'));
   await expect(cards(page)).not.toHaveCount(0);
