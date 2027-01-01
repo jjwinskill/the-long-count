@@ -178,7 +178,8 @@ const READINGS: readonly [words: string, check: Check][] = [
     'one deck is about a (quarter|third|half) as high as it’s wide',
     ([, part]) => {
       const high = pileHeight(52, 1);
-      return { quarter: 1 / 4, third: 1 / 3, half: 1 / 2 }[part!.toLowerCase()]! - high < 0.02;
+      const said = { quarter: 1 / 4, third: 1 / 3, half: 1 / 2 }[part!.toLowerCase()]!;
+      return Math.abs(said - high) < 0.02;
     },
   ],
   [`^${N}. Hardly anything’s gone`, ([, n], { now }) => now.left === +n! && now.tray < 20],
