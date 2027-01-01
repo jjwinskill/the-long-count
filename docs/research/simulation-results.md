@@ -480,7 +480,7 @@ From level 5 on, the three grades aren't enough. The report card also has a line
 
 ### A shoe that's picked
 
-Levels 7 and 8 had 60 hands at first, and were as level 9 still is: one try in ten took 112 hands at level 8, and the longest 245. Measured on the real page, at its real speed, somebody who gets everything right needed 28 and 30 minutes for level 7, and 27 and 33 for level 8. These brought them to 19 and a half:
+Levels 7 and 8 had 60 hands at first, and were as level 9 still is: one try in ten took 112 hands at level 8, and the longest 245. Measured on the real page, at its real speed, somebody who gets everything right needed 28 and 30 minutes for level 7, and 27 and 33 for level 8. These brought them to between 19 and 20 and a half:
 
 - **At least 40 hands,** as at levels 1 to 5.
 - **When something hasn't come up after 12 hands,** one of the shoes after that is shuffled until it does in it. One shoe in six has a count-based play that the chart gets wrong. A question about the decks left that's still missing by then is asked at the first chance, and one about the true count at every other.
