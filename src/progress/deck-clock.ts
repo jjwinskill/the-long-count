@@ -24,6 +24,7 @@ const STOPS: readonly (readonly [from: number, to: number])[] = [
 const WIDEST = 6;
 /** Further from zero than this it never is at a stop. */
 const FURTHEST = 9;
+const MOST_SHUFFLES = 20_000;
 
 /** A deck in the order it's turned over, and after how many cards it stops. */
 export interface DeckToCount {
@@ -50,8 +51,12 @@ export function deckToCount(random: RandomSource): DeckToCount {
   const cards: Card[] = [];
   for (const [at, stop] of stops.entries()) {
     const many = stop - cards.length;
-    do left = shuffle(left, random);
-    while (countOf(left.slice(0, many)) !== changes[at]);
+    let shuffles = 0;
+    do {
+      // It's a few hundred at the most. Should it ever be impossible, nobody waits for it for ever.
+      if (shuffles++ === MOST_SHUFFLES) throw new Error('No order of these cards fits.');
+      left = shuffle(left, random);
+    } while (countOf(left.slice(0, many)) !== changes[at]);
     cards.push(...left.splice(0, many));
   }
   return { cards: [...cards, ...shuffle(left, random), end!], stops };
