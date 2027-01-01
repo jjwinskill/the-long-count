@@ -30,7 +30,7 @@ The orchestrator keeps this table current. States: waiting, building, checking, 
 | | **Phase 3: Reno** | | | |
 | 15 | Reno and level 6 | 14 | done | [#17](https://github.com/jjwinskill/the-long-count/pull/17) |
 | 15b | A livelier table | 15 | done | [#18](https://github.com/jjwinskill/the-long-count/pull/18) |
-| 16 | Levels 7 and 8 | 15b | checking | [#19](https://github.com/jjwinskill/the-long-count/pull/19) |
+| 16 | Levels 7 and 8 | 15b | done | [#19](https://github.com/jjwinskill/the-long-count/pull/19), and [joshua-win #101](https://github.com/jjwinskill/joshua-win/pull/101) |
 | | **Phase 4: Las Vegas** | | | |
 | 17 | Las Vegas and level 9 | 16 | waiting | |
 | 18 | The Finale | 17 | waiting | |
@@ -442,7 +442,7 @@ Added on 2026-12-30: decisions 68 to 70.
 - [x] Free Play no longer says that the Story teaches the count-based plays "later". A test fails on purpose until it's changed
 - [x] Lorraine said "One week" before level 6. The scene before level 7 says why she's still there
 - [x] The table in her motel room doesn't say "Kitchen matches", as the one in Earl's kitchen does
-- [ ] Reno is released to joshua.win, and the release checks from session 14 pass again. What the released version saves is kept in the tests, as the first release's is, with a best time and a dealer held at one speed in it
+- [x] Reno is released to joshua.win, and the release checks from session 14 pass again. What the released version saves is kept in the tests, as the first release's is, with a best time and a dealer held at one speed in it
 
 ## Phase 4: Las Vegas
 

@@ -117,7 +117,7 @@ Allowed from session 14, once the pipeline exists, for this game only:
 - The site says that the owner merges the Mahjitos pull requests in person. That's about Mahjitos. For this game the owner's OK came when the build began (decision 65).
 - Never name the game in a robots.txt. As of December 2026 the site has none, and keeps every page out of search engines with a header. The game inherits that. If either has changed, stop and ask.
 - Merge the site's pull request only when its own checks pass, then open the live page and check it. "Checks" has to say success, and not skipped.
-- Never rewrite the history of `main` here, because the site's pin points into it. Going back to an older version is only safe while it can read the games that a newer one has saved.
+- Never rewrite the history of `main` here, because the site's pin points into it. Going back to an older version is only safe while it can read the games that a newer one has saved. Since session 16 the oldest that can is `5b71cbe`, so GitHub's Revert in the site's repository would be a mistake.
 
 ## Known limits
 
