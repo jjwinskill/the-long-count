@@ -193,7 +193,7 @@ The three grades shown after a level, for count, bets and plays, with the skill 
 _Avoid_: score screen, results
 
 **Picked shoe**:
-A shoe that was shuffled until it had what the level still has to ask for. Only at levels 7 and 8, near the end, and the player is told beforehand.
+A shoe that was shuffled until it had what the level still has to ask for. Only at levels 7 and 8, after the 20th hand. The player is told beforehand that there may be one, and not which one it is.
 _Avoid_: rigged, stacked shoe, which is one that a test puts together card by card
 
 **Skill line**:

@@ -88,8 +88,8 @@ export interface AnyLevel {
 export interface Level extends AnyLevel {
   length: Length;
   /**
-   * Whether the dealer gets a shoe in which it comes up, once the level is nearly long enough and
-   * something on its list of skills hasn't. By chance alone that can take three times as long.
+   * Whether the dealer gets a shoe in which it comes up, when something on its list of skills hasn't
+   * after the first hands. By chance alone that can take three times as long: see `next-shoe.ts`.
    */
   picksShoes: boolean;
 }

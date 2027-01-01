@@ -389,7 +389,7 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 | Let the player skip a whole level | `onSkipLevel`, which every screen gets. It's `skipLevel` in `story.ts` |
 | Try a scene there first | `?story=3&before=opening` |
 | Change what a level asks for | Its line in `levels.ts`, then `npm run simulate missing-skills` |
-| **Make sure that something comes up in a level** | `picksShoes: true`. Close to the end, the dealer shuffles until a skill line that hasn't come up yet does, in `src/progress/next-shoe.ts`. The player is told so before the level, and again at the table. It costs them a little: see [simulation-results.md](research/simulation-results.md) |
+| **Make sure that something comes up in a level** | `picksShoes: true`. When a skill line hasn't come up after 20 hands, one of the shoes after that is shuffled until it does, in `src/progress/next-shoe.ts`. Nobody may be able to tell which one, or they could stand on everything in that one. After a change there, try that. It costs them a little: see [simulation-results.md](research/simulation-results.md) |
 | Read a report card | `gradesOf`, `failedOn`, `isPassed`, and `skills` for the skill lines, all in `report-card.ts` |
 | Know which aids there are right now | `aidsAt(level, broughtBack, hands)` |
 | Work out the chance of going broke | `chanceOfGoingBroke` in `going-broke.ts`. For a new town, `npm run simulate count-facts` measures what it needs |
