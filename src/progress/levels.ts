@@ -278,7 +278,7 @@ export const LEVELS: readonly Level[] = [
     aids: { ...NO_AIDS, 'true count': 'on request', 'bet advice': 'on request' },
     checks: { ...FROM_LEVEL_6, every: 4, decksLeft: 'early or late' },
     // In so few hands one more slip would pass too often: docs/research/simulation-results.md.
-    passMarks: { counts: 0.92, bets: 0.85, plays: 0.95 },
+    passMarks: { counts: 0.92, bets: 0.92, plays: 0.95 },
     skillLines: ['true counts', 'raised bets', 'decks left early', 'decks left late'],
   },
   {

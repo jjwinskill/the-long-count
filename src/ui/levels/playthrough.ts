@@ -1,7 +1,7 @@
 import type { Cents } from '../../engine/money.ts';
 import { chanceAt, type Drawn } from '../../progress/chance.ts';
 import { showsDecksLeft, type Place } from '../../progress/levels.ts';
-import { nextShoe } from '../../progress/next-shoe.ts';
+import { nextShoe, missingIn } from '../../progress/next-shoe.ts';
 import {
   aidsAt,
   finishShoe,
@@ -202,6 +202,7 @@ export class Playthrough extends KeptGame<Game> {
       level: {
         aids,
         isOver: () => isLongEnough(story.card, level),
+        missing: () => missingIn(level, story.card),
         ...(level.answersAtOnce && {
           answer: answerAtOnce,
           lastAnswer: () => lastAnswer(story.card),

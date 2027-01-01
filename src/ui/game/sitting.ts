@@ -70,7 +70,7 @@ import {
   type Strip,
   type Verdict,
 } from '../../progress/count-check.ts';
-import type { Money } from '../../progress/levels.ts';
+import type { Money, SkillLine } from '../../progress/levels.ts';
 import type { Talk } from './dealer-words.ts';
 import { countForBets, type Aided, type Note } from '../../progress/note.ts';
 import type { Listener } from '../../table/playback.ts';
@@ -118,6 +118,8 @@ export interface InLevel {
   aids: () => Aids;
   /** Whether enough has been graded. Asked before every shuffle, once the count has been given. */
   isOver: () => boolean;
+  /** What the level can't end without, near its end. It's asked as soon as there's a chance. */
+  missing?: () => readonly SkillLine[];
   /** What there is to say right after something was graded, for somebody who can't see it. */
   answer?: (note: Note) => string | null;
   /** The same for somebody who comes back in the middle of that hand. */
@@ -1018,10 +1020,11 @@ export class Sitting {
   }
 
   #afterHand(): void {
-    const { random } = this.#options;
+    const { random, level } = this.#options;
     const now = this.#betweenHands;
+    const missing = level?.missing?.() ?? [];
     const question =
-      this.#checkRules && questionAfterHand(this.#checks, this.#checkRules, now, random);
+      this.#checkRules && questionAfterHand(this.#checks, this.#checkRules, now, random, missing);
     if (question) this.#ask(question);
     else this.#nextHand();
   }

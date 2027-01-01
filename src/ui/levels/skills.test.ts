@@ -55,6 +55,23 @@ test(
   },
 );
 
+test('nobody is kept at level 7 or 8 for long, whoever they are', PATIENCE, () => {
+  const long: [Robot, level: number, seed: number][] = [
+    // These went on for 103, 95 and 72 hands, because a true count or the decks left never came up.
+    [{}, 8, 641_439],
+    [{}, 8, 285_084],
+    [{}, 7, 134_623],
+    // And these for 285, because the pit boss never let them see the end of a shoe.
+    [{ jumps: true }, 7, 7_142],
+    [{ jumps: true }, 7, 21_426],
+    [{ jumps: true }, 8, 7_142],
+  ];
+  const hands = long.map(([robot, level, seed]) => play(robot, level, seed).story.card.dealt);
+  // Whoever is thrown out loses the shoe they're in, so for them it's a few more.
+  expect(Math.max(...hands)).toBeLessThan(80);
+  expect(Math.min(...hands)).toBeGreaterThanOrEqual(40);
+});
+
 describe('somebody who’s missing the level’s skill', () => {
   test('never passes, whatever they do about the pit boss', PATIENCE, () => {
     const walks = { pulls: { often: 0.2 } };

@@ -6,6 +6,7 @@ import { seededRandom } from '../engine/shuffle.ts';
 import { cards } from '../engine/testing/stacked.ts';
 import {
   answerCheck,
+  canAsk,
   followChecks,
   newChecks,
   questionAfterHand,
@@ -13,9 +14,10 @@ import {
   stripFor,
   type BetweenHands,
   type CheckRules,
+  type Checks,
   type Question,
 } from './count-check.ts';
-import { findLevel, LAST_NIGHT } from './levels.ts';
+import { findLevel, LAST_NIGHT, type SkillLine } from './levels.ts';
 
 const levelAt = (level: number) => (level === LAST_NIGHT.level ? LAST_NIGHT : findLevel(level));
 const checksAt = (level: number) => levelAt(level).checks;
@@ -204,6 +206,67 @@ describe('what is asked', () => {
     // Where dividing matters, that always comes first.
     expect(after(104, { running: 8 })).toEqual({ decks: 0, others: 1 });
     expect(after(104, { shuffleDue: true })).toEqual({ decks: 0, others: 1 });
+  });
+});
+
+describe('what a level can’t end without', () => {
+  /** Chance says no to everything, and it's a long time until the next check. */
+  const ask = (
+    level: number,
+    now: BetweenHands,
+    missing: readonly SkillLine[],
+    rules: Partial<CheckRules> = {},
+  ) => {
+    const checks: Checks = { handsToGo: 9, settled: 0, askedAt: 0 };
+    const question = questionAfterHand(
+      checks,
+      { ...checksAt(level)!, ...rules },
+      now,
+      () => 0.99,
+      missing,
+    );
+    return [question, checks.askedAt, checks.handsToGo];
+  };
+
+  test('is asked as soon as there’s a chance, and no sooner', () => {
+    // A running count of 8 over two decks at level 8, where that's asked for only now and then.
+    const divides = between(8, 104, { level: 8 });
+    expect(ask(8, divides, ['true counts'])).toEqual(['true count', 8, 8]);
+    expect(ask(8, divides, [])).toEqual([null, 0, 8]);
+    expect(ask(8, divides, ['raised bets', 'count-based plays'])).toEqual([null, 0, 8]);
+    // With one deck left dividing changes nothing, and the right answer would say nothing either.
+    expect(ask(8, between(8, 52, { level: 8 }), ['true counts'])).toEqual([null, 0, 8]);
+  });
+
+  test('goes for the decks left too, in the part of the shoe that’s missing', () => {
+    const [early, middle, late] = [90, 65, 45].map((inShoe) => between(0, inShoe, { level: 7 }));
+    const both = ['decks left early', 'decks left late'] as const;
+    expect([early!, middle!, late!].map((now) => ask(7, now, both)[0])).toEqual([
+      'decks left',
+      null,
+      'decks left',
+    ]);
+    expect(ask(7, early!, ['decks left late'])[0]).toBeNull();
+    expect(ask(7, late!, ['decks left early'])[0]).toBeNull();
+    // Asking for the decks says nothing about the count, so that hasn't been asked for.
+    expect(ask(7, early!, both)).toEqual(['decks left', 0, 8]);
+    // Before a shuffle it's the count, as always.
+    const last = between(0, 45, { level: 7, shuffleDue: true });
+    expect(ask(7, last, both)[0]).toBe('running count');
+  });
+
+  test('is the count first, when it could be either', () => {
+    const now = between(8, 90, { level: 7 });
+    expect(ask(7, now, ['decks left early', 'true counts'])[0]).toBe('true count');
+    expect(ask(7, now, ['decks left early'])[0]).toBe('decks left');
+  });
+
+  test('is never something that the level doesn’t ask for', () => {
+    const now = between(8, 90, { level: 7 });
+    const all = ['true counts', 'decks left early'] as const;
+    expect(ask(7, now, all, { trueCount: null, decksLeft: null })).toEqual([null, 0, 8]);
+    expect(canAsk(checksAt(5)!, now)).toEqual([]);
+    expect(canAsk(checksAt(7)!, now)).toEqual(['true counts', 'decks left early']);
   });
 });
 

@@ -189,7 +189,7 @@ test('every page has this player’s own numbers on it, and not some other ones'
     },
   );
   await has('Level 7, try 3', 'Judging the decks left', 'A casino in Reno. Two decks.');
-  await has('Bets: at least 85% right', 'then only when you ask: bet advice.');
+  await has('Bets: at least 92% right', 'then only when you ask: bet advice.');
   await has('You have $1,234.50. You need at least $5,000 to sit down.');
   await has('Earl lends you the $3,765.50 that’s missing.', 'You owe Earl $4,565.50.');
 

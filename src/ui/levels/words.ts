@@ -106,7 +106,9 @@ export function marksText(
     lines.push('New: sometimes it asks for the true count. 1 off is fine.');
   }
   if (level.picksShoes) {
-    lines.push('If one of these hasn’t come up by then, the next shoe is picked so that it does.');
+    lines.push(
+      'If one of these hasn’t come up after 20 hands, one of the shoes after that is picked for it.',
+    );
   }
   if (!before) return lines;
   if (level.checks?.decksLeft && !before.checks?.decksLeft) {
@@ -186,6 +188,12 @@ export function helpText(level: AnyLevel, broughtBack: readonly Aid[]): string[]
   if (always.length > 0) lines.push(`Always there: ${listed(always)}.`);
   if (atFirst.length > 0) {
     lines.push(`There for ${HELPED_HANDS} hands, then only when you ask: ${listed(atFirst)}.`);
+  }
+  const notYet = helpedAtFirst(level, broughtBack).flatMap((line) => SHORT_NAMES[line] ?? []);
+  if (notYet.length > 0) {
+    lines.push(
+      `In those ${HELPED_HANDS} hands, ${listed(notYet)} can’t go toward “at least half right”.`,
+    );
   }
   if (asked.length > 0) lines.push(`When you ask: ${listed(asked)}.`);
   if (atFirst.length + asked.length > 0) lines.push(ASKING);
@@ -487,7 +495,10 @@ export function failedText(card: ReportCard, level: AnyLevel): string[] {
       case 'true counts':
         return [`Where you have to divide, you got ${of(name)} true counts.`];
       case 'raised bets':
-        return [`You raised your bet at ${of(name)} good counts.`];
+        // What they asked for they did raise, but that wasn't theirs.
+        return [
+          `You raised your bet${card.requests['bet advice'] > 0 ? ' without asking' : ''} at ${of(name)} good counts.`,
+        ];
       case 'decks left early':
         if (failed.includes('decks left late')) return [];
         return [`Early in the shoe, ${of(name)} answers for the decks left were right.`];

@@ -89,7 +89,7 @@ This table is a draft built from the agreed three-step rule.
 | 2 and 3 | 80% | Not graded | 90% |
 | 4 | 90% | Not graded | 95% |
 | 5 and 6 | 90% | 85% | 95% |
-| 7 | 92% | 85% | 95% |
+| 7 | 92% | 92% | 95% |
 | 8 to 10 | 95% | 95% | 98% |
 
 - **Level 7 asks for 92%** of its counts, where the levels around it ask for 90 (draft). It has fewer hands than it had at first, so chance decides more, and with 90% a player who misses one card in a hundred would have passed more often than before.

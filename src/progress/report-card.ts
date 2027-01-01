@@ -261,11 +261,18 @@ export function isShown({ skills, hands }: ReportCard, line: SkillLine): boolean
 
 /** The grades and skill lines that aren't good enough. None at all is a pass. */
 export function failedOn(card: ReportCard, level: AnyLevel): (GradeName | SkillLine)[] {
-  const grades = gradesOf(card, level);
+  const failed = failedGrades(card, level);
+  // One that never came up because the level had been failed by then isn't anybody's fault.
+  const neverAsked = (line: SkillLine) => failed.length > 0 && card.skills[line].asked === 0;
   return [
-    ...GRADES.filter((name) => grades[name]?.passed === false),
-    ...level.skillLines.filter((line) => !isShown(card, line)),
+    ...failed,
+    ...level.skillLines.filter((line) => !isShown(card, line) && !neverAsked(line)),
   ];
+}
+
+function failedGrades(card: ReportCard, level: AnyLevel): GradeName[] {
+  const grades = gradesOf(card, level);
+  return GRADES.filter((name) => grades[name]?.passed === false);
 }
 
 export function isPassed(card: ReportCard, level: AnyLevel): boolean {
@@ -275,9 +282,13 @@ export function isPassed(card: ReportCard, level: AnyLevel): boolean {
 /**
  * What there hasn't been enough of yet for the level to end. It goes on until the player has had a
  * chance to show the level's own skill, so that nobody passes or fails for want of one.
+ *
+ * Where the shoes are picked for that, nobody waits for it once a grade isn't good enough: they'd
+ * have to try again whatever came of it. Somebody the pit boss won't leave alone may never see the
+ * end of a shoe, and had been kept there for two hours to be asked about it.
  */
 export function waitsFor(card: ReportCard, level: Level): (keyof Length | SkillLine)[] {
-  const { length, passMarks, skillLines } = level;
+  const { length, passMarks, skillLines, picksShoes } = level;
   const enough: Record<keyof Length, boolean> = {
     hands: card.hands >= length.hands,
     checks:
@@ -286,9 +297,13 @@ export function waitsFor(card: ReportCard, level: Level): (keyof Length | SkillL
     bets: passMarks.bets === null || card.bets.asked >= length.bets,
     plays: card.plays.asked + card.insurance.asked >= length.plays,
   };
+  const short = (['hands', 'checks', 'bets', 'plays'] as const).filter((what) => !enough[what]);
+  const isLost = picksShoes && short.length === 0 && failedGrades(card, level).length > 0;
   return [
-    ...(['hands', 'checks', 'bets', 'plays'] as const).filter((what) => !enough[what]),
-    ...skillLines.filter((line) => card.skills[line].asked === 0 && card.hands < LONGEST_WAIT),
+    ...short,
+    ...(isLost || card.hands >= LONGEST_WAIT
+      ? []
+      : skillLines.filter((line) => card.skills[line].asked === 0)),
   ];
 }
 

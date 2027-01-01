@@ -37,6 +37,8 @@ export interface Robot {
   standsOn16?: boolean;
   /** Bets all they have on every hand. */
   allIn?: boolean;
+  /** Bets the smallest and eight times that in turn, which is what upsets a pit boss most. */
+  jumps?: boolean;
   /** Gives this instead of a count. */
   always?: number;
   /** Loses the count this often, unless it's on the table until the question comes. */
@@ -286,6 +288,10 @@ export class Player {
     const { table, count } = sitting.saved;
     const { betTable, smallestBet } = levelOf(this.story);
     if (this.#robot.allIn) return sitting.view.most;
+    if (this.#robot.jumps) {
+      const isHigh = this.story.card.dealt % 2 === 1;
+      return Math.min(isHigh ? 8 * smallestBet : smallestBet, sitting.view.most);
+    }
     const best = bestBet(table, PLAYER, count.running, betTable);
     if (this.#robot.neverRaises) {
       return best > smallestBet && ask('bet advice') ? best : smallestBet;

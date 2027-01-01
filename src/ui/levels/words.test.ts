@@ -92,7 +92,7 @@ describe('before a level', () => {
     ]);
     // Where the dealer gets another shoe for it, that's said beforehand, and nowhere else.
     const picked =
-      'If one of these hasn’t come up by then, the next shoe is picked so that it does.';
+      'If one of these hasn’t come up after 20 hands, one of the shoes after that is picked for it.';
     const says = LEVELS.filter((level) => marksText(level).includes(picked));
     expect(says.map(({ level }) => level)).toEqual([7, 8]);
     expect(says.every(({ picksShoes }) => picksShoes)).toBe(true);
@@ -162,11 +162,13 @@ describe('before a level', () => {
     expect(help(9)).toEqual(['None. It’s only you and the cards.']);
     expect(help(9, ['running count', 'bet advice', 'play advice'])).toEqual([
       'There for 20 hands, then only when you ask: running count, bet advice and play advice.',
+      'In those 20 hands, raising your bet and the plays can’t go toward “at least half right”.',
       asking,
     ]);
     // One that comes back isn't there twice, and one that never went doesn't come back.
     expect(help(7, ['true count'])).toEqual([
       'There for 20 hands, then only when you ask: true count.',
+      'In those 20 hands, the true counts can’t go toward “at least half right”.',
       'When you ask: bet advice.',
       asking,
     ]);
@@ -174,10 +176,12 @@ describe('before a level', () => {
     // At level 8 it's only for the plays that are new, until it has come back for all of them.
     expect(help(8)).toEqual([
       'There for 20 hands, then only when you ask: play advice, for the five count-based plays.',
+      'In those 20 hands, the plays can’t go toward “at least half right”.',
       asking,
     ]);
     expect(help(8, ['play advice'])).toEqual([
       'There for 20 hands, then only when you ask: play advice.',
+      'In those 20 hands, the plays can’t go toward “at least half right”.',
       asking,
     ]);
   });
@@ -392,6 +396,13 @@ describe('the report card', () => {
       'You raised your bet at 0 of 14 good counts.',
       half,
     ]);
+    // Somebody who asked for the advice each time did raise it, but not by themselves.
+    const asked = withSkills(level, cardWith(level, { bets: [80, 20] }));
+    Object.assign(asked.skills, { 'raised bets': { right: 0, asked: 15 } });
+    asked.requests['bet advice'] = 15;
+    expect(failedText(asked, level)).toContain(
+      'You raised your bet without asking at 0 of 15 good counts.',
+    );
     expect(why({ plays: [97, 3] }, { 'count-based plays': { right: 1, asked: 3 } })).toEqual([
       'Where the count overrules the chart, you got 1 of 3 plays.',
       half,
