@@ -145,21 +145,9 @@ test('a game that waits for the rest of the story goes on by itself once that’
   expect(problems).toEqual([]);
 });
 
-test('whatever the first release left in a browser opens on this page, right where it was', async ({
-  page,
-}) => {
-  await page.addInitScript(hurry, 5);
-  const problems = watchForProblems(page);
-  const there: Record<string, string> = {
-    'in-the-first-lesson': '.lesson-says',
-    'in-a-hand-in-the-kitchen': '.key-stand',
-    'out-of-money-at-the-club': '.broke-scene .scene-line',
-    'a-second-try-at-level-4': '.key-stand',
-    'a-wrong-count-at-level-5': '.check-wrong',
-    // The next town is there now.
-    'waiting-for-the-next-town': '.scene-line',
-  };
-  const folder = 'src/ui/testing/releases/first-release';
+/** Opens what a release left in a browser, one moment after another, and looks for what was there. */
+async function opensAll(page: Page, release: string, there: Record<string, string>): Promise<void> {
+  const folder = `src/ui/testing/releases/${release}`;
   expect(readdirSync(folder)).toHaveLength(Object.keys(there).length);
   for (const [moment, what] of Object.entries(there)) {
     const kept = readFileSync(`${folder}/${moment}.json`, 'utf8');
@@ -175,7 +163,10 @@ test('whatever the first release left in a browser opens on this page, right whe
     await press(page, button(page, 'Carry on, Sam'));
     await expect(page.locator(what).first(), moment).toBeVisible();
   }
-  // The last of them had been to Free Play, and had changed every setting.
+}
+
+/** The last of them had been to Free Play, and had changed every setting. */
+async function hasItsSettings(page: Page): Promise<void> {
   await expect(page.locator('[data-motion="reduced"]').first()).toBeVisible();
   await expect(button(page, 'Turn the sound on')).toBeVisible();
   await page.goto('?free-play');
@@ -185,6 +176,51 @@ test('whatever the first release left in a browser opens on this page, right whe
   await expect(cards(page).filter({ hasText: /^Seat 3/ })).toContainText('bet $100');
   await expect(page.locator('.game')).toHaveAttribute('data-pace', 'brisk');
   await expect(page.locator('.pit')).toHaveCount(0);
+}
+
+const SINCE_THE_FIRST = {
+  'in-the-first-lesson': '.lesson-says',
+  'in-a-hand-in-the-kitchen': '.key-stand',
+  'out-of-money-at-the-club': '.broke-scene .scene-line',
+  'a-second-try-at-level-4': '.key-stand',
+  'a-wrong-count-at-level-5': '.check-wrong',
+};
+
+test('whatever the first release left in a browser opens on this page, right where it was', async ({
+  page,
+}) => {
+  await page.addInitScript(hurry, 5);
+  const problems = watchForProblems(page);
+  // The next town is there now.
+  await opensAll(page, 'first-release', {
+    ...SINCE_THE_FIRST,
+    'waiting-for-the-next-town': '.scene-line',
+  });
+  await hasItsSettings(page);
+  expect(problems).toEqual([]);
+});
+
+test('whatever the release with all of Reno left in a browser opens on this page too, with the best time and a dealer at one speed', async ({
+  page,
+}) => {
+  await page.addInitScript(hurry, 5);
+  const problems = watchForProblems(page);
+  await opensAll(page, 'reno', {
+    ...SINCE_THE_FIRST,
+    'in-a-lesson-about-gus': '.pit-words',
+    'asked-for-the-decks-at-level-7': '.check',
+    'a-second-try-at-level-8': '.key-stand',
+    'shown-out-of-reno': '.scene-line',
+    'waiting-for-the-next-town': '.screen-words',
+  });
+  await expect(title(page)).toHaveText(NEXT);
+  await goOn(page, 'To the title');
+  await expect(button(page, /^One deck/)).toContainText('Your best: 1.6 s');
+  await press(page, button(page, 'Settings'));
+  const dealer = page.getByRole('radiogroup', { name: 'Story dealer' });
+  await expect(dealer.getByRole('radio', { name: 'One speed' })).toBeChecked();
+  await press(page, button(page, 'Done'));
+  await hasItsSettings(page);
   expect(problems).toEqual([]);
 });
 
