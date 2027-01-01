@@ -19,7 +19,7 @@ export default {
     },
     {
       part: 'show',
-      say: 'Two in a row is the most. For each one, the dealer wants to see three bets.',
+      say: 'You can sit out two in a row. Then play three hands for each.',
       source: 'what-makes-a-pit-boss-look-up',
     },
     {

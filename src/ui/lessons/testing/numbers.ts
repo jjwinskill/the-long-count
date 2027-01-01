@@ -289,7 +289,7 @@ const READINGS: readonly [words: string, check: Check][] = [
     },
   ],
   [
-    'once he’s on the phone, small bets don’t help, and next you’re out',
+    '^he’s on the phone, so small bets don’t help, and next you’re thrown out',
     (_, { now }) => now.pit === 'on the phone' && isThrownOutIfNothingIsDone(),
   ],
   ['^he’s calling again', (_, { now }) => now.pit === 'on the phone'],
@@ -328,7 +328,7 @@ const READINGS: readonly [words: string, check: Check][] = [
       (how === 'still') === (now.running !== asked.running),
   ],
   [
-    `^${N} in a row is the most. For each one, the dealer wants to see ${N} bets`,
+    `^you can sit out ${N} in a row. Then play ${N} hands for each`,
     ([, most, wanted]) => {
       const heat = heatAt('on the phone');
       let rests = 0;
@@ -1342,7 +1342,7 @@ const NEEDS_READING = new RegExp(
     '\\blooks up at\\b',
     '\\beach tip\\b',
     '\\bin that shoe\\b',
-    '\\bthrows you out\\b',
+    '\\bthrown out\\b',
     '\\bit’s free\\b',
     // The plays that go by the count
     '\\bthe chart\\b(?=[^.?!]*\\bagainst\\b)',

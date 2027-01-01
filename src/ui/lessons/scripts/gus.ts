@@ -41,7 +41,7 @@ export default {
     {
       part: 'try',
       pit: 'on the phone',
-      say: 'Once he’s on the phone, small bets don’t help, and next you’re out. Tip the dealer.',
+      say: 'He’s on the phone, so small bets don’t help, and next you’re thrown out. Tip the dealer.',
       ask: 'lever',
       lever: 'tip',
       then: 'He hung up, because the dealer spoke up for you. Each tip does less than the last.',

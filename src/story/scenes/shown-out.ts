@@ -116,7 +116,7 @@ export default {
       people: [{ who: 'lorraine', pose: 'stand', at: 60, facing: 'left' }],
       steps: [
         {
-          say: 'That was the best room in Reno. Until tonight, nobody in it knew that she could count.',
+          say: 'That was the best casino in Reno. Until tonight, nobody in it knew that she could count.',
           about: 'lorraine',
         },
         {
