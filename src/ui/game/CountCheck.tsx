@@ -275,7 +275,7 @@ function written(answer: number): string {
 function howTo(question: Question): string {
   switch (question) {
     case 'decks left':
-      return 'Type whole or half decks, like 1.5. The discard tray is still there to look at.';
+      return 'Type whole or half decks, like 1.5. Look at the discard tray.';
     case 'true count':
       return 'Type a whole number. Round down: 2.5 is 2, and −1.5 is −2.';
     case 'running count':

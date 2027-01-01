@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { decksOf, type Card, type Rank } from '../engine/card.ts';
+import { decksOf, type Card } from '../engine/card.ts';
 import { seededRandom, shuffle } from '../engine/shuffle.ts';
 import { findLevel, LEVELS, type Level, type SkillLine } from './levels.ts';
 import { comingUpIn, nextShoe, wantedIn } from './next-shoe.ts';

@@ -113,3 +113,29 @@ describe('whatever a released version left in a browser', () => {
     expect(readVolumes(memory)).toEqual({ muted: true, table: 7, room: 7, music: 3 });
   });
 });
+
+/** Every merge goes out to the test version too, and somebody waits there since level 6. */
+describe('a game that waited on the test version after level 6', () => {
+  const waiting = () => {
+    const memory = new Memory();
+    const file = 'src/ui/testing/test-version/waiting-after-level-6.json';
+    const all = JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>;
+    for (const [key, text] of Object.entries(all)) memory.setItem(key, text);
+    return storyOf(memory);
+  };
+
+  test('goes on with level 7, with every dollar, and then to the end of Reno', () => {
+    const player = waiting();
+    const { cash } = player.story;
+    expect(cash).toBe(815_000);
+    expect(isWaiting(player.story, 6)).toBe(true);
+    expect(isWaiting(player.story)).toBe(false);
+    expect(player.story).toMatchObject({ level: 7, step: 'lesson', at: { part: 0 } });
+    player.playTo('table');
+    expect(player.story).toMatchObject({ level: 7, step: 'table', cash, owes: 0 });
+    player.playTo('montage');
+    expect(player.story.level).toBe(8);
+    player.playUntil(() => isWaiting(player.story));
+    expect(player.story).toMatchObject({ name: 'Sam', level: 9, step: 'lesson' });
+  });
+});

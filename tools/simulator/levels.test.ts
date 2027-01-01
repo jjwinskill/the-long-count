@@ -79,8 +79,10 @@ test('the levels are played where, against whom and how fast the design says', (
 });
 
 test('the levels last as long as the design says', () => {
-  expect(design).toContain('about 40 hands early and 60 later');
-  expect(LEVELS.map(({ length }) => length.hands)).toEqual([40, 40, 40, 40, 40, 60, 60, 60, 60]);
+  expect(design).toContain(
+    'about 40 hands at levels 1 to 5, and again at 7 and 8, and 60 at levels 6 and 9',
+  );
+  expect(LEVELS.map(({ length }) => length.hands)).toEqual([40, 40, 40, 40, 40, 60, 40, 40, 60]);
   expect(design).toContain(
     'at least 10 count checks, 40 plays and, where bets are graded, 30 bets',
   );

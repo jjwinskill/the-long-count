@@ -30,7 +30,10 @@ export const words = (page: Page) => page.locator('.lesson-says');
 export const title = (page: Page) => page.getByRole('heading', { level: 1 });
 export const moves = (page: Page) => page.getByRole('group', { name: 'Your move' });
 /** Anything that an answer can be given with: a button, or the box to type a count in. */
-export const toAnswer = (page: Page) => moves(page).locator('button[aria-disabled="false"], input');
+export const toAnswer = (page: Page) =>
+  moves(page)
+    .locator('button[aria-disabled="false"], input')
+    .or(page.locator('.levers button[aria-disabled="false"]'));
 /** The buttons that can be pressed now. */
 export const ready = (page: Page) => moves(page).locator('button[aria-disabled="false"]');
 

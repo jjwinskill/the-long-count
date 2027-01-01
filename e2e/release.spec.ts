@@ -69,6 +69,8 @@ test('whoever plays on after the last level that’s finished comes to what’s 
   await press(page, button(page, 'Carry on, Sam'));
   await expect(title(page)).toHaveText('You passed');
   await goOn(page, 'Go on');
+  // What happened that night comes first, and then the weeks after it.
+  await press(page, button(page, /^Skip/));
   // It's paid first, and the button promises nothing that isn't there.
   await expect(page.locator('.paid')).toBeVisible();
   await expect(button(page, /^On to level/)).toHaveCount(0);
@@ -647,6 +649,7 @@ test('a browser that’s full says so on every page between two tables, and neve
   await carryOn(passedTheLast().memory.getItem(GAME)!, '');
   await isClear('You passed');
   await goOn(page, 'Go on');
+  await press(page, button(page, /^Skip/));
   await isClear(meantimeAfter(FINISHED_LEVEL).title);
   await goOn(page, 'Go on');
   await isClear(NEXT);

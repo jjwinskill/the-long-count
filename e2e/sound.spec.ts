@@ -123,7 +123,8 @@ test('nothing about the pit boss can be heard, and the next table brings its sou
   const since = async () => (await atTheTable(page)).slice(before);
   // A chip says that a count was right, so a tip mustn't sound like one.
   await press(page, button(page, /^Tip \$25/));
-  await expect(page.locator('.cash')).toContainText('$1,975');
+  // One chip is their bet, and this one is the dealer's.
+  await expect(page.locator('.cash')).toContainText('$1,950');
   await press(page, button(page, /^Drink/));
   await expect(page.locator('.pit-words')).toContainText('a stranger');
   await page.waitForTimeout(500);

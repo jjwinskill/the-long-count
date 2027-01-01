@@ -179,7 +179,14 @@ test('every page has this player’s own numbers on it, and not some other ones'
   await opened(
     'reno',
     playedTo({}, 7, () => {}),
-    { triesBefore: 2, cash: dollars(1_234.5), owes: dollars(800), broughtBack: ['bet advice'] },
+    {
+      triesBefore: 2,
+      // Past the four lessons before it.
+      at: { part: 4, bookmark: null },
+      cash: dollars(1_234.5),
+      owes: dollars(800),
+      broughtBack: ['bet advice'],
+    },
   );
   await has('Level 7, try 3', 'Judging the decks left', 'A casino in Reno. Two decks.');
   await has('Bets: at least 85% right', 'then only when you ask: bet advice.');
@@ -276,7 +283,7 @@ test('a table in the middle of a game belongs to that game, and so does what’s
   await expect(settings).toContainText('Level 3: The running count through a hand');
   await expect(button(page, 'Leave, and carry on later')).toBeVisible();
   await expect(boss.getByRole('radio', { name: 'Off' })).toBeChecked();
-  await expect(boss).toContainText('In Free Play, and later in the Story');
+  await expect(boss).toContainText('In Free Play, and from level 7 in the Story');
   await expect(settings).toContainText('Dealing speed: Slow');
   await expect(settings).toContainText('Three right counts in a row make it faster.');
 
@@ -347,7 +354,7 @@ test('every level has a table of its own: how fast, with whom, and for how much'
     { level: 1, pace: 'tap', others: 0, chip: '1 matchstick', cash: 'Matchsticks 200' },
     // Nobody's watching here, but somebody talks.
     { level: 3, pace: 'slow', others: 1, chip: '$5', cash: 'Cash $200', boss: /It’s a condition/ },
-    { level: 7, pace: 'medium', others: 3, chip: '$25', cash: 'Cash $5,000', boss: /^Gus/ },
+    { level: 7, pace: 'brisk', others: 3, chip: '$25', cash: 'Cash $5,000', boss: /^Gus/ },
     { level: 9, pace: 'full', others: 4, chip: '$25', cash: 'Cash $20,000', boss: /^Mr\. Pruitt/ },
   ] as const;
   await page.addInitScript(hurry, 5);
@@ -572,12 +579,12 @@ test('walking away from a level asks for the count first, and only loses the sho
   await expect(cash(page)).toHaveText(has);
   // The level goes on, with the shoes that were played to the end.
   await press(page, button(page, 'Settings'));
-  await expect(page.getByRole('dialog')).toContainText(`${hands - 3} hands of at least 60`);
+  await expect(page.getByRole('dialog')).toContainText(`${hands - 3} hands of at least 40`);
 });
 
 test('a passed level shows its grades, pays, and leads to the next one', async ({ page }, info) => {
   const player = playedTo({}, 6, (one) => one.playToTable('over'));
-  const problems = await openAt(page, player, '?story=6&motion=reduced');
+  const problems = await openAt(page, player, '?story=6&straight&motion=reduced');
   await expect(page.getByRole('region', { name: 'That’s the night' })).toBeVisible();
   await goOn(page, 'See how you did');
 
@@ -610,7 +617,7 @@ test('a failed level says what was wrong, and brings back the help for it and no
   page,
 }, info) => {
   const player = playedTo({ neverRaises: true }, 7, (one) => one.playTo('report card'));
-  await openAt(page, player, '?story=7&pace=full&motion=reduced');
+  await openAt(page, player, '?story=7&straight&pace=full&motion=reduced');
   await expect(title(page)).toHaveText('Not this time');
   await expect(page.locator('.outcome')).toContainText('You raised your bet at 0 of');
   await expect(words(page)).toContainText('The bet advice is there for the first 20 hands.');
@@ -884,7 +891,7 @@ test('the settings at a level switch off the pit boss for good, and start it ove
   const player = playedTo({}, 7, (one) =>
     one.playUntil(() => one.story.card.hands === 2 && one.isAt('bet')),
   );
-  await openAt(page, player, '?story=7&pace=full');
+  await openAt(page, player, '?story=7&straight&pace=full');
   await expect(page.locator('.pit')).toBeVisible();
   await press(page, button(page, 'Settings'));
   const dialog = page.getByRole('dialog');
@@ -909,7 +916,7 @@ test('the settings at a level switch off the pit boss for good, and start it ove
   await expect(page.locator('.screen-title')).toContainText('Level 7, try 2');
   await goOn(page, 'Sit down');
   await press(page, button(page, 'Settings'));
-  await expect(dialog).toContainText('0 hands of at least 60');
+  await expect(dialog).toContainText('0 hands of at least 40');
   await expect(page.locator('.pit')).toHaveCount(0);
 });
 
@@ -1044,6 +1051,8 @@ test('every page around a level fits, scrolls when it has to, and has a way on t
   const pages = [
     ['report card', 7],
     ['report card', 8],
+    // The two with the most to say before a table.
+    ['lesson', 7],
     ['lesson', 8],
   ] as const;
   for (const [name, level] of pages) {
@@ -1052,7 +1061,7 @@ test('every page around a level fits, scrolls when it has to, and has a way on t
       key: TRIAL,
       saved: player.memory.getItem(GAME)!,
     });
-    await page.goto(`?story=${level}&motion=reduced`);
+    await page.goto(`?story=${level}&straight&motion=reduced`);
     await expect(title(page)).toBeVisible();
     // Letters aren't equally wide on every kind of computer, so everything has to fit with some to spare.
     await page.addStyleTag({ content: '.screen * { letter-spacing: 0.02em !important }' });

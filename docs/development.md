@@ -30,7 +30,8 @@ The second line downloads the two browsers that the browser tests use, and is ne
 | `node e2e/keep-a-save.ts` | Plays the real page and keeps what it saved, for later versions to load. Once for each version of what's saved. Add `free-play` for a table in Free Play |
 | `node e2e/keep-the-release.ts <name>` | Plays the real page and keeps everything it leaves in a browser, for later versions to open. Once for each release on joshua.win |
 | `node tools/site/pictures.ts` | Makes the pictures that aren't in the game: the preview of a link, the icons, and the ones in the README |
-| `node e2e/how-fast.ts <address> <level>` | Plays a level at its real speed, with pauses like a person's, and says how long it took and how long the first decision of each hand was waited for. A whole level takes about 20 minutes. `--seeds 1,2,3` plays several side by side, `--hands 12` stops early, and `--own-speed` keeps the dealer from speeding up |
+| `node e2e/how-fast.ts <address> <level>` | Plays a level at its real speed, with pauses like a person's, and says how long it took and how long the first decision of each hand was waited for. A whole level takes about 20 minutes. `--seeds 1,2,3` plays several side by side, `--hands 12` stops early, and `--own-speed` keeps the dealer from speeding up. `--careful` never more than doubles a bet, and `--unwatched` switches the pit boss off |
+| `node e2e/how-long.ts <level>` | The same player at the same level, but the time is only added up, so 200 tries take seconds. `--with '{"length":{"hands":60}}'` tries out a change to the level. Confirm what comes out with `how-fast.ts`. How long the player thinks is in `e2e/a-persons-pace.ts`, for both |
 | `node e2e/smoothness.ts` | Measures how smoothly the table deals to five players, in a real Chrome window. Needs Google Chrome, and takes about a minute |
 
 The same three run on every pull request. Each merge to `main` runs `check` again and updates [the test version](https://jjwinskill.github.io/the-long-count/).
@@ -237,6 +238,18 @@ At the table, `Sitting` does all of it:
 | Change what's said | `pit-words.ts`. The test beside it stops numbers, and words that give the player a gender. A browser test checks that everything fits |
 | Draw another pit boss | `PitBoss.tsx`: a pose for each stage, and the room they work in |
 
+### Taking heat out
+
+The setting already does it for one player, and both levels work that way: the tests play them with it off. To take it out for everybody, in this order:
+
+1. **The levels:** `watched: false` for every level in `levels.ts`. The table, the report card and the page before each level then say nothing about it. The simulator's test holds `watched` beside the design, so change the page too.
+2. **The lessons:** the two lines in `PARTS` with `watched: true`, and the files `gus.ts` and `sit-or-walk.ts` in `src/ui/lessons/scripts/`. They're the last two before level 7, so nobody's place in a saved game moves. Nothing in another lesson or scene needs them.
+3. **The row in the settings,** in `PlayerSettings.tsx`. Leave `heat` in the saved settings, or write an upgrade.
+4. **Free Play** goes by the same setting: `heat` and `boss` in `visit.ts`, and what `words.ts` there says about him.
+5. **The code:** `src/heat/`, `Pit.tsx`, `Pit.css`, `levers.tsx`, `PitBoss.tsx`, `pit-words.ts`, the `'lever'` step and `pit` in the lessons, and the heat in `Sitting`. The heat in a saved game stays where it is, as a field that nobody reads.
+
+The ejection after level 8 is a scene, `shown-out.ts`. It happens to everybody and has nothing to do with the heat at the table, so it stays.
+
 ## Using the table on the screen
 
 `TableScreen` in `src/table/table-screen.ts` draws the table and plays events back at the dealer's pace. `<Table>` in `src/ui/Table.tsx` puts one on the page, and writes out what's on it for screen readers and tests. What it's drawn with, with the graphics chip or without, is picked in `src/table/renderers/open.ts`. Reasons are in [ADR (architecture decision record) 0007](adr/0007-the-screen-follows-the-events-and-remembers-nothing-else.md).
@@ -271,9 +284,11 @@ At the table, `Sitting` does all of it:
 | Place a control | `screen.onPlaced`, which gives the layout, and how it's scaled. `layout.keptFree` lists the areas where no card, chip or number ever goes |
 | Move something on the table | `src/table/layout.ts`, then `layout.test.ts`, which tries a thousand mixes of hands |
 
-**A kitchen instead of a casino:** a table that's played for matchsticks has an oilcloth, matches and a cigar box, drawn in `draw/kitchen.ts` and `draw/match.ts`. Everything has the same place as on felt. `table-look.ts` decides.
+**A kitchen or a motel room instead of a casino:** a table that's played for matchsticks has an oilcloth, matches and a cigar box, drawn in `draw/kitchen.ts` and `draw/match.ts`. Lorraine's is a laminate top with a glass and her room key on it, drawn in `draw/motel.ts`. Everything has the same place as on felt. `table-look.ts` decides.
 
-Earl's table can have chips on it too: `inKitchen` of `<Table>`.
+Both can have real chips on them: `home="kitchen"` or `home="motel"` of `<Table>`.
+
+**How thick the pile in the discard tray is** comes from `src/table/tray.ts`, and where that number comes from is in [counting-math.md](research/counting-math.md#how-thick-a-deck-looks). Lessons and levels ask about it, so it has to stay true to how many cards are in it.
 
 **Two layouts:** `PHONE` and `DESKTOP` in `layout.ts` have their own positions and sizes. A window less than 520 pixels high or wide gets the phone's.
 
@@ -368,12 +383,13 @@ On the page, `Playthrough` in `src/ui/levels/playthrough.ts` joins that to a `Si
 
 | To | Use |
 |---|---|
-| **Put a scene, a lesson or a rule card before a level** | A line in `PARTS`, in `src/ui/levels/parts.ts`: `{ before: [{ scene: 'opening' }, { lesson: 'doubling' }, { screen: RuleCard }] }`. They come in that order, then the plain page. `partsFor` says what somebody sees now. `after` comes once the level is passed, before the montage. A screen gets a bookmark to keep. **Before another try there are only the lessons,** each with a button to skip it |
+| **Put a scene, a lesson or a rule card before a level** | A line in `PARTS`, in `src/ui/levels/parts.ts`: `{ before: [{ scene: 'opening' }, { lesson: 'doubling' }, { screen: RuleCard }] }`. They come in that order, then the plain page. `partsFor` says what somebody sees now. A lesson with `watched: true` is only there while the pit boss is switched on. Those come last, because a saved game keeps its place as a number. `after` comes once the level is passed, before the montage. A screen gets a bookmark to keep. **Before another try there are only the lessons,** each with a button to skip it |
 | **Answer a wrong play right away** | `answersAtOnce` of the level, in `levels.ts`. What's said is made in `at-once.ts` from the grade alone, so it can't know anything that isn't on the table. `at-once.test.ts` plays every hand of up to four cards and works out each reason again: a new sentence needs a line in its `REASONS`, or it says that nobody has checked it |
 | **Change how the dealer speeds up** | `src/progress/streak.ts`. `story.streak` has the right counts in a row and how many speeds that has brought, and `paceAfter` says how fast it goes. It begins again with every try. After a change, measure it with `node e2e/how-fast.ts` |
 | Let the player skip a whole level | `onSkipLevel`, which every screen gets. It's `skipLevel` in `story.ts` |
 | Try a scene there first | `?story=3&before=opening` |
 | Change what a level asks for | Its line in `levels.ts`, then `npm run simulate missing-skills` |
+| **Make sure that something comes up in a level** | `picksShoes: true`. Close to the end, the dealer shuffles until a skill line that hasn't come up yet does, in `src/progress/next-shoe.ts`. The player is told so before the level, and again at the table. It costs them a little: see [simulation-results.md](research/simulation-results.md) |
 | Read a report card | `gradesOf`, `failedOn`, `isPassed`, and `skills` for the skill lines, all in `report-card.ts` |
 | Know which aids there are right now | `aidsAt(level, broughtBack, hands)` |
 | Work out the chance of going broke | `chanceOfGoingBroke` in `going-broke.ts`. For a new town, `npm run simulate count-facts` measures what it needs |
@@ -656,7 +672,15 @@ Then:
 | Teach it in Earl's kitchen, whatever the level | `kitchen: 'matchsticks'`, or `kitchen: 'dollars'` for the level's own bets |
 | Teach it in Lorraine's motel room | `motel: true`, with the level's own bets |
 | Show decks to divide by | `decks`, on any step: ½, 1, 1½, 2, 3 or 4. The running count is beside them: `count`, or what the cards on the table come to. `shares: true` writes on each deck what it gets, where that comes out even |
-| Ask for the true count | `ask: 'true count'`, with `decks` and `count`. What's right is never written down |
+| Ask for the true count | `ask: 'true count'`, with `decks` and `count`. Without `decks`, the player has to look at the tray. What's right is never written down |
+| Begin in the middle of a shoe | `after: { cards: 40, count: 5 }`: so many cards are in the tray, and that's the running count by then. Hands that this step deals come from the rest |
+| Ask for the decks left | `ask: 'decks left'`, with `marks: 'whole'` or `'half'`. What's right is what the level would take, from the cards that are really in the tray |
+| Put marks beside the tray | `trayMarks: [0.5, 1]`: where the pile reaches with so many decks in it |
+| Clear a hand into the tray at the end | `clears: true` in `deal` |
+| Show the count of this very table | `running: true` for the running count, and `trueCount: true` for the true count that the hand is played by |
+| Ask for a play that goes by the count | `ask: 'play'`, also with `right: 'insurance'`. The rule in `teaches` gets `from: 4` or `below: 4`, the true count where it changes, and is held against the count-based plays |
+| Show the list of the five | `countPlays: true` |
+| Have a pit boss there | `pit: 'glancing'`, or any other stage. Then `ask: 'lever'` with the `lever` to use, which does what it does at a real table. What was bet is `bets: { last: 1, now: 4 }` in `deal`, and an empty `hand` is a hand sat out |
 | Have somebody else teach | `who: 'lorraine'` |
 | Ask for something else that's new | Another kind of step: a shape in `script.ts`, what happens in `lesson.ts`, its buttons in `TeachingTable.tsx`, its texts in `textsIn` in `problems.ts`, and what a good student does in `testing/student.ts` |
 
@@ -668,7 +692,7 @@ Then:
 - **A source for every step:** a heading in [counting-math.md](research/counting-math.md), written as a link to it has it. When one isn't enough, a list of them. Null is for a step that says nothing about the game, and it can't have a number in it.
 - **Only what no chart disagrees with.** Write each rule down as data too, in `teaches`. It's held against every published chart, for one deck to six and with both kinds of dealer. A hand that's asked about has to have one right play in all three towns. The words are read as well, wherever they say "against": "Double it against a 3 through 6" needs a rule in `teaches` with the same cards and the same play, and "only" needs rules for all the other cards too. Say it another way, and nobody checks it but you.
 - **Nothing that gives the player a gender,** as for every other text. See below.
-- **Numbers are worked out.** `testing/numbers.ts` reads every number in every text and works it out again: a count, a total or a bust from the cards that are on the table at that moment, what a card counts from the counting code, a rule from `teaches` and the charts, a true count from the count and the decks beside it, a bet from the bet table, and how often or how much from the tables in `docs/research/`. Then every number is changed by one, every plus to a minus, and a few words that say which way is good, such as "higher" and "your side", or when a card counts. Each of those has to be noticed. Whatever is said about a face-down card has to be read as well, because turning that rule around touches no number. The same goes for dividing, rounding, the decks left, “the count” and whom to count: `NEEDS_READING` has the words. A wrong sentence without any of those words, and without a number, still gets through, so somebody has to read it. The pick that's right is worked out too. When it says "nobody can check the 7", either say it the way another text does, or add a line to `READINGS` that reads yours.
+- **Numbers are worked out.** `testing/numbers.ts` reads every number in every text and works it out again: a count, a total or a bust from the cards that are on the table at that moment, what a card counts from the counting code, a rule from `teaches` and the charts, a true count from the count and the decks beside it, a bet from the bet table, and how often or how much from the tables in `docs/research/`. Then every number is changed by one, every plus to a minus, and a few words that say which way is good, such as "higher" and "your side", or when a card counts. Each of those has to be noticed. Whatever is said about a face-down card has to be read as well, because turning that rule around touches no number. The same goes for dividing, rounding, the decks left, “the count” and whom to count: `NEEDS_READING` has the words. **What's said about the five plays is held against the whole chart,** in `count-plays.test.ts`: each sentence, for every hand, every dealer's card and every count, beside the published table. One that it can't read fails, so a new one needs a line there. A wrong sentence without any of those words, and without a number, still gets through, so somebody has to read it. The pick that's right is worked out too. When it says "nobody can check the 7", either say it the way another text does, or add a line to `READINGS` that reads yours.
 
 **What no test can work out,** so somebody has to read it:
 

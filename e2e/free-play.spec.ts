@@ -740,7 +740,7 @@ test('the results are this visit’s in one column and all of them in the other,
   await expect(row('Hands').getByRole('cell')).toHaveText(['12', '3,456']);
   await expect(row('Won or lost').getByRole('cell')).toHaveText(['+$50', '−$200']);
   await expect(page.locator('.screen-words')).toContainText(
-    'Here the count decides on insurance and four other plays. The Story teaches them later.',
+    'Here the count decides on insurance and four other plays. The Story teaches them at level 8.',
   );
 });
 
