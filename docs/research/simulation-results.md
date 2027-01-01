@@ -280,8 +280,8 @@ One visit to each level with its minimum cash, played with what's been taught by
 | 4 | $500 | 40 | $440, $500, $560 | 48.2 ± 0.3% | 0 in 100,000 | 8.34 ± 0.17% |
 | 5 | $1,000 | 40 | $893, $1,003, $1,113 | 50.4 ± 0.3% | 0 in 100,000 | 0.04 ± 0.01% |
 | 6 | $2,000 | 60 | $988, $2,013, $3,038 | 50.1 ± 0.3% | 0.28 ± 0.03% | 25.63 ± 0.28% |
-| 7 | $5,000 | 60 | $3,963, $5,000, $6,063 | 49.8 ± 0.3% | 0 in 100,000 | 0.31 ± 0.03% |
-| 8 | $10,000 | 60 | $9,000, $10,013, $11,038 | 50.6 ± 0.3% | 0 in 100,000 | 0 in 100,000 |
+| 7 | $5,000 | 40 | $4,150, $5,000, $5,863 | 49.5 ± 0.3% | 0 in 100,000 | 0.01 ± 0.01% |
+| 8 | $10,000 | 40 | $9,188, $10,013, $10,838 | 50.2 ± 0.3% | 0 in 100,000 | 0 in 100,000 |
 | 9 | $20,000 | 60 | $18,200, $20,025, $21,950 | 50.8 ± 0.3% | 0 in 100,000 | 0 in 100,000 |
 
 <!-- end of levels -->
@@ -324,17 +324,17 @@ The whole way from level 3 to Calloway's, 20,000 times each, with real luck at e
 | A bare pass every time | 5 | $1,000 | $1,000 | $1,013 | $1,088 | 20,000 in 20,000 |
 | A bare pass every time | 6 | $2,000 | $2,000 | $2,025 | $2,150 | 20,000 in 20,000 |
 | A bare pass every time | 7 | $5,000 | $5,000 | $5,050 | $6,093 | 20,000 in 20,000 |
-| A bare pass every time | 8 | $10,000 | $10,000 | $10,258 | $11,575 | 20,000 in 20,000 |
-| A bare pass every time | 9 | $20,000 | $20,000 | $20,413 | $21,938 | 20,000 in 20,000 |
-| A bare pass every time | 10, Calloway’s | $200,000 | $200,000 | $200,613 | $202,875 | 20,000 in 20,000 |
+| A bare pass every time | 8 | $10,000 | $10,000 | $10,238 | $11,425 | 20,000 in 20,000 |
+| A bare pass every time | 9 | $20,000 | $20,000 | $20,358 | $21,690 | 20,000 in 20,000 |
+| A bare pass every time | 10, Calloway’s | $200,000 | $200,000 | $200,538 | $202,705 | 20,000 in 20,000 |
 | A bare pass every time | Went broke on the way |  |  |  |  | 0.2 ± 0.1% |
 | Top grades every time | 4 | $500 | $670 | $800 | $860 | 20,000 in 20,000 |
 | Top grades every time | 5 | $1,000 | $1,613 | $1,800 | $1,885 | 20,000 in 20,000 |
 | Top grades every time | 6 | $2,000 | $3,443 | $3,800 | $3,943 | 20,000 in 20,000 |
 | Top grades every time | 7 | $5,000 | $6,885 | $9,810 | $10,858 | 20,000 in 20,000 |
-| Top grades every time | 8 | $10,000 | $15,910 | $19,823 | $21,313 | 20,000 in 20,000 |
-| Top grades every time | 9 | $20,000 | $34,735 | $39,848 | $41,648 | 20,000 in 20,000 |
-| Top grades every time | 10, Calloway’s | $200,000 | $393,178 | $399,915 | $402,460 | 20,000 in 20,000 |
+| Top grades every time | 8 | $10,000 | $16,430 | $19,825 | $21,170 | 20,000 in 20,000 |
+| Top grades every time | 9 | $20,000 | $36,133 | $39,835 | $41,413 | 20,000 in 20,000 |
+| Top grades every time | 10, Calloway’s | $200,000 | $392,573 | $399,900 | $402,313 | 20,000 in 20,000 |
 | Top grades every time | Went broke on the way |  |  |  |  | 0 in 20,000 |
 
 <!-- end of climb -->
@@ -407,7 +407,7 @@ $750,000 at Calloway's, playing for $1,000,000 with a smallest bet of $10,000. F
 
 ## Players who are missing a skill
 
-20,000 tries at each level, asked and graded by the game's own count checks and report card. Every try lasts as long as the level does: at least 40 or 60 hands, until enough has been graded, and then to the next shuffle. Counts are asked for at the level's own pace, at random moments from level 6, and always before a shuffle from level 4. In levels 6 and 7 the true count is also asked for after every hand where dividing changes the answer, and from level 8 a third of the checks ask for the decks left. Level 7 asks for them on top of the others, after half of the hands early or late in the shoe, where one deck or one and a half is wrong. After a wrong count the player has seen the cards again, and carries on from the right one. An insurance answer counts as a play. None of these players ever asks for an aid, or looks at one.
+20,000 tries at each level, asked and graded by the game's own count checks and report card. Every try lasts as long as the level does: at least 40 or 60 hands, until enough has been graded, and then to the next shuffle. Counts are asked for at the level's own pace, at random moments from level 6, and always before a shuffle from level 4. In levels 6 and 7 the true count is also asked for after every hand where dividing changes the answer, and from level 8 a third of the checks ask for the decks left. Level 7 asks for them on top of the others, after three in five of the hands early or late in the shoe, where one deck or one and a half is wrong. After a wrong count the player has seen the cards again, and carries on from the right one. An insurance answer counts as a play. None of these players ever asks for an aid, or looks at one. At levels 7 and 8 the dealer gets a picked shoe near the end, if something hasn't come up yet: [below](#a-shoe-thats-picked).
 
 From level 5 on, the three grades aren't enough. The report card also has a line for what the level teaches: raising the bet at a good count from level 5, the true count from level 6, the decks left at level 7, and the plays that depend on the count from level 8. Two of those have a second line, because one habit could pass for the skill: the decks left early and late in the shoe, and the count-based plays other than standing on 16 against a 10. At least one of each has to have come up, and at least half of them have to be right. A level goes on until each has come up, or until hand 240.
 
@@ -428,32 +428,32 @@ From level 5 on, the three grades aren't enough. The report card also has a line
 | Misses 1 card in 100 | 4 | 92.1% |  |  |  | 100.0% | 76.8 ± 0.6% | 76.8 ± 0.6% |
 | Misses 1 card in 100 | 5 | 88.5% |  |  | 99.6% | 100.0% | 36.6 ± 0.7% | 36.6 ± 0.7% |
 | Misses 1 card in 100 | 6 | 83.1% | 99.4% |  | 99.6% | 100.0% | 21.2 ± 0.6% | 21.2 ± 0.6% |
-| Misses 1 card in 100 | 7 | 75.4% | 98.9% | 100.0% | 99.3% | 100.0% | 23.1 ± 0.6% | 23.0 ± 0.6% |
-| Misses 1 card in 100 | 8 | 74.8% | 78.6% | 100.0% | 99.2% | 99.9% | 1.7 ± 0.2% | 1.7 ± 0.2% |
+| Misses 1 card in 100 | 7 | 74.6% | 98.9% | 100.0% | 99.3% | 100.0% | 23.1 ± 0.6% | 23.1 ± 0.6% |
+| Misses 1 card in 100 | 8 | 74.7% | 78.6% | 100.0% | 99.2% | 99.9% | 2.4 ± 0.2% | 2.4 ± 0.2% |
 | Misses 1 card in 100 | 9 | 61.1% | 87.1% | 100.0% | 99.0% | 99.9% | 0.3 ± 0.1% | 0.3 ± 0.1% |
 | Never raises the bet | 5 | 100.0% |  |  | 72.6% | 100.0% | 5.3 ± 0.3% | 0 in 20,000 |
 | Never raises the bet | 6 | 100.0% | 100.0% |  | 80.1% | 100.0% | 28.4 ± 0.6% | 0 in 20,000 |
-| Never raises the bet | 7 | 100.0% | 100.0% | 100.0% | 80.9% | 100.0% | 30.2 ± 0.6% | 0 in 20,000 |
-| Never raises the bet | 8 | 100.0% | 100.0% | 100.0% | 79.6% | 100.0% | 0.5 ± 0.1% | 0 in 20,000 |
+| Never raises the bet | 7 | 100.0% | 100.0% | 100.0% | 80.5% | 100.0% | 33.5 ± 0.7% | 0 in 20,000 |
+| Never raises the bet | 8 | 100.0% | 100.0% | 100.0% | 77.7% | 100.0% | 1.5 ± 0.2% | 0 in 20,000 |
 | Never raises the bet | 9 | 100.0% | 100.0% | 100.0% | 82.2% | 100.0% | 4.0 ± 0.3% | 0 in 20,000 |
 | Never divides | 6 | 100.0% | 0.0% |  | 98.4% | 100.0% | 61.1 ± 0.7% | 0 in 20,000 |
-| Never divides | 7 | 100.0% | 0.0% | 100.0% | 98.1% | 100.0% | 80.8 ± 0.6% | 0 in 20,000 |
-| Never divides | 8 | 100.0% | 0.0% | 100.0% | 96.6% | 99.7% | 2.9 ± 0.2% | 0 in 20,000 |
+| Never divides | 7 | 100.0% | 0.0% | 100.0% | 98.2% | 100.0% | 69.0 ± 0.7% | 0 in 20,000 |
+| Never divides | 8 | 100.0% | 0.0% | 100.0% | 96.6% | 99.7% | 2.0 ± 0.2% | 0 in 20,000 |
 | Never divides | 9 | 100.0% | 0.0% | 100.0% | 86.7% | 98.7% | 0.1 ± 0.0% | 0 in 20,000 |
-| Takes every shoe for one deck | 7 | 100.0% | 0.0% | 65.1% | 98.1% | 100.0% | 1.5 ± 0.2% | 0 in 20,000 |
-| Takes every shoe for one deck | 8 | 100.0% | 0.0% | 55.1% | 96.6% | 99.7% | 0.3 ± 0.1% | 0 in 20,000 |
+| Takes every shoe for one deck | 7 | 100.0% | 0.0% | 65.7% | 98.2% | 100.0% | 0.3 ± 0.1% | 0 in 20,000 |
+| Takes every shoe for one deck | 8 | 100.0% | 0.0% | 55.4% | 96.6% | 99.7% | 0.2 ± 0.1% | 0 in 20,000 |
 | Takes every shoe for one deck | 9 | 100.0% | 0.0% | 13.4% | 86.7% | 98.7% | 0 in 20,000 | 0 in 20,000 |
-| Never looks at the tray, and divides by one and a half | 7 | 100.0% | 100.0% | 65.1% | 98.2% | 100.0% | 28.4 ± 0.6% | 0 in 20,000 |
-| Never looks at the tray, and divides by one and a half | 8 | 100.0% | 28.2% | 55.1% | 98.2% | 99.7% | 1.7 ± 0.2% | 1.2 ± 0.2% |
+| Never looks at the tray, and divides by one and a half | 7 | 100.0% | 100.0% | 65.7% | 98.3% | 100.0% | 13.6 ± 0.5% | 0 in 20,000 |
+| Never looks at the tray, and divides by one and a half | 8 | 100.0% | 27.9% | 55.4% | 98.2% | 99.5% | 2.0 ± 0.2% | 1.5 ± 0.2% |
 | Never looks at the tray, and divides by one and a half | 9 | 100.0% | 33.7% | 13.4% | 92.0% | 99.4% | 0.1 ± 0.0% | 0.1 ± 0.0% |
-| The same, but guesses when asked how many decks are left | 7 | 100.0% | 100.0% | 50.2% | 98.2% | 100.0% | 8.3 ± 0.4% | 7.4 ± 0.4% |
-| The same, but guesses when asked how many decks are left | 8 | 100.0% | 28.2% | 60.7% | 98.2% | 99.7% | 2.2 ± 0.2% | 1.6 ± 0.2% |
+| The same, but guesses when asked how many decks are left | 7 | 100.0% | 100.0% | 50.1% | 98.3% | 100.0% | 4.1 ± 0.3% | 3.9 ± 0.3% |
+| The same, but guesses when asked how many decks are left | 8 | 100.0% | 27.9% | 60.9% | 98.2% | 99.5% | 2.5 ± 0.2% | 1.9 ± 0.2% |
 | The same, but guesses when asked how many decks are left | 9 | 100.0% | 33.7% | 20.7% | 92.0% | 99.4% | 0.1 ± 0.0% | 0.1 ± 0.0% |
-| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.6% | 39.7 ± 0.7% | 0.1 ± 0.0% |
+| Plays the chart alone | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 96.6% | 35.6 ± 0.7% | 0 in 20,000 |
 | Plays the chart alone | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.8% | 47.7 ± 0.7% | 0.1 ± 0.1% |
-| The same, but always stands on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.7% | 38.9 ± 0.7% | 0.1 ± 0.0% |
+| The same, but always stands on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 96.7% | 36.9 ± 0.7% | 0 in 20,000 |
 | The same, but always stands on 16 against a 10 | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.8% | 47.0 ± 0.7% | 0.1 ± 0.0% |
-| The same, but guesses on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 97.6% | 38.2 ± 0.7% | 8.7 ± 0.4% |
+| The same, but guesses on 16 against a 10 | 8 | 100.0% | 100.0% | 100.0% | 100.0% | 96.6% | 34.9 ± 0.7% | 4.9 ± 0.3% |
 | The same, but guesses on 16 against a 10 | 9 | 100.0% | 100.0% | 100.0% | 100.0% | 97.8% | 45.4 ± 0.7% | 13.0 ± 0.5% |
 
 **How many hands a level takes, for somebody who gets everything right**
@@ -464,19 +464,43 @@ From level 5 on, the three grades aren't enough. The report card also has a line
 | 4 | 40 | 42 | 42 | 42 | 42 | 45 |
 | 5 | 40 | 42 | 42 | 42 | 42 | 45 |
 | 6 | 60 | 64 | 66 | 67 | 104 | 239 |
-| 7 | 60 | 63 | 65 | 73 | 109 | 231 |
-| 8 | 60 | 64 | 111 | 134 | 187 | 245 |
+| 7 | 40 | 42 | 44 | 44 | 45 | 106 |
+| 8 | 40 | 42 | 44 | 45 | 62 | 125 |
 | 9 | 60 | 69 | 110 | 136 | 196 | 249 |
 
 <!-- end of missing-skills -->
 
-- **Nobody passes without the level's skill.** By the three grades alone, never raising the bet passed levels 6 and 7 three times in ten, never dividing six to eight times in ten, and the chart alone four or five times in ten at levels 8 and 9. With the lines it's never, or for the chart about once in 1,000 tries, when no such play had come up in 240 hands.
-- **Two habits needed a line of their own.** A reviewer found that saying one and a half decks every time passed level 7 nearly always, and that always standing on 16 against a 10 passed levels 8 and 9 four times in ten, without counting anything. Now it's never and once in 1,000.
-- **Guessing still gets through now and then:** 7 times in 100 for the decks left at level 7, and 9 and 13 in 100 for 16 against a 10 at levels 8 and 9. There are only a few such answers in a level. More than half right instead of at least half would make it about half as often, but then a good player who slips once fails more often too. Dividing by one and a half every time passes level 8 about once in 80 tries.
+- **Nobody passes without the level's skill.** By the three grades alone, never raising the bet passes levels 6 and 7 three times in ten, never dividing six or seven times in ten, and the chart alone three or four times in ten at level 8 and five at level 9. With the lines it's never, or for the chart at level 9 about once in 1,000 tries, when no such play had come up in 240 hands.
+- **Two habits needed a line of their own.** A reviewer found that saying one and a half decks every time passed level 7 nearly always, and that always standing on 16 against a 10 passed levels 8 and 9 four times in ten, without counting anything. Now it's never, and once in 1,000 at level 9.
+- **Guessing still gets through now and then:** 4 times in 100 for the decks left at level 7, and 5 and 13 in 100 for 16 against a 10 at levels 8 and 9. There are only a few such answers in a level. More than half right instead of at least half would make it about half as often, but then a good player who slips once fails more often too. Dividing by one and a half every time passes level 8 about once in 70 tries.
 - **Somebody who gets everything right always passes.** The lines cost them nothing but time.
-- **Taking every shoe for one deck** is the same as never dividing. Two answers in three about the decks left are right that way at level 7, and there are about 14 of them, so its count grade fails too.
+- **Taking every shoe for one deck** is the same as never dividing. Two answers in three about the decks left are right that way at level 7, and there are about 11 of them, so its count grade fails too.
 - **Counting has to be close to perfect.** Missing one card in 100 passes level 4 three times in four, levels 6 and 7 about one time in five, and level 9 one time in 300.
-- **From level 8 a try can take a while:** one in 20 goes on for about 135 hands, twice as long as usual, until everything that has a line has come up. Without waiting for it, somebody without the skill could pass whenever it didn't. After 240 hands it's enough: about 1 try in 500 gets there.
+- **At level 9 a try can take a while:** one in 20 goes on for about 135 hands, twice as long as usual, until everything that has a line has come up. Without waiting for it, somebody without the skill could pass whenever it didn't. After 240 hands it's enough: about 1 try in 500 gets there.
+
+### A shoe that's picked
+
+Levels 7 and 8 had 60 hands at first, and were as level 9 still is: one try in ten took 112 hands at level 8, and the longest 245. Measured on the real page, at its real speed, somebody who gets everything right needed 28 and 30 minutes for level 7, and 27 and 33 for level 8. Three changes brought them to 19 (`node e2e/how-long.ts 7`, with 60 tries):
+
+- **At least 40 hands,** as at levels 1 to 5.
+- **When there's about one shoe to go and something hasn't come up yet,** the next shoe is shuffled until it does in it. One shoe in six has a count-based play that the chart gets wrong, and one in five a true count where dividing matters.
+- **Level 7 asks for 92% of the counts,** and for the decks left a little more often.
+
+Who passes now, and who passed with 60 hands:
+
+| Player | Level 7 before | Level 7 now | Level 8 before | Level 8 now |
+|---|---|---|---|---|
+| Everything right | Always | Always | Always | Always |
+| Misses 1 card in 400 | 94.5% | 86% | 49% | 36% |
+| Misses 1 card in 200 | 69.7% | 59% | 16% | 14% |
+| Misses 1 card in 100 | 23.0% | 23.1% | 1.7% | 2.4% |
+| Guesses the decks left | 7.4% | 3.9% | 1.6% | 1.9% |
+| Guesses on 16 against a 10 | | | 8.7% | 4.9% |
+| Never raises, never divides, or plays the chart alone | Never | Never | Never, or 1 in 1,000 | Never |
+
+**What a picked shoe costs:** about $40 at level 8, on average. Somebody who does everything right wins 1.2 smallest bets in 100 hands there, and loses 30 in 100 hands from shoes that were picked for a count-based play (1.9 million hands), and there are five hands in one. That isn't the dealer's doing: what the shoe is picked for is a 16 against a 10 or something like it, and nobody does well with those. A night at that level swings by $800 either way, and the weeks after it bring in at least $10,000, so nobody misses it. But it's no gift.
+
+The rows for 1 card in 200 and in 400 are from 3,000 to 5,000 tries, and the others from 20,000. A try is a little harder for a good counter, and a third shorter, so getting through takes less time than before for everybody.
 
 ## Asking for the true count
 
@@ -491,25 +515,25 @@ The true count is only asked for when a player who gives the running count inste
 | Player | Level | True counts asked for, in a visit | Visits with only one | Of those, right | Would pass on the three grades alone | Passes |
 | --- | --- | --- | --- | --- | --- | --- |
 | Everything right | 6 | 2.6 | 23.7 ± 0.6% | 100.0% | 20,000 in 20,000 | 20,000 in 20,000 |
-| Everything right | 7 | 2.5 | 26.8 ± 0.6% | 100.0% | 20,000 in 20,000 | 20,000 in 20,000 |
-| Everything right | 8 | 5.2 | 3.6 ± 0.3% | 100.0% | 20,000 in 20,000 | 20,000 in 20,000 |
+| Everything right | 7 | 1.8 | 48.8 ± 0.7% | 100.0% | 20,000 in 20,000 | 20,000 in 20,000 |
+| Everything right | 8 | 2.9 | 17.7 ± 0.5% | 100.0% | 20,000 in 20,000 | 20,000 in 20,000 |
 | Everything right | 9 | 3.3 | 16.5 ± 0.5% | 100.0% | 20,000 in 20,000 | 20,000 in 20,000 |
 | Gives the running count | 6 | 2.6 | 23.7 ± 0.6% | 0.0% | 62.0 ± 0.7% | 0 in 20,000 |
-| Gives the running count | 7 | 2.5 | 26.8 ± 0.6% | 0.0% | 80.6 ± 0.6% | 1 in 20,000 |
-| Gives the running count | 8 | 5.2 | 3.6 ± 0.3% | 0.0% | 2.9 ± 0.2% | 0 in 20,000 |
+| Gives the running count | 7 | 1.8 | 48.8 ± 0.7% | 0.0% | 69.4 ± 0.7% | 0 in 20,000 |
+| Gives the running count | 8 | 2.9 | 17.5 ± 0.5% | 0.0% | 2.0 ± 0.2% | 0 in 20,000 |
 | Gives the running count | 9 | 3.3 | 16.4 ± 0.5% | 0.0% | 0.2 ± 0.1% | 0 in 20,000 |
 | Gives the running count, and misses 1 card in 100 | 6 | 2.6 | 23.7 ± 0.6% | 5.0% | 2.4 ± 0.2% | 0.2 ± 0.1% |
-| Gives the running count, and misses 1 card in 100 | 7 | 2.5 | 26.8 ± 0.6% | 5.9% | 3.8 ± 0.3% | 0.4 ± 0.1% |
-| Gives the running count, and misses 1 card in 100 | 8 | 5.2 | 3.6 ± 0.3% | 4.0% | 5 in 20,000 | 3 in 20,000 |
+| Gives the running count, and misses 1 card in 100 | 7 | 1.8 | 48.8 ± 0.7% | 5.9% | 4.6 ± 0.3% | 0.5 ± 0.1% |
+| Gives the running count, and misses 1 card in 100 | 8 | 2.9 | 17.5 ± 0.5% | 3.8% | 0.1 ± 0.0% | 4 in 20,000 |
 | Gives the running count, and misses 1 card in 100 | 9 | 3.3 | 16.4 ± 0.5% | 4.8% | 0 in 20,000 | 0 in 20,000 |
 | Misses 1 card in 100 | 6 | 2.6 | 23.7 ± 0.6% | 99.4% | 21.2 ± 0.6% | 21.2 ± 0.6% |
-| Misses 1 card in 100 | 7 | 2.5 | 26.8 ± 0.6% | 98.8% | 23.2 ± 0.6% | 23.2 ± 0.6% |
-| Misses 1 card in 100 | 8 | 5.2 | 3.6 ± 0.3% | 78.7% | 1.8 ± 0.2% | 1.8 ± 0.2% |
+| Misses 1 card in 100 | 7 | 1.8 | 48.8 ± 0.7% | 98.8% | 23.5 ± 0.6% | 23.4 ± 0.6% |
+| Misses 1 card in 100 | 8 | 2.9 | 17.6 ± 0.5% | 78.7% | 2.4 ± 0.2% | 2.4 ± 0.2% |
 | Misses 1 card in 100 | 9 | 3.3 | 16.5 ± 0.5% | 87.2% | 0.4 ± 0.1% | 0.4 ± 0.1% |
 
 <!-- end of true-counts -->
 
-- Giving the running count instead is never right on those checks, for somebody who doesn't miss a card. By the three grades alone it passed level 6 more than half the time, and level 7 four times in five.
+- Giving the running count instead is never right on those checks, for somebody who doesn't miss a card. By the three grades alone it passes level 6 more than half the time, and level 7 two times in three.
 - Now and then it's right by a second mistake: missing a card brings the running count to what the true count was. That passes level 6 about one time in 500, and level 7 one in 250.
 - **One is often all there is.** In levels 6 and 7 that's about one try in four, and then a single wrong answer fails it.
 
@@ -636,18 +660,18 @@ And this is how close that gets. Each way of betting was played out 40,000 times
 | 6 | 60 at a good count | 69.7 ± 0.5% | 68.3% | 64.1% to 71.3% | -1.4 |
 | 7 | As taught | 0 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |
 | 7 | 4 at every count | 0 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |
-| 7 | 8 at every count | 0.3 ± 0.1% | 0.3% | 0.3% to 0.3% | 0.0 |
-| 7 | 16 at every count | 15.2 ± 0.4% | 15.1% | 15.1% to 15.1% | -0.1 |
+| 7 | 8 at every count | 8 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |
+| 7 | 16 at every count | 7.5 ± 0.3% | 7.4% | 7.4% to 7.4% | -0.1 |
 | 7 | 8 at a good count | 0 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |
-| 7 | 20 at a good count | 1.2 ± 0.1% | 1.2% | 0.7% to 1.8% | 0.0 |
-| 7 | 60 at a good count | 35.8 ± 0.5% | 34.8% | 30.8% to 38.8% | -1.0 |
+| 7 | 20 at a good count | 0.3 ± 0.1% | 0.3% | 0.1% to 0.5% | 0.0 |
+| 7 | 60 at a good count | 24.6 ± 0.4% | 23.7% | 18.4% to 28.5% | -0.9 |
 | 8 | As taught | 0 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |
 | 8 | 4 at every count | 0 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |
 | 8 | 8 at every count | 0 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |
-| 8 | 16 at every count | 0.3 ± 0.1% | 0.3% | 0.3% to 0.3% | 0.0 |
+| 8 | 16 at every count | 9 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |
 | 8 | 8 at a good count | 0 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |
 | 8 | 20 at a good count | 0 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |
-| 8 | 60 at a good count | 7.9 ± 0.3% | 8.0% | 8.0% to 8.1% | 0.1 |
+| 8 | 60 at a good count | 3.3 ± 0.2% | 3.4% | 3.4% to 3.4% | 0.1 |
 | 9 | As taught | 0 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |
 | 9 | 4 at every count | 0 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |
 | 9 | 8 at every count | 0 in 40,000 | 0.0% | 0.0% to 0.0% | 0.0 |

@@ -2,15 +2,17 @@ import { expect, type Page } from '@playwright/test';
 import { readdirSync } from 'node:fs';
 import { betForCount } from '../src/counting/bets.ts';
 import { hiLoValue } from '../src/counting/hi-lo.ts';
-import { trueCount } from '../src/counting/true-count.ts';
+import { cardsLeft, decksLeft, trueCount } from '../src/counting/true-count.ts';
 import type { Rank } from '../src/engine/card.ts';
+import type { Lever } from '../src/heat/heat.ts';
 import { findLevel } from '../src/progress/levels.ts';
+import { LEVER_NAMES } from '../src/ui/game/pit-words.ts';
 import { StandIn } from '../src/ui/game/stand-in.ts';
 import { Lesson } from '../src/ui/lessons/lesson.ts';
 import type { LessonScript } from '../src/ui/lessons/script.ts';
 import { tableFor } from '../src/ui/lessons/table-for.ts';
 import { signed } from '../src/table/words.ts';
-import { decksText } from '../src/ui/game/wording.ts';
+import { answerText, decksText } from '../src/ui/game/wording.ts';
 import { button, cards, isPhone } from './at-a-table.ts';
 
 /** What the browser tests that go through a lesson share. */
@@ -46,6 +48,16 @@ export async function give(page: Page, name: string): Promise<void> {
   await page.keyboard.press(key === 'Plus' ? '+' : key!);
 }
 
+/** One of the levers, in its own place. Its name begins with the word that's on it. */
+export async function giveLever(page: Page, lever: Lever): Promise<void> {
+  const one = button(page, new RegExp(`^${LEVER_NAMES[lever]}`));
+  await expect(one).toHaveAttribute('aria-disabled', 'false');
+  if (isPhone(page)) {
+    await page.waitForTimeout(220);
+    await one.tap();
+  } else await page.keyboard.press((await one.getAttribute('aria-keyshortcuts'))!);
+}
+
 export const PLAY_NAMES = { hit: 'Hit', stand: 'Stand', double: 'Double', split: 'Split' } as const;
 
 /**
@@ -54,21 +66,37 @@ export const PLAY_NAMES = { hit: 'Hit', stand: 'Stand', double: 'Double', split:
  * true count wherever there are decks to divide by.
  */
 function rightAt(script: LessonScript, at: number) {
-  const level = tableFor(script, findLevel(script.motel ? 6 : 5));
+  const isInReno = script.motel || script.steps.some(({ pit }) => pit);
+  const level = tableFor(script, findLevel(isInReno ? 7 : 5));
   const stage = new StandIn('full');
   const nothing = () => {};
   const lesson = new Lesson(script, stage, { level, from: at, onMove: nothing, onDone: nothing });
   stage.skip();
-  const { running: shown, bets, decks } = lesson.view;
+  const {
+    running: shown,
+    bets,
+    decks,
+    trueCount: byCount,
+    countPlays,
+    trayMarks,
+    pit,
+  } = lesson.view;
   const running = shown ?? lesson.running;
-  const count = decks ? trueCount(running, decks.left * 52) : running;
+  const { inShoe } = cardsLeft(lesson.table);
+  // By the decks that are shown, or else by what's in the tray.
+  const divided = trueCount(running, decks ? decks.left * 52 : inShoe);
+  const byTrue =
+    decks !== null || (script.steps[at]!.ask !== 'count' && level.betTable.by === 'true');
+  const count = byTrue ? divided : running;
   const bet = betForCount(level.betTable, count, level.smallestBet);
-  return { count, bet, chip: level.smallestBet, shown, bets, decks };
+  const left = decksLeft(inShoe);
+  const chip = level.smallestBet;
+  return { count, bet, chip, left, shown, bets, decks, byCount, countPlays, trayMarks, pit };
 }
 
 /** The count, the decks and the bets to go by are on the page, right, exactly when they should be. */
 async function seesWhatToGoBy(page: Page, script: LessonScript, at: number): Promise<void> {
-  const { shown, bets, decks } = rightAt(script, at);
+  const { shown, bets, decks, byCount, countPlays, trayMarks, pit } = rightAt(script, at);
   const count = page.locator('.plate-running-count');
   await expect(count).toHaveText(shown === null ? [] : [`Running count ${signed(shown)}`]);
   const rows = page.getByRole('list', { name: 'What to bet at each count' }).getByRole('listitem');
@@ -80,17 +108,27 @@ async function seesWhatToGoBy(page: Page, script: LessonScript, at: number): Pro
   await expect(page.locator('.lesson-decks p')).toHaveText(
     decks ? [`${decksText(left)} left${share}`] : [],
   );
-  for (const one of [...(await count.all()), ...(await rows.all()), ...(await pictures.all())])
-    await expect(one).toBeVisible();
+  const truly = page.locator('.plate-true-count');
+  await expect(truly).toHaveText(byCount === null ? [] : [`True count ${signed(byCount)}`]);
+  const plays = page
+    .getByRole('list', { name: 'The true count each play begins at' })
+    .getByRole('listitem');
+  await expect(plays).toHaveText((countPlays ?? []).map(({ hand, from }) => `${hand} ${from}`));
+  const marks = page.locator('.tray-marks li');
+  await expect(marks).toHaveCount(trayMarks?.length ?? 0);
+  await expect(page.locator('.pit-words')).toHaveText(pit ? [pit.words] : []);
+  for (const all of [count, truly, rows, plays, pictures]) {
+    for (const one of await all.all()) await expect(one).toBeVisible();
+  }
 }
 
-/** Gives a count on the strip or in the box, the way it's done at the table. */
-export async function giveCount(page: Page, count: number): Promise<void> {
+/** Gives a number on the strip or in the box, the way it's done at the table. Decks come in halves. */
+export async function giveCount(page: Page, count: number, step = 1): Promise<void> {
   if (isPhone(page)) {
     const by = button(page, count > 0 ? 'Higher' : 'Lower');
     await expect(page.getByRole('slider')).toBeVisible();
-    for (let step = 0; step < Math.abs(count); step++) await by.tap();
-    const text = count > 0 ? `+${count}` : count < 0 ? `−${-count}` : '0';
+    for (let steps = 0; steps < Math.abs(count) / step; steps++) await by.tap();
+    const text = step < 1 ? answerText('decks left', count) : signed(count);
     await button(page, `That’s it: ${text}`).tap();
     return;
   }
@@ -116,10 +154,9 @@ export async function through(page: Page, script: LessonScript, at: number): Pro
   await seesWhatToGoBy(page, script, at);
   switch (step.ask) {
     case 'play':
-      await give(
-        page,
-        step.right === 'no insurance' ? 'No insurance' : PLAY_NAMES[step.right as 'hit'],
-      );
+      if (step.right === 'insurance') await give(page, 'Insure');
+      else if (step.right === 'no insurance') await give(page, 'No insurance');
+      else await give(page, PLAY_NAMES[step.right]);
       await expect(words(page)).toHaveText(step.then);
       break;
     case 'pick': {
@@ -145,6 +182,14 @@ export async function through(page: Page, script: LessonScript, at: number): Pro
     case 'count':
     case 'true count':
       await giveCount(page, rightAt(script, at).count);
+      await expect(words(page)).toHaveText(step.then);
+      break;
+    case 'decks left':
+      await giveCount(page, rightAt(script, at).left, 0.5);
+      await expect(words(page)).toHaveText(step.then);
+      break;
+    case 'lever':
+      await giveLever(page, step.lever);
       await expect(words(page)).toHaveText(step.then);
       break;
     case 'bet': {

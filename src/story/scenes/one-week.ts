@@ -28,6 +28,7 @@ export default {
       shot: 'close',
       people: [{ who: 'lorraine', pose: 'stand', at: 60, facing: 'left' }],
       steps: [
+        { who: 'lorraine', say: 'What are you looking at?' },
         {
           replies: [
             {

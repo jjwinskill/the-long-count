@@ -154,7 +154,7 @@ export default {
       steps: [
         {
           who: 'earl',
-          say: 'So that’s Reno. Up at the lake there’s a dozen rooms that never heard of you.',
+          say: 'So that’s Reno. Up at the lake there’s a whole street of rooms that never heard of you.',
         },
         {
           who: 'earl',

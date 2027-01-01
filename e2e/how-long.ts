@@ -78,7 +78,7 @@ function play(seed: number): Try {
   const slot = new SaveSlot<Game>(new Memory(), 'game', 'somebody');
   const through = new Playthrough(
     slot,
-    newStory<Game['seat'] & object>({ name: 'Sam', seed }, Number(number)) as Game,
+    newStory<Game['seat'] & object>({ name: 'Sam', seed }, Number(number)),
     null,
     () => ({ heat: isWatched, talk: true }),
   );
@@ -183,7 +183,7 @@ function play(seed: number): Try {
         }
       }
     }
-    if (sitting.view.over!.how === 'thrown out') result.out += 1;
+    if (sitting.view.over.how === 'thrown out') result.out += 1;
     if (!through.leaving.isLevelOver) spent['the pit boss'] += THINKS.leave;
     through.getUp();
   }

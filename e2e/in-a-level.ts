@@ -1,12 +1,13 @@
 import { expect, type Page } from '@playwright/test';
 import { bestBet } from '../src/counting/bets.ts';
-import { bestPlay } from '../src/counting/strategy.ts';
-import { cardsLeft, trueCount } from '../src/counting/true-count.ts';
+import { bestPlay, shouldInsure } from '../src/counting/strategy.ts';
+import { cardsLeft, decksLeft, trueCount } from '../src/counting/true-count.ts';
 import type { Table } from '../src/engine/table.ts';
 import type { Question } from '../src/progress/count-check.ts';
 import { findLevel } from '../src/progress/levels.ts';
 import { levelOf } from '../src/progress/story.ts';
-import type { Game } from '../src/ui/levels/playthrough.ts';
+import { answerText } from '../src/ui/game/wording.ts';
+import type { Game, TableSettings } from '../src/ui/levels/playthrough.ts';
 import { Player, type Robot } from '../src/ui/levels/testing/robot.ts';
 import { button, hurry, isPhone, press, watchForProblems } from './at-a-table.ts';
 
@@ -47,8 +48,9 @@ export function playedTo(
   level: number,
   until: (player: Player) => void,
   seed = 5,
+  settings?: () => TableSettings,
 ): Player {
-  const player = new Player(robot, level, seed);
+  const player = new Player(robot, level, seed, settings);
   until(player);
   return player;
 }
@@ -84,7 +86,10 @@ export async function robotPlaysOn(page: Page, address: string, name: string): P
 
 /** Plays every hand from here right, up to the end of the level. */
 export async function playOut(page: Page, level: number): Promise<void> {
-  const { betTable, smallestBet, money } = findLevel(level);
+  const { betTable, smallestBet, money, playsBy } = findLevel(level);
+  /** What the count is, where it decides on plays too. */
+  const countIn = ({ running, cardsLeft }: { running: number; cardsLeft: number }) =>
+    playsBy === 'chart' ? null : trueCount(running, cardsLeft);
   const chip = money === 'matchsticks' ? /^Add 1 / : `Add $${smallestBet / 100}`;
   for (let moves = 0; moves < 1_000; moves++) {
     // All in one look, because anything can have gone by the time of the next one.
@@ -118,16 +123,18 @@ export async function playOut(page: Page, level: number): Promise<void> {
         break;
       }
       case 'insurance':
-        await click('No insurance');
+        await click(shouldInsure(table!, countIn(count!)) ? /^Insure/ : 'No insurance');
         break;
       case 'play': {
         const names = { hit: 'Hit', stand: 'Stand', double: 'Double', split: 'Split' };
-        await click(names[bestPlay(table!, null)]);
+        await click(names[bestPlay(table!, countIn(count!))]);
         break;
       }
-      case 'check':
-        await answer(page, rightCount(table!, count!.running, check?.question ?? 'running count'));
+      case 'check': {
+        const question = check?.question ?? 'running count';
+        await answer(page, rightCount(table!, count!.running, question), question);
         break;
+      }
       case 'verdict':
         await click(/^(Next hand|Show them all)$/);
         break;
@@ -140,19 +147,26 @@ export async function playOut(page: Page, level: number): Promise<void> {
 
 /** What's right for whichever count is asked for. */
 function rightCount(table: Table, running: number, question: Question): number {
-  return question === 'true count' ? trueCount(running, cardsLeft(table).inShoe) : running;
+  const { inShoe } = cardsLeft(table);
+  if (question === 'decks left') return decksLeft(inShoe);
+  return question === 'true count' ? trueCount(running, inShoe) : running;
 }
 
 /** Gives the count that's asked for between two hands. */
-export async function answer(page: Page, count: number): Promise<void> {
+export async function answer(
+  page: Page,
+  count: number,
+  question: Question = 'running count',
+): Promise<void> {
   if (!isPhone(page)) await page.getByRole('textbox').fill(String(count));
   else {
     const strip = page.getByRole('slider');
     await strip.focus();
-    for (let steps = 0; steps < Math.abs(count); steps++) {
+    const step = question === 'decks left' ? 0.5 : 1;
+    for (let steps = 0; steps < Math.abs(count) / step; steps++) {
       await page.keyboard.press(count > 0 ? 'ArrowRight' : 'ArrowLeft');
     }
-    const text = count > 0 ? `+${count}` : count < 0 ? `−${-count}` : '0';
+    const text = answerText(question, count);
     await expect(strip)
       .toHaveAttribute('aria-valuetext', text)
       .catch(() => {});

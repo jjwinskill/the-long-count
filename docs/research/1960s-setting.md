@@ -176,6 +176,7 @@ In practice, yes. Counting itself was not a crime, and no 1960s ruling on barrin
 - **The Strip, 1962:** the Stardust had about 25 blackjack tables, mostly empty in the morning. The Thunderbird's lounge acts were deafening. The Riviera was calm. (Barnhart)
 - **Downtown:** cheaper play and a different crowd from the Strip. (Petricciani, on the Fremont)
 - **Atlantic City:** the 500 Club had a curving black bar, zebra-striped wallpaper, an indoor waterfall with artificial plants, and a showroom in burgundy velvet. [Wikipedia: 500 Club](https://en.wikipedia.org/wiki/500_Club)
+- **Lake Tahoe:** gambling rooms stood next to each other at the state line on the south shore. Harvey's had been there since 1944 and put up an eleven-story hotel in 1963, and Harrah's had been there since 1955. Read on December 31, 2026. [Wikipedia: Harveys Lake Tahoe](https://en.wikipedia.org/wiki/Harveys_Lake_Tahoe), [Wikipedia: Harrah's Lake Tahoe](https://en.wikipedia.org/wiki/Harrah%27s_Lake_Tahoe)
 - **A run-down club, Reno, before 1964:** rubber linoleum floors and felt patched in pieces to save money. (Petricciani, p. 118)
 
 ### Prices, cars, music

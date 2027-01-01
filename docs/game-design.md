@@ -20,7 +20,7 @@ It's for anyone who knows how to play blackjack. No knowledge of counting or bas
 | 4 | Hot Springs club | 1 | Running count through the deck | 2 | Slow, dealer leads |
 | 5 | Hot Springs club | 1 | Betting with the count | 2 | Slow, dealer leads |
 | 6 | Reno casino | 2 | True count | 2 | Medium |
-| 7 | Reno casino | 2 | Judging decks left, and managing heat | 3 | Medium |
+| 7 | Reno casino | 2 | Judging decks left, and managing heat | 3 | Brisk |
 | 8 | Reno casino | 2 | Plays that change with the count | 3 | Brisk |
 | 9 | Las Vegas Strip | 4 | Full speed, distractions, and joining the partner's table | 4 | Full |
 | 10 | Calloway's casino | 4 | Finale | 4 | Full |
@@ -31,7 +31,11 @@ Full speed is a card about every 0.6 seconds during the deal (start).
 
 **A deck against the clock** comes before level 4, and from the title at any time, also without a saved game. The player turns over 51 cards at their own speed. The count is asked for twice at moments nobody knows, somewhere from the 14th card to the 22nd and from the 30th to the 38th, and once more before the last card. The clock stands still for all three. A wrong count shows the cards again, and the deck goes on from the right one. The best time is the fastest deck with every count right. It belongs to the browser: a new game leaves it alone, and only a better one replaces it. There's no other limit, and nobody needs a time or a right count to go on with the Story. If the page is hidden or the phone turned while the clock runs, that deck is put away and there's a new one.
 
-**Length:** 15 to 20 minutes per level, about 40 hands early and 60 later (start). A level ends at a shuffle once enough has been graded: at least 10 count checks, 40 plays and, where bets are graded, 30 bets. From level 5 it also goes on until each of its skill lines has come up, but never for more than 240 hands. That's rarely a wait before level 8. In levels 8 and 9, one try in 10 takes about 110 hands, and one in 20 about 135.
+**Length:** 15 to 20 minutes per level, about 40 hands at levels 1 to 5, and again at 7 and 8, and 60 at levels 6 and 9 (start). A level ends at a shuffle once enough has been graded: at least 10 count checks, 40 plays and, where bets are graded, 30 bets. From level 5 it also goes on until each of its skill lines has come up, but never for more than 240 hands. In level 9, one try in 10 takes about 110 hands, and one in 20 about 135.
+
+**Why levels 7 and 8 have 40 hands:** with three others at the table a hand takes the dealer 18 seconds at full speed, and the player about 9 more. Sixty of them were 28 to 33 minutes, measured at real speed, and waiting for one of the plays of level 8 to come up made it 50 for one try in ten. Forty are 18 to 20.
+
+**A shoe that's picked, at levels 7 and 8:** when there's about one shoe to go and something on the level's list of skills hasn't come up, the dealer gets a shoe in which it does. It's shuffled like any other until one fits, which is usually within ten times. The player is told beforehand. Nobody passes by it who wouldn't have: whoever hasn't got the skill is only asked sooner. Nearly every try ends after 42 to 45 hands that way.
 
 **Another table in the middle of a level:** walking away or being thrown out doesn't end it. The hands, the grades and the cash come along, and so does what the pit boss knows. The count is asked for first, as before a shuffle. **A shoe that the player leaves in the middle only counts for what went wrong in it.** Its hands have to be played again, and so does whatever they got right. The beginning of a shoe is the easy part, so otherwise somebody who loses a long count could pass by playing a hand each at a lot of tables. If enough has been graded by then, that's the end of the level.
 
@@ -71,7 +75,7 @@ This table is a draft built from the agreed three-step rule.
 ## Count checks
 
 - **How often (start):** after every hand in levels 2 to 4; every other hand in level 5; about 1 hand in 3 in level 6, 1 in 4 in levels 7 and 8, and 1 in 5 from level 9. There's always one at the shuffle from level 4 on.
-- **What's asked:** the running count. From level 6, sometimes the true count, and only when dividing by the decks left changes the answer. In levels 6 and 7 that's rare, so it's asked after every hand where it does, on top of the others. From level 8, about one check in three asks for the decks left instead. Level 7 teaches that, so there it's asked on top of the others, after half of the hands early or late in the shoe. In between, one deck and one and a half are both right, so the same answer every time would do.
+- **What's asked:** the running count. From level 6, sometimes the true count, and only when dividing by the decks left changes the answer. In levels 6 and 7 that's rare, so it's asked after every hand where it does, on top of the others. From level 8, about one check in three asks for the decks left instead. Level 7 teaches that, so there it's asked on top of the others, after three in five of the hands early or late in the shoe. In between, one deck and one and a half are both right, so the same answer every time would do.
 - **When:** between hands, never in the middle of a decision.
 - **Input:** a number strip to flick or tap on the phone, typed digits on desktop. It always starts at 0 and all aids are hidden while it's open.
 - **Wrong answers:** the cards since the player last had the count right replay one at a time with the count beside each, so they see where it slipped.
@@ -84,9 +88,11 @@ This table is a draft built from the agreed three-step rule.
 | 1 | Not graded | Not graded | 90% |
 | 2 and 3 | 80% | Not graded | 90% |
 | 4 | 90% | Not graded | 95% |
-| 5 to 7 | 90% | 85% | 95% |
+| 5 and 6 | 90% | 85% | 95% |
+| 7 | 92% | 85% | 95% |
 | 8 to 10 | 95% | 95% | 98% |
 
+- **Level 7 asks for 92%** of its counts, where the levels around it ask for 90 (draft). It has fewer hands than it had at first, so chance decides more, and with 90% a player who misses one card in a hundred would have passed more often than before.
 - **A count check that doesn't follow a bet,** after sitting out or on walking away, can only cost: a wrong answer counts, and a right one doesn't. Otherwise somebody could sit out a hand at one table after another and collect right answers.
 - **A right count** is exact for the running count. A true count within 1 is right through level 7, and exact by the game's rounding after that (draft).
 - **A right bet** at a bad count is the smallest bet. At a good count it's at least twice the smallest bet, with no upper limit. In level 5, a good count is a running count of +1 or more. From level 6, it's a true count of +2 or more. With less than twice the smallest bet left, a bet isn't graded: there's nothing to choose.
@@ -105,7 +111,7 @@ This table is a draft built from the agreed three-step rule.
 | Plays where the count overrules the chart | From 8 | Count-based plays and insurance where the chart is wrong |
 | Count-based plays other than standing on 16 against a 10 | From 8 | The same without that one, and hitting 16 against a 10 below a true count of 0 |
 
-At least one has to have come up, and at least half of them have to be right. One that hasn't come up in 240 hands isn't needed any more. One the player asked for help with counts as not right. While an aid is there that goes away later in the level, its answers don't count either way. By the three grades alone, a player who never divides passes level 6 more than half the time. With these it's never, in 20,000 tries. Guessing sometimes works: about 1 try in 10 at levels 7 to 9. The last two are there because one habit could pass for the skill: saying the same number of decks every time, or always standing on 16. The finale has none.
+At least one has to have come up, and at least half of them have to be right. One that hasn't come up in 240 hands isn't needed any more. One the player asked for help with counts as not right. While an aid is there that goes away later in the level, its answers don't count either way. By the three grades alone, a player who never divides passes level 6 more than half the time. With these it's never, in 20,000 tries. Guessing sometimes works: about 1 try in 20 at levels 7 and 8, and 1 in 8 at level 9. The last two are there because one habit could pass for the skill: saying the same number of decks every time, or always standing on 16. The finale has none.
 
 ## The math the lessons teach
 
@@ -181,6 +187,12 @@ Every lesson follows **why, show, try**, for people with very short attention sp
 
 **The true count, before level 6,** is four lessons, just under three minutes together: why to divide, rounding down, the new bets, and both counts at once. The decks left are shown as a picture. Counts that come up in Reno are what's practiced, with half decks too: double both numbers, and 5 over 1½ is 10 over 3. That +9 can mean two different bets is shown with four decks and with two, because in Reno it always gets the biggest.
 
+**Judging the decks left, before level 7,** is two lessons: whole decks first, and then half decks, which is as fine as it ever gets. The tray on the table is the real one, and marks beside it show how high a deck is, until it's asked for. Lorraine has borrowed a tray from a casino. How thick a deck looks is measured, in [counting-math.md](research/counting-math.md#how-thick-a-deck-looks).
+
+**The pit boss, before level 7,** is two lessons at the level's own table, by his own rules: what makes him look up, and then each of the four levers once, while he's on the phone. They say that doubling the last bet is always safe and still right at a good count, so nobody has to follow the bet advice when it jumps. They come last, and aren't there for somebody who has switched him off.
+
+**The plays that go by the count, before level 8,** are four lessons. Each of the five plays gets a hand where the count changes the answer and one where it doesn't. Earl teaches insurance, because he promised at level 1 to say when "never take it" changes. The last lesson has an exact true count, a bet without advice, and a hand where the player works out everything alone. The help there is at the table for the first 20 hands is on the page before the level.
+
 ## Beginning in Reno
 
 Safari clears a saved game after a week without a visit, and so does every other browser on an iPhone. Whoever has no saved game can take a test from the title, and begins at level 6 if they pass:
@@ -206,7 +218,7 @@ They bring $200, as everybody does at the beginning, and borrow the other $1,800
 | 10 | $10,000 | $200,000 | | |
 
 - **At the table**, wins and losses are real and stay with the player.
-- **After a pass**, a montage covers weeks of play, and the grades set what it pays. In Hot Springs it's one week, because levels 3, 4 and 5 are on three Saturdays in a row: March 14, 21 and 28. After the last one every table in town is shut, so there it's money that Earl has put by. A bare pass, with every grade exactly on its line, earns the step from this level's minimum cash to the next one's. Top grades, all at 100%, earn twice that. In between, it goes by how far each grade is from its pass mark to 100%, averaged over the grades that count at that level.
+- **After a pass**, a montage covers weeks of play, and the grades set what it pays. In Hot Springs it's one week, because levels 3, 4 and 5 are on three Saturdays in a row: March 14, 21 and 28. After the last one every table in town is shut, so there it's money that Earl has put by. After level 8 the player has just been shown out of Reno, so those weeks are played up at the lake. A bare pass, with every grade exactly on its line, earns the step from this level's minimum cash to the next one's. Top grades, all at 100%, earn twice that. In between, it goes by how far each grade is from its pass mark to 100%, averaged over the grades that count at that level.
 - **A pass always reaches the next minimum.** If a bad night at the table leaves the player short of it, the montage makes up the difference.
 - **The player starts with $200 of their own**, which stays in their pocket until level 3.
 - **Going broke** means having less than the smallest bet. It brings a short scene and a small stake from Earl, 40 smallest bets, added to what the player owes him. The level goes on from there, at the same table with the same shoe and the same count. The second time in one try it's two lines, the third time one, and so on in turn. In Reno he may be in the casino, as long as he doesn't touch a card, and nobody may see that he knows the player: so the money lies in a newspaper. In Las Vegas it's out on the street, because no casino there lets him in. The player settles up with Earl at the end.
@@ -254,7 +266,7 @@ How suspicious the casino is. It starts in level 7, and can be turned off in the
 
 Each of them gets the pit boss off the phone the first time, and every one but walking away wears off with use. The last warning names those that still help. The numbers behind this were settled by playing visits out, in [simulation-results.md](research/simulation-results.md#heat).
 
-Heat stays only if it's fun. What to try and what to watch for is in [heat-notes.md](heat-notes.md). Ejections in the Story happen whether it's on or off.
+Heat stays only if it's fun. What to try and what to watch for is in [heat-notes.md](heat-notes.md). Ejections in the Story happen whether it's on or off. Nothing about the pit boss can be heard, a tip included, because a chip says that a count was right.
 
 ## Story
 
@@ -278,8 +290,8 @@ Gritty, dry and about PG-13. Second person. The player types a name, is never sh
 | 4 | March 21. Earl counts down a whole deck and knows what the last card is. Then you get one, against his watch. Whatever comes of it, he starts to believe in you |
 | 5 | March 28, the last night before the town shuts. You bet too steadily, whatever you win, and get beaten up behind the club. Nobody takes your money. Four days later, Las Vegas announces tougher rules, and Earl laughs for the first time |
 | 6 | Reno, in the second week of April. Gus lets Earl stand around, so you've never met him. In a motel he introduces the best counter he knows. It's Lorraine, and neither of you is pleased. Four years ago you had a card game together in St. Louis, until the police had it. Each of you says that it was the other one who talked, and Earl has no idea |
-| 7 | She trains you, coldly. You learn to watch the pit boss, and each other |
-| 8 | A truce, then the second ejection. She could have left you there, and didn't |
+| 7 | The middle of May. One week has become five. She's still there, because the last time she took her eyes off you, the police had her card room. She trains you, coldly. You learn to watch the pit boss, and each other |
+| 8 | The Fourth of July, and a truce: not a word about St. Louis until you're through with Nevada. Each of you still says that it was the other one. Then the second ejection. Gus is polite about it, but somebody from upstairs wants to know who taught you. Nobody in there knows Lorraine. She could have left you there, and didn't |
 | 9 | The Strip. You work as a pair: she counts, signals, and you sit down. The two of you learn who really talked |
 | 10 | 1967. Calloway has brought in four-deck games to stop people like you. You break him anyway. Your photo goes in every casino's book, and you and Lorraine drive out of town together |
 

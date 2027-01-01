@@ -87,7 +87,8 @@ test('a game that the first release left waiting for Reno goes on through level 
   page,
 }, info) => {
   test.slow();
-  const address = '?pace=full&motion=reduced';
+  // As it was while level 7 was still being built.
+  const address = '?pace=full&motion=reduced&finished=6';
   const problems = await openWith(page, BROWSERS['the first release'], address);
   const before = storyIn(await saved(page, GAME));
   await press(page, button(page, 'Carry on, Sam'));
@@ -140,7 +141,7 @@ test('a game from the test version before the first release opens, and can get t
   page,
 }) => {
   // Somebody in a hand at level 8, who has been past everything that's finished.
-  const problems = await openWith(page, BROWSERS['the test version'], '?motion=reduced');
+  const problems = await openWith(page, BROWSERS['the test version'], '?motion=reduced&finished=6');
   const { name } = storyIn(await saved(page, GAME));
   await press(page, button(page, `Carry on, ${name}`));
   await expect(title(page)).toHaveText(comingAfter(6).title);

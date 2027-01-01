@@ -310,7 +310,9 @@ describe('in the middle of a level', () => {
       [9, 'Weeks of play'],
     ]);
     const after8 = meantimeAfter(8);
-    expect([after8.picture, ...after8.lines].join(' ')).toMatch(/^motel There are a dozen rooms/);
+    expect([after8.picture, ...after8.lines].join(' ')).toMatch(
+      /^motel There’s a whole street of casinos/,
+    );
     expect(after8.lines.join(' ')).toContain('weeks of playing');
     // Nothing on the report card gives away what comes before it.
     expect(after8.brings('$600')).not.toContain('$600');

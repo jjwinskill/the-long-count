@@ -26,7 +26,7 @@ function shoeWith(ranks: string): Card[] {
       rest.findIndex((card) => card.rank === rank),
       1,
     )[0]!;
-  const wanted = ranks.split(' ').map((rank) => take(rank as Rank));
+  const wanted = ranks.split(' ').map((rank) => take(rank));
   return [take('9'), ...wanted, ...rest];
 }
 

@@ -4,6 +4,58 @@ Calls made without the owner, for a veto. Newest first. Decisions the owner made
 
 To change one, say so in any session. The orchestrator then updates `game-design.md` and any later checklist it affects.
 
+## Session 16: levels 7 and 8, 2026-12-31
+
+**How long the two levels take**
+
+| Call | Why |
+|---|---|
+| **Levels 7 and 8 have at least 40 hands, where they had 60. Worth a look** | Measured at real speed, with somebody who gets everything right: level 7 took 28 and 30 minutes, and level 8 took 27 and 33. The design says 15 to 20. With three others at the table a hand takes the dealer 18 seconds at full speed and the player about 9 more, so sixty of them can't be had in 20 minutes at any speed. Forty are what levels 1 to 5 have |
+| **Near the end, the dealer gets a shoe in which whatever hasn't come up yet does** | A level goes on until each of its skills has been asked for. At level 8 that took one try in ten 110 hands, which is 50 minutes, and the longest 245. Now 99 tries in 100 end within 62 hands, and at level 7 within 45. The shoe is shuffled like any other until one fits. The page before the level says so, and so does the line that says how far along it is. It costs the player about $40 on average, because the hands it's picked for are bad ones to have. Letting people through without having been asked would have been easier to pass |
+| **Level 7 asks for 92% of the counts, and not 90. Worth a look** | In fewer hands chance decides more. With 90%, somebody who misses one card in a hundred would have passed 28% of the time, where it was 23%. Now it's 23% again. It's decision 58's number, which was to be adjusted after play |
+| At level 7 the decks left are asked for after three in five of the hands early or late in the shoe, where it was every other one | For the same reason: otherwise somebody who only guesses them would have passed 12% of the time, where it was 7. Now it's 4 |
+| Level 8 keeps its marks and how often it asks | Nobody passes it noticeably more often than before: 2.4% for one card in a hundred, where it was 1.7. Somebody who misses one card in 400 passes a try about one time in three, where it was one in two. A try takes 19 minutes and not 30, so they still get through it sooner |
+| Level 7 begins at the same speed as level 8 | That's one of the twenty minutes, and it can't make anything easier. Somebody who slips is never slower than that |
+| Left alone: level 6 takes about 25 minutes by the same measure, and level 9 will take longer than that | Neither is this session's. The same two things would help there: 40 hands, and `picksShoes` in `levels.ts` |
+
+**Judging the decks left**
+
+| Call | Why |
+|---|---|
+| The tray is drawn as it was | The source says that a deck is 0.24 to 0.25 of a card's width high, and it's drawn at 0.245 |
+| A lesson about "a quarter as high as it's wide", and marks beside the tray that go away as soon as somebody is asked | It can be used at a real table, where there are no marks. It says to look at the white edges, because the back of the top card is on the screen too |
+| Half decks get a lesson of their own, though level 7 still takes whole ones | The plan has them in that order. From level 8 on it takes the nearest half, and the page before that level says so |
+
+**The pit boss in the Story**
+
+| Call | Why |
+|---|---|
+| **His two lessons come last before level 7, and are left out for somebody who has switched him off** | Nothing else in the level needs them. Taking heat out for good means deleting two files, two lines in `parts.ts` and the words about leaving a shoe |
+| They're at the level's own table, with Lorraine, and by his own rules | The levers are where they'll be, and each does what it does there. What he says comes from the same place |
+| "Doubling your last bet is always safe, and still right at a good count" | Both halves hold for every bet: a test asks the code that he goes by |
+| A tip makes no sound any more | It was the very chip that says "right again" after a count check. Everything that can be done about him is silent now |
+| The second ejection never mentions bets | It comes for everybody, also for whoever bet so carefully that nobody looked up, and with the pit boss switched off. What gives the player away is that they look at the tray, which everybody has done by then. Real casinos watch for that too |
+
+**The plays that go by the count**
+
+| Call | Why |
+|---|---|
+| Insurance is Earl's, and the other four are Lorraine's | He promised at level 1 to say when "never take it" changes. He says so in the scene, and again in the lesson for whoever skips it |
+| "Two and three, always five" | 12 against a 3 goes by +2 and 12 against a 2 by +3, and that's easy to mix up. That they add up to five is chance, and only there to remember them by |
+| One lesson says that a pair of 8s is still split | "Stand on 16 against a 10" would take it along |
+| Left as it is: 12 against a 2 in Reno would be a little better from +4 | It costs 0.6% of a bet, once in about 1,700 hands. +3 is the published number, and right everywhere else |
+| The last of the four lessons has no help at all | It's where the player hears that the true count has to be exact and that nobody tells them what to bet. The page before the level says both again |
+
+**The story**
+
+| Call | Why |
+|---|---|
+| **Lorraine stays because of what happened the last time she looked away: "the police had my card room by morning."** Worth a look | It's cold, it's about what's between the two of them, and it says nothing about who's right. Her suitcase has been packed on that bed since the first picture of the room |
+| The truce is on the Fourth of July, and not because anybody has changed their mind: "I still say it was you. You still say it was me." | Nobody may hint that both are innocent before Las Vegas |
+| At the second ejection she gives herself away, and the best room in Reno with it | She has to lose something by it, or it isn't a choice. She still says it was the player, "but that's mine to be mad about. It isn't theirs" |
+| After level 8 the weeks of play are "up at the lake" | Gus has just asked them not to come back. There really were casinos at Lake Tahoe then |
+| Lorraine's table has a look of its own: a laminate top, her glass, and the key to room 9 where Earl has his matches | The table in her room said "Kitchen matches" |
+
 ## Orchestrator, after session 15b, 2026-12-31
 
 | Call | Why |
